@@ -1,0 +1,79 @@
+{
+  "acceptance": [
+    "The author branch ref must resolve exactly to cc21e6dfadc8bfa80aa1c6a87f27933187936937; the commit must have exactly one parent, equal to the official releases/solr/10.1.0 tag commit.",
+    "Run both new end-to-end FieldInfosReuse tests with a fixed seed in the default-OFF mode, then in VERIFY and ON modes. VERIFY must report zero mismatches/errors and exercise merged-field reuse; ON must preserve the independently checked stock metadata and query behavior.",
+    "In VERIFY and ON, also run the narrow existing TestUninvertingReader and TestFieldCacheReopen regression suites for the modified uninverting-reader/cache path.",
+    "Every selected test must complete with zero failures, errors, and skips; record exact JUnit counts and test output. A compile/setup failure, timeout, resource stop, or skipped selected test is not a pass.",
+    "Run the aggregate non-test Gradle check with the three named Antora/site/link tasks excluded. Do not install or use Docker; do not alter, commit, or push source files/branches; do not create or update a PR or touch Jira."
+  ],
+  "environment": {
+    "gradle_user_home": "/workspace/gradle-home",
+    "gradle_wrapper": "9.7.0",
+    "host_id": "phone-agent-2",
+    "hostname": "0609f7968656",
+    "java": "OpenJDK 21.0.12.1",
+    "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+    "log_directory": "/workspace/gates/publication/fieldinfos-reuse-10-1-0-linux-gate-20261207/logs",
+    "os": "Linux; Ubuntu 24.04 host",
+    "required_locks": [
+      "/workspace/tools/.gradle-phone-agent-2.lock",
+      "/workspace/tools/.gradle-0609f7968656.lock"
+    ],
+    "resource_runner": "/workspace/tools/solr-live-build.py",
+    "source_checkout": "Clean local branch in a disposable linked worktree at the exact author-repository head; no source commit or push will be made."
+  },
+  "exclusions": [
+    "No Docker-dependent checks will be run; Docker will not be installed or used.",
+    "Excluded :solr:solr-ref-guide:buildLocalAntoraSite (Antora site build).",
+    "Excluded :solr:solr-ref-guide:buildLocalSite (local site-build wrapper).",
+    "Excluded :solr:solr-ref-guide:checkSiteLinks (dependent link-check task)."
+  ],
+  "head": "cc21e6dfadc8bfa80aa1c6a87f27933187936937",
+  "id": "fieldinfos-reuse-10-1-0-linux-gate-20261207",
+  "job": "fieldinfos-reuse-10-1-0-linux-gate-20261207",
+  "planned_commands": [
+    {
+      "command": "SOLR_GATE_TIMEOUT_SECONDS=900 SOLR_GATE_HEARTBEAT_SECONDS=30 /workspace/gates/publication/fieldinfos-reuse-10-1-0-linux-gate-20261207/run-gradle.sh check-graph-dry-run check -x test -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks --dry-run",
+      "name": "check-graph-dry-run",
+      "timeout_seconds": 900
+    },
+    {
+      "command": "SOLR_GATE_TIMEOUT_SECONDS=3600 SOLR_GATE_HEARTBEAT_SECONDS=30 /workspace/gates/publication/fieldinfos-reuse-10-1-0-linux-gate-20261207/run-gradle.sh focused-default-off :solr:core:test --tests org.apache.solr.search.TestFieldInfosReuse --tests org.apache.solr.search.TestFieldInfosReuseInPlace -Ptests.seed=20261207 -Ptests.jvms=1 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m'",
+      "name": "focused-default-off",
+      "timeout_seconds": 3600
+    },
+    {
+      "command": "SOLR_GATE_TIMEOUT_SECONDS=3600 SOLR_GATE_HEARTBEAT_SECONDS=30 /workspace/gates/publication/fieldinfos-reuse-10-1-0-linux-gate-20261207/run-gradle.sh focused-verify :solr:core:test --tests org.apache.solr.search.TestFieldInfosReuse --tests org.apache.solr.search.TestFieldInfosReuseInPlace --tests org.apache.solr.uninverting.TestUninvertingReader --tests org.apache.solr.uninverting.TestFieldCacheReopen -Ptests.seed=20261207 -Ptests.jvms=1 '-Ptests.jvmargs=-Dsolr.fieldInfosReuse=verify -XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m'",
+      "name": "focused-verify",
+      "timeout_seconds": 3600
+    },
+    {
+      "command": "SOLR_GATE_TIMEOUT_SECONDS=3600 SOLR_GATE_HEARTBEAT_SECONDS=30 /workspace/gates/publication/fieldinfos-reuse-10-1-0-linux-gate-20261207/run-gradle.sh focused-on :solr:core:test --tests org.apache.solr.search.TestFieldInfosReuse --tests org.apache.solr.search.TestFieldInfosReuseInPlace --tests org.apache.solr.uninverting.TestUninvertingReader --tests org.apache.solr.uninverting.TestFieldCacheReopen -Ptests.seed=20261207 -Ptests.jvms=1 '-Ptests.jvmargs=-Dsolr.fieldInfosReuse=on -XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m'",
+      "name": "focused-on",
+      "timeout_seconds": 3600
+    },
+    {
+      "command": "SOLR_GATE_TIMEOUT_SECONDS=3600 SOLR_GATE_HEARTBEAT_SECONDS=30 /workspace/gates/publication/fieldinfos-reuse-10-1-0-linux-gate-20261207/run-gradle.sh root-check-non-test check -x test -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks",
+      "name": "root-check-non-test",
+      "timeout_seconds": 3600
+    }
+  ],
+  "policy": [
+    "Before each Gradle command, acquire both required host locks in the established order and run through solr-live-build.py with a finite timeout and 30-second heartbeat; monitor logs and process state during long commands.",
+    "Stop if available inodes are 15 percent or less, or if free disk is below 2 GiB.",
+    "Do not modify or push the author's branch; do not open/update PRs, PR metadata/comments, or Jira."
+  ],
+  "seed": "20261207",
+  "source": {
+    "baseline_tag": "releases/solr/10.1.0",
+    "baseline_tag_commit": "749712b71940c9f96d824c533f32f5c56dcd3924",
+    "branch": "fieldinfos-reuse-10.1.0",
+    "head": "cc21e6dfadc8bfa80aa1c6a87f27933187936937",
+    "local_branch": "fieldinfos-reuse-10.1.0",
+    "parent": "749712b71940c9f96d824c533f32f5c56dcd3924",
+    "repository": "Ujefmalek/solr"
+  },
+  "test_jvm_defaults": "-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m",
+  "type": "gate",
+  "type_note": "Exact-head gate plan; test/build results will be recorded in a separate receipt and report."
+}
