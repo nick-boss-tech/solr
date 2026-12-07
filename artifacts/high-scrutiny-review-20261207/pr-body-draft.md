@@ -1,6 +1,6 @@
 🤖 *AI text below* 🤖 *(posted on behalf of Nick Shanin)*
 
-Title (once the Jira exists): SOLR-XXXXX: Flag high-scrutiny files in PR review
+Title: SOLR-18730: Flag high-scrutiny files in PR review
 
 ## What happens today
 
