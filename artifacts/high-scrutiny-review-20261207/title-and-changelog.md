@@ -1,11 +1,14 @@
 # HIGH-SCRUTINY: suggested PR title and changelog fragment
 
-Suggested PR title (the Jira number replaces XXXXX once Nick posts the ticket):
+PR title (Jira filed 2026-12-07):
 
-SOLR-XXXXX: Flag high-scrutiny files in PR review
+SOLR-18730: Flag high-scrutiny files in PR review
 
-Suggested changelog fragment, to be added as changelog/unreleased/SOLR-XXXXX.yml
-once the ticket exists:
+Changelog decision (2026-12-07): no fragment. The project's own criteria tie a
+changelog entry to changes Solr users or operators would notice; this is
+contributor tooling. If a reviewer asks for one, generate it with
+writeChangelogPr after the PR opens. The fragment drafted earlier, for the
+record:
 
 ```yaml
 title: >
@@ -17,6 +20,6 @@ type: other
 authors:
   - name: Nick Shanin
 links:
-  - name: SOLR-XXXXX
-    url: https://issues.apache.org/jira/browse/SOLR-XXXXX
+  - name: SOLR-18730
+    url: https://issues.apache.org/jira/browse/SOLR-18730
 ```
