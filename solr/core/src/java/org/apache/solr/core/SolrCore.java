@@ -348,6 +348,29 @@ public class SolrCore implements SolrInfoBean, Closeable {
     return schema;
   }
 
+  // PATCH (FieldInfosReuse): per-core state for reusing per-field metadata across searcher opens.
+  // A new SolrCore (core reload) always starts with a new, empty tracker.
+  private volatile org.apache.solr.search.FieldInfosReuse.Tracker fieldInfosReuseTracker;
+  private final Object fieldInfosReuseTrackerLock = new Object();
+
+  /**
+   * PATCH (FieldInfosReuse): per-core tracker used by SolrIndexSearcher when -Dsolr.fieldInfosReuse is
+   * enabled.
+   */
+  public org.apache.solr.search.FieldInfosReuse.Tracker getFieldInfosReuseTracker() {
+    org.apache.solr.search.FieldInfosReuse.Tracker t = fieldInfosReuseTracker;
+    if (t == null) {
+      synchronized (fieldInfosReuseTrackerLock) {
+        t = fieldInfosReuseTracker;
+        if (t == null) {
+          fieldInfosReuseTracker =
+              t = new org.apache.solr.search.FieldInfosReuse.Tracker(getName());
+        }
+      }
+    }
+    return t;
+  }
+
   /** The core's instance directory (absolute). */
   public Path getInstancePath() {
     return getCoreDescriptor().getInstanceDir();

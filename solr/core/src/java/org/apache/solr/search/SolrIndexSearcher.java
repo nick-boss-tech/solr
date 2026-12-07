@@ -231,7 +231,21 @@ public class SolrIndexSearcher extends IndexSearcher implements Closeable, SolrI
   private static DirectoryReader wrapReader(SolrCore core, DirectoryReader reader)
       throws IOException {
     assert reader != null;
-    reader = UninvertingReader.wrap(reader, core.getLatestSchema().getUninversionMapper());
+    // PATCH (FieldInfosReuse): optionally reuse per-segment uninverted FieldInfos (see FieldInfosReuse)
+    final FieldInfosReuse.Mode fieldInfosReuseMode = FieldInfosReuse.modeFor(core);
+    if (fieldInfosReuseMode != FieldInfosReuse.Mode.OFF) {
+      final IndexSchema latestSchema = core.getLatestSchema();
+      final FieldInfosReuse.Tracker tracker = core.getFieldInfosReuseTracker();
+      reader =
+          UninvertingReader.wrap(
+              reader,
+              latestSchema.getUninversionMapper(),
+              tracker,
+              tracker.uninvertCache(latestSchema),
+              fieldInfosReuseMode);
+    } else {
+      reader = UninvertingReader.wrap(reader, core.getLatestSchema().getUninversionMapper());
+    }
     // see SOLR-16693, SOLR-17831 and SOLR-17182 for more details
     reader = ExitableDirectoryReader.wrap(reader, QueryLimitsTimeout.INSTANCE);
     return reader;
@@ -397,7 +411,17 @@ public class SolrIndexSearcher extends IndexSearcher implements Closeable, SolrI
     this.directoryFactory = directoryFactory;
     this.reader = (DirectoryReader) super.readerContext.reader();
     this.rawReader = r;
-    this.leafReader = SlowCompositeReaderWrapper.wrap(this.reader);
+    // PATCH (FieldInfosReuse): optionally reuse the merged FieldInfos of the previous searcher
+    final FieldInfosReuse.Mode fieldInfosReuseMode = FieldInfosReuse.modeFor(core);
+    if (fieldInfosReuseMode != FieldInfosReuse.Mode.OFF) {
+      this.leafReader =
+          SlowCompositeReaderWrapper.wrap(
+              this.reader,
+              core.getFieldInfosReuseTracker()
+                  .mergedFieldInfos(this.reader, core.getLatestSchema(), fieldInfosReuseMode));
+    } else {
+      this.leafReader = SlowCompositeReaderWrapper.wrap(this.reader);
+    }
     this.core = core;
     this.statsCache = core.createStatsCache();
     this.schema = schema;
@@ -431,7 +455,7 @@ public class SolrIndexSearcher extends IndexSearcher implements Closeable, SolrI
     this.queryResultMaxDocsCached = solrConfig.queryResultMaxDocsCached;
     this.useFilterForSortedQuery = solrConfig.useFilterForSortedQuery;
 
-    this.docFetcher = new SolrDocumentFetcher(this, solrConfig, enableCache);
+    this.docFetcher = new SolrDocumentFetcher(this, solrConfig, enableCache, fieldInfosReuseMode);
 
     this.cachingEnabled = enableCache;
     if (cachingEnabled) {

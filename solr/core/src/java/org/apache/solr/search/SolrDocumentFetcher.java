@@ -25,7 +25,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -147,8 +146,16 @@ public class SolrDocumentFetcher {
     }
   }
 
-  @SuppressWarnings({"unchecked", "rawtypes"})
   SolrDocumentFetcher(SolrIndexSearcher searcher, SolrConfig solrConfig, boolean cachingEnabled) {
+    this(searcher, solrConfig, cachingEnabled, FieldInfosReuse.Mode.OFF);
+  }
+
+  @SuppressWarnings({"unchecked", "rawtypes"})
+  SolrDocumentFetcher(
+      SolrIndexSearcher searcher,
+      SolrConfig solrConfig,
+      boolean cachingEnabled,
+      FieldInfosReuse.Mode fieldInfosReuseMode) {
     this.searcher = searcher;
     this.nLeaves = searcher.getTopReaderContext().leaves().size();
     if (cachingEnabled) {
@@ -163,6 +170,36 @@ public class SolrDocumentFetcher {
     // lazy loading makes no sense if we don't have a `documentCache`
     this.enableLazyFieldLoading = solrConfig.enableLazyFieldLoading && documentCache != null;
 
+    // PATCH (FieldInfosReuse): the per-field classification below only depends on the merged FieldInfos
+    // and the schema; reuse the previous searcher's result when both are the same objects.
+    final FieldInfosReuse.FetcherFieldSets sets;
+    if (fieldInfosReuseMode != FieldInfosReuse.Mode.OFF && searcher.getCore() != null) {
+      sets =
+          searcher
+              .getCore()
+              .getFieldInfosReuseTracker()
+              .fetcherFieldSets(
+                  searcher.getFieldInfos(),
+                  searcher.getSchema(),
+                  fieldInfosReuseMode,
+                  () -> computeFieldSets(searcher));
+    } else {
+      sets = computeFieldSets(searcher);
+    }
+
+    this.nonStoredDVsUsedAsStored = sets.nonStoredDVsUsedAsStored;
+    this.allNonStoredDVs = sets.allNonStoredDVs;
+    this.nonStoredDVsWithoutCopyTargets = sets.nonStoredDVsWithoutCopyTargets;
+    this.largeFields = sets.largeFields;
+    this.dvsCanSubstituteStored = sets.dvsCanSubstituteStored;
+    this.allStored = sets.allStored;
+    this.storedFields = null; // template docFetcher should throw NPE if used directly
+    this.storedHighlightFieldNames = new Collection[1];
+    this.indexedFieldNames = new Collection[1];
+  }
+
+  /** Stock classification loop (unchanged), returning immutable sets. */
+  private static FieldInfosReuse.FetcherFieldSets computeFieldSets(SolrIndexSearcher searcher) {
     final Set<String> nonStoredDVsUsedAsStored = new HashSet<>();
     final Set<String> allNonStoredDVs = new HashSet<>();
     final Set<String> nonStoredDVsWithoutCopyTargets = new HashSet<>();
@@ -196,21 +233,18 @@ public class SolrDocumentFetcher {
       }
     }
 
-    this.nonStoredDVsUsedAsStored = Collections.unmodifiableSet(nonStoredDVsUsedAsStored);
-    this.allNonStoredDVs = Collections.unmodifiableSet(allNonStoredDVs);
-    this.nonStoredDVsWithoutCopyTargets =
-        Collections.unmodifiableSet(nonStoredDVsWithoutCopyTargets);
-    this.largeFields = Collections.unmodifiableSet(storedLargeFields);
-    this.dvsCanSubstituteStored = Collections.unmodifiableSet(dvsCanSubstituteStored);
-    this.allStored = Collections.unmodifiableSet(allStoreds);
-    this.storedFields = null; // template docFetcher should throw NPE if used directly
-    this.storedHighlightFieldNames = new Collection[1];
-    this.indexedFieldNames = new Collection[1];
+    return new FieldInfosReuse.FetcherFieldSets(
+        nonStoredDVsUsedAsStored,
+        allNonStoredDVs,
+        nonStoredDVsWithoutCopyTargets,
+        storedLargeFields,
+        dvsCanSubstituteStored,
+        allStoreds);
   }
 
   // Does this field have both stored=true and docValues=true and is otherwise
   // eligible for getting the field's value from DV?
-  private boolean canSubstituteDvForStored(FieldInfo fieldInfo, SchemaField schemaField) {
+  private static boolean canSubstituteDvForStored(FieldInfo fieldInfo, SchemaField schemaField) {
     if (!schemaField.hasDocValues() || !schemaField.stored()) return false;
     if (schemaField.multiValued()) return false;
     DocValuesType docValuesType = fieldInfo.getDocValuesType();

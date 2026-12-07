@@ -19,6 +19,7 @@ package org.apache.solr.uninverting;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.concurrent.ConcurrentMap;
 import java.util.function.Function;
 import org.apache.lucene.document.BinaryDocValuesField;
 import org.apache.lucene.document.NumericDocValuesField;
@@ -38,6 +39,7 @@ import org.apache.lucene.index.LeafReader;
 import org.apache.lucene.index.NumericDocValues;
 import org.apache.lucene.index.SortedDocValues;
 import org.apache.lucene.index.SortedSetDocValues;
+import org.apache.solr.search.FieldInfosReuse;
 import org.apache.solr.uninverting.FieldCache.CacheEntry;
 
 /**
@@ -181,25 +183,62 @@ public class UninvertingReader extends FilterLeafReader {
     return new UninvertingDirectoryReader(in, mapper);
   }
 
+  /**
+   * PATCH (FieldInfosReuse): like {@link #wrap(DirectoryReader, Function)} but reuses the per-segment
+   * uninverted FieldInfos from {@code tracker}'s cache when the segment's own FieldInfos object is
+   * the same one seen before. The cache belongs to one schema (the tracker clears it when the
+   * schema object changes), so the mapping function result is identical for a cache hit.
+   */
+  public static DirectoryReader wrap(
+      DirectoryReader in,
+      Function<String, Type> mapper,
+      FieldInfosReuse.Tracker tracker,
+      ConcurrentMap<FieldInfos, Object> cache,
+      FieldInfosReuse.Mode mode)
+      throws IOException {
+    return new UninvertingDirectoryReader(in, mapper, tracker, cache, mode);
+  }
+
   static class UninvertingDirectoryReader extends FilterDirectoryReader {
     final Function<String, Type> mapper;
+    final FieldInfosReuse.Tracker tracker;
+    final ConcurrentMap<FieldInfos, Object> cache;
+    final FieldInfosReuse.Mode mode;
 
     public UninvertingDirectoryReader(DirectoryReader in, final Function<String, Type> mapper)
+        throws IOException {
+      this(in, mapper, null, null, FieldInfosReuse.Mode.OFF);
+    }
+
+    UninvertingDirectoryReader(
+        DirectoryReader in,
+        final Function<String, Type> mapper,
+        final FieldInfosReuse.Tracker tracker,
+        final ConcurrentMap<FieldInfos, Object> cache,
+        final FieldInfosReuse.Mode mode)
         throws IOException {
       super(
           in,
           new FilterDirectoryReader.SubReaderWrapper() {
             @Override
             public LeafReader wrap(LeafReader reader) {
-              return UninvertingReader.wrap(reader, mapper);
+              if (cache == null
+                  || mode == FieldInfosReuse.Mode.OFF
+                  || (tracker != null && tracker.isDisabled())) {
+                return UninvertingReader.wrap(reader, mapper); // stock path
+              }
+              return UninvertingReader.wrapCached(reader, mapper, tracker, cache, mode);
             }
           });
       this.mapper = mapper;
+      this.tracker = tracker;
+      this.cache = cache;
+      this.mode = mode;
     }
 
     @Override
     protected DirectoryReader doWrapDirectoryReader(DirectoryReader in) throws IOException {
-      return new UninvertingDirectoryReader(in, mapper);
+      return new UninvertingDirectoryReader(in, mapper, tracker, cache, mode);
     }
 
     // NOTE: delegating the cache helpers is wrong since this wrapper alters the
@@ -222,11 +261,70 @@ public class UninvertingReader extends FilterLeafReader {
    * @lucene.internal
    */
   public static LeafReader wrap(LeafReader in, Function<String, Type> mapping) {
+    FieldInfos fieldInfos = computeUninvertedFieldInfos(in.getFieldInfos(), mapping);
+    if (fieldInfos == null) {
+      return in;
+    } else {
+      return new UninvertingReader(in, mapping, fieldInfos);
+    }
+  }
+
+  /**
+   * PATCH (FieldInfosReuse): cache-aware variant of {@link #wrap(LeafReader, Function)}. Produces a reader
+   * whose FieldInfos are identical in content to the stock result. Any exception falls back to the
+   * stock path.
+   */
+  static LeafReader wrapCached(
+      LeafReader in,
+      Function<String, Type> mapping,
+      FieldInfosReuse.Tracker tracker,
+      ConcurrentMap<FieldInfos, Object> cache,
+      FieldInfosReuse.Mode mode) {
+    try {
+      final FieldInfos orig = in.getFieldInfos();
+      Object cached = cache.get(orig);
+      final boolean hit = cached != null;
+      if (cached == null) {
+        FieldInfos computed = computeUninvertedFieldInfos(orig, mapping);
+        cached = computed == null ? FieldInfosReuse.NO_WRAP : computed;
+        cache.put(orig, cached);
+      } else if (mode == FieldInfosReuse.Mode.VERIFY) {
+        FieldInfos stock = computeUninvertedFieldInfos(orig, mapping);
+        boolean same =
+            (stock == null)
+                ? cached == FieldInfosReuse.NO_WRAP
+                : (cached != FieldInfosReuse.NO_WRAP
+                    && FieldInfosReuse.sameFieldInfos((FieldInfos) cached, stock));
+        if (!same) {
+          tracker.recordVerifyMismatch(
+              "uninverted FieldInfos (A1)",
+              stock == null || cached == FieldInfosReuse.NO_WRAP
+                  ? "wrap/no-wrap decision differs"
+                  : FieldInfosReuse.firstDifference((FieldInfos) cached, stock));
+          cached = stock == null ? FieldInfosReuse.NO_WRAP : stock; // stock result; patch disabled
+        }
+      }
+      if (tracker != null) tracker.countA1(hit);
+      return cached == FieldInfosReuse.NO_WRAP
+          ? in
+          : new UninvertingReader(in, mapping, (FieldInfos) cached);
+    } catch (Throwable t) {
+      if (tracker != null) tracker.recordError("UninvertingReader.wrapCached", t);
+      return wrap(in, mapping);
+    }
+  }
+
+  /**
+   * Calculates the FieldInfos of the uninverting view of a segment (stock logic, unchanged), or
+   * returns null if no field needs uninverting (i.e. the segment must not be wrapped).
+   */
+  public static FieldInfos computeUninvertedFieldInfos(
+      FieldInfos inFieldInfos, Function<String, Type> mapping) {
     boolean wrap = false;
 
     // Calculate a new FieldInfos that has DocValuesType where we didn't before
-    ArrayList<FieldInfo> newFieldInfos = new ArrayList<>(in.getFieldInfos().size());
-    for (FieldInfo fi : in.getFieldInfos()) {
+    ArrayList<FieldInfo> newFieldInfos = new ArrayList<>(inFieldInfos.size());
+    for (FieldInfo fi : inFieldInfos) {
       DocValuesType type = fi.getDocValuesType();
       // fields which currently don't have docValues, but are uninvertible (indexed or points data
       // present)
@@ -306,10 +404,9 @@ public class UninvertingReader extends FilterLeafReader {
       }
     }
     if (!wrap) {
-      return in;
+      return null;
     } else {
-      FieldInfos fieldInfos = new FieldInfos(newFieldInfos.toArray(new FieldInfo[0]));
-      return new UninvertingReader(in, mapping, fieldInfos);
+      return new FieldInfos(newFieldInfos.toArray(new FieldInfo[0]));
     }
   }
 
