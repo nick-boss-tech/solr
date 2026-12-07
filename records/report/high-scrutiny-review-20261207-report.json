@@ -1,0 +1,131 @@
+{
+  "board": {
+    "assignment": "records/assignment/high-scrutiny-review-20261207.json",
+    "claim": "records/claim/high-scrutiny-review-20261207.json",
+    "snapshot": "a012ac1fc2902f8fc426a422f3c9e441374325cf"
+  },
+  "design": {
+    "generated_or_hand_maintained": "Recommend generation if maintainers want reasons next to the file, especially for a growing inventory. Generate both artifacts or enforce their exact agreement in CI. For a list of this size and no CI enforcement, a single hand-maintained path-and-reason list is a credible simpler alternative. Ask whether maintainers want file-local nominations enough to own the synchronization. Keeping manual entries and file-local markers together would duplicate the same decisions.",
+    "label_or_triage": "Recommend the label first if a visible badge is sufficient. Use the existing path matcher and a provisioned label. If committers need reasons on the PR, match trusted paths and render their reasons deterministically. The current LLM triage workflow fetches filenames but checks only opened and ready_for_review, skips drafts and solrbot, and posts only when it has a judge result. Simply adding reasons to that comment would miss newly matching files on later pushes and make the signal depend on an advisory model call. Keep the label if adding an explanatory comment, or design its event coverage and output independently before replacing the label.",
+    "maintenance": "Existing labeler is the right first consumer. The triage workflow and its Python tests are the nearest integration and test conventions for future work. There is no new Solr test fixture or API to maintain. Keep future generator tests small and focus on the generated list and matching rule. The Java and XML diff changes comments only.",
+    "sources": [
+      "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/.github/workflows/pr-triage-llm.yml#L1-L27",
+      "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/.github/workflows/pr-triage-llm.yml#L50-L104",
+      "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/dev-tools/scripts/tests/test_pr_triage.py"
+    ]
+  },
+  "drafts": {
+    "dev_list": {
+      "assessment": "The concrete case and question fit a dev-list discussion. Drop the claim that the addition satisfied the header and the speculation about what reviewers saw. The header tells contributors to use a separate config for esoteric cases. David called out the one-test chain in the original PR after merge, and PR 5451 moved it out. Say that existing guidance did not prevent the shared-file change. Frame the fork as an example and the label as a proposed rollout. Qualify the verify guarantee and state how the YAML is kept in step.",
+      "limit": "The original PR discussion and follow-up were verified. The dev-list archive thread itself could not be retrieved, so its exact wording and preference remain attributed to the assignment.",
+      "sources": [
+        "https://github.com/nick-boss-tech/solr/blob/a012ac1fc2902f8fc426a422f3c9e441374325cf/artifacts/high-scrutiny-review-20261207/devlist-reply-draft.md",
+        "https://github.com/apache/solr/blob/83c12a291439ba7edfabe45b51eed9099f96806a/solr/core/src/test-files/solr/collection1/conf/solrconfig-minimal.xml#L20-L29",
+        "https://github.com/apache/solr/pull/5093#discussion_r4812056493",
+        "https://github.com/apache/solr/pull/5451"
+      ]
+    },
+    "pr_body": {
+      "assessment": "Replace 'Nothing flags' with 'The existing labels identify categories such as tests, configs and security. They do not identify files that need extra scrutiny or explain why.' The counts of six markers, three rules and nine glob entries are correct. Two exact XML paths overlap directory rules and still supply file-specific reasons. Describe the text list as an input for possible future automation. Apply the rollout and no-CI qualifications above. Move proof ahead of the choices, cite the older tested SHA there, and keep the Jira and pinned changelog links for submission once those exist. Retain the disclosure header and footer.",
+      "sources": [
+        "https://github.com/nick-boss-tech/solr/blob/a012ac1fc2902f8fc426a422f3c9e441374325cf/artifacts/high-scrutiny-review-20261207/pr-body-draft.md",
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/.github/labeler.yml#L56-L66",
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/.github/labeler.yml#L165-L173",
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/.github/labeler.yml#L235-L255"
+      ]
+    },
+    "title_and_changelog": {
+      "assessment": "The proposed title accurately names the three components. A shorter option is 'SOLR-XXXXX: Flag high-scrutiny files in PR review'. The changelog has the right fields, type other fits contributor tooling, and the author name follows the workspace rule. Make the text explicitly about contributor PR review and make label application conditional on the repository label being available. The YAML is a draft. The reviewed branch has no fragment.",
+      "sources": [
+        "https://github.com/nick-boss-tech/solr/blob/a012ac1fc2902f8fc426a422f3c9e441374325cf/artifacts/high-scrutiny-review-20261207/title-and-changelog.md",
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/dev-docs/changelog.adoc#L36-L75"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "finding": "Apache Solr's high-scrutiny label lookup returned HTTP 404. The pinned labeler has pull-requests: write and no issues: write. Its documentation and error handler require issues: write to create missing labels. Once this rule reaches the target branch, the first matching PR can fail the label update instead of receiving the label. On a PR that introduces this rule, the current pull_request_target workflow has no checkout and the pinned action fetches the config from the target repository at the event SHA. The PR's new rule therefore cannot label that PR during its initial review.",
+      "recommendation": "Ask an upstream maintainer to create high-scrutiny before rollout, retaining the current token permissions. Say the rule applies on subsequent labeler runs once the config is on the target branch and the repository label exists. Confirm one mixed-path PR gets the label and a control without a match remains unlabelled.",
+      "severity": "high",
+      "sources": [
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/.github/workflows/labeler.yml#L1-L19",
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/.github/labeler.yml#L240-L255",
+        "https://github.com/actions/labeler/blob/bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13/README.md#L325-L353",
+        "https://github.com/actions/labeler/blob/bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13/src/labeler.ts#L121-L149",
+        "https://github.com/actions/labeler/blob/bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13/src/api/get-label-configs.ts#L59-L77",
+        "https://github.com/actions/labeler/blob/bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13/src/api/get-content.ts#L4-L15"
+      ],
+      "title": "Provision the label before the rule takes effect"
+    },
+    {
+      "finding": "labeler_globs() extracts list-item strings and skips any line containing any-glob. Both any-glob-to-any-file and any-glob-to-all-files fall through the same skip, so changing between them preserves the set that --verify compares. The pinned action implements different semantics. Under the all-files form, a PR editing NamedList.java and an unrelated file would lose the label even though --verify would still accept the paths. This is a source-traced gap. The checked-in seed block uses the correct operator.",
+      "recommendation": "Generate this small YAML block from the same inputs, or parse and validate the exact expected high-scrutiny rule shape. Keep the doctored-glob check and include one mixed-file case that detects a change in operator.",
+      "severity": "medium",
+      "sources": [
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/dev-tools/scripts/compileHighScrutinyList.py#L123-L162",
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/.github/labeler.yml#L244-L255",
+        "https://github.com/actions/labeler/blob/bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13/src/changedFiles.ts#L206-L233",
+        "https://github.com/actions/labeler/blob/bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13/src/changedFiles.ts#L270-L303"
+      ],
+      "title": "Verify the match operator and structure as well as the paths"
+    },
+    {
+      "finding": "The documented add/remove workflow stops after regenerating the text list. Normal execution writes only that file. Adding a marker to a currently uncovered file leaves YAML unchanged and the file unlabelled. Removing a marker can leave its old exact path labelled. The verify command catches this list mismatch when run, but no CI invokes it at the reviewed head. The design note also says automation reads the compiled list, while the existing workflow reads only the separate YAML.",
+      "recommendation": "Generate the high-scrutiny block too, or document editing the glob block and running --verify for each marker or path-rule update. If checking in CI remains a follow-up, describe verification as opt-in and remove claims that drift is prevented now. Clarify that removing a marker from a file covered by a directory rule leaves the flag active.",
+      "severity": "medium",
+      "sources": [
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/dev-tools/scripts/compileHighScrutinyList.py#L141-L167",
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/dev-docs/high-scrutiny.adoc#L23-L44",
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/AGENTS.md#L60-L67",
+        "https://github.com/nick-boss-tech/solr/blob/a012ac1fc2902f8fc426a422f3c9e441374325cf/artifacts/high-scrutiny-review-20261207/devlist-reply-draft.md",
+        "https://github.com/nick-boss-tech/solr/blob/a012ac1fc2902f8fc426a422f3c9e441374325cf/artifacts/high-scrutiny-review-20261207/pr-body-draft.md"
+      ],
+      "title": "Document how a marker change reaches the PR labeler"
+    },
+    {
+      "finding": "The six seeds fit the implementation. The scanner chooses the first substring match in lines 1 through 100 and strips surrounding whitespace plus an optional trailing XML -->. It accepts an empty reason and text outside a comment. For a Java or CSS single-line block comment, the collected reason includes */. The three EXCLUDED entries protect the named mechanism files, while a future guide or test fixture that quotes the colon-form token may be registered. The current output header has no colon-form token, so it does not self-register. Also, ordinary git ls-files may C-quote a non-ASCII tracked name, which the scanner then opens as a literal path and silently skips.",
+      "recommendation": "Start with an explicit one-line marker grammar for the supported source formats, require a nonempty reason, and document how to quote examples. Use NUL-delimited Git paths if claiming support for arbitrary tracked filenames. These cases do not invalidate the current ASCII seeds.",
+      "severity": "low",
+      "sources": [
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/dev-tools/scripts/compileHighScrutinyList.py#L45-L52",
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/dev-tools/scripts/compileHighScrutinyList.py#L83-L113"
+      ],
+      "title": "Narrow the supported marker syntax or enforce it"
+    },
+    {
+      "finding": "The _default marker and compiled reason say every new collection starts from it and changes reach every new user. Collection creation can use a named configset. The path rule's wording already limits itself to users who start from one of the shipped configs.",
+      "recommendation": "Use a reason such as 'shipped default configset used when a collection starts from _default'. Regenerate the text list after changing the marker.",
+      "severity": "low",
+      "sources": [
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/dev-docs/high-scrutiny-files.txt#L13-L29",
+        "https://github.com/nick-boss-tech/solr/blob/f3aa4f0c079d1e825cf067410fae97318396a772/solr/core/src/java/org/apache/solr/cloud/api/collections/CreateCollectionCmd.java#L710-L751"
+      ],
+      "title": "Describe the shipped default configset accurately"
+    }
+  ],
+  "head": "f3aa4f0c079d1e825cf067410fae97318396a772",
+  "id": "high-scrutiny-review-20261207-report",
+  "job": "high-scrutiny-review-20261207",
+  "phase": "review",
+  "review_date": "2026-12-07",
+  "reviewer": "codex-windows-high-scrutiny-review",
+  "source": {
+    "base": "83c12a291439ba7edfabe45b51eed9099f96806a",
+    "branch": "high-scrutiny-example",
+    "comparison": "https://github.com/nick-boss-tech/solr/compare/83c12a291439ba7edfabe45b51eed9099f96806a...f3aa4f0c079d1e825cf067410fae97318396a772",
+    "head": "f3aa4f0c079d1e825cf067410fae97318396a772",
+    "repository": "nick-boss-tech/solr",
+    "upstream_main_observed": "adaed2fe3cbb73e988c14b3f81da5f0b1cb7680c"
+  },
+  "summary": "The branch is suitable as a discussion example once the dev-list wording describes the rollout conditions. Before opening it as a working PR-label change, arrange upstream label creation and make verification check the rule shape. Generated markers and an advisory label are a reasonable first implementation if maintainers want the file-local reasons.",
+  "type": "report",
+  "verdict": "needs-work",
+  "verification": {
+    "current_review": "Read the 11-file diff at the recorded base and verified the local and remote head. git diff --check passed. Inspected the pinned action, the upstream label lookup, current workflow and original PR discussion. The upstream source branch search returned no PR, and the fork Actions API returned no runs at this SHA.",
+    "limits": "This Windows source review did not execute the generator, change a rule, run Gradle, or validate a live PR-label event. The public proof heading should identify the reported SHA and distinguish it from the current reviewed commit. No mailing-list reply, Jira filing, PR, label creation or source edit was made.",
+    "prior_reported": {
+      "head": "71356524431a20684f1f0824cc7980fa522a72f0",
+      "results": "The assignment reports clean core and SolrJ tidy, both module check -x test runs passing with Error Prone, generator verification, idempotence and marker round-trip. No matching structured gate or receipt was found in the board snapshot. The only later changes are the design note and identical wording changes to the generator header and generated text. Java, XML, labeler YAML and generator logic have no later diff."
+    }
+  }
+}
