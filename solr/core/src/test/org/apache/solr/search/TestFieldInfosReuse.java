@@ -17,6 +17,7 @@
 package org.apache.solr.search;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -26,12 +27,21 @@ import java.util.Set;
 import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.FieldInfos;
 import org.apache.lucene.index.LeafReader;
+import org.apache.lucene.index.LeafReaderContext;
+import org.apache.solr.SolrTestCase;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.client.solrj.SolrClient;
+import org.apache.solr.client.solrj.request.SolrQuery;
+import org.apache.solr.client.solrj.response.QueryResponse;
+import org.apache.solr.common.SolrDocument;
+import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.uninverting.UninvertingReader;
+import org.apache.solr.util.EmbeddedSolrServerTestRule;
 import org.apache.solr.util.RefCounted;
 import org.junit.BeforeClass;
+import org.junit.ClassRule;
 import org.junit.Test;
 
 /**
@@ -39,16 +49,24 @@ import org.junit.Test;
  *
  * <p>After every commit (soft and hard, adds/updates/deletes/new fields/optimize/reload) the
  * searcher's per-segment and merged FieldInfos and the SolrDocumentFetcher field sets must be
- * identical to an independent stock computation, and documents/sort/facets must be correct. Runs in
- * all three modes: with -Dsolr.fieldInfosReuse=off it checks stock against stock (baseline). The
+ * identical to an independent stock computation, and documents/sort/facets must be correct. The
  * schema (v1.6) makes text/string fields uninvertible, so the A1 cache is exercised with real
- * uninverting wrappers.
+ * uninverting wrappers. Run with -Dsolr.fieldInfosReuse=verify or on to exercise reuse.
  */
-public class TestFieldInfosReuse extends SolrTestCaseJ4 {
+public class TestFieldInfosReuse extends SolrTestCase {
+
+  @ClassRule
+  public static final EmbeddedSolrServerTestRule solrTestRule = new EmbeddedSolrServerTestRule();
 
   @BeforeClass
   public static void beforeClass() throws Exception {
-    initCore("solrconfig.xml", "schema15.xml");
+    solrTestRule.startSolr(SolrTestCaseJ4.TEST_HOME());
+    SolrTestCaseJ4.newRandomConfig();
+    solrTestRule
+        .newCollection(SolrTestCaseJ4.DEFAULT_TEST_COLLECTION_NAME)
+        .withConfigSet(SolrTestCaseJ4.TEST_COLL1_CONF())
+        .withSchemaFile("schema15.xml")
+        .create();
   }
 
   static final String[] SUFFIX = {"_t", "_s", "_i", "_l"};
@@ -56,10 +74,26 @@ public class TestFieldInfosReuse extends SolrTestCaseJ4 {
   /** id -> (field -> value) model of what is in the index. */
   private final Map<String, Map<String, String>> model = new HashMap<>();
 
+  private static SolrClient client() {
+    return solrTestRule.getSolrClient();
+  }
+
+  private static SolrCore core() {
+    return solrTestRule.getCoreContainer().getCore(SolrTestCaseJ4.DEFAULT_TEST_COLLECTION_NAME);
+  }
+
+  private static void hardCommit() throws Exception {
+    client().commit();
+  }
+
+  private static void softCommit() throws Exception {
+    client().commit(true, true, true);
+  }
+
   @Test
   public void testReuseMatchesStockAcrossOperations() throws Exception {
-    clearIndex();
-    assertU(commit());
+    client().deleteByQuery("*:*");
+    hardCommit();
     model.clear();
     Random r = random();
     int nextId = 0;
@@ -70,7 +104,7 @@ public class TestFieldInfosReuse extends SolrTestCaseJ4 {
       for (int i = 0; i < 20; i++) {
         addModelDoc("d" + nextId++, randomFields(r, 6, 300));
       }
-      assertU(commit());
+      hardCommit();
       checkSearcher("bulk commit " + c);
     }
 
@@ -91,20 +125,20 @@ public class TestFieldInfosReuse extends SolrTestCaseJ4 {
         case 4 -> { // delete by id
           String id = randomExistingId(r);
           if (id != null) {
-            assertU(delI(id));
+            client().deleteById(id);
             model.remove(id);
           }
         }
         case 5 -> { // delete by query on a field value
           String id = randomExistingId(r);
           if (id != null) {
-            assertU(delQ("id:" + id));
+            client().deleteByQuery("id:" + id);
             model.remove(id);
           }
         }
         default -> addModelDoc("d" + nextId++, randomFields(r, 4, 300));
       }
-      assertU(commit("softCommit", "true"));
+      softCommit();
       checkSearcher("step " + step + " op " + op);
     }
 
@@ -114,82 +148,93 @@ public class TestFieldInfosReuse extends SolrTestCaseJ4 {
       f.put("form3only_t", "v" + i);
       f.put("form3only_s", "v" + i);
       addModelDoc("FORM3", f);
-      assertU(commit("softCommit", "true"));
+      softCommit();
       checkSearcher("FORM3 update " + i);
     }
 
     // delete every doc that has a given field -> the field disappears
     addModelDoc("lonely", Map.of("lonelyfield_t", "x"));
-    assertU(commit("softCommit", "true"));
+    softCommit();
     checkSearcher("lonely added");
-    assertU(delI("lonely"));
+    client().deleteById("lonely");
     model.remove("lonely");
-    assertU(commit("expungeDeletes", "true"));
+    client().optimize();
     checkSearcher("lonely deleted");
 
-    assertU(optimize());
+    client().optimize();
     checkSearcher("optimize");
     addModelDoc("d" + nextId++, randomFields(r, 4, 300));
-    assertU(commit("softCommit", "true"));
+    softCommit();
     checkSearcher("after optimize + add");
 
-    FieldInfosReuse.Tracker trackerBeforeReload = h.getCore().getFieldInfosReuseTracker();
-    h.reload();
-    assertNotSame(
-        "A core reload must create a fresh metadata tracker",
-        trackerBeforeReload,
-        h.getCore().getFieldInfosReuseTracker());
+    FieldInfosReuse.Tracker trackerBeforeReload;
+    try (SolrCore core = core()) {
+      trackerBeforeReload = core.getFieldInfosReuseTracker();
+    }
+    solrTestRule.getCoreContainer().reload(SolrTestCaseJ4.DEFAULT_TEST_COLLECTION_NAME);
+    try (SolrCore core = core()) {
+      assertNotSame(
+          "A core reload must create a fresh metadata tracker",
+          trackerBeforeReload,
+          core.getFieldInfosReuseTracker());
+    }
     checkSearcher("after core reload");
     addModelDoc("d" + nextId++, randomFields(r, 4, 300));
-    assertU(commit("softCommit", "true"));
+    softCommit();
     checkSearcher("after reload + add");
 
     // real-time get of an uncommitted update (realtime searcher path)
     addModelDoc("rtg1", Map.of("rtgfield_s", "abc"));
-    assertJQ(req("qt", "/get", "id", "rtg1", "fl", "id,rtgfield_s"), "/doc/rtgfield_s==['abc']");
-    assertU(commit());
+    SolrDocumentList rtg =
+        client().getById(List.of("rtg1"), new SolrQuery().setFields("id", "rtgfield_s"));
+    assertEquals(1, rtg.size());
+    assertEquals(List.of("abc"), rtg.get(0).getFieldValues("rtgfield_s"));
+    hardCommit();
     checkSearcher("after rtg + commit");
 
-    FieldInfosReuse.Mode mode = FieldInfosReuse.modeFor(h.getCore());
-    long[] stats = h.getCore().getFieldInfosReuseTracker().stats();
-    if (mode != FieldInfosReuse.Mode.OFF) {
-      assertEquals("verifyMismatches", 0, stats[6]);
-      assertEquals("errors", 0, stats[7]);
-      assertTrue("merged FieldInfos must be reused at least once: " + stats[1], stats[1] > 0);
+    try (SolrCore core = core()) {
+      FieldInfosReuse.Mode mode = FieldInfosReuse.modeFor(core);
+      long[] stats = core.getFieldInfosReuseTracker().stats();
+      if (mode != FieldInfosReuse.Mode.OFF) {
+        assertEquals("verifyMismatches", 0, stats[6]);
+        assertEquals("errors", 0, stats[7]);
+        assertTrue("merged FieldInfos must be reused at least once: " + stats[1], stats[1] > 0);
+      }
     }
   }
 
   @Test
   public void testVerifyDoesNotSwallowFatalErrors() throws Exception {
-    SolrCore core = h.getCore();
-    RefCounted<SolrIndexSearcher> ref = core.getSearcher();
-    try {
-      SolrIndexSearcher searcher = ref.get();
-      FieldInfosReuse.Tracker tracker = new FieldInfosReuse.Tracker(core.getName());
-      FieldInfos merged = searcher.getFieldInfos();
-      FieldInfosReuse.FetcherFieldSets sets =
-          new FieldInfosReuse.FetcherFieldSets(
-              Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of());
-      tracker.fetcherFieldSets(merged, searcher.getSchema(), FieldInfosReuse.Mode.ON, () -> sets);
+    try (SolrCore core = core()) {
+      RefCounted<SolrIndexSearcher> ref = core.getSearcher();
+      try {
+        SolrIndexSearcher searcher = ref.get();
+        FieldInfosReuse.Tracker tracker = new FieldInfosReuse.Tracker(core.getName());
+        FieldInfos merged = searcher.getFieldInfos();
+        FieldInfosReuse.FetcherFieldSets sets =
+            new FieldInfosReuse.FetcherFieldSets(
+                Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of());
+        tracker.fetcherFieldSets(merged, searcher.getSchema(), FieldInfosReuse.Mode.ON, () -> sets);
 
-      AssertionError fatal = new AssertionError("fatal test error");
-      int[] supplierCalls = {0};
-      AssertionError thrown =
-          expectThrows(
-              AssertionError.class,
-              () ->
-                  tracker.fetcherFieldSets(
-                      merged,
-                      searcher.getSchema(),
-                      FieldInfosReuse.Mode.VERIFY,
-                      () -> {
-                        if (supplierCalls[0]++ == 0) throw fatal;
-                        return sets;
-                      }));
-      assertSame(fatal, thrown);
-      assertEquals("The failed supplier must not be retried", 1, supplierCalls[0]);
-    } finally {
-      ref.decref();
+        AssertionError fatal = new AssertionError("fatal test error");
+        int[] supplierCalls = {0};
+        AssertionError thrown =
+            expectThrows(
+                AssertionError.class,
+                () ->
+                    tracker.fetcherFieldSets(
+                        merged,
+                        searcher.getSchema(),
+                        FieldInfosReuse.Mode.VERIFY,
+                        () -> {
+                          if (supplierCalls[0]++ == 0) throw fatal;
+                          return sets;
+                        }));
+        assertSame(fatal, thrown);
+        assertEquals("The failed supplier must not be retried", 1, supplierCalls[0]);
+      } finally {
+        ref.decref();
+      }
     }
   }
 
@@ -213,87 +258,100 @@ public class TestFieldInfosReuse extends SolrTestCaseJ4 {
     return ids.get(r.nextInt(ids.size()));
   }
 
-  private void addModelDoc(String id, Map<String, String> fields) {
+  private void addModelDoc(String id, Map<String, String> fields) throws Exception {
     SolrInputDocument d = new SolrInputDocument();
     d.addField("id", id);
     fields.forEach(d::addField);
-    assertU(adoc(d));
+    client().add(d);
     model.put(id, new HashMap<>(fields));
   }
 
   /** Compares the live searcher with an independent stock computation and with the model. */
   private void checkSearcher(String when) throws Exception {
-    SolrCore core = h.getCore();
-    RefCounted<SolrIndexSearcher> ref = core.getSearcher();
-    try {
-      SolrIndexSearcher s = ref.get();
-      DirectoryReader raw = s.getRawReader();
-      // A1: per segment
-      List<org.apache.lucene.index.LeafReaderContext> live = s.getIndexReader().leaves();
-      assertEquals(when, raw.leaves().size(), live.size());
-      for (int i = 0; i < raw.leaves().size(); i++) {
-        LeafReader stockLeaf =
-            UninvertingReader.wrap(
-                raw.leaves().get(i).reader(), s.getSchema().getUninversionMapper());
+    try (SolrCore core = core()) {
+      RefCounted<SolrIndexSearcher> ref = core.getSearcher();
+      try {
+        SolrIndexSearcher s = ref.get();
+        DirectoryReader raw = s.getRawReader();
+        // A1: per segment
+        List<LeafReaderContext> live = s.getIndexReader().leaves();
+        assertEquals(when, raw.leaves().size(), live.size());
+        for (int i = 0; i < raw.leaves().size(); i++) {
+          LeafReader stockLeaf =
+              UninvertingReader.wrap(
+                  raw.leaves().get(i).reader(), s.getSchema().getUninversionMapper());
+          assertTrue(
+              when + " leaf " + i,
+              FieldInfosReuse.sameFieldInfos(
+                  stockLeaf.getFieldInfos(), live.get(i).reader().getFieldInfos()));
+        }
+        // A2: merged
+        FieldInfos stockMerged =
+            FieldInfos.getMergedFieldInfos(
+                UninvertingReader.wrap(raw, s.getSchema().getUninversionMapper()));
         assertTrue(
-            when + " leaf " + i,
-            FieldInfosReuse.sameFieldInfos(
-                stockLeaf.getFieldInfos(), live.get(i).reader().getFieldInfos()));
+            when + " merged: " + FieldInfosReuse.firstDifference(stockMerged, s.getFieldInfos()),
+            FieldInfosReuse.sameFieldInfos(stockMerged, s.getFieldInfos()));
+        // A3: fetcher sets (stock constructor = mode OFF)
+        SolrDocumentFetcher stockFetcher = new SolrDocumentFetcher(s, core.getSolrConfig(), false);
+        SolrDocumentFetcher liveFetcher = s.getDocFetcher();
+        assertEquals(when, stockFetcher.getAllStored(), liveFetcher.getAllStored());
+        assertEquals(
+            when,
+            stockFetcher.getDvsCanSubstituteStored(),
+            liveFetcher.getDvsCanSubstituteStored());
+        assertEquals(
+            when,
+            stockFetcher.getNonStoredDVsUsedAsStored(),
+            liveFetcher.getNonStoredDVsUsedAsStored());
+        assertEquals(when, stockFetcher.getNonStoredDVs(), liveFetcher.getNonStoredDVs());
+        assertEquals(
+            when,
+            stockFetcher.getNonStoredDVsWithoutCopyTargets(),
+            liveFetcher.getNonStoredDVsWithoutCopyTargets());
+        // index content vs model (committed state only)
+        assertEquals(when, model.size(), s.getIndexReader().numDocs());
+      } finally {
+        ref.decref();
       }
-      // A2: merged
-      FieldInfos stockMerged =
-          FieldInfos.getMergedFieldInfos(
-              UninvertingReader.wrap(raw, s.getSchema().getUninversionMapper()));
-      assertTrue(
-          when + " merged: " + FieldInfosReuse.firstDifference(stockMerged, s.getFieldInfos()),
-          FieldInfosReuse.sameFieldInfos(stockMerged, s.getFieldInfos()));
-      // A3: fetcher sets (stock constructor = mode OFF)
-      SolrDocumentFetcher stockFetcher = new SolrDocumentFetcher(s, core.getSolrConfig(), false);
-      SolrDocumentFetcher liveFetcher = s.getDocFetcher();
-      assertEquals(when, stockFetcher.getAllStored(), liveFetcher.getAllStored());
-      assertEquals(
-          when, stockFetcher.getDvsCanSubstituteStored(), liveFetcher.getDvsCanSubstituteStored());
-      assertEquals(when, stockFetcher.getNonStoredDVs(true), liveFetcher.getNonStoredDVs(true));
-      assertEquals(when, stockFetcher.getNonStoredDVs(false), liveFetcher.getNonStoredDVs(false));
-      assertEquals(
-          when,
-          stockFetcher.getNonStoredDVsWithoutCopyTargets(),
-          liveFetcher.getNonStoredDVsWithoutCopyTargets());
-      // index content vs model (committed state only)
-      assertEquals(when, model.size(), s.getIndexReader().numDocs());
-    } finally {
-      ref.decref();
     }
-    // all stored fields of a few docs come back via fl=* (uses the fetcher's allStored set)
+    // stored fields from a few docs come back via a query with fl=*
     int checked = 0;
     for (Map.Entry<String, Map<String, String>> e : model.entrySet()) {
       if (checked++ >= 5) break;
-      List<String> tests = new ArrayList<>();
-      for (Map.Entry<String, String> f : e.getValue().entrySet()) {
-        String n = f.getKey();
-        String v = f.getValue();
-        if (n.endsWith("_t") || n.endsWith("_s")) {
-          tests.add("//doc/*[@name='" + n + "'][.='" + v + "' or str='" + v + "']");
+      SolrQuery query = new SolrQuery("id:" + e.getKey()).setFields("*");
+      QueryResponse response = client().query(query);
+      assertEquals(when, 1, response.getResults().getNumFound());
+      SolrDocument doc = response.getResults().get(0);
+      for (Map.Entry<String, String> expected : e.getValue().entrySet()) {
+        Object actual = doc.getFieldValue(expected.getKey());
+        assertNotNull(when + " missing field " + expected.getKey(), actual);
+        if (actual instanceof Collection<?> values) {
+          assertTrue(
+              when + " missing value " + expected.getValue() + " for " + expected.getKey(),
+              values.stream().map(String::valueOf).anyMatch(expected.getValue()::equals));
         } else {
-          tests.add("//doc/*[@name='" + n + "'][.='" + v + "']");
+          assertEquals(
+              when + " field " + expected.getKey(), expected.getValue(), String.valueOf(actual));
         }
       }
-      tests.add("//result[@numFound='1']");
-      assertQ(when, req("q", "id:" + e.getKey(), "fl", "*"), tests.toArray(new String[0]));
     }
-    // sort + facet on uninverted fields still work and agree with the model
+    // sort + facet on uninverted fields still work
     Set<String> withF1 = new HashSet<>();
     for (Map.Entry<String, Map<String, String>> e : model.entrySet()) {
       if (e.getValue().containsKey("f1_s")) withF1.add(e.getKey());
     }
-    assertQ(
-        when,
-        req("q", "*:*", "rows", "0", "facet", "true", "facet.field", "f1_s", "facet.mincount", "1"),
-        "//result[@numFound='" + model.size() + "']");
-    assertQ(
-        when,
-        req("q", "f1_s:[* TO *]", "rows", "0"),
-        "//result[@numFound='" + withF1.size() + "']");
-    assertQ(when, req("q", "*:*", "sort", "f1_i asc, id asc", "rows", "1"), "//result");
+    SolrQuery facetQuery =
+        new SolrQuery("*:*").setRows(0).setFacet(true).addFacetField("f1_s").setFacetMinCount(1);
+    QueryResponse facetResponse = client().query(facetQuery);
+    assertEquals(when, model.size(), facetResponse.getResults().getNumFound());
+    SolrQuery existsQuery = new SolrQuery("f1_s:[* TO *]").setRows(0);
+    assertEquals(when, withF1.size(), client().query(existsQuery).getResults().getNumFound());
+    SolrQuery sortQuery =
+        new SolrQuery("*:*")
+            .setRows(1)
+            .addSort("f1_i", SolrQuery.ORDER.asc)
+            .addSort("id", SolrQuery.ORDER.asc);
+    assertEquals(when, 1, client().query(sortQuery).getResults().size());
   }
 }

@@ -136,6 +136,7 @@ import org.apache.solr.schema.FieldType;
 import org.apache.solr.schema.IndexSchema;
 import org.apache.solr.schema.ManagedIndexSchema;
 import org.apache.solr.schema.SimilarityFactory;
+import org.apache.solr.search.FieldInfosReuse;
 import org.apache.solr.search.QParserPlugin;
 import org.apache.solr.search.SolrIndexSearcher;
 import org.apache.solr.search.ValueSourceParser;
@@ -350,18 +351,17 @@ public class SolrCore implements SolrInfoBean, Closeable {
 
   // Per-core state for reusing per-field metadata across searcher opens. A core reload creates a
   // new SolrCore and therefore starts with a new, empty tracker.
-  private volatile org.apache.solr.search.FieldInfosReuse.Tracker fieldInfosReuseTracker;
+  private volatile FieldInfosReuse.Tracker fieldInfosReuseTracker;
   private final Object fieldInfosReuseTrackerLock = new Object();
 
   /** Per-core tracker used by SolrIndexSearcher when -Dsolr.fieldInfosReuse is enabled. */
-  public org.apache.solr.search.FieldInfosReuse.Tracker getFieldInfosReuseTracker() {
-    org.apache.solr.search.FieldInfosReuse.Tracker t = fieldInfosReuseTracker;
+  public FieldInfosReuse.Tracker getFieldInfosReuseTracker() {
+    FieldInfosReuse.Tracker t = fieldInfosReuseTracker;
     if (t == null) {
       synchronized (fieldInfosReuseTrackerLock) {
         t = fieldInfosReuseTracker;
         if (t == null) {
-          fieldInfosReuseTracker =
-              t = new org.apache.solr.search.FieldInfosReuse.Tracker(getName());
+          fieldInfosReuseTracker = t = new FieldInfosReuse.Tracker(getName());
         }
       }
     }
