@@ -1,0 +1,108 @@
+{
+  "assignment": "https://github.com/nick-boss-tech/solr/blob/f62752f631afb167e362d90884f1943340fc9995/records/assignment/fieldinfos-reuse-main-independent-review-20261207.json",
+  "board_snapshot": "f62752f631afb167e362d90884f1943340fc9995",
+  "claim": "https://github.com/nick-boss-tech/solr/blob/0c19ad6083ac75bf5d4e1948b9453db53af96e02/records/claim/fieldinfos-reuse-main-independent-review-20261207.json",
+  "design_answers": {
+    "evidence": [
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/search/SolrIndexSearcher.java#L231-L251",
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/search/FieldInfosReuse.java#L402-L432",
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/core/SolrCore.java#L352-L368",
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/core/SolrCore.java#L795-L840",
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/schema/SchemaManager.java#L227-L248"
+    ],
+    "index_schema_identity": "Use identity as a cheap generation boundary for a published, stable schema and for the A1 mapper paired with its per-schema map. Normal managed schema replacement publishes a new instance. Identity alone cannot represent mutable copy-target data used by A3, as the first finding shows. A2 depends on the already wrapped reader's leaf metadata and need not use schema identity for correctness.",
+    "mode_and_scope": "Keep both if a shared JVM needs a canary. The startup mode selects the stock path (OFF), stock comparison on cache hits with per-core disable and fallback (VERIFY), or reuse without comparison (ON). Scope limits which SolrCloud collections or standalone cores get that mode. OFF wins regardless of scope. Both properties are read once per JVM class initialization; changing deployment flags needs a restart.",
+    "reload": "Keep tracker ownership on SolrCore. Reload constructs a fresh SolrCore and starts a fresh tracker even when it reuses writer/core state or the same name. This resets cached values and the disabled flag. Old searchers keep the wrappers they were built with until close. A reload listener or explicit invalidation hook is unnecessary with this ownership. Schema changes within the same core still need correct invalidation."
+  },
+  "findings": [
+    {
+      "affected_scenario": "A standalone core with a mutable managed schema and reuse ON has cached its document-fetcher sets. A Schema API batch adds a copy rule targeting an existing non-stored DocValues field, then fails a later operation. A later searcher open reuses the merged FieldInfos because the per-field signatures are unchanged.",
+      "blocking": true,
+      "evidence": [
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/search/FieldInfosReuse.java#L609-L634",
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/search/SolrDocumentFetcher.java#L211-L232",
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchema.java#L880-L896",
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchema.java#L1462-L1468",
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/schema/IndexSchema.java#L1056-L1070",
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/schema/SchemaManager.java#L121-L144",
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/schema/SchemaManager.java#L703-L708",
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/handler/admin/api/UpgradeCoreIndex.java#L420-L443"
+      ],
+      "file": "solr/core/src/java/org/apache/solr/search/FieldInfosReuse.java",
+      "impact": "A reopened searcher can disagree with a fresh fetcher about which non-stored DocValues fields are copy targets. UpgradeCoreIndex consumes this set specifically to avoid reinserting target values during reindex; stale inclusion can duplicate values or cause an indexing error when the source is also copied.",
+      "line": 616,
+      "reasoning": "Standalone SchemaManager starts from the live schema. ManagedIndexSchema.addCopyFields uses a shallow copy that shares copyFieldTargetCounts and copyFieldsMap. Registering the rule mutates the shared target counts immediately. SchemaManager exits on the later error before publishing a replacement schema, so IndexSchema identity stays the same while isCopyFieldTarget changes. The ON hit skips computeFieldSets and can retain the old membership. VERIFY recomputes the result and can disable reuse when it sees the difference.",
+      "recommendation": "Remove caching for the copy-target-dependent classification, or make the schema data used by it immutable for the lifetime of the key. A focused regression should warm the enabled cache, retain the same schema identity across the failed batch, reopen with unchanged per-field signatures, and compare the affected set with a fresh fetcher.",
+      "severity": "HIGH"
+    },
+    {
+      "affected_scenario": "Ordinary Solr test JVMs without the opt-in system property.",
+      "blocking": false,
+      "evidence": [
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/search/FieldInfosReuse.java#L92-L101",
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/search/FieldInfosReuse.java#L116-L133",
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/test/org/apache/solr/search/TestFieldInfosReuse.java#L195-L229",
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/test/org/apache/solr/search/TestFieldInfosReuseInPlace.java#L163-L175"
+      ],
+      "file": "solr/core/src/test/org/apache/solr/search/TestFieldInfosReuse.java",
+      "impact": "The ordinary suite can pass without traversing the enabled A1/A2/A3 searcher wiring. When enabled, the end-to-end test requires an A2 hit after reload, but can pass with no demonstrated A1 or A3 hit. The separate focused runs provide useful targeted evidence.",
+      "line": 196,
+      "reasoning": "The global mode is static and defaults to OFF. Neither integration test enables it in the fixture. Both condition their assertions about cache behavior on the configured mode, and the branch adds no test-runner configuration for the property. The fatal Error test drives A3 directly with an explicit mode.",
+      "recommendation": "Make a small deterministic enabled scenario part of ordinary tests. Assert that the intended cache hits actually happen, while keeping the OFF baseline and existing embedded fixtures.",
+      "severity": "MEDIUM"
+    },
+    {
+      "affected_scenario": "A deployment supplies ON or VERIFY and a comma-only scope, for example when two optional canary names render as empty strings.",
+      "blocking": false,
+      "evidence": [
+        "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/search/FieldInfosReuse.java#L136-L154"
+      ],
+      "file": "solr/core/src/java/org/apache/solr/search/FieldInfosReuse.java",
+      "impact": "A malformed explicit canary list enables the selected mode across the node.",
+      "line": 139,
+      "reasoning": "The parser discards every empty token. modeFor interprets the resulting empty set as unrestricted, just as it does when the property is absent or blank.",
+      "recommendation": "Handle a nonblank list with no valid names separately and keep reuse OFF with a clear configuration message. Cover that case along with absent and valid scopes.",
+      "severity": "LOW"
+    }
+  ],
+  "head": "d24f2a022471d45ad3366225be1ef67ba06a92cb",
+  "id": "fieldinfos-reuse-main-independent-review-20261207-report",
+  "job": "fieldinfos-reuse-main-independent-review-20261207",
+  "recommendation": "Hold the PR. Fix the stale document-fetcher classification and cover an enabled reuse path in ordinary tests. Validate the revised head in Linux.",
+  "source": {
+    "base": "adaed2fe3cbb73e988c14b3f81da5f0b1cb7680c",
+    "branch": "nick/fieldinfos-reuse-main-pr-prep-20261207",
+    "comparison": "https://github.com/nick-boss-tech/solr/compare/adaed2fe3cbb73e988c14b3f81da5f0b1cb7680c...d24f2a022471d45ad3366225be1ef67ba06a92cb",
+    "head": "d24f2a022471d45ad3366225be1ef67ba06a92cb",
+    "repository": "nick-boss-tech/solr"
+  },
+  "source_assessment": {
+    "correctness_and_wiring": "Normal and realtime opens reopen the raw reader and pass it through the schema-based wrapper, then merge the wrapped leaves. A1 holds the mapper and its matching weak-identity map together. A2 reuses only after a stock merge proved agreement with one signature per field, stable distinct signatures and matching field numbers; the hit path still validates parent-field consistency. A3 uses immutable field-name sets and the searcher's schema; searcher-local document caches and stored-field handles keep their existing ownership. A1 and A3 use the same schema inputs as their stock counterparts even though the constructor can observe different core-latest and searcher snapshots during publication.",
+    "evidence": [
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/core/SolrCore.java#L2318-L2369",
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/uninverting/UninvertingReader.java#L183-L237",
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/uninverting/UninvertingReader.java#L276-L313",
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/search/FieldInfosReuse.java#L480-L569",
+      "https://github.com/apache/lucene/blob/releases/lucene/10.4.0/lucene/core/src/java/org/apache/lucene/index/FieldInfos.java#L185-L225",
+      "https://github.com/apache/lucene/blob/releases/lucene/10.4.0/lucene/core/src/java/org/apache/lucene/index/FieldInfos.java#L731-L770",
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/search/facet/UnInvertedField.java#L205",
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/java/org/apache/solr/search/function/OrdFieldSource.java#L94-L101"
+    ],
+    "fallback": "The A1, A2 and A3 optimization catches handle RuntimeException; the caught path disables reuse for the core and retries stock where applicable. A failure in the A3 stock miss computation propagates directly. Error bypasses the optimization catches. The fatal-error regression warms A3, injects AssertionError into a VERIFY hit and checks the same instance escapes with one supplier call. It does not directly cover A1/A2 catches or recoverable fallback.",
+    "maintenance_and_reuse": "The existing one-argument wrapper used by UnInvertedField and OrdFieldSource still computes stock metadata. The overload introduces a trusted precomputed result for the searcher only. A2 mirrors details of the Lucene 10.4.0 builder, making metadata equality across Lucene upgrades a maintenance point. Both integration tests reuse Solr's embedded rule and existing legacy-uninversion and in-place-update schemas.",
+    "ownership_and_concurrency": "The core lazily publishes one tracker with volatile double-checked initialization. Normal opens hold openSearcherLock. Tracker transitions and counters are synchronized, the disable flag is volatile, and A1 uses a concurrent weak-key map tied to the reader's mapper. Weak-key values do not point back to the FieldInfos key container. A2 retains metadata for one tracked reader and A3 one set bundle, with no retained IndexReader in the tracker. Existing reader wrappers can hold their old maps until those readers close. There is no measured heap or concurrent-reload stress result for this head."
+  },
+  "type": "report",
+  "verdict": "not_ready",
+  "verification": {
+    "coverage_limits": "The reload test exercises real core reload, tracker replacement, stock comparisons and subsequent writes/RTG with the same schema configuration. It does not change the schema or hold an old searcher open through reload. Ordinary tests do not assert collection selection, RuntimeException fallback, or active hits in all three stages. The facet and sort requests assert result counts, with no assertion on facet buckets or first sorted ID. The full suite, Docker-dependent tests, Antora/site and Javadocs/site/link checks were outside the supplied runs. There is no main-head production-scale timing or heap measurement in the assignment.",
+    "evidence": [
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/test/org/apache/solr/search/TestFieldInfosReuse.java#L169-L229",
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/test/org/apache/solr/search/TestFieldInfosReuse.java#L270-L356",
+      "https://github.com/nick-boss-tech/solr/blob/d24f2a022471d45ad3366225be1ef67ba06a92cb/solr/core/src/test/org/apache/solr/search/TestFieldInfosReuseInPlace.java#L151-L223"
+    ],
+    "independent_review": "Read-only static review of the eight-file diff at the pinned head. Fork head and upstream main matched the assignment. git diff --check passed. GitHub returned zero check runs for the fork head. No build or tests were run during the review.",
+    "supplied_earlier": "Assignment reports 3/3 each in OFF and ON before final import-only cleanup. The separate 10.1.0 port and its gate do not cover this head.",
+    "supplied_exact_head": "Assignment reports tidy passed, VERIFY focused tests 3/3 and check -x test passed across 532 tasks. No separate exact-head receipt or run logs were linked on the board."
+  }
+}
