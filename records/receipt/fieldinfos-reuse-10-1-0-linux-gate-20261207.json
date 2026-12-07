@@ -1,0 +1,153 @@
+{
+  "author_branch_modified": false,
+  "environment": {
+    "dual_lock_paths": [
+      "/workspace/tools/.gradle-phone-agent-2.lock",
+      "/workspace/tools/.gradle-0609f7968656.lock"
+    ],
+    "gradle_user_home": "/workspace/gradle-home",
+    "gradle_wrapper": "9.7.0",
+    "host_id": "phone-agent-2",
+    "hostname": "0609f7968656",
+    "java": "OpenJDK 21.0.12.1",
+    "jvm_defaults": "-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m",
+    "os": "Linux; Ubuntu 24.04 host",
+    "seed": "20261207",
+    "test_jvms": 1
+  },
+  "evidence_archive_sha256": "5f5c91ee44f15cd59cfac1250a745dedfe35a61f3baa4f4bffe12558e732b26f",
+  "evidence_record": "records/evidence/fieldinfos-reuse-10-1-0-linux-gate-20261207-evidence.json",
+  "exclusions": [
+    "Excluded :solr:solr-ref-guide:buildLocalAntoraSite (Antora site build).",
+    "Excluded :solr:solr-ref-guide:buildLocalSite (local site-build wrapper).",
+    "Excluded :solr:solr-ref-guide:checkSiteLinks (dependent link-check task).",
+    "Excluded the test task from the aggregate non-test check.",
+    "Docker was not installed or used; no Docker CLI, image-build, or container-test tasks were scheduled. Static :solr:docker metadata/licensing/source-pattern tasks appeared in the aggregate graph."
+  ],
+  "executor_stop": {
+    "active_build_runner_processes": 0,
+    "active_docker_runtime_processes": 0,
+    "active_gradle_processes": 0,
+    "both_host_locks_free": true,
+    "captured_at": "2026-12-07T15:41:50Z",
+    "temporary_check_clone_removed": true
+  },
+  "gate": "fieldinfos-reuse-10-1-0-linux-gate-20261207",
+  "head": "cc21e6dfadc8bfa80aa1c6a87f27933187936937",
+  "id": "fieldinfos-reuse-10-1-0-linux-gate-20261207",
+  "job": "fieldinfos-reuse-10-1-0-linux-gate-20261207",
+  "public_pr_or_jira_write_made": false,
+  "recorded_at": "2026-12-07T15:42:43Z",
+  "resource_monitor": {
+    "final_free_disk_gib_approx": 23,
+    "finite_timeout_seconds": 3600,
+    "heartbeat_seconds": 30,
+    "lowest_observed_free_inode_pct": 32.34,
+    "lowest_observed_free_inodes": 604092,
+    "stop_floor_free_inode_pct": 15,
+    "total_inodes": 1868096
+  },
+  "results": {
+    "aggregate_non_test_check": {
+      "attempts": [
+        {
+          "cause": "The RAT helper checks whether .git is a directory. A linked worktree stores .git as a file, so its Git-index detection returned unavailable and it scanned files excluded for Git checkouts (e.g. .github, dev-docs, AGENTS.md).",
+          "driver_log_sha256": "9c43e51b147e4f1ca01613f12421ae7080b5628d79de7b6650d110078cef5a57",
+          "duration": "40s",
+          "exit_code": 1,
+          "failure_task": ":rat",
+          "runner": "linked-worktree"
+        },
+        {
+          "actionable_tasks_executed": 524,
+          "driver_log_sha256": "7a13b951ed1967893fe5af9de80df43e490755d06918b9e34a5f812899ec3106",
+          "duration": "4m",
+          "exit_code": 1,
+          "failure": "Line-wrap formatting violations in six patch-modified Java files: SolrCore.java, SlowCompositeReaderWrapper.java, FieldInfosReuse.java, SolrDocumentFetcher.java, SolrIndexSearcher.java, and UninvertingReader.java.",
+          "failure_task": ":solr:core:spotlessJavaCheck",
+          "format_task_run": false,
+          "runner": "clean-detached-full-clone-with-real-git-directory",
+          "source_changes_made": false,
+          "source_head": "cc21e6dfadc8bfa80aa1c6a87f27933187936937"
+        }
+      ],
+      "command": "check -x test -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks",
+      "exit_code": 1
+    },
+    "focused_tests": [
+      {
+        "command": "./gradlew --no-daemon :solr:core:test --tests org.apache.solr.search.TestFieldInfosReuse --tests org.apache.solr.search.TestFieldInfosReuseInPlace -Ptests.seed=20261207 -Ptests.jvms=1 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m'",
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 2
+        },
+        "driver_log": "/workspace/gates/publication/fieldinfos-reuse-10-1-0-linux-gate-20261207/logs/focused-default-off.driver.log",
+        "driver_log_sha256": "1f14b7ef077087b717a36eee83d284790d6cb84cd5ef1c1352c951eb5c396de3",
+        "duration": "1m59s",
+        "exit_code": 0,
+        "junit_archive_note": "The original passing run's XML was overwritten by later modes. A same-command, same-seed replay (exit 0; 58s; same 2/0/0/0 counts) was used for the archived default-OFF XML. Its driver log is focused-default-off-evidence-replay.driver.log.",
+        "mode": "default-OFF"
+      },
+      {
+        "class_counts": {
+          "TestFieldCacheReopen": 1,
+          "TestFieldInfosReuse": 1,
+          "TestFieldInfosReuseInPlace": 1,
+          "TestUninvertingReader": 7
+        },
+        "command": "./gradlew --no-daemon :solr:core:test --tests org.apache.solr.search.TestFieldInfosReuse --tests org.apache.solr.search.TestFieldInfosReuseInPlace --tests org.apache.solr.uninverting.TestUninvertingReader --tests org.apache.solr.uninverting.TestFieldCacheReopen -Ptests.seed=20261207 -Ptests.jvms=1 '-Ptests.jvmargs=-Dsolr.fieldInfosReuse=verify -XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m'",
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 10
+        },
+        "driver_log": "/workspace/gates/publication/fieldinfos-reuse-10-1-0-linux-gate-20261207/logs/focused-verify.driver.log",
+        "driver_log_sha256": "856fa3406cabb0d433c566ad78f37c4349545d55923d737837ac810341822977",
+        "duration": "1m04s",
+        "exit_code": 0,
+        "mode": "VERIFY"
+      },
+      {
+        "class_counts": {
+          "TestFieldCacheReopen": 1,
+          "TestFieldInfosReuse": 1,
+          "TestFieldInfosReuseInPlace": 1,
+          "TestUninvertingReader": 7
+        },
+        "command": "./gradlew --no-daemon :solr:core:test --tests org.apache.solr.search.TestFieldInfosReuse --tests org.apache.solr.search.TestFieldInfosReuseInPlace --tests org.apache.solr.uninverting.TestUninvertingReader --tests org.apache.solr.uninverting.TestFieldCacheReopen -Ptests.seed=20261207 -Ptests.jvms=1 '-Ptests.jvmargs=-Dsolr.fieldInfosReuse=on -XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m'",
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 10
+        },
+        "driver_log": "/workspace/gates/publication/fieldinfos-reuse-10-1-0-linux-gate-20261207/logs/focused-on.driver.log",
+        "driver_log_sha256": "c2818aada33902219623684933d1211c30db89795d1ac2c004a80b167172dfe2",
+        "duration": "55s",
+        "exit_code": 0,
+        "mode": "ON"
+      }
+    ]
+  },
+  "source": {
+    "baseline_tag": "releases/solr/10.1.0",
+    "baseline_tag_commit": "749712b71940c9f96d824c533f32f5c56dcd3924",
+    "branch": "fieldinfos-reuse-10.1.0",
+    "head": "cc21e6dfadc8bfa80aa1c6a87f27933187936937",
+    "one_commit_on_top_of_baseline": true,
+    "parent": "749712b71940c9f96d824c533f32f5c56dcd3924",
+    "patch_diff_sha256": "ba162ad3b8df0a9bf01918c584f3cdbcf8fa391f679baeb04361d94ab2b042d5",
+    "repository": "Ujefmalek/solr"
+  },
+  "source_worktree_clean": true,
+  "type": "receipt",
+  "verdict": "failed",
+  "warnings": [
+    "The test JVMs printed Security Manager deprecation and CLDR/URLPermission warnings; all selected test methods still passed with zero errors.",
+    "The aggregate check stopped at Spotless. Tasks scheduled after the failing task are not claimed as passing.",
+    "Error Prone was skipped by the local build because the run was not inside CI; it was not enabled by the gate plan."
+  ]
+}
