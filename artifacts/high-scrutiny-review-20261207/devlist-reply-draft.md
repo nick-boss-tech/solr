@@ -31,7 +31,7 @@ triage bot, which could quote the reason in its comment; the compiled
 list is the input it would need. I kept the bot change out of the
 example so the marking scheme can be judged on its own.
 
-If the shape looks right, I will file a Jira and open the example as a
-PR. Does this match what you pictured?
+I have filed SOLR-18730 for this and will open the example as a PR
+against it. Does the shape match what you pictured?
 
 Nick
