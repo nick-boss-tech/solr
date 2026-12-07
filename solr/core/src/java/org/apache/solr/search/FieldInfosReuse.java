@@ -46,7 +46,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * PATCH (FieldInfosReuse): avoid re-computing per-field metadata for every segment on every searcher open.
+ * Avoid re-computing per-field metadata for every segment on every searcher open.
  *
  * <p>Stock Solr does three full passes over all fields of all segments every time a searcher is
  * opened (i.e. on every soft commit):
@@ -66,21 +66,23 @@ import org.slf4j.LoggerFactory;
  *
  * <ul>
  *   <li>{@code -Dsolr.fieldInfosReuse=off|verify|on} (default {@code off} = 100% stock behaviour).
- *       {@code verify} = whenever a cached result would be reused, ALSO compute the stock result
- *       and compare them field by field; the cached object is used only if it is identical in
- *       content, otherwise the stock result is used and an ERROR is logged. {@code on} = use the
- *       reuse result.
+ *       {@code off} is the safe default and rollback switch; {@code verify} also computes and
+ *       compares the stock result whenever a cached result would be reused; {@code on} uses the
+ *       reuse result without that comparison.
  *   <li>{@code -Dsolr.fieldInfosReuse.collections=forms,other} (optional) = only these collections
  *       (standalone mode: core names). Empty/absent = all collections.
  * </ul>
  *
- * Any unexpected exception inside the patch logic is logged and the stock path is used.
+ * <p>The global mode controls safety and verification; the optional collection list scopes a canary
+ * rollout. These controls serve different purposes. Unexpected runtime exceptions in the
+ * optimization are logged and fall back to the stock path; fatal JVM errors are allowed to
+ * propagate.
  */
 public final class FieldInfosReuse {
 
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  /** Patch modes. */
+  /** Operating modes for the reuse optimization. */
   public enum Mode {
     OFF,
     VERIFY,
@@ -101,7 +103,7 @@ public final class FieldInfosReuse {
   static {
     if (log.isInfoEnabled()) {
       log.info(
-          "FieldInfosReuse patch loaded: {}={} {}={}",
+          "FieldInfosReuse configuration: {}={} {}={}",
           MODE_PROP,
           MODE,
           COLLECTIONS_PROP,
@@ -124,7 +126,9 @@ public final class FieldInfosReuse {
         return Mode.OFF;
       default:
         log.error(
-            "Unknown value '{}' for -D{} (expected off|verify|on); patch stays OFF", v, MODE_PROP);
+            "Unknown value '{}' for -D{} (expected off|verify|on); FieldInfosReuse stays OFF",
+            v,
+            MODE_PROP);
         return Mode.OFF;
     }
   }
@@ -136,7 +140,7 @@ public final class FieldInfosReuse {
     return Collections.unmodifiableSet(s);
   }
 
-  /** The mode that applies to this core (OFF if the patch is disabled or not listed). */
+  /** The mode that applies to this core (OFF if reuse is disabled or this core is not listed). */
   public static Mode modeFor(SolrCore core) {
     if (MODE == Mode.OFF || core == null) return Mode.OFF;
     if (COLLECTIONS.isEmpty()) return MODE;
@@ -341,7 +345,9 @@ public final class FieldInfosReuse {
 
     private final String coreName;
 
-    /** The schema the cached data was computed with. Any schema change resets all state. */
+    /**
+     * Schema identity scopes all cached data; a schema change resets every schema-dependent cache.
+     */
     private IndexSchema schema;
 
     /**
@@ -374,7 +380,7 @@ public final class FieldInfosReuse {
     private FetcherFieldSets fetcherSets;
 
     /**
-     * Fail-safe: set on the first VERIFY mismatch or unexpected exception. From then on this core
+     * Fail-safe: set on the first VERIFY mismatch or unexpected runtime exception. This core then
      * uses the stock code path for A1, A2 and A3 until the core is reloaded or Solr is restarted.
      */
     private volatile boolean disabled = false;
@@ -434,7 +440,7 @@ public final class FieldInfosReuse {
       verifyMismatches++;
       disable();
       log.error(
-          "[{}] FieldInfosReuse VERIFY MISMATCH in {}: {} -- stock result used and the patch is now"
+          "[{}] FieldInfosReuse VERIFY MISMATCH in {}: {} -- stock result used and reuse is now"
               + " DISABLED for this core until reload/restart. Please report this.",
           coreName,
           what,
@@ -445,8 +451,8 @@ public final class FieldInfosReuse {
       errors++;
       disable();
       log.error(
-          "[{}] FieldInfosReuse error in {} -- stock result used and the patch is now DISABLED for"
-              + " this core until reload/restart",
+          "[{}] FieldInfosReuse error in {} -- stock result used and reuse is now DISABLED for this"
+              + " core until reload/restart",
           coreName,
           what,
           t);
@@ -481,8 +487,8 @@ public final class FieldInfosReuse {
       try {
         resetIfSchemaChanged(s);
         result = computeMerged(reader, mode);
-      } catch (Throwable t) {
-        recordError("mergedFieldInfos", t);
+      } catch (RuntimeException e) {
+        recordError("mergedFieldInfos", e);
         result = FieldInfos.getMergedFieldInfos(reader); // stock: same result or same exception
       }
       if (SUMMARY_EVERY > 0 && opens % SUMMARY_EVERY == 0) logSummary();
@@ -618,8 +624,8 @@ public final class FieldInfosReuse {
           a3Reused++;
           return fetcherSets;
         }
-      } catch (Throwable t) {
-        recordError("fetcherFieldSets", t);
+      } catch (RuntimeException e) {
+        recordError("fetcherFieldSets", e);
         return compute.get();
       }
       FetcherFieldSets stock = compute.get();

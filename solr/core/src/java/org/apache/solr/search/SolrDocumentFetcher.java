@@ -170,8 +170,8 @@ public class SolrDocumentFetcher {
     // lazy loading makes no sense if we don't have a `documentCache`
     this.enableLazyFieldLoading = solrConfig.enableLazyFieldLoading && documentCache != null;
 
-    // PATCH (FieldInfosReuse): the per-field classification below only depends on the merged FieldInfos
-    // and the schema; reuse the previous searcher's result when both are the same objects.
+    // The per-field classification below depends only on the merged FieldInfos and schema; reuse
+    // the previous searcher's result when both objects are the same.
     final FieldInfosReuse.FetcherFieldSets sets;
     if (fieldInfosReuseMode != FieldInfosReuse.Mode.OFF && searcher.getCore() != null) {
       sets =

@@ -231,7 +231,7 @@ public class SolrIndexSearcher extends IndexSearcher implements Closeable, SolrI
   private static DirectoryReader wrapReader(SolrCore core, DirectoryReader reader)
       throws IOException {
     assert reader != null;
-    // PATCH (FieldInfosReuse): optionally reuse per-segment uninverted FieldInfos (see FieldInfosReuse)
+    // Optionally reuse per-segment uninverted FieldInfos (see FieldInfosReuse).
     final FieldInfosReuse.Mode fieldInfosReuseMode = FieldInfosReuse.modeFor(core);
     if (fieldInfosReuseMode != FieldInfosReuse.Mode.OFF) {
       final IndexSchema latestSchema = core.getLatestSchema();
@@ -411,7 +411,7 @@ public class SolrIndexSearcher extends IndexSearcher implements Closeable, SolrI
     this.directoryFactory = directoryFactory;
     this.reader = (DirectoryReader) super.readerContext.reader();
     this.rawReader = r;
-    // PATCH (FieldInfosReuse): optionally reuse the merged FieldInfos of the previous searcher
+    // Optionally reuse the merged FieldInfos of the previous searcher.
     final FieldInfosReuse.Mode fieldInfosReuseMode = FieldInfosReuse.modeFor(core);
     if (fieldInfosReuseMode != FieldInfosReuse.Mode.OFF) {
       this.leafReader =

@@ -95,10 +95,9 @@ public final class SlowCompositeReaderWrapper extends LeafReader {
   }
 
   /**
-   * PATCH (FieldInfosReuse): like {@link #wrap(IndexReader)} but uses the given merged FieldInfos instead
-   * of computing {@code FieldInfos.getMergedFieldInfos(reader)} again. The caller guarantees it is
-   * identical in content to what getMergedFieldInfos would return. {@code null} = compute it (stock
-   * behaviour).
+   * Like {@link #wrap(IndexReader)} but uses the given merged FieldInfos instead of computing
+   * {@code FieldInfos.getMergedFieldInfos(reader)} again. The caller guarantees it is identical in
+   * content to what getMergedFieldInfos would return. {@code null} = compute it (stock behaviour).
    */
   public static LeafReader wrap(IndexReader reader, FieldInfos precomputedMergedFieldInfos) {
     if (reader instanceof CompositeReader compositeReader) {
