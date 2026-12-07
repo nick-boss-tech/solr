@@ -2,16 +2,17 @@
 
 Suggested PR title (the Jira number replaces XXXXX once Nick posts the ticket):
 
-SOLR-XXXXX: Add HIGH-SCRUTINY markers, a compiled list, and a PR label for sensitive files
+SOLR-XXXXX: Flag high-scrutiny files in PR review
 
 Suggested changelog fragment, to be added as changelog/unreleased/SOLR-XXXXX.yml
 once the ticket exists:
 
 ```yaml
 title: >
-  Sensitive files can now be flagged for extra review attention with a
-  HIGH-SCRUTINY marker. The markers compile into a checked list, and pull
-  requests touching a listed file or path get a high-scrutiny label.
+  Sensitive files can now be flagged for extra attention in PR review
+  with a HIGH-SCRUTINY marker. The markers compile into a checked list,
+  and pull requests touching a listed file or path are flagged with a
+  high-scrutiny label.
 type: other
 authors:
   - name: Nick Shanin
