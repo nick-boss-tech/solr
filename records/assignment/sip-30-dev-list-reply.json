@@ -1,0 +1,148 @@
+{
+  "completion_criteria": "The owner has a checked draft and evidence for a decision on sending. Refresh the wiki revision and thread before sending if authorized. Keep the response on the existing discussion.",
+  "created_on": "2026-12-07",
+  "deliverables": [
+    "Complete reply draft in reply_draft.body.",
+    "Source-pinned reasoning and evidence in research.findings.",
+    "A refreshed thread check and Nick’s review before any mailing-list publication."
+  ],
+  "id": "sip-30-dev-list-reply",
+  "intended_host": "Any host with access to the public Solr source and mailing-list archive",
+  "job": "sip-30-dev-list-reply",
+  "publication": {
+    "authorization": "The user authorized publication of this coordination record. A separate direct instruction from Nick is required to send the email.",
+    "channel": "dev@solr.apache.org",
+    "state": "unsent"
+  },
+  "reply_draft": {
+    "body": "Hi Ivan,\n\nI'd start with the binding utility and one non-security pilot. I'd keep the existing loaders in charge of initialization while we settle the binding rules. The cache path, for example, passes a regenerator and warm-state object through init. I'd like the first change to be small enough that we can test the contract without moving those lifecycle steps.\n\n1 and 6. I'd add a separate interface with an explicit Class<T> configClass(). Dropping the MapWriter bound changes the JVM signature of configure from configure(MapWriter) to configure(Object). A plugin JAR compiled against the current interface can fail with AbstractMethodError. Changing the public PluginMeta.config field type also breaks compiled SolrJ callers that access it. Can we keep both signatures and store the raw config separately?\nhttps://github.com/apache/solr/blob/b95d7aff756/solr/core/src/java/org/apache/solr/api/ConfigurablePlugin.java#L27-L34\nhttps://github.com/apache/solr/blob/b95d7aff756/solr/solrj/src/java/org/apache/solr/client/solrj/request/beans/PluginMeta.java#L40-L45\n\n2. I'd reject unknown fields for classes that explicitly opt in. I'd keep today's behavior for existing cluster plugins and for subclasses that only inherit the contract. I'd skip a global opt-out. Each bundled migration should test its existing configs and document any newly rejected settings.\n\n3 and 4. I'd use a dedicated Jackson mapper after Solr normalizes the input. Solr should define which scalar conversions it accepts and how missing values differ from null. One namespace for XML attributes and child arguments seems reasonable if each loader identifies the metadata it consumes and the binder rejects collisions. The JSON PluginInfo constructor currently puts argument keys in both views, so the typed binder needs to read that payload once.\nhttps://github.com/apache/solr/blob/b95d7aff756/solr/core/src/java/org/apache/solr/core/PluginInfo.java#L120-L149\n\n5. I'd accept both repeated XML entries and an explicit array for a declared list, in source order. The shipped config repeats valueClass inside a typeMapping too. I'd apply the rule at each typed object boundary and keep duplicate-preserving sections such as appends on their existing path. I'd test the same list through solr.xml and cluster properties. The solr.xml cluster-plugin adapter calls asMap(0) before the binder could distinguish a repeat from an explicit array.\nhttps://github.com/apache/solr/blob/b95d7aff756/solr/server/solr/configsets/_default/conf/solrconfig.xml#L858-L885\n\nCould the SIP also specify when a bad edit is rejected? The Config API initializes a candidate from the command, while actual request-handler loading applies initParams first. I'd test both paths before migrating handlers, and cover security edits and reloads before making those plugins strict.\n\nThanks,\nNick\n\nI used Codex to help trace the code and draft this reply.",
+    "subject": "Re: [DISCUSS] SIP-30: Typed plugin configuration",
+    "thread": "https://lists.apache.org/thread/hgf54npwgrw2cjfw83w2s3rzdlkx5th4"
+  },
+  "requested_by": "Nick Shanin",
+  "research": {
+    "contribution_guidance": [
+      "https://www.apache.org/legal/generative-tooling.html",
+      "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/dev-docs/how-to-contribute.adoc#L63-L72"
+    ],
+    "findings": [
+      {
+        "finding": "Dropping the MapWriter bound changes the erased configure descriptor. Changing the public PluginMeta.config field from MapWriter to Map changes its field descriptor. In-tree code also reads the latter through ApiInfo.getInfo().config. Keeping the JSON API payload stable leaves both Java compatibility issues outstanding.",
+        "recommendation": "Keep both signatures. Add a separate opt-in interface for plain classes and records with an explicit Class<T> configClass() method. Keep raw configuration in the loader. Document how concrete classes opt in independently of whether they inherit a declaration. An explicit class token avoids relying on the existing generic-interface walk and its direct cast of the type argument to Class.",
+        "sources": [
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/api/ConfigurablePlugin.java#L23-L35",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/solrj/src/java/org/apache/solr/client/solrj/request/beans/PluginMeta.java#L35-L52",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/test/org/apache/solr/api/NodeConfigClusterPluginsSourceTest.java#L74-L92",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/api/ContainerPluginsRegistry.java#L460-L481",
+          "https://docs.oracle.com/javase/specs/jls/se21/html/jls-13.html"
+        ],
+        "topic": "Java compatibility and type declaration (questions 1 and 6)"
+      },
+      {
+        "finding": "The existing ContainerPluginsRegistry mapper ignores unknown properties. Existing implementations of ConfigurablePlugin are already opt-in to that legacy contract. Turning on strictness just because a class implements it would change their behavior without a migration.",
+        "recommendation": "Reject unknown keys for concrete plugins that explicitly opt into the new contract. Preserve legacy configuration for existing implementations and subclasses that only inherit the contract. Skip a global switch. Exercise existing configurations and document any newly rejected settings per migrated plugin.",
+        "sources": [
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/api/ContainerPluginsRegistry.java#L75-L80",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/api/ContainerPluginsRegistry.java#L442-L455",
+          "https://solr.apache.org/guide/solr/latest/upgrade-notes/major-changes-in-solr-10.html"
+        ],
+        "topic": "Unknown keys (question 2)"
+      },
+      {
+        "finding": "XML PluginInfo retains attributes and child arguments separately. Its JSON constructor copies the full payload into attributes and most keys into initArgs. Treating both JSON views as user input creates artificial collisions. Existing loaders consume different metadata.",
+        "recommendation": "Use a dedicated Jackson mapper after source-specific normalization. Specify coercion, null and missing values, defaults and validation errors as part of the Solr contract. Merge XML attributes and child arguments for typed fields after removing loader metadata. Reject real collisions and keep nested plugin declarations outside that namespace.",
+        "sources": [
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/core/PluginInfo.java#L99-L160",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/util/SolrJacksonAnnotationInspector.java",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/search/CacheConfig.java#L101-L170"
+        ],
+        "topic": "Binding and namespaces (questions 3 and 4)"
+      },
+      {
+        "finding": "The shipped _default defines five typeMapping entries. One contains two valueClass entries. The processor applies mappings in order and expects each legacy getAll entry to be a NamedList, so a single arr is a different shape during a dual-hook migration. The solr.xml cluster adapter already folds with NamedList.asMap(0). That method can reuse and append to the first list value. A binder that receives only the resulting map loses the original form.",
+        "recommendation": "Accept repeated XML entries and explicit arrays for declared lists, including nested typed objects. Preserve element order and reject ambiguous mixtures and scalar duplicates. Keep duplicate-preserving NamedList and SolrParams sections on their existing path. Normalize before the solr.xml adapter collapses shape. Use arrays for JSON lists and handle any JSON duplicate detection before parsing into maps. Keep the legacy PluginInfo shape for unmigrated consumers.",
+        "sources": [
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/server/solr/configsets/_default/conf/solrconfig.xml#L858-L885",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/update/processor/AddSchemaFieldsUpdateProcessorFactory.java#L185-L225",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/api/NodeConfigClusterPluginsSource.java#L70-L86",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/solrj/src/java/org/apache/solr/common/util/NamedList.java#L326-L350",
+          "https://www.rfc-editor.org/rfc/rfc8259#section-4"
+        ],
+        "topic": "Ordered lists and legacy input (question 5)"
+      },
+      {
+        "finding": "PluginBag and SolrCore differ in dispatch and handler bookkeeping. CacheConfig passes a regenerator and warm state to init and stores the returned state. The Config API initializes a candidate from command data, while real request-handler loading applies shared initParams first. The security edit path writes version metadata and then reloads. The cluster edit API already validates a candidate before persistence.",
+        "recommendation": "Start with a binder utility and one non-security pilot. Keep lifecycle hooks and their ordering with the loaders until behavior is covered. Spell out failure timing and test edits, lazy first use, and reload behavior. For security, test persisted metadata, valid existing configs and failure reporting before applying strictness.",
+        "sources": [
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/core/PluginBag.java#L132-L148",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/core/SolrCore.java#L986-L1008",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/search/CacheConfig.java#L160-L170",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/handler/SolrConfigHandler.java#L482-L547",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/core/RequestHandlers.java#L108-L147",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/handler/admin/SecurityConfHandler.java#L127-L153",
+          "https://github.com/apache/solr/blob/b95d7aff75602ea6427eadd7dfba39bd4fcd29d7/solr/core/src/java/org/apache/solr/handler/admin/ContainerPluginsApi.java#L72-L140"
+        ],
+        "topic": "Initialization and runtime changes"
+      }
+    ],
+    "proposal": {
+      "revision": 4,
+      "state_at_review": "Under Discussion",
+      "target_release": "11.0",
+      "url": "https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=467437631"
+    },
+    "related_work": [
+      {
+        "name": "SIP-22 step 8",
+        "relevance": "Proposes unique root keys. SIP-30 needs to state how the typed list exception refines this rule and where legacy inputs retain repeated keys.",
+        "url": "https://cwiki.apache.org/confluence/spaces/SOLR/pages/340036504/SIP-22+NamedList+Reduction"
+      },
+      {
+        "name": "David Smiley’s December 2023 discussion",
+        "relevance": "Discusses a general interface and a conversion utility. David leaned toward the utility approach.",
+        "url": "https://lists.apache.org/thread/0rbjyzlmfvj067kgr2krz5k0xrmqkch8"
+      },
+      {
+        "name": "SOLR-6999",
+        "relevance": "Originally proposed consolidating on PluginInfoInitialized. The 2024 follow-up raised typed structures as a separate goal.",
+        "url": "https://issues.apache.org/jira/browse/SOLR-6999"
+      },
+      {
+        "name": "SOLR-14977",
+        "relevance": "Introduced typed container plugin configuration.",
+        "url": "https://issues.apache.org/jira/browse/SOLR-14977"
+      },
+      {
+        "name": "SOLR-15782",
+        "relevance": "Provides the context for local solr.xml configuration of node plugins.",
+        "url": "https://issues.apache.org/jira/browse/SOLR-15782"
+      }
+    ],
+    "thread_state": "The public archive contained Ivan’s opening post and zero replies at the last check on December 7, 2026.",
+    "verification": {
+      "limits": "Source review and a standalone linkage check only. No Solr build, integration tests or Linux gate were run. The review proposes design changes and contains no Solr patch.",
+      "source_review": "The review used the full SIP revision, upstream source at the recorded head, public list context, JIRA history, and the linked Java and JSON standards.",
+      "standalone_java_check": {
+        "method": "With Java 21, compile a plugin and a field-reading caller against small stubs of the current declarations. Compile the proposed declarations and a new interface caller separately. Inspect both sets of descriptors with javap -s and run against the new API without recompiling the old classes.",
+        "observed": [
+          "The method descriptor changed from (LMapWriter;)V to (Ljava/lang/Object;)V. The new caller raised AbstractMethodError invoking configure on the old plugin.",
+          "The field descriptor changed from LMapWriter; to Ljava/util/Map;. The old caller raised NoSuchFieldError."
+        ]
+      }
+    }
+  },
+  "scope": "Review the proposed Solr 11 plugin configuration contract and prepare a reply on Ivan Šarić’s existing dev@solr.apache.org thread.",
+  "source": {
+    "branch": "main",
+    "head": "b95d7aff75602ea6427eadd7dfba39bd4fcd29d7",
+    "repository": "apache/solr"
+  },
+  "status": "draft-ready-for-review",
+  "summary": "Review and finalize a Solr dev-list reply on SIP-30 typed plugin configuration",
+  "tags": [
+    "design-review",
+    "mailing-list",
+    "plugin-configuration"
+  ],
+  "type": "assignment"
+}
