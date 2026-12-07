@@ -32,9 +32,9 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * PATCH (FieldInfosReuse): {@link FieldInfosReuse} with a schema version 1.7 (Solr 10 default:
- * uninvertible=false, docValues=true) and in-place (docValues-only) atomic updates, which give
- * segments new FieldInfos objects with a new docValues generation.
+ * Tests {@link FieldInfosReuse} with a schema version 1.7 (Solr 10 default: uninvertible=false,
+ * docValues=true) and in-place (docValues-only) atomic updates, which give segments new FieldInfos
+ * objects with a new docValues generation.
  */
 public class TestFieldInfosReuseInPlace extends SolrTestCaseJ4 {
 
@@ -101,8 +101,8 @@ public class TestFieldInfosReuseInPlace extends SolrTestCaseJ4 {
       assertEquals("errors", 0, stats[7]);
       // No reuse assertion here: an in-place update of a docValues-only field that a segment did
       // not have gives that field a different field number in that segment. Lucene's merged result
-      // depends on those numbers, so the patch (correctly) recomputes with the stock code while
-      // such segments exist ("multiSignature"). Correctness is what this test checks.
+      // depends on those numbers, so the optimization correctly recomputes in this case
+      // ("multiSignature"). Correctness is what this test checks.
     }
   }
 

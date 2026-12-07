@@ -184,10 +184,10 @@ public class UninvertingReader extends FilterLeafReader {
   }
 
   /**
-   * PATCH (FieldInfosReuse): like {@link #wrap(DirectoryReader, Function)} but reuses the per-segment
-   * uninverted FieldInfos from {@code tracker}'s cache when the segment's own FieldInfos object is
-   * the same one seen before. The cache belongs to one schema (the tracker clears it when the
-   * schema object changes), so the mapping function result is identical for a cache hit.
+   * Like {@link #wrap(DirectoryReader, Function)} but reuses the per-segment uninverted FieldInfos
+   * from {@code tracker}'s cache when the segment's own FieldInfos object is the same one seen
+   * before. The cache belongs to one schema (the tracker clears it when the schema object changes),
+   * so the mapping function result is identical for a cache hit.
    */
   public static DirectoryReader wrap(
       DirectoryReader in,
@@ -270,9 +270,8 @@ public class UninvertingReader extends FilterLeafReader {
   }
 
   /**
-   * PATCH (FieldInfosReuse): cache-aware variant of {@link #wrap(LeafReader, Function)}. Produces a reader
-   * whose FieldInfos are identical in content to the stock result. Any exception falls back to the
-   * stock path.
+   * Cache-aware variant of {@link #wrap(LeafReader, Function)}. Produces a reader whose FieldInfos
+   * are identical in content to the stock result. Runtime exceptions fall back to the stock path.
    */
   static LeafReader wrapCached(
       LeafReader in,
@@ -301,15 +300,15 @@ public class UninvertingReader extends FilterLeafReader {
               stock == null || cached == FieldInfosReuse.NO_WRAP
                   ? "wrap/no-wrap decision differs"
                   : FieldInfosReuse.firstDifference((FieldInfos) cached, stock));
-          cached = stock == null ? FieldInfosReuse.NO_WRAP : stock; // stock result; patch disabled
+          cached = stock == null ? FieldInfosReuse.NO_WRAP : stock; // stock result; reuse disabled
         }
       }
       if (tracker != null) tracker.countA1(hit);
       return cached == FieldInfosReuse.NO_WRAP
           ? in
           : new UninvertingReader(in, mapping, (FieldInfos) cached);
-    } catch (Throwable t) {
-      if (tracker != null) tracker.recordError("UninvertingReader.wrapCached", t);
+    } catch (RuntimeException e) {
+      if (tracker != null) tracker.recordError("UninvertingReader.wrapCached", e);
       return wrap(in, mapping);
     }
   }

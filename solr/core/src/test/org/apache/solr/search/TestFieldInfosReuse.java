@@ -35,7 +35,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * PATCH (FieldInfosReuse): end-to-end check of {@link FieldInfosReuse} through a real SolrCore.
+ * End-to-end check of {@link FieldInfosReuse} through a real SolrCore.
  *
  * <p>After every commit (soft and hard, adds/updates/deletes/new fields/optimize/reload) the
  * searcher's per-segment and merged FieldInfos and the SolrDocumentFetcher field sets must be
@@ -133,7 +133,12 @@ public class TestFieldInfosReuse extends SolrTestCaseJ4 {
     assertU(commit("softCommit", "true"));
     checkSearcher("after optimize + add");
 
+    FieldInfosReuse.Tracker trackerBeforeReload = h.getCore().getFieldInfosReuseTracker();
     h.reload();
+    assertNotSame(
+        "A core reload must create a fresh metadata tracker",
+        trackerBeforeReload,
+        h.getCore().getFieldInfosReuseTracker());
     checkSearcher("after core reload");
     addModelDoc("d" + nextId++, randomFields(r, 4, 300));
     assertU(commit("softCommit", "true"));
@@ -151,6 +156,40 @@ public class TestFieldInfosReuse extends SolrTestCaseJ4 {
       assertEquals("verifyMismatches", 0, stats[6]);
       assertEquals("errors", 0, stats[7]);
       assertTrue("merged FieldInfos must be reused at least once: " + stats[1], stats[1] > 0);
+    }
+  }
+
+  @Test
+  public void testVerifyDoesNotSwallowFatalErrors() throws Exception {
+    SolrCore core = h.getCore();
+    RefCounted<SolrIndexSearcher> ref = core.getSearcher();
+    try {
+      SolrIndexSearcher searcher = ref.get();
+      FieldInfosReuse.Tracker tracker = new FieldInfosReuse.Tracker(core.getName());
+      FieldInfos merged = searcher.getFieldInfos();
+      FieldInfosReuse.FetcherFieldSets sets =
+          new FieldInfosReuse.FetcherFieldSets(
+              Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of());
+      tracker.fetcherFieldSets(merged, searcher.getSchema(), FieldInfosReuse.Mode.ON, () -> sets);
+
+      AssertionError fatal = new AssertionError("fatal test error");
+      int[] supplierCalls = {0};
+      AssertionError thrown =
+          expectThrows(
+              AssertionError.class,
+              () ->
+                  tracker.fetcherFieldSets(
+                      merged,
+                      searcher.getSchema(),
+                      FieldInfosReuse.Mode.VERIFY,
+                      () -> {
+                        if (supplierCalls[0]++ == 0) throw fatal;
+                        return sets;
+                      }));
+      assertSame(fatal, thrown);
+      assertEquals("The failed supplier must not be retried", 1, supplierCalls[0]);
+    } finally {
+      ref.decref();
     }
   }
 
