@@ -1,0 +1,197 @@
+{
+  "before_posting": [
+    "Win and verify the canonical claim. Refresh each PR's status, head, exact diff, current CI, prior reviews, and inline discussion. Reconcile any equivalent thread or intervening fix. Require the checked-out or fetched revision to match the live head used for the audit.",
+    "Record evidence and a verdict for all seven premises, including candidates that were fixed, duplicated, disproved, or remain unverified. Compare the base when assigning cause. Distinguish source reasoning, public CI, author-reported execution, and any proof actually run. If a premise requires additional runtime evidence, follow the applicable Linux gate workflow or record the blocker and hold that comment. Windows uses neither Gradle nor the retired queue.",
+    "Use the Apache Solr PR review skill, the current workspace comment guidance, and the coordination-v2 review supplement. Use the current changed line and one concise thread per finding. Stage verified inline comments in the GitHub review UI and submit as Comment only. Recheck head, anchor, and discussion immediately before submission. A move during the audit requires rechecking the affected premise.",
+    "Keep the public text within the verified premise and its practical impact. Use the required disclosure for multi-sentence GitHub comments. Use review comments only. Source edits, branch changes, PR body edits, approvals, change requests, Jira or mailing-list posts, and merges are outside this assignment."
+  ],
+  "board_snapshot": "44eb19a2302d16c3ea3d26edcf2de8add0abf58b",
+  "claim_path": "records/claim/solr-review-premise-audit-comments-20261207.json",
+  "completion": [
+    "Read back every submitted review and verify it is COMMENTED on the audited PR head. Verify each stored inline comment's text, file, and line. Record the review and thread URLs. On retry, reconcile with GitHub before submitting to avoid duplicates.",
+    "Publish one add-only board report at the listed report path. For each candidate give the audited head, premise verdict, evidence and limits, and the posted thread URL or specific reason it was held or skipped. Record the release after the report when the job finishes."
+  ],
+  "host_requirements": [
+    "GitHub access to read PR source, discussion, and CI",
+    "An authenticated GitHub browser session authorized to submit comment-only reviews"
+  ],
+  "id": "solr-review-premise-audit-comments-20261207",
+  "job": "solr-review-premise-audit-comments-20261207",
+  "phase": "premise audit and GitHub review comments",
+  "public_posting_authorization": "Nick explicitly directed this assignment on December 7, 2026 to audit each listed premise and then post the corresponding comments. Authorization covers one inline comment per confirmed, still-actionable, non-duplicate candidate below and a Comment review event on its listed PR. Wording and current changed-line anchors may be updated to reflect the audit. A materially different finding requires separate direction.",
+  "report_path": "records/report/solr-review-premise-audit-comments-20261207-report.json",
+  "scope": "Seven candidate comments across five apache/solr pull requests. Audit each candidate independently before posting. The other six PRs from the review batch are outside this assignment.",
+  "sources": [
+    {
+      "candidates": [
+        {
+          "anchor": {
+            "line": 381,
+            "path": "solr/core/src/java/org/apache/solr/pkg/PackageStore.java",
+            "side": "RIGHT"
+          },
+          "audit": "Trace PackageStore.refreshPackages and the newly unconditional syncToVersion call through SolrPackageLoader.refreshPackageConf and getModified. Verify that publishing the newer volatile snapshot between the two reads can make myCopy advance past what was loaded. Treat poll exhaustion and the handler CI failure as separate issues.",
+          "candidate_comment": "This call waits for the loader monitor, but the loader diffs one read of `packageStore.pkgs` and saves a second read as `myCopy` after notifying listeners. `PackageStore.refreshPackages()` can publish a newer snapshot between the reads. The waiting refresh then sees that newer snapshot as already applied and skips loading it. Can the loader capture one snapshot and use it for both the diff and `myCopy`?",
+          "evidence": [
+            "https://github.com/apache/solr/blob/3cfa1eefb1e0527c77a8d3d65cfe2587f59e897f/solr/core/src/java/org/apache/solr/pkg/SolrPackageLoader.java#L83-L110",
+            "https://github.com/apache/solr/blob/3cfa1eefb1e0527c77a8d3d65cfe2587f59e897f/solr/core/src/java/org/apache/solr/pkg/PackageStore.java#L108-L114"
+          ],
+          "id": "finding-5454-1",
+          "priority": "P2",
+          "summary": "Refresh and record the same package snapshot"
+        }
+      ],
+      "draft": false,
+      "pr": 5454,
+      "repository": "apache/solr",
+      "reviewed_head": "3cfa1eefb1e0527c77a8d3d65cfe2587f59e897f",
+      "state": "open",
+      "url": "https://github.com/apache/solr/pull/5454"
+    },
+    {
+      "candidates": [
+        {
+          "anchor": {
+            "line": 59,
+            "path": "gradle/testing/defaults-tests.gradle",
+            "side": "RIGHT"
+          },
+          "audit": "Refresh PR 5437 and check the combined task behavior. Trace the cloned Test tasks, the effective up-to-date rule, and when doFirst seeds are set. Keep the finding conditional on the beast classpath fix and distinguish it from the existing NO-SOURCE problem.",
+          "candidate_comment": "Once PR 5437 gives `beast` its test classes and classpath again, the cloned `test_N` tasks inherit this default and can be `UP-TO-DATE` on a second identical invocation. Their new seeds are installed in `doFirst`, after Gradle has decided whether to run them. Could `beast` force its clones to run and verify two successive invocations on the combined changes?",
+          "evidence": [
+            "https://github.com/apache/solr/pull/5437",
+            "https://github.com/apache/solr/blob/fd4d7a49548357ce490c59920b725210b388983d/gradle/testing/beasting.gradle#L57-L74"
+          ],
+          "id": "finding-5459-1",
+          "priority": "P2",
+          "summary": "Keep `beast` stress runs fresh"
+        }
+      ],
+      "draft": false,
+      "pr": 5459,
+      "repository": "apache/solr",
+      "reviewed_head": "fd4d7a49548357ce490c59920b725210b388983d",
+      "state": "open",
+      "url": "https://github.com/apache/solr/pull/5459"
+    },
+    {
+      "candidates": [
+        {
+          "anchor": {
+            "line": 44,
+            "path": "solr/api/src/java/org/apache/solr/client/api/endpoint/MetricsApi.java",
+            "side": "RIGHT"
+          },
+          "audit": "Trace Jersey's selected @Produces type and the direct-node response body writer for text/plain at the higher quality and OpenMetrics 1.0.0 at lower quality. Check both result headers and how the body format is chosen. The existing thread addresses unsupported formats and proxying. Avoid repeating either.",
+          "candidate_comment": "If the client prefers Prometheus `text/plain` and also lists OpenMetrics 1.0.0 with a lower quality, Jersey can select `text/plain` while `PrometheusResponseWriter` still emits OpenMetrics because it finds the OpenMetrics tokens in the raw header. A scraper then gets a body in a different format from the advertised one. Could the writer use Jersey’s selected media type and the weighted test assert both the header and body for each preference?",
+          "evidence": [
+            "https://github.com/apache/solr/blob/96cc9ef20356459ea4ccb7332ff0fa4150672e22/solr/core/src/java/org/apache/solr/response/PrometheusResponseWriter.java#L72-L106",
+            "https://github.com/apache/solr/blob/96cc9ef20356459ea4ccb7332ff0fa4150672e22/solr/core/src/test/org/apache/solr/handler/admin/api/GetMetricsTest.java#L200-L216",
+            "https://github.com/apache/solr/pull/5461#discussion_r4828826088"
+          ],
+          "id": "finding-5461-1",
+          "priority": "P2",
+          "summary": "Serialize metrics in the negotiated format"
+        }
+      ],
+      "draft": false,
+      "pr": 5461,
+      "repository": "apache/solr",
+      "reviewed_head": "96cc9ef20356459ea4ccb7332ff0fa4150672e22",
+      "state": "open",
+      "url": "https://github.com/apache/solr/pull/5461"
+    },
+    {
+      "candidates": [
+        {
+          "anchor": {
+            "line": 436,
+            "path": "solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KafkaCrossDcConsumer.java",
+            "side": "RIGHT"
+          },
+          "audit": "Confirm both failing jobs match the live head and attribute the compile failure to this mixed Boolean condition under -Werror. Check whether the draft or CI has since addressed it.",
+          "candidate_comment": "Both CI jobs stop at this mixed `||` and `&&` condition. Error Prone’s `[OperatorPrecedence]` warning becomes an error under `-Werror`, so the consumer tests never run. Please group the entire update branch explicitly.",
+          "evidence": [
+            "https://github.com/apache/solr/actions/runs/47869926382/job/146806335218",
+            "https://github.com/apache/solr/actions/runs/47869926075/job/146806333205"
+          ],
+          "id": "finding-5462-1",
+          "priority": "P1",
+          "summary": "Fix the Error Prone compile failure"
+        },
+        {
+          "anchor": {
+            "line": 599,
+            "path": "solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KafkaCrossDcConsumer.java",
+            "side": "RIGHT"
+          },
+          "audit": "Follow the real CREATE request through MirroringCollectionsHandler, SolrRequest.getCollection, KafkaMirroringSink, and the consumer. Compare actual CREATE and update keys with the unit test's injected keys. Check Jira's existing caveat about administrative keys. Post only if the concrete CREATE gap still adds value to the live discussion or to clarifying the PR's documented guarantee.",
+          "candidate_comment": "The real producer gets the key via `SolrRequest.getCollection()`, which reads `collection`. A mirrored Collections API `CREATE` names its target with `name`, so it can take the null-key lane or a different Kafka partition while updates use the collection key. An update can reach the target before the create finishes. The test supplies identical keys by hand. Could it use producer-derived keys and check application order, or could the documented guarantee be limited to keyed updates?",
+          "evidence": [
+            "https://github.com/apache/solr/blob/62d667f8fdb6623972ba6a3d04714330f5974956/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/common/KafkaMirroringSink.java#L89-L105",
+            "https://github.com/apache/solr/blob/62d667f8fdb6623972ba6a3d04714330f5974956/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/handler/MirroringCollectionsHandler.java#L111-L139",
+            "https://issues.apache.org/jira/browse/SOLR-18720"
+          ],
+          "id": "finding-5462-2",
+          "priority": "P2",
+          "summary": "Keep a mirrored CREATE ahead of its updates"
+        },
+        {
+          "anchor": {
+            "line": 109,
+            "path": "solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KeyedSerialExecutor.java",
+            "side": "RIGHT"
+          },
+          "audit": "Trace an unchecked processing failure, drain retirement, same-poll later submission, and when PartitionManager inspects the earlier future. Verify later mutations can reach the target before the failure is observed. Treat FAILED_RESUBMIT and offset commit ordering separately.",
+          "candidate_comment": "An unchecked batch failure only poisons its current drain. Once that drain empties and removes the key, the poll thread can still be submitting later records from the same partition. One of them can start a fresh drain and mutate the target before `checkOffsetsAndUpdate()` observes the failed future. The offset stays uncommitted but the later mutation has already happened. Can the consumer keep that key failed until it stops or explicitly recovers?",
+          "evidence": [
+            "https://github.com/apache/solr/blob/62d667f8fdb6623972ba6a3d04714330f5974956/solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KafkaCrossDcConsumer.java#L521-L536",
+            "https://github.com/apache/solr/blob/62d667f8fdb6623972ba6a3d04714330f5974956/solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KeyedSerialExecutor.java#L102-L125"
+          ],
+          "id": "finding-5462-3",
+          "priority": "P2",
+          "summary": "Block later batches after a fatal batch failure"
+        }
+      ],
+      "draft": true,
+      "pr": 5462,
+      "repository": "apache/solr",
+      "reviewed_head": "62d667f8fdb6623972ba6a3d04714330f5974956",
+      "state": "open",
+      "url": "https://github.com/apache/solr/pull/5462"
+    },
+    {
+      "candidates": [
+        {
+          "anchor": {
+            "line": 40,
+            "path": "dev-docs/high-scrutiny.adoc",
+            "side": "RIGHT"
+          },
+          "audit": "Compare the current guide's normal nomination workflow with the files regeneration writes, the labeler's actual input, and whether CI invokes --verify. Reconcile the earlier board review and check whether the live guide now includes the YAML step. Keep this separate from the already-documented first-time label provisioning.",
+          "candidate_comment": "A contributor who follows these steps changes the generated text list only. GitHub continues using `.github/labeler.yml`, so a nomination outside the directory rules will still miss the label, and CI currently does not call `--verify`. Can the instructions also say to update the YAML, run `--verify`, and commit both files, or have regeneration update both artifacts?",
+          "evidence": [
+            "https://github.com/nick-boss-tech/solr/blob/44eb19a2302d16c3ea3d26edcf2de8add0abf58b/records/report/high-scrutiny-review-20261207-report.json",
+            "https://issues.apache.org/jira/browse/SOLR-18730"
+          ],
+          "id": "finding-5463-1",
+          "priority": "P2",
+          "summary": "Document the YAML step when nominations change"
+        }
+      ],
+      "draft": false,
+      "pr": 5463,
+      "repository": "apache/solr",
+      "reviewed_head": "b8d0132a4ad53386bc50fad50dd03ce7a160eb54",
+      "state": "open",
+      "url": "https://github.com/apache/solr/pull/5463"
+    }
+  ],
+  "summary": "Audit seven Solr PR review premises and post the confirmed inline comments",
+  "tags": [
+    "review",
+    "premise-audit",
+    "github-comments"
+  ],
+  "type": "assignment"
+}
