@@ -1,12 +1,12 @@
 🤖 *AI text below* 🤖 *(posted on behalf of Nick Shanin)*
 
-Title (once the Jira exists): SOLR-XXXXX: Add HIGH-SCRUTINY markers, a compiled list, and a PR label for sensitive files
+Title (once the Jira exists): SOLR-XXXXX: Flag high-scrutiny files in PR review
 
 ## What happens today
 
-**Nothing flags a change to a sensitive file at review time; the only signals are prose headers inside the files, which speak to the editor, not the reviewer.**
+**The existing PR labels identify categories such as tests, configs, and security; none identifies a file that needs extra scrutiny, or says why.**
 
-Some files deserve particularly high scrutiny: security code, performance-sensitive code, compatibility-sensitive and highly-referenced types, the default configset, and shared test configs that are supposed to stay minimal. David Smiley raised the idea on the dev list ("Flagging files as HIGH-SCRUTINY", December 2026) after a feature-specific update-processor chain landed in the shared solrconfig-minimal.xml on a PR of mine and was only caught after merge. That file's header already carried guidance; the addition satisfied it, and nothing on the PR itself said the file is shared and meant to stay small.
+Some files deserve particularly high scrutiny: security code, performance-sensitive code, compatibility-sensitive and highly-referenced types, the default configset, and shared test configs that are supposed to stay minimal. David Smiley raised the idea on the dev list ("Flagging files as HIGH-SCRUTINY", December 2026) after a feature-specific update-processor chain landed in the shared solrconfig-minimal.xml on a PR of mine and was only caught after merge. That file's header already carried guidance steering feature-specific cases to a separate config; the change landed anyway.
 
 ## What this change does
 
@@ -17,6 +17,17 @@ Some files deserve particularly high scrutiny: security code, performance-sensit
 - `--verify` fails when the committed list disagrees with the markers, or when the labeler globs disagree with the list, so neither can drift as files are renamed, added, or unmarked; that is the mode CI should run.
 - `.github/labeler.yml` gains a `high-scrutiny` label whose globs mirror the compiled list, so the flag fires on the PR with the existing labeler workflow. This file and AGENTS.md are touched because the labeler is where PR flags live and the repo's doc index is where a new dev doc is registered.
 - `dev-docs/high-scrutiny.adoc` documents the format, the generation, and the scope of the flag.
+
+## Proof
+
+<details>
+<summary>Verification at the branch head</summary>
+
+- `compileHighScrutinyList.py` regenerates the list and `--verify` passes, including the labeler comparison: a doctored glob and a swapped matching operator are both detected, and a marker with an empty reason fails.
+- `:solr:core:tidy` and `:solr:solrj:tidy` are clean; `:solr:core:check -x test` and `:solr:solrj:check -x test` pass with Error Prone enabled. The Java changes are comment-only.
+- `.github/labeler.yml` parses as YAML and the new label carries the nine globs from the compiled list.
+
+</details>
 
 ## A choice to check
 
@@ -30,17 +41,6 @@ The label asks for attention; it does not gate the merge on specific reviewers, 
 
 ## Limits
 
-Two follow-ups are named, not included. Wiring `--verify` into CI (a workflow step or the Gradle precommit): this change provides the check and does not add a new workflow. Teaching the PR triage bot to flag listed paths and quote the reason: that workflow runs under pull_request_target with an API key in one job, and it deserves its own change and its own review once the marking scheme itself is settled. The seed list is deliberately small (six files, three path rules); adding files is a marker plus a regeneration, and is expected to happen file by file as maintainers nominate them.
-
-## Proof
-
-<details>
-<summary>Verification at the branch head</summary>
-
-- `compileHighScrutinyList.py` regenerates the list and `--verify` passes, including the labeler-glob comparison (a doctored glob is detected).
-- `:solr:core:tidy` and `:solr:solrj:tidy` are clean; `:solr:core:check -x test` and `:solr:solrj:check -x test` pass with Error Prone enabled. The Java changes are comment-only.
-- `.github/labeler.yml` parses as YAML and the new label carries the nine globs from the compiled list.
-
-</details>
+Rollout needs one maintainer step outside this change: creating the `high-scrutiny` label in the repository, since the labeler workflow cannot create labels with its current permissions. The labeler reads its configuration from the target branch, so the rule labels pull requests once the configuration has landed; it does not label this PR. Two follow-ups are named, not included. Wiring `--verify` into CI (a workflow step or the Gradle precommit): this change provides the check and does not add a new workflow. Teaching the PR triage bot to flag listed paths and quote the reason: that workflow runs under pull_request_target with an API key in one job, and it deserves its own change and its own review once the marking scheme itself is settled. The seed list is deliberately small (six files, three path rules); adding files is a marker plus a regeneration, and is expected to happen file by file as maintainers nominate them.
 
 *AI-generated description. Nick Shanin directed the work and takes responsibility for this contribution.*
