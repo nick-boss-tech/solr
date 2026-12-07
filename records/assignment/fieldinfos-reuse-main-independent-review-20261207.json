@@ -1,0 +1,42 @@
+{
+  "base": {
+    "branch": "main",
+    "head": "adaed2fe3cbb73e988c14b3f81da5f0b1cb7680c"
+  },
+  "board_snapshot": "981f6fcd17775dd1614ad526ef6c2abba203c8b5",
+  "claim_path": "records/claim/fieldinfos-reuse-main-independent-review-20261207.json",
+  "deliverables": [
+    "Perform a fresh, independent, read-only review of the exact source head; do not treat the prior 10.1.0 gate or the supplied test results as a substitute for inspecting this main-based branch.",
+    "Answer the three design questions raised in David's correspondence: whether IndexSchema instance identity is an appropriate cache key; why both a global mode and collection scoping are needed; and whether core-reload handling is needed.",
+    "Review lifecycle, cache ownership/retention and concurrency; the searcher, uninversion and document-fetcher wiring; OFF/VERIFY/ON and collection-scope semantics; fallback on RuntimeException versus propagation of fatal JVM Errors; and whether the migrated reload and fatal-error regression tests adequately cover those contracts.",
+    "Publish a concise review report to records/report/fieldinfos-reuse-main-independent-review-20261207-report.json. For every finding, include file/line, severity, affected scenario, impact, reasoning, and a recommended resolution; explicitly state if no blocking findings were found and identify remaining coverage limits. Recommend whether the branch is ready to open as a PR."
+  ],
+  "expected_report_path": "records/report/fieldinfos-reuse-main-independent-review-20261207-report.json",
+  "id": "fieldinfos-reuse-main-independent-review-20261207",
+  "job": "fieldinfos-reuse-main-independent-review-20261207",
+  "known_check_context": {
+    "caution": "Review findings should be based on source and test inspection; these results are context, not a blanket correctness claim.",
+    "exact_head": "tidy passed; focused VERIFY tests passed 3/3; non-test check -x test passed across 532 tasks.",
+    "not_run": [
+      "Full test suite",
+      "Docker-dependent tests",
+      "Antora/site build",
+      "Javadocs/site/link validation"
+    ],
+    "prior_to_final_import_only_cleanup": "Focused OFF and ON tests each passed 3/3 before the final import-only cleanup."
+  },
+  "related_board_work": {
+    "job": "fieldinfos-reuse-10-1-0-linux-gate-20261207",
+    "relationship": "Separate Solr 10.1.0 port on Ujef Malek's author branch, not this main-based fork branch; its gate/report/release are recorded at the board snapshot and that job is closed. Do not duplicate or treat it as a review of this head.",
+    "source_head": "cc21e6dfadc8bfa80aa1c6a87f27933187936937"
+  },
+  "scope": "Independent pre-PR source review only. No source edits, commits, branch updates, PR creation or updates, PR comments, Jira changes, or test/build execution are authorized by this assignment. The branch owner has not approved opening a PR; report a recommendation only.",
+  "source": {
+    "branch": "nick/fieldinfos-reuse-main-pr-prep-20261207",
+    "head": "d24f2a022471d45ad3366225be1ef67ba06a92cb",
+    "repository": "nick-boss-tech/solr",
+    "url": "https://github.com/nick-boss-tech/solr/tree/nick/fieldinfos-reuse-main-pr-prep-20261207"
+  },
+  "summary": "Independent pre-PR review of the main-based FieldInfosReuse port at the exact proposed head",
+  "type": "assignment"
+}
