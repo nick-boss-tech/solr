@@ -1,0 +1,114 @@
+{
+  "environment": {
+    "gradle_user_home": "/workspace/gradle-home",
+    "host": "phone-agent-2",
+    "host_id": "0609f7968656",
+    "jdk": 21,
+    "os": "Linux",
+    "seed": "16398DEC082026",
+    "test_mode": "normal non-nightly"
+  },
+  "evidence_location": "https://raw.githubusercontent.com/nick-boss-tech/solr/e9725d39dbab9ac916155de33b8d330f2a9c85ec/artifacts/solr-16398-move-replica-linux-gate-r3-20261208-evidence.tar.gz",
+  "evidence_publication": {
+    "branch": "solr-16398-move-replica-linux-gate-r3-evidence",
+    "commit": "e9725d39dbab9ac916155de33b8d330f2a9c85ec",
+    "parent": "3aab55b5ad73019ac35f14ecf82a0a9c20f2042b",
+    "scope": "Archive and SHA-256 sidecar only; assigned source branch remained unchanged."
+  },
+  "evidence_record": "records/evidence/solr-16398-move-replica-linux-gate-r3-20261208-evidence.json",
+  "evidence_sha256": "0eaf31e4a029bdc468a9959d51f93ecbcb87db869593f0b2c71bd9efe3353d6b",
+  "exclusions": [
+    "Root check excluded tests; focused tests were run separately.",
+    ":solr:solr-ref-guide:buildLocalAntoraSite",
+    ":solr:solr-ref-guide:buildLocalSite",
+    ":solr:solr-ref-guide:checkSiteLinks",
+    "Docker-dependent tests were unrun; Docker was not invoked."
+  ],
+  "execution_controls": {
+    "finite_timeouts_heartbeats_resource_sampling": true,
+    "locks": [
+      "/workspace/tools/.gradle-phone-agent-2.lock",
+      "/workspace/tools/.gradle-0609f7968656.lock"
+    ],
+    "runner": "/workspace/gates/publication/solr-16398-spotless-fix-20261208/run_gate.sh",
+    "stop_threshold": "<=15% free inodes or <2 GiB free disk"
+  },
+  "gate": "solr-16398-move-replica-linux-gate-r3-20261208",
+  "head": "3aab55b5ad73019ac35f14ecf82a0a9c20f2042b",
+  "id": "solr-16398-move-replica-linux-gate-r3-20261208-receipt",
+  "job": "solr-16398-move-replica-linux-gate-r3-20261208",
+  "results": {
+    "changelog_validation": {
+      "details": "YAML parsed; title present; type=added; author Nick Shanin matches the commit; SOLR-16398 Jira link validated.",
+      "exit_code": 0,
+      "file": "changelog/unreleased/SOLR-16398-move-replica.yml",
+      "result": "passed"
+    },
+    "executor_shutdown": {
+      "both_host_locks_available": true,
+      "command": "./gradlew --stop",
+      "exit_code": 0,
+      "gradle_processes_remaining": 0,
+      "source_worktree_clean": true
+    },
+    "focused_matrix": {
+      "MoveReplicaAPITest": "5/5 passed; no failures, errors, or skips",
+      "command": "./gradlew :solr:core:test --rerun --tests org.apache.solr.handler.admin.api.MoveReplicaAPITest --tests org.apache.solr.cloud.MoveReplicaTest --tests org.apache.solr.handler.admin.api.V2CollectionAPIMappingTest --tests org.apache.solr.handler.admin.api.SplitShardAPITest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.cloud.MigrateRouteKeyTest -Pvalidation.errorprone=true -Ptests.seed=16398DEC082026 --no-build-cache",
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "fresh_junit_xml_count": 6,
+      "passed": 23,
+      "reported_cases": 24,
+      "result": "passed",
+      "skip_reason": "TestRebalanceLeaders#testRebalanceLeaders is @Nightly and tests.nightly is disabled in this normal non-nightly run.",
+      "skipped": 1
+    },
+    "mutation_proof": {
+      "command": "./gradlew :solr:core:test --tests org.apache.solr.handler.admin.api.MoveReplicaAPITest.testRejectsReplicaFromAnotherShard -Ptests.seed=16398DEC082026 --no-build-cache",
+      "disposable_checkout_head": "3aab55b5ad73019ac35f14ecf82a0a9c20f2042b",
+      "errors": 0,
+      "exit_code": 1,
+      "failure": "Expected exception RemoteSolrException but no exception was thrown",
+      "failures": 1,
+      "mutation": "In the existence condition only, replace shard.getReplica(replicaName) with collection.getReplica(replicaName).",
+      "result": "expected behavioral failure; proof passed",
+      "selected_test": "org.apache.solr.handler.admin.api.MoveReplicaAPITest.testRejectsReplicaFromAnotherShard",
+      "setup_and_compile": "completed successfully before selected test ran"
+    },
+    "openapi_and_errorprone_compile": {
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "details": "Generated route /collections/{collectionName}/shards/{shardName}/replicas/{replicaName}/move; typed MoveReplicaRequestBody and MoveReplicaResponse; targetNode required in schema; guide path verified.",
+      "exit_code": 0,
+      "result": "passed"
+    },
+    "root_non_test_check": {
+      "build_result": "BUILD SUCCESSFUL in 3m 47s; 531 actionable tasks (511 executed, 20 up-to-date)",
+      "command": "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks",
+      "excluded_site_tasks_executed": false,
+      "exit_code": 0,
+      "result": "passed",
+      "spotless": "passed, including :solr:core:spotlessJavaCheck",
+      "timeout_seconds": 5400
+    },
+    "tidy": {
+      "command": "./gradlew tidy",
+      "details": "No tracked diff remained.",
+      "exit_code": 0,
+      "result": "passed",
+      "tracked_diff_check_command": "git diff --exit-code --",
+      "tracked_diff_check_exit_code": 0
+    }
+  },
+  "source": {
+    "branch": "solr-16398-move-replica-spotless-fix",
+    "head": "3aab55b5ad73019ac35f14ecf82a0a9c20f2042b",
+    "original_branch": "solr-16398-move-replica",
+    "original_branch_head": "58315b6a8ff96e1e0c742d0844a7cacafcc89965",
+    "parent": "58315b6a8ff96e1e0c742d0844a7cacafcc89965",
+    "repository": "nick-boss-tech/solr"
+  },
+  "source_changes": "The only authorized source change is the single redundant blank-line deletion in V2CollectionAPIMappingTest.java. The source worktree is clean at the assigned head; the original branch remains at its prior head. No public PR metadata/comments or Jira state were changed.",
+  "type": "receipt",
+  "verdict": "passed"
+}
