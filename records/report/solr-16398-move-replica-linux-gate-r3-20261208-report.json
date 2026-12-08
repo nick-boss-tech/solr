@@ -1,0 +1,79 @@
+{
+  "boundaries": {
+    "assigned_source_branch_head_preserved": true,
+    "original_source_branch_unchanged": true,
+    "public_pr_or_jira_modified": false
+  },
+  "evidence_location": "https://raw.githubusercontent.com/nick-boss-tech/solr/e9725d39dbab9ac916155de33b8d330f2a9c85ec/artifacts/solr-16398-move-replica-linux-gate-r3-20261208-evidence.tar.gz",
+  "evidence_publication": {
+    "branch": "solr-16398-move-replica-linux-gate-r3-evidence",
+    "commit": "e9725d39dbab9ac916155de33b8d330f2a9c85ec",
+    "parent": "3aab55b5ad73019ac35f14ecf82a0a9c20f2042b",
+    "scope": "Evidence archive and SHA-256 sidecar only; the assigned source branch was not changed."
+  },
+  "evidence_record": "records/evidence/solr-16398-move-replica-linux-gate-r3-20261208-evidence.json",
+  "evidence_sha256": "0eaf31e4a029bdc468a9959d51f93ecbcb87db869593f0b2c71bd9efe3353d6b",
+  "exclusions": [
+    "Tests were excluded from root check and run separately in the focused matrix.",
+    ":solr:solr-ref-guide:buildLocalAntoraSite",
+    ":solr:solr-ref-guide:buildLocalSite",
+    ":solr:solr-ref-guide:checkSiteLinks",
+    "Docker-dependent tests were unrun; Docker was not invoked."
+  ],
+  "executor": {
+    "gradle_processes_remaining": 0,
+    "gradle_stop_exit_code": 0,
+    "host_locks_available": true,
+    "source_worktree_clean": true
+  },
+  "focused_matrix": {
+    "errors": 0,
+    "failures": 0,
+    "fresh_junit_xml_count": 6,
+    "passed": 23,
+    "reported_cases": 24,
+    "seed": "16398DEC082026",
+    "skip": "TestRebalanceLeaders#testRebalanceLeaders is @Nightly and was skipped in normal non-nightly mode.",
+    "skipped": 1
+  },
+  "gate": "solr-16398-move-replica-linux-gate-r3-20261208",
+  "head": "3aab55b5ad73019ac35f14ecf82a0a9c20f2042b",
+  "id": "solr-16398-move-replica-linux-gate-r3-20261208-report",
+  "job": "solr-16398-move-replica-linux-gate-r3-20261208",
+  "mutation_proof": {
+    "assertion": "Expected exception RemoteSolrException but no exception was thrown",
+    "errors": 0,
+    "exit_code": 1,
+    "failures": 1,
+    "mutation": "In the existence condition only, replace shard.getReplica(replicaName) with collection.getReplica(replicaName).",
+    "result": "Expected behavioral failure; mutation proof passed. Mutated worktree was disposable and has been removed.",
+    "selected_test": "org.apache.solr.handler.admin.api.MoveReplicaAPITest.testRejectsReplicaFromAnotherShard"
+  },
+  "passed": [
+    "Changelog YAML metadata, title, type=added, author, and SOLR-16398 link validated.",
+    "./gradlew tidy exited 0 and git diff --exit-code confirmed no tracked change remained.",
+    "OpenAPI generation and API/core compilation with Error Prone passed; generated moveReplica route, typed request/response, required targetNode, and guide path verified.",
+    "Focused six-suite matrix: 23 passed, 0 failures, 0 errors, 1 @Nightly skip; all 5 MoveReplicaAPITest cases passed.",
+    "Disposable wrong-shard mutation proof produced the expected assertion failure in the sole selected test after setup/compilation succeeded.",
+    "Root non-test check passed in 3m 47s; all Spotless checks, including :solr:core:spotlessJavaCheck, passed."
+  ],
+  "raw_logs": "Retained locally under /workspace/gates/logs/phone-agent-2/solr-16398-move-replica-linux-gate-r3-20261208; the public evidence bundle contains curated results, XML, and generated artifacts, not raw runner logs.",
+  "root_non_test_check": {
+    "build_result": "BUILD SUCCESSFUL in 3m 47s; 531 actionable tasks (511 executed, 20 up-to-date).",
+    "command": "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks",
+    "exit_code": 0,
+    "site_tasks_executed": false
+  },
+  "source": {
+    "branch": "solr-16398-move-replica-spotless-fix",
+    "change": "One deletion: the redundant blank line before the closing brace in solr/core/src/test/org/apache/solr/handler/admin/api/V2CollectionAPIMappingTest.java.",
+    "head": "3aab55b5ad73019ac35f14ecf82a0a9c20f2042b",
+    "original_branch": "solr-16398-move-replica",
+    "original_branch_head": "58315b6a8ff96e1e0c742d0844a7cacafcc89965",
+    "parent": "58315b6a8ff96e1e0c742d0844a7cacafcc89965",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Fresh Linux exact-head gate passed after the authorized Spotless correction. Root check passed, including :solr:core:spotlessJavaCheck; focused API and compatibility tests passed with one normal-mode @Nightly skip.",
+  "type": "report",
+  "verdict": "passed"
+}
