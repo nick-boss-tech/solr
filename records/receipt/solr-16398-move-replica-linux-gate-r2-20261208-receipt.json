@@ -1,0 +1,75 @@
+{
+  "environment": {
+    "gradle_user_home": "/workspace/gradle-home",
+    "host": "phone-agent-2",
+    "host_id": "0609f7968656",
+    "jdk": 21,
+    "os": "Linux",
+    "seed": "16398DEC082026",
+    "tests_mode": "normal non-nightly"
+  },
+  "evidence_location": "https://raw.githubusercontent.com/nick-boss-tech/solr/6568971733f96062cfd9c12ba5716445080538ec/artifacts/solr-16398-move-replica-linux-gate-r2-20261208-evidence.tar.gz",
+  "evidence_record": "records/evidence/solr-16398-move-replica-linux-gate-r2-20261208-evidence.json",
+  "evidence_sha256": "bab756e534ca3b59d553e08cd7cb62639f326c224b616fb6d66c893515140161",
+  "exclusions": [
+    "Antora site build (:solr:solr-ref-guide:buildLocalAntoraSite).",
+    "Local site build (:solr:solr-ref-guide:buildLocalSite).",
+    "Dependent site link check (:solr:solr-ref-guide:checkSiteLinks).",
+    "Docker-dependent tests were not run; no Docker executable was present and Docker was not invoked."
+  ],
+  "gate": "solr-16398-move-replica-linux-gate-r2-20261208",
+  "head": "58315b6a8ff96e1e0c742d0844a7cacafcc89965",
+  "id": "solr-16398-move-replica-linux-gate-r2-20261208-receipt",
+  "job": "solr-16398-move-replica-linux-gate-r2-20261208",
+  "results": {
+    "changelog_validation": {
+      "details": "Parsed YAML; verified title, type=added, ICLA author Nick Shanin against commit, and SOLR-16398 JIRA link.",
+      "result": "passed"
+    },
+    "focused_matrix": {
+      "MoveReplicaAPITest": "5/5 passed, no skips",
+      "command": "./gradlew :solr:core:test --rerun --tests org.apache.solr.handler.admin.api.MoveReplicaAPITest --tests org.apache.solr.cloud.MoveReplicaTest --tests org.apache.solr.handler.admin.api.V2CollectionAPIMappingTest --tests org.apache.solr.handler.admin.api.SplitShardAPITest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.cloud.MigrateRouteKeyTest -Pvalidation.errorprone=true -Ptests.seed=16398DEC082026 --no-build-cache",
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "fresh_junit_xml_count": 6,
+      "passed": 23,
+      "reported_cases": 24,
+      "skip_reason": "TestRebalanceLeaders#testRebalanceLeaders is @Nightly and tests.nightly is disabled in this normal non-nightly run.",
+      "skipped": 1
+    },
+    "generation_and_compile": {
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "details": "Generated the Move Replica route and typed request/response; targetNode is required in the generated schema; guide example matches the generated path.",
+      "exit_code": 0,
+      "result": "passed"
+    },
+    "mutation_proof": {
+      "checkout_head": "58315b6a8ff96e1e0c742d0844a7cacafcc89965",
+      "exit_code": 1,
+      "failure": "Expected exception RemoteSolrException but no exception was thrown",
+      "mutation": "shard.getReplica(replicaName) -> collection.getReplica(replicaName) in the existence condition only",
+      "result": "expected behavioral failure after compile/setup succeeded",
+      "seed": "16398DEC082026",
+      "selected_test": "org.apache.solr.handler.admin.api.MoveReplicaAPITest.testRejectsReplicaFromAnotherShard"
+    },
+    "root_non_test_check": {
+      "command": "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks",
+      "exit_code": 1,
+      "failed_task": ":solr:core:spotlessJavaCheck",
+      "failure": "Same redundant blank line in V2CollectionAPIMappingTest.java.",
+      "tests_excluded": true
+    },
+    "tidy": {
+      "command": "./gradlew tidy",
+      "command_exit_code": 0,
+      "details": "One redundant blank line was removed before the closing brace in solr/core/src/test/org/apache/solr/handler/admin/api/V2CollectionAPIMappingTest.java.",
+      "diff_evidence": "evidence/solr-16398-move-replica-linux-gate-r2-20261208/tidy-tracked.diff",
+      "tracked_diff_check": "failed",
+      "tracked_diff_check_exit_code": 1
+    }
+  },
+  "source_changes": "No source commit or push was made. The exact-head source worktree was clean after restoring the tidy-generated diff.",
+  "type": "receipt",
+  "verdict": "failed"
+}
