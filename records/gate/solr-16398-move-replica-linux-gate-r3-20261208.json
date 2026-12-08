@@ -1,0 +1,54 @@
+{
+  "claim_path": "records/claim/solr-16398-move-replica-linux-gate-r3-20261208.json",
+  "commands": [
+    "python3 YAML/changelog validation for changelog/unreleased/SOLR-16398-move-replica.yml",
+    "./gradlew tidy",
+    "git diff --exit-code --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --tests org.apache.solr.handler.admin.api.MoveReplicaAPITest --tests org.apache.solr.cloud.MoveReplicaTest --tests org.apache.solr.handler.admin.api.V2CollectionAPIMappingTest --tests org.apache.solr.handler.admin.api.SplitShardAPITest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.cloud.MigrateRouteKeyTest -Pvalidation.errorprone=true -Ptests.seed=16398DEC082026 --no-build-cache",
+    "Disposable same-head mutation only: replace shard.getReplica(replicaName) with collection.getReplica(replicaName) in MoveReplica.java existence condition; run ./gradlew :solr:core:test --tests org.apache.solr.handler.admin.api.MoveReplicaAPITest.testRejectsReplicaFromAnotherShard -Ptests.seed=16398DEC082026 --no-build-cache; require assertion-level behavioral failure after compilation/setup succeeds.",
+    "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks"
+  ],
+  "environment": {
+    "docker": "not installed or invoked",
+    "gradle_user_home": "/workspace/gradle-home",
+    "host": "phone-agent-2",
+    "host_id": "0609f7968656",
+    "jdk": 21,
+    "mode": "normal non-nightly",
+    "os": "Linux",
+    "seed": "16398DEC082026"
+  },
+  "exclusions": [
+    "Tests are excluded from root check and run separately in the focused matrix.",
+    ":solr:solr-ref-guide:buildLocalAntoraSite",
+    ":solr:solr-ref-guide:buildLocalSite",
+    ":solr:solr-ref-guide:checkSiteLinks",
+    "Docker-dependent tests (Docker prohibited and not invoked)."
+  ],
+  "head": "3aab55b5ad73019ac35f14ecf82a0a9c20f2042b",
+  "id": "solr-16398-move-replica-linux-gate-r3-20261208",
+  "job": "solr-16398-move-replica-linux-gate-r3-20261208",
+  "phase": "fresh exact-head Linux gate after Spotless fix",
+  "receipt_path": "records/receipt/solr-16398-move-replica-linux-gate-r3-20261208-receipt.json",
+  "requirements": [
+    "Before each gate phase, verify the remote branch and clean source checkout still equal the assigned full head 3aab55b5ad73019ac35f14ecf82a0a9c20f2042b; stop if they differ.",
+    "Validate the changelog title/type/author/Jira link. Run tidy and require no tracked diff; specifically confirm the previous blank-line Spotless violation is gone.",
+    "Generate SolrJ OpenAPI and compile API/core with Error Prone. Verify the generated Move Replica route, typed request/response, targetNode requiredness, and guide path.",
+    "Run all six named focused suites with the fixed seed and fresh XML; require all five MoveReplicaAPITest cases pass. Record any normal-mode @Nightly skip and its reason.",
+    "Verify existing v1 shard/source-node selection, async behavior, and legacy response coverage through the focused suites.",
+    "In a disposable checkout at the same exact head, prove the wrong-shard test catches the described mutation; never publish mutated files.",
+    "Run root non-test check with tests excluded; the root Spotless check must pass. Report actual root check result and exact failed task if any.",
+    "Every Gradle invocation must use /workspace/tools/solr-live-build.py under both host locks with a finite wall timeout, heartbeat, and resource sampling. Stop at <=15% free inodes or <2 GiB free disk.",
+    "Exclude and name Antora site build, local site build, and dependent site link check. Docker-dependent tests are unrun; do not install or use Docker.",
+    "Publish fresh evidence, a report, an exact-head receipt, and a release. Do not modify public PR/Jira state or push source during the gate."
+  ],
+  "source": {
+    "base": "58315b6a8ff96e1e0c742d0844a7cacafcc89965",
+    "branch": "solr-16398-move-replica-spotless-fix",
+    "head": "3aab55b5ad73019ac35f14ecf82a0a9c20f2042b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "supersedes": "solr-16398-move-replica-linux-gate-r2-20261208",
+  "type": "gate"
+}
