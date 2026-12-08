@@ -1,0 +1,32 @@
+{
+  "findings": [
+    "The command tracker explicitly specifies the existing replica-specific POST route.",
+    "The v1 adapter follows Migrate Docs: submits once with the original action, raw parameters, async ID and calling lock ID, and forwards the original response and exception. V2 keeps its own typed request, response, and resource validation.",
+    "Added regression coverage for v1 selection by shard/source node and v2 rejection of missing targetNode. Existing v1 async and v2 generated-client coverage are included in the gate."
+  ],
+  "gate": "records/gate/solr-16398-move-replica-linux-gate-r2-20261208.json",
+  "id": "solr-16398-move-replica-standards-20261208-report",
+  "job": "solr-16398-move-replica-standards-20261208",
+  "references": [
+    "https://github.com/apache/solr/pull/5284",
+    "https://github.com/apache/solr/pull/5265",
+    "https://docs.google.com/spreadsheets/d/1HAoBBFPpSiT8mJmgNZKkZAPwfCfPvlc08m5jz3fQBpA/edit#gid=1549066254&range=A34:M34"
+  ],
+  "source": {
+    "base": "f7a583a096e90650795400bc1f2b670000afa256",
+    "branch": "solr-16398-move-replica",
+    "head": "58315b6a8ff96e1e0c742d0844a7cacafcc89965",
+    "previous_fork_head": "563f7e4782c4c0fff566628dca582350d3e64b0a",
+    "repository": "nick-boss-tech/solr"
+  },
+  "status": "implemented, proof pending",
+  "summary": "Compared the Move Replica branch with the merged Rebalance Leaders, Migrate Docs, and Split Shard APIs and aligned the remaining v1 delegation and required-field annotation.",
+  "supersedes": {
+    "gate_id": "solr-16398-move-replica-linux-gate-r1-20261208",
+    "gate_record": "records/gate/solr-16398-move-replica-linux-gate-r1-20261208.json",
+    "job": "solr-16398-move-replica-linux-gate-r1-20261208",
+    "previous_head": "563f7e4782c4c0fff566628dca582350d3e64b0a",
+    "reason": "SOLR-16398 standards review added v1 delegation and compatibility proof. The earlier job was unclaimed at the prior snapshot."
+  },
+  "type": "report"
+}
