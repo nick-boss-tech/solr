@@ -1,0 +1,51 @@
+{
+  "boundaries": [
+    "Do not push source changes during the gate.",
+    "Do not modify public PR metadata/comments or Jira.",
+    "Do not treat skipped, failed, setup-error, timed-out, or unrun proof as passing."
+  ],
+  "claim_path": "records/claim/solr-16398-move-replica-linux-gate-r3-20261208.json",
+  "gate_id": "solr-16398-move-replica-linux-gate-r3-20261208",
+  "gate_record": "records/gate/solr-16398-move-replica-linux-gate-r3-20261208.json",
+  "id": "solr-16398-move-replica-linux-gate-r3-20261208",
+  "implementation_job": "solr-16398-spotless-fix-20261208",
+  "intended_host": "Linux; JDK 21; serialized Solr gate host",
+  "job": "solr-16398-move-replica-linux-gate-r3-20261208",
+  "phase": "submission proof after one-line Spotless repair, round 3",
+  "receipt_path": "records/receipt/solr-16398-move-replica-linux-gate-r3-20261208-receipt.json",
+  "scope": "Verify the exact remote head before each proof phase; parse and validate the changelog; run tidy with a clean tracked-tree check; generate OpenAPI and compile API/core with Error Prone; rerun the six-suite focused matrix with seed 16398DEC082026 and require all five MoveReplicaAPITest cases; verify generated route/schema and v1 compatibility; perform the wrong-shard negative mutation proof in a disposable same-head worktree; run root check with tests and the ref-guide site build/link checks explicitly excluded. Record fresh logs, XML, exit codes, resource status, and exact verdict. No Docker, public PR or Jira changes.",
+  "site_exclusions": [
+    ":solr:solr-ref-guide:buildLocalAntoraSite",
+    ":solr:solr-ref-guide:buildLocalSite",
+    ":solr:solr-ref-guide:checkSiteLinks"
+  ],
+  "source": {
+    "base": "58315b6a8ff96e1e0c742d0844a7cacafcc89965",
+    "branch": "solr-16398-move-replica-spotless-fix",
+    "head": "3aab55b5ad73019ac35f14ecf82a0a9c20f2042b",
+    "parent": "58315b6a8ff96e1e0c742d0844a7cacafcc89965",
+    "repository": "nick-boss-tech/solr"
+  },
+  "successor_of": "solr-16398-spotless-fix-20261208",
+  "summary": "Run the complete fresh Linux proof for the Move Replica v2 migration at the formatter-fixed exact head.",
+  "supersedes": {
+    "gate_id": "solr-16398-move-replica-linux-gate-r2-20261208",
+    "head": "58315b6a8ff96e1e0c742d0844a7cacafcc89965",
+    "job": "solr-16398-move-replica-linux-gate-r2-20261208",
+    "reason": "The prior exact-head gate failed only because tidy and Spotless rejected the redundant blank line; a separate authorized commit removes exactly that line. All proof legs must be rerun at this new head.",
+    "receipt_path": "records/receipt/solr-16398-move-replica-linux-gate-r2-20261208-receipt.json"
+  },
+  "toolchain": {
+    "docker": "prohibited; do not install or invoke",
+    "gradle_user_home": "/workspace/gradle-home",
+    "jdk": 21,
+    "os": "Linux",
+    "resource_stop": "Stop at or below 15% free inodes or below 2 GiB free disk; every Gradle command uses a finite timeout and heartbeat.",
+    "runner": "/workspace/tools/solr-live-build.py",
+    "serialization_locks": [
+      "/workspace/tools/.gradle-phone-agent-2.lock",
+      "/workspace/tools/.gradle-0609f7968656.lock"
+    ]
+  },
+  "type": "assignment"
+}
