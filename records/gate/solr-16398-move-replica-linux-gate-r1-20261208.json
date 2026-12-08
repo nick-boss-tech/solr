@@ -1,0 +1,43 @@
+{
+  "claim_path": "records/claim/solr-16398-move-replica-linux-gate-r1-20261208.json",
+  "commands": [
+    "./gradlew tidy",
+    "git diff --exit-code --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --tests org.apache.solr.handler.admin.api.MoveReplicaAPITest --tests org.apache.solr.cloud.MoveReplicaTest --tests org.apache.solr.handler.admin.api.V2CollectionAPIMappingTest --tests org.apache.solr.handler.admin.api.SplitShardAPITest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.cloud.MigrateRouteKeyTest -Pvalidation.errorprone=true -Ptests.seed=16398DEC082026 --no-build-cache",
+    "./gradlew :solr:core:test --rerun --tests org.apache.solr.handler.admin.api.MoveReplicaAPITest.testRejectsReplicaFromAnotherShard -Ptests.seed=16398DEC082026 --no-build-cache (mutation worktree only)",
+    "./gradlew check -x test -Prefguide.include=false"
+  ],
+  "environment": {
+    "jdk": 21,
+    "mode": "normal (non-nightly)",
+    "notes": "Use the vm2 gate handoff and build lock, or a capable Linux gate host. Start from a clean worktree at the exact fork head. Save command output, exit status, and fresh JUnit XML for each test leg.",
+    "os": "Linux",
+    "preferred_host": "vm2",
+    "seed": "16398DEC082026"
+  },
+  "head": "563f7e4782c4c0fff566628dca582350d3e64b0a",
+  "id": "solr-16398-move-replica-linux-gate-r1-20261208",
+  "job": "solr-16398-move-replica-linux-gate-r1-20261208",
+  "phase": "submission proof, round 1",
+  "prior_evidence": "The October multi-endpoint gate covered a different branch/head. It supplies historical context only.",
+  "receipt_path": "records/receipt/solr-16398-move-replica-linux-gate-r1-20261208-receipt.json",
+  "requirements": [
+    "Verify the current remote branch head and clean checkout. Parse the changed changelog YAML and check the title, type, ICLA author and JIRA link.",
+    "Run tidy and confirm the tracked worktree is unchanged. If tidy changes source, record the diff and stop before marking the gate green. Any format fix must be pushed and gated at the resulting head.",
+    "Generate SolrJ, verify the Move Replica operation and typed request/response are generated, and compile API/core with Error Prone enabled.",
+    "Require all three MoveReplicaAPITest cases to execute successfully. Check the named replica moves to the target with the success string, the aliased async job completes and moves the replica, and a replica named under the wrong shard returns 404 and stays on its original node. Require the named neighboring suites to pass. Record any unrelated skips with their reasons.",
+    "Check the existing v1 MoveReplicaTest and nearby collection mappings and migrations. Verify the v2 route in the guide matches the generated path. The staged v2 route names an explicit replica. The v1 shard/sourceNode selector remains available.",
+    "Prove the wrong-shard regression in a disposable checkout of the same head by replacing shard.getReplica(replicaName) with collection.getReplica(replicaName) in the existence condition only. Run only testRejectsReplicaFromAnotherShard with the same seed. Expect a behavioral failure because the wrong-shard request is no longer rejected. Report compile/setup problems as an incomplete proof. Never publish the mutation.",
+    "Run root check with tests and the ref-guide excluded per board policy. File a verdict and per-leg evidence at the named receipt path. Do not push source or edit public GitHub or JIRA state."
+  ],
+  "source": {
+    "base": "f7a583a096e90650795400bc1f2b670000afa256",
+    "branch": "solr-16398-move-replica",
+    "head": "563f7e4782c4c0fff566628dca582350d3e64b0a",
+    "previous_fork_head": "4a6d326815f87f55dff32ced370ecca86b421655",
+    "repository": "nick-boss-tech/solr"
+  },
+  "supersedes": null,
+  "type": "gate"
+}
