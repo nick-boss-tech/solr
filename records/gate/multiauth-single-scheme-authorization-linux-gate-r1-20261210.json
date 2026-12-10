@@ -1,0 +1,30 @@
+{
+  "author_host": "phone-agent",
+  "base": "59b8570c3c312de0ce55dc622813aacd4f0559de",
+  "commands": [
+    "./gradlew tidy",
+    "git diff --exit-code HEAD",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+    "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks -Pvalidation.errorprone=true",
+    "Fail-before leg only: in a separate disposable exact-head checkout, restore just solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java from 59b8570c3c312de0ce55dc622813aacd4f0559de with git restore --source=59b8570c3c312de0ce55dc622813aacd4f0559de --worktree -- solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java. Retain the new fixture and test and record the single-file diff. Run ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin"
+  ],
+  "created_utc": "2026-12-10T17:10:00Z",
+  "environment": "Capable Linux gate host with Solr baseline JDK and Python. Use a clean detached worktree and serialize Gradle per host.",
+  "id": "multiauth-single-scheme-authorization-linux-gate-r1-20261210",
+  "job": "multiauth-single-scheme-authorization-linux-gate-r1-20261210",
+  "origin": "coordination-v2 records/gate/multiauth-single-scheme-authorization-linux-gate-r1-20261210.json",
+  "phase": "round 1",
+  "requirements": [
+    "Verify the fork branch, checkout and assignment heads match before executing.",
+    "Tidy must leave no tracked changes. A formatting or source repair requires a new exact-head gate.",
+    "The positive run must exercise the one-scheme Basic test including admin role edit, persisted role and 403 for a non-admin. Cover the existing multi-scheme suite and neighboring standalone Basic auth.",
+    "For the fail-before leg, require the old implementation to reject the one-scheme authorization configuration with the at-least-two-schemes diagnostic after the original Jetty harness has started. Capture the diagnostic or causal log with the associated test failure. A compile failure, initial harness failure, skipped test or unrelated assertion does not count.",
+    "Capture commands, exit codes, test totals/skips, seed, fresh JUnit XML and logs for each leg. Link a pinned evidence archive with a verified SHA-256. Report Antora and Docker exclusions."
+  ],
+  "source": {
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "457c7f50147a19b04d6b61ca0b374615514d4709",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
