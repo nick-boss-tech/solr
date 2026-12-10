@@ -1,0 +1,88 @@
+{
+  "boundaries": {
+    "assigned_source_branch_head_preserved": true,
+    "public_pr_or_jira_modified": false,
+    "source_worktrees_clean": true
+  },
+  "evidence_location": "https://raw.githubusercontent.com/nick-boss-tech/solr/e951d482034dc5b904428bbe3c30681475148ee9/artifacts/multiauth-single-scheme-authorization-linux-gate-r1-20261210-evidence.tar.gz",
+  "evidence_publication": {
+    "branch": "multiauth-single-scheme-authorization-linux-gate-r1-evidence",
+    "commit": "e951d482034dc5b904428bbe3c30681475148ee9",
+    "parent": "457c7f50147a19b04d6b61ca0b374615514d4709",
+    "scope": "Evidence archive and SHA-256 sidecar only; the assigned source branch was not changed."
+  },
+  "evidence_record": "records/evidence/multiauth-single-scheme-authorization-linux-gate-r1-20261210-evidence.json",
+  "evidence_sha256": "7505176ad01980fff259f006b9105209a63fd789020b516b69a41716d445635f",
+  "exclusions": [
+    "Tests were excluded from root check and run separately in the focused matrix.",
+    ":solr:solr-ref-guide:buildLocalAntoraSite",
+    ":solr:solr-ref-guide:buildLocalSite",
+    ":solr:solr-ref-guide:checkSiteLinks",
+    "Docker-dependent tests were unrun; Docker was not installed or invoked."
+  ],
+  "executor": {
+    "both_host_locks_available": true,
+    "gradle_processes_remaining": 0,
+    "gradle_stop_exit_code": 0,
+    "source_worktree_clean": true
+  },
+  "fail_before": {
+    "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin",
+    "errors": 0,
+    "exit_code": 1,
+    "expected_failure": "org.apache.solr.common.SolrException: Invalid config: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin requires at least two schemes!",
+    "failures": 1,
+    "ordering": "Jetty started and the security configuration reload was triggered before the old plugin rejected the single scheme.",
+    "result": "Expected behavioral failure; fail-before proof passed. Disposable worktree was restored and verified clean.",
+    "selected_test": "org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin",
+    "skipped": 0
+  },
+  "focused_tests": {
+    "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+    "errors": 0,
+    "failures": 0,
+    "junit_xml_count": 2,
+    "passed": 8,
+    "seed": "DEC102026",
+    "skipped": 0,
+    "suites": {
+      "BasicAuthStandaloneTest": "2/2 passed",
+      "MultiAuthPluginTest": "6/6 passed"
+    }
+  },
+  "gate": "multiauth-single-scheme-authorization-linux-gate-r1-20261210",
+  "head": "457c7f50147a19b04d6b61ca0b374615514d4709",
+  "id": "multiauth-single-scheme-authorization-linux-gate-r1-20261210-report",
+  "job": "multiauth-single-scheme-authorization-linux-gate-r1-20261210",
+  "passed": [
+    "The live source branch and clean checkout matched the assigned exact head 457c7f50147a19b04d6b61ca0b374615514d4709.",
+    "./gradlew tidy exited 0; git diff --exit-code -- confirmed no tracked diff.",
+    "Focused MultiAuthPluginTest and BasicAuthStandaloneTest passed 8/8 total with seed DEC102026 and Error Prone enabled; no failures, errors, or skips.",
+    "Root check -x test passed in 2m 42s with Error Prone enabled and the assigned ref-guide/Antora site exclusions.",
+    "The disposable old-plugin fail-before run produced the expected at-least-two-schemes diagnostic after Jetty started and security reload began.",
+    "./gradlew --stop exited 0; zero Gradle processes remained and both host locks were available."
+  ],
+  "raw_logs": "Driver and monitor logs, per-leg result summaries, JUnit XML, command plan and patches are included in the pinned evidence archive; runner logs are also retained locally under /workspace/gates/multiauth-single-scheme-authorization-linux-gate-r1-20261210.",
+  "root_non_test_check": {
+    "build_result": "BUILD SUCCESSFUL in 2m 42s",
+    "command": "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks -Pvalidation.errorprone=true",
+    "exit_code": 0,
+    "site_tasks_executed": false,
+    "timeout_seconds": 7200
+  },
+  "source": {
+    "base": "59b8570c3c312de0ce55dc622813aacd4f0559de",
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "457c7f50147a19b04d6b61ca0b374615514d4709",
+    "repository": "nick-boss-tech/solr",
+    "source_changes": "Expected four-file base-to-head patch: MultiAuth authorization plugin, basic-only security fixture, MultiAuthPluginTest, and rule-based authorization plugin guide. No source branch, public PR metadata/comments, or Jira state was changed."
+  },
+  "tidy": {
+    "command": "./gradlew tidy",
+    "details": "Passed; git diff --exit-code -- returned 0 with no tracked changes.",
+    "exit_code": 0,
+    "result": "passed"
+  },
+  "type": "report",
+  "verdict": "passed"
+}
