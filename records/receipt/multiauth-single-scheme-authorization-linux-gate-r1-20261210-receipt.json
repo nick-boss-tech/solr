@@ -1,0 +1,50 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-10T17:25:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/e951d482034dc5b904428bbe3c30681475148ee9/artifacts/multiauth-single-scheme-authorization-linux-gate-r1-20261210-evidence.tar.gz (SHA-256 7505176ad01980fff259f006b9105209a63fd789020b516b69a41716d445635f)",
+  "exclusions": [
+    "Root check excluded tests; focused tests were run separately.",
+    ":solr:solr-ref-guide:buildLocalAntoraSite",
+    ":solr:solr-ref-guide:buildLocalSite",
+    ":solr:solr-ref-guide:checkSiteLinks",
+    "Docker-dependent tests were unrun; Docker was not installed or invoked."
+  ],
+  "head": "457c7f50147a19b04d6b61ca0b374615514d4709",
+  "id": "multiauth-single-scheme-authorization-linux-gate-r1-20261210-receipt",
+  "job": "multiauth-single-scheme-authorization-linux-gate-r1-20261210",
+  "legs": [
+    {
+      "command": "./gradlew tidy",
+      "evidence": "No tracked diff remained.",
+      "exit_code": 0,
+      "name": "tidy"
+    },
+    {
+      "command": "git diff --exit-code HEAD",
+      "evidence": "Clean at exact head.",
+      "exit_code": 0,
+      "name": "tracked-diff-check"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+      "evidence": "8/8 passed (MultiAuthPluginTest 6/6, BasicAuthStandaloneTest 2/2), no failures, errors, or skips; 2 JUnit XML files.",
+      "exit_code": 0,
+      "name": "focused-tests"
+    },
+    {
+      "command": "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks -Pvalidation.errorprone=true",
+      "evidence": "BUILD SUCCESSFUL in 2m 42s.",
+      "exit_code": 0,
+      "name": "root-check"
+    },
+    {
+      "command": "Disposable exact-head checkout with MultiAuthRuleBasedAuthorizationPlugin.java restored from base 59b8570c; ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin",
+      "evidence": "Expected behavioral failure after Jetty harness start: SolrException: Invalid config: MultiAuthRuleBasedAuthorizationPlugin requires at least two schemes! 1 failure, 0 errors, 0 skipped.",
+      "exit_code": 1,
+      "name": "fail-before"
+    }
+  ],
+  "notes": "Gate run executed on coordination-v2 by phone-agent-2 (claim 2026-12-10T16:48:43Z); receipt brought forward to coordination-v3 at cutover per owner direction. Full v2 receipt: coordination-v2 records/receipt/multiauth-single-scheme-authorization-linux-gate-r1-20261210-receipt.json. Evidence branch multiauth-single-scheme-authorization-linux-gate-r1-evidence at e951d482034dc5b904428bbe3c30681475148ee9.",
+  "type": "receipt",
+  "verdict": "passed"
+}
