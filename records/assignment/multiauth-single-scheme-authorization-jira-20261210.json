@@ -1,0 +1,55 @@
+{
+  "base": "59b8570c3c312de0ce55dc622813aacd4f0559de",
+  "claim_path": "records/claim/multiauth-single-scheme-authorization-jira-20261210.json",
+  "deliverables": [
+    "Recheck Apache Jira for an existing issue for this exact slice before filing.",
+    "Record the Jira issue key and URL on this board. Keep PR submission and the Linux gate separate."
+  ],
+  "draft_and_review": "https://github.com/nick-boss-tech/solr/blob/cf21ffbff1008684ffb75075d7e1e12cf04aae19/records/report/multiauth-single-scheme-authorization-review-drafts-20261210.json",
+  "id": "multiauth-single-scheme-authorization-jira-20261210",
+  "intended_host": "Any authorized host",
+  "jira_draft": {
+    "component": "security",
+    "description_jira_wiki_lines": [
+      "🤖 _AI text below_ 🤖",
+      "",
+      "h2. Problem",
+      "",
+      "{{MultiAuthPlugin}} accepts a single scheme. {{MultiAuthRuleBasedAuthorizationPlugin}} requires at least two, so Solr rejects a {{security.json}} that uses one Basic scheme in both sections. The authorization plugin reports {{requires at least two schemes!}}.",
+      "",
+      "h2. Proposed change",
+      "",
+      "Accept one or more authorization schemes. Keep rejecting an empty list. For the Basic configuration, keep the {{user-role}} map inside the scheme and permissions at the top level of the authorization section.",
+      "",
+      "This gives the proposal discussed on dev@ on December 9 a working MultiAuth configuration for a single Basic setup. Migration of existing files, scheme-name rules, and new API paths are separate work.",
+      "",
+      "h2. Acceptance criteria",
+      "",
+      "* A single Basic scheme loads with MultiAuth authentication and authorization.",
+      "* An administrator can edit roles for that scheme. The edited role is stored under the scheme, and a user without the required permission receives HTTP 403 for the same edit.",
+      "* Empty authorization lists are rejected. Existing multi-scheme behavior continues to work.",
+      "",
+      "Related: [SOLR-18739|https://issues.apache.org/jira/browse/SOLR-18739] covers case-insensitive scheme matching. [PR 4916|https://github.com/apache/solr/pull/4916] covers resource-oriented v2 APIs.",
+      "",
+      "_AI-generated description. Nick Shanin directed the work and takes responsibility for this contribution._"
+    ],
+    "issue_type": "Improvement",
+    "project": "SOLR",
+    "summary": "Allow a single scheme in MultiAuth rule-based authorization"
+  },
+  "job": "multiauth-single-scheme-authorization-jira-20261210",
+  "publication": "The Jira text is posted here as an assignment. Filing in Apache Jira is a separate action.",
+  "related_linux_gate": "records/gate/multiauth-single-scheme-authorization-linux-gate-r1-20261210.json",
+  "scope": "Track the single-scheme MultiAuth authorization improvement as an Apache Solr Jira issue.",
+  "source": {
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "457c7f50147a19b04d6b61ca0b374615514d4709",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Allow a single scheme in MultiAuth rule-based authorization",
+  "tags": [
+    "jira",
+    "coordination"
+  ],
+  "type": "assignment"
+}
