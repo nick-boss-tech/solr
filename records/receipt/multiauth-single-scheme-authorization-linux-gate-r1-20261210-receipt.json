@@ -1,0 +1,100 @@
+{
+  "environment": {
+    "gradle_user_home": "/workspace/gradle-home",
+    "host": "phone-agent-2",
+    "host_id": "0609f7968656",
+    "jdk": 21,
+    "os": "Linux",
+    "seed": "DEC102026",
+    "test_mode": "normal non-nightly"
+  },
+  "evidence_location": "https://raw.githubusercontent.com/nick-boss-tech/solr/e951d482034dc5b904428bbe3c30681475148ee9/artifacts/multiauth-single-scheme-authorization-linux-gate-r1-20261210-evidence.tar.gz",
+  "evidence_publication": {
+    "branch": "multiauth-single-scheme-authorization-linux-gate-r1-evidence",
+    "commit": "e951d482034dc5b904428bbe3c30681475148ee9",
+    "parent": "457c7f50147a19b04d6b61ca0b374615514d4709",
+    "scope": "Archive and SHA-256 sidecar only; assigned source branch remained unchanged."
+  },
+  "evidence_record": "records/evidence/multiauth-single-scheme-authorization-linux-gate-r1-20261210-evidence.json",
+  "evidence_sha256": "7505176ad01980fff259f006b9105209a63fd789020b516b69a41716d445635f",
+  "exclusions": [
+    "Root check excluded tests; focused tests were run separately.",
+    ":solr:solr-ref-guide:buildLocalAntoraSite",
+    ":solr:solr-ref-guide:buildLocalSite",
+    ":solr:solr-ref-guide:checkSiteLinks",
+    "Docker-dependent tests were unrun; Docker was not installed or invoked."
+  ],
+  "execution_controls": {
+    "finite_timeouts_heartbeats_resource_sampling": true,
+    "locks": [
+      "/workspace/tools/.gradle-phone-agent-2.lock",
+      "/workspace/tools/.gradle-0609f7968656.lock"
+    ],
+    "runner": "/workspace/tools/solr-live-build.py",
+    "stop_threshold": "<=15% free inodes or <2 GiB free disk"
+  },
+  "fail_before": {
+    "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin",
+    "disposable_checkout_head": "457c7f50147a19b04d6b61ca0b374615514d4709",
+    "errors": 0,
+    "exit_code": 1,
+    "expected_failure": "org.apache.solr.common.SolrException: Invalid config: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin requires at least two schemes!",
+    "failures": 1,
+    "result": "Expected behavioral failure; proof passed.",
+    "selected_test": "org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin",
+    "setup_and_jetty_start": "Completed successfully before security configuration reload triggered the expected plugin rejection.",
+    "skipped": 0,
+    "worktree": "Disposable fail-before worktree restored and verified clean; patch is included in the evidence archive."
+  },
+  "focused_matrix": {
+    "BasicAuthStandaloneTest": "2/2 passed; no failures, errors, or skips",
+    "MultiAuthPluginTest": "6/6 passed; no failures, errors, or skips",
+    "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+    "errors": 0,
+    "exit_code": 0,
+    "failures": 0,
+    "junit_xml_count": 2,
+    "passed": 8,
+    "result": "passed",
+    "seed": "DEC102026",
+    "skipped": 0
+  },
+  "gate": "multiauth-single-scheme-authorization-linux-gate-r1-20261210",
+  "head": "457c7f50147a19b04d6b61ca0b374615514d4709",
+  "id": "multiauth-single-scheme-authorization-linux-gate-r1-20261210-receipt",
+  "job": "multiauth-single-scheme-authorization-linux-gate-r1-20261210",
+  "results": {
+    "executor_shutdown": {
+      "both_host_locks_available": true,
+      "command": "./gradlew --stop",
+      "exit_code": 0,
+      "gradle_processes_remaining": 0,
+      "source_worktree_clean": true
+    },
+    "root_non_test_check": {
+      "build_result": "BUILD SUCCESSFUL in 2m 42s",
+      "command": "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks -Pvalidation.errorprone=true",
+      "excluded_site_tasks_executed": false,
+      "exit_code": 0,
+      "result": "passed",
+      "timeout_seconds": 7200
+    },
+    "tidy": {
+      "command": "./gradlew tidy",
+      "details": "No tracked diff remained; git diff --exit-code -- returned 0.",
+      "exit_code": 0,
+      "result": "passed",
+      "tracked_diff_check_command": "git diff --exit-code --",
+      "tracked_diff_check_exit_code": 0
+    }
+  },
+  "source": {
+    "base": "59b8570c3c312de0ce55dc622813aacd4f0559de",
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "457c7f50147a19b04d6b61ca0b374615514d4709",
+    "repository": "nick-boss-tech/solr"
+  },
+  "source_changes": "Expected four-file base-to-head change only. The live source branch remained at the exact assigned head; no public PR metadata/comments or Jira state were changed.",
+  "type": "receipt",
+  "verdict": "passed"
+}
