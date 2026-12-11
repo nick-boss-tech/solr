@@ -1,0 +1,7 @@
+https://issues.apache.org/jira/browse/SOLR-18667
+
+follow-up to SOLR-6853. RestManager was URLDecoder-decoding the servlet path a second time, so %2B turned into a space and you couldn't GET/DELETE terms with +.
+
+now we decode the raw request URI once when it matches the servlet path (aside from + vs space). %2B stays +, literal + still means space. slash behavior from SOLR-6853 unchanged.
+
+also a short note in the managed resources ref guide + solr 11 upgrade notes.

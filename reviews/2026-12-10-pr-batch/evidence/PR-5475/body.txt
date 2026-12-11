@@ -1,0 +1,34 @@
+https://issues.apache.org/jira/browse/SOLR-18733
+
+# Description
+
+Since SOLR-18080, `SyncStrategy.syncToMe` sends a recovery request instead of a sync request to every replica where `registered && !canBecomeLeader` is true. That includes replicas that are already recovering: `ShardTerms.startRecovering` raises the recovering replica's term to the highest term and adds a `_recovering` marker, and that marker alone makes `canBecomeLeader` false.
+
+So every newly elected leader sends `REQUESTRECOVERY` to replicas that are mid-recovery. `DefaultSolrCoreState.doRecovery` then cancels the running recovery and starts over, which can throw away a long full index copy. With repeated leader changes, and the recovery throttle lowered to 1s in SOLR-18080, a replica's recovery can keep restarting and never finish.
+
+# Solution
+
+- **Leader side (`SyncStrategy.syncToMe`):** the new leader now leaves a replica alone if it is live, RECOVERING, has the `_recovering` marker and is at the highest term. Replicas whose term is behind are still asked to recover. Each decision now uses one shard-terms snapshot.
+- **Candidate side (`ShardLeaderElectionContext`):** a leader candidate cancels its own recovery before trying to become leader. If it then loses, the new leader's recovery request used to be what restarted that recovery. Now, when the candidate rejoins the election after cancelling, it restarts the recovery itself if it was recovering, meaning it last published RECOVERING or has the `_recovering` marker. This is checked at rejoin rather than at cancel time, to avoid a race with a recovery that publishes RECOVERING just before it is cancelled.
+
+Behavior to be aware of:
+- A replica that the new leader skips keeps recovering from whatever replica it was already using. If that replica goes away, the recovery fails and retries against the current leader. If the shard terms change, the replica's term watcher restarts the recovery.
+- A failed `PrepRecovery` was being ignored, which let a recovery continue against a replica that is no longer leader. That is fixed separately in SOLR-18734, and the two changes complement each other.
+
+Developed with assistance from Claude Code.
+
+# Tests
+
+- Added `LeaderChangeDuringRecoveryTest`. It puts a replica behind the leader's term so it starts recovering, holds that recovery at `PrepRecovery`, then forces a leader change.
+  - Without the fix, the new leader cancels the recovery: `Stopping recovery … coreNodeName=[core_node4]`.
+  - With the fix, it passed 5 of 5 runs, and the original recovery completed with all documents.
+- These pass: `ZkShardTermsRecoveryTest`, `ZkShardTermsTest`, `TestTlogReplica`, `LeaderElectionTest`, `LeaderVoteWaitTimeoutTest`, `LeaderTragicEventTest`, `TestCloudRecovery` and `TestCloudRecovery2`.
+- The candidate-side restart path has no dedicated test.
+
+# Checklist
+
+- [x] I have reviewed the guidelines for [How to Contribute](https://github.com/apache/solr/blob/main/CONTRIBUTING.md) and my code conforms to the standards described there to the best of my ability.
+
+
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

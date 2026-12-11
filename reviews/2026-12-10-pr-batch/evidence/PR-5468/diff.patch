@@ -1,0 +1,371 @@
+diff --git a/changelog/unreleased/SOLR-18667-managed-resources-double-decode.yml b/changelog/unreleased/SOLR-18667-managed-resources-double-decode.yml
+new file mode 100644
+index 000000000000..7e7d52818825
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18667-managed-resources-double-decode.yml
+@@ -0,0 +1,10 @@
++title: >
++  Managed Resources no longer double-decodes the request path, so child terms containing
++  '+' (requested as %2B) can be read and deleted; a literal '+' in the path still means a space.
++type: fixed
++authors:
++  - name: Prithvi S
++    nick: iprithv
++links:
++  - name: SOLR-18667
++    url: https://issues.apache.org/jira/browse/SOLR-18667
+diff --git a/solr/core/src/java/org/apache/solr/rest/RestManager.java b/solr/core/src/java/org/apache/solr/rest/RestManager.java
+index f175ca861b8d..5b04709f6c06 100644
+--- a/solr/core/src/java/org/apache/solr/rest/RestManager.java
++++ b/solr/core/src/java/org/apache/solr/rest/RestManager.java
+@@ -252,9 +252,50 @@ public ManagedEndpoint(RestManager restManager) {
+ 
+     /** Determines the ManagedResource resourceId from the request path. */
+     public static String resolveResourceId(final String path) {
+-      String resourceId;
+-      resourceId = URLDecoder.decode(path, StandardCharsets.UTF_8);
++      return resolveResourceId(path, null);
++    }
++
++    /** Determines the ManagedResource resourceId from the request. */
++    public static String resolveResourceId(SolrQueryRequest solrRequest) {
++      String rawRequestUri = null;
++      if (solrRequest.getHttpSolrCall() != null && solrRequest.getHttpSolrCall().getReq() != null) {
++        rawRequestUri = solrRequest.getHttpSolrCall().getReq().getRequestURI();
++      }
++      return resolveResourceId(solrRequest.getPath(), rawRequestUri);
++    }
++
++    /**
++     * Resolves the resourceId from {@code path} and optional raw request URI.
++     *
++     * <p>With a raw URI (HTTP), decode that once so {@code %2B} stays {@code +} and a literal
++     * {@code +} still means a space. Without one (e.g. EmbeddedSolrServer), decode {@code path}
++     * once like before.
++     */
++    public static String resolveResourceId(final String path, final String rawRequestUri) {
++      final String servletResourceId = extractResourceIdPath(path);
++
++      if (rawRequestUri != null) {
++        final String rawResourceId = extractRawResourceId(rawRequestUri, servletResourceId);
++        try {
++          final String rawForCompare =
++              URLDecoder.decode(rawResourceId.replace("+", "%2B"), StandardCharsets.UTF_8);
++          if (ensureLeadingSlash(rawForCompare).equals(servletResourceId)) {
++            return ensureLeadingSlash(URLDecoder.decode(rawResourceId, StandardCharsets.UTF_8));
++          }
++        } catch (IllegalArgumentException ignored) {
++        }
++        return servletResourceId;
++      }
++
++      try {
++        return ensureLeadingSlash(URLDecoder.decode(servletResourceId, StandardCharsets.UTF_8));
++      } catch (IllegalArgumentException e) {
++        return servletResourceId;
++      }
++    }
+ 
++    private static String extractResourceIdPath(String path) {
++      String resourceId = path;
+       int at = resourceId.indexOf("/schema");
+       if (at == -1) {
+         at = resourceId.indexOf("/config");
+@@ -262,11 +303,48 @@ public static String resolveResourceId(final String path) {
+       if (at > 0) {
+         resourceId = resourceId.substring(at);
+       }
++      return ensureLeadingSlash(resourceId);
++    }
++
++    /** Last N segments of the raw URI, matching the servlet resource path segment count. */
++    private static String extractRawResourceId(String rawRequestUri, String servletResourceId) {
++      String raw = rawRequestUri;
++      int queryAt = raw.indexOf('?');
++      if (queryAt >= 0) {
++        raw = raw.substring(0, queryAt);
++      }
++
++      final int servletSegments = countPathSegments(servletResourceId);
++      if (servletSegments == 0) {
++        return extractResourceIdPath(raw);
++      }
+ 
+-      // all resources are registered with the leading slash
+-      if (!resourceId.startsWith("/")) resourceId = "/" + resourceId;
++      String[] rawParts = raw.split("/", -1);
++      List<String> nonEmpty = new ArrayList<>();
++      for (String part : rawParts) {
++        if (!part.isEmpty()) {
++          nonEmpty.add(part);
++        }
++      }
++      if (nonEmpty.size() < servletSegments) {
++        return extractResourceIdPath(raw);
++      }
++      List<String> suffix = nonEmpty.subList(nonEmpty.size() - servletSegments, nonEmpty.size());
++      return "/" + String.join("/", suffix);
++    }
++
++    private static int countPathSegments(String path) {
++      int count = 0;
++      for (String part : path.split("/", -1)) {
++        if (!part.isEmpty()) {
++          count++;
++        }
++      }
++      return count;
++    }
+ 
+-      return resourceId;
++    private static String ensureLeadingSlash(String path) {
++      return path.startsWith("/") ? path : "/" + path;
+     }
+ 
+     protected ManagedResource managedResource;
+@@ -281,7 +359,7 @@ public static String resolveResourceId(final String path) {
+     public void doInit(SolrQueryRequest solrRequest, SolrQueryResponse solrResponse) {
+       super.doInit(solrRequest, solrResponse);
+ 
+-      final String resourceId = resolveResourceId(solrRequest.getPath());
++      final String resourceId = resolveResourceId(solrRequest);
+       managedResource = restManager.getManagedResourceOrNull(resourceId);
+       if (managedResource == null) {
+         int lastSlashAt;
+@@ -469,7 +547,7 @@ protected void onManagedDataLoadedFromStorage(NamedList<?> managedInitArgs, Obje
+     @Override
+     public synchronized void doPut(BaseSolrResource endpoint, Object json) {
+       if (json instanceof Map) {
+-        String resourceId = ManagedEndpoint.resolveResourceId(endpoint.getSolrRequest().getPath());
++        String resourceId = ManagedEndpoint.resolveResourceId(endpoint.getSolrRequest());
+         Map<String, String> info = (Map<String, String>) json;
+         info.put("resourceId", resourceId);
+         storeManagedData(applyUpdatesToManagedData(json));
+@@ -523,7 +601,7 @@ public void doDeleteChild(BaseSolrResource endpoint, String childId) {
+     public void doGet(BaseSolrResource endpoint, String childId) {
+ 
+       // filter results by /schema or /config
+-      String path = ManagedEndpoint.resolveResourceId(endpoint.getSolrRequest().getPath());
++      String path = ManagedEndpoint.resolveResourceId(endpoint.getSolrRequest());
+       Matcher resourceIdMatcher = resourceIdRegex.matcher(path);
+       if (!resourceIdMatcher.matches()) {
+         // extremely unlikely but didn't want to squelch it either
+diff --git a/solr/core/src/test/org/apache/solr/rest/TestRestManager.java b/solr/core/src/test/org/apache/solr/rest/TestRestManager.java
+index 698e388657c2..26a7d11f39e1 100644
+--- a/solr/core/src/test/org/apache/solr/rest/TestRestManager.java
++++ b/solr/core/src/test/org/apache/solr/rest/TestRestManager.java
+@@ -152,13 +152,89 @@ public void testReloadFromPersistentStorage() throws IOException {
+   public void testResolveResourceId() {
+     String path = "http://solr.apache.org/schema/analysis/synonyms/de";
+     String resourceId = RestManager.ManagedEndpoint.resolveResourceId(path);
+-    assertEquals(resourceId, "/schema/analysis/synonyms/de");
++    assertEquals("/schema/analysis/synonyms/de", resourceId);
+   }
+ 
+   @Test
+   public void testResolveResourceIdDecodeUrlEntities() {
+     String path = "http://solr.apache.org/schema/analysis/synonyms/de/%C3%84ndern";
+     String resourceId = RestManager.ManagedEndpoint.resolveResourceId(path);
+-    assertEquals(resourceId, "/schema/analysis/synonyms/de/Ändern");
++    assertEquals("/schema/analysis/synonyms/de/Ändern", resourceId);
++  }
++
++  @Test
++  public void testResolveResourceIdWithoutRawUriDecodesOnce() {
++    assertEquals(
++        "/schema/analysis/stopwords/test/D++",
++        RestManager.ManagedEndpoint.resolveResourceId("/schema/analysis/stopwords/test/D%2B%2B"));
++    assertEquals(
++        "/schema/analysis/stopwords/test/x y",
++        RestManager.ManagedEndpoint.resolveResourceId("/schema/analysis/stopwords/test/x%20y"));
++    assertEquals(
++        "/schema/analysis/stopwords/test/a b",
++        RestManager.ManagedEndpoint.resolveResourceId("/schema/analysis/stopwords/test/a+b"));
++    assertEquals(
++        "/schema/analysis/stopwords/test/cheerful/joyful",
++        RestManager.ManagedEndpoint.resolveResourceId(
++            "/schema/analysis/stopwords/test/cheerful/joyful"));
++  }
++
++  @Test
++  public void testResolveResourceIdPercentEncodedPlus() {
++    assertEquals(
++        "/schema/analysis/stopwords/test/a+b",
++        RestManager.ManagedEndpoint.resolveResourceId(
++            "/schema/analysis/stopwords/test/a+b",
++            "/solr/collection1/schema/analysis/stopwords/test/a%2Bb"));
++    assertEquals(
++        "/schema/analysis/stopwords/test/C++",
++        RestManager.ManagedEndpoint.resolveResourceId(
++            "/schema/analysis/stopwords/test/C++",
++            "/solr/collection1/schema/analysis/stopwords/test/C%2B%2B"));
++  }
++
++  @Test
++  public void testResolveResourceIdMixedPlusEncoding() {
++    assertEquals(
++        "/schema/analysis/stopwords/test/C++ code",
++        RestManager.ManagedEndpoint.resolveResourceId(
++            "/schema/analysis/stopwords/test/C+++code",
++            "/solr/collection1/schema/analysis/stopwords/test/C%2B%2B+code"));
++  }
++
++  @Test
++  public void testResolveResourceIdLiteralPlusMeansSpace() {
++    assertEquals(
++        "/schema/analysis/synonyms/english/hansestadt hamburg",
++        RestManager.ManagedEndpoint.resolveResourceId(
++            "/schema/analysis/synonyms/english/hansestadt+hamburg",
++            "/solr/collection1/schema/analysis/synonyms/english/hansestadt+hamburg"));
++  }
++
++  @Test
++  public void testResolveResourceIdPercentEncodedSpace() {
++    assertEquals(
++        "/schema/analysis/stopwords/test/a b",
++        RestManager.ManagedEndpoint.resolveResourceId(
++            "/schema/analysis/stopwords/test/a b",
++            "/solr/collection1/schema/analysis/stopwords/test/a%20b"));
++  }
++
++  @Test
++  public void testResolveResourceIdRawUriUnicode() {
++    assertEquals(
++        "/schema/analysis/synonyms/de/Ändern",
++        RestManager.ManagedEndpoint.resolveResourceId(
++            "/schema/analysis/synonyms/de/Ändern",
++            "/solr/collection1/schema/analysis/synonyms/de/%C3%84ndern"));
++  }
++
++  @Test
++  public void testResolveResourceIdCoreNameContainsSchema() {
++    assertEquals(
++        "/schema/analysis/stopwords/english/new york",
++        RestManager.ManagedEndpoint.resolveResourceId(
++            "/schema/analysis/stopwords/english/new+york",
++            "/solr/schemaless/schema/analysis/stopwords/english/new+york"));
+   }
+ }
+diff --git a/solr/core/src/test/org/apache/solr/rest/schema/analysis/TestManagedStopFilterFactory.java b/solr/core/src/test/org/apache/solr/rest/schema/analysis/TestManagedStopFilterFactory.java
+index 2a0bcc385e3e..7063733f1b1f 100644
+--- a/solr/core/src/test/org/apache/solr/rest/schema/analysis/TestManagedStopFilterFactory.java
++++ b/solr/core/src/test/org/apache/solr/rest/schema/analysis/TestManagedStopFilterFactory.java
+@@ -16,11 +16,16 @@
+  */
+ package org.apache.solr.rest.schema.analysis;
+ 
++import java.net.URI;
+ import java.nio.file.Path;
+ import java.util.Arrays;
++import java.util.concurrent.TimeUnit;
+ import org.apache.commons.io.file.PathUtils;
+ import org.apache.solr.common.util.Utils;
+ import org.apache.solr.util.RestTestBase;
++import org.eclipse.jetty.client.ContentResponse;
++import org.eclipse.jetty.client.HttpClient;
++import org.eclipse.jetty.http.HttpMethod;
+ import org.junit.After;
+ import org.junit.Before;
+ import org.junit.Test;
+@@ -207,4 +212,59 @@ public void testCanHandleDecodingAndEncodingForStopwords() throws Exception {
+     // and of it is unavailable again
+     assertJQ(endpoint + "/schön", "/error/code==404");
+   }
++
++  @Test
++  public void testPlusAndSpaceTermsAreDistinct() throws Exception {
++    String endpoint = "/schema/analysis/stopwords/plus_test";
++
++    assertJPut(
++        endpoint, json("{ 'class':'solr.ManagedWordSetResource' }"), "/responseHeader/status==0");
++
++    assertJPut(
++        endpoint,
++        Utils.toJSONString(Arrays.asList("a+b", "a b", "C++")),
++        "/responseHeader/status==0");
++
++    assertJQ(endpoint, "/wordSet/managedList==['C++','a b','a+b']");
++
++    HttpClient httpClient = restTestHarness.getHttpClient();
++    String base = restTestHarness.getBaseURL();
++
++    ContentResponse getPlus =
++        httpClient
++            .newRequest(URI.create(base + endpoint + "/a%2Bb?wt=json"))
++            .method(HttpMethod.GET)
++            .timeout(30, TimeUnit.SECONDS)
++            .send();
++    assertEquals(200, getPlus.getStatus());
++    assertTrue(getPlus.getContentAsString().contains("\"a+b\""));
++
++    ContentResponse deletePlus =
++        httpClient
++            .newRequest(URI.create(base + endpoint + "/a%2Bb?wt=json"))
++            .method(HttpMethod.DELETE)
++            .timeout(30, TimeUnit.SECONDS)
++            .send();
++    assertEquals(200, deletePlus.getStatus());
++
++    assertJDelete(endpoint + "/a+b", "/responseHeader/status==0");
++
++    ContentResponse deleteCpp =
++        httpClient
++            .newRequest(URI.create(base + endpoint + "/C%2B%2B?wt=json"))
++            .method(HttpMethod.DELETE)
++            .timeout(30, TimeUnit.SECONDS)
++            .send();
++    assertEquals(200, deleteCpp.getStatus());
++
++    assertJQ(endpoint, "/wordSet/managedList==[]");
++
++    ContentResponse deletePlusAgain =
++        httpClient
++            .newRequest(URI.create(base + endpoint + "/a%2Bb?wt=json"))
++            .method(HttpMethod.DELETE)
++            .timeout(30, TimeUnit.SECONDS)
++            .send();
++    assertEquals(404, deletePlusAgain.getStatus());
++  }
+ }
+diff --git a/solr/solr-ref-guide/modules/configuration-guide/pages/managed-resources.adoc b/solr/solr-ref-guide/modules/configuration-guide/pages/managed-resources.adoc
+index 3f6230976010..1277e0743e43 100644
+--- a/solr/solr-ref-guide/modules/configuration-guide/pages/managed-resources.adoc
++++ b/solr/solr-ref-guide/modules/configuration-guide/pages/managed-resources.adoc
+@@ -138,6 +138,18 @@ To delete a stop word, you would do:
+ curl -X DELETE 'http://localhost:8983/solr/techproducts/schema/analysis/stopwords/english/foo'
+ ----
+ 
++When the child resource name itself contains reserved URL characters, encode that segment once (for example with `encodeURIComponent`).
++A literal `+` in the path is treated as a space; use `%2B` for a plus sign in the term:
++
++[source,bash]
++----
++curl -X DELETE 'http://localhost:8983/solr/techproducts/schema/analysis/stopwords/english/a%2Bb'
++curl -X DELETE 'http://localhost:8983/solr/techproducts/schema/analysis/stopwords/english/hansestadt%20hamburg'
++----
++
++Jetty still rejects `%`, `\`, an encoded `/`, and `//` in the path with HTTP 400.
++A segment that is `.` or `..`, or a trailing `/`, also does not reach the managed child resource as written.
++
+ NOTE: PUT/POST is used to add terms to an existing list instead of replacing the list entirely.
+ This is because it is more common to add a term to an existing list than it is to replace a list altogether, so the API favors the more common approach of incrementally adding terms especially since deleting individual terms is also supported.
+ 
+diff --git a/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-11.adoc b/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-11.adoc
+index 893355f4efa9..8eac72955f12 100644
+--- a/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-11.adoc
++++ b/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-11.adoc
+@@ -27,6 +27,14 @@ For example, if you are currently using Solr 10.1, you should review changes mad
+ 
+ == API Changes
+ 
++=== Managed Resources path encoding for `+`
++
++Managed stopwords, synonyms, and other managed child resources no longer run the servlet path through `URLDecoder` a second time.
++Encode a plus sign in a term as `%2B`.
++A literal `+` in the path still means a space.
++Terms or list names that were created earlier by sending `%2B` were stored with a space in the name, so after upgrade `%2B` no longer finds them; look them up with a space (or `%20` / `+`) instead.
++See xref:configuration-guide:managed-resources.adoc[].
++
+ === V2 alias and collection snapshot responses
+ 
+ `GET /api/aliases` now returns an object for each alias, containing its `name`, a `collections` array, and a `properties` map.

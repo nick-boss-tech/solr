@@ -1,0 +1,22 @@
+https://issues.apache.org/jira/browse/SOLR-18483
+
+# Description
+
+Groundwork for dropping the `wt` parameter from v2 APIs (#4946), split out so it can be backported to `branch_10x`. `wt` is still honored here, so nothing breaks for existing callers.
+
+# Solution
+
+- SolrJ's HTTP clients send an `Accept` header built from the response parser's content types (javabin prefers the Solr-specific type).
+- v2 error responses honor `Accept` (JAX-RS `selectVariant`) when no `wt` is given.
+- `MetricsApi` and `ClusterFileStoreApis` declare `@Produces`, so `GetMetrics` and `ClusterFileStore` no longer inject `wt` server-side. `MediaTypeOverridingFilter` leaves any endpoint that declares `@Produces` alone, replacing the hard-coded `ZookeeperRead` exemption.
+- A `wt` sent without an `Accept` header logs a deprecation warning.
+
+# Tests
+
+- New: SolrJ requests XML via `Accept`, javabin client parses v2 errors, error format follows weighted `Accept`, metrics with weighted/missing `Accept`, filter skips `@Produces` endpoints.
+- Existing tests that asked for formats with `?wt=` now use `Accept`, so they pass unchanged once `wt` is removed on `main`.
+
+Backport: yes, to `branch_10x`. The follow-up #4946 (`main` only) makes v2 APIs ignore `wt`.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+

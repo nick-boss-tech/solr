@@ -1,0 +1,24 @@
+🤖 `bin/solr` process discovery crashes on Linux when a Solr node has a long command line. This is why `Solr-Smoketest-10.x` fails in `SslTest` ([build 128](https://ci-builds.apache.org/job/Solr/job/Solr-Smoketest-10.x/128/)):
+
+```
+java.util.NoSuchElementException: No value present
+    at org.apache.solr.cli.SolrProcessManager.lambda$new$3(SolrProcessManager.java:91)
+```
+
+# Description
+
+On Linux the JDK reads at most 4096 bytes of `/proc/<pid>/cmdline`. When truncated, `ProcessHandle.Info.commandLine()` holds the cut text and `arguments()` is empty, so a process matches on `-Dsolr.port.listen=` but its port can't be parsed.
+
+Java 21 with the security manager options and deep workspace paths is long enough to hit this.
+
+# Solution
+
+- On Linux, `SolrProcessManager` reads the full `/proc/<pid>/cmdline`.
+- A process whose port can't be determined is skipped instead of throwing.
+- The test security policy grants read on `/proc/-`.
+
+# Tests
+
+The mock processes in `SolrProcessManagerTest` now have command lines over 4096 bytes. The test and `check -x test` pass on macOS. The Linux code path has not been run locally; it relies on CI.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

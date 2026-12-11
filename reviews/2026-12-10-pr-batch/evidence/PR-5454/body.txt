@@ -1,0 +1,15 @@
+🤖 Fixes a race that makes `PackageToolTest.testPackageTool` fail intermittently: `install` of a new package version reports `Actual: 1.0.0, expected: 1.1.0`, then `Failed verification after deployment`. fucit.org shows failures since mid-November.
+
+# Description
+
+When a package version is added, the handling node asks every node to sync to the new `packages.json` version before it responds. On the remote node, the ZK watcher in `PackageStore.refreshPackages()` sets `pkgs` to the new version first. It then calls `SolrPackageLoader.refreshPackageConf()`, which downloads the jar and reloads plugins. If the watcher has already set `pkgs`, `syncToVersion()` sees the expected version and returns without waiting for that refresh. So the Package API answers before plugins use the new version. The CLI's post-install `verify()` then sees the old version and exits 1. Real users of `bin/solr package install` with collections pinned to `$LATEST` could see the same false failure on a slow cluster.
+
+# Solution
+
+Once the expected version is reached, `syncToVersion()` now always calls `refreshPackageConf()`. That method is `synchronized`, so the call waits for any refresh already running on the watcher thread. If the watcher hasn't started yet, this call does the refresh itself. If nothing changed, it does nothing. Claude Code analyzed the failure and wrote the fix.
+
+# Tests
+
+None added, because this is a timing race. `gradlew check -x test` passes.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -1,0 +1,1349 @@
+diff --git a/changelog/unreleased/SOLR-18721-crossdc-producer-dbq-ordering.yml b/changelog/unreleased/SOLR-18721-crossdc-producer-dbq-ordering.yml
+new file mode 100644
+index 000000000000..6501eb2568d0
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18721-crossdc-producer-dbq-ordering.yml
+@@ -0,0 +1,9 @@
++title: >
++  CrossDC Producer: a Delete-By-Query is now expanded and mirrored by each shard leader, so it can no longer reach
++  the topic out of order with the adds and deletes around it.
++type: fixed
++authors:
++  - name: Andrzej Białecki
++links:
++  - name: SOLR-18721
++    url: https://issues.apache.org/jira/browse/SOLR-18721
+diff --git a/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml b/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
+index b5570c473efe..76a587137431 100644
+--- a/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
++++ b/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
+@@ -112,7 +112,7 @@
+     <processor class="org.apache.solr.crossdc.update.processor.MirroringUpdateRequestProcessorFactory">
+       <bool name="enabled">${enabled:true}</bool>
+       <bool name="indexUnmirrorableDocs">${indexUnmirrorableDocs:false}</bool>
+-      <str name="expandDbq">${expandDbq:none}</str>
++      <str name="solr.crossdc.expandDbq">${expandDbq:none}</str>
+       <str name="bootstrapServers">${bootstrapServers:}</str>
+       <str name="topicName">${topicName:}</str>
+     </processor>
+diff --git a/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/DeleteByQueryToIdTest.java b/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/DeleteByQueryToIdTest.java
+index 216435999dcc..5a53997f5fcf 100644
+--- a/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/DeleteByQueryToIdTest.java
++++ b/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/DeleteByQueryToIdTest.java
+@@ -54,7 +54,6 @@
+ import org.junit.AfterClass;
+ import org.junit.BeforeClass;
+ import org.junit.ClassRule;
+-import org.junit.Ignore;
+ import org.junit.Test;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+@@ -91,7 +90,6 @@ public static void beforeSolrAndKafkaIntegrationTest() throws Exception {
+ 
+     System.setProperty(KafkaCrossDcConf.PORT, "-1");
+     consumer = new Consumer();
+-    System.setProperty("solr.crossdc.dbq_rows", "1");
+ 
+     Properties config = new Properties();
+ 
+@@ -212,7 +210,6 @@ public void tearDown() throws Exception {
+   }
+ 
+   @Test
+-  @Ignore("The consumer seems to no longer properly batch updates")
+   public void testExpandDBQ() throws Exception {
+ 
+     List<SolrInputDocument> docs = new ArrayList<>();
+diff --git a/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/SolrAndKafkaIntegrationTest.java b/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/SolrAndKafkaIntegrationTest.java
+index f3c107bea978..d3b2c65f239e 100644
+--- a/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/SolrAndKafkaIntegrationTest.java
++++ b/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/SolrAndKafkaIntegrationTest.java
+@@ -28,8 +28,10 @@
+ import java.io.InputStream;
+ import java.lang.invoke.MethodHandles;
+ import java.nio.charset.StandardCharsets;
++import java.time.Duration;
+ import java.util.ArrayList;
+ import java.util.Collections;
++import java.util.Comparator;
+ import java.util.Date;
+ import java.util.HashMap;
+ import java.util.HashSet;
+@@ -44,15 +46,20 @@
+ import java.util.concurrent.Future;
+ import java.util.concurrent.LinkedBlockingQueue;
+ import java.util.concurrent.TimeUnit;
++import java.util.stream.Collectors;
+ import java.util.stream.IntStream;
+ import org.apache.commons.io.IOUtils;
+ import org.apache.kafka.clients.admin.AdminClient;
+ import org.apache.kafka.clients.admin.AdminClientConfig;
+ import org.apache.kafka.clients.admin.NewTopic;
++import org.apache.kafka.clients.consumer.ConsumerConfig;
+ import org.apache.kafka.clients.consumer.ConsumerRecord;
++import org.apache.kafka.clients.consumer.KafkaConsumer;
+ import org.apache.kafka.clients.producer.KafkaProducer;
+ import org.apache.kafka.clients.producer.Producer;
+ import org.apache.kafka.clients.producer.ProducerRecord;
++import org.apache.kafka.common.TopicPartition;
++import org.apache.kafka.common.serialization.StringDeserializer;
+ import org.apache.kafka.common.serialization.StringSerializer;
+ import org.apache.lucene.tests.util.LuceneTestCase.Nightly;
+ import org.apache.lucene.tests.util.QuickPatchThreadsFilter;
+@@ -441,6 +448,208 @@ public void testStrictOrdering() throws Exception {
+     assertCluster2EventuallyHasDocs(COLLECTION, "*:*", 0);
+   }
+ 
++  /**
++   * Every shard leader of the source mirrors the commands of its own documents from its own Kafka
++   * producer, and Kafka orders the records of a producer but not the records of several producers.
++   * A Delete-By-Query is therefore expanded by each leader into Delete-By-Id commands of its own
++   * documents, instead of being mirrored as-is by the receiving core, so it can't reach the topic
++   * before the adds that preceded it or after the adds that followed it. The adds, deletes and the
++   * Delete-By-Query of a request are interleaved and sent without commits, so the Delete-By-Query
++   * has to find the documents added just before it, which are not visible to a searcher yet. The
++   * Delete-By-Query is the only one of its request, and it is followed by adds that must survive
++   * it, including a re-add of a document that it deleted, a delete by id and, at the end of the
++   * request, a commit.
++   *
++   * <p>Both a replay of the topic in offset order and the target cluster must end up with the same
++   * documents as in the source that applied the commands in the same order.
++   */
++  @Test
++  public void testMultiShardDeleteByQueryOrdering() throws Exception {
++    assertMultiShardDeleteByQueryOrdering(false);
++  }
++
++  /**
++   * The same as {@link #testMultiShardDeleteByQueryOrdering()}, with a commit in the middle of each
++   * request instead of at its end, alternately a hard and a soft commit. It is between the adds and
++   * deletes that precede the Delete-By-Query, which then matches documents that are visible to a
++   * searcher as well as documents that are not.
++   */
++  @Test
++  public void testMultiShardDeleteByQueryOrderingWithCommitsInRequests() throws Exception {
++    assertMultiShardDeleteByQueryOrdering(true);
++  }
++
++  private void assertMultiShardDeleteByQueryOrdering(boolean commitsInRequests) throws Exception {
++    System.setProperty(KafkaCrossDcConf.MIRROR_COMMITS, "true");
++    CollectionAdminRequest.Create create =
++        CollectionAdminRequest.createCollection(ALT_COLLECTION, "conf", 2, 1);
++    create.process(solrCluster1.getSolrClient());
++    create.process(solrCluster2.getSolrClient());
++    solrCluster1.waitForActiveCollection(ALT_COLLECTION, 2, 2);
++    solrCluster2.waitForActiveCollection(ALT_COLLECTION, 2, 2);
++
++    // adds, deletes by id and a delete by query of a group of docs, in the order they are sent
++    final CloudSolrClient client = solrCluster1.getSolrClient();
++    final Map<String, String> expected = new HashMap<>();
++    final List<String> commands = new ArrayList<>();
++    for (int i = 1; i <= 800; i++) {
++      final String id = "gen_" + i;
++      final String group = "g" + (i % 20);
++      commands.add(addCommand(id, group));
++      expected.put(id, group);
++      if (commitsInRequests && i % 50 == 25) {
++        // a single commit per request, because the log of a request can't have two of them
++        commands.add(i % 100 == 25 ? "\"commit\":{}" : "\"commit\":{\"softCommit\":true}");
++      }
++      // mix in occasional deletes
++      if (i % 7 == 0) {
++        final String deleted = "gen_" + (i - 3);
++        commands.add(String.format(Locale.ROOT, "\"delete\":{\"id\":\"%s\"}", deleted));
++        expected.remove(deleted);
++      }
++      // ... and DBQs
++      if (i % 50 == 0) {
++        final String deletedGroup = "g" + ((i / 50) % 20);
++        commands.add(
++            String.format(
++                Locale.ROOT, "\"delete\":{\"query\":\"id:gen_* AND grp_s:%s\"}", deletedGroup));
++        final String readded =
++            expected.entrySet().stream()
++                .filter(e -> deletedGroup.equals(e.getValue()))
++                .map(Map.Entry::getKey)
++                .min(Comparator.naturalOrder())
++                .orElseThrow();
++        expected.values().removeIf(deletedGroup::equals);
++
++        // commands that follow the DBQ in the same request: a re-add of a doc that it deleted,
++        // new docs that match it and must survive, a delete by id of one of them, and a commit
++        commands.add(addCommand(readded, deletedGroup));
++        expected.put(readded, deletedGroup);
++        for (int k = 0; k < 3; k++) {
++          final String tailId = "gen_t" + i + "_" + k;
++          commands.add(addCommand(tailId, deletedGroup));
++          expected.put(tailId, deletedGroup);
++        }
++        commands.add(String.format(Locale.ROOT, "\"delete\":{\"id\":\"gen_t%d_1\"}", i));
++        expected.remove("gen_t" + i + "_1");
++        if (!commitsInRequests) {
++          commands.add("\"commit\":{}");
++        }
++
++        // one request per delete by query, with the commands applied in the order they are sent
++        client.request(
++            new GenericSolrRequest(
++                    SolrRequest.METHOD.POST, "/update", SolrRequest.SolrRequestType.UPDATE)
++                .setRequiresCollection(true)
++                .withContent(
++                    ("{" + String.join(",", commands) + "}").getBytes(StandardCharsets.UTF_8),
++                    CommonParams.JSON_MIME),
++            ALT_COLLECTION);
++        commands.clear();
++      }
++    }
++    final Set<String> expectedIds = expected.keySet();
++    assertFalse(expectedIds.isEmpty());
++    assertTrue(expectedIds.size() < 800);
++
++    client.commit(ALT_COLLECTION);
++
++    assertEquals(expectedIds, queryIds(client, ALT_COLLECTION));
++    assertCluster2EventuallyHasIds(ALT_COLLECTION, expectedIds);
++
++    // the topic itself is in the right order, which the consumer can't repair
++    final Map<String, String> replayed = new HashMap<>();
++    final Set<Integer> partitions = new HashSet<>();
++    final List<MirroredUpdate> updates = readMirroredUpdates(ALT_COLLECTION);
++    for (MirroredUpdate update : updates) {
++      partitions.add(update.partition);
++      assertNull("DBQ must be expanded: " + update, update.request.getDeleteQuery());
++      if (update.request.getDocuments() != null) {
++        update
++            .request
++            .getDocuments()
++            .forEach(
++                d ->
++                    replayed.put(
++                        d.getFieldValue("id").toString(), d.getFieldValue("grp_s").toString()));
++      }
++      if (update.request.getDeleteById() != null) {
++        update.request.getDeleteById().forEach(replayed::remove);
++      }
++    }
++    assertEquals("records of a collection must share a partition", 1, partitions.size());
++    assertTrue(
++        "commits must be mirrored",
++        updates.stream().anyMatch(u -> u.request.getParams().getBool("commit", false)));
++    assertEquals("replay of the topic in offset order", expected, replayed);
++    assertEquals(expectedIds, queryIds(solrCluster2.getSolrClient(), ALT_COLLECTION));
++  }
++
++  /** Waits until the collection has exactly the ids, not just the number of them. */
++  private void assertCluster2EventuallyHasIds(String collection, Set<String> expectedIds)
++      throws Exception {
++    final SolrClient client = solrCluster2.getSolrClient();
++    Set<String> actualIds = Set.of();
++    for (int i = 0; i < 100; i++) {
++      client.commit(collection);
++      actualIds = queryIds(client, collection);
++      if (expectedIds.equals(actualIds)) {
++        return;
++      }
++      Thread.sleep(300);
++    }
++    assertEquals(expectedIds, actualIds);
++  }
++
++  private static String addCommand(String id, String group) {
++    return String.format(
++        Locale.ROOT, "\"add\":{\"doc\":{\"id\":\"%s\",\"grp_s\":\"%s\"}}", id, group);
++  }
++
++  private record MirroredUpdate(int partition, long offset, UpdateRequest request) {}
++
++  /** Reads the update requests of the collection from the topic, in offset order. */
++  private List<MirroredUpdate> readMirroredUpdates(String collection) {
++    final Properties props = new Properties();
++    props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaContainer.getBootstrapServers());
++    props.put(ConsumerConfig.GROUP_ID_CONFIG, "replay-" + topic);
++    props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
++    props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "false");
++    final List<MirroredUpdate> updates = new ArrayList<>();
++    try (KafkaConsumer<String, MirroredSolrRequest<?>> replayConsumer =
++        new KafkaConsumer<>(props, new StringDeserializer(), new MirroredSolrRequestSerializer())) {
++      final List<TopicPartition> partitions =
++          replayConsumer.partitionsFor(topic).stream()
++              .map(info -> new TopicPartition(topic, info.partition()))
++              .toList();
++      replayConsumer.assign(partitions);
++      replayConsumer.seekToBeginning(partitions);
++      final Map<TopicPartition, Long> endOffsets = replayConsumer.endOffsets(partitions);
++      final long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
++      while (partitions.stream().anyMatch(tp -> replayConsumer.position(tp) < endOffsets.get(tp))) {
++        assertTrue("timed out reading the topic", System.nanoTime() < deadline);
++        for (ConsumerRecord<String, MirroredSolrRequest<?>> record :
++            replayConsumer.poll(Duration.ofSeconds(1))) {
++          if (record.value().getSolrRequest() instanceof UpdateRequest request
++              && collection.equals(request.getCollection())) {
++            updates.add(new MirroredUpdate(record.partition(), record.offset(), request));
++          }
++        }
++      }
++    }
++    updates.sort(Comparator.comparingLong(MirroredUpdate::offset));
++    return updates;
++  }
++
++  private static Set<String> queryIds(SolrClient client, String collection) throws Exception {
++    final SolrQuery query = new SolrQuery("*:*");
++    query.setRows(10000);
++    query.setFields("id");
++    return client.query(collection, query).getResults().stream()
++        .map(d -> d.getFieldValue("id").toString())
++        .collect(Collectors.toSet());
++  }
++
+   @Test
+   @Ignore("This relies on collection properties and I don't see where they are read anymore")
+   public void testMirroringUpdateProcessor() throws Exception {
+diff --git a/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/update/processor/MirroringUpdateProcessor.java b/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/update/processor/MirroringUpdateProcessor.java
+index a8db399541c8..1495d036b758 100644
+--- a/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/update/processor/MirroringUpdateProcessor.java
++++ b/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/update/processor/MirroringUpdateProcessor.java
+@@ -26,13 +26,14 @@
+ import java.util.List;
+ import java.util.Map;
+ import java.util.TreeMap;
+-import org.apache.solr.client.solrj.SolrClient;
+-import org.apache.solr.client.solrj.SolrServerException;
+-import org.apache.solr.client.solrj.request.SolrQuery;
++import java.util.function.Consumer;
++import org.apache.lucene.index.IndexableField;
++import org.apache.lucene.queries.function.ValueSource;
++import org.apache.lucene.search.BooleanClause.Occur;
++import org.apache.lucene.search.BooleanQuery;
++import org.apache.lucene.search.Query;
+ import org.apache.solr.client.solrj.request.UpdateRequest;
+-import org.apache.solr.client.solrj.response.QueryResponse;
+ import org.apache.solr.cloud.CloudDescriptor;
+-import org.apache.solr.common.SolrDocumentList;
+ import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.SolrInputDocument;
+ import org.apache.solr.common.SolrInputField;
+@@ -42,19 +43,36 @@
+ import org.apache.solr.common.cloud.Slice;
+ import org.apache.solr.common.cloud.ZooKeeperException;
+ import org.apache.solr.common.params.CommonParams;
+-import org.apache.solr.common.params.CursorMarkParams;
+ import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.params.ShardParams;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.params.UpdateParams;
++import org.apache.solr.common.util.EnvUtils;
++import org.apache.solr.core.SolrCore;
+ import org.apache.solr.crossdc.common.CrossDcConf;
+ import org.apache.solr.request.SolrQueryRequest;
++import org.apache.solr.schema.FieldType;
++import org.apache.solr.schema.SchemaField;
++import org.apache.solr.search.DocIterator;
++import org.apache.solr.search.DocSet;
++import org.apache.solr.search.DocSetCollector;
++import org.apache.solr.search.FunctionRangeQuery;
++import org.apache.solr.search.QParser;
++import org.apache.solr.search.QueryUtils;
++import org.apache.solr.search.SolrDocumentFetcher;
++import org.apache.solr.search.SolrIndexSearcher;
++import org.apache.solr.search.SolrReturnFields;
++import org.apache.solr.search.SyntaxError;
++import org.apache.solr.search.function.ValueSourceRangeFilter;
+ import org.apache.solr.update.AddUpdateCommand;
+ import org.apache.solr.update.CommitUpdateCommand;
+ import org.apache.solr.update.DeleteUpdateCommand;
+ import org.apache.solr.update.RollbackUpdateCommand;
++import org.apache.solr.update.UpdateCommand;
++import org.apache.solr.update.UpdateLog;
+ import org.apache.solr.update.processor.DistributedUpdateProcessor;
+ import org.apache.solr.update.processor.UpdateRequestProcessor;
++import org.apache.solr.util.RefCounted;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -168,7 +186,8 @@ public void processAdd(final AddUpdateCommand cmd) throws IOException {
+ 
+     // submit only from the leader shards, so we mirror each doc once
+     boolean isLeader =
+-        isLeader(cmd.getReq(), cmd.getIndexedIdStr(), null, cmd.getSolrInputDocument());
++        isLeader(
++            cmd.getReq(), cmd.getIndexedIdStr(), null, cmd.getSolrInputDocument(), cmd.getFlags());
+     if (!tooLargeForKafka && doMirroring && isLeader) {
+ 
+       mirrorRequest.add(doc, cmd.commitWithin, cmd.overwrite);
+@@ -196,142 +215,239 @@ public void processAdd(final AddUpdateCommand cmd) throws IOException {
+ 
+   @Override
+   public void processDelete(final DeleteUpdateCommand cmd) throws IOException {
+-    if (doMirroring
+-        && (expandDbq != CrossDcConf.ExpandDbq.NONE)
+-        && !cmd.isDeleteById()
+-        && !"*:*".equals(cmd.query)) {
+-
+-      CloudDescriptor cloudDesc = cmd.getReq().getCore().getCoreDescriptor().getCloudDescriptor();
+-      String collection = cloudDesc.getCollectionName();
+-
+-      try {
+-        String uniqueField = cmd.getReq().getSchema().getUniqueKeyField().getName();
+-
+-        // TODO: implement "expand without deep paging"
+-        int rows = Integer.getInteger("solr.crossdc.dbq_rows", 1000);
+-        SolrQuery q =
+-            new SolrQuery(cmd.query)
+-                .setRows(rows)
+-                .setSort(SolrQuery.SortClause.asc(uniqueField))
+-                .setFields(uniqueField);
+-        String cursorMark = CursorMarkParams.CURSOR_MARK_START;
+-
+-        int cnt = 1;
+-        boolean done = false;
+-        while (!done) {
+-          q.set(CursorMarkParams.CURSOR_MARK_PARAM, cursorMark);
+-          var client = cmd.getReq().getCoreContainer().getZkController().getSolrClient();
+-          QueryResponse rsp = client.query(collection, q);
+-          String nextCursorMark = rsp.getNextCursorMark();
+-
+-          if (log.isDebugEnabled()) {
+-            log.debug(
+-                "resp: cm={}, ncm={}, cnt={}, results={} ",
+-                cursorMark,
+-                nextCursorMark,
+-                cnt,
+-                rsp.getResults());
+-            cnt++;
+-          }
+-
+-          processDBQResults(client, collection, uniqueField, rsp);
+-          if (cursorMark.equals(nextCursorMark)) {
+-            done = true;
+-          }
+-          cursorMark = nextCursorMark;
+-        }
+-      } catch (SolrServerException e) {
+-        throw new SolrException(SERVER_ERROR, e);
+-      }
+-
++    final boolean shouldExpandDbq = shouldExpandDbq(cmd);
++    if (doMirroring && shouldExpandDbq && appliesLocallyAsLeader(cmd)) {
++      processExpandDbq(cmd);
+       return;
+     }
+     super.processDelete(cmd); // let this throw to prevent mirroring invalid requests
+     producerMetrics.getLocal().inc();
+-    if (doMirroring) {
+-      boolean isLeader;
+-      UpdateRequest mirrorRequest = createMirrorRequest();
+-      if (cmd.isDeleteById()) {
+-        // deleteById requests runs once per leader, so we just submit the request from the leader
+-        // shard
+-        isLeader =
+-            isLeader(
+-                cmd.getReq(),
+-                cmd.getId(),
+-                null != cmd.getRoute()
+-                    ? cmd.getRoute()
+-                    : cmd.getReq().getParams().get(ShardParams._ROUTE_),
+-                null);
+-        if (isLeader) {
+-
+-          mirrorRequest.deleteById(cmd.getId()); // strip versions from deletes
+-
+-          try {
+-            requestMirroringHandler.mirror(mirrorRequest);
+-            producerMetrics.getSubmitted().inc();
+-            producerMetrics.getSubmittedDeleteById().inc();
+-          } catch (Exception e) {
+-            log.error("mirror submit failed", e);
+-            producerMetrics.getSubmittedDeleteByIdError().inc();
+-            producerMetrics.getSubmitError().inc();
+-            throw new SolrException(SERVER_ERROR, "mirror submit failed", e);
+-          }
+-        }
+-        if (log.isDebugEnabled())
+-          log.debug("processDelete doMirroring={} isLeader={} cmd={}", true, isLeader, cmd);
+-      } else {
+-        // DBQs are sent to each shard leader, so we mirror from the original node to only mirror
+-        // once. In general there's no way to guarantee that these run identically on the mirror
+-        // since there are no external doc versions.
+-        // TODO: Can we actually support this considering DBQs aren't versioned.
+-
+-        if (distribPhase == DistributedUpdateProcessor.DistribPhase.NONE) {
+-          mirrorRequest.deleteByQuery(cmd.query);
+-
+-          try {
+-            requestMirroringHandler.mirror(mirrorRequest);
+-            producerMetrics.getSubmitted().inc();
+-            producerMetrics.getSubmittedDeleteByQuery().inc();
+-          } catch (Exception e) {
+-            log.error("mirror submit failed", e);
+-            producerMetrics.getSubmitError().inc();
+-            producerMetrics.getSubmittedDeleteByQueryError().inc();
+-            throw new SolrException(SERVER_ERROR, "mirror submit failed", e);
+-          }
++    if (!doMirroring || shouldExpandDbq) {
++      // a DBQ to be expanded is mirrored only by the shard leaders that apply it
++      return;
++    }
++    UpdateRequest mirrorRequest = createMirrorRequest();
++    if (cmd.isDeleteById()) {
++      // deleteById requests runs once per leader, so we just submit the request from the leader
++      // shard
++      boolean isLeader =
++          isLeader(
++              cmd.getReq(),
++              cmd.getId(),
++              null != cmd.getRoute()
++                  ? cmd.getRoute()
++                  : cmd.getReq().getParams().get(ShardParams._ROUTE_),
++              null,
++              cmd.getFlags());
++      if (isLeader) {
++
++        mirrorRequest.deleteById(cmd.getId()); // strip versions from deletes
++
++        try {
++          requestMirroringHandler.mirror(mirrorRequest);
++          producerMetrics.getSubmitted().inc();
++          producerMetrics.getSubmittedDeleteById().inc();
++        } catch (Exception e) {
++          log.error("mirror submit failed", e);
++          producerMetrics.getSubmittedDeleteByIdError().inc();
++          producerMetrics.getSubmitError().inc();
++          throw new SolrException(SERVER_ERROR, "mirror submit failed", e);
+         }
+-        if (log.isDebugEnabled()) {
+-          log.debug("processDelete doMirroring={} cmd={}", true, cmd);
++      }
++      if (log.isDebugEnabled())
++        log.debug("processDelete doMirroring={} isLeader={} cmd={}", true, isLeader, cmd);
++    } else {
++      // A DBQ that is not expanded is mirrored as-is by the node that received it, so that it is
++      // mirrored once. It acts on all shards, so it is not ordered relative to the updates that
++      // the other shard leaders mirror: see "Limitations" in the Cross DC reference guide page.
++      if (distribPhase == DistributedUpdateProcessor.DistribPhase.NONE) {
++        mirrorRequest.deleteByQuery(cmd.query);
++
++        try {
++          requestMirroringHandler.mirror(mirrorRequest);
++          producerMetrics.getSubmitted().inc();
++          producerMetrics.getSubmittedDeleteByQuery().inc();
++        } catch (Exception e) {
++          log.error("mirror submit failed", e);
++          producerMetrics.getSubmitError().inc();
++          producerMetrics.getSubmittedDeleteByQueryError().inc();
++          throw new SolrException(SERVER_ERROR, "mirror submit failed", e);
+         }
+       }
++      if (log.isDebugEnabled()) {
++        log.debug("processDelete doMirroring={} cmd={}", true, cmd);
++      }
++    }
++  }
++
++  /** Whether the Delete-By-Query is mirrored as Delete-By-Id commands instead of as-is. */
++  private boolean shouldExpandDbq(DeleteUpdateCommand cmd) {
++    return expandDbq != CrossDcConf.ExpandDbq.NONE
++        && !cmd.isDeleteById()
++        && !"*:*".equals(cmd.query);
++  }
++
++  /**
++   * Whether this core applies the Delete-By-Query to its own index as a shard leader. A leader
++   * receiving a forwarded command, or the first node receiving it when it leads one of the shards
++   * addressed by the command.
++   */
++  private boolean appliesLocallyAsLeader(DeleteUpdateCommand cmd) {
++    final Boolean fromPhase = leaderFromPhase(cmd.getFlags());
++    if (fromPhase != null) {
++      return fromPhase;
+     }
++    SolrQueryRequest req = cmd.getReq();
++    CloudDescriptor cloudDesc = req.getCore().getCoreDescriptor().getCloudDescriptor();
++    DocCollection coll =
++        req.getCore()
++            .getCoreContainer()
++            .getZkController()
++            .getClusterState()
++            .getCollection(cloudDesc.getCollectionName());
++    SolrParams params = req.getParams();
++    Collection<Slice> slices =
++        coll.getRouter().getSearchSlices(params.get(ShardParams._ROUTE_), params, coll);
++    return slices.stream().anyMatch(s -> s.getName().equals(cloudDesc.getShardId()))
++        && isShardLeader(req, cloudDesc.getShardId());
+   }
+ 
+   /**
+-   * Deletes one page of documents found by an expanded DBQ and mirrors the deletes as one
+-   * delete-by-id request. The local deletes are sent with mirroring disabled, so that each page
+-   * produces a single mirrored request instead of one per document from the shard leaders.
++   * Whether this core leads the shard that the command targets, as far as the distribution phase of
++   * the request tells: a command in the {@code TOLEADER} phase was sent to the leader of its shard,
++   * and a command in the {@code FROMLEADER} phase was sent by it to a replica. Commands replayed
++   * from the update log are always in the {@code FROMLEADER} phase, so for them the phase tells
++   * nothing.
++   *
++   * @return null if the phase does not tell
+    */
+-  private void processDBQResults(
+-      SolrClient client, String collection, String uniqueField, QueryResponse rsp)
+-      throws SolrServerException, IOException {
+-    SolrDocumentList results = rsp.getResults();
+-    List<String> ids = new ArrayList<>(results.size());
+-    results.forEach(
+-        entries -> {
+-          String id = entries.getFirstValue(uniqueField).toString();
+-          ids.add(id);
+-        });
+-    if (ids.isEmpty()) {
+-      return;
++  private Boolean leaderFromPhase(int commandFlags) {
++    if ((commandFlags & UpdateCommand.REPLAY) != 0) {
++      return null;
++    }
++    return switch (distribPhase) {
++      case TOLEADER -> Boolean.TRUE;
++      case FROMLEADER -> Boolean.FALSE;
++      default -> null;
++    };
++  }
++
++  /**
++   * Applies a Delete-By-Query as a shard leader, and mirrors it as Delete-By-Id commands of the
++   * documents of this shard that it matches. All mirrored commands for the documents of this shard
++   * are sent by this core, in the order in which it applied them.
++   *
++   * <p>The matching ids are read from a snapshot of the index, so they include the documents added
++   * earlier in the same request. The snapshot is taken just before the command is applied, and
++   * updates are not blocked in between, so documents that match and are added in that short window
++   * are deleted but not mirrored. The ids are mirrored after the command is applied, so a failure
++   * to mirror cannot be retried.
++   */
++  private void processExpandDbq(DeleteUpdateCommand cmd) throws IOException {
++    RefCounted<SolrIndexSearcher> searcherRef = openSnapshot(cmd.getReq().getCore());
++    try {
++      SolrIndexSearcher searcher = searcherRef.get();
++      DocSet matches = findMatches(searcher, cmd);
++      super.processDelete(cmd); // let this throw to prevent mirroring invalid requests
++      producerMetrics.getLocal().inc();
++      forEachPage(searcher, matches, this::sendDeleteByIds);
++    } finally {
++      searcherRef.decref();
++    }
++  }
++
++  /**
++   * A realtime searcher that sees all the updates applied so far. A new one is opened only if there
++   * are changes that the current one does not see.
++   */
++  private static RefCounted<SolrIndexSearcher> openSnapshot(SolrCore core) throws IOException {
++    RefCounted<SolrIndexSearcher> searcherRef = core.getRealtimeSearcher();
++    UpdateLog ulog = core.getUpdateHandler().getUpdateLog();
++    if (ulog != null) {
++      // current searcher is not up to date
++      if (!searcherRef.get().getRawReader().isCurrent()) {
++        searcherRef.decref();
++        ulog.openRealtimeSearcher();
++        searcherRef = core.getRealtimeSearcher();
++      }
++    }
++    return searcherRef;
++  }
++
++  /**
++   * The documents that the command deletes, apart from the descendants of nested documents. Like
++   * {@code DirectUpdateHandler2}, it keeps the documents that are newer than a versioned command,
++   * such as one replayed from the update log.
++   */
++  private static DocSet findMatches(SolrIndexSearcher searcher, DeleteUpdateCommand cmd)
++      throws IOException {
++    Query query;
++    try {
++      query = QueryUtils.makeQueryable(QParser.getParser(cmd.getQuery(), cmd.getReq()).getQuery());
++    } catch (SyntaxError e) {
++      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, e);
++    }
++    UpdateLog ulog = cmd.getReq().getCore().getUpdateHandler().getUpdateLog();
++    if (ulog != null && cmd.getVersion() != 0 && cmd.getVersion() != -Long.MAX_VALUE) {
++      SchemaField versionField = ulog.getVersionInfo().getVersionField();
++      ValueSource vs = versionField.getType().getValueSource(versionField, null);
++      Query newer =
++          new FunctionRangeQuery(
++              new ValueSourceRangeFilter(
++                  vs, Long.toString(Math.abs(cmd.getVersion())), null, true, true));
++      query = new BooleanQuery.Builder().add(query, Occur.MUST).add(newer, Occur.MUST_NOT).build();
++    }
++    DocSetCollector collector = new DocSetCollector(searcher.maxDoc());
++    searcher.search(query, collector);
++    return collector.getDocSet();
++  }
++
++  /**
++   * Reads the unique keys of the documents, and passes them on in pages of at most {@code
++   * solr.crossdc.dbq_rows} ids.
++   */
++  private void forEachPage(SolrIndexSearcher searcher, DocSet docs, Consumer<List<String>> handler)
++      throws IOException {
++    final SchemaField uniqueKey = searcher.getSchema().getUniqueKeyField();
++    final int pageSize = Math.max(1, EnvUtils.getPropertyAsInteger("solr.crossdc.dbq_rows", 1000));
++    final SolrReturnFields returnFields = new SolrReturnFields(List.of(uniqueKey.getName()), null);
++    final SolrDocumentFetcher fetcher = searcher.getDocFetcher();
++    final List<String> ids = new ArrayList<>(Math.min(pageSize, docs.size()));
++    for (DocIterator it = docs.iterator(); it.hasNext(); ) {
++      final int docId = it.nextDoc();
++      final Object key = fetcher.solrDoc(docId, returnFields).getFirstValue(uniqueKey.getName());
++      if (key == null) {
++        throw new SolrException(
++            SERVER_ERROR,
++            "Document " + docId + " has no value for the unique key field " + uniqueKey.getName());
++      }
++      ids.add(externalId(uniqueKey, key));
++      if (ids.size() == pageSize) {
++        handler.accept(ids);
++        ids.clear();
++      }
++    }
++    if (!ids.isEmpty()) {
++      handler.accept(ids);
++    }
++  }
++
++  /** The form of the unique key in which a client would send it, for any type of the field. */
++  private static String externalId(SchemaField uniqueKey, Object value) {
++    if (value instanceof String string) {
++      return string;
+     }
+-    UpdateRequest deleteRequest = new UpdateRequest();
+-    deleteRequest.deleteById(ids);
+-    // process locally first, don't mirror yet
+-    deleteRequest.setParam(MirroringUpdateRequestProcessorFactory.SERVER_SHOULD_MIRROR, "false");
+-    deleteRequest.process(client, collection);
++    FieldType type = uniqueKey.getType();
++    if (value instanceof IndexableField field) {
++      // types that the document fetcher does not convert to a Java object
++      return type.toExternal(field);
++    }
++    return type.toExternal(uniqueKey.createFields(value).getFirst());
++  }
+ 
++  private void sendDeleteByIds(List<String> ids) {
+     UpdateRequest mirrorRequest = createMirrorRequest();
+-    mirrorRequest.deleteById(ids);
++    mirrorRequest.deleteById(new ArrayList<>(ids));
+     try {
+       requestMirroringHandler.mirror(mirrorRequest);
+       producerMetrics.getSubmitted().inc();
+@@ -344,7 +460,15 @@ private void processDBQResults(
+     }
+   }
+ 
+-  boolean isLeader(SolrQueryRequest req, String id, String route, SolrInputDocument doc) {
++  /** Whether this core leads the shard that the command targets. */
++  boolean isLeader(
++      SolrQueryRequest req, String id, String route, SolrInputDocument doc, int commandFlags) {
++    // if req params already say so
++    final Boolean fromPhase = leaderFromPhase(commandFlags);
++    if (fromPhase != null) {
++      return fromPhase;
++    }
++    // discover if we're the leader
+     CloudDescriptor cloudDesc = req.getCore().getCoreDescriptor().getCloudDescriptor();
+     String collection = cloudDesc.getCollectionName();
+     ClusterState clusterState =
+@@ -364,15 +488,20 @@ boolean isLeader(SolrQueryRequest req, String id, String route, SolrInputDocumen
+             SolrException.ErrorCode.BAD_REQUEST, "No shard " + shardId + " in " + coll);
+       }
+     }
+-    String shardId = slice.getName();
+-    Replica leaderReplica = null;
++    return isShardLeader(req, slice.getName());
++  }
++
++  /** Looks up in ZooKeeper whether this core is the leader of the shard. */
++  private static boolean isShardLeader(SolrQueryRequest req, String shardId) {
++    CloudDescriptor cloudDesc = req.getCore().getCoreDescriptor().getCloudDescriptor();
++    Replica leaderReplica;
+     try {
+       leaderReplica =
+           req.getCore()
+               .getCoreContainer()
+               .getZkController()
+               .getZkStateReader()
+-              .getLeaderRetry(collection, shardId);
++              .getLeaderRetry(cloudDesc.getCollectionName(), shardId);
+     } catch (InterruptedException e) {
+       Thread.currentThread().interrupt();
+       throw new ZooKeeperException(SolrException.ErrorCode.SERVER_ERROR, "", e);
+@@ -397,19 +526,7 @@ private boolean shouldMirrorCommit(SolrQueryRequest req) {
+       if (!shardId.equals(firstShard)) {
+         return false;
+       }
+-      Replica leaderReplica;
+-      try {
+-        leaderReplica =
+-            req.getCore()
+-                .getCoreContainer()
+-                .getZkController()
+-                .getZkStateReader()
+-                .getLeaderRetry(cd.getCollectionName(), shardId);
+-      } catch (InterruptedException e) {
+-        Thread.currentThread().interrupt();
+-        throw new ZooKeeperException(SolrException.ErrorCode.SERVER_ERROR, "", e);
+-      }
+-      return leaderReplica.getName().equals(cd.getCoreNodeName());
++      return isShardLeader(req, shardId);
+     } else {
+       return false;
+     }
+diff --git a/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml b/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
+index b5570c473efe..76a587137431 100644
+--- a/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
++++ b/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
+@@ -112,7 +112,7 @@
+     <processor class="org.apache.solr.crossdc.update.processor.MirroringUpdateRequestProcessorFactory">
+       <bool name="enabled">${enabled:true}</bool>
+       <bool name="indexUnmirrorableDocs">${indexUnmirrorableDocs:false}</bool>
+-      <str name="expandDbq">${expandDbq:none}</str>
++      <str name="solr.crossdc.expandDbq">${expandDbq:none}</str>
+       <str name="bootstrapServers">${bootstrapServers:}</str>
+       <str name="topicName">${topicName:}</str>
+     </processor>
+diff --git a/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/update/processor/MirroringDbqExpansionCloudTest.java b/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/update/processor/MirroringDbqExpansionCloudTest.java
+index 4cd254785b27..081006ab1ffb 100644
+--- a/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/update/processor/MirroringDbqExpansionCloudTest.java
++++ b/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/update/processor/MirroringDbqExpansionCloudTest.java
+@@ -18,17 +18,25 @@
+ 
+ import static org.apache.solr.update.processor.DistributingUpdateProcessorFactory.DISTRIB_UPDATE_PARAM;
+ 
++import java.io.IOException;
++import java.nio.file.Files;
++import java.nio.file.Path;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Locale;
+ import java.util.concurrent.CopyOnWriteArrayList;
++import java.util.concurrent.atomic.AtomicBoolean;
+ import java.util.stream.Collectors;
++import org.apache.solr.client.solrj.RemoteSolrException;
+ import org.apache.solr.client.solrj.SolrClient;
+ import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+ import org.apache.solr.client.solrj.request.SolrQuery;
+ import org.apache.solr.client.solrj.request.UpdateRequest;
+ import org.apache.solr.cloud.SolrCloudTestCase;
++import org.apache.solr.common.SolrException;
++import org.apache.solr.common.cloud.Replica;
+ import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.params.ShardParams;
+ import org.apache.solr.core.CloseHook;
+ import org.apache.solr.core.SolrCore;
+ import org.apache.solr.crossdc.common.CrossDcConf;
+@@ -47,8 +55,8 @@
+ 
+ /**
+  * Runs the expanding delete-by-query path of {@link MirroringUpdateProcessor} against a real
+- * multi-node cluster, so the client it uses for the cursor query and the delete-by-id requests is
+- * not mocked.
++ * multi-node cluster, so the searcher snapshot it takes and the way the distributed update
++ * processor applies the command are not mocked.
+  */
+ public class MirroringDbqExpansionCloudTest extends SolrCloudTestCase {
+ 
+@@ -60,13 +68,38 @@ public static void setupCluster() throws Exception {
+         "solr.crossdc.processorFactory", RecordingMirroringProcessorFactory.class.getName());
+     configureCluster(3)
+         .addConfig("conf", getFile("configs/cloud-minimal/conf").toAbsolutePath())
++        .addConfig("conf-uuid-id", configWithUuidId())
+         .configure();
+   }
+ 
++  /** A copy of the test config in which the unique key is a UUID, which is not a string. */
++  private static Path configWithUuidId() throws IOException {
++    Path conf = createTempDir("conf-uuid-id");
++    Path source = getFile("configs/cloud-minimal/conf").toAbsolutePath();
++    try (var files = Files.list(source)) {
++      for (Path file : files.toList()) {
++        Files.write(conf.resolve(file.getFileName().toString()), Files.readAllBytes(file));
++      }
++    }
++    Path schema = conf.resolve("schema.xml");
++    String xml = Files.readString(schema);
++    String uuidId =
++        xml.replace("<field name=\"id\" type=\"string\"", "<field name=\"id\" type=\"uuid\"")
++            .replace(
++                "<field name=\"_root_\" type=\"string\"", "<field name=\"_root_\" type=\"uuid\"")
++            .replace(
++                "<fieldType name=\"int\"",
++                "<fieldType name=\"uuid\" class=\"solr.UUIDField\"/>\n<fieldType name=\"int\"");
++    assertNotEquals("the id field was not found in the schema", xml, uuidId);
++    Files.writeString(schema, uuidId);
++    return conf;
++  }
++
+   @After
+   public void cleanup() throws Exception {
+     cluster.deleteAllCollections();
+     RecordingMirroringProcessorFactory.MIRRORED.clear();
++    RecordingMirroringProcessorFactory.FAIL_DELETES.set(false);
+   }
+ 
+   @Test
+@@ -106,12 +139,12 @@ public void testMatchAllQueryIsNeverExpanded() throws Exception {
+   }
+ 
+   @Test
+-  public void testExpandPagesThroughCursor() throws Exception {
++  public void testExpandPagesThroughMatches() throws Exception {
+     System.setProperty(CrossDcConf.EXPAND_DBQ, "expand");
+     int matching = 10;
+     indexDocs(matching, 2);
+ 
+-    // 10 matches with 3 rows per page: the delete is only complete if every cursor page is read
++    // 10 matches with at most 3 ids per request: more requests are needed than the 3 shards
+     System.setProperty("solr.crossdc.dbq_rows", "3");
+     deleteByQuery("text:remove");
+ 
+@@ -121,25 +154,153 @@ public void testExpandPagesThroughCursor() throws Exception {
+       expectedIds.add(String.format(Locale.ROOT, "doc%02d", i));
+     }
+     assertEquals(expectedIds, mirroredDeleteIds());
+-    assertEquals(
+-        "one mirrored delete-by-id request per cursor page",
+-        4,
+-        RecordingMirroringProcessorFactory.MIRRORED.stream()
+-            .filter(r -> r.getDeleteById() != null)
+-            .count());
++    List<UpdateRequest> pages = mirroredDeleteRequests();
++    pages.forEach(r -> assertTrue("page size exceeded", r.getDeleteById().size() <= 3));
++    assertTrue("10 ids in pages of 3 take at least 4 requests", pages.size() >= 4);
++    assertTrue("DBQ must not be mirrored as-is", mirroredDeleteQueries().isEmpty());
++  }
++
++  @Test
++  public void testPageSizeBelowOneIsOne() throws Exception {
++    System.setProperty(CrossDcConf.EXPAND_DBQ, CrossDcConf.ExpandDbq.EXPAND.name());
++    indexDocs();
++
++    System.setProperty("solr.crossdc.dbq_rows", "0");
++    deleteByQuery("text:remove");
++
++    assertEquals(2, numDocs());
++    assertEquals(List.of("doc00", "doc01", "doc02"), mirroredDeleteIds());
++    assertEquals(3, mirroredDeleteRequests().size());
++  }
++
++  @Test
++  public void testMirroringFailureFailsTheRequestAfterTheDelete() throws Exception {
++    System.setProperty(CrossDcConf.EXPAND_DBQ, CrossDcConf.ExpandDbq.EXPAND.name());
++    indexDocs();
++    System.setProperty("solr.crossdc.dbq_rows", "1");
++    Replica leader = getCollectionState(COLLECTION).getSlice("shard1").getLeader();
++
++    RecordingMirroringProcessorFactory.FAIL_DELETES.set(true);
++    expectThrows(Exception.class, () -> deleteByQueryOnLeader(leader, "text:remove"));
++
++    // the documents were deleted before the ids were mirrored, so the request can't be retried
++    cluster.getSolrClient().commit(COLLECTION);
++    assertTrue("matching docs of shard1 should be deleted", numDocs() < 5);
++    assertTrue(mirroredDeleteIds().isEmpty());
++  }
++
++  @Test
++  public void testExpandMirrorsDocsThatAreNotCommitted() throws Exception {
++    System.setProperty(CrossDcConf.EXPAND_DBQ, CrossDcConf.ExpandDbq.EXPAND.name());
++    indexDocs(3, 2, false);
++
++    deleteByQuery("text:remove");
++
++    assertEquals(2, numDocs());
++    assertEquals(List.of("doc00", "doc01", "doc02"), mirroredDeleteIds());
+     assertTrue("DBQ must not be mirrored as-is", mirroredDeleteQueries().isEmpty());
+   }
+ 
++  @Test
++  public void testQuerySyntaxErrorIsBadRequestAndNothingIsMirrored() throws Exception {
++    System.setProperty(CrossDcConf.EXPAND_DBQ, CrossDcConf.ExpandDbq.EXPAND.name());
++    indexDocs();
++    Replica leader = getCollectionState(COLLECTION).getSlice("shard1").getLeader();
++
++    RemoteSolrException e =
++        expectThrows(RemoteSolrException.class, () -> deleteByQueryOnLeader(leader, "text:["));
++
++    assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, e.code());
++    cluster.getSolrClient().commit(COLLECTION);
++    assertEquals(5, numDocs());
++    assertTrue(mirroredDeleteIds().isEmpty());
++    assertTrue(mirroredDeleteQueries().isEmpty());
++  }
++
++  @Test
++  public void testRouteLimitsExpansionToTheAddressedShard() throws Exception {
++    System.setProperty(CrossDcConf.EXPAND_DBQ, CrossDcConf.ExpandDbq.EXPAND.name());
++    createCollection("conf");
++    UpdateRequest add = new UpdateRequest();
++    for (int prefix = 0; prefix < 10; prefix++) {
++      for (int i = 0; i < 3; i++) {
++        add.add("id", "key" + prefix + "!doc" + i, "text", "remove me");
++      }
++    }
++    add.commit(cluster.getSolrClient(), COLLECTION);
++    RecordingMirroringProcessorFactory.MIRRORED.clear();
++    List<String> before = ids();
++    assertEquals(30, before.size());
++
++    try (SolrClient client = cluster.getJettySolrRunner(0).newSolrClient(COLLECTION)) {
++      UpdateRequest delete = new UpdateRequest().deleteByQuery("text:remove");
++      delete.setParam(ShardParams._ROUTE_, "key3!");
++      delete.commit(client, COLLECTION);
++    }
++
++    List<String> remaining = ids();
++    List<String> deleted = new ArrayList<>(before);
++    deleted.removeAll(remaining);
++    assertFalse("the addressed shard should have deleted its documents", deleted.isEmpty());
++    assertFalse("the other shards should keep their documents", remaining.isEmpty());
++    assertTrue(
++        "all documents of the route key are in the addressed shard", deleted.contains("key3!doc0"));
++    // each deleted document is mirrored once, and nothing else is
++    assertEquals(deleted, mirroredDeleteIds());
++  }
++
++  @Test
++  public void testEachLeaderMirrorsOnlyItsOwnDocumentsWhateverNodeReceivesTheRequest()
++      throws Exception {
++    System.setProperty(CrossDcConf.EXPAND_DBQ, CrossDcConf.ExpandDbq.EXPAND.name());
++    createCollection("conf");
++    for (JettySolrRunner node : cluster.getJettySolrRunners()) {
++      addDocs(3, 2, true);
++      try (SolrClient client = node.newSolrClient(COLLECTION)) {
++        new UpdateRequest().deleteByQuery("text:remove").commit(client, COLLECTION);
++      }
++      assertEquals(List.of("doc00", "doc01", "doc02"), mirroredDeleteIds());
++      assertEquals(2, numDocs());
++    }
++  }
++
++  @Test
++  public void testExpandMirrorsNonStringUniqueKeyAsItIsSentByClients() throws Exception {
++    System.setProperty(CrossDcConf.EXPAND_DBQ, CrossDcConf.ExpandDbq.EXPAND.name());
++    createCollection("conf-uuid-id");
++    UpdateRequest add = new UpdateRequest();
++    for (int i = 1; i <= 5; i++) {
++      add.add("id", uuid(i), "text", i <= 3 ? "remove me" : "keep me");
++    }
++    add.commit(cluster.getSolrClient(), COLLECTION);
++    RecordingMirroringProcessorFactory.MIRRORED.clear();
++
++    deleteByQuery("text:remove");
++
++    assertEquals(2, numDocs());
++    assertEquals(List.of(uuid(1), uuid(2), uuid(3)), mirroredDeleteIds());
++  }
++
+   private void assertDbqExpanded() throws Exception {
+     indexDocs();
+ 
+-    // more matches than the page size, to exercise the cursor loop
++    // more matches than the page size, so that they are mirrored in several requests
+     System.setProperty("solr.crossdc.dbq_rows", "2");
+     deleteByQuery("text:remove");
+ 
+     assertEquals(2, numDocs());
+     assertEquals(List.of("doc00", "doc01", "doc02"), mirroredDeleteIds());
+     assertTrue("DBQ must not be mirrored as-is", mirroredDeleteQueries().isEmpty());
++    mirroredDeleteRequests().forEach(r -> assertTrue(r.getDeleteById().size() <= 2));
++  }
++
++  /** Sends the delete to a shard leader in the phase of a command that another node forwarded. */
++  private void deleteByQueryOnLeader(Replica leader, String query) throws Exception {
++    try (SolrClient client = cluster.getReplicaJetty(leader).newSolrClient(leader.getCoreName())) {
++      UpdateRequest request = new UpdateRequest().deleteByQuery(query);
++      request.setParam(DISTRIB_UPDATE_PARAM, DistribPhase.TOLEADER.toString());
++      request.process(client);
++    }
+   }
+ 
+   /** Sends the delete to a random node, which may not host the matching documents. */
+@@ -157,10 +318,16 @@ private void indexDocs() throws Exception {
+ 
+   /** Indexes docs matching {@code text:remove}, followed by docs that do not. */
+   private void indexDocs(int matching, int others) throws Exception {
+-    CollectionAdminRequest.createCollection(COLLECTION, "conf", 3, 2)
+-        .process(cluster.getSolrClient());
+-    cluster.waitForActiveCollection(COLLECTION, 3, 6);
++    indexDocs(matching, others, true);
++  }
++
++  private void indexDocs(int matching, int others, boolean commit) throws Exception {
++    createCollection("conf");
++    addDocs(matching, others, commit);
++  }
+ 
++  /** Adds the docs and forgets the requests that this mirrored. */
++  private void addDocs(int matching, int others, boolean commit) throws Exception {
+     UpdateRequest add = new UpdateRequest();
+     for (int i = 0; i < matching + others; i++) {
+       add.add(
+@@ -169,12 +336,36 @@ private void indexDocs(int matching, int others) throws Exception {
+           "text",
+           i < matching ? "remove me" : "keep me");
+     }
+-    add.commit(cluster.getSolrClient(), COLLECTION);
++    if (commit) {
++      add.commit(cluster.getSolrClient(), COLLECTION);
++    } else {
++      add.process(cluster.getSolrClient(), COLLECTION);
++    }
+     RecordingMirroringProcessorFactory.MIRRORED.clear();
+   }
+ 
++  private static String uuid(int i) {
++    return String.format(Locale.ROOT, "00000000-0000-0000-0000-%012d", i);
++  }
++
++  private void createCollection(String config) throws Exception {
++    CollectionAdminRequest.createCollection(COLLECTION, config, 3, 2)
++        .process(cluster.getSolrClient());
++    cluster.waitForActiveCollection(COLLECTION, 3, 6);
++  }
++
++  /** The sorted ids of all documents. */
++  private List<String> ids() throws Exception {
++    SolrQuery query = new SolrQuery("*:*");
++    query.setRows(1000);
++    return cluster.getSolrClient().query(COLLECTION, query).getResults().stream()
++        .map(d -> (String) d.getFirstValue("id"))
++        .sorted()
++        .collect(Collectors.toList());
++  }
++
+   private long numDocs() throws Exception {
+-    return cluster.getSolrClient().query(COLLECTION, new SolrQuery("*:*")).getResults().size();
++    return ids().size();
+   }
+ 
+   private static List<String> mirroredDeleteIds() {
+@@ -185,6 +376,12 @@ private static List<String> mirroredDeleteIds() {
+         .collect(Collectors.toList());
+   }
+ 
++  private static List<UpdateRequest> mirroredDeleteRequests() {
++    return RecordingMirroringProcessorFactory.MIRRORED.stream()
++        .filter(r -> r.getDeleteById() != null)
++        .collect(Collectors.toList());
++  }
++
+   private static List<String> mirroredDeleteQueries() {
+     return RecordingMirroringProcessorFactory.MIRRORED.stream()
+         .filter(r -> r.getDeleteQuery() != null)
+@@ -205,6 +402,9 @@ public static class RecordingMirroringProcessorFactory extends UpdateRequestProc
+     /** Requests passed to the mirroring handler. */
+     public static final List<UpdateRequest> MIRRORED = new CopyOnWriteArrayList<>();
+ 
++    /** Makes the handler fail the mirroring of delete-by-id requests. */
++    public static final AtomicBoolean FAIL_DELETES = new AtomicBoolean();
++
+     private volatile ProducerMetrics producerMetrics;
+ 
+     @Override
+@@ -240,7 +440,14 @@ public UpdateRequestProcessor getInstance(
+           Long.MAX_VALUE,
+           mirrorParams,
+           DistribPhase.parseParam(req.getParams().get(DISTRIB_UPDATE_PARAM)),
+-          doMirroring ? MIRRORED::add : null,
++          doMirroring
++              ? request -> {
++                if (FAIL_DELETES.get() && request.getDeleteById() != null) {
++                  throw new IOException("injected mirroring failure");
++                }
++                MIRRORED.add(request);
++              }
++              : null,
+           producerMetrics);
+     }
+   }
+diff --git a/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/update/processor/MirroringUpdateProcessorTest.java b/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/update/processor/MirroringUpdateProcessorTest.java
+index 476b4529001c..e3f151a745c1 100644
+--- a/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/update/processor/MirroringUpdateProcessorTest.java
++++ b/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/update/processor/MirroringUpdateProcessorTest.java
+@@ -21,6 +21,7 @@
+ import static org.mockito.ArgumentMatchers.anyLong;
+ import static org.mockito.Mockito.doAnswer;
+ import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.never;
+ import static org.mockito.Mockito.spy;
+ import static org.mockito.Mockito.times;
+ import static org.mockito.Mockito.verify;
+@@ -61,6 +62,7 @@
+ import org.apache.solr.update.AddUpdateCommand;
+ import org.apache.solr.update.CommitUpdateCommand;
+ import org.apache.solr.update.DeleteUpdateCommand;
++import org.apache.solr.update.UpdateCommand;
+ import org.apache.solr.update.processor.DistributedUpdateProcessor;
+ import org.apache.solr.update.processor.UpdateRequestProcessor;
+ import org.junit.Before;
+@@ -269,6 +271,7 @@ UpdateRequest createMirrorRequest() {
+     when(clusterState.getCollection(any())).thenReturn(docCollection);
+     when(docCollection.getRouter()).thenReturn(docRouter);
+     when(docRouter.getTargetSlice(any(), any(), any(), any(), any())).thenReturn(slice);
++    when(docRouter.getSearchSlices(any(), any(), any())).thenReturn(List.of(slice));
+     when(docCollection.getSlicesMap()).thenReturn(Map.of("shard1", slice));
+     when(zkController.getClusterState()).thenReturn(clusterState);
+     when(coreContainer.getZkController()).thenReturn(zkController);
+@@ -573,6 +576,113 @@ public void testProcessDBQResults() throws Exception {
+     assertEquals(1, counters.get("submittedDeleteByQuery").get());
+   }
+ 
++  private MirroringUpdateProcessor processorInPhase(DistributedUpdateProcessor.DistribPhase phase) {
++    return new MirroringUpdateProcessor(
++        next,
++        true,
++        true,
++        true,
++        CrossDcConf.ExpandDbq.EXPAND,
++        1000L,
++        new ModifiableSolrParams(),
++        phase,
++        requestMirroringHandler,
++        producerMetrics) {
++      @Override
++      UpdateRequest createMirrorRequest() {
++        return requestMock;
++      }
++    };
++  }
++
++  @Test
++  public void testAddToLeaderIsMirroredWithoutLeaderLookup() throws Exception {
++    when(cloudDesc.getCoreNodeName()).thenReturn("not-the-leader");
++    processorInPhase(DistributedUpdateProcessor.DistribPhase.TOLEADER).processAdd(addUpdateCommand);
++    verify(requestMirroringHandler, times(1)).mirror(requestMock);
++    verify(zkStateReader, never()).getLeaderRetry(any(), any());
++  }
++
++  @Test
++  public void testAddFromLeaderIsNotMirrored() throws Exception {
++    processorInPhase(DistributedUpdateProcessor.DistribPhase.FROMLEADER)
++        .processAdd(addUpdateCommand);
++    verify(requestMirroringHandler, never()).mirror(any());
++  }
++
++  @Test
++  public void testAddReplayedFromLogIsMirroredByLeader() throws Exception {
++    when(cloudDesc.getCoreNodeName()).thenReturn("replica1");
++    addUpdateCommand.setFlags(UpdateCommand.REPLAY);
++    processorInPhase(DistributedUpdateProcessor.DistribPhase.FROMLEADER)
++        .processAdd(addUpdateCommand);
++    verify(requestMirroringHandler, times(1)).mirror(requestMock);
++  }
++
++  @Test
++  public void testAddReplayedFromLogIsNotMirroredByReplica() throws Exception {
++    when(cloudDesc.getCoreNodeName()).thenReturn("not-the-leader");
++    addUpdateCommand.setFlags(UpdateCommand.REPLAY);
++    processorInPhase(DistributedUpdateProcessor.DistribPhase.FROMLEADER)
++        .processAdd(addUpdateCommand);
++    verify(requestMirroringHandler, never()).mirror(any());
++  }
++
++  @Test
++  public void testExpandedDbqIsNotMirroredOnReplica() throws Exception {
++    when(cloudDesc.getCoreNodeName()).thenReturn("replica1");
++    deleteUpdateCommand.query = "id:test*";
++    processorInPhase(DistributedUpdateProcessor.DistribPhase.FROMLEADER)
++        .processDelete(deleteUpdateCommand);
++    verify(next, times(1)).processDelete(deleteUpdateCommand);
++    verify(requestMirroringHandler, never()).mirror(any());
++  }
++
++  @Test
++  public void testExpandedDbqReplayedFromLogIsNotMirroredByReplica() throws Exception {
++    when(cloudDesc.getCoreNodeName()).thenReturn("not-the-leader");
++    deleteUpdateCommand.query = "id:test*";
++    deleteUpdateCommand.setFlags(UpdateCommand.REPLAY);
++    processorInPhase(DistributedUpdateProcessor.DistribPhase.FROMLEADER)
++        .processDelete(deleteUpdateCommand);
++    verify(next, times(1)).processDelete(deleteUpdateCommand);
++    verify(requestMirroringHandler, never()).mirror(any());
++  }
++
++  @Test
++  public void testDeleteByIdReplayedFromLogIsMirroredByLeader() throws Exception {
++    when(cloudDesc.getCoreNodeName()).thenReturn("replica1");
++    deleteUpdateCommand.setId("test");
++    deleteUpdateCommand.query = null;
++    deleteUpdateCommand.setFlags(UpdateCommand.REPLAY);
++    processorInPhase(DistributedUpdateProcessor.DistribPhase.FROMLEADER)
++        .processDelete(deleteUpdateCommand);
++    verify(requestMirroringHandler, times(1)).mirror(requestMock);
++  }
++
++  @Test
++  public void testDeleteByIdReplayedFromLogIsNotMirroredByReplica() throws Exception {
++    when(cloudDesc.getCoreNodeName()).thenReturn("not-the-leader");
++    deleteUpdateCommand.setId("test");
++    deleteUpdateCommand.query = null;
++    deleteUpdateCommand.setFlags(UpdateCommand.REPLAY);
++    processorInPhase(DistributedUpdateProcessor.DistribPhase.FROMLEADER)
++        .processDelete(deleteUpdateCommand);
++    verify(next, times(1)).processDelete(deleteUpdateCommand);
++    verify(requestMirroringHandler, never()).mirror(any());
++  }
++
++  @Test
++  public void testExpandedDbqIsNotMirroredByNodeThatOnlyForwardsIt() throws Exception {
++    when(cloudDesc.getCoreNodeName()).thenReturn("not-the-leader");
++    deleteUpdateCommand.query = "id:test*";
++    processorInPhase(DistributedUpdateProcessor.DistribPhase.NONE)
++        .processDelete(deleteUpdateCommand);
++    verify(next, times(1)).processDelete(deleteUpdateCommand);
++    verify(requestMirroringHandler, never()).mirror(any());
++    assertNull(counters.get("submitted"));
++  }
++
+   @Test
+   public void testEstimateObjectSize() {
+     assertEquals(0, estimate(null));
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cross-dc-replication.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cross-dc-replication.adoc
+index 993556bcbe62..70e1e13c87b4 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cross-dc-replication.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cross-dc-replication.adoc
+@@ -138,7 +138,7 @@ Optional configuration properties:
+ `solr.crossdc.mirrorCommits` _<boolean>_:: If `true` then standalone commit requests will be mirrored, otherwise they will be processed only locally.
+ `solr.crossdc.expandDbq` _<enum>_ :: If set to `expand` (default) then Delete-By-Query will be expanded before mirroring into series of Delete-By-Id, which may help with correct processing of out-of-order requests on the consumer side.
+ If set to `none` then Delete-By-Query requests will be mirrored as-is.
+-`solr.crossdc.dbq_rows` _<integer>_:: Page size used when `solr.crossdc.expandDbq` is `expand`: the number of matching document ids fetched per query page, which is also the maximum number of ids in each mirrored Delete-By-Id request. Default is `1000`.
++`solr.crossdc.dbq_rows` _<integer>_:: The maximum number of document ids in each mirrored Delete-By-Id request, when `solr.crossdc.expandDbq` is `expand`. Default is `1000`.
+ This can only be set as a Java system property.
+ 
+ Additional configuration specific to the Kafka client library can be passed through using either
+@@ -221,15 +221,22 @@ Setting the `solr.crossdc.enabled` system property or xref:collection-management
+ 
+ == Limitations
+ 
+-- When `solr.crossdc.expandDbq` property is set to `expand` (default) then Delete-By-Query converts to a series of Delete-By-Id, which can be much less efficient for queries matching large numbers of documents.
+-The matching documents are fetched in pages of `solr.crossdc.dbq_rows` ids, and each page is deleted locally and mirrored as a separate Delete-By-Id request, so a single Delete-By-Query results in several mirrored requests and the deletion is not atomic.
+-Setting this property to `none` results in forwarding a real Delete-By-Query - this reduces the amount of data to mirror but may cause different results due to the potential re-ordering of failed & re-submitted requests between Consumer and the target Solr.
+-- When `solr.crossdc.expandDbq` is set to `expand` (default), the matching documents are found by a search, so a Delete-By-Query only affects documents that are visible to searchers on the source cluster.
+-Documents that were added but not yet made visible by a commit that opens a new searcher are neither deleted on the source cluster nor on the target cluster, whereas a regular Delete-By-Query would delete them.
+-To avoid this, commit before sending a Delete-By-Query, or set this property to `none`.
+-- When `solr.crossdc.collapseUpdates` is set to `all` then multiple requests containing a mix of add and delete ops will be collapsed into a single outgoing request.
++- When `solr.crossdc.expandDbq` is set to `expand` (default), each shard leader mirrors a Delete-By-Query as a series of Delete-By-Id requests.
++Each request contains the ids of the matching documents of that shard, up to `solr.crossdc.dbq_rows` ids.
++This can be much less efficient for queries that match many documents, and the deletion is not atomic because it results in several mirrored requests.
++** The matching documents include documents that were added but are not yet visible to a searcher.
++** The leader of a shard mirrors all commands for the documents of that shard. For a single update request, the commands for one document reach the topic in the order in which the shard applied them.
++** The leader deletes the documents first and then mirrors the ids that matched just before. Updates to the shard are not blocked in between. A matching document that is added in that short time is deleted but not mirrored, so the target keeps it. A document in the snapshot that is re-added so that it no longer matches is kept by the source but deleted by the target.
++** If mirroring fails after the documents were deleted, the client can't retry the request, because the retry matches no documents. The target keeps the documents until they are deleted again.
++** A query that matches only child documents of nested documents deletes them in the source, but not in the target. A Delete-By-Id of a child document deletes nothing. A query that matches a parent document is mirrored correctly, because deleting the parent also deletes its children.
++- When `solr.crossdc.expandDbq` is set to `none`, a real Delete-By-Query is mirrored. This reduces the amount of data to mirror, but it may cause different results if failed and re-submitted requests are re-ordered between the Consumer and the target Solr.
++** A Delete-By-Query that is not expanded is mirrored by the node that received the request. This includes `\*:*` in every mode.
++** Such a query is not ordered relative to the adds and deletes that the shard leaders mirror. It can reach the topic before earlier adds or after later adds. The target may then keep documents that the source deleted, or delete documents that the source kept.
++** A commit is mirrored by the leader of the first shard. It may be ordered before the adds of other shards.
++- Commands from concurrent update requests are mirrored in the order in which the shard leaders sent them. This can differ from the order in which they were applied. The same holds when the leader of a shard changes.
++- When `solr.crossdc.collapseUpdates` is set to `all` in the Consumer configuration then multiple requests containing a mix of add and delete ops will be collapsed into a single outgoing request on the Consumer side.
+ This will cause the original ordering of add / delete ops to be lost (because Solr processing of an update request always processes all add ops first, and only then the delete ops), which may affect the final outcome when some of the ops refer to the same document ids.
+-- The CrossDC Producer and Consumer guarantee the order of requests ONLY within the same collection: its updates and the Collections API requests that name it are applied in the order they were received.
++- In addition to the above limitations, the CrossDC Producer and Consumer guarantee the order of requests ONLY within the same collection: its updates and the Collections API requests that name it are applied in the order they were received.
+ Requests of different collections, Config Sets API requests, and Collections API requests that name no collection, such as `CLUSTERPROP`, are not ordered relative to each other.
+ For example, a mirrored `CREATE` can reach the target cluster before the Config Set it uses, and then fail.
+ This holds even when the mirroring topic has a single partition, because the Consumer applies requests of different collections in parallel.

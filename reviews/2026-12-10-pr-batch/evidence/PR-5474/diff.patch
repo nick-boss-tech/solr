@@ -1,0 +1,184 @@
+diff --git a/changelog/unreleased/SOLR-18690-tlog-replication-after-failed-leader-registration.yml b/changelog/unreleased/SOLR-18690-tlog-replication-after-failed-leader-registration.yml
+new file mode 100644
+index 00000000000..c71199b8c9b
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18690-tlog-replication-after-failed-leader-registration.yml
+@@ -0,0 +1,11 @@
++# See https://github.com/apache/solr/blob/main/dev-docs/changelog.adoc
++title: >
++  A TLOG replica that fails to register as shard leader now resumes replicating from the new leader.
++  Previously it could stay active while serving stale data and accumulating a large transaction log.
++type: fixed # added, changed, fixed, deprecated, removed, dependency_update, security, other
++authors:
++  - name: Houston Putman
++    nick: HoustonPutman
++links:
++  - name: SOLR-18690
++    url: https://issues.apache.org/jira/browse/SOLR-18690
+diff --git a/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContext.java b/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContext.java
+index 7512867a794..c509d41d0a4 100644
+--- a/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContext.java
++++ b/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContext.java
+@@ -491,6 +491,16 @@ private void rejoinLeaderElection(SolrCore core) throws InterruptedException, Ke
+ 
+     cancelElection();
+ 
++    // Replication from the leader is stopped when attempting to become leader. Restart it so that
++    // this replica follows whichever replica wins the election, since the new leader will not
++    // necessarily ask this replica to recover. Replication is stopped again if this replica later
++    // wins the election, and is skipped while the cluster state still lists this replica as leader.
++    Replica.Type replicaType = core.getCoreDescriptor().getCloudDescriptor().getReplicaType();
++    if (replicaType.replicateFromLeader) {
++      zkController.stopReplicationFromLeader(core.getName());
++      zkController.startReplicationFromLeader(core.getName(), replicaType.requireTransactionLog);
++    }
++
+     leaderElector.joinElection(this, true);
+   }
+ }
+diff --git a/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContextBase.java b/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContextBase.java
+index 8e9ceeaba22..bcfdff72b4e 100644
+--- a/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContextBase.java
++++ b/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContextBase.java
+@@ -36,6 +36,7 @@
+ import org.apache.solr.common.cloud.ZkStateReader;
+ import org.apache.solr.common.util.RetryUtil;
+ import org.apache.solr.common.util.Utils;
++import org.apache.solr.util.TestInjection;
+ import org.apache.zookeeper.CreateMode;
+ import org.apache.zookeeper.KeeperException;
+ import org.apache.zookeeper.KeeperException.NoNodeException;
+@@ -241,6 +242,7 @@ void runLeaderProcess(boolean weAreReplacement) throws KeeperException, Interrup
+             .persist(coll.getZNode(), zkStateReader.getZkClient());
+       }
+       try {
++        assert TestInjection.injectLeaderRegistrationTimeout();
+         zkStateReader.waitForState(
+             collection,
+             10,
+diff --git a/solr/core/src/java/org/apache/solr/util/TestInjection.java b/solr/core/src/java/org/apache/solr/util/TestInjection.java
+index 3ca9e5d78a6..0c010fdb1f2 100644
+--- a/solr/core/src/java/org/apache/solr/util/TestInjection.java
++++ b/solr/core/src/java/org/apache/solr/util/TestInjection.java
+@@ -35,6 +35,7 @@
+ import java.util.concurrent.ConcurrentHashMap;
+ import java.util.concurrent.CountDownLatch;
+ import java.util.concurrent.TimeUnit;
++import java.util.concurrent.TimeoutException;
+ import java.util.concurrent.atomic.AtomicInteger;
+ import java.util.regex.Matcher;
+ import java.util.regex.Pattern;
+@@ -149,6 +150,12 @@ static Random random() { // non-private for testing
+ 
+   public static volatile String wrongIndexFingerprint = null;
+ 
++  /**
++   * Number of upcoming shard leader registrations that should fail as if the cluster state never
++   * reflected the leader change. Decremented on each injected failure.
++   */
++  public static volatile AtomicInteger leaderRegistrationTimeouts = null;
++
+   private static volatile Set<Timer> timers = Collections.synchronizedSet(new HashSet<>());
+ 
+   private static volatile AtomicInteger countPrepRecoveryOpPauseForever = new AtomicInteger(0);
+@@ -218,6 +225,7 @@ public static void reset() {
+     countPrepRecoveryOpPauseForever = new AtomicInteger(0);
+     failIndexFingerprintRequests = null;
+     wrongIndexFingerprint = null;
++    leaderRegistrationTimeouts = null;
+     delayBeforeFollowerCommitRefresh = null;
+     delayInExecutePlanAction = null;
+     delayBeforeCreatingNewDocSet = null;
+@@ -361,6 +369,14 @@ public static boolean injectFailReplicaRequests() {
+     return true;
+   }
+ 
++  public static boolean injectLeaderRegistrationTimeout() throws TimeoutException {
++    AtomicInteger remaining = leaderRegistrationTimeouts;
++    if (remaining != null && remaining.getAndDecrement() > 0) {
++      throw new TimeoutException("Injected timeout waiting for leader registration");
++    }
++    return true;
++  }
++
+   public static boolean injectFailUpdateRequests() {
+     if (failUpdateRequests != null) {
+       Random rand = random();
+diff --git a/solr/core/src/test/org/apache/solr/cloud/TestTlogReplica.java b/solr/core/src/test/org/apache/solr/cloud/TestTlogReplica.java
+index 9a1e9f7524c..a29e31c4d8c 100644
+--- a/solr/core/src/test/org/apache/solr/cloud/TestTlogReplica.java
++++ b/solr/core/src/test/org/apache/solr/cloud/TestTlogReplica.java
+@@ -34,6 +34,7 @@
+ import java.util.Objects;
+ import java.util.concurrent.Semaphore;
+ import java.util.concurrent.TimeUnit;
++import java.util.concurrent.atomic.AtomicInteger;
+ import java.util.function.BiConsumer;
+ import java.util.stream.Collectors;
+ import org.apache.lucene.index.IndexWriter;
+@@ -852,6 +853,65 @@ public void testRebalanceLeaders() throws Exception {
+     waitForNumDocsInAllActiveReplicas(4);
+   }
+ 
++  /**
++   * A TLOG replica that fails to register as leader must resume replicating from whichever replica
++   * wins the election instead.
++   */
++  public void testFailedLeaderRegistrationResumesReplication() throws Exception {
++    createAndWaitForCollection(1, 0, 2, 0);
++    CloudSolrClient cloudClient = cluster.getSolrClient();
++    new UpdateRequest()
++        .add(sdoc("id", "1"))
++        .add(sdoc("id", "2"))
++        .commit(cloudClient, collectionName);
++    waitForNumDocsInAllActiveReplicas(2);
++
++    Slice shard = getCollectionState(collectionName).getSlice("shard1");
++    Replica oldLeader = shard.getLeader();
++    Replica follower =
++        shard.getReplicas().stream()
++            .filter(r -> !r.getName().equals(oldLeader.getName()))
++            .findFirst()
++            .orElseThrow();
++
++    // The follower is next in line. Its leader registration fails, so it rejoins the election
++    // behind the old leader, which then becomes leader again.
++    TestInjection.leaderRegistrationTimeouts = new AtomicInteger(1);
++    try {
++      JettySolrRunner oldLeaderJetty = cluster.getReplicaJetty(oldLeader);
++      CoreDescriptor oldLeaderCd =
++          oldLeaderJetty.getCoreContainer().getCoreDescriptor(oldLeader.getCoreName());
++      oldLeaderJetty.getCoreContainer().getZkController().giveupLeadership(oldLeaderCd);
++
++      waitForState(
++          "Expected the follower's leader registration to fail",
++          collectionName,
++          30,
++          TimeUnit.SECONDS,
++          c -> TestInjection.leaderRegistrationTimeouts.get() <= 0);
++      waitForState(
++          "Expected the old leader to win the election again",
++          collectionName,
++          30,
++          TimeUnit.SECONDS,
++          c -> {
++            Replica leader = c.getLeader("shard1");
++            return leader != null
++                && leader.getName().equals(oldLeader.getName())
++                && leader.isActive(cluster.getSolrClient().getClusterState().getLiveNodes());
++          });
++    } finally {
++      TestInjection.leaderRegistrationTimeouts = null;
++    }
++
++    new UpdateRequest()
++        .add(sdoc("id", "3"))
++        .add(sdoc("id", "4"))
++        .commit(cloudClient, collectionName);
++    waitForNumDocsInAllReplicas(
++        4, List.of(getCollectionState(collectionName).getReplica(follower.getName())), 30);
++  }
++
+   private void waitForLeaderChange(JettySolrRunner oldLeaderJetty, String shardName) {
+     waitForState(
+         "Expect new leader",

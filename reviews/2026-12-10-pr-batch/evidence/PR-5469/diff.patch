@@ -1,0 +1,177 @@
+diff --git a/changelog/unreleased/SOLR-18652-start-e-home.yml b/changelog/unreleased/SOLR-18652-start-e-home.yml
+new file mode 100644
+index 00000000000..5c8e5e25753
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18652-start-e-home.yml
+@@ -0,0 +1,9 @@
++title: >
++  solr start -e now honours SOLR_HOME and --solr-home instead of writing the example under the install directory
++type: fixed
++authors:
++  - name: Prithvi S
++    nick: iprithv
++links:
++  - name: SOLR-18652
++    url: https://issues.apache.org/jira/browse/SOLR-18652
+diff --git a/solr/bin/solr b/solr/bin/solr
+index 5b6874fcc08..a211df105d0 100755
+--- a/solr/bin/solr
++++ b/solr/bin/solr
+@@ -400,8 +400,8 @@ function print_usage() {
+     echo "                          this directory. This allows you to run multiple Solr instances on the same host"
+     echo "                          while reusing the same server directory set using the --server-dir parameter. If set, the"
+     echo "                          specified directory should contain a solr.xml file, unless solr.xml exists in Zookeeper."
+-    echo "                          This parameter is ignored when running examples (-e), as the solr.solr.home depends"
+-    echo "                          on which example is run. The default value is server/solr. If passed relative dir,"
++    echo "                          With -e, this is where the example writes its data (and SOLR_HOME is honoured the same"
++    echo "                          way). Without -e, the default value is server/solr. If passed relative dir,"
+     echo "                          validation with current dir will be done, before trying default server/<dir>"
+     echo ""
+     echo "  --data-home <dir>     Sets the solr.data.home system property, where Solr will store index data in <instance_dir>/data subdirectories."
+@@ -942,6 +942,18 @@ fi
+ # otherwise let this script proceed to process the user request
+ #
+ if [ -n "${EXAMPLE:-}" ] && [ "$SCRIPT_CMD" == "start" ]; then
++  if [ -n "${SOLR_HOME:-}" ]; then
++    solr_home_passed=false
++    for arg in "${PASS_TO_RUN_EXAMPLE[@]}"; do
++      if [ "$arg" = "--solr-home" ]; then
++        solr_home_passed=true
++        break
++      fi
++    done
++    if [ "$solr_home_passed" = false ]; then
++      PASS_TO_RUN_EXAMPLE+=("--solr-home" "$SOLR_HOME")
++    fi
++  fi
+   run_tool run_example -e "$EXAMPLE" --server-dir "$SOLR_SERVER_DIR" --url-scheme "$SOLR_URL_SCHEME" "${PASS_TO_RUN_EXAMPLE[@]}"
+   exit $?
+ fi
+diff --git a/solr/bin/solr.cmd b/solr/bin/solr.cmd
+index a0949cc7e1d..1e9710a3735 100755
+--- a/solr/bin/solr.cmd
++++ b/solr/bin/solr.cmd
+@@ -318,8 +318,8 @@ goto err
+ @echo                   this directory. This allows you to run multiple Solr instances on the same host
+ @echo                   while reusing the same server directory set using the --server-dir parameter. If set, the
+ @echo                   specified directory should contain a solr.xml file, unless solr.xml exists in Zookeeper.
+-@echo                   This parameter is ignored when running examples (-e), as the solr.solr.home depends
+-@echo                   on which example is run. The default value is server/solr. If passed a relative dir
++@echo                   With -e, this is where the example writes its data (and SOLR_HOME is honoured the same
++@echo                   way). Without -e, the default value is server/solr. If passed a relative dir
+ @echo                   validation with the current dir will be done before trying the default server/^<dir^>
+ @echo.
+ @echo   --data-home dir Sets the solr.data.home system property, where Solr will store index data in ^<instance_dir^>/data subdirectories.
+@@ -518,6 +518,7 @@ IF "%firstChar%"=="-" (
+   goto invalid_cmd_line
+ )
+ set "SOLR_HOME=%~2"
++set "PASS_TO_RUN_EXAMPLE=--solr-home %~2 !PASS_TO_RUN_EXAMPLE!"
+ SHIFT
+ SHIFT
+ goto parse_args
+@@ -793,6 +794,10 @@ IF "%STOP_KEY%"=="" set STOP_KEY=solrrocks
+ 
+ IF NOT "%EXAMPLE%"=="" (
+   REM Run the requested example
++  echo.!PASS_TO_RUN_EXAMPLE! | findstr /C:"--solr-home" >nul
++  IF ERRORLEVEL 1 IF NOT "!SOLR_HOME!"=="" (
++    set "PASS_TO_RUN_EXAMPLE=--solr-home !SOLR_HOME! !PASS_TO_RUN_EXAMPLE!"
++  )
+ 
+   "%JAVA%" %SOLR_SSL_OPTS% %AUTHC_OPTS% %SOLR_ZK_CREDS_AND_ACLS% %SOLR_TOOL_OPTS% -Dsolr.install.dir="%SOLR_TIP%" ^
+     -Dlog4j.configurationFile="file:///%DEFAULT_SERVER_DIR%\resources\log4j2-console.xml" ^
+diff --git a/solr/core/src/java/org/apache/solr/cli/RunExampleTool.java b/solr/core/src/java/org/apache/solr/cli/RunExampleTool.java
+index ca1850e05d3..f00bfe2b008 100644
+--- a/solr/core/src/java/org/apache/solr/cli/RunExampleTool.java
++++ b/solr/core/src/java/org/apache/solr/cli/RunExampleTool.java
+@@ -626,7 +626,7 @@ void initDirs(
+     if (solrHomeArg != null) {
+       solrHomeDir = Path.of(solrHomeArg);
+     } else {
+-      String solrHomeProp = EnvUtils.getProperty("solr.home");
++      String solrHomeProp = EnvUtils.getProperty("solr.solr.home");
+       if (solrHomeProp != null && !solrHomeProp.isEmpty()) {
+         solrHomeDir = Path.of(solrHomeProp);
+       } else if ("cloud".equals(exampleType) || "secure".equals(exampleType)) {
+diff --git a/solr/core/src/test/org/apache/solr/cli/TestSolrCLIRunExample.java b/solr/core/src/test/org/apache/solr/cli/TestSolrCLIRunExample.java
+index 8c401bfd2af..ac4d7339981 100644
+--- a/solr/core/src/test/org/apache/solr/cli/TestSolrCLIRunExample.java
++++ b/solr/core/src/test/org/apache/solr/cli/TestSolrCLIRunExample.java
+@@ -752,6 +752,76 @@ public void testUnsupportedExampleWithExampleDirectoryPresent() throws Exception
+         exception.getMessage());
+   }
+ 
++  @Test
++  public void testInitDirsUsesSolrSolrHomeProperty() throws Exception {
++    Path solrServerDir = createTestServerDir();
++    Files.createDirectory(solrServerDir.getParent().resolve("example"));
++    Path requestedHome = createTempDir("requested-home");
++    String previous = System.getProperty("solr.solr.home");
++    System.setProperty("solr.solr.home", requestedHome.toString());
++    try {
++      RunExampleTool tool =
++          new RunExampleTool(null, System.in, new CLITestHelper.TestingRuntime(false));
++      tool.initDirs(solrServerDir.toString(), null, null, null, "cloud");
++      assertEquals(requestedHome.toString(), tool.solrHomeDir.toString());
++    } finally {
++      if (previous == null) {
++        System.clearProperty("solr.solr.home");
++      } else {
++        System.setProperty("solr.solr.home", previous);
++      }
++    }
++  }
++
++  @Test
++  public void testInitDirsSolrHomeArgOverridesProperty() throws Exception {
++    Path solrServerDir = createTestServerDir();
++    Files.createDirectory(solrServerDir.getParent().resolve("example"));
++    Path fromProp = createTempDir("from-prop");
++    Path fromArg = createTempDir("from-arg");
++    String previous = System.getProperty("solr.solr.home");
++    System.setProperty("solr.solr.home", fromProp.toString());
++    try {
++      RunExampleTool tool =
++          new RunExampleTool(null, System.in, new CLITestHelper.TestingRuntime(false));
++      tool.initDirs(solrServerDir.toString(), null, null, fromArg.toString(), "techproducts");
++      assertEquals(fromArg.toString(), tool.solrHomeDir.toString());
++    } finally {
++      if (previous == null) {
++        System.clearProperty("solr.solr.home");
++      } else {
++        System.setProperty("solr.solr.home", previous);
++      }
++    }
++  }
++
++  @Test
++  public void testInitDirsCloudDefaultWithoutSolrHome() throws Exception {
++    Path solrServerDir = createTestServerDir();
++    Path exampleDir = Files.createDirectory(solrServerDir.getParent().resolve("example"));
++    String previous = System.getProperty("solr.solr.home");
++    String previousWrongKey = System.getProperty("solr.home");
++    System.clearProperty("solr.solr.home");
++    System.setProperty("solr.home", createTempDir("wrong-key-home").toString());
++    try {
++      RunExampleTool tool =
++          new RunExampleTool(null, System.in, new CLITestHelper.TestingRuntime(false));
++      tool.initDirs(solrServerDir.toString(), null, null, null, "cloud");
++      assertEquals(exampleDir.resolve("cloud").toString(), tool.solrHomeDir.toString());
++    } finally {
++      if (previous == null) {
++        System.clearProperty("solr.solr.home");
++      } else {
++        System.setProperty("solr.solr.home", previous);
++      }
++      if (previousWrongKey == null) {
++        System.clearProperty("solr.home");
++      } else {
++        System.setProperty("solr.home", previousWrongKey);
++      }
++    }
++  }
++
+   private Path createTestServerDir() throws IOException {
+     Path installDir = createTempDir();
+     Path serverDir = Files.createDirectory(installDir.resolve("server"));

@@ -1,0 +1,1118 @@
+diff --git a/changelog/unreleased/SOLR-18696-schema-xml-unstorable-characters.yml b/changelog/unreleased/SOLR-18696-schema-xml-unstorable-characters.yml
+new file mode 100644
+index 00000000000..55be2eb628d
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18696-schema-xml-unstorable-characters.yml
+@@ -0,0 +1,8 @@
++title: >
++  Schema API rejects a value with a character that XML cannot store, instead of saving a managed schema that changes the value or fails to load.
++type: fixed
++authors:
++  - name: Andrzej Białecki
++links:
++  - name: SOLR-18696
++    url: https://issues.apache.org/jira/browse/SOLR-18696
+diff --git a/solr/core/src/java/org/apache/solr/response/SchemaXmlWriter.java b/solr/core/src/java/org/apache/solr/response/SchemaXmlWriter.java
+index 1214ad3fa9f..c6ab89f0259 100644
+--- a/solr/core/src/java/org/apache/solr/response/SchemaXmlWriter.java
++++ b/solr/core/src/java/org/apache/solr/response/SchemaXmlWriter.java
+@@ -25,14 +25,15 @@
+ import java.util.Arrays;
+ import java.util.Iterator;
+ import java.util.List;
++import java.util.Locale;
+ import java.util.Map;
+ import java.util.Map.Entry;
+ import org.apache.lucene.util.UnicodeUtil;
+ import org.apache.solr.common.SolrDocument;
++import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.util.NamedList;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+-import org.apache.solr.common.util.XML;
+ import org.apache.solr.request.SolrQueryRequest;
+ import org.apache.solr.request.SolrQueryRequestBase;
+ import org.apache.solr.schema.FieldType;
+@@ -44,6 +45,11 @@
+ import org.slf4j.LoggerFactory;
+ 
+ /**
++ * Writes a schema as {@code schema.xml}. Unlike the {@code wt=xml} response writer, it preserves
++ * every string it writes: characters that XML 1.0 cannot store are rejected with a {@link
++ * SolrException} with code {@code BAD_REQUEST}, and whitespace that an XML parser would normalize
++ * is written as a character reference.
++ *
+  * @lucene.internal
+  */
+ public class SchemaXmlWriter extends TextResponseWriter {
+@@ -55,6 +61,9 @@ public class SchemaXmlWriter extends TextResponseWriter {
+ 
+   private boolean emitManagedSchemaDoNotEditWarning = false;
+ 
++  // What is being written, for error messages
++  private String context = "schema";
++
+   public void setEmitManagedSchemaDoNotEditWarning(boolean emitManagedSchemaDoNotEditWarning) {
+     this.emitManagedSchemaDoNotEditWarning = emitManagedSchemaDoNotEditWarning;
+   }
+@@ -90,8 +99,10 @@ public void writeResponse() throws IOException {
+     Map<String, Object> schemaProperties =
+         (Map<String, Object>) rsp.getValues().get(IndexSchema.SCHEMA);
+ 
++    final String schemaName = schemaProperties.get(IndexSchema.NAME).toString();
++    context = IndexSchema.SCHEMA + " '" + schemaName + "'";
+     openStartTag(IndexSchema.SCHEMA);
+-    writeAttr(IndexSchema.NAME, schemaProperties.get(IndexSchema.NAME).toString());
++    writeAttr(IndexSchema.NAME, schemaName);
+     writeAttr(IndexSchema.VERSION, schemaProperties.get(IndexSchema.VERSION).toString());
+     closeStartTag(false);
+     incLevel();
+@@ -107,7 +118,7 @@ public void writeResponse() throws IOException {
+       } else if (schemaPropName.equals(IndexSchema.UNIQUE_KEY)) {
+         openStartTag(IndexSchema.UNIQUE_KEY);
+         closeStartTag(false);
+-        writer.write(val.toString());
++        writeEscaped(val.toString(), null);
+         endTag(IndexSchema.UNIQUE_KEY, false);
+       } else if (schemaPropName.equals(IndexSchema.SIMILARITY)) {
+         writeSimilarity((SimpleOrderedMap<Object>) val);
+@@ -145,6 +156,8 @@ public void writeResponse() throws IOException {
+   @SuppressWarnings({"unchecked"})
+   private void writeField(String tag, SimpleOrderedMap<Object> fieldProperties) throws IOException {
+     Map<String, Object> meta = null;
++    final String outerContext = context;
++    context = tag + " '" + fieldProperties.get(NAME) + "'";
+     openStartTag(tag);
+     for (Entry<String, Object> fieldProperty : fieldProperties) {
+       if (SchemaMetadata.META.equals(fieldProperty.getKey())) {
+@@ -162,6 +175,7 @@ private void writeField(String tag, SimpleOrderedMap<Object> fieldProperties) th
+       decLevel();
+       endTag(tag);
+     }
++    context = outerContext;
+   }
+ 
+   /**
+@@ -188,13 +202,21 @@ public static long metaSize(Map<String, Object> meta, int level) {
+     return UnicodeUtil.calcUTF16toUTF8Length(xml, 0, xml.length());
+   }
+ 
++  /** Writes a value, naming it with {@code what} and {@code name} in an error message. */
++  private void writeValIn(String what, String name, Object val) throws IOException {
++    final String outerContext = context;
++    context = outerContext + ", " + what + " '" + name + "'";
++    writeVal(name, val);
++    context = outerContext;
++  }
++
+   /** Writes a {@code <meta>} element with typed children. */
+   private void writeMeta(Map<String, Object> meta) throws IOException {
+     openStartTag(SchemaMetadata.META);
+     closeStartTag(false);
+     incLevel();
+     for (Entry<String, Object> entry : meta.entrySet()) {
+-      writeVal(entry.getKey(), escapePropertyRefs(entry.getValue()));
++      writeValIn("meta entry", entry.getKey(), escapePropertyRefs(entry.getValue()));
+     }
+     decLevel();
+     endTag(SchemaMetadata.META);
+@@ -226,6 +248,7 @@ private static Object escapePropertyRefs(Object value) {
+   @SuppressWarnings({"unchecked"})
+   private void writeFieldTypes(List<SimpleOrderedMap<Object>> fieldTypePropertiesList)
+       throws IOException {
++    final String outerContext = context;
+     for (SimpleOrderedMap<Object> fieldTypeProperties : fieldTypePropertiesList) {
+       SimpleOrderedMap<Object> analyzerProperties = null;
+       SimpleOrderedMap<Object> indexAnalyzerProperties = null;
+@@ -233,6 +256,7 @@ private void writeFieldTypes(List<SimpleOrderedMap<Object>> fieldTypePropertiesL
+       SimpleOrderedMap<Object> multiTermAnalyzerProperties = null;
+       SimpleOrderedMap<Object> perFieldSimilarityProperties = null;
+       Map<String, Object> metaProperties = null;
++      context = IndexSchema.FIELD_TYPE + " '" + fieldTypeProperties.get(NAME) + "'";
+       openStartTag(IndexSchema.FIELD_TYPE);
+ 
+       for (Entry<String, Object> fieldTypeProperty : fieldTypeProperties) {
+@@ -287,6 +311,7 @@ private void writeFieldTypes(List<SimpleOrderedMap<Object>> fieldTypePropertiesL
+         endTag(IndexSchema.FIELD_TYPE);
+       }
+     }
++    context = outerContext;
+   }
+ 
+   private void writeSimilarity(SimpleOrderedMap<Object> similarityProperties) throws IOException {
+@@ -299,7 +324,7 @@ private void writeSimilarity(SimpleOrderedMap<Object> similarityProperties) thro
+       incLevel();
+       for (Entry<String, Object> entry : similarityProperties) {
+         if (!SimilarityFactory.CLASS_NAME.equals(entry.getKey())) {
+-          writeVal(entry.getKey(), entry.getValue());
++          writeValIn("similarity parameter", entry.getKey(), entry.getValue());
+         }
+       }
+       decLevel();
+@@ -406,11 +431,16 @@ private void writeAttr(String name, String val) throws IOException {
+ 
+   public void writeAttr(String name, String val, boolean escape) throws IOException {
+     if (val != null) {
++      if (!isXmlName(name)) {
++        throw new SolrException(
++            SolrException.ErrorCode.BAD_REQUEST,
++            context + ": attribute name '" + name + "' cannot be stored in the schema");
++      }
+       writer.write(' ');
+       writer.write(name);
+       writer.write("=\"");
+       if (escape) {
+-        XML.escapeAttributeValue(val, writer);
++        writeEscaped(val, name);
+       } else {
+         writer.write(val);
+       }
+@@ -418,6 +448,77 @@ public void writeAttr(String name, String val, boolean escape) throws IOExceptio
+     }
+   }
+ 
++  /** Whether a string is usable as an XML name; a bit stricter than the XML 1.0 specification. */
++  private static boolean isXmlName(String name) {
++    int[] codePoints = name.codePoints().toArray();
++    if (codePoints.length == 0) {
++      return false;
++    }
++    for (int i = 0; i < codePoints.length; i++) {
++      int cp = codePoints[i];
++      boolean ok =
++          cp == '_'
++              || cp == ':'
++              || Character.isLetter(cp)
++              || (i > 0 && (cp == '-' || cp == '.' || Character.isDigit(cp)));
++      if (!ok) {
++        return false;
++      }
++    }
++    return true;
++  }
++
++  /** Whether XML 1.0 can store the code point. */
++  private static boolean isXmlChar(int cp) {
++    return cp == 0x9
++        || cp == 0xA
++        || cp == 0xD
++        || (cp >= 0x20 && cp <= 0xD7FF)
++        || (cp >= 0xE000 && cp <= 0xFFFD)
++        || (cp >= 0x10000 && cp <= 0x10FFFF);
++  }
++
++  /** Fails with a 400 if the string has a character that XML 1.0 cannot store. */
++  private void checkXmlChars(String val, String attribute) {
++    val.codePoints()
++        .filter(cp -> !isXmlChar(cp))
++        .findFirst()
++        .ifPresent(
++            cp -> {
++              throw new SolrException(
++                  SolrException.ErrorCode.BAD_REQUEST,
++                  context
++                      + (attribute == null ? "" : ", attribute '" + attribute + "'")
++                      + String.format(
++                          Locale.ROOT, ": character U+%04X cannot be stored in the schema", cp));
++            });
++  }
++
++  /**
++   * Writes a string as an attribute value, or as element text if {@code attribute} is null. The XML
++   * parser turns a raw carriage return into a newline, and in an attribute value a raw tab or
++   * newline into a space, so these are written as character references.
++   *
++   * @param attribute the name of the attribute, or null for element text
++   */
++  private void writeEscaped(String val, String attribute) throws IOException {
++    checkXmlChars(val, attribute);
++    final boolean text = attribute == null;
++    for (int i = 0; i < val.length(); i++) {
++      char ch = val.charAt(i);
++      switch (ch) {
++        case '&' -> writer.write("&amp;");
++        case '<' -> writer.write("&lt;");
++        case '\r' -> writer.write("&#13;");
++        case '>' -> writer.write(text ? "&gt;" : ">");
++        case '"' -> writer.write(text ? "\"" : "&quot;");
++        case '\t' -> writer.write(text ? "\t" : "&#9;");
++        case '\n' -> writer.write(text ? "\n" : "&#10;");
++        default -> writer.write(ch);
++      }
++    }
++  }
++
+   @Override
+   public void writeNamedList(String name, NamedList<?> val) throws IOException {
+     int sz = val.size();
+@@ -571,7 +672,7 @@ private void writePrim(String tag, String name, String val, boolean escape) thro
+     if (contentLen == 0) return;
+ 
+     if (escape) {
+-      XML.escapeCharData(val, writer);
++      writeEscaped(val, null);
+     } else {
+       writer.write(val, 0, contentLen);
+     }
+diff --git a/solr/core/src/java/org/apache/solr/schema/IndexSchema.java b/solr/core/src/java/org/apache/solr/schema/IndexSchema.java
+index 00351dc08d1..a7e0ab74476 100644
+--- a/solr/core/src/java/org/apache/solr/schema/IndexSchema.java
++++ b/solr/core/src/java/org/apache/solr/schema/IndexSchema.java
+@@ -21,6 +21,7 @@
+ import com.github.benmanes.caffeine.cache.Cache;
+ import com.github.benmanes.caffeine.cache.Caffeine;
+ import java.io.IOException;
++import java.io.StringWriter;
+ import java.io.Writer;
+ import java.lang.invoke.MethodHandles;
+ import java.util.ArrayList;
+@@ -452,7 +453,6 @@ public Function<String, UninvertingReader.Type> getUninversionMapper() {
+ 
+   /** Writes the schema in schema.xml format to the given writer */
+   void persist(Writer writer) throws IOException {
+-    SchemaMetadata.validateTotalSize(this);
+     final SolrQueryResponse response = new SolrQueryResponse();
+     response.add(IndexSchema.SCHEMA, getNamedPropertyValues(true));
+     final SolrParams args = (new ModifiableSolrParams()).set("indent", "on");
+@@ -461,6 +461,24 @@ void persist(Writer writer) throws IOException {
+     schemaXmlWriter.setEmitManagedSchemaDoNotEditWarning(true);
+     schemaXmlWriter.writeResponse();
+     schemaXmlWriter.close();
++    // after writing, so that a value that XML cannot store is reported with the element that has it
++    SchemaMetadata.validateTotalSize(this);
++  }
++
++  /**
++   * Returns the schema in schema.xml format.
++   *
++   * @throws SolrException with code {@code BAD_REQUEST} if a value cannot be stored in XML, or if
++   *     the metadata is too large
++   */
++  String persistToString() {
++    StringWriter writer = new StringWriter();
++    try {
++      persist(writer);
++    } catch (IOException e) {
++      throw new SolrException(ErrorCode.SERVER_ERROR, "Error serializing managed schema", e);
++    }
++    return writer.toString();
+   }
+ 
+   public boolean isMutable() {
+diff --git a/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchema.java b/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchema.java
+index 7ece86fbb5d..95679fbc0f3 100644
+--- a/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchema.java
++++ b/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchema.java
+@@ -17,7 +17,6 @@
+ package org.apache.solr.schema;
+ 
+ import java.io.IOException;
+-import java.io.StringWriter;
+ import java.lang.invoke.MethodHandles;
+ import java.nio.charset.StandardCharsets;
+ import java.nio.file.Files;
+@@ -129,15 +128,10 @@ public boolean persistManagedSchema(boolean createOnly) {
+     }
+     // Persist locally. Serialize first, so that a failure leaves the existing file untouched.
+     Path managedSchemaFile = loader.getConfigPath().resolve(managedSchemaResourceName);
+-    StringWriter schemaXml = new StringWriter();
+-    try {
+-      persist(schemaXml);
+-    } catch (IOException e) {
+-      throw new SolrException(ErrorCode.SERVER_ERROR, "Error serializing managed schema", e);
+-    }
++    String schemaXml = persistToString();
+     try {
+       Files.createDirectories(managedSchemaFile.getParent());
+-      Files.writeString(managedSchemaFile, schemaXml.toString(), StandardCharsets.UTF_8);
++      Files.writeString(managedSchemaFile, schemaXml, StandardCharsets.UTF_8);
+       log.info("Upgraded to managed schema at {}", managedSchemaFile);
+     } catch (IOException e) {
+       final String msg = "Error persisting managed schema " + managedSchemaFile;
+@@ -172,14 +166,9 @@ boolean persistManagedSchemaToZooKeeper(boolean createOnly) {
+         zkLoader.getConfigSetZkPath() + "/" + managedSchemaResourceName;
+     boolean success = true;
+     boolean schemaChangedInZk = false;
+-    // outside the try below, so that the client gets this 400 and not a generic 500
+-    SchemaMetadata.validateTotalSize(this);
++    // outside the try below, so that the client gets a 400 and not a generic 500
++    final byte[] data = persistToString().getBytes(StandardCharsets.UTF_8);
+     try {
+-      // Persist the managed schema
+-      StringWriter writer = new StringWriter();
+-      persist(writer);
+-
+-      final byte[] data = writer.toString().getBytes(StandardCharsets.UTF_8);
+       if (createOnly) {
+         try {
+           zkClient.create(managedSchemaPath, data, CreateMode.PERSISTENT);
+diff --git a/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchemaFactory.java b/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchemaFactory.java
+index 05f78633718..6ca46f401da 100644
+--- a/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchemaFactory.java
++++ b/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchemaFactory.java
+@@ -282,7 +282,7 @@ public ManagedIndexSchema create(
+                 schemaZkVersion,
+                 getSchemaUpdateLock());
+       } catch (Exception e) {
+-        throw new SolrException(ErrorCode.SERVER_ERROR, "Error loading parsing schema", e);
++        throw new SolrException(ErrorCode.SERVER_ERROR, "Error parsing the schema", e);
+       }
+     } finally {
+       // XML Parser should close but in exceptional cases might not; so let's be safe
+diff --git a/solr/core/src/java/org/apache/solr/schema/SchemaManager.java b/solr/core/src/java/org/apache/solr/schema/SchemaManager.java
+index f522bb41552..7656275aa80 100644
+--- a/solr/core/src/java/org/apache/solr/schema/SchemaManager.java
++++ b/solr/core/src/java/org/apache/solr/schema/SchemaManager.java
+@@ -26,7 +26,6 @@
+ 
+ import java.io.IOException;
+ import java.io.InputStream;
+-import java.io.StringWriter;
+ import java.lang.invoke.MethodHandles;
+ import java.nio.charset.StandardCharsets;
+ import java.util.ArrayList;
+@@ -187,15 +186,14 @@ private List<Map<String, Object>> doOperations(List<SchemaChange> operations)
+         }
+         SolrResourceLoader loader = req.getCore().getResourceLoader();
+         if (loader instanceof ZkSolrResourceLoader zkLoader) {
+-          StringWriter sw = new StringWriter();
++          String schemaXml;
+           try {
+-            managedIndexSchema.persist(sw);
+-          } catch (IOException e) {
+-            throw new SolrException(
+-                SolrException.ErrorCode.SERVER_ERROR, "unable to serialize schema");
+-            // unlikely
++            schemaXml = managedIndexSchema.persistToString();
++          } catch (SolrException e) {
++            log.warn(errorMsg);
++            errors = List.of(Map.of(CommandOperation.ERR_MSGS, errorMsg + e.getMessage()));
++            break;
+           }
+-
+           try {
+             SolrConfigHandler configHandler =
+                 ((SolrConfigHandler) req.getCore().getRequestHandler("/config"));
+@@ -206,7 +204,7 @@ private List<Map<String, Object>> doOperations(List<SchemaChange> operations)
+                         zkLoader,
+                         managedIndexSchema.getSchemaZkVersion(),
+                         managedIndexSchema.getResourceName(),
+-                        sw.toString().getBytes(StandardCharsets.UTF_8),
++                        schemaXml.getBytes(StandardCharsets.UTF_8),
+                         true);
+                 req.getCore()
+                     .getCoreContainer()
+diff --git a/solr/core/src/test/org/apache/solr/response/TestSchemaXmlWriter.java b/solr/core/src/test/org/apache/solr/response/TestSchemaXmlWriter.java
+new file mode 100644
+index 00000000000..385dcf91a37
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/response/TestSchemaXmlWriter.java
+@@ -0,0 +1,250 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.response;
++
++import java.io.IOException;
++import java.io.StringReader;
++import java.io.StringWriter;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Locale;
++import java.util.Map;
++import javax.xml.parsers.DocumentBuilderFactory;
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.common.SolrException;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.util.SimpleOrderedMap;
++import org.apache.solr.common.util.XML;
++import org.apache.solr.request.SolrQueryRequestBase;
++import org.apache.solr.schema.IndexSchema;
++import org.apache.solr.schema.SchemaMetadata;
++import org.junit.Test;
++import org.w3c.dom.Document;
++import org.w3c.dom.Element;
++import org.xml.sax.InputSource;
++
++/** What {@link SchemaXmlWriter} does with strings that XML cannot store, or would change. */
++public class TestSchemaXmlWriter extends SolrTestCase {
++
++  private static final DocumentBuilderFactory XML_PARSERS = DocumentBuilderFactory.newInstance();
++
++  /** Characters that XML 1.0 cannot store, and a string that holds each. */
++  private static final List<String> INVALID =
++      List.of(
++          "a\u0000b",
++          "a\u0001b",
++          "a\u000Bb",
++          "a\u001Fb",
++          "a\uFFFEb",
++          "a\uFFFFb",
++          "a\uD800b",
++          "a\uDFFFb",
++          "a\uDC00\uD800b",
++          "ab\uD83D");
++
++  private static String codePointOf(String invalid) {
++    for (int i = 0; i < invalid.length(); ) {
++      int cp = invalid.codePointAt(i);
++      if (cp != 'a' && cp != 'b') {
++        return String.format(Locale.ROOT, "U+%04X", cp);
++      }
++      i += Character.charCount(cp);
++    }
++    throw new AssertionError(invalid);
++  }
++
++  private static SimpleOrderedMap<Object> field(String name, String defaultValue) {
++    SimpleOrderedMap<Object> field = new SimpleOrderedMap<>();
++    field.add("name", name);
++    field.add("type", "string");
++    field.add("default", defaultValue);
++    return field;
++  }
++
++  private static SimpleOrderedMap<Object> fieldWithMeta(String name, Map<String, Object> meta) {
++    SimpleOrderedMap<Object> field = field(name, "x");
++    field.add(SchemaMetadata.META, meta);
++    return field;
++  }
++
++  private static String write(List<SimpleOrderedMap<Object>> fields) throws IOException {
++    return write(fields, null);
++  }
++
++  private static String write(List<SimpleOrderedMap<Object>> fields, Map<String, Object> meta)
++      throws IOException {
++    Map<String, Object> schema = new LinkedHashMap<>();
++    schema.put(IndexSchema.NAME, "test");
++    schema.put(IndexSchema.VERSION, 1.7f);
++    if (meta != null) {
++      schema.put(SchemaMetadata.META, meta);
++    }
++    schema.put(IndexSchema.FIELDS, fields);
++    SolrQueryResponse rsp = new SolrQueryResponse();
++    rsp.add(IndexSchema.SCHEMA, schema);
++    StringWriter out = new StringWriter();
++    SchemaXmlWriter.writeResponse(
++        out, new SolrQueryRequestBase(null, new ModifiableSolrParams().set("indent", "on")), rsp);
++    return out.toString();
++  }
++
++  private static Element parse(String xml) throws Exception {
++    Document doc = XML_PARSERS.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
++    return doc.getDocumentElement();
++  }
++
++  private static void assertRejected(SolrException e, String... expectedParts) {
++    assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, e.code());
++    String message = e.getMessage();
++    for (String part : expectedParts) {
++      assertTrue(message, message.contains(part));
++    }
++    assertTrue(message, message.contains("cannot be stored in the schema"));
++  }
++
++  @Test
++  public void testInvalidCharacterInAttributeValue() {
++    for (String invalid : INVALID) {
++      SolrException e =
++          expectThrows(SolrException.class, () -> write(List.of(field("title", invalid))));
++      assertRejected(e, "field 'title'", "attribute 'default'", codePointOf(invalid));
++    }
++  }
++
++  @Test
++  public void testInvalidCharacterInMetadata() {
++    for (String invalid : INVALID) {
++      Map<String, Object> meta = Map.of("dc:description", invalid);
++      SolrException e =
++          expectThrows(SolrException.class, () -> write(List.of(fieldWithMeta("title", meta))));
++      assertRejected(e, "field 'title'", "meta entry 'dc:description'", codePointOf(invalid));
++
++      e = expectThrows(SolrException.class, () -> write(List.of(), meta));
++      assertRejected(e, "schema 'test'", "meta entry 'dc:description'", codePointOf(invalid));
++    }
++  }
++
++  @Test
++  public void testInvalidCharacterInNestedMetadata() {
++    String invalid = "a\uFFFFb";
++    Map<String, Object> inList = Map.of("subject", List.of("fine", invalid));
++    SolrException e =
++        expectThrows(SolrException.class, () -> write(List.of(fieldWithMeta("title", inList))));
++    assertRejected(e, "field 'title'", "meta entry 'subject'", "U+FFFF");
++
++    Map<String, Object> inMap = Map.of("owner", Map.of("team", invalid));
++    e = expectThrows(SolrException.class, () -> write(List.of(fieldWithMeta("title", inMap))));
++    assertRejected(e, "field 'title'", "meta entry 'owner'", "U+FFFF");
++  }
++
++  @Test
++  public void testInvalidCharacterInAttributeName() {
++    for (String name : List.of("a b", "a\"b", "a<b", "a=b", "1a", "", "a\uFFFFb")) {
++      SimpleOrderedMap<Object> field = field("title", "x");
++      field.add(name, "v");
++      SolrException e = expectThrows(SolrException.class, () -> write(List.of(field)));
++      assertRejected(e, "field 'title'", "attribute name '" + name + "'");
++    }
++  }
++
++  @Test
++  public void testValidAttributeNamesAreAccepted() throws Exception {
++    for (String name : List.of("positionIncrementGap", "ext:key", "a-b.c_d", "_x", "über")) {
++      SimpleOrderedMap<Object> field = field("title", "x");
++      field.add(name, "v");
++      Element written =
++          (Element) parse(write(List.of(field))).getElementsByTagName("field").item(0);
++      assertEquals("v", written.getAttribute(name));
++    }
++  }
++
++  @Test
++  public void testWhitespaceSurvivesParsing() throws Exception {
++    for (String value :
++        List.of(
++            "line1\nline2",
++            "a\tb",
++            "a\rb",
++            "a\r\nb",
++            "\r",
++            "\n\t\r",
++            "  leading and trailing  ",
++            "x\n\ny\r\n\r\nz")) {
++      Element root = parse(write(List.of(fieldWithMeta("title", Map.of("k", value)))));
++      Element field = (Element) root.getElementsByTagName("field").item(0);
++      Element meta = (Element) field.getElementsByTagName("str").item(0);
++      assertEquals(value, meta.getTextContent());
++
++      root = parse(write(List.of(field("title", value))));
++      field = (Element) root.getElementsByTagName("field").item(0);
++      assertEquals(value, field.getAttribute("default"));
++    }
++  }
++
++  @Test
++  public void testSupplementaryCharactersAreKept() throws Exception {
++    String value = "a😀b𐀀";
++    Element root = parse(write(List.of(field("title", value)), Map.of("k", value)));
++    Element field = (Element) root.getElementsByTagName("field").item(0);
++    assertEquals(value, field.getAttribute("default"));
++    Element meta = (Element) root.getElementsByTagName("str").item(0);
++    assertEquals(value, meta.getTextContent());
++  }
++
++  /**
++   * Strings with no tab, newline, carriage return or character XML cannot store are escaped as
++   * {@link XML#escapeAttributeValue} and {@link XML#escapeCharData} escape them.
++   */
++  @Test
++  public void testPlainStringsAreEscapedAsXmlUtilDoes() throws Exception {
++    for (int iter = atLeast(200); iter > 0; iter--) {
++      String value = randomStorableString();
++      String xml = write(List.of(field("title", value)), Map.of("k", value));
++
++      StringWriter attribute = new StringWriter();
++      XML.escapeAttributeValue(value, attribute);
++      assertTrue(xml, xml.contains("default=\"" + attribute + "\""));
++
++      StringWriter text = new StringWriter();
++      XML.escapeCharData(value, text);
++      assertTrue(xml, xml.contains("<str name=\"k\">" + text + "</str>"));
++
++      Element root = parse(xml);
++      assertEquals(
++          value, ((Element) root.getElementsByTagName("field").item(0)).getAttribute("default"));
++    }
++  }
++
++  /** A string with no tab, newline or carriage return, and nothing XML cannot store. */
++  private String randomStorableString() {
++    StringBuilder sb = new StringBuilder();
++    for (int i = 1 + random().nextInt(20); i > 0; i--) {
++      int cp =
++          switch (random().nextInt(6)) {
++            case 0 -> "&<>\"'".charAt(random().nextInt(5));
++            case 1 -> 0x20 + random().nextInt(0x5F);
++            case 2 -> 0xA0 + random().nextInt(0xD7FF - 0xA0);
++            case 3 -> 0xE000 + random().nextInt(0xFFFD - 0xE000);
++            case 4 -> 0x10000 + random().nextInt(0x10FFFF - 0x10000);
++            default -> 0x7F + random().nextInt(0x21);
++          };
++      sb.appendCodePoint(cp);
++    }
++    // metadata doubles a dollar sign, so that it is not taken for a property reference
++    return sb.toString().replace('$', 'x');
++  }
++}
+diff --git a/solr/core/src/test/org/apache/solr/schema/TestManagedSchemaAPI.java b/solr/core/src/test/org/apache/solr/schema/TestManagedSchemaAPI.java
+index 993535c0a67..f34cf72e42a 100644
+--- a/solr/core/src/test/org/apache/solr/schema/TestManagedSchemaAPI.java
++++ b/solr/core/src/test/org/apache/solr/schema/TestManagedSchemaAPI.java
+@@ -22,6 +22,7 @@
+ import java.util.HashMap;
+ import java.util.LinkedHashMap;
+ import java.util.List;
++import java.util.Locale;
+ import java.util.Map;
+ import java.util.UUID;
+ import java.util.function.Predicate;
+@@ -367,6 +368,91 @@ public void testV2InvalidMetadataIsABadRequestNamingTheElementAndTheKey() throws
+     }
+   }
+ 
++  @Test
++  public void testValueXmlCannotStoreIsABadRequestAndLeavesTheSchemaAlone() throws Exception {
++    String collection = "invalid_xml_characters";
++    CloudSolrClient client = cluster.getSolrClient();
++    CollectionAdminRequest.createCollection(collection, "conf1", 1, 2).process(client);
++    cluster.waitForActiveCollection(collection, 1, 2);
++    v2AddField(collection, "xml_field", Map.of("type", "string"));
++    String schemaZnode = "/configs/conf1/managed-schema.xml";
++    byte[] stored = cluster.getZkClient().getData(schemaZnode, null, null);
++
++    String invalid = "a\uFFFFb";
++    String codePoint = String.format(Locale.ROOT, "U+%04X", (int) invalid.charAt(1));
++    Map<String, Object> meta = Map.of("dc:description", invalid);
++    // additions go through one way of saving the schema, replacements through another
++    List<Map<String, Object>> bad =
++        List.of(
++            Map.of(
++                "operationType",
++                "add-field",
++                "name",
++                "xml_new",
++                "type",
++                "string",
++                "default",
++                invalid),
++            Map.of(
++                "operationType",
++                "replace-field",
++                "name",
++                "xml_field",
++                "type",
++                "string",
++                "default",
++                invalid),
++            Map.of("operationType", "add-field", "name", "xml_new", "type", "string", "meta", meta),
++            Map.of("operationType", "set-schema-meta", "meta", meta));
++    for (Map<String, Object> command : bad) {
++      RemoteSolrException e =
++          expectThrows(RemoteSolrException.class, () -> v2Bulk(collection, List.of(command)));
++      assertEquals(command.toString(), 400, e.code());
++      assertTrue(e.getMessage(), e.getMessage().contains(codePoint));
++      assertTrue(e.getMessage(), e.getMessage().contains("cannot be stored in the schema"));
++      assertArrayEquals(
++          command.toString(), stored, cluster.getZkClient().getData(schemaZnode, null, null));
++    }
++    assertEveryReplicaLatestSchema(
++        collection,
++        s ->
++            s.getFieldOrNull("xml_new") == null
++                && s.getField("xml_field").getDefaultValue() == null);
++  }
++
++  @Test
++  public void testWhitespaceInValuesSurvivesReload() throws Exception {
++    String collection = "whitespace_values";
++    CloudSolrClient client = cluster.getSolrClient();
++    CollectionAdminRequest.createCollection(collection, "conf1", 1, 2).process(client);
++    cluster.waitForActiveCollection(collection, 1, 2);
++
++    String value = "line1\nline2\r\nline3\ttab\rcr";
++    Map<String, Object> meta = Map.of("dc:description", value);
++    v2Bulk(
++        collection,
++        List.of(
++            Map.of(
++                "operationType",
++                "add-field",
++                "name",
++                "ws_field",
++                "type",
++                "string",
++                "default",
++                value,
++                "meta",
++                meta),
++            Map.of("operationType", "set-schema-meta", "meta", meta)));
++    CollectionAdminRequest.reloadCollection(collection).process(client);
++    assertEveryReplicaLatestSchema(
++        collection,
++        s ->
++            value.equals(s.getField("ws_field").getDefaultValue())
++                && value.equals(description(s, "ws_field"))
++                && value.equals(s.getMetadata().get("dc:description")));
++  }
++
+   @Test
+   public void testV2MissingOperationTypeIsABadRequest() throws Exception {
+     String collection = "v2_missing_operation";
+diff --git a/solr/core/src/test/org/apache/solr/schema/TestSchemaMetadata.java b/solr/core/src/test/org/apache/solr/schema/TestSchemaMetadata.java
+index f9978e13158..2dbe38dc146 100644
+--- a/solr/core/src/test/org/apache/solr/schema/TestSchemaMetadata.java
++++ b/solr/core/src/test/org/apache/solr/schema/TestSchemaMetadata.java
+@@ -180,6 +180,49 @@ public void testRoundTrip() throws IOException {
+     assertEquals(persisted, persist(reloaded));
+   }
+ 
++  @Test
++  public void testWhitespaceInValuesIsStableAcrossSaves() throws IOException {
++    String whitespace = "a&#9;b&#10;c&#13;d&#13;&#10;e";
++    String xml =
++        """
++        <schema name="ws" version="1.7">
++          <meta>
++            <str name="dc:description">@WS@</str>
++          </meta>
++          <fieldType name="string" class="solr.StrField"/>
++          <field name="note" type="string" default="@WS@"/>
++          <field name="id" type="string">
++            <meta>
++              <str name="dc:description">@WS@</str>
++            </meta>
++          </field>
++          <dynamicField name="*_s" type="string">
++            <meta>
++              <str name="dc:description">@WS@</str>
++            </meta>
++          </dynamicField>
++          <uniqueKey>id</uniqueKey>
++        </schema>
++        """
++            .replace("@WS@", whitespace);
++    String expected = "a\tb\nc\rd\r\ne";
++
++    IndexSchema schema = load(xml);
++    String first = persist(schema);
++    IndexSchema reloaded = load(first);
++    String second = persist(reloaded);
++    assertEquals("a second save changed the file", first, second);
++
++    for (IndexSchema s : List.of(schema, reloaded)) {
++      assertEquals(expected, s.getField("note").getDefaultValue());
++      assertEquals(expected, s.getField("id").getMetadata().get("dc:description"));
++      assertEquals(expected, s.getField("x_s").getMetadata().get("dc:description"));
++      assertEquals(expected, s.getMetadata().get("dc:description"));
++    }
++    assertFalse("raw tab in an attribute", first.contains("default=\"a\tb"));
++    assertFalse("raw carriage return", first.contains("\r"));
++  }
++
+   @Test
+   public void testFieldFormatsSurvivePersist() throws IOException {
+     IndexSchema reloaded = load(persist(load(SCHEMA)));
+diff --git a/solr/core/src/test/org/apache/solr/schema/TestSchemaXmlCharacters.java b/solr/core/src/test/org/apache/solr/schema/TestSchemaXmlCharacters.java
+new file mode 100644
+index 00000000000..ab5ccc30def
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/schema/TestSchemaXmlCharacters.java
+@@ -0,0 +1,233 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.schema;
++
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Locale;
++import java.util.Map;
++import org.apache.commons.io.file.PathUtils;
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.SolrTestCaseJ4;
++import org.apache.solr.client.api.model.SchemaChange;
++import org.apache.solr.client.api.model.SetSchemaMetaOperation;
++import org.apache.solr.client.api.model.UpsertFieldOperation;
++import org.apache.solr.client.api.model.UpsertFieldTypeOperation;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.core.SolrCore;
++import org.apache.solr.request.SolrQueryRequest;
++import org.apache.solr.request.SolrQueryRequestBase;
++import org.apache.solr.util.EmbeddedSolrServerTestRule;
++import org.junit.Before;
++import org.junit.Rule;
++import org.junit.Test;
++
++/**
++ * A Schema API change with a value that XML cannot store is rejected, and leaves the schema as it
++ * was. A value that XML would normalize survives saving the schema and loading it again.
++ */
++public class TestSchemaXmlCharacters extends SolrTestCase {
++
++  private static final String META = SchemaMetadata.META;
++  private static final String CORE = "collection1";
++  private static final String DESCRIPTION = "dc:description";
++
++  /** One string for each kind of character that XML 1.0 cannot store. */
++  private static final List<String> INVALID = List.of("a\u0001b", "a\uFFFFb", "a\uD800b");
++
++  @Rule public final EmbeddedSolrServerTestRule solrRule = new EmbeddedSolrServerTestRule();
++
++  @Before
++  public void startCore() throws Exception {
++    Path tmpSolrHome = createTempDir();
++    PathUtils.copyDirectory(SolrTestCaseJ4.TEST_HOME(), tmpSolrHome);
++    System.setProperty("managed.schema.mutable", "true");
++    System.setProperty("solr.index.updatelog.enabled", "false");
++    SolrTestCaseJ4.newRandomConfig();
++    solrRule.startSolr(tmpSolrHome);
++    solrRule
++        .newCollection(CORE)
++        .withConfigSet(tmpSolrHome.resolve(CORE).resolve("conf"))
++        .withConfigFile("solrconfig-managed-schema.xml")
++        .withSchemaFile("schema-rest.xml")
++        .create();
++    runOk(
++        field("add-field", "existing_field", Map.of("default", "fine")),
++        type("add-field-type", "existingType", Map.of("postingsFormat", "Direct")));
++  }
++
++  private static UpsertFieldOperation field(
++      String operation, String name, Map<String, Object> props) {
++    UpsertFieldOperation op = new UpsertFieldOperation();
++    op.operationType = operation;
++    op.name = name;
++    op.type = "string";
++    props.forEach(op::setAdditionalProperty);
++    return op;
++  }
++
++  private static UpsertFieldTypeOperation type(
++      String operation, String name, Map<String, Object> props) {
++    UpsertFieldTypeOperation op = new UpsertFieldTypeOperation();
++    op.operationType = operation;
++    op.name = name;
++    op.propertyClass = "solr.StrField";
++    props.forEach(op::setAdditionalProperty);
++    return op;
++  }
++
++  private static SetSchemaMetaOperation schemaMeta(Map<String, Object> meta) {
++    SetSchemaMetaOperation op = new SetSchemaMetaOperation();
++    op.operationType = "set-schema-meta";
++    op.meta = meta;
++    return op;
++  }
++
++  private List<Map<String, Object>> run(SchemaChange... operations) throws Exception {
++    try (SolrCore core = solrRule.getCoreContainer().getCore(CORE);
++        SolrQueryRequest req = new SolrQueryRequestBase(core, new ModifiableSolrParams())) {
++      return new SchemaManager(req).performOperations(List.of(operations));
++    }
++  }
++
++  private void runOk(SchemaChange... operations) throws Exception {
++    List<Map<String, Object>> errors = run(operations);
++    assertTrue(errors.toString(), errors.isEmpty());
++  }
++
++  private IndexSchema schema() {
++    try (SolrCore core = solrRule.getCoreContainer().getCore(CORE)) {
++      return core.getLatestSchema();
++    }
++  }
++
++  private String schemaFile() throws IOException {
++    try (SolrCore core = solrRule.getCoreContainer().getCore(CORE)) {
++      Path file =
++          core.getResourceLoader()
++              .getConfigPath()
++              .resolve(core.getLatestSchema().getResourceName());
++      return Files.readString(file, StandardCharsets.UTF_8);
++    }
++  }
++
++  private void reload() {
++    solrRule.getCoreContainer().reload(CORE);
++  }
++
++  /**
++   * Runs operations that must fail, and checks that the error says what is wrong and that the
++   * stored schema is as it was.
++   */
++  private void assertRejected(String invalid, SchemaChange... operations) throws Exception {
++    String before = schemaFile();
++    Object schemaBefore = schema();
++    List<Map<String, Object>> errors = run(operations);
++    String message = errors.toString();
++    assertFalse(message, errors.isEmpty());
++    assertTrue(message, message.contains("cannot be stored in the schema"));
++    String codePoint = String.format(Locale.ROOT, "U+%04X", (int) invalid.charAt(1));
++    assertTrue(message, message.contains(codePoint));
++    assertEquals("the stored schema changed", before, schemaFile());
++    assertSame("the schema in use changed", schemaBefore, schema());
++  }
++
++  @Test
++  public void testFieldDefaultIsRejected() throws Exception {
++    for (String invalid : INVALID) {
++      // an addition is applied without a reload, a replacement is not
++      assertRejected(invalid, field("add-field", "new_field", Map.of("default", invalid)));
++      assertNull(schema().getFieldOrNull("new_field"));
++      assertRejected(invalid, field("replace-field", "existing_field", Map.of("default", invalid)));
++      assertEquals("fine", schema().getField("existing_field").getDefaultValue());
++    }
++  }
++
++  @Test
++  public void testFieldTypeArgumentIsRejected() throws Exception {
++    for (String invalid : INVALID) {
++      assertRejected(invalid, type("add-field-type", "newType", Map.of("postingsFormat", invalid)));
++      assertNull(schema().getFieldTypes().get("newType"));
++      assertRejected(
++          invalid, type("replace-field-type", "existingType", Map.of("postingsFormat", invalid)));
++    }
++  }
++
++  @Test
++  public void testMetadataIsRejected() throws Exception {
++    for (String invalid : INVALID) {
++      Map<String, Object> meta = Map.of(DESCRIPTION, invalid);
++      assertRejected(invalid, field("add-field", "new_field", Map.of(META, meta)));
++      assertRejected(invalid, field("replace-field", "existing_field", Map.of(META, meta)));
++      assertRejected(invalid, type("replace-field-type", "existingType", Map.of(META, meta)));
++      assertRejected(invalid, schemaMeta(meta));
++    }
++  }
++
++  @Test
++  public void testOneBadValueRejectsTheWholeBatch() throws Exception {
++    assertRejected(
++        "a\uFFFFb",
++        field("add-field", "good_field", Map.of("default", "fine")),
++        field("add-field", "bad_field", Map.of("default", "a\uFFFFb")));
++    assertNull(schema().getFieldOrNull("good_field"));
++  }
++
++  @Test
++  public void testRejectedChangeDoesNotBlockLaterOnes() throws Exception {
++    assertRejected("a\uFFFFb", field("add-field", "bad_field", Map.of("default", "a\uFFFFb")));
++    runOk(field("add-field", "good_field", Map.of("default", "fine")));
++    assertEquals("fine", schema().getField("good_field").getDefaultValue());
++  }
++
++  @Test
++  public void testWhitespaceSurvivesSaveAndReload() throws Exception {
++    List<String> values =
++        List.of("line1\nline2", "a\tb", "a\rb", "a\r\nb", "\r", " \n\t ", "<a & \"b\" > 'c'");
++    List<SchemaChange> operations = new ArrayList<>();
++    for (int i = 0; i < values.size(); i++) {
++      operations.add(
++          field(
++              "add-field",
++              "ws_field_" + i,
++              Map.of("default", values.get(i), META, Map.of(DESCRIPTION, values.get(i)))));
++    }
++    // a replacement makes the batch reload the core
++    operations.add(
++        type(
++            "replace-field-type",
++            "existingType",
++            Map.of(META, Map.of(DESCRIPTION, values.get(0)))));
++    operations.add(schemaMeta(Map.of(DESCRIPTION, values.get(0))));
++    runOk(operations.toArray(SchemaChange[]::new));
++    reload();
++
++    IndexSchema schema = schema();
++    for (int i = 0; i < values.size(); i++) {
++      SchemaField field = schema.getField("ws_field_" + i);
++      assertEquals(values.get(i), field.getDefaultValue());
++      assertEquals(values.get(i), field.getMetadata().get(DESCRIPTION));
++    }
++    assertEquals(
++        values.get(0), schema.getFieldTypeByName("existingType").getMetadata().get(DESCRIPTION));
++    assertEquals(values.get(0), schema.getMetadata().get(DESCRIPTION));
++  }
++}
+diff --git a/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc b/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
+index 8d83eecc67f..becc1666013 100644
+--- a/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
++++ b/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
+@@ -49,6 +49,12 @@ In SolrCloud, queries can use them after the next commit or soft commit opens a
+ Any other command, including a request mixing other commands with these, reloads the core, so avoid issuing those while the collection is under sustained indexing load.
+ Previously indexed documents will *not* be automatically updated - they *must* be reindexed if existing index data uses schema elements that you changed.
+ 
++The schema is stored as XML, and XML 1.0 cannot store every character that a JSON string can hold.
++A command with a value that has such a character, for example `\u0000`, `\uFFFF` or an unpaired surrogate, fails with a 400 error that names the element, the attribute or entry, and the character.
++The stored schema stays as it was.
++Tab, newline and carriage return in a value are kept as they are.
++If an earlier version of Solr already saved such a character, see xref:#recover-invalid-characters[Recovering a Schema with Invalid Characters].
++
+ .Reindex after schema modifications!
+ [IMPORTANT]
+ ====
+@@ -852,6 +858,43 @@ If you do not supply an `updateTimeoutSecs` parameter, the default behavior is f
+ All other replicas will apply the updates asynchronously.
+ Consequently, without supplying a timeout, your client application cannot be sure that all replicas have applied the changes.
+ 
++[#recover-invalid-characters]
++=== Recovering a Schema with Invalid Characters
++
++Earlier versions of Solr did not check the values in Schema API commands for characters that XML cannot store, and could save a managed schema that is not valid XML.
++If a collection or core fails to load after a restart, and the log shows `Error parsing the schema` with a message about an invalid XML character, the saved schema file has such a character.
++Characters U+FFFE and U+FFFF are the usual cause.
++Other characters that XML cannot store do not stop the schema from loading, but come back as different text, for example `#1;` in place of a control character.
++
++A schema in this state cannot be read or changed with the Schema API, because the Schema API works on the schema that Solr has loaded.
++A node that was running before the schema was saved keeps its old schema, but its next Schema API change fails for the same reason.
++Fix the file instead:
++
++. Copy the managed schema out of ZooKeeper, where `<name>` is the name of the configset:
+++
++[source,bash]
++----
++bin/solr zk cp zk:/configs/<name>/managed-schema.xml ./managed-schema.xml
++----
+++
++In user-managed (standalone) mode, the file is `managed-schema.xml` in the `conf` directory of the core.
++. Find the characters.
++`xmllint --noout managed-schema.xml` reports the line of the first one.
++Edit the file in a tool that shows control characters, since they are invisible in most editors.
++. Replace each invalid character with the value that you meant, or remove it.
++The original value is not recoverable from the file, so check any field default, field type argument or metadata value on the lines that you changed.
++. Check the file again with `xmllint --noout managed-schema.xml`, and copy it back:
+++
++[source,bash]
++----
++bin/solr zk cp ./managed-schema.xml zk:/configs/<name>/managed-schema.xml
++----
++. Reload the collection, or the core in user-managed mode.
++A replica that failed to load is loaded again by the reload.
++If a replica is still down, restart its node.
++
++After this the Schema API works again, and Solr rejects any new value with such a character when it is submitted.
++
+ == Retrieve Schema Information
+ 
+ The following endpoints allow you to read how your schema has been defined.

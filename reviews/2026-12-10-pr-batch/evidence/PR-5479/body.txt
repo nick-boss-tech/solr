@@ -1,0 +1,37 @@
+https://issues.apache.org/jira/browse/SOLR-18743
+
+🤖 This PR was prepared with an AI assistant (Claude)
+
+# Description
+
+Lucene 10.6 can write a set-only doc-values update as a sparse overlay of the updated documents
+instead of rewriting the segment's whole column (GITHUB#16418, GITHUB#16580; opt-in on 10.x via
+`IndexWriterConfig#setMaxDocValuesOverlays`). Solr's in-place updates are such updates, but there was
+no way to turn it on.
+
+# Solution
+
+- `SolrIndexConfig` reads `<maxDocValuesOverlays>` (default 0, Lucene's default, i.e. no change),
+  rejects a negative value at config load, reports it in `writeMap`, and passes it to the
+  `IndexWriterConfig`.
+- Ref guide: the setting under "Writing New Segments", and a pointer from the in-place updates section.
+
+# Tests
+
+- `DocValuesOverlaysTest` (new, `SolrTestCase` + `EmbeddedSolrServerTestRule`): with the setting at 4,
+  the live `IndexWriter` carries it; repeated in-place updates over more rounds than the overlay budget
+  leave `SegmentCommitInfo#hasDocValuesOverlays()` set in the latest commit; every value, and a sort on
+  the field, match a reference model before and after a core reload. With the setting at 0 the same
+  test fails on the overlay assertion.
+- `SolrIndexConfigTest`, `TestConfig`: parsing, default, `writeMap`, negative value.
+- `SolrTestCaseJ4.newRandomConfig` now passes the randomized value of Lucene's
+  `newIndexWriterConfig` (0-4) through `solr.tests.maxDocValuesOverlays`, as it does for the other
+  `<indexConfig>` settings, so tests that use the random index config snippet (the in-place update
+  suites among them) run with overlays most of the time. Happy to drop this if reviewers prefer the
+  feature not to be randomized in Solr tests yet.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

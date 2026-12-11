@@ -1,0 +1,909 @@
+diff --git a/changelog/unreleased/SOLR-18483-deprecate-wt-on-v2-apis.yml b/changelog/unreleased/SOLR-18483-deprecate-wt-on-v2-apis.yml
+new file mode 100644
+index 000000000000..ef5662534166
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18483-deprecate-wt-on-v2-apis.yml
+@@ -0,0 +1,12 @@
++title: >
++  The 'wt' request parameter on v2 APIs is deprecated; select the response format with the HTTP
++  'Accept' header instead. SolrJ's HTTP clients now send an 'Accept' header matching the response
++  parser in use, and v2 error responses honor 'Accept'. GET /api/metrics now answers an unsupported
++  'Accept' with HTTP 406 rather than 400.
++type: changed
++authors:
++  - name: Eric Pugh
++    nick: epugh
++links:
++  - name: SOLR-18483
++    url: https://issues.apache.org/jira/browse/SOLR-18483
+diff --git a/solr/api/src/java/org/apache/solr/client/api/endpoint/ClusterFileStoreApis.java b/solr/api/src/java/org/apache/solr/client/api/endpoint/ClusterFileStoreApis.java
+index 9effa63f7910..ec82f37402f5 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/endpoint/ClusterFileStoreApis.java
++++ b/solr/api/src/java/org/apache/solr/client/api/endpoint/ClusterFileStoreApis.java
+@@ -30,6 +30,7 @@
+ import jakarta.ws.rs.PUT;
+ import jakarta.ws.rs.Path;
+ import jakarta.ws.rs.PathParam;
++import jakarta.ws.rs.Produces;
+ import jakarta.ws.rs.QueryParam;
+ import java.io.InputStream;
+ import java.util.List;
+@@ -78,6 +79,7 @@ FileStoreDirectoryListingResponse getMetadata(
+         @Extension(properties = {@ExtensionProperty(name = RAW_OUTPUT_PROPERTY, value = "true")})
+       })
+   @Path("/files{filePath:.+}")
++  @Produces("application/vnd.apache.solr.raw")
+   SolrJerseyResponse getFile(
+       @Parameter(description = "Path to a file or directory within the filestore")
+           @PathParam("filePath")
+diff --git a/solr/api/src/java/org/apache/solr/client/api/endpoint/MetricsApi.java b/solr/api/src/java/org/apache/solr/client/api/endpoint/MetricsApi.java
+index 64efee83591d..58ae7f9ec456 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/endpoint/MetricsApi.java
++++ b/solr/api/src/java/org/apache/solr/client/api/endpoint/MetricsApi.java
+@@ -26,6 +26,7 @@
+ import jakarta.ws.rs.GET;
+ import jakarta.ws.rs.HeaderParam;
+ import jakarta.ws.rs.Path;
++import jakarta.ws.rs.Produces;
+ import jakarta.ws.rs.QueryParam;
+ import jakarta.ws.rs.core.StreamingOutput;
+ 
+@@ -40,6 +41,7 @@ public interface MetricsApi {
+       extensions = {
+         @Extension(properties = {@ExtensionProperty(name = RAW_OUTPUT_PROPERTY, value = "true")})
+       })
++  @Produces({"text/plain; version=0.0.4", "application/openmetrics-text; version=1.0.0"})
+   StreamingOutput getMetrics(
+       @HeaderParam("Accept") String acceptHeader,
+       @Parameter(
+diff --git a/solr/core/src/java/org/apache/solr/filestore/ClusterFileStore.java b/solr/core/src/java/org/apache/solr/filestore/ClusterFileStore.java
+index 4420f894c8b1..412f02cbd2a5 100644
+--- a/solr/core/src/java/org/apache/solr/filestore/ClusterFileStore.java
++++ b/solr/core/src/java/org/apache/solr/filestore/ClusterFileStore.java
+@@ -19,7 +19,6 @@
+ 
+ import static java.nio.charset.StandardCharsets.UTF_8;
+ import static org.apache.solr.common.SolrException.ErrorCode.BAD_REQUEST;
+-import static org.apache.solr.handler.admin.api.ReplicationAPIBase.FILE_STREAM;
+ import static org.apache.solr.response.RawResponseWriter.CONTENT;
+ 
+ import jakarta.inject.Inject;
+@@ -41,9 +40,6 @@
+ import org.apache.solr.client.api.model.SolrJerseyResponse;
+ import org.apache.solr.client.api.model.UploadToFileStoreResponse;
+ import org.apache.solr.common.SolrException;
+-import org.apache.solr.common.params.CommonParams;
+-import org.apache.solr.common.params.ModifiableSolrParams;
+-import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.StrUtils;
+ import org.apache.solr.common.util.SuppressForbidden;
+ import org.apache.solr.common.util.Utils;
+@@ -51,7 +47,6 @@
+ import org.apache.solr.core.SolrCore;
+ import org.apache.solr.jersey.PermissionName;
+ import org.apache.solr.pkg.PackageStore;
+-import org.apache.solr.request.SolrQueryRequest;
+ import org.apache.solr.response.SolrQueryResponse;
+ import org.apache.solr.security.PermissionNameProvider;
+ import org.apache.solr.util.CryptoKeys;
+@@ -68,18 +63,13 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
+   static final String TMP_ZK_NODE = "/fileStoreWriteInProgress";
+ 
+   private final CoreContainer coreContainer;
+-  private final SolrQueryRequest req;
+   private final SolrQueryResponse rsp;
+   private final FileStore fileStore;
+ 
+   @Inject
+   public ClusterFileStore(
+-      CoreContainer coreContainer,
+-      DistribFileStore fileStore,
+-      SolrQueryRequest req,
+-      SolrQueryResponse rsp) {
++      CoreContainer coreContainer, DistribFileStore fileStore, SolrQueryResponse rsp) {
+     this.coreContainer = coreContainer;
+-    this.req = req;
+     this.rsp = rsp;
+     this.fileStore = fileStore;
+   }
+@@ -171,7 +161,7 @@ public SolrJerseyResponse getFile(String path) {
+           "Requested path [" + path + "] is a directory and has no returnable contents");
+     }
+ 
+-    attachFileToResponse(path, fileStore, req, rsp);
++    attachFileToResponse(path, fileStore, rsp);
+     return response;
+   }
+ 
+@@ -185,11 +175,7 @@ public FileStoreDirectoryListingResponse getMetadata(String path) {
+     return getMetadata(type, path, fileStore);
+   }
+ 
+-  public static void attachFileToResponse(
+-      String path, FileStore fileStore, SolrQueryRequest req, SolrQueryResponse rsp) {
+-    ModifiableSolrParams solrParams = new ModifiableSolrParams();
+-    solrParams.add(CommonParams.WT, FILE_STREAM);
+-    req.setParams(SolrParams.wrapDefaults(solrParams, req.getParams()));
++  public static void attachFileToResponse(String path, FileStore fileStore, SolrQueryResponse rsp) {
+     rsp.add(
+         CONTENT,
+         (SolrCore.RawWriter)
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/GetMetrics.java b/solr/core/src/java/org/apache/solr/handler/admin/api/GetMetrics.java
+index f4322af2c93f..180f4d8b27ce 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/GetMetrics.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/GetMetrics.java
+@@ -20,7 +20,9 @@
+ import io.prometheus.metrics.model.snapshots.MetricSnapshots;
+ import jakarta.inject.Inject;
+ import jakarta.ws.rs.WebApplicationException;
++import jakarta.ws.rs.core.MediaType;
+ import jakarta.ws.rs.core.StreamingOutput;
++import jakarta.ws.rs.core.Variant;
+ import java.io.IOException;
+ import java.io.OutputStream;
+ import java.lang.invoke.MethodHandles;
+@@ -31,9 +33,7 @@
+ import java.util.SortedMap;
+ import org.apache.solr.client.api.endpoint.MetricsApi;
+ import org.apache.solr.common.SolrException;
+-import org.apache.solr.common.params.CommonParams;
+ import org.apache.solr.common.params.ModifiableSolrParams;
+-import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.core.CoreContainer;
+ import org.apache.solr.handler.admin.MetricsHandler;
+ import org.apache.solr.jersey.PermissionName;
+@@ -44,6 +44,7 @@
+ import org.apache.solr.response.SolrQueryResponse;
+ import org.apache.solr.security.PermissionNameProvider;
+ import org.apache.solr.util.stats.MetricUtils;
++import org.glassfish.jersey.server.ExtendedUriInfo;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -55,6 +56,7 @@
+ public class GetMetrics extends AdminAPIBase implements MetricsApi {
+ 
+   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
++  private static final String OPEN_METRICS_SUBTYPE = "openmetrics-text";
+ 
+   private final SolrMetricManager metricManager;
+   private final boolean enabled;
+@@ -97,7 +99,7 @@ public StreamingOutput getMetrics(
+ 
+     solrQueryRequest.setParams(params);
+ 
+-    validateRequest(acceptHeader);
++    validateRequest();
+ 
+     if (proxyToNodes()) {
+       return null;
+@@ -110,7 +112,7 @@ public StreamingOutput getMetrics(
+     return doGetMetrics(metricNames, labelFilters);
+   }
+ 
+-  private void validateRequest(String acceptHeader) {
++  private void validateRequest() {
+     if (!enabled) {
+       throw new SolrException(
+           SolrException.ErrorCode.INVALID_STATE, "Metrics collection is disabled");
+@@ -120,20 +122,6 @@ private void validateRequest(String acceptHeader) {
+       throw new SolrException(
+           SolrException.ErrorCode.INVALID_STATE, "SolrMetricManager instance not initialized");
+     }
+-
+-    // Should handle 'Accept' header only, but a lot of code still expects 'wt'.
+-    if (acceptHeader == null) {
+-      solrQueryRequest.setParams(
+-          SolrParams.wrapDefaults(
+-              solrQueryRequest.getParams(),
+-              SolrParams.of(CommonParams.WT, MetricUtils.PROMETHEUS_METRICS_WT)));
+-    } else if (!PrometheusResponseWriter.CONTENT_TYPE_PROMETHEUS.equals(acceptHeader)
+-        && !PrometheusResponseWriter.CONTENT_TYPE_OPEN_METRICS.equals(acceptHeader)) {
+-      throw new SolrException(
+-          SolrException.ErrorCode.BAD_REQUEST,
+-          "Only Prometheus and OpenMetrics metric formats supported. Unsupported format requested: "
+-              + acceptHeader);
+-    }
+   }
+ 
+   private boolean proxyToNodes() {
+@@ -172,13 +160,30 @@ private StreamingOutput doGetMetrics(
+   }
+ 
+   private StreamingOutput writeMetricSnapshots(MetricSnapshots snapshots) {
++    final boolean openMetrics = negotiatesOpenMetrics();
+     return new StreamingOutput() {
+       @Override
+       public void write(OutputStream output) throws IOException, WebApplicationException {
+         PrometheusResponseWriter writer = new PrometheusResponseWriter();
+-        writer.writeMetricSnapshots(output, solrQueryRequest, snapshots);
++        writer.writeMetricSnapshots(output, openMetrics, snapshots);
+         output.flush();
+       }
+     };
+   }
++
++  /**
++   * Negotiates 'Accept' against this endpoint's {@code Produces} types, as Jersey does for the
++   * response content-type, so the body format always matches that header.
++   */
++  private boolean negotiatesOpenMetrics() {
++    if (!(containerRequestContext.getUriInfo() instanceof ExtendedUriInfo uriInfo)) {
++      return false;
++    }
++    final List<Variant> variants =
++        Variant.mediaTypes(
++                uriInfo.getMatchedResourceMethod().getProducedTypes().toArray(new MediaType[0]))
++            .build();
++    final Variant selected = containerRequestContext.getRequest().selectVariant(variants);
++    return selected != null && OPEN_METRICS_SUBTYPE.equals(selected.getMediaType().getSubtype());
++  }
+ }
+diff --git a/solr/core/src/java/org/apache/solr/jersey/CatchAllExceptionMapper.java b/solr/core/src/java/org/apache/solr/jersey/CatchAllExceptionMapper.java
+index 8302235ecf81..d626d94d0c31 100644
+--- a/solr/core/src/java/org/apache/solr/jersey/CatchAllExceptionMapper.java
++++ b/solr/core/src/java/org/apache/solr/jersey/CatchAllExceptionMapper.java
+@@ -17,6 +17,7 @@
+ 
+ package org.apache.solr.jersey;
+ 
++import static org.apache.solr.client.solrj.response.JavaBinResponseParser.JAVABIN_CONTENT_TYPE_V2;
+ import static org.apache.solr.common.SolrException.ErrorCode.getErrorCode;
+ import static org.apache.solr.jersey.RequestContextKeys.CORE_CONTAINER;
+ import static org.apache.solr.jersey.RequestContextKeys.HANDLER_METRICS;
+@@ -30,8 +31,10 @@
+ import jakarta.ws.rs.core.Context;
+ import jakarta.ws.rs.core.MediaType;
+ import jakarta.ws.rs.core.Response;
++import jakarta.ws.rs.core.Variant;
+ import jakarta.ws.rs.ext.ExceptionMapper;
+ import java.lang.invoke.MethodHandles;
++import java.util.List;
+ import org.apache.solr.client.api.model.SolrJerseyResponse;
+ import org.apache.solr.common.SolrException;
+ import org.apache.solr.core.CoreContainer;
+@@ -53,6 +56,14 @@
+ public class CatchAllExceptionMapper implements ExceptionMapper<Exception> {
+   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+ 
++  // Formats an error body can be serialized as; the client's preferred one wins, else JSON.
++  private static final List<Variant> ERROR_VARIANTS =
++      Variant.mediaTypes(
++              MediaType.APPLICATION_JSON_TYPE,
++              MediaType.APPLICATION_XML_TYPE,
++              MediaType.valueOf(JAVABIN_CONTENT_TYPE_V2))
++          .build();
++
+   @Context public ResourceContext resourceContext;
+ 
+   @Override
+@@ -116,12 +127,22 @@ public static Response buildExceptionResponse(
+             log,
+             shouldHideStackTrace(solrQueryRequest, containerRequestContext));
+     response.responseHeader.status = response.error.code;
+-    final String mediaType =
++    final String wtMediaType =
+         solrQueryRequest == null
+-            ? MediaType.APPLICATION_JSON
+-            : V2ApiUtils.getMediaTypeFromWtParam(
+-                solrQueryRequest.getParams(), MediaType.APPLICATION_JSON);
+-    return Response.status(response.error.code).type(mediaType).entity(response).build();
++            ? null
++            : V2ApiUtils.getMediaTypeFromWtParam(solrQueryRequest.getParams(), null);
++    return Response.status(response.error.code)
++        .type(
++            wtMediaType != null
++                ? MediaType.valueOf(wtMediaType)
++                : resolveErrorMediaType(containerRequestContext))
++        .entity(response)
++        .build();
++  }
++
++  private static MediaType resolveErrorMediaType(ContainerRequestContext containerRequestContext) {
++    final Variant variant = containerRequestContext.getRequest().selectVariant(ERROR_VARIANTS);
++    return variant == null ? MediaType.APPLICATION_JSON_TYPE : variant.getMediaType();
+   }
+ 
+   static boolean shouldHideStackTrace(
+diff --git a/solr/core/src/java/org/apache/solr/jersey/MediaTypeOverridingFilter.java b/solr/core/src/java/org/apache/solr/jersey/MediaTypeOverridingFilter.java
+index 5b4b0e761fe2..84224809499e 100644
+--- a/solr/core/src/java/org/apache/solr/jersey/MediaTypeOverridingFilter.java
++++ b/solr/core/src/java/org/apache/solr/jersey/MediaTypeOverridingFilter.java
+@@ -30,21 +30,20 @@
+ import jakarta.ws.rs.container.ResourceInfo;
+ import jakarta.ws.rs.core.Context;
+ import java.io.IOException;
+-import java.util.List;
+-import org.apache.solr.api.JerseyResource;
+ import org.apache.solr.common.params.SolrParams;
+-import org.apache.solr.handler.admin.ZookeeperRead;
+ import org.apache.solr.handler.api.V2ApiUtils;
++import org.apache.solr.logging.DeprecationLog;
+ import org.apache.solr.request.SolrQueryRequest;
++import org.glassfish.jersey.server.ExtendedUriInfo;
++import org.glassfish.jersey.server.model.ResourceMethod;
+ 
+-// TODO Deprecate or remove support for the 'wt' parameter in the v2 APIs in favor of the more
+-//  HTTP-compliant 'Accept' header
+-/** Overrides the content-type of the response based on an optional user-provided 'wt' parameter */
++/**
++ * Overrides the response content-type based on the deprecated 'wt' parameter, else defaults it to
++ * JSON unless the client sent an 'Accept' header. Endpoints that declare their own formats via
++ * {@code Produces} are left alone.
++ */
+ public class MediaTypeOverridingFilter implements ContainerResponseFilter {
+ 
+-  private static final List<Class<? extends JerseyResource>> EXEMPTED_RESOURCES =
+-      List.of(ZookeeperRead.class);
+-
+   @Context private ResourceInfo resourceInfo;
+ 
+   @Override
+@@ -52,36 +51,57 @@ public void filter(
+       ContainerRequestContext requestContext, ContainerResponseContext responseContext)
+       throws IOException {
+ 
+-    // Solr has historically ignored 'wt' for client or server error responses, so maintain that
+-    // behavior here for compatibility.
++    // SolrJ sends both 'wt' (still needed by v2 paths served by the legacy framework) and 'Accept',
++    // so only warn callers who appear to be relying on 'wt' alone. 'wt=json' matches the default.
++    final boolean explicitAccept = hasExplicitAccept(requestContext);
++    final SolrParams params = (SolrParams) requestContext.getProperty(SOLR_PARAMS);
++    final String wt = params == null ? null : params.get(WT);
++    if (wt != null && !"json".equals(wt) && !explicitAccept) {
++      DeprecationLog.log(
++          "v2-wt-param",
++          "The 'wt' request parameter is deprecated for v2 APIs and will be ignored in a future "
++              + "release; use the 'Accept' header instead.");
++    }
++
++    // Solr has historically ignored client/server error responses here, so maintain that
++    // behavior for compatibility.
+     if (responseContext.getStatus() >= 400) {
+       return;
+     }
+ 
+-    // Some endpoints have their own media-type logic and opt out of the overriding behavior this
+-    // filter provides.
+-    if (resourceInfo.getResourceClass() == null
+-        || EXEMPTED_RESOURCES.contains(resourceInfo.getResourceClass())) {
++    if (resourceInfo.getResourceClass() == null || declaresProducedTypes(requestContext)) {
+       return;
+     }
+ 
++    final String wtMediaType = V2ApiUtils.getMediaTypeFromWtParam(wtParams(requestContext), null);
++    if (wtMediaType != null) {
++      responseContext.getHeaders().putSingle(CONTENT_TYPE, wtMediaType);
++    } else if (!explicitAccept) {
++      responseContext.getHeaders().putSingle(CONTENT_TYPE, APPLICATION_JSON);
++    }
++  }
++
++  // Collection-scoped Jersey requests can be served without a local SolrQueryRequest.
++  private static SolrParams wtParams(ContainerRequestContext requestContext) {
+     final SolrQueryRequest solrQueryRequest =
+         (SolrQueryRequest) requestContext.getProperty(SOLR_QUERY_REQUEST);
+-    // Collection-scoped Jersey requests can be served without a local SolrQueryRequest.
+-    final var params =
+-        (solrQueryRequest != null)
++    final SolrParams params =
++        solrQueryRequest != null
+             ? solrQueryRequest.getParams()
+             : (SolrParams) requestContext.getProperty(SOLR_PARAMS);
+-    if (params != null && params.get(WT) != null) { // Override for 'wt'
+-      final String mediaType = V2ApiUtils.getMediaTypeFromWtParam(params, null);
+-      if (mediaType != null) {
+-        responseContext.getHeaders().putSingle(CONTENT_TYPE, mediaType);
+-      }
+-    } else if (!requestContext.getHeaders().containsKey(ACCEPT)
+-        || "*/*"
+-            .equals(requestContext.getHeaderString(ACCEPT))) { // Override default response to json
+-      responseContext.getHeaders().putSingle(CONTENT_TYPE, APPLICATION_JSON);
++    return params == null ? SolrParams.of() : params;
++  }
++
++  private static boolean hasExplicitAccept(ContainerRequestContext requestContext) {
++    return requestContext.getHeaders().containsKey(ACCEPT)
++        && !"*/*".equals(requestContext.getHeaderString(ACCEPT));
++  }
++
++  private static boolean declaresProducedTypes(ContainerRequestContext requestContext) {
++    if (!(requestContext.getUriInfo() instanceof ExtendedUriInfo uriInfo)) {
++      return false;
+     }
+-    // Else, obey the user-provided 'Accept' header
++    final ResourceMethod method = uriInfo.getMatchedResourceMethod();
++    return method != null && !method.getProducedTypes().isEmpty();
+   }
+ }
+diff --git a/solr/core/src/java/org/apache/solr/response/PrometheusResponseWriter.java b/solr/core/src/java/org/apache/solr/response/PrometheusResponseWriter.java
+index f2628bb92400..899b63bb65b7 100644
+--- a/solr/core/src/java/org/apache/solr/response/PrometheusResponseWriter.java
++++ b/solr/core/src/java/org/apache/solr/response/PrometheusResponseWriter.java
+@@ -72,7 +72,13 @@ public void write(
+   /** Write MetricSnapshots in Prometheus or OpenMetrics format */
+   public void writeMetricSnapshots(
+       OutputStream out, SolrQueryRequest request, MetricSnapshots snapshots) throws IOException {
+-    if (writeOpenMetricsFormat(request)) {
++    writeMetricSnapshots(out, writeOpenMetricsFormat(request), snapshots);
++  }
++
++  /** Write MetricSnapshots in OpenMetrics format if {@code openMetrics}, else Prometheus */
++  public void writeMetricSnapshots(OutputStream out, boolean openMetrics, MetricSnapshots snapshots)
++      throws IOException {
++    if (openMetrics) {
+       new OpenMetricsTextFormatWriter(false, true).write(out, snapshots);
+     } else {
+       new PrometheusTextFormatWriter(false).write(out, snapshots);
+diff --git a/solr/core/src/test/org/apache/solr/filestore/TestDistribFileStore.java b/solr/core/src/test/org/apache/solr/filestore/TestDistribFileStore.java
+index 4e1193e4e8de..ab0ad8d16c82 100644
+--- a/solr/core/src/test/org/apache/solr/filestore/TestDistribFileStore.java
++++ b/solr/core/src/test/org/apache/solr/filestore/TestDistribFileStore.java
+@@ -17,6 +17,7 @@
+ 
+ package org.apache.solr.filestore;
+ 
++import static org.apache.solr.client.solrj.response.JavaBinResponseParser.JAVABIN_CONTENT_TYPE_V2;
+ import static org.apache.solr.core.TestSolrConfigHandler.getFileContent;
+ import static org.hamcrest.CoreMatchers.containsString;
+ 
+@@ -50,6 +51,7 @@
+ import org.apache.solr.embedded.JettySolrRunner;
+ import org.apache.solr.util.LogLevel;
+ import org.apache.zookeeper.server.ByteBufferInputStream;
++import org.eclipse.jetty.http.HttpHeader;
+ import org.junit.Before;
+ import org.junit.Test;
+ import org.slf4j.Logger;
+@@ -236,6 +238,7 @@ public static void checkAllNodesForFile(
+       assertResponseValues(10, new Fetcher(url, jettySolrRunner), expected);
+ 
+       if (verifyContent) {
++        // No 'Accept' header: the endpoint must still default to the raw file bytes.
+         var resp =
+             jettySolrRunner
+                 .getSolrClient()
+@@ -261,7 +264,15 @@ public Fetcher(String s, JettySolrRunner jettySolrRunner) {
+ 
+     @Override
+     public NavigableObject call() throws Exception {
+-      var resp = jetty.getSolrClient().getHttpClient().GET(this.url);
++      // Legacy (non-Jersey) v2 endpoints select javabin via a '?wt=javabin' in the URL; Jersey
++      // ones via 'Accept'.
++      var resp =
++          jetty
++              .getSolrClient()
++              .getHttpClient()
++              .newRequest(url)
++              .headers(h -> h.add(HttpHeader.ACCEPT, JAVABIN_CONTENT_TYPE_V2))
++              .send();
+       assertEquals(200, resp.getStatus());
+       return NavigableObject.wrap(new JavaBinCodec().unmarshal(resp.getContent()));
+     }
+diff --git a/solr/core/src/test/org/apache/solr/handler/V2ApiIntegrationTest.java b/solr/core/src/test/org/apache/solr/handler/V2ApiIntegrationTest.java
+index c887687d9c38..14801027ddd6 100644
+--- a/solr/core/src/test/org/apache/solr/handler/V2ApiIntegrationTest.java
++++ b/solr/core/src/test/org/apache/solr/handler/V2ApiIntegrationTest.java
+@@ -18,6 +18,7 @@
+ package org.apache.solr.handler;
+ 
+ import static org.hamcrest.Matchers.containsString;
++import static org.hamcrest.Matchers.not;
+ 
+ import java.io.IOException;
+ import java.nio.file.Path;
+@@ -180,7 +181,54 @@ public void testRespondsWithJsonWhenWtAndAcceptAreMissing() throws Exception {
+   }
+ 
+   @Test
+-  public void testReloadHonorsWtOnNonHostingNode() throws Exception {
++  public void testSolrJRequestsResponseFormatViaAcceptHeader() throws Exception {
++    final var request = new GenericV2SolrRequest(SolrRequest.METHOD.GET, "/collections");
++    request.setResponseParser(new XMLResponseParser());
++
++    final NamedList<Object> response = cluster.getSolrClient().request(request);
++
++    assertEquals(0, response._get(List.of("responseHeader", "status"), null));
++    assertTrue(((List<?>) response.get("collections")).contains(COLL_NAME));
++  }
++
++  @Test
++  public void testSolrJJavabinClientCanParseV2Errors() {
++    final var request =
++        new GenericV2SolrRequest(SolrRequest.METHOD.DELETE, "/collections/coll-does-not-exist");
++    request.setResponseParser(new JavaBinResponseParser());
++
++    final var ex =
++        expectThrows(RemoteSolrException.class, () -> request.process(cluster.getSolrClient()));
++    assertRSECodeAndMessage(ex, 400, "Could not find collection", "coll-does-not-exist");
++    // A JSON error body also carries the message above, but only inside a mime-type mismatch.
++    assertThat(ex.getMessage(), not(containsString("Expected mime type")));
++  }
++
++  @Test
++  public void testErrorResponseHonorsAcceptPreference() throws Exception {
++    final String url =
++        cluster.getJettySolrRunner(0).getBaseURLV2() + "/collections/coll-does-not-exist";
++    final Map<String, String> expectedByAccept =
++        Map.of(
++            "application/json, application/xml;q=0.5", "application/json",
++            "application/xml, application/json;q=0.5", "application/xml",
++            "*/*, application/xml;q=0.5", "application/json",
++            "text/html", "application/json");
++    for (var entry : expectedByAccept.entrySet()) {
++      final var response =
++          getRawClient()
++              .newRequest(url)
++              .method("DELETE")
++              .headers(h -> h.add("Accept", entry.getKey()))
++              .send();
++
++      assertEquals(400, response.getStatus());
++      assertEquals(entry.getKey(), entry.getValue(), response.getMediaType());
++    }
++  }
++
++  @Test
++  public void testReloadHonorsAcceptOnNonHostingNode() throws Exception {
+     final String collection = "reload_one_replica";
+     CollectionAdminRequest.createCollection(collection, "conf1", 1, 1)
+         .process(cluster.getSolrClient());
+@@ -206,7 +254,6 @@ public void testReloadHonorsWtOnNonHostingNode() throws Exception {
+           final V2Request request =
+               new V2Request.Builder("/collections/" + collection + "/reload")
+                   .withMethod(SolrRequest.METHOD.POST)
+-                  .withParams(params("wt", "javabin"))
+                   .withPayload("{}")
+                   .build();
+           request.setResponseParser(new JavaBinResponseParser());
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/CreateCollectionSnapshotAPITest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/CreateCollectionSnapshotAPITest.java
+index c11d24822452..e1eac8868fa7 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/CreateCollectionSnapshotAPITest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/CreateCollectionSnapshotAPITest.java
+@@ -151,25 +151,19 @@ public void testMissingRequestBody() throws Exception {
+   @Test
+   public void testCreateResponseFormats() throws Exception {
+     var jetty = cluster.getJettySolrRunner(0);
+-    for (String format : List.of("xml", "javabin")) {
+-      String snapshot = "snapshot_" + format;
++    for (var parser : List.of(new XMLResponseParser(), new JavaBinResponseParser())) {
++      String accept = String.join(", ", parser.getContentTypes());
++      String snapshot = "snapshot_" + parser.getWriterType();
+       var response =
+           jetty
+               .getSolrClient()
+               .getHttpClient()
+-              .newRequest(
+-                  jetty.getBaseURLV2()
+-                      + "/collections/"
+-                      + ALIAS
+-                      + "/snapshots/"
+-                      + snapshot
+-                      + "?wt="
+-                      + format)
++              .newRequest(jetty.getBaseURLV2() + "/collections/" + ALIAS + "/snapshots/" + snapshot)
+               .method("POST")
++              .headers(h -> h.add("Accept", accept))
+               .body(new StringRequestContent("application/json", "{\"followAliases\":true}"))
+               .send();
+       assertEquals(200, response.getStatus());
+-      var parser = format.equals("xml") ? new XMLResponseParser() : new JavaBinResponseParser();
+       var body = parser.processResponse(new ByteArrayInputStream(response.getContent()), "UTF-8");
+       assertEquals(ALIAS, body.get("collection"));
+       assertEquals(true, body.get("followAliases"));
+@@ -178,8 +172,8 @@ public void testCreateResponseFormats() throws Exception {
+           jetty
+               .getSolrClient()
+               .getHttpClient()
+-              .newRequest(
+-                  jetty.getBaseURLV2() + "/collections/" + COLLECTION + "/snapshots?wt=" + format)
++              .newRequest(jetty.getBaseURLV2() + "/collections/" + COLLECTION + "/snapshots")
++              .headers(h -> h.add("Accept", accept))
+               .send();
+       assertEquals(200, listing.getStatus());
+       var listingBody =
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/GetMetricsTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/GetMetricsTest.java
+index 4ddf224c9d9e..d778a0e5ea47 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/GetMetricsTest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/GetMetricsTest.java
+@@ -23,6 +23,7 @@
+ import java.nio.file.Files;
+ import java.nio.file.Path;
+ import java.nio.file.StandardCopyOption;
++import java.util.Map;
+ import java.util.concurrent.ExecutionException;
+ import java.util.concurrent.TimeUnit;
+ import java.util.concurrent.TimeoutException;
+@@ -197,6 +198,59 @@ public void accept(Mutable arg0) {
+     Assert.assertEquals("application/openmetrics-text", response.getMediaType());
+   }
+ 
++  @Test
++  public void testGetMetricsRejectsUnsupportedAcceptHeader() throws Exception {
++    final ContentResponse response =
++        jettyHttpClient
++            .newRequest(metricsV2Url)
++            .timeout(TIMEOUT, TimeUnit.MILLISECONDS)
++            .method(HttpMethod.GET)
++            .headers(h -> h.add(HttpHeader.ACCEPT, "application/json"))
++            .send();
++
++    Assert.assertEquals(406, response.getStatus());
++  }
++
++  @Test
++  public void testGetMetricsBodyMatchesWeightedAcceptHeader() throws Exception {
++    final String openMetrics = "application/openmetrics-text;version=1.0.0";
++    final String prometheus = "text/plain;version=0.0.4";
++    final Map<String, String> expectedByAccept =
++        Map.of(
++            openMetrics + "," + prometheus + ";q=0.5", "application/openmetrics-text",
++            prometheus + "," + openMetrics + ";q=0.5", "text/plain");
++    for (var entry : expectedByAccept.entrySet()) {
++      final ContentResponse response =
++          jettyHttpClient
++              .newRequest(metricsV2Url)
++              .timeout(TIMEOUT, TimeUnit.MILLISECONDS)
++              .method(HttpMethod.GET)
++              .headers(h -> h.add(HttpHeader.ACCEPT, entry.getKey()))
++              .send();
++
++      Assert.assertEquals(entry.getKey(), 200, response.getStatus());
++      Assert.assertEquals(entry.getKey(), entry.getValue(), response.getMediaType());
++      // Only the OpenMetrics format ends with an EOF marker.
++      Assert.assertEquals(
++          entry.getKey(),
++          entry.getValue().equals("application/openmetrics-text"),
++          response.getContentAsString().endsWith("# EOF\n"));
++    }
++  }
++
++  @Test
++  public void testGetMetricsWithoutAcceptHeaderDefaultsToPrometheus() throws Exception {
++    final ContentResponse response =
++        jettyHttpClient
++            .newRequest(metricsV2Url)
++            .timeout(TIMEOUT, TimeUnit.MILLISECONDS)
++            .method(HttpMethod.GET)
++            .send();
++
++    Assert.assertEquals(200, response.getStatus());
++    Assert.assertEquals("text/plain", response.getMediaType());
++  }
++
+   @Test
+   public void testGetMetricsCategoryParams() throws IOException {
+     String expected =
+diff --git a/solr/core/src/test/org/apache/solr/jersey/MediaTypeOverridingFilterTest.java b/solr/core/src/test/org/apache/solr/jersey/MediaTypeOverridingFilterTest.java
+index 1c63aaa2b231..a450ab2cfb65 100644
+--- a/solr/core/src/test/org/apache/solr/jersey/MediaTypeOverridingFilterTest.java
++++ b/solr/core/src/test/org/apache/solr/jersey/MediaTypeOverridingFilterTest.java
+@@ -38,9 +38,13 @@
+ import jakarta.ws.rs.core.MultivaluedMap;
+ import java.util.Map;
+ import org.apache.solr.SolrTestCase;
+-import org.apache.solr.handler.admin.ZookeeperRead;
+ import org.apache.solr.handler.admin.api.ReloadCollectionAPI;
+ import org.apache.solr.request.SolrQueryRequest;
++import org.apache.solr.response.RawResponseWriter;
++import org.glassfish.jersey.process.Inflector;
++import org.glassfish.jersey.server.ExtendedUriInfo;
++import org.glassfish.jersey.server.model.Resource;
++import org.glassfish.jersey.server.model.ResourceMethod;
+ import org.junit.After;
+ import org.junit.Before;
+ import org.junit.BeforeClass;
+@@ -49,7 +53,7 @@
+ import org.mockito.Mock;
+ import org.mockito.MockitoAnnotations;
+ 
+-/** Checks response negotiation when a Jersey resource has no local SolrQueryRequest. */
++/** Checks v2 response-format negotiation via the 'wt' parameter and 'Accept' header. */
+ public class MediaTypeOverridingFilterTest extends SolrTestCase {
+ 
+   @Mock private ResourceInfo resourceInfo;
+@@ -161,15 +165,30 @@ public void testErrorsPreserveMediaType() throws Exception {
+   }
+ 
+   @Test
+-  public void testExemptResourcesPreserveMediaType() throws Exception {
+-    when(request.getProperty(SOLR_PARAMS)).thenReturn(params(WT, "javabin"));
+-    for (Class<?> resourceClass : new Class<?>[] {null, ZookeeperRead.class}) {
+-      doReturn(resourceClass).when(resourceInfo).getResourceClass();
++  public void testUnmatchedResourcePreservesMediaType() throws Exception {
++    doReturn(null).when(resourceInfo).getResourceClass();
+ 
+-      filter.filter(request, response);
++    filter.filter(request, response);
+ 
+-      assertEquals(APPLICATION_XML, responseHeaders.getFirst(CONTENT_TYPE));
+-    }
++    assertEquals(APPLICATION_XML, responseHeaders.getFirst(CONTENT_TYPE));
++  }
++
++  @Test
++  public void testDeclaredProducesPreservesNegotiatedType() throws Exception {
++    final Resource.Builder resource = Resource.builder("/raw");
++    resource
++        .addMethod("GET")
++        .produces(RawResponseWriter.CONTENT_TYPE)
++        .handledBy((Inflector<ContainerRequestContext, String>) ctx -> "");
++    final ResourceMethod method = resource.build().getResourceMethods().get(0);
++    final ExtendedUriInfo uriInfo = mock(ExtendedUriInfo.class);
++    when(uriInfo.getMatchedResourceMethod()).thenReturn(method);
++    when(request.getUriInfo()).thenReturn(uriInfo);
++    responseHeaders.putSingle(CONTENT_TYPE, RawResponseWriter.CONTENT_TYPE);
++
++    filter.filter(request, response);
++
++    assertEquals(RawResponseWriter.CONTENT_TYPE, responseHeaders.getFirst(CONTENT_TYPE));
+   }
+ 
+   @Test
+diff --git a/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java b/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java
+index f971bad3a7d2..c51680f7f9cd 100644
+--- a/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java
++++ b/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java
+@@ -683,6 +683,10 @@ protected void decorateRequest(Request req, SolrRequest<?> solrRequest, boolean
+     if (customHeaders != null) {
+       req.headers(h -> customHeaders.forEach(h::add));
+     }
++    final String acceptHeader = acceptHeaderFor(solrRequest);
++    if (acceptHeader != null) {
++      req.headers(h -> h.add(HttpHeader.ACCEPT, acceptHeader));
++    }
+     // note: if subsequent headers already added, the existing values win (first value considered)
+     req.headers(
+         h -> {
+diff --git a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/HttpJdkSolrClient.java b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/HttpJdkSolrClient.java
+index aff033ddac01..0d20983a209e 100644
+--- a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/HttpJdkSolrClient.java
++++ b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/HttpJdkSolrClient.java
+@@ -490,6 +490,10 @@ private void decorateRequest(HttpRequest.Builder reqb, SolrRequest<?> solrReques
+         reqb.header(entry.getKey(), entry.getValue());
+       }
+     }
++    final String acceptHeader = acceptHeaderFor(solrRequest);
++    if (acceptHeader != null) {
++      reqb.header("Accept", acceptHeader);
++    }
+     reqb.header(CommonParams.SOLR_REQUEST_TYPE_PARAM, solrRequest.getRequestType().toString());
+     // TODO: validate request context here: https://issues.apache.org/jira/browse/SOLR-14720
+     reqb.header(CommonParams.SOLR_REQUEST_CONTEXT_PARAM, getContext().toString());
+diff --git a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/HttpSolrClient.java b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/HttpSolrClient.java
+index 8a8e5cb0f094..a4a68ba25e1a 100644
+--- a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/HttpSolrClient.java
++++ b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/HttpSolrClient.java
+@@ -28,6 +28,7 @@
+ import java.util.Base64;
+ import java.util.Collection;
+ import java.util.Locale;
++import java.util.Map;
+ import java.util.Objects;
+ import java.util.Set;
+ import java.util.concurrent.CompletableFuture;
+@@ -159,10 +160,30 @@ protected ModifiableSolrParams initializeSolrParams(
+             SolrParams.wrapDefaults(
+                 parserToUse.getAdditionalRequestParams(), solrRequest.getParams()));
+     // set() removes the param when the writer type is null, which is how a parser asks for no wt.
++    // Sent on v2 requests too, since v2 paths still served by the legacy framework (e.g.
++    // /c/{coll}/select, /cluster/plugin) need it; Jersey-based v2 APIs use 'Accept'.
+     params.set(CommonParams.WT, parserToUse.getWriterType());
+     return params;
+   }
+ 
++  /**
++   * The 'Accept' header to send for {@code solrRequest}: the formats its response parser can read,
++   * or {@code null} if the request sets its own 'Accept' or the parser accepts anything.
++   */
++  protected String acceptHeaderFor(SolrRequest<?> solrRequest) {
++    final Map<String, String> headers = solrRequest.getHeaders();
++    if (headers != null && headers.keySet().stream().anyMatch("Accept"::equalsIgnoreCase)) {
++      return null;
++    }
++    return acceptHeaderFor(responseParser(solrRequest));
++  }
++
++  /** The parser's MIME types in its preference order, or {@code null} if it accepts anything. */
++  static String acceptHeaderFor(ResponseParser parser) {
++    final Set<String> contentTypes = parser.getContentTypes();
++    return contentTypes.isEmpty() ? null : String.join(", ", contentTypes);
++  }
++
+   protected boolean isMultipart(RequestWriter.ContentWriter contentWriter) {
+     return contentWriter instanceof RequestWriter.MultipartContentWriter;
+   }
+diff --git a/solr/solrj/src/java/org/apache/solr/client/solrj/response/JavaBinResponseParser.java b/solr/solrj/src/java/org/apache/solr/client/solrj/response/JavaBinResponseParser.java
+index ded08f6d3c37..d722279dff67 100644
+--- a/solr/solrj/src/java/org/apache/solr/client/solrj/response/JavaBinResponseParser.java
++++ b/solr/solrj/src/java/org/apache/solr/client/solrj/response/JavaBinResponseParser.java
+@@ -18,6 +18,9 @@
+ 
+ import java.io.IOException;
+ import java.io.InputStream;
++import java.util.Collections;
++import java.util.LinkedHashSet;
++import java.util.List;
+ import java.util.Set;
+ import org.apache.solr.common.util.JavaBinCodec;
+ import org.apache.solr.common.util.NamedList;
+@@ -51,8 +54,10 @@ protected JavaBinCodec createCodec() {
+     return new JavaBinCodec(null, stringCache);
+   }
+ 
++  // In preference order: the Solr-specific type first.
+   private static final Set<String> CONTENT_TYPES =
+-      Set.of(JAVABIN_CONTENT_TYPE, JAVABIN_CONTENT_TYPE_V2);
++      Collections.unmodifiableSet(
++          new LinkedHashSet<>(List.of(JAVABIN_CONTENT_TYPE_V2, JAVABIN_CONTENT_TYPE)));
+ 
+   @Override
+   public Set<String> getContentTypes() {
+diff --git a/solr/solrj/src/java/org/apache/solr/client/solrj/response/ResponseParser.java b/solr/solrj/src/java/org/apache/solr/client/solrj/response/ResponseParser.java
+index aa465ad29e95..489a186e0d0e 100644
+--- a/solr/solrj/src/java/org/apache/solr/client/solrj/response/ResponseParser.java
++++ b/solr/solrj/src/java/org/apache/solr/client/solrj/response/ResponseParser.java
+@@ -76,7 +76,9 @@ public abstract NamedList<Object> processResponse(InputStream body, String encod
+    * <ul>
+    *   <li>Returns the same instance (same reference on every call).
+    *   <li>Use only lowercase MIME types without charset or other parameters (no semicolons)
+-   *   <li>
++   *   <li>Iterate in preference order, most preferred first, when there is more than one (for
++   *       example by wrapping a {@code LinkedHashSet}; {@code Set.of} has no defined order). SolrJ
++   *       sends them in this order as its 'Accept' header.
+    * </ul>
+    *
+    * @return the MIME types that this parser is capable of parsing. Never null.
+diff --git a/solr/solrj/src/test/org/apache/solr/client/solrj/impl/HttpSolrClientAcceptHeaderTest.java b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/HttpSolrClientAcceptHeaderTest.java
+new file mode 100644
+index 000000000000..509a75ff2413
+--- /dev/null
++++ b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/HttpSolrClientAcceptHeaderTest.java
+@@ -0,0 +1,47 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.solrj.impl;
++
++import static org.apache.solr.client.solrj.response.JavaBinResponseParser.JAVABIN_CONTENT_TYPE;
++import static org.apache.solr.client.solrj.response.JavaBinResponseParser.JAVABIN_CONTENT_TYPE_V2;
++
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.client.solrj.response.InputStreamResponseParser;
++import org.apache.solr.client.solrj.response.JavaBinResponseParser;
++import org.apache.solr.client.solrj.response.XMLResponseParser;
++import org.junit.Test;
++
++/** Tests the 'Accept' header SolrJ derives from a response parser. */
++public class HttpSolrClientAcceptHeaderTest extends SolrTestCase {
++
++  @Test
++  public void testContentTypesSentInPreferenceOrder() {
++    assertEquals(
++        JAVABIN_CONTENT_TYPE_V2 + ", " + JAVABIN_CONTENT_TYPE,
++        HttpSolrClient.acceptHeaderFor(new JavaBinResponseParser()));
++  }
++
++  @Test
++  public void testSingleContentType() {
++    assertEquals("application/xml", HttpSolrClient.acceptHeaderFor(new XMLResponseParser()));
++  }
++
++  @Test
++  public void testNoHeaderWhenParserAcceptsAnything() {
++    assertNull(HttpSolrClient.acceptHeaderFor(new InputStreamResponseParser("json")));
++  }
++}

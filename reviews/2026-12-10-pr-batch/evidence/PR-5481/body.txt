@@ -1,0 +1,23 @@
+https://issues.apache.org/jira/browse/SOLR-18721
+
+# Description
+
+Each core has its own Kafka producer, and Kafka orders only the records of one producer. A delete-by-query mirrored by the receiving core could reach the topic out of order with the adds and deletes around it, so the target deleted documents it should keep or kept documents it should delete.
+
+# Solution
+
+With `expandDbq=expand` (the default), each shard leader now takes a realtime searcher snapshot, applies the real DBQ through the normal update path, and then mirrors the matching ids as delete-by-id, in pages of `solr.crossdc.dbq_rows`. All commands of one document are then sent by one producer, in the order the leader applied them. The snapshot includes documents that are not yet visible to a searcher. Replicas and nodes that only forward the DBQ no longer mirror it.
+
+A DBQ that is not expanded (`expandDbq=none`, and `*:*` in every mode) and commits are still mirrored by the receiving node, and remain unordered relative to other shard leaders. The ref guide Limitations section says so.
+
+# Tests
+
+- Unit tests for the phase handling in `MirroringUpdateProcessorTest`.
+- `MirroringDbqExpansionCloudTest`, including a DBQ that matches uncommitted documents.
+- `SolrAndKafkaIntegrationTest` scenarios with real Kafka and a two-shard source, with and without a commit in the middle of the requests. Each request has one DBQ and one commit, because `LogUpdateProcessor` fails on repeated keys when a request has several of either.
+
+# Checklist
+
+- [ x] A human has reviewed and understands all changes in this PR.
+
+🤖 Generated with assistance from [Claude Code](https://claude.com/claude-code)

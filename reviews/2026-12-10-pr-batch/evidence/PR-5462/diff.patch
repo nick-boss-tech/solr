@@ -1,0 +1,1159 @@
+diff --git a/changelog/unreleased/SOLR-18720-crossdc-consumer-ordering.yml b/changelog/unreleased/SOLR-18720-crossdc-consumer-ordering.yml
+new file mode 100644
+index 000000000000..81b7a7566d6f
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18720-crossdc-consumer-ordering.yml
+@@ -0,0 +1,11 @@
++title: >
++  CrossDC: updates and Collections API requests of one collection are now applied in the order they were
++  received, even with several processing threads. Previously concurrent threads could apply adds, deletes and
++  commits out of order on the target, and a mirrored CREATE could be applied after the updates that follow it,
++  which were then dropped.
++type: fixed
++authors:
++  - name: Andrzej Białecki
++links:
++  - name: SOLR-18720
++    url: https://issues.apache.org/jira/browse/SOLR-18720
+diff --git a/solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KafkaCrossDcConsumer.java b/solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KafkaCrossDcConsumer.java
+index b51122646dc6..b54a7f250054 100644
+--- a/solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KafkaCrossDcConsumer.java
++++ b/solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KafkaCrossDcConsumer.java
+@@ -21,6 +21,7 @@
+ import java.util.Arrays;
+ import java.util.Collection;
+ import java.util.List;
++import java.util.Objects;
+ import java.util.Properties;
+ import java.util.concurrent.CountDownLatch;
+ import java.util.concurrent.ExecutionException;
+@@ -95,11 +96,16 @@ public class KafkaCrossDcConsumer extends Consumer.CrossDcConsumer {
+ 
+   private final ThreadPoolExecutor executor;
+ 
++  /** Runs batches of one key (collection) one at a time, in order; other keys run in parallel. */
++  private final KeyedSerialExecutor serialExecutor;
++
+   private final ExecutorService offsetCheckExecutor =
+       ExecutorUtil.newMDCAwareCachedThreadPool(new SolrNamedThreadFactory("offset-check-thread"));
+   private final PartitionManager partitionManager;
+ 
+-  private final BlockingQueue<Runnable> queue = new BlockingQueue<>(10);
++  private static final int QUEUE_CAPACITY = 10;
++
++  private final BlockingQueue<Runnable> queue = new BlockingQueue<>(QUEUE_CAPACITY);
+ 
+   private volatile boolean running = false;
+ 
+@@ -228,6 +234,7 @@ public KafkaCrossDcConsumer(
+             queue,
+             r -> new Thread(r, "KafkaCrossDcConsumerWorker"));
+     executor.prestartAllCoreThreads();
++    serialExecutor = new KeyedSerialExecutor(executor, threads + QUEUE_CAPACITY);
+ 
+     solrClientSupplier = createSolrClientSupplier(conf);
+ 
+@@ -377,9 +384,7 @@ boolean pollAndProcessRequests() {
+       UpdateRequest updateReqBatch = null;
+       int currentCollapsed = 0;
+ 
+-      ConsumerRecord<String, MirroredSolrRequest<?>> lastRecord = null;
+-      // the last record merged into updateReqBatch - not the same as lastRecord once a
+-      // subsequent record has triggered a flush of that batch
++      // the last record merged into updateReqBatch
+       ConsumerRecord<String, MirroredSolrRequest<?>> batchLastRecord = null;
+ 
+       for (TopicPartition partition : records.partitions()) {
+@@ -404,7 +409,6 @@ boolean pollAndProcessRequests() {
+             }
+ 
+             metrics.incrementInputMsgCounter();
+-            lastRecord = requestRecord;
+             final MirroredSolrRequest<?> req = requestRecord.value();
+             final SolrRequest<?> solrReq = req.getSolrRequest();
+             final MirroredSolrRequest.Type type = req.getType();
+@@ -425,26 +429,34 @@ boolean pollAndProcessRequests() {
+               hasDeletes = hasDeletes(ureq) || hasDeletes(updateReqBatch);
+             }
+ 
+-            // it's an update but with different params
+-            if (type == MirroredSolrRequest.Type.UPDATE
+-                && (
+-                // different params
+-                (lastUpdateParams != null && !lastUpdateParams.equals(params))
+-                    ||
+-                    // no collapsing
+-                    (collapseUpdates == CrossDcConf.CollapseUpdates.NONE)
+-                    ||
+-                    // partial collapsing but has deletes
+-                    (collapseUpdates == CrossDcConf.CollapseUpdates.PARTIAL && hasDeletes)
+-                    ||
+-                    // too many collapsed - emit
+-                    currentCollapsed >= maxCollapseRecords)) {
++            // a non-update request is sent right away, so the updates that precede it go out first
++            if ((type != MirroredSolrRequest.Type.UPDATE && updateReqBatch != null)
++                // it's an update but with different params
++                || (type == MirroredSolrRequest.Type.UPDATE
++                    && (
++                    // different params
++                    (lastUpdateParams != null && !lastUpdateParams.equals(params))
++                        ||
++                        // different record key (collection), each batch is chained under a single
++                        // key
++                        (updateReqBatch != null
++                            && !Objects.equals(batchLastRecord.key(), requestRecord.key()))
++                        ||
++                        // no collapsing
++                        (collapseUpdates == CrossDcConf.CollapseUpdates.NONE)
++                        ||
++                        // partial collapsing but has deletes
++                        (collapseUpdates == CrossDcConf.CollapseUpdates.PARTIAL && hasDeletes)
++                        ||
++                        // too many collapsed - emit
++                        currentCollapsed >= maxCollapseRecords))) {
+               if (log.isTraceEnabled()) {
+                 log.trace("Starting new UpdateRequest, params={}", params);
+               }
+               // send previous batch, if any
+               if (updateReqBatch != null) {
+-                sendBatch(updateReqBatch, type, batchLastRecord, workUnit);
++                sendBatch(
++                    updateReqBatch, MirroredSolrRequest.Type.UPDATE, batchLastRecord, workUnit);
+               }
+               updateReqBatch = null;
+               currentCollapsed = 0;
+@@ -508,7 +520,7 @@ boolean pollAndProcessRequests() {
+               }
+             } else {
+               // non-update requests should be sent immediately
+-              sendBatch(req.getSolrRequest(), type, lastRecord, workUnit);
++              sendBatch(req.getSolrRequest(), type, requestRecord, workUnit);
+             }
+           }
+ 
+@@ -581,8 +593,10 @@ public void sendBatch(
+       ConsumerRecord<String, MirroredSolrRequest<?>> lastRecord,
+       PartitionManager.WorkUnit workUnit) {
+     // Kafka client is not thread-safe !!!
++    // records of a collection share a key (hence a partition) and must be applied in offset order
+     Future<?> future =
+-        executor.submit(
++        serialExecutor.submit(
++            lastRecord.key(),
+             () -> {
+               try {
+                 final var mirroredSolrRequest =
+diff --git a/solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KeyedSerialExecutor.java b/solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KeyedSerialExecutor.java
+new file mode 100644
+index 000000000000..c06ec909b268
+--- /dev/null
++++ b/solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/consumer/KeyedSerialExecutor.java
+@@ -0,0 +1,145 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.crossdc.manager.consumer;
++
++import java.util.ArrayDeque;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.Queue;
++import java.util.concurrent.CompletableFuture;
++import java.util.concurrent.Executor;
++import java.util.concurrent.Future;
++import java.util.concurrent.RejectedExecutionException;
++import java.util.concurrent.Semaphore;
++
++/**
++ * Runs tasks on a shared {@link Executor} so that tasks with the same key run one at a time, in
++ * submission order, while tasks with different keys may run concurrently.
++ *
++ * <p>All pending tasks of a key are drained by a single executor task, which never submits to the
++ * executor from a worker thread. Once a task of a key fails, the key stays failed: its queued and
++ * later tasks are not run and complete exceptionally with the same failure, so that no later task
++ * is applied ahead of a failed earlier one. Nothing clears a failed key; the consumer stops on the
++ * failure, and a new consumer with a new executor resumes from the last committed offset.
++ *
++ * <p>The number of tasks submitted but not yet done, across all keys, is bounded: {@link #submit}
++ * blocks the caller (the Kafka poll loop) while the limit is reached, so a slow target slows down
++ * polling instead of piling batches up in memory.
++ *
++ * <p>Unlike {@code org.apache.solr.util.OrderedExecutor}, {@link #submit} waits for the limit
++ * rather than for the previous task of the same key, runs same-key tasks strictly in submission
++ * order and returns a future.
++ */
++final class KeyedSerialExecutor {
++
++  private record Task(Runnable runnable, CompletableFuture<Void> future) {}
++
++  private final Executor executor;
++  private final Semaphore permits;
++  // key -> tasks not yet started; a key is present while a drain task is scheduled or running
++  private final Map<String, Queue<Task>> pending = new HashMap<>();
++  // key -> first failure of its tasks; guarded by pending
++  private final Map<String, Throwable> failed = new HashMap<>();
++
++  /**
++   * @param executor runs the tasks
++   * @param maxPending maximum number of submitted tasks that are not done yet, across all keys
++   */
++  KeyedSerialExecutor(Executor executor, int maxPending) {
++    this.executor = executor;
++    this.permits = new Semaphore(maxPending);
++  }
++
++  /**
++   * Submit a task to run after all previously submitted tasks of the same key. Blocks while the
++   * limit of pending tasks is reached.
++   *
++   * @return a future completing when the task is done, exceptionally if it or any earlier task of
++   *     the same key failed
++   * @throws RejectedExecutionException if interrupted while waiting or if the executor rejects the
++   *     task
++   */
++  Future<Void> submit(String key, Runnable runnable) {
++    try {
++      permits.acquire();
++    } catch (InterruptedException e) {
++      Thread.currentThread().interrupt();
++      throw new RejectedExecutionException("Interrupted while waiting to submit a task", e);
++    }
++    final CompletableFuture<Void> future = new CompletableFuture<>();
++    final boolean startDrain;
++    synchronized (pending) {
++      final Throwable failure = failed.get(key);
++      if (failure != null) {
++        permits.release();
++        return CompletableFuture.failedFuture(failure);
++      }
++      Queue<Task> queue = pending.get(key);
++      startDrain = queue == null;
++      if (startDrain) {
++        queue = new ArrayDeque<>();
++        pending.put(key, queue);
++      }
++      queue.add(new Task(runnable, future));
++    }
++    if (startDrain) {
++      try {
++        executor.execute(() -> drain(key));
++      } catch (RuntimeException e) {
++        failAll(key, e);
++        throw e;
++      }
++    }
++    return future;
++  }
++
++  private void drain(String key) {
++    while (true) {
++      final Task task;
++      synchronized (pending) {
++        task = pending.get(key).poll();
++        if (task == null) {
++          pending.remove(key);
++          return;
++        }
++      }
++      try {
++        task.runnable.run();
++        task.future.complete(null);
++      } catch (Throwable t) {
++        task.future.completeExceptionally(t);
++        failAll(key, t);
++        return;
++      } finally {
++        permits.release();
++      }
++    }
++  }
++
++  /** Marks the key failed and fails its queued tasks. */
++  private void failAll(String key, Throwable failure) {
++    final Queue<Task> queue;
++    synchronized (pending) {
++      failed.putIfAbsent(key, failure);
++      queue = pending.remove(key);
++    }
++    if (queue != null) {
++      queue.forEach(task -> task.future.completeExceptionally(failure));
++      permits.release(queue.size());
++    }
++  }
++}
+diff --git a/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/consumer/KafkaCrossDcConsumerTest.java b/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/consumer/KafkaCrossDcConsumerTest.java
+index 852a2ce3aa4e..14605e9b1a05 100644
+--- a/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/consumer/KafkaCrossDcConsumerTest.java
++++ b/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/consumer/KafkaCrossDcConsumerTest.java
+@@ -28,6 +28,7 @@
+ import static org.mockito.Mockito.doNothing;
+ import static org.mockito.Mockito.doReturn;
+ import static org.mockito.Mockito.eq;
++import static org.mockito.Mockito.inOrder;
+ import static org.mockito.Mockito.mock;
+ import static org.mockito.Mockito.spy;
+ import static org.mockito.Mockito.times;
+@@ -35,6 +36,7 @@
+ import static org.mockito.Mockito.when;
+ 
+ import java.util.ArrayList;
++import java.util.Collections;
+ import java.util.HashMap;
+ import java.util.List;
+ import java.util.Map;
+@@ -53,6 +55,9 @@
+ import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+ import org.apache.solr.client.solrj.request.UpdateRequest;
+ import org.apache.solr.common.SolrInputDocument;
++import org.apache.solr.common.params.CollectionParams;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.ExecutorUtil;
+ import org.apache.solr.common.util.SolrNamedThreadFactory;
+ import org.apache.solr.common.util.Utils;
+@@ -67,6 +72,7 @@
+ import org.junit.Before;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
++import org.mockito.InOrder;
+ 
+ @SuppressWarnings("unchecked")
+ public class KafkaCrossDcConsumerTest {
+@@ -452,7 +458,7 @@ public void testFlushedBatchLastRecord() {
+     ConsumerRecord<String, MirroredSolrRequest<?>> record1 =
+         new ConsumerRecord<>("test-topic", 0, 0, "key1", new MirroredSolrRequest<>(batchRequest1));
+     ConsumerRecord<String, MirroredSolrRequest<?>> record2 =
+-        new ConsumerRecord<>("test-topic", 0, 1, "key2", new MirroredSolrRequest<>(batchRequest2));
++        new ConsumerRecord<>("test-topic", 0, 1, "key1", new MirroredSolrRequest<>(batchRequest2));
+     ConsumerRecord<String, MirroredSolrRequest<?>> record3 =
+         new ConsumerRecord<>(
+             "test-topic", 0, 2, "key3", new MirroredSolrRequest<>(differentParamsRequest));
+@@ -475,6 +481,282 @@ public void testFlushedBatchLastRecord() {
+         .sendBatch(any(), eq(MirroredSolrRequest.Type.UPDATE), eq(record3), any());
+   }
+ 
++  /**
++   * Batches of one collection must reach the target in offset order even though the add batches are
++   * slower than the delete batches and there are several worker threads.
++   */
++  @Test
++  public void testBatchesOfOneCollectionAreHandledInOrder() throws Exception {
++    KafkaConsumer<String, MirroredSolrRequest<?>> mockConsumer = mock(KafkaConsumer.class);
++    conf = testCrossDCConf(KafkaCrossDcConf.CONSUMER_PROCESSING_THREADS, "5");
++    KafkaCrossDcConsumer spyConsumer = createCrossDcConsumerSpy(mockConsumer);
++
++    final List<String> handled = Collections.synchronizedList(new ArrayList<>());
++    final CountDownLatch allHandled = new CountDownLatch(6);
++    doAnswer(
++            inv -> {
++              UpdateRequest ureq =
++                  (UpdateRequest) ((MirroredSolrRequest<?>) inv.getArgument(0)).getSolrRequest();
++              if (ureq.getDocuments() != null) {
++                // adds are slow, so that they would finish after the deletes behind them
++                Thread.sleep(100);
++                handled.add("add:" + ureq.getDocuments().get(0).getFieldValue("id"));
++              } else if (ureq.getDeleteById() != null) {
++                handled.add("del:" + ureq.getDeleteById().get(0));
++              } else {
++                handled.add("dbq:" + ureq.getDeleteQuery().get(0));
++              }
++              allHandled.countDown();
++              return new IQueueHandler.Result<>(IQueueHandler.ResultStatus.HANDLED, null);
++            })
++        .when(messageProcessorMock)
++        .handleItem(any());
++
++    UpdateRequest add1 = new UpdateRequest().add(doc("1"));
++    UpdateRequest del1 = new UpdateRequest().deleteById("1");
++    UpdateRequest add2 = new UpdateRequest().add(doc("2"));
++    UpdateRequest dbq = new UpdateRequest().deleteByQuery("id:2");
++    UpdateRequest add3 = new UpdateRequest().add(doc("3"));
++    UpdateRequest del3 = new UpdateRequest().deleteById("3");
++    List<ConsumerRecord<String, MirroredSolrRequest<?>>> records = new ArrayList<>();
++    for (UpdateRequest req : List.of(add1, del1, add2, dbq, add3, del3)) {
++      records.add(
++          new ConsumerRecord<>(
++              "test-topic", 0, records.size(), "coll1", new MirroredSolrRequest<>(req)));
++    }
++    ConsumerRecords<String, MirroredSolrRequest<?>> consumerRecords =
++        new ConsumerRecords<>(Map.of(new TopicPartition("test-topic", 0), records), Map.of());
++    when(mockConsumer.poll(any())).thenReturn(consumerRecords).thenThrow(new WakeupException());
++
++    spyConsumer.run();
++
++    assertTrue(allHandled.await(30, TimeUnit.SECONDS));
++    assertEquals(
++        List.of("add:1", "del:1", "add:2", "dbq:id:2", "add:3", "del:3"), new ArrayList<>(handled));
++    spyConsumer.shutdown();
++  }
++
++  /**
++   * Collections API requests and updates of a collection are applied in offset order when their
++   * record keys come from the producer, even though the admin requests name the collection with
++   * {@code name} and the slow requests would otherwise be overtaken.
++   */
++  @Test
++  public void testAdminRequestsAndUpdatesOfOneCollectionAreHandledInOrder() throws Exception {
++    KafkaConsumer<String, MirroredSolrRequest<?>> mockConsumer = mock(KafkaConsumer.class);
++    conf = testCrossDCConf(KafkaCrossDcConf.CONSUMER_PROCESSING_THREADS, "5");
++    KafkaCrossDcConsumer spyConsumer = createCrossDcConsumerSpy(mockConsumer);
++
++    final List<String> handled = Collections.synchronizedList(new ArrayList<>());
++    final CountDownLatch allHandled = new CountDownLatch(4);
++    doAnswer(
++            inv -> {
++              MirroredSolrRequest<?> mirrored = inv.getArgument(0);
++              final String name;
++              if (mirrored.getType() == MirroredSolrRequest.Type.ADMIN) {
++                name = mirrored.getSolrRequest().getParams().get("action");
++              } else {
++                name =
++                    "add:"
++                        + ((UpdateRequest) mirrored.getSolrRequest())
++                            .getDocuments()
++                            .get(0)
++                            .getFieldValue("id");
++              }
++              // the first request of each kind is slow, so that the next one would overtake it
++              if (name.equals("add:0") || name.equals("CREATE")) {
++                Thread.sleep(100);
++              }
++              handled.add(name);
++              allHandled.countDown();
++              return new IQueueHandler.Result<>(IQueueHandler.ResultStatus.HANDLED, null);
++            })
++        .when(messageProcessorMock)
++        .handleItem(any());
++
++    List<MirroredSolrRequest<?>> requests =
++        List.of(
++            mirroredUpdate("coll1", doc("0")),
++            mirroredAdmin(CollectionAdminRequest.deleteCollection("coll1")),
++            mirroredAdmin(CollectionAdminRequest.createCollection("coll1", "conf1", 1, 1)),
++            mirroredUpdate("coll1", doc("1")));
++    List<ConsumerRecord<String, MirroredSolrRequest<?>>> records = new ArrayList<>();
++    for (MirroredSolrRequest<?> request : requests) {
++      records.add(producedRecord(records.size(), request));
++    }
++    when(mockConsumer.poll(any())).thenReturn(poll(records)).thenThrow(new WakeupException());
++
++    spyConsumer.run();
++
++    assertTrue(allHandled.await(30, TimeUnit.SECONDS));
++    assertEquals(List.of("add:0", "DELETE", "CREATE", "add:1"), new ArrayList<>(handled));
++    spyConsumer.shutdown();
++  }
++
++  /**
++   * After a batch of a collection fails, later batches of that collection are not applied, even
++   * when the failure is not yet noticed because an earlier batch of another collection is still
++   * running.
++   */
++  @Test
++  public void testLaterBatchesOfFailedCollectionAreNotApplied() throws Exception {
++    KafkaConsumer<String, MirroredSolrRequest<?>> mockConsumer = mock(KafkaConsumer.class);
++    conf = testCrossDCConf(KafkaCrossDcConf.CONSUMER_PROCESSING_THREADS, "5");
++    KafkaCrossDcConsumer spyConsumer = createCrossDcConsumerSpy(mockConsumer);
++
++    final CountDownLatch releaseSlow = new CountDownLatch(1);
++    final CountDownLatch failed = new CountDownLatch(1);
++    final List<String> handled = Collections.synchronizedList(new ArrayList<>());
++    doAnswer(
++            inv -> {
++              UpdateRequest ureq =
++                  (UpdateRequest) ((MirroredSolrRequest<?>) inv.getArgument(0)).getSolrRequest();
++              String id = "add:" + ureq.getDocuments().get(0).getFieldValue("id");
++              if (id.equals("add:0")) {
++                assertTrue(releaseSlow.await(30, TimeUnit.SECONDS));
++              } else if (id.equals("add:1")) {
++                failed.countDown();
++                throw new RuntimeException("boom");
++              }
++              handled.add(id);
++              return new IQueueHandler.Result<>(IQueueHandler.ResultStatus.HANDLED, null);
++            })
++        .when(messageProcessorMock)
++        .handleItem(any());
++
++    // coll2 is slow, so the coll1 failure behind it is not noticed by the offset check
++    List<MirroredSolrRequest<?>> requests =
++        List.of(
++            mirroredUpdate("coll2", doc("0")),
++            mirroredUpdate("coll1", doc("1")),
++            mirroredUpdate("coll1", doc("2")));
++    List<ConsumerRecords<String, MirroredSolrRequest<?>>> polls = new ArrayList<>();
++    for (MirroredSolrRequest<?> request : requests) {
++      polls.add(poll(List.of(producedRecord(polls.size(), request))));
++    }
++    when(mockConsumer.poll(any()))
++        .thenReturn(polls.get(0))
++        .thenReturn(polls.get(1))
++        .thenAnswer(
++            inv -> {
++              // let the failed drain of coll1 finish, so the next batch would start a new one
++              assertTrue(failed.await(30, TimeUnit.SECONDS));
++              Thread.sleep(100);
++              return polls.get(2);
++            })
++        .thenAnswer(
++            inv -> {
++              releaseSlow.countDown();
++              throw new WakeupException();
++            });
++
++    spyConsumer.run();
++    spyConsumer.shutdown();
++
++    assertEquals(List.of("add:0"), new ArrayList<>(handled));
++  }
++
++  /** An admin request must not overtake the updates that precede it, including a pending batch. */
++  @Test
++  public void testPendingUpdatesFlushedBeforeAdminRequest() {
++    KafkaConsumer<String, MirroredSolrRequest<?>> mockConsumer = mock(KafkaConsumer.class);
++    KafkaCrossDcConsumer spyConsumer = createCrossDcConsumerSpy(mockConsumer);
++    doReturn(new IQueueHandler.Result<>(IQueueHandler.ResultStatus.HANDLED, null))
++        .when(messageProcessorMock)
++        .handleItem(any());
++
++    ConsumerRecord<String, MirroredSolrRequest<?>> update =
++        producedRecord(0, mirroredUpdate("coll1", doc("1")));
++    ConsumerRecord<String, MirroredSolrRequest<?>> admin =
++        producedRecord(1, mirroredAdmin(CollectionAdminRequest.reloadCollection("coll1")));
++    when(mockConsumer.poll(any()))
++        .thenReturn(poll(List.of(update, admin)))
++        .thenThrow(new WakeupException());
++
++    spyConsumer.run();
++
++    InOrder inOrder = inOrder(spyConsumer);
++    inOrder
++        .verify(spyConsumer)
++        .sendBatch(any(), eq(MirroredSolrRequest.Type.UPDATE), eq(update), any());
++    inOrder
++        .verify(spyConsumer)
++        .sendBatch(any(), eq(MirroredSolrRequest.Type.ADMIN), eq(admin), any());
++  }
++
++  /** A record of partition 0 with the key the producer gives the request. */
++  private static ConsumerRecord<String, MirroredSolrRequest<?>> producedRecord(
++      long offset, MirroredSolrRequest<?> request) {
++    return new ConsumerRecord<>(
++        "test-topic", 0, offset, KafkaMirroringSink.recordKey(request), request);
++  }
++
++  private static ConsumerRecords<String, MirroredSolrRequest<?>> poll(
++      List<ConsumerRecord<String, MirroredSolrRequest<?>>> records) {
++    return new ConsumerRecords<>(Map.of(new TopicPartition("test-topic", 0), records), Map.of());
++  }
++
++  /** An update as the producer mirrors it, with the target collection in its params. */
++  private static MirroredSolrRequest<?> mirroredUpdate(String collection, SolrInputDocument doc) {
++    UpdateRequest update = new UpdateRequest().add(doc);
++    ModifiableSolrParams params = new ModifiableSolrParams();
++    params.set("collection", collection);
++    update.setParams(params);
++    return new MirroredSolrRequest<>(update);
++  }
++
++  /** A Collections API request as the producer mirrors it. */
++  private static MirroredSolrRequest<?> mirroredAdmin(CollectionAdminRequest<?> request) {
++    SolrParams params = request.getParams();
++    return new MirroredSolrRequest<>(
++        MirroredSolrRequest.Type.ADMIN,
++        new MirroredSolrRequest.MirroredAdminRequest(
++            CollectionParams.CollectionAction.get(params.get("action")),
++            ModifiableSolrParams.of(params)));
++  }
++
++  private static SolrInputDocument doc(String id) {
++    SolrInputDocument doc = new SolrInputDocument();
++    doc.addField("id", id);
++    return doc;
++  }
++
++  /** Records of different keys (collections) are never collapsed into the same batch. */
++  @Test
++  public void testBatchesSplitOnRecordKey() {
++    KafkaConsumer<String, MirroredSolrRequest<?>> mockConsumer = mock(KafkaConsumer.class);
++    KafkaCrossDcConsumer spyConsumer = createCrossDcConsumerSpy(mockConsumer);
++    doReturn(new IQueueHandler.Result<>(IQueueHandler.ResultStatus.HANDLED, null))
++        .when(messageProcessorMock)
++        .handleItem(any());
++
++    List<ConsumerRecord<String, MirroredSolrRequest<?>>> records = new ArrayList<>();
++    for (String key : new String[] {"coll1", "coll1", "coll2", "coll2", "coll1"}) {
++      records.add(
++          new ConsumerRecord<>(
++              "test-topic",
++              0,
++              records.size(),
++              key,
++              new MirroredSolrRequest<>(new UpdateRequest().add(doc("id" + records.size())))));
++    }
++    ConsumerRecords<String, MirroredSolrRequest<?>> consumerRecords =
++        new ConsumerRecords<>(Map.of(new TopicPartition("test-topic", 0), records), Map.of());
++    when(mockConsumer.poll(any())).thenReturn(consumerRecords).thenThrow(new WakeupException());
++
++    spyConsumer.run();
++
++    // coll1 [0,1], coll2 [2,3], coll1 [4]; each batch is attributed to its last record
++    verify(spyConsumer, times(3))
++        .sendBatch(any(), eq(MirroredSolrRequest.Type.UPDATE), any(), any());
++    verify(spyConsumer)
++        .sendBatch(any(), eq(MirroredSolrRequest.Type.UPDATE), eq(records.get(1)), any());
++    verify(spyConsumer)
++        .sendBatch(any(), eq(MirroredSolrRequest.Type.UPDATE), eq(records.get(3)), any());
++    verify(spyConsumer)
++        .sendBatch(any(), eq(MirroredSolrRequest.Type.UPDATE), eq(records.get(4)), any());
++  }
++
+   @Test
+   public void testHandleInvalidMirroredSolrRequest() {
+     KafkaConsumer<String, MirroredSolrRequest<?>> mockConsumer = mock(KafkaConsumer.class);
+diff --git a/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/consumer/KeyedSerialExecutorTest.java b/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/consumer/KeyedSerialExecutorTest.java
+new file mode 100644
+index 000000000000..6cf67d499666
+--- /dev/null
++++ b/solr/cross-dc-manager/src/test/org/apache/solr/crossdc/manager/consumer/KeyedSerialExecutorTest.java
+@@ -0,0 +1,224 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.crossdc.manager.consumer;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.ExecutionException;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Future;
++import java.util.concurrent.RejectedExecutionException;
++import java.util.concurrent.TimeUnit;
++import java.util.concurrent.atomic.AtomicBoolean;
++import java.util.stream.IntStream;
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.common.util.ExecutorUtil;
++import org.apache.solr.common.util.SolrNamedThreadFactory;
++import org.junit.After;
++import org.junit.Before;
++import org.junit.Test;
++
++public class KeyedSerialExecutorTest extends SolrTestCase {
++
++  private ExecutorService pool;
++  private KeyedSerialExecutor serial;
++
++  @Before
++  @Override
++  public void setUp() throws Exception {
++    super.setUp();
++    pool = ExecutorUtil.newMDCAwareFixedThreadPool(4, new SolrNamedThreadFactory("serialTest"));
++    serial = new KeyedSerialExecutor(pool, 100);
++  }
++
++  @After
++  @Override
++  public void tearDown() throws Exception {
++    ExecutorUtil.shutdownAndAwaitTermination(pool);
++    super.tearDown();
++  }
++
++  @Test
++  public void testSameKeyRunsInSubmissionOrder() throws Exception {
++    final List<Integer> order = Collections.synchronizedList(new ArrayList<>());
++    final List<Future<Void>> futures = new ArrayList<>();
++    final int count = 50;
++    for (int i = 0; i < count; i++) {
++      final int n = i;
++      futures.add(
++          serial.submit(
++              "c1",
++              () -> {
++                // early tasks are slowest, so a concurrent run would reorder them
++                sleepQuietly((count - n) % 5);
++                order.add(n);
++              }));
++    }
++    for (Future<Void> f : futures) {
++      f.get(30, TimeUnit.SECONDS);
++    }
++    assertEquals(count, order.size());
++    assertEquals(IntStream.range(0, count).boxed().toList(), new ArrayList<>(order));
++  }
++
++  @Test
++  public void testDifferentKeysRunConcurrently() throws Exception {
++    final CountDownLatch bothRunning = new CountDownLatch(2);
++    final Runnable task =
++        () -> {
++          bothRunning.countDown();
++          awaitQuietly(bothRunning);
++        };
++    Future<Void> f1 = serial.submit("c1", task);
++    Future<Void> f2 = serial.submit("c2", task);
++    f1.get(30, TimeUnit.SECONDS);
++    f2.get(30, TimeUnit.SECONDS);
++  }
++
++  @Test
++  public void testFailureSkipsLaterTasksOfSameKeyOnly() throws Exception {
++    final AtomicBoolean laterRan = new AtomicBoolean();
++    final AtomicBoolean otherKeyRan = new AtomicBoolean();
++    final CountDownLatch release = new CountDownLatch(1);
++    final RuntimeException boom = new RuntimeException("boom");
++
++    Future<Void> first =
++        serial.submit(
++            "c1",
++            () -> {
++              awaitQuietly(release);
++              throw boom;
++            });
++    Future<Void> later = serial.submit("c1", () -> laterRan.set(true));
++    Future<Void> other = serial.submit("c2", () -> otherKeyRan.set(true));
++    release.countDown();
++
++    other.get(30, TimeUnit.SECONDS);
++    assertTrue(otherKeyRan.get());
++    for (Future<Void> f : List.of(first, later)) {
++      try {
++        f.get(30, TimeUnit.SECONDS);
++        fail("expected failure");
++      } catch (ExecutionException e) {
++        assertSame(boom, e.getCause());
++      }
++    }
++    assertFalse(laterRan.get());
++  }
++
++  /**
++   * A failed key stays failed after its drain is done, while other keys keep running. Rejected
++   * tasks do not hold on to their permits.
++   */
++  @Test
++  public void testFailedKeyStaysFailed() throws Exception {
++    final KeyedSerialExecutor bounded = new KeyedSerialExecutor(pool, 1);
++    final RuntimeException boom = new RuntimeException("boom");
++    final Future<Void> first =
++        bounded.submit(
++            "c1",
++            () -> {
++              throw boom;
++            });
++    assertFailedWith(boom, first);
++
++    final AtomicBoolean laterRan = new AtomicBoolean();
++    for (int i = 0; i < 3; i++) {
++      assertFailedWith(boom, bounded.submit("c1", () -> laterRan.set(true)));
++    }
++    assertFalse(laterRan.get());
++
++    final AtomicBoolean otherKeyRan = new AtomicBoolean();
++    bounded.submit("c2", () -> otherKeyRan.set(true)).get(30, TimeUnit.SECONDS);
++    assertTrue(otherKeyRan.get());
++  }
++
++  private static void assertFailedWith(Throwable expected, Future<Void> future) {
++    ExecutionException e =
++        expectThrows(ExecutionException.class, () -> future.get(30, TimeUnit.SECONDS));
++    assertSame(expected, e.getCause());
++  }
++
++  @Test
++  public void testSubmitBlocksWhileLimitReached() throws Exception {
++    final KeyedSerialExecutor bounded = new KeyedSerialExecutor(pool, 2);
++    final CountDownLatch release = new CountDownLatch(1);
++    final Future<Void> f1 = bounded.submit("c1", () -> awaitQuietly(release));
++    final Future<Void> f2 = bounded.submit("c1", () -> {});
++
++    final AtomicBoolean thirdSubmitted = new AtomicBoolean();
++    final Thread submitter =
++        new Thread(
++            () -> {
++              bounded.submit("c2", () -> {});
++              thirdSubmitted.set(true);
++            });
++    submitter.start();
++    submitter.join(200);
++    assertFalse("submit must block at the limit", thirdSubmitted.get());
++
++    release.countDown();
++    f1.get(30, TimeUnit.SECONDS);
++    f2.get(30, TimeUnit.SECONDS);
++    submitter.join(30_000);
++    assertTrue(thirdSubmitted.get());
++  }
++
++  @Test
++  public void testBlockedSubmitIsInterruptible() throws Exception {
++    final KeyedSerialExecutor bounded = new KeyedSerialExecutor(pool, 1);
++    final CountDownLatch release = new CountDownLatch(1);
++    final Future<Void> first = bounded.submit("c1", () -> awaitQuietly(release));
++
++    final AtomicBoolean rejected = new AtomicBoolean();
++    final Thread submitter =
++        new Thread(
++            () -> {
++              try {
++                bounded.submit("c1", () -> {});
++              } catch (RejectedExecutionException e) {
++                rejected.set(true);
++              }
++            });
++    submitter.start();
++    submitter.join(200);
++    submitter.interrupt();
++    submitter.join(30_000);
++    assertTrue(rejected.get());
++
++    release.countDown();
++    first.get(30, TimeUnit.SECONDS);
++  }
++
++  private static void awaitQuietly(CountDownLatch latch) {
++    try {
++      assertTrue(latch.await(30, TimeUnit.SECONDS));
++    } catch (InterruptedException e) {
++      Thread.currentThread().interrupt();
++    }
++  }
++
++  private static void sleepQuietly(long millis) {
++    try {
++      Thread.sleep(millis);
++    } catch (InterruptedException e) {
++      Thread.currentThread().interrupt();
++    }
++  }
++}
+diff --git a/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/common/KafkaMirroringSink.java b/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/common/KafkaMirroringSink.java
+index bd7492d1947a..fa30646ebfa9 100644
+--- a/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/common/KafkaMirroringSink.java
++++ b/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/common/KafkaMirroringSink.java
+@@ -34,6 +34,7 @@
+ import org.apache.kafka.common.PartitionInfo;
+ import org.apache.kafka.common.serialization.StringDeserializer;
+ import org.apache.kafka.common.serialization.StringSerializer;
++import org.apache.solr.client.solrj.SolrRequest;
+ import org.apache.solr.common.util.IOUtils;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+@@ -93,9 +94,7 @@ private void submitRequest(MirroredSolrRequest<?> request, String topicName)
+     }
+ 
+     final long enqueueStartNanos = System.nanoTime();
+-    // required for multi-partition topics to preserve ordering of requests for a collection
+-    final String recordKey =
+-        request.getSolrRequest() != null ? request.getSolrRequest().getCollection() : null;
++    final String recordKey = recordKey(request);
+ 
+     // Create Producer record
+     try {
+@@ -133,6 +132,21 @@ private void submitRequest(MirroredSolrRequest<?> request, String topicName)
+     }
+   }
+ 
++  /**
++   * Returns the Kafka record key of a request: the name of the collection it acts on, or null if it
++   * names none. Records with the same key go to the same partition, and the consumer applies them
++   * in order, so updates and Collections API requests of a collection must share the key.
++   *
++   * @param request the request to mirror
++   */
++  public static String recordKey(MirroredSolrRequest<?> request) {
++    final SolrRequest<?> solrRequest = request.getSolrRequest();
++    if (solrRequest instanceof MirroredSolrRequest.MirroredAdminRequest adminRequest) {
++      return adminRequest.getTargetCollection();
++    }
++    return solrRequest != null ? solrRequest.getCollection() : null;
++  }
++
+   /**
+    * Create and init the producer using {@link KafkaMirroringSink#conf}. All producer configs are
+    * listed <a href="https://kafka.apache.org/documentation/#producerconfigs">here</a>.
+diff --git a/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/common/MirroredSolrRequest.java b/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/common/MirroredSolrRequest.java
+index a43d51081d9c..05cb8c02a537 100644
+--- a/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/common/MirroredSolrRequest.java
++++ b/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/common/MirroredSolrRequest.java
+@@ -22,8 +22,10 @@
+ import java.io.InputStream;
+ import java.io.OutputStream;
+ import java.util.Collection;
++import java.util.EnumSet;
+ import java.util.Locale;
+ import java.util.Objects;
++import java.util.Set;
+ import java.util.stream.Collectors;
+ import org.apache.solr.client.solrj.SolrRequest;
+ import org.apache.solr.client.solrj.SolrResponse;
+@@ -33,7 +35,9 @@
+ import org.apache.solr.client.solrj.request.UpdateRequest;
+ import org.apache.solr.client.solrj.response.CollectionAdminResponse;
+ import org.apache.solr.client.solrj.response.ConfigSetAdminResponse;
++import org.apache.solr.common.params.CollectionAdminParams;
+ import org.apache.solr.common.params.CollectionParams;
++import org.apache.solr.common.params.CommonParams;
+ import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.NamedList;
+@@ -63,6 +67,15 @@ public static Type get(String s) {
+   }
+ 
+   public static class MirroredAdminRequest extends CollectionAdminRequest<CollectionAdminResponse> {
++    /** Actions that name their collection with {@code name} rather than {@code collection}. */
++    private static final Set<CollectionParams.CollectionAction> NAME_PARAM_ACTIONS =
++        EnumSet.of(
++            CollectionParams.CollectionAction.CREATE,
++            CollectionParams.CollectionAction.DELETE,
++            CollectionParams.CollectionAction.RELOAD,
++            CollectionParams.CollectionAction.RENAME,
++            CollectionParams.CollectionAction.COLLECTIONPROP);
++
+     private SolrParams params;
+ 
+     public MirroredAdminRequest(CollectionParams.CollectionAction action, SolrParams params) {
+@@ -70,6 +83,25 @@ public MirroredAdminRequest(CollectionParams.CollectionAction action, SolrParams
+       this.params = params;
+     }
+ 
++    /**
++     * Returns the collection a Collections API request acts on, or null if it names none.
++     *
++     * @param action the request action
++     * @param params the request parameters
++     */
++    public static String targetCollection(
++        CollectionParams.CollectionAction action, SolrParams params) {
++      return params.get(
++          NAME_PARAM_ACTIONS.contains(action)
++              ? CommonParams.NAME
++              : CollectionAdminParams.COLLECTION);
++    }
++
++    /** Returns the collection this request acts on, or null if it names none. */
++    public String getTargetCollection() {
++      return targetCollection(action, getParams());
++    }
++
+     @Override
+     public SolrParams getParams() {
+       return params;
+diff --git a/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/handler/MirroringCollectionsHandler.java b/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/handler/MirroringCollectionsHandler.java
+index 9aa3ab6a291d..46a8b031b55f 100644
+--- a/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/handler/MirroringCollectionsHandler.java
++++ b/solr/modules/cross-dc/src/java/org/apache/solr/crossdc/handler/MirroringCollectionsHandler.java
+@@ -26,9 +26,7 @@
+ import org.apache.solr.client.solrj.SolrRequest;
+ import org.apache.solr.client.solrj.response.CollectionAdminResponse;
+ import org.apache.solr.common.cloud.SolrZkClient;
+-import org.apache.solr.common.params.CollectionAdminParams;
+ import org.apache.solr.common.params.CollectionParams;
+-import org.apache.solr.common.params.CommonParams;
+ import org.apache.solr.common.params.CoreAdminParams;
+ import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.util.StrUtils;
+@@ -110,12 +108,8 @@ public void handleRequestBody(SolrQueryRequest req, SolrQueryResponse rsp) throw
+     }
+     // select collection names only when they are mirrored
+     if (!collections.isEmpty()) {
+-      String collection;
+-      if (action == CollectionParams.CollectionAction.CREATE) {
+-        collection = req.getParams().get(CommonParams.NAME);
+-      } else {
+-        collection = req.getParams().get(CollectionAdminParams.COLLECTION);
+-      }
++      String collection =
++          MirroredSolrRequest.MirroredAdminRequest.targetCollection(action, req.getParams());
+       if (!collections.contains(collection)) {
+         log.debug("collection {} not enabled for mirroring, skipping...", collection);
+         return;
+diff --git a/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/common/KafkaMirroringSinkTest.java b/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/common/KafkaMirroringSinkTest.java
+index bafded545cc6..29480a44c6ed 100644
+--- a/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/common/KafkaMirroringSinkTest.java
++++ b/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/common/KafkaMirroringSinkTest.java
+@@ -18,12 +18,15 @@
+ 
+ import static org.apache.solr.SolrTestCaseJ4.assumeWorkingMockito;
+ import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertNull;
+ import static org.junit.Assert.assertTrue;
++import static org.mockito.ArgumentMatchers.any;
+ import static org.mockito.ArgumentMatchers.same;
+ import static org.mockito.Mockito.CALLS_REAL_METHODS;
+ import static org.mockito.Mockito.mockConstruction;
+ import static org.mockito.Mockito.mockStatic;
+ import static org.mockito.Mockito.times;
++import static org.mockito.Mockito.verify;
+ import static org.mockito.Mockito.when;
+ 
+ import java.util.HashMap;
+@@ -34,7 +37,14 @@
+ import org.apache.kafka.clients.consumer.ConsumerConfig;
+ import org.apache.kafka.clients.consumer.KafkaConsumer;
+ import org.apache.kafka.clients.producer.KafkaProducer;
++import org.apache.kafka.clients.producer.ProducerRecord;
+ import org.apache.kafka.common.config.SslConfigs;
++import org.apache.solr.client.solrj.SolrRequest;
++import org.apache.solr.client.solrj.request.CollectionAdminRequest;
++import org.apache.solr.client.solrj.request.UpdateRequest;
++import org.apache.solr.common.params.CollectionParams;
++import org.apache.solr.common.params.MapSolrParams;
++import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+ import org.mockito.ArgumentCaptor;
+@@ -98,4 +108,71 @@ public void testSecurityPropsApplied() throws Exception {
+       }
+     }
+   }
++
++  /**
++   * Updates and Collections API requests of a collection get the same record key, so they go to the
++   * same partition and the consumer applies them in order.
++   */
++  @Test
++  @SuppressWarnings({"rawtypes", "unchecked", "try"})
++  public void testRecordKeyIsTheCollection() throws Exception {
++    Map<String, Object> properties = new HashMap<>();
++    properties.put(KafkaCrossDcConf.TOPIC_NAME, "test-topic");
++    properties.put(KafkaCrossDcConf.BOOTSTRAP_SERVERS, "localhost:9092");
++    KafkaCrossDcConf conf = new KafkaCrossDcConf(properties);
++
++    // an update as MirroringUpdateRequestProcessorFactory builds it
++    UpdateRequest update = new UpdateRequest();
++    update.setParams(ModifiableSolrParams.of(new MapSolrParams(Map.of("collection", "coll1"))));
++    List<MirroredSolrRequest<?>> requests =
++        List.of(
++            admin(CollectionAdminRequest.createCollection("coll1", "conf1", 1, 1)),
++            new MirroredSolrRequest<>(update),
++            admin(CollectionAdminRequest.modifyCollection("coll1", Map.of("replicationFactor", 2))),
++            admin(CollectionAdminRequest.reloadCollection("coll1")),
++            admin(CollectionAdminRequest.renameCollection("coll1", "coll2")),
++            admin(CollectionAdminRequest.setCollectionProperty("coll1", "p", "v")),
++            admin(CollectionAdminRequest.deleteCollection("coll1")));
++
++    try (MockedConstruction<KafkaProducer> mockedProducer = mockConstruction(KafkaProducer.class);
++        MockedConstruction<KafkaConsumer> ignoredConsumer =
++            mockConstruction(
++                KafkaConsumer.class,
++                (mock, context) ->
++                    when(mock.listTopics()).thenReturn(Map.of("test-topic", List.of())));
++        KafkaMirroringSink sink = new KafkaMirroringSink(conf)) {
++      for (MirroredSolrRequest<?> request : requests) {
++        sink.submit(request);
++      }
++      ArgumentCaptor<ProducerRecord> recordCaptor = ArgumentCaptor.forClass(ProducerRecord.class);
++      verify(mockedProducer.constructed().get(0), times(requests.size()))
++          .send(recordCaptor.capture(), any());
++      for (ProducerRecord<?, ?> record : recordCaptor.getAllValues()) {
++        assertEquals(String.valueOf(record.value()), "coll1", record.key());
++      }
++    }
++  }
++
++  @Test
++  public void testRecordKeyOfRequestsWithoutCollection() {
++    assertNull(
++        KafkaMirroringSink.recordKey(
++            admin(CollectionAdminRequest.setClusterProperty("urlScheme", "https"))));
++    assertNull(
++        KafkaMirroringSink.recordKey(
++            new MirroredSolrRequest<>(
++                MirroredSolrRequest.Type.CONFIGSET,
++                new MirroredSolrRequest.MirroredConfigSetRequest(
++                    SolrRequest.METHOD.GET,
++                    new MapSolrParams(Map.of("action", "DELETE", "name", "conf1")),
++                    null))));
++  }
++
++  private static MirroredSolrRequest<?> admin(CollectionAdminRequest<?> request) {
++    return new MirroredSolrRequest<>(
++        MirroredSolrRequest.Type.ADMIN,
++        new MirroredSolrRequest.MirroredAdminRequest(
++            CollectionParams.CollectionAction.get(request.getParams().get("action")),
++            ModifiableSolrParams.of(request.getParams())));
++  }
+ }
+diff --git a/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/handler/MirroringCollectionsHandlerTest.java b/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/handler/MirroringCollectionsHandlerTest.java
+index a2d0537d57d2..3e14e6936236 100644
+--- a/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/handler/MirroringCollectionsHandlerTest.java
++++ b/solr/modules/cross-dc/src/test/org/apache/solr/crossdc/handler/MirroringCollectionsHandlerTest.java
+@@ -120,6 +120,25 @@ public void testOtherCommands() throws Exception {
+     runCommand(req.getParams(), true);
+   }
+ 
++  /** The collection filter applies to actions that name the collection with {@code name}. */
++  @Test
++  public void testSomeCollectionsNamedByNameParam() throws Exception {
++    System.setProperty(KafkaCrossDcConf.MIRROR_COLLECTIONS, "test1");
++    try {
++      runCommand(CollectionAdminRequest.reloadCollection("test1").getParams(), true);
++      runCommand(CollectionAdminRequest.deleteCollection("test1").getParams(), true);
++      runCommand(CollectionAdminRequest.deleteCollection("test3").getParams(), false);
++      runCommand(
++          CollectionAdminRequest.addReplicaToShard("test1", "shard1", Replica.Type.NRT).getParams(),
++          true);
++      runCommand(
++          CollectionAdminRequest.addReplicaToShard("test3", "shard1", Replica.Type.NRT).getParams(),
++          false);
++    } finally {
++      System.clearProperty(KafkaCrossDcConf.MIRROR_COLLECTIONS);
++    }
++  }
++
+   private void runCommand(SolrParams params, boolean expectResult) throws Exception {
+     int initialMirroredCount = captor.getAllValues().size();
+     MirroringCollectionsHandler handler =
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cross-dc-replication.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cross-dc-replication.adoc
+index caf1c825d371..993556bcbe62 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cross-dc-replication.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cross-dc-replication.adoc
+@@ -177,6 +177,8 @@ This can be a comma separated list for the Manager if you would like to consume
+ Optional configuration properties:
+ 
+ `solr.crossdc.consumerProcessingThreads` _<integer>_:: The number of threads used by the manager to concurrently process updates from the Kafka queue.
++Updates and Collections API requests of the same collection are always applied in the order they were received, so the threads only add parallelism across collections.
++Default is `5`.
+ `port` _<integer>_:: Local port for the API endpoints. Default is `8090`.
+ `solr.crossdc.collapseUpdates` _<enum>_:: When set to `all` then all incoming update requests (up to `maxCollapseRecords`) will be collapsed into a single UpdateRequest, as long as their parameters are identical. When set to `partial` (default) then only requests without deletions will be collapsed - requests with any delete ops will be sent individually in order to preserve ordering of updates. When set to `none` the incoming update requests will be sent individually without any collapsing. NOTE: requests of other types than UPDATE are never collapsed.
+ `solr.crossdc.maxCollapseRecords` _<integer>_:: Maximum number of incoming update request to collapse into a single outgoing request. Default is `500`.
+@@ -227,7 +229,7 @@ Documents that were added but not yet made visible by a commit that opens a new
+ To avoid this, commit before sending a Delete-By-Query, or set this property to `none`.
+ - When `solr.crossdc.collapseUpdates` is set to `all` then multiple requests containing a mix of add and delete ops will be collapsed into a single outgoing request.
+ This will cause the original ordering of add / delete ops to be lost (because Solr processing of an update request always processes all add ops first, and only then the delete ops), which may affect the final outcome when some of the ops refer to the same document ids.
+-- When the Kafka topic used for mirroring has multiple partitions the CrossDC Producer and Consumer guarantee strict ordering of updates ONLY within the same collection.
+-In other words, when a multi-partition topic is used for mirroring there's no guarantee of a strict global request ordering across
+-collections, which normally should not be an issue. However, if a strict global ordering across collections is required then
+-the mirroring topic must use a single partition.
++- The CrossDC Producer and Consumer guarantee the order of requests ONLY within the same collection: its updates and the Collections API requests that name it are applied in the order they were received.
++Requests of different collections, Config Sets API requests, and Collections API requests that name no collection, such as `CLUSTERPROP`, are not ordered relative to each other.
++For example, a mirrored `CREATE` can reach the target cluster before the Config Set it uses, and then fail.
++This holds even when the mirroring topic has a single partition, because the Consumer applies requests of different collections in parallel.

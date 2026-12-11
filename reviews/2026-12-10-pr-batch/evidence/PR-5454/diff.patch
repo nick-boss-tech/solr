@@ -1,0 +1,73 @@
+diff --git a/changelog/unreleased/GITHUB#5454-package-sync-race.yml b/changelog/unreleased/GITHUB#5454-package-sync-race.yml
+new file mode 100644
+index 00000000000..fb971e29151
+--- /dev/null
++++ b/changelog/unreleased/GITHUB#5454-package-sync-race.yml
+@@ -0,0 +1,11 @@
++# See https://github.com/apache/solr/blob/main/dev-docs/changelog.adoc
++
++title: >
++  Package API: adding a package version now waits until every node has loaded it, fixing a race where
++  "bin/solr package install" could falsely report a failed verification for collections using $LATEST
++type: fixed
++authors:
++  - name: David Smiley
++links:
++  - name: GITHUB#5454
++    url: https://github.com/apache/solr/pull/5454
+diff --git a/solr/core/src/java/org/apache/solr/pkg/PackageStore.java b/solr/core/src/java/org/apache/solr/pkg/PackageStore.java
+index 8760d034aff..bf5a2d2e774 100644
+--- a/solr/core/src/java/org/apache/solr/pkg/PackageStore.java
++++ b/solr/core/src/java/org/apache/solr/pkg/PackageStore.java
+@@ -368,18 +368,17 @@ private synchronized void publishIfNewer(Packages newState) {
+ 
+   /**
+    * Blocks (briefly) until {@code pkgs.znodeVersion} is at least {@code expectedVersion}, polling
+-   * ZooKeeper if needed. Refreshes this node's package configuration if the poll found newer data.
++   * ZooKeeper if needed, then ensures this node's package configuration reflects it. A refresh
++   * already in progress (e.g. from the ZK watcher, which sets {@code pkgs} before loading jars and
++   * plugins) is waited for, since {@link SolrPackageLoader#refreshPackageConf()} is synchronized.
+    */
+   void syncToVersion(int expectedVersion) {
+-    int origVersion = pkgs.znodeVersion;
+     for (int i = 0; i < SYNC_MAX_RETRIES; i++) {
+       if (log.isDebugEnabled()) {
+         log.debug("my version is {} , and expected version {}", pkgs.znodeVersion, expectedVersion);
+       }
+       if (pkgs.znodeVersion >= expectedVersion) {
+-        if (origVersion < pkgs.znodeVersion) {
+-          packageLoader.refreshPackageConf();
+-        }
++        packageLoader.refreshPackageConf();
+         return;
+       }
+       try {
+diff --git a/solr/core/src/java/org/apache/solr/pkg/SolrPackageLoader.java b/solr/core/src/java/org/apache/solr/pkg/SolrPackageLoader.java
+index adbab3bbee0..7271d266f0f 100644
+--- a/solr/core/src/java/org/apache/solr/pkg/SolrPackageLoader.java
++++ b/solr/core/src/java/org/apache/solr/pkg/SolrPackageLoader.java
+@@ -81,11 +81,12 @@ public Map<String, SolrPackage> getPackages() {
+   }
+ 
+   public synchronized void refreshPackageConf() {
+-    log.debug(
+-        "{} updated to version {}", ZkStateReader.SOLR_PKGS_PATH, packageStore.pkgs.znodeVersion);
++    // One snapshot for both the diff and myCopy; pkgs may be replaced concurrently
++    final PackageStore.Packages snapshot = packageStore.pkgs;
++    log.debug("{} updated to version {}", ZkStateReader.SOLR_PKGS_PATH, snapshot.znodeVersion);
+ 
+     List<SolrPackage> updated = new ArrayList<>();
+-    Map<String, List<PackageStore.PkgVersion>> modified = getModified(myCopy, packageStore.pkgs);
++    Map<String, List<PackageStore.PkgVersion>> modified = getModified(myCopy, snapshot);
+ 
+     for (Map.Entry<String, List<PackageStore.PkgVersion>> e : modified.entrySet()) {
+       if (e.getValue() != null) {
+@@ -106,7 +107,7 @@ public synchronized void refreshPackageConf() {
+       }
+     }
+     coreContainer.forEachLoadedCore(core -> core.getPackageListeners().packagesUpdated(updated));
+-    myCopy = packageStore.pkgs;
++    myCopy = snapshot;
+   }
+ 
+   public Map<String, List<PackageStore.PkgVersion>> getModified(

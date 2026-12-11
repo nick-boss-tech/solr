@@ -1,0 +1,53 @@
+diff --git a/changelog/unreleased/PR#5464-facet-query-debug-tostring.yml b/changelog/unreleased/PR#5464-facet-query-debug-tostring.yml
+new file mode 100644
+index 000000000000..9d40829ac9ce
+--- /dev/null
++++ b/changelog/unreleased/PR#5464-facet-query-debug-tostring.yml
+@@ -0,0 +1,11 @@
++# See https://github.com/apache/solr/blob/main/dev-docs/changelog.adoc
++
++title: >
++  JSON Facets: a query facet with debug enabled could fail the request in SolrCloud (javabin),
++  such as a range query on a docValues-only numeric field.
++type: fixed
++authors:
++  - name: David Smiley
++links:
++  - name: PR#5464
++    url: https://github.com/apache/solr/pull/5464
+diff --git a/solr/core/src/java/org/apache/solr/search/facet/FacetQuery.java b/solr/core/src/java/org/apache/solr/search/facet/FacetQuery.java
+index 0c933725c6a1..87235d763ad1 100644
+--- a/solr/core/src/java/org/apache/solr/search/facet/FacetQuery.java
++++ b/solr/core/src/java/org/apache/solr/search/facet/FacetQuery.java
+@@ -39,7 +39,7 @@ public FacetMerger createFacetMerger(Object prototype) {
+   @Override
+   public Map<String, Object> getFacetDescription() {
+     Map<String, Object> descr = new HashMap<>();
+-    descr.put("query", q);
++    descr.put("query", q == null ? null : q.toString());
+     return descr;
+   }
+ }
+diff --git a/solr/core/src/test/org/apache/solr/search/facet/TestJsonFacets.java b/solr/core/src/test/org/apache/solr/search/facet/TestJsonFacets.java
+index 150efb6483c9..8859c92c4967 100644
+--- a/solr/core/src/test/org/apache/solr/search/facet/TestJsonFacets.java
++++ b/solr/core/src/test/org/apache/solr/search/facet/TestJsonFacets.java
+@@ -1955,6 +1955,18 @@ public static void doStatsTemplated(Client client, ModifiableSolrParams p) throw
+         "debug/facet-trace==" // just test for presence, not exact structure / values
+         );
+ 
++    // the facet-trace query description must be serializable (e.g. javabin in distributed mode)
++    // even when the query class isn't public, as with a range on a docValues-only field
++    client.testJQ(
++        params(
++            debugP,
++            "q",
++            "*:*",
++            "json.facet",
++            "{ver:{query:'_version_:[0 TO 9223372036854775807]'}}"),
++        "facets=={ 'count':6, 'ver':{ 'count':6}}",
++        "debug/facet-trace/sub-facet/[0]/query=='_version_:[0 TO 9223372036854775807]'");
++
+     // straight query facets
+     client.testJQ(
+         params(

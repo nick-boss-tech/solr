@@ -1,0 +1,15 @@
+🤖 `main` doesn't compile: `:solr:core:compileJava` fails at `SchemaDesignerConfigSetHelper.java` with `Map<String,Object> cannot be converted to NamedList<String>`.
+
+# Description
+
+Two commits landed independently and conflict semantically. SOLR-18694 (#5447) added a use of `CollectionAdminResponse.getErrorMessages()` as a `NamedList<String>`. SOLR-18612 (#5415) changed that method to return `Map<String, Object>`, keyed by node/core/action.
+
+# Solution
+
+`SchemaDesignerConfigSetHelper` now reads the failures as a `Map<String, Object>`. The exception message includes all failed sub-requests (`Failed to reload <collection>: {...}`) instead of just the first.
+
+# Tests
+
+`gradlew :solr:core:test --tests "org.apache.solr.handler.designer.*"`, `gradlew tidy`, and `gradlew :solr:core:check -x test` pass. No test covers the reload-failure branch.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -1,0 +1,9 @@
+https://issues.apache.org/jira/browse/SOLR-18652
+
+`solr start -e` was writing the example into the install dir and ignoring the home you asked for.
+
+- RunExampleTool was reading `solr.home` but SOLR_HOME maps to `solr.solr.home`
+- Windows `solr.cmd` never passed `--solr-home` through to run_example
+- bash only forwarded `--solr-home` when you typed the flag, not when SOLR_HOME came from the env/include
+
+also fixed the help text that said `--solr-home` is ignored with `-e`.

@@ -1,0 +1,329 @@
+diff --git a/changelog/unreleased/SOLR-18733-leader-sync-skip-recovering-replicas.yml b/changelog/unreleased/SOLR-18733-leader-sync-skip-recovering-replicas.yml
+new file mode 100644
+index 00000000000..71ccd8973ed
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18733-leader-sync-skip-recovering-replicas.yml
+@@ -0,0 +1,11 @@
++# See https://github.com/apache/solr/blob/main/dev-docs/changelog.adoc
++title: >
++  A newly elected shard leader no longer cancels and restarts the in-progress recovery of a replica
++  that is already recovering at the current term.
++type: fixed # added, changed, fixed, deprecated, removed, dependency_update, security, other
++authors:
++  - name: Houston Putman
++    nick: HoustonPutman
++links:
++  - name: SOLR-18733
++    url: https://issues.apache.org/jira/browse/SOLR-18733
+diff --git a/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContext.java b/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContext.java
+index 7512867a794..38e9a6a5950 100644
+--- a/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContext.java
++++ b/solr/core/src/java/org/apache/solr/cloud/ShardLeaderElectionContext.java
+@@ -172,6 +172,7 @@ void runLeaderProcess(boolean weAreReplacement) throws KeeperException, Interrup
+       Replica.Type replicaType;
+       String coreNodeName;
+       boolean setTermToMax = false;
++      boolean cancelledRecovery = false;
+       try (SolrCore core = cc.getCore(coreName)) {
+ 
+         if (core == null) {
+@@ -185,7 +186,7 @@ void runLeaderProcess(boolean weAreReplacement) throws KeeperException, Interrup
+         if (zkShardTerms.registered(coreNodeName) && !zkShardTerms.canBecomeLeader(coreNodeName)) {
+           if (!waitForEligibleBecomeLeaderAfterTimeout(
+               zkShardTerms, coreNodeName, leaderVoteWait)) {
+-            rejoinLeaderElection(core);
++            rejoinLeaderElection(core, false);
+             return;
+           } else {
+             // only log an error if this replica win the election
+@@ -201,6 +202,7 @@ void runLeaderProcess(boolean weAreReplacement) throws KeeperException, Interrup
+ 
+         // we are going to attempt to be the leader
+         // first cancel any current recovery
++        cancelledRecovery = true;
+         core.getUpdateHandler().getSolrCoreState().cancelRecovery();
+ 
+         if (weAreReplacement && !core.readOnly) {
+@@ -242,7 +244,7 @@ void runLeaderProcess(boolean weAreReplacement) throws KeeperException, Interrup
+           }
+         }
+         if (!success) {
+-          rejoinLeaderElection(core);
++          rejoinLeaderElection(core, cancelledRecovery);
+           return;
+         }
+       }
+@@ -315,7 +317,7 @@ void runLeaderProcess(boolean weAreReplacement) throws KeeperException, Interrup
+ 
+             // we could not publish ourselves as leader - try and rejoin election
+             try {
+-              rejoinLeaderElection(core);
++              rejoinLeaderElection(core, cancelledRecovery);
+             } catch (SessionExpiredException exc) {
+               throw new SolrException(
+                   ErrorCode.SERVER_ERROR,
+@@ -324,6 +326,9 @@ void runLeaderProcess(boolean weAreReplacement) throws KeeperException, Interrup
+           }
+         }
+       } else {
++        // Any recovery cancelled above is not restarted here. Aborting means the core is closing,
++        // or the ZooKeeper session expired, in which case the core is registered again and
++        // recovers on reconnect.
+         cancelElection();
+       }
+     } finally {
+@@ -480,7 +485,13 @@ private boolean waitForReplicasToComeUp(int timeoutms) throws InterruptedExcepti
+     return false;
+   }
+ 
+-  private void rejoinLeaderElection(SolrCore core) throws InterruptedException, KeeperException {
++  /**
++   * @param cancelledRecovery whether this replica cancelled any running recovery to attempt to
++   *     become leader. If it was recovering, the recovery is restarted here, since the new leader
++   *     will not ask a replica that is already recovering at the current term to recover.
++   */
++  private void rejoinLeaderElection(SolrCore core, boolean cancelledRecovery)
++      throws InterruptedException, KeeperException {
+     // remove our ephemeral and re join the election
+     if (cc.isShutDown()) {
+       log.debug("Not rejoining election because CoreContainer is closed");
+@@ -491,6 +502,21 @@ private void rejoinLeaderElection(SolrCore core) throws InterruptedException, Ke
+ 
+     cancelElection();
+ 
++    // Checked now rather than when cancelling, so that a recovery that published RECOVERING just
++    // before it was cancelled is still restarted
++    if (cancelledRecovery && isRecovering(core)) {
++      log.info("Restarting the recovery that was cancelled to attempt to become leader");
++      core.getUpdateHandler().getSolrCoreState().doRecovery(cc, core.getCoreDescriptor());
++    }
++
+     leaderElector.joinElection(this, true);
+   }
++
++  private boolean isRecovering(SolrCore core) {
++    CloudDescriptor cloudDescriptor = core.getCoreDescriptor().getCloudDescriptor();
++    return cloudDescriptor.getLastPublished() == Replica.State.RECOVERING
++        || zkController
++            .getShardTerms(collection, shardId)
++            .isRecovering(cloudDescriptor.getCoreNodeName());
++  }
+ }
+diff --git a/solr/core/src/java/org/apache/solr/cloud/SyncStrategy.java b/solr/core/src/java/org/apache/solr/cloud/SyncStrategy.java
+index 0f7af82431c..865a926639a 100644
+--- a/solr/core/src/java/org/apache/solr/cloud/SyncStrategy.java
++++ b/solr/core/src/java/org/apache/solr/cloud/SyncStrategy.java
+@@ -22,6 +22,7 @@
+ import java.lang.invoke.MethodHandles;
+ import java.util.ArrayList;
+ import java.util.List;
++import java.util.Set;
+ import java.util.concurrent.ExecutorService;
+ import java.util.concurrent.TimeUnit;
+ import org.apache.solr.client.solrj.SolrClient;
+@@ -261,10 +262,24 @@ private void syncToMe(
+ 
+     ZkCoreNodeProps zkLeader = new ZkCoreNodeProps(leaderProps);
+     ZkShardTerms shardTerms = zkController.getShardTerms(collection, shardId);
++    Set<String> liveNodes = zkController.getZkStateReader().getClusterState().getLiveNodes();
+     for (Replica replica : replicas) {
+       try {
+-        if (shardTerms.registered(replica.getName())
+-            && !shardTerms.canBecomeLeader(replica.getName())) {
++        // Use a single snapshot, so that every check below sees the same terms
++        ShardTerms terms = shardTerms.getShardTerms();
++        if (terms.getTerm(replica.getName()) != null && !terms.canBecomeLeader(replica.getName())) {
++          if (isRecoveringAtCurrentTerm(terms, replica, liveNodes)) {
++            // Restarting the recovery would throw away its progress. If the replica it is
++            // recovering from goes away, the recovery fails and retries against the current
++            // leader. If the shard terms change, the replica's term watcher restarts it.
++            if (log.isInfoEnabled()) {
++              log.info(
++                  "{}: do NOT ask {} to sync or recover, as it is already recovering at the current shardTerm.",
++                  ZkCoreNodeProps.getCoreUrl(leaderProps),
++                  replica.getCoreUrl());
++            }
++            continue;
++          }
+           if (log.isInfoEnabled()) {
+             log.info(
+                 "{}: do NOT ask {} to sync, as it is not of the same shardTerm. Issue a recovery instead.",
+@@ -369,6 +384,18 @@ public void close() {
+     this.isClosed = true;
+   }
+ 
++  /**
++   * Whether the replica is in the middle of a recovery that brought it up to the current term. Such
++   * a replica has the highest term, but is not leader-eligible until its recovery finishes.
++   */
++  private static boolean isRecoveringAtCurrentTerm(
++      ShardTerms terms, Replica replica, Set<String> liveNodes) {
++    return terms.isRecovering(replica.getName())
++        && terms.haveHighestTermValue(replica.getName())
++        && replica.getState() == Replica.State.RECOVERING
++        && liveNodes.contains(replica.getNodeName());
++  }
++
+   public void requestRecoveries() {
+     for (RecoveryRequest rr : recoveryRequests) {
+       try {
+diff --git a/solr/core/src/test/org/apache/solr/cloud/LeaderChangeDuringRecoveryTest.java b/solr/core/src/test/org/apache/solr/cloud/LeaderChangeDuringRecoveryTest.java
+new file mode 100644
+index 00000000000..aa9c50ca91f
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/cloud/LeaderChangeDuringRecoveryTest.java
+@@ -0,0 +1,154 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.cloud;
++
++import java.util.Set;
++import java.util.concurrent.TimeUnit;
++import org.apache.solr.client.solrj.request.CollectionAdminRequest;
++import org.apache.solr.client.solrj.request.SolrQuery;
++import org.apache.solr.client.solrj.request.UpdateRequest;
++import org.apache.solr.common.cloud.Replica;
++import org.apache.solr.common.cloud.Slice;
++import org.apache.solr.common.util.TimeSource;
++import org.apache.solr.core.CoreContainer;
++import org.apache.solr.embedded.JettySolrRunner;
++import org.apache.solr.util.LogListener;
++import org.apache.solr.util.TestInjection;
++import org.apache.solr.util.TimeOut;
++import org.junit.After;
++import org.junit.BeforeClass;
++import org.junit.Test;
++
++/**
++ * A replica that is already recovering at the current term must not have its recovery cancelled and
++ * restarted when a new leader is elected.
++ */
++public class LeaderChangeDuringRecoveryTest extends SolrCloudTestCase {
++  private static final String COLLECTION = "leader_change_during_recovery";
++  private static final String SHARD = "shard1";
++  private static final int NUM_DOCS = 100;
++
++  @BeforeClass
++  public static void setupCluster() throws Exception {
++    configureCluster(3).addConfig("conf", configset("cloud-minimal")).configure();
++  }
++
++  @After
++  public void cleanup() throws Exception {
++    // Releases any paused PrepRecovery requests
++    TestInjection.reset();
++    if (cluster.getSolrClient().getClusterState().getCollectionOrNull(COLLECTION) != null) {
++      CollectionAdminRequest.deleteCollection(COLLECTION).process(cluster.getSolrClient());
++    }
++  }
++
++  @Test
++  public void testLeaderChangeDoesNotRestartRecovery() throws Exception {
++    CollectionAdminRequest.createCollection(COLLECTION, "conf", 1, 3)
++        .process(cluster.getSolrClient());
++    cluster.waitForActiveCollection(COLLECTION, 1, 3);
++    UpdateRequest up = new UpdateRequest();
++    for (int i = 0; i < NUM_DOCS; i++) {
++      up.add("id", "id-" + i);
++    }
++    up.commit(cluster.getSolrClient(), COLLECTION);
++
++    Slice slice = getCollectionState(COLLECTION).getSlice(SHARD);
++    Replica oldLeader = slice.getLeader();
++    Replica recovering = slice.getReplicas(r -> !r.getName().equals(oldLeader.getName())).get(0);
++    CoreContainer oldLeaderCc = cluster.getReplicaJetty(oldLeader).getCoreContainer();
++    ZkShardTerms shardTerms = oldLeaderCc.getZkController().getShardTerms(COLLECTION, SHARD);
++
++    try (LogListener pausedPrepRecovery =
++            LogListener.info(TestInjection.class).substring("inject pause forever");
++        LogListener stoppedRecovery =
++            LogListener.warn(RecoveryStrategy.class)
++                .substring("coreNodeName=[" + recovering.getName() + "]")) {
++
++      // Put the replica behind the leader's term, so that it recovers. Hold that recovery at the
++      // PrepRecovery request to the old leader.
++      TestInjection.prepRecoveryOpPauseForever = "true:100";
++      shardTerms.ensureTermsIsHigher(oldLeader.getName(), Set.of(recovering.getName()));
++      TimeOut timeOut = new TimeOut(30, TimeUnit.SECONDS, TimeSource.NANO_TIME);
++      timeOut.waitFor(
++          "Recovery never reached PrepRecovery", () -> pausedPrepRecovery.getCount() > 0);
++      timeOut.waitFor(
++          "Replica never marked as recovering in shard terms",
++          () -> {
++            shardTerms.refreshTerms();
++            return shardTerms.isRecovering(recovering.getName());
++          });
++      // Starting the recovery may have closed an earlier, finished recovery
++      stoppedRecovery.clearQueue();
++
++      // Elect a new leader while the replica is still recovering
++      oldLeaderCc
++          .getZkController()
++          .giveupLeadership(oldLeaderCc.getCoreDescriptor(oldLeader.getCoreName()));
++      waitForState(
++          "Expected a new leader",
++          COLLECTION,
++          30,
++          TimeUnit.SECONDS,
++          c -> {
++            Replica leader = c.getLeader(SHARD);
++            return leader != null
++                && !leader.getName().equals(oldLeader.getName())
++                && !leader.getName().equals(recovering.getName())
++                && leader.getState() == Replica.State.ACTIVE;
++          });
++      JettySolrRunner newLeaderJetty =
++          cluster.getReplicaJetty(getCollectionState(COLLECTION).getLeader(SHARD));
++
++      // Recovery requests are sent asynchronously after the new leader registers
++      TimeOut quietPeriod = new TimeOut(10, TimeUnit.SECONDS, TimeSource.NANO_TIME);
++      while (!quietPeriod.hasTimedOut()) {
++        String stopped = stoppedRecovery.pollMessage();
++        if (stopped != null) {
++          fail(
++              "The new leader ("
++                  + newLeaderJetty.getNodeName()
++                  + ") cancelled the in-progress recovery of "
++                  + recovering.getName()
++                  + ": "
++                  + stopped);
++        }
++        Thread.sleep(100);
++      }
++      pausedPrepRecovery.clearQueue();
++    }
++
++    // Once released, the original recovery completes
++    TestInjection.notifyPauseForeverDone();
++    TestInjection.prepRecoveryOpPauseForever = null;
++    cluster.waitForActiveCollection(COLLECTION, 60, TimeUnit.SECONDS, 1, 3);
++    TimeOut timeOut = new TimeOut(30, TimeUnit.SECONDS, TimeSource.NANO_TIME);
++    timeOut.waitFor(
++        "Replica never finished recovering in shard terms",
++        () -> {
++          shardTerms.refreshTerms();
++          return shardTerms.canBecomeLeader(recovering.getName());
++        });
++    assertEquals(
++        NUM_DOCS,
++        cluster
++            .getSolrClient(getCollectionState(COLLECTION).getReplica(recovering.getName()))
++            .query(new SolrQuery("*:*"))
++            .getResults()
++            .getNumFound());
++  }
++}

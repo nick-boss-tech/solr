@@ -1,0 +1,21 @@
+diff --git a/gradle/validation/spotless.gradle b/gradle/validation/spotless.gradle
+index 28be95902cdc..cdc4e56db0b5 100644
+--- a/gradle/validation/spotless.gradle
++++ b/gradle/validation/spotless.gradle
+@@ -38,15 +38,7 @@ configure(allprojects) {prj ->
+         it.endWithNewline()
+         it.googleJavaFormat(libs.versions.google.javaformat.get())
+ 
+-        it.custom('Refuse wildcard imports', {line ->
+-          // Wildcard imports can't be resolved by spotless itself.
+-          // This will require the developer themselves to adhere to best practices.
+-          if (line =~ /\nimport .*\*;/) {
+-            throw new AssertionError(
+-                "Do not use wildcard imports.  'spotlessApply' cannot resolve this issue.")
+-          }
+-          line
+-        })
++        it.forbidWildcardImports()
+       }
+     }
+ 

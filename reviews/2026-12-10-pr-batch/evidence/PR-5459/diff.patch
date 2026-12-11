@@ -1,0 +1,142 @@
+diff --git a/dev-docs/gradle-help/tests.txt b/dev-docs/gradle-help/tests.txt
+index bc4fbd11203..24a26578683 100644
+--- a/dev-docs/gradle-help/tests.txt
++++ b/dev-docs/gradle-help/tests.txt
+@@ -97,15 +97,14 @@ within the same JVM; it also works in IDEs):
+ 
+ gradlew -p solr/core test --tests TestDemo -Ptests.iters=5
+ 
+-Tests tasks will be (by default) re-executed on each invocation because
+-we pick a random global tests.seed and because we want them to (force
+-the test task to run). If you want to make the 'tests' task obey up-to-date
+-gradle rules, fix the seed and turn off up to date trigger:
++Test tasks obey Gradle's up-to-date rules: if nothing they depend on changed
++since they last passed, they're skipped. A randomly picked tests.seed isn't
++considered an input, but one you pass explicitly is. To always rerun tests,
++turn on the up-to-date trigger (also settable in your local gradle.properties):
+ 
+-gradlew -p solr/core test -Ptests.seed=deadbeef -Ptests.neverUpToDate=false
++gradlew -p solr/core test -Ptests.neverUpToDate=true
+ 
+-These properties can be set in your local gradle.properties. To force re-execution 
+-of tests, even for the same master seed, apply cleanTest task:
++To force re-execution of tests once, apply the cleanTest task:
+ 
+ gradlew -p solr/core cleanTest test -Ptests.seed=deadbeef
+ 
+diff --git a/gradle/template.gradle.properties b/gradle/template.gradle.properties
+index b72a3154f0f..12afc158768 100644
+--- a/gradle/template.gradle.properties
++++ b/gradle/template.gradle.properties
+@@ -56,6 +56,11 @@
+ #
+ # tests.html=false
+ #
++# Test tasks are skipped as up-to-date when their inputs haven't changed (a randomly picked
++# tests.seed doesn't count). To always rerun tests instead, set:
++#
++# tests.neverUpToDate=true
++#
+ #################
+ # Gradle Daemon #
+ #################
+diff --git a/gradle/testing/beasting.gradle b/gradle/testing/beasting.gradle
+index 1e8abc0ff08..c55f7c7cf71 100644
+--- a/gradle/testing/beasting.gradle
++++ b/gradle/testing/beasting.gradle
+@@ -60,6 +60,8 @@ if (beastingMode) {
+       def subtasks = (1..dups).collect {value ->
+         return tasks.create(name: "test_${value}", type: Test, {
+           failFast = true
++          // Repeated beasting at the same code state must always re-run.
++          outputs.upToDateWhen {false}
+           doFirst {
+             // If there is a global root seed, use it (all duplicated tasks will run
+             // from the same starting seed). Otherwise pick a sequential derivative.
+diff --git a/gradle/testing/defaults-tests.gradle b/gradle/testing/defaults-tests.gradle
+index a646ce5edd9..860919d0890 100644
+--- a/gradle/testing/defaults-tests.gradle
++++ b/gradle/testing/defaults-tests.gradle
+@@ -56,7 +56,7 @@ allprojects {
+                 propertyOrEnvOrDefault("tests.jvmargs", "TEST_JVM_ARGS", "-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m")},
+               description: "Arguments passed to each forked JVM."],
+           // Other settings.
+-          [propName: 'tests.neverUpToDate', value: true,
++          [propName: 'tests.neverUpToDate', value: false,
+               description: "Make test tasks always fail the up-to-date checks (rerun) even if the inputs have not changed."],
+           // The coverage flag is acted upon in settings.gradle and gradle/testing/coverage.gradle.kts;
+           // it is registered here so that it is always listed by 'gradlew testOpts'.
+diff --git a/gradle/testing/randomization.gradle b/gradle/testing/randomization.gradle
+index 40bd086a747..c251188dbde 100644
+--- a/gradle/testing/randomization.gradle
++++ b/gradle/testing/randomization.gradle
+@@ -60,17 +60,17 @@ configure(rootProject) {
+     projectSeedLong = rootSeedLong ^ project.path.hashCode()
+   }
+ 
+-  task randomizationInfo() {
+-    doFirst {
+-      logger.lifecycle("Running tests with randomization seed: tests.seed=${rootSeed}")
+-    }
+-  }
++  ext.seedInfoLogged = new java.util.concurrent.atomic.AtomicBoolean()
+ }
+ 
+-// Any test task will trigger display of randomization settings.
++// The first test task that actually executes (isn't up-to-date) displays the seed.
+ allprojects {
+   tasks.withType(Test) {task ->
+-    task.dependsOn rootProject.randomizationInfo
++    task.doFirst {
++      if (rootProject.seedInfoLogged.compareAndSet(false, true)) {
++        logger.lifecycle("Running tests with randomization seed: tests.seed=${rootProject.rootSeed}")
++      }
++    }
+   }
+ }
+ 
+@@ -184,7 +184,23 @@ allprojects {
+       tasks.withType(Test) {
+         // TODO: we could remove some options that are only relevant to the build environment
+         // and not the test JVM itself.
+-        systemProperties testOptionsResolved
++        // A randomly picked seed, and values derived from it, aren't task inputs, so tests can be
++        // up-to-date.
++        def untracked = []
++        if (!rootProject.rootSeedUserProvided) {
++          untracked << 'tests.seed'
++          if (propertyOrDefault('tests.file.encoding', null) == null) {
++            untracked << 'tests.file.encoding'
++          }
++        }
++        systemProperties testOptionsResolved.findAll {k, v -> !(k in untracked)}
++        def testTask = it
++        untracked.each {name ->
++          jvmArgumentProviders.add(new UntrackedSystemPropertyProvider(
++              name: name,
++              // A value set on the task at execution time (e.g. by beasting) takes precedence.
++              value: {-> testTask.systemProperties.containsKey(name) ? null : testOptionsResolved[name]}))
++        }
+ 
+         if (Boolean.parseBoolean(testOptionsResolved['tests.asserts'])) {
+           jvmArgs("-ea", "-esa")
+@@ -283,3 +299,19 @@ allprojects {
+     }
+   }
+ }
++
++/** Passes a system property to the test JVM without making its value a task input. */
++class UntrackedSystemPropertyProvider implements CommandLineArgumentProvider {
++  @Internal
++  String name
++
++  /** Returns the value, or null to pass nothing. */
++  @Internal
++  Closure<String> value
++
++  @Override
++  Iterable<String> asArguments() {
++    def v = value()
++    v == null ? [] : ["-D${name}=${v}".toString()]
++  }
++}

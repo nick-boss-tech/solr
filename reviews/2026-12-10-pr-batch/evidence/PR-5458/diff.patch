@@ -1,0 +1,19 @@
+diff --git a/gradle/java/jar-manifest.gradle b/gradle/java/jar-manifest.gradle
+index 3fe926a1591..af9a926d997 100644
+--- a/gradle/java/jar-manifest.gradle
++++ b/gradle/java/jar-manifest.gradle
+@@ -79,4 +79,14 @@ subprojects {
+           })
+         }
+       }
++
++  // Implementation-Version includes the git revision, which changes with every commit. Ignore it
++  // for up-to-date checks so tasks consuming JARs on a runtime classpath (e.g. tests) needn't rerun.
++  normalization {
++    runtimeClasspath {
++      metaInf {
++        ignoreAttribute("Implementation-Version")
++      }
++    }
++  }
+ }

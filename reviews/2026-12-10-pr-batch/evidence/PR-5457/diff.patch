@@ -1,0 +1,104 @@
+diff --git a/solr/solr-ref-guide/modules/configuration-guide/pages/core-discovery.adoc b/solr/solr-ref-guide/modules/configuration-guide/pages/core-discovery.adoc
+index f1d89ad6c38..3c97af824da 100644
+--- a/solr/solr-ref-guide/modules/configuration-guide/pages/core-discovery.adoc
++++ b/solr/solr-ref-guide/modules/configuration-guide/pages/core-discovery.adoc
+@@ -165,9 +165,9 @@ _Setting this to `false` is not recommended in SolrCloud mode._
+ |Optional |Default: _see description_
+ |===
+ +
+-Used only in SolrCloud, this is a unique identifier for the node hosting this replica.
+-By default a `coreNodeName` is generated automatically, but setting this attribute explicitly allows you to manually assign a new core to replace an existing replica.
+-For example, this can be useful when replacing a machine that has had a hardware failure by restoring from backups on a new machine with a new hostname or port.
++Used only in SolrCloud, this is the name of the replica in cluster state that this core represents, e.g., `core_node3`.
++It is distinct from the core's `name`; see xref:getting-started:solr-glossary.adoc#replica[Replica].
++Solr sets it automatically; it must match an existing replica of the core's shard.
+ 
+ `ulogDir`::
+ +
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc
+index 6131d4908b5..6c3fd63a56b 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc
+@@ -410,7 +410,8 @@ If `replica` is specified, this parameter is ignored.
+ |Optional |Default: none
+ |===
+ +
+-The name of the replica to move.
++The name of the replica to move, e.g., `core_node1`, not its core name.
++See xref:getting-started:solr-glossary.adoc#replica[Replica].
+ This parameter is required unless `shard` and `sourceNode` are specified, however this parameter has precedence over those two parameters.
+ 
+ `timeout`::
+@@ -532,7 +533,8 @@ Provided as a query parameter or a path parameter in v1 and v2 requests, respect
+ |Optional |Default: none
+ |===
+ +
+-The name of the replica to remove.
++The name of the replica to remove, e.g., `core_node1`, not its core name.
++See xref:getting-started:solr-glossary.adoc#replica[Replica].
+ Provided as a query parameter or a path parameter in v1 and v2 requests, respectively.
+ +
+ If `count` is used instead, this parameter is not required.
+@@ -672,7 +674,8 @@ The name of the shard the replica belongs to.
+ s|Required |Default: none
+ |===
+ +
+-The replica, e.g., `core_node1`.
++The name of the replica, e.g., `core_node1`, not its core name.
++See xref:getting-started:solr-glossary.adoc#replica[Replica].
+ 
+ `property`::
+ +
+@@ -802,7 +805,8 @@ The name of the shard the replica belongs to.
+ s|Required |Default: none
+ |===
+ +
+-The replica, e.g., `core_node1`.
++The name of the replica, e.g., `core_node1`, not its core name.
++See xref:getting-started:solr-glossary.adoc#replica[Replica].
+ 
+ `property`::
+ +
+diff --git a/solr/solr-ref-guide/modules/getting-started/pages/solr-glossary.adoc b/solr/solr-ref-guide/modules/getting-started/pages/solr-glossary.adoc
+index 7f7649ed8e3..431e1d6cfaf 100644
+--- a/solr/solr-ref-guide/modules/getting-started/pages/solr-glossary.adoc
++++ b/solr/solr-ref-guide/modules/getting-started/pages/solr-glossary.adoc
+@@ -185,6 +185,10 @@ A replica is the actual running instance that holds and serves the documents bel
+ A shard must have at least one replica to exist physically, and may have multiple replicas for redundancy and fault tolerance.
+ All replicas of the same shard contain the same subset of documents.
+ See also <<solrclouddef,SolrCloud>>.
+++
++A replica has two names.
++Its _replica name_ (also called `coreNodeName`), e.g., `core_node3`, identifies it in cluster state and is unique within its collection; this is what the `replica` parameter of the Collections API expects.
++Its _core name_, e.g., `techproducts_shard1_replica_n1`, is the name of its <<core,Core>>, which is unique within its <<node,Node>> and appears in request URLs like `/solr/techproducts_shard1_replica_n1/select`.
+ 
+ [[replication]]xref:deployment-guide:user-managed-index-replication.adoc[Replication]::
+ 
+diff --git a/solr/solrj/src/java/org/apache/solr/common/cloud/Replica.java b/solr/solrj/src/java/org/apache/solr/common/cloud/Replica.java
+index 85f6f43d2c0..150b37fa7b4 100644
+--- a/solr/solrj/src/java/org/apache/solr/common/cloud/Replica.java
++++ b/solr/solrj/src/java/org/apache/solr/common/cloud/Replica.java
+@@ -291,7 +291,10 @@ public int hashCode() {
+     return Objects.hash(name);
+   }
+ 
+-  /** Also known as coreNodeName. */
++  /**
++   * The replica's name in cluster state, unique within its collection, e.g. {@code core_node3}.
++   * Also known as coreNodeName. Not to be confused with {@link #getCoreName()}.
++   */
+   public String getName() {
+     return name;
+   }
+@@ -304,7 +307,10 @@ public String getBaseUrl() {
+     return baseUrl;
+   }
+ 
+-  /** SolrCore name. */
++  /**
++   * The SolrCore name, unique within its node, e.g. {@code techproducts_shard1_replica_n1}. Not to
++   * be confused with {@link #getName()}.
++   */
+   public String getCoreName() {
+     return core;
+   }

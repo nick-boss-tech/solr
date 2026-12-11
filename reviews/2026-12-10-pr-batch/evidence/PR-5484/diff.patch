@@ -1,0 +1,699 @@
+diff --git a/changelog/unreleased/SOLR-18741-keep-last-known-cluster-state.yml b/changelog/unreleased/SOLR-18741-keep-last-known-cluster-state.yml
+new file mode 100644
+index 00000000000..e3692290a6e
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18741-keep-last-known-cluster-state.yml
+@@ -0,0 +1,11 @@
++title: >
++  CloudSolrClient can keep routing on its last known cluster state (collection state, live nodes,
++  aliases) when refreshing it fails, e.g. while ZooKeeper is unavailable. Opt in with
++  CloudSolrClient.Builder.withExpireStateOnError(false). The background live nodes reload no longer
++  stops after a failed attempt.
++type: added
++authors:
++  - name: Siju Varghese
++links:
++  - name: SOLR-18741
++    url: https://issues.apache.org/jira/browse/SOLR-18741
+diff --git a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProvider.java b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProvider.java
+index 51c9f8ee4ab..23f28be602c 100644
+--- a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProvider.java
++++ b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProvider.java
+@@ -68,6 +68,8 @@ public abstract class BaseHttpClusterStateProvider implements ClusterStateProvid
+   // the liveNodes and aliases cache will be invalidated after 5 secs
+   private int cacheTimeout = EnvUtils.getPropertyAsInteger(SYS_PROP_CACHE_TIMEOUT_SECONDS, 5);
+ 
++  volatile boolean expireStateOnError = true;
++
+   volatile boolean liveNodeReloadingScheduled = false;
+   private final ScheduledExecutorService liveNodeReloadingService =
+       Executors.newSingleThreadScheduledExecutor(
+@@ -234,7 +236,14 @@ private synchronized void fetchLiveNodes(boolean force) {
+       liveNodeReloadingScheduled = true;
+       long liveNodeReloadDelayMs = (1000L * getCacheTimeout()) / 2;
+       liveNodeReloadingService.scheduleWithFixedDelay(
+-          () -> fetchLiveNodes(true),
++          () -> {
++            try {
++              fetchLiveNodes(true);
++            } catch (RuntimeException e) {
++              // a task that throws is never run again
++              log.error("Background reload of live_nodes failed", e);
++            }
++          },
+           liveNodeReloadDelayMs,
+           liveNodeReloadDelayMs,
+           TimeUnit.MILLISECONDS);
+@@ -262,6 +271,16 @@ private synchronized void fetchLiveNodes(boolean force) {
+ 
+     if (configuredNodes.stream().anyMatch(this::updateLiveNodes)) return;
+ 
++    if (!expireStateOnError && liveNodes != null) {
++      // Keep routing on the last known live_nodes; retry after another cache timeout.
++      liveNodesTimestamp = System.nanoTime();
++      log.error(
++          "Failed fetching live_nodes from {}. Using the last known live_nodes {}",
++          configuredNodes,
++          liveNodes);
++      return;
++    }
++
+     throw new RuntimeException(
+         "Failed fetching live_nodes from "
+             + configuredNodes
+@@ -333,6 +352,13 @@ > getCacheTimeout()) {
+         }
+       }
+ 
++      if (!expireStateOnError && this.aliases != null) {
++        // Keep resolving with the last known aliases; retry after another cache timeout.
++        this.aliasesTimestamp = System.nanoTime();
++        log.error("Failed fetching aliases from {}. Using the last known aliases", liveNodes);
++        return Collections.unmodifiableMap(this.aliases);
++      }
++
+       throw new RuntimeException(
+           "Tried fetching aliases using all the node names we knew of, i.e. "
+               + liveNodes
+@@ -420,6 +446,17 @@ public int getCacheTimeout() {
+     return cacheTimeout;
+   }
+ 
++  /**
++   * {@inheritDoc}
++   *
++   * <p>When {@code false}, refreshes are retried after another cache timeout. Defaults to {@code
++   * true}.
++   */
++  @Override
++  public void setExpireStateOnError(boolean expireStateOnError) {
++    this.expireStateOnError = expireStateOnError;
++  }
++
+   // This exception is not meant to escape this class it should be caught and wrapped.
+   private static class NotACollectionException extends Exception {}
+ 
+diff --git a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudHttp2SolrClient.java b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudHttp2SolrClient.java
+index 067b26cf373..70bd8859412 100644
+--- a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudHttp2SolrClient.java
++++ b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudHttp2SolrClient.java
+@@ -69,16 +69,19 @@ protected CloudHttp2SolrClient(Builder builder) {
+ 
+     this.collectionStateCache.timeToLiveMs =
+         TimeUnit.MILLISECONDS.convert(builder.timeToLiveSeconds, TimeUnit.SECONDS);
++    this.expireStateOnError = builder.expireStateOnError;
+   }
+ 
+   private ClusterStateProvider createClusterStateProvider(Builder builder) {
+     if (builder.stateProvider != null) {
+       return builder.stateProvider;
+-    } else if (builder.zkHosts.isEmpty()) {
+-      return builder.createHttpClusterStateProvider(this.myClient);
+-    } else {
+-      return builder.createZkClusterStateProvider();
+     }
++    ClusterStateProvider provider =
++        builder.zkHosts.isEmpty()
++            ? builder.createHttpClusterStateProvider(this.myClient)
++            : builder.createZkClusterStateProvider();
++    provider.setExpireStateOnError(builder.expireStateOnError);
++    return provider;
+   }
+ 
+   @Override
+diff --git a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java
+index 8ebada98437..397512e1a93 100644
+--- a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java
++++ b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java
+@@ -125,6 +125,7 @@ public abstract class CloudSolrClient extends SolrClient {
+   private final int stateRefreshParallelism;
+   protected long retryExpiryTimeNano =
+       TimeUnit.NANOSECONDS.convert(3, TimeUnit.SECONDS); // 3 seconds or 3 million nanos
++  protected boolean expireStateOnError = true;
+   private volatile boolean closed;
+ 
+   protected CloudSolrClient(
+@@ -1130,23 +1131,41 @@ protected DocCollection getDocCollection(String collection, Integer expectedVers
+     }
+ 
+     ExpiringCachedDocCollection cacheEntry = collectionStateCache.peek(collection);
+-    if (cacheEntry != null && cacheEntry.isExpired(collectionStateCache.timeToLiveMs)) {
++    boolean expired = cacheEntry != null && cacheEntry.isExpired(collectionStateCache.timeToLiveMs);
++    if (expired && expireStateOnError) {
+       collectionStateCache.remove(collection, cacheEntry);
+       cacheEntry = null;
++      expired = false;
+     }
+ 
+     DocCollection cached = cacheEntry == null ? null : cacheEntry.cached;
+ 
+-    if (cacheEntry != null && cacheEntry.shouldRetry()) {
++    if (cacheEntry != null && !expired && cacheEntry.shouldRetry()) {
+       triggerCollectionRefresh(collection);
+     }
+ 
+-    if (cached != null && expectedVersion <= cached.getZNodeVersion()) {
++    if (cached != null && !expired && expectedVersion <= cached.getZNodeVersion()) {
+       return cached;
+     }
+ 
+     CompletableFuture<DocCollection> refreshFuture = triggerCollectionRefresh(collection);
+-    return waitForCollectionRefresh(collection, refreshFuture);
++    try {
++      return waitForCollectionRefresh(collection, refreshFuture);
++    } catch (SolrException e) {
++      if (expireStateOnError || cached == null || Thread.currentThread().isInterrupted()) {
++        throw e;
++      }
++      // Keep routing on the last known state; retry after another TTL.
++      if (collectionStateCache.replace(
++          collection, cacheEntry, new ExpiringCachedDocCollection(cached))) {
++        log.error(
++            "Failed to refresh state for collection {}. Using the last known state (znode version {})",
++            collection,
++            cached.getZNodeVersion(),
++            e);
++      }
++      return cached;
++    }
+   }
+ 
+   private CompletableFuture<DocCollection> triggerCollectionRefresh(String collection) {
+@@ -1217,7 +1236,9 @@ private DocCollection loadDocCollection(String collection) {
+     }
+ 
+     ExpiringCachedDocCollection existing = collectionStateCache.peek(collection);
+-    if (existing != null && existing.cached.getZNodeVersion() == fetchedCol.getZNodeVersion()) {
++    if (existing != null
++        && existing.cached.getZNodeVersion() == fetchedCol.getZNodeVersion()
++        && !existing.isExpired(collectionStateCache.timeToLiveMs)) {
+       existing.setRetriedAt();
+       existing.maybeStale = false;
+       return existing.cached;
+@@ -1313,6 +1334,7 @@ public static class Builder {
+ 
+     protected String defaultCollection;
+     protected long timeToLiveSeconds = 60;
++    protected boolean expireStateOnError = true;
+     protected int parallelCacheRefreshesLocks = DEFAULT_STATE_REFRESH_PARALLELISM;
+     protected int zkConnectTimeout = SolrZkClientTimeout.DEFAULT_ZK_CONNECT_TIMEOUT;
+     protected int zkClientTimeout = SolrZkClientTimeout.DEFAULT_ZK_CLIENT_TIMEOUT;
+@@ -1531,6 +1553,20 @@ public Builder withCollectionCacheTtl(long timeToLive, TimeUnit unit) {
+       return this;
+     }
+ 
++    /**
++     * Whether cached cluster state expires when it cannot be refreshed. If {@code false}, the
++     * client keeps using the last known collection state, live nodes and aliases while refreshes
++     * fail (e.g. while ZooKeeper is down), and retries after another cache TTL. The setting is
++     * applied to the cluster state provider the builder creates; a provider passed to the builder
++     * keeps its own setting.
++     *
++     * <p>Defaults to {@code true}.
++     */
++    public Builder withExpireStateOnError(boolean expireStateOnError) {
++      this.expireStateOnError = expireStateOnError;
++      return this;
++    }
++
+     /**
+      * Set the internal Solr HTTP client.
+      *
+diff --git a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/ClusterStateProvider.java b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/ClusterStateProvider.java
+index bf830b1eb2e..432149cb1fa 100644
+--- a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/ClusterStateProvider.java
++++ b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/ClusterStateProvider.java
+@@ -127,4 +127,11 @@ default <T> T getClusterProperty(String key, T defaultValue) {
+ 
+   /** Get url scheme like http or https but never null. */
+   String getUrlScheme();
++
++  /**
++   * Whether cached live nodes and aliases expire when they cannot be refreshed. If {@code false},
++   * the last known values are used while refreshes fail. Providers that never expire them, such as
++   * the ZooKeeper provider which updates them from watches, ignore this.
++   */
++  default void setExpireStateOnError(boolean expireStateOnError) {}
+ }
+diff --git a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/DelegatingClusterStateProvider.java b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/DelegatingClusterStateProvider.java
+index d3a32f5fc8c..d0f02519a87 100644
+--- a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/DelegatingClusterStateProvider.java
++++ b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/DelegatingClusterStateProvider.java
+@@ -140,4 +140,11 @@ public String getUrlScheme() {
+     }
+     return null;
+   }
++
++  @Override
++  public void setExpireStateOnError(boolean expireStateOnError) {
++    if (delegate != null) {
++      delegate.setExpireStateOnError(expireStateOnError);
++    }
++  }
+ }
+diff --git a/solr/solrj/src/test/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProviderTest.java b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProviderTest.java
+new file mode 100644
+index 00000000000..c8cdf0f19f7
+--- /dev/null
++++ b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProviderTest.java
+@@ -0,0 +1,179 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.solr.client.solrj.impl;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.TimeUnit;
++import java.util.concurrent.atomic.AtomicInteger;
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.client.solrj.SolrClient;
++import org.apache.solr.client.solrj.SolrRequest;
++import org.apache.solr.client.solrj.SolrServerException;
++import org.apache.solr.common.util.NamedList;
++import org.apache.solr.common.util.SimpleOrderedMap;
++import org.apache.solr.util.ErrorLogMuter;
++
++/** Tests that {@link BaseHttpClusterStateProvider} keeps its last known state when Solr fails. */
++public class BaseHttpClusterStateProviderTest extends SolrTestCase {
++
++  private static final String NODE1 = "127.0.0.1:8983_solr";
++  private static final String NODE2 = "127.0.0.1:7574_solr";
++  private static final long EXPIRED_NANOS = TimeUnit.HOURS.toNanos(2);
++  private static final int RELOAD_WAIT_SECONDS = 30;
++
++  public void testServesLastKnownLiveNodesWhenFetchFails() throws Exception {
++    try (ErrorLogMuter errors = ErrorLogMuter.substring("Using the last known live_nodes");
++        FakeProvider provider = new FakeProvider(3600)) {
++      provider.setExpireStateOnError(false);
++      assertEquals(Set.of(NODE1, NODE2), provider.getLiveNodes());
++
++      provider.clusterDown = true;
++      provider.liveNodesTimestamp = System.nanoTime() - EXPIRED_NANOS;
++      int requestsBefore = provider.requests.get();
++      assertEquals(Set.of(NODE1, NODE2), provider.getLiveNodes());
++      assertTrue("Expected a fetch attempt", provider.requests.get() > requestsBefore);
++
++      int requestsAfterFailure = provider.requests.get();
++      assertEquals(Set.of(NODE1, NODE2), provider.getLiveNodes());
++      assertEquals(
++          "A failed fetch should not be retried before the cache timeout",
++          requestsAfterFailure,
++          provider.requests.get());
++
++      provider.clusterDown = false;
++      provider.nodes = Set.of(NODE1);
++      provider.liveNodesTimestamp = System.nanoTime() - EXPIRED_NANOS;
++      assertEquals(Set.of(NODE1), provider.getLiveNodes());
++      assertEquals(1, errors.getCount());
++    }
++  }
++
++  public void testExpiresStateOnFetchFailureByDefault() throws Exception {
++    try (FakeProvider provider = new FakeProvider(3600)) {
++      assertEquals(Set.of(NODE1, NODE2), provider.getLiveNodes());
++      assertEquals(List.of("coll1"), provider.resolveAlias("alias1"));
++
++      provider.clusterDown = true;
++      provider.aliasesTimestamp = System.nanoTime() - EXPIRED_NANOS;
++      expectThrows(RuntimeException.class, () -> provider.resolveAlias("alias1"));
++      provider.liveNodesTimestamp = System.nanoTime() - EXPIRED_NANOS;
++      expectThrows(RuntimeException.class, provider::getLiveNodes);
++    }
++  }
++
++  public void testInitialLiveNodesFetchFailureThrows() throws Exception {
++    try (FakeProvider provider = new FakeProvider(3600)) {
++      provider.setExpireStateOnError(false);
++      provider.clusterDown = true;
++      expectThrows(RuntimeException.class, provider::getLiveNodes);
++    }
++  }
++
++  public void testServesLastKnownAliasesWhenFetchFails() throws Exception {
++    try (ErrorLogMuter errors = ErrorLogMuter.substring("Using the last known aliases");
++        FakeProvider provider = new FakeProvider(3600)) {
++      provider.setExpireStateOnError(false);
++      assertEquals(List.of("coll1"), provider.resolveAlias("alias1"));
++
++      provider.clusterDown = true;
++      provider.aliasesTimestamp = System.nanoTime() - EXPIRED_NANOS;
++      assertEquals(List.of("coll1"), provider.resolveAlias("alias1"));
++      assertEquals(1, errors.getCount());
++    }
++  }
++
++  public void testBackgroundReloadContinuesAfterFailure() throws Exception {
++    try (ErrorLogMuter errors = ErrorLogMuter.substring("Background reload of live_nodes failed");
++        FakeProvider provider = new FakeProvider(1)) {
++      assertEquals(Set.of(NODE1, NODE2), provider.getLiveNodes());
++
++      provider.clusterDown = true;
++      assertTrue(
++          "Background reload should fail a whole fetch",
++          provider.failedRequests.await(RELOAD_WAIT_SECONDS, TimeUnit.SECONDS));
++
++      provider.nodes = Set.of(NODE1);
++      provider.clusterDown = false;
++      // the reloader is single-threaded, so the first recovered fetch has been applied by the time
++      // the second one runs
++      assertTrue(
++          "Background reload should keep running after a failed fetch",
++          provider.recoveredRequests.await(RELOAD_WAIT_SECONDS, TimeUnit.SECONDS));
++      assertEquals(Set.of(NODE1), provider.liveNodes);
++      assertTrue("Expected the failed reload to be logged", errors.getCount() > 0);
++    }
++  }
++
++  private static class FakeProvider extends BaseHttpClusterStateProvider {
++    private final int cacheTimeoutSeconds;
++    final AtomicInteger requests = new AtomicInteger();
++    // one fetch asks each of the two live nodes, then the configured node
++    final CountDownLatch failedRequests = new CountDownLatch(3);
++    final CountDownLatch recoveredRequests = new CountDownLatch(2);
++    volatile boolean clusterDown;
++    volatile Set<String> nodes = Set.of(NODE1, NODE2);
++
++    FakeProvider(int cacheTimeoutSeconds) {
++      this.cacheTimeoutSeconds = cacheTimeoutSeconds;
++      initConfiguredNodes(List.of("http://127.0.0.1:8983/solr"));
++    }
++
++    @Override
++    public int getCacheTimeout() {
++      return cacheTimeoutSeconds;
++    }
++
++    @Override
++    protected SolrClient getSolrClient(String baseUrl) {
++      return new SolrClient() {
++        @Override
++        public NamedList<Object> request(SolrRequest<?> request, String collection)
++            throws SolrServerException {
++          return respond(request);
++        }
++
++        @Override
++        public void close() {}
++      };
++    }
++
++    private NamedList<Object> respond(SolrRequest<?> request) throws SolrServerException {
++      requests.incrementAndGet();
++      if (clusterDown) {
++        failedRequests.countDown();
++        throw new SolrServerException("cluster state unavailable");
++      }
++      if (failedRequests.getCount() == 0) {
++        recoveredRequests.countDown();
++      }
++      NamedList<Object> rsp = new NamedList<>();
++      if ("LISTALIASES".equals(request.getParams().get("action"))) {
++        rsp.add("aliases", Map.of("alias1", "coll1"));
++      } else {
++        SimpleOrderedMap<Object> cluster = new SimpleOrderedMap<>();
++        cluster.add("live_nodes", new ArrayList<>(nodes));
++        rsp.add("cluster", cluster);
++      }
++      return rsp;
++    }
++  }
++}
+diff --git a/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudHttp2SolrClientBuilderTest.java b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudHttp2SolrClientBuilderTest.java
+index b7e2ea826e8..762a5c27479 100644
+--- a/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudHttp2SolrClientBuilderTest.java
++++ b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudHttp2SolrClientBuilderTest.java
+@@ -17,6 +17,7 @@
+ 
+ package org.apache.solr.client.solrj.impl;
+ 
++import static org.mockito.ArgumentMatchers.anyBoolean;
+ import static org.mockito.Mockito.mock;
+ import static org.mockito.Mockito.never;
+ import static org.mockito.Mockito.times;
+@@ -192,6 +193,40 @@ public void testDefaultCollectionPassedFromBuilderToClient() throws IOException
+     }
+   }
+ 
++  public void testExpireStateOnErrorPassedFromBuilderToClient() throws IOException {
++    List<String> solrUrls = List.of(cluster.getJettySolrRunner(0).getBaseUrl().toString());
++    try (CloudHttp2SolrClient client = new CloudSolrClient.Builder(solrUrls).build()) {
++      assertTrue(client.expireStateOnError);
++      assertTrue(
++          ((BaseHttpClusterStateProvider) client.getClusterStateProvider()).expireStateOnError);
++    }
++    try (CloudHttp2SolrClient client =
++        new CloudSolrClient.Builder(solrUrls).withExpireStateOnError(false).build()) {
++      assertFalse(client.expireStateOnError);
++      assertFalse(
++          ((BaseHttpClusterStateProvider) client.getClusterStateProvider()).expireStateOnError);
++    }
++  }
++
++  public void testExpireStateOnErrorWithZkStateProvider() throws IOException {
++    try (CloudHttp2SolrClient client =
++        new CloudSolrClient.Builder(ANY_ZK_HOST + ANY_CHROOT)
++            .withExpireStateOnError(false)
++            .build()) {
++      assertFalse(client.expireStateOnError);
++      assertTrue(client.getClusterStateProvider() instanceof ZkClientClusterStateProvider);
++    }
++  }
++
++  public void testExpireStateOnErrorNotAppliedToProvidedStateProvider() throws IOException {
++    ClusterStateProvider stateProvider = mock(ClusterStateProvider.class);
++    try (CloudHttp2SolrClient client =
++        new CloudSolrClient.Builder(stateProvider).withExpireStateOnError(false).build()) {
++      assertFalse(client.expireStateOnError);
++    }
++    verify(stateProvider, never()).setExpireStateOnError(anyBoolean());
++  }
++
+   /**
+    * Tests the consistency between the HTTP client used by {@link CloudHttp2SolrClient} and the one
+    * used by its associated {@link HttpClusterStateProvider}. This method ensures that whether a
+diff --git a/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientCacheTest.java b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientCacheTest.java
+index 20adde16344..28e7c3f75b8 100644
+--- a/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientCacheTest.java
++++ b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientCacheTest.java
+@@ -59,6 +59,7 @@
+ import org.apache.solr.common.util.NamedList;
+ import org.apache.solr.common.util.SolrNamedThreadFactory;
+ import org.apache.solr.common.util.Utils;
++import org.apache.solr.util.ErrorLogMuter;
+ import org.junit.BeforeClass;
+ 
+ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
+@@ -341,6 +342,95 @@ public void testConcurrentRefreshIsDeduplicated() throws Exception {
+     }
+   }
+ 
++  public void testRoutesOnLastKnownStateWhenRefreshFails() throws Exception {
++    String collName = "gettingstarted";
++    AtomicBoolean clusterStateDown = new AtomicBoolean();
++    AtomicReference<DocCollection> currentDoc = new AtomicReference<>(loadCollection(collName, 1));
++    AtomicInteger refGets = new AtomicInteger();
++    Supplier<DocCollection> supplier =
++        () -> {
++          if (clusterStateDown.get()) {
++            throw new RuntimeException("cluster state unavailable");
++          }
++          return currentDoc.get();
++        };
++    Map<String, ClusterState.CollectionRef> refs =
++        Map.of(collName, new TestCollectionRef(supplier, refGets, null, null, -1));
++    Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
++
++    try (ErrorLogMuter errors = ErrorLogMuter.substring("Using the last known state");
++        ClusterStateProvider provider = getStateProvider(liveNodes, refs);
++        RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 2)) {
++      client.expireStateOnError = false;
++      assertNotNull(client.request(new DummyRequest(collName), collName));
++      CloudSolrClient.ExpiringCachedDocCollection loaded =
++          client.collectionStateCache.peek(collName);
++
++      client.collectionStateCache.timeToLiveMs = 0;
++      clusterStateDown.set(true);
++      int refGetsBefore = refGets.get();
++      long failingRequestStart = System.nanoTime();
++      assertNotNull(client.request(new DummyRequest(collName), collName));
++      assertTrue("Expected a refresh attempt", refGets.get() > refGetsBefore);
++      assertEquals(collName + ":1", client.getStateVersionHistory().get(1));
++
++      CloudSolrClient.ExpiringCachedDocCollection kept = client.collectionStateCache.peek(collName);
++      assertSame(loaded.cached, kept.cached);
++      assertTrue(
++          "The last known state should be re-stamped",
++          kept.cachedAtNano - failingRequestStart >= 0);
++
++      clusterStateDown.set(false);
++      currentDoc.set(loadCollection(collName, 2));
++      assertNotNull(client.request(new DummyRequest(collName), collName));
++      assertEquals(collName + ":2", client.getStateVersionHistory().get(2));
++      assertTrue("Expected the fallback to be logged", errors.getCount() > 0);
++    }
++  }
++
++  public void testRefreshFailureExpiresStateByDefault() throws Exception {
++    String collName = "gettingstarted";
++    AtomicBoolean clusterStateDown = new AtomicBoolean();
++    DocCollection doc = loadCollection(collName, 1);
++    Supplier<DocCollection> supplier =
++        () -> {
++          if (clusterStateDown.get()) {
++            throw new RuntimeException("cluster state unavailable");
++          }
++          return doc;
++        };
++    Map<String, ClusterState.CollectionRef> refs =
++        Map.of(collName, new TestCollectionRef(supplier, new AtomicInteger(), null, null, -1));
++    Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
++
++    try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
++        RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 2)) {
++      assertNotNull(client.request(new DummyRequest(collName), collName));
++
++      client.collectionStateCache.timeToLiveMs = 0;
++      clusterStateDown.set(true);
++      expectThrows(SolrException.class, () -> client.request(new DummyRequest(collName), collName));
++      assertNull(client.collectionStateCache.peek(collName));
++    }
++  }
++
++  public void testRefreshFailureWithoutCachedStateThrows() throws Exception {
++    String collName = "gettingstarted";
++    Supplier<DocCollection> failing =
++        () -> {
++          throw new RuntimeException("cluster state unavailable");
++        };
++    Map<String, ClusterState.CollectionRef> refs =
++        Map.of(collName, new TestCollectionRef(failing, new AtomicInteger(), null, null, -1));
++    Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
++
++    try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
++        RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 2)) {
++      client.expireStateOnError = false;
++      expectThrows(SolrException.class, () -> client.request(new DummyRequest(collName), collName));
++    }
++  }
++
+   @SuppressWarnings({"unchecked"})
+   private LBJettySolrClient getMockLbHttpSolrClient(Map<String, Function<?, ?>> responses)
+       throws Exception {
+diff --git a/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientZkOutageTest.java b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientZkOutageTest.java
+new file mode 100644
+index 00000000000..65a5cb77471
+--- /dev/null
++++ b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientZkOutageTest.java
+@@ -0,0 +1,94 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.solrj.impl;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.concurrent.TimeUnit;
++import org.apache.solr.client.solrj.request.CollectionAdminRequest;
++import org.apache.solr.client.solrj.request.SolrQuery;
++import org.apache.solr.cloud.SolrCloudTestCase;
++import org.apache.solr.common.SolrInputDocument;
++import org.apache.solr.common.util.TimeSource;
++import org.apache.solr.util.ErrorLogMuter;
++import org.apache.solr.util.TimeOut;
++import org.junit.BeforeClass;
++import org.junit.Test;
++
++/**
++ * Tests that a {@link CloudSolrClient} using the ZooKeeper cluster state provider keeps routing on
++ * its last known collection state while ZooKeeper is down.
++ */
++public class CloudSolrClientZkOutageTest extends SolrCloudTestCase {
++
++  private static final String COLLECTION = "zkOutage";
++  private static final int ZK_TIMEOUT_MS = 1000;
++  private static final int STATE_TTL_SECONDS = 1;
++  private static final long EXPIRY_WAIT_SECONDS = 10L * STATE_TTL_SECONDS;
++  private static int numDocs;
++
++  @BeforeClass
++  public static void setupCluster() throws Exception {
++    configureCluster(1)
++        .addConfig("conf", getFile("solrj/solr/configsets/streaming/conf"))
++        .configure();
++    CollectionAdminRequest.createCollection(COLLECTION, "conf", 1, 1)
++        .process(cluster.getSolrClient());
++    cluster.waitForActiveCollection(COLLECTION, 1, 1);
++
++    numDocs = atLeast(10);
++    List<SolrInputDocument> docs = new ArrayList<>(numDocs);
++    for (int i = 0; i < numDocs; i++) {
++      docs.add(new SolrInputDocument("id", Integer.toString(i)));
++    }
++    cluster.getSolrClient().add(COLLECTION, docs);
++    cluster.getSolrClient().commit(COLLECTION);
++  }
++
++  @Test
++  public void testQueriesUseLastKnownStateWhileZkIsDown() throws Exception {
++    try (CloudHttp2SolrClient client =
++        new CloudSolrClient.Builder(cluster.getZkServer().getZkAddress())
++            .withExpireStateOnError(false)
++            .withCollectionCacheTtl(STATE_TTL_SECONDS, TimeUnit.SECONDS)
++            .withZkConnectTimeout(ZK_TIMEOUT_MS, TimeUnit.MILLISECONDS)
++            .withZkClientTimeout(ZK_TIMEOUT_MS, TimeUnit.MILLISECONDS)
++            .build()) {
++      assertEquals(numDocs, numFound(client));
++      CloudSolrClient.ExpiringCachedDocCollection loaded =
++          client.collectionStateCache.peek(COLLECTION);
++      assertNotNull(loaded);
++
++      // ZooKeeper stays down for the rest of the suite, as there is only this one test.
++      cluster.getZkServer().shutdown();
++      new TimeOut(EXPIRY_WAIT_SECONDS, TimeUnit.SECONDS, TimeSource.NANO_TIME)
++          .waitFor(
++              "cached collection state did not expire",
++              () -> loaded.isExpired(client.collectionStateCache.timeToLiveMs));
++
++      try (ErrorLogMuter errors = ErrorLogMuter.substring("Using the last known state")) {
++        assertEquals(numDocs, numFound(client));
++        assertTrue("Expected the fallback to be logged", errors.getCount() > 0);
++      }
++      assertSame(loaded.cached, client.collectionStateCache.peek(COLLECTION).cached);
++    }
++  }
++
++  private static long numFound(CloudSolrClient client) throws Exception {
++    return client.query(COLLECTION, new SolrQuery("*:*")).getResults().getNumFound();
++  }
++}

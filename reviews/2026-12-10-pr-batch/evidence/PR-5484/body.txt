@@ -1,0 +1,41 @@
+https://issues.apache.org/jira/browse/SOLR-18741
+
+# Description
+
+When ZooKeeper is unavailable, `CLUSTERSTATUS` fails on every node (it reads `/live_nodes` straight from ZooKeeper). A `CloudSolrClient` using the HTTP cluster state provider then fails **every** request once its caches expire (5 s for live nodes, 60 s for collection state by default), even though the Solr nodes can still serve queries. The server side already keeps serving on its last known state in this situation (`zkConnected=false`); the client is the part that gives up.
+
+# Solution
+
+An opt-in setting keeps the last known cluster state usable while refreshes fail:
+
+- `CloudSolrClient.Builder#withExpireStateOnError(boolean)`, configured like `withCollectionCacheTtl`, and `ClusterStateProvider#setExpireStateOnError(boolean)` for user-supplied providers. The builder applies the setting to whichever provider it creates (HTTP or ZooKeeper); a provider passed to the builder keeps its own setting.
+- `ZkClientClusterStateProvider` ignores it: `ZkStateReader` updates live_nodes and aliases from watches, so they already stay at their last known values while ZooKeeper is down. Collection state is kept by `CloudSolrClient`'s collection state cache for both providers.
+- The default `true` keeps today's behaviour.
+- When `false`:
+  - `getDocCollection` keeps an expired entry until a refresh succeeds or reports the collection deleted. On a failed refresh it returns the last known `DocCollection` and re-stamps it, so the next attempt happens after another TTL.
+  - `fetchLiveNodes` and `getAliases` return the last known values instead of throwing, re-stamped the same way, so request threads don't queue on repeated failing fetches.
+  - The fallbacks are logged at ERROR.
+  - Behaviour is unchanged when nothing is cached yet, when the server reports invalid state (`INVALID_STATE`, no healthy replica), or when the thread is interrupted.
+- Regardless of the setting: the background live_nodes reload catches exceptions. Before, one failed run cancelled it permanently.
+
+Known limitations:
+
+- A request that needs a refresh during an outage waits for the refresh to fail before falling back: about 16 s of Curator retries with the ZooKeeper provider, or the node's own ZooKeeper timeout for `CLUSTERSTATUS` with the HTTP provider. This happens about once per cache TTL.
+- If a server reports a newer `_stateVer_` while refreshes are failing, each such request still waits for a failing refresh before falling back.
+
+# Tests
+
+- New `BaseHttpClusterStateProviderTest` (no cluster; fake HTTP client): last known live nodes and aliases are served when the option is off; the default still throws; the first-ever fetch failure still throws; the background reload keeps running after a fully failed run.
+- `CloudSolrClientCacheTest`: routes on the last known state and recovers once the refresh succeeds; the default drops the entry and throws; still throws when nothing is cached.
+- `CloudHttp2SolrClientBuilderTest`: the builder option reaches both the client and the provider it creates, HTTP or ZooKeeper; a provider passed to the builder is left alone.
+- New `CloudSolrClientZkOutageTest` (1-node cluster): with the ZooKeeper provider, shuts ZooKeeper down and checks that queries keep working on the last known collection state once the cache entry has expired. It fails without the fix (`Could not load collection from ZK`). It takes about 20 s, almost all of it the one failing refresh.
+- Without the fix, the four tests for the new behaviour fail; with it, all pass. Existing `ClusterStateProviderTest` passes unchanged.
+- `./gradlew tidy` and `./gradlew check -x test` pass. I excluded `buildLocalAntoraSite` and `checkSiteLinks`, which could not download the docs UI bundle in my environment.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 This PR description and the change were drafted with the help of an AI assistant (Claude Code).
+

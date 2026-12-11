@@ -1,0 +1,18 @@
+# Description
+
+[SOLR-18739](https://issues.apache.org/jira/browse/SOLR-18739)
+
+`MultiAuthPlugin` and `MultiAuthRuleBasedAuthorizationPlugin` lowercase scheme names when loading, but the edit API doesn't. With a scheme configured as `xBasic`, as the ref guide suggests for the new UI, `{"set-user": {"xBasic": {...}}}` returns `400 Config for scheme 'xbasic' not found!`. A lowercase config edited with an `xBasic` wrapper returns 200 and saves nothing. `WWW-Authenticate` also drops the realm for mixed-case schemes.
+
+# Solution
+
+- Read the command payload from the wrapper key as sent, and match the configured scheme with `equalsIgnoreCase`. The configured name is written back unchanged.
+- Key `realms` by the lowercased scheme, like `pluginMap`.
+
+No other code matches scheme names. The Admin UI only wraps commands for a scheme named exactly `basic`; that's noted on the JIRA as a separate issue.
+
+# Tests
+
+`MultiAuthPluginTest.testMultiAuthMixedCaseScheme` covers authn and authz edits plus the realm header, and `testMultiAuthXBasicLookup` gains a mixed-case wrapper edit. Both fail on main.
+
+🤖
