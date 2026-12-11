@@ -1,0 +1,40 @@
+{
+  "author_host": "windows-codex",
+  "base": "59b8570c3c312de0ce55dc622813aacd4f0559de",
+  "commands": [
+    "docker info --format '{{.ServerVersion}}'",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+    "./gradlew :solr:packaging:catsTests --rerun --no-build-cache --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest",
+    "env -u SOLR_END_IMAGE SOLR_BEGIN_IMAGE=solr:9.11.0-slim ./gradlew -p solr/docker dockerRollingUpgradeTest",
+    "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks -Pvalidation.errorprone=true",
+    "env -u NODE_ENV ./gradlew :solr:solr-ref-guide:checkCliDocsUpToDate :solr:solr-ref-guide:checkSiteLinks",
+    "Fail-before in a separate disposable checkout at 83e48187fd1f74914afb08f26ee19339858e6713: git restore --source=59b8570c3c312de0ce55dc622813aacd4f0559de --worktree -- solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java. Confirm only the original authorization guard file is restored. Run ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin"
+  ],
+  "created_utc": "2026-12-11T18:03:00Z",
+  "environment": "Docker-capable Linux host only. Before claiming, confirm docker info succeeds against a running daemon, the host can pull and run solr:9.11.0-slim, and a supported Solr JDK and Python are available. Record the host and Docker server version in the claim. Hosts without Docker must leave this assignment open. Serialize all proof legs.",
+  "id": "multiauth-rollback-policy-docker-linux-gate-r7-20261211",
+  "job": "multiauth-rollback-policy-docker-linux-gate-r7-20261211",
+  "origin": "Supersedes records/gate/multiauth-compatibility-docker-linux-gate-r6-20261211.json at 2848dec9ae8f4661c1585e48fa3e97f55669cc9c for PR readiness. Retain the previous worker's evidence only for the head and legs it actually covers.",
+  "phase": "round 7, opposite-version shard participation, permission rollback and stale edit proof",
+  "requirements": [
+    "Match the live fork ref, draft PR, and checkout to 83e48187fd1f74914afb08f26ee19339858e6713. Source must stay unchanged by tidy. If a repair is needed, record the failure and use a new gate for the repaired head.",
+    "The focused core suites must run both CLI parser variants. Verify fresh enable writes legacy Basic on an upgraded cluster, migration without operator confirmation leaves the file unchanged, a checked registration change prevents the security write, and rollback preserves current credentials, policy and revision and can be repeated without writing. Run the legacy unwrapped edit tests and the shell auth suites.",
+    "Run the rollback eligibility cases for versioned and unversioned MultiAuth. Verify with the real ZooKeeper ACL fixture that the read-only client gets NoAuth during migration and rollback and leaves the policy unchanged. Verify the writer can perform both conversions and that the ACL stays intact. Run the HTTP test for blockUnknown=false, including anonymous success with no header and HTTP 401 for an unsupported scheme under MultiAuth.",
+    "For both format directions in SecurityConfHandlerTest, exercise a lost version-checked edit followed by a retry with a stale plugin. Require HTTP 409 and unchanged converted policy and revision. The AJAX test must expect the challenge realm configured in the fixture.",
+    "Run both rolling Docker methods with no skips. Capture the released 9.11.0-slim image and exact-head image digests. In the secured method verify rejection without confirmation, with older live nodes and with an offline replica host. Each must preserve security.json byte for byte. Verify the mixed-version authenticated distributed read and legacy role edit.",
+    "The first mixed-version query must show at least one successful shard response from a still-running 9.11.0 node. Retain shard diagnostics in the evidence if the assertion fails.",
+    "After migration, verify the rotated password can read before role revocation. Remove the effective search role and confirm the old password receives 401 and the rotated password receives 403. Run auth rollback against the current policy. Recheck both denials on every upgraded node and again directly on a freshly started Solr 9 binary. Verify the administrator can still read the indexed document on that old binary. The fresh volume isolates security configuration rollback from index downgrade.",
+    "Verify the shared permission edited through the API receives a stable ID. The permission-only reader must be allowed before the edit and denied after the edit and after rollback, including on the freshly started Solr 9 node. The rotated reader must still be able to search under the new rule before its separate role revocation. Compare the ordered permissions and IDs read on Solr 9 with the migrated policy and verify the administrator remains allowed.",
+    "Verify that the secured Docker test waits for the actual authentication and authorization plugin classes on every node, using the node system response after migration and rollback. Finish the existing 401/403 revocation proof on the freshly started Solr 9 node.",
+    "Verify the root non-test leg, generated CLI docs parity, and local Reference Guide links. The fail-before leg must hit the original two-scheme authorization error after Jetty starts.",
+    "Publish all leg commands, statuses, exact seed, JUnit output, test counts and skips, Docker server and startup image provenance, and Docker logs in pinned evidence with a checksum. Docker absence, skipping either rolling method, or substituting a different head is incomplete."
+  ],
+  "source": {
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "83e48187fd1f74914afb08f26ee19339858e6713",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
