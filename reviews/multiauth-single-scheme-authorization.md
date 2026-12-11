@@ -29,3 +29,15 @@ Gus's versioned-format proposal gives operators a conversion they can validate b
 ## Draft PR opened December 11, 2026
 
 [Apache Solr PR 5487](https://github.com/apache/solr/pull/5487) is open as a draft from `nick-boss-tech:multiauth-single-scheme-authorization` into `apache/solr:main`. GitHub read-back confirmed the title, description, and head `808095bc246f7f3cfc29410def0e0454548584a4`. The PR description links the parent receipt and identifies the current-head receipt and human review as pending.
+
+## Upgrade question on December 11, 2026
+
+[Eric Pugh asked about upgrading a Solr 9 configuration](https://github.com/apache/solr/pull/5487#issuecomment-7624819842). The live head `808095bc246f7f3cfc29410def0e0454548584a4` permits a one-scheme MultiAuth authorization list. Conversion and format versioning are follow-up design work.
+
+### Draft reply for owner review
+
+🤖 *AI text below* 🤖
+
+Upgrading an existing Solr 9 `security.json` would still need a migration step. This PR makes a MultiAuth config with one scheme valid, which gives that migration a working destination.
+
+I like Gus’s format-version suggestion. I’d keep reading unversioned files as legacy and use a separate format marker when Solr writes the new shape. If MultiAuth becomes the default, I’d test that an upgrade preserves the existing users, role mappings, and permissions.
