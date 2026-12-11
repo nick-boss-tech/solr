@@ -1,0 +1,35 @@
+{
+  "author_host": "windows-codex",
+  "base": "59b8570c3c312de0ce55dc622813aacd4f0559de",
+  "commands": [
+    "./gradlew tidy",
+    "git diff --exit-code HEAD",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+    "./gradlew :solr:packaging:catsTests --rerun --no-build-cache --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest",
+    "env -u SOLR_END_IMAGE SOLR_BEGIN_IMAGE=solr:9.11.0-slim ./gradlew -p solr/docker dockerRollingUpgradeTest",
+    "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks -Pvalidation.errorprone=true",
+    "env -u NODE_ENV ./gradlew :solr:solr-ref-guide:checkCliDocsUpToDate :solr:solr-ref-guide:checkSiteLinks",
+    "Fail-before in a separate disposable checkout at 1b5dff43d425eaa967426e904d0ee531e4170b13: git restore --source=59b8570c3c312de0ce55dc622813aacd4f0559de --worktree -- solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java. Confirm only the original authorization guard file is restored. Run ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin"
+  ],
+  "created_utc": "2026-12-11T15:56:20.399Z",
+  "environment": "Docker-capable Linux host with supported Solr JDK, Python and network access to the image and package registries. Serialize the proof legs.",
+  "id": "multiauth-cutover-compatibility-linux-gate-r4-20261211",
+  "job": "multiauth-cutover-compatibility-linux-gate-r4-20261211",
+  "origin": "Supersedes records/gate/multiauth-basic-config-migration-linux-gate-r3-20261211.json, which targeted 98c336fa7879552ac0a248b3358fe9ab542320c3.",
+  "phase": "round 4, upgrade readiness, Basic compatibility and rollback",
+  "requirements": [
+    "Match the live fork head, draft pull request and local checkout to 1b5dff43d425eaa967426e904d0ee531e4170b13. Tidy must leave tracked files clean. If a source repair is needed, capture the failure and request a superseding gate at the repaired head.",
+    "Focused core tests must exercise both CLI parsers, version and repeat-migration behavior, a fresh enable falling back to legacy when the capability is missing, and unwrapped set-user, set-property, delete-user and role commands on the single Basic scheme. Run the targeted shell suites for the actual auth CLI.",
+    "Require both Docker rolling methods to run without skips. Record the released Solr 9.11.0 slim image and the image built from this head. For the secured method verify early migration is refused with an old live node and an offline replica host, with byte-for-byte preservation of security.json at each refusal. Verify authenticated distributed reads and the legacy role edit during the mixed stage.",
+    "After all target nodes are ready, verify migration, repeat-migration behavior, password and role edits using legacy payloads, authenticated reads and continued rejection of anonymous or unauthorized requests. Restore the saved legacy file, verify the original credentials and pre-cutover role are restored, and start an old binary on a fresh volume to check that it can read the restored config and serve authenticated requests. This tests security config rollback independently of index downgrade.",
+    "Verify generated CLI docs parity and local Reference Guide links. The root non-test leg excludes the separate guide checks.",
+    "The fail-before test must hit the original at-least-two-schemes error after Jetty starts. A compile or setup error is inconclusive.",
+    "Publish all leg commands, statuses, exact seed, JUnit output, test counts and skips, startup image digests, and Docker logs in a pinned evidence archive with verified checksum. A missing Docker daemon or image blocks the secure upgrade proof."
+  ],
+  "source": {
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "1b5dff43d425eaa967426e904d0ee531e4170b13",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
