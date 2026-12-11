@@ -53,3 +53,9 @@ I like Gus’s format-version suggestion. I’d keep reading unversioned files a
 [Draft PR 5487](https://github.com/apache/solr/pull/5487) was updated at `2026-12-11T15:59:20Z` from “SOLR-18745: Allow a single scheme in MultiAuth rule-based authorization” to “SOLR-18745: Add single-scheme MultiAuth and migrate legacy Basic configs.” The description now covers guarded Basic migration, CLI setup, legacy edit payloads, and the secured rolling-upgrade and rollback test. It links pending round-four verification and records the earlier proof at its tested parent.
 
 GitHub read-back matched the title and description exactly. The PR remained a draft at `1b5dff43d425eaa967426e904d0ee531e4170b13`, which already matched the fork and clean local checkout. The comment and review lists matched the pre-edit snapshot.
+
+## PR description updated for explicit cutover and current-policy rollback
+
+[Draft PR 5487](https://github.com/apache/solr/pull/5487) was updated at `2026-12-11T17:20:20Z` with the user's authorization. The description now explains that fresh enable writes legacy Basic, migration requires `--confirm-upgraded` and controls to prevent older nodes from joining, and `auth rollback` converts the current policy before older binaries start. It records the rollback test's `401` and `403` assertions and links the pending [round-five Linux verification plan](https://github.com/nick-boss-tech/solr/blob/ebd0fd95b9100c794417424e9857f7c76091b543/records/gate/multiauth-safe-cutover-docker-linux-gate-r5-20261211.json).
+
+GitHub read-back matched the submitted body. The PR remained a draft with the same title, discussion, and source head `a1af39ce95daa66afc5b9a57939def45864cfb81`.
