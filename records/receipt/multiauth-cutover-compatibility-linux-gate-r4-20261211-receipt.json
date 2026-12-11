@@ -1,0 +1,71 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-11T17:42:12Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/8933d4a9d2659c765914c88314829ea4160190ef/records/evidence/multiauth-cutover-compatibility-linux-gate-r4-20261211-evidence.tar.gz (SHA-256 875ec0acd7cb4aefed0e2261449e446dc33d4b427d9da0b81faa166cd0442c97)",
+  "exclusions": [
+    "Docker rolling-upgrade and rollback proofs: Docker is not installed or usable on vm2 (no binary, socket, rootless prerequisites or privileges). The secure upgrade proof required by the gate cannot run here.",
+    "catsTests, root check, CLI docs parity, ref-guide link checks and fail-before: not run because the focused core suite fails deterministically at the gate head.",
+    "Root check would have excluded tests and the three separate Antora/guide tasks; not reached."
+  ],
+  "head": "1b5dff43d425eaa967426e904d0ee531e4170b13",
+  "id": "multiauth-cutover-compatibility-linux-gate-r4-20261211-receipt",
+  "job": "multiauth-cutover-compatibility-linux-gate-r4-20261211",
+  "legs": [
+    {
+      "command": "./gradlew tidy",
+      "evidence": "BUILD SUCCESSFUL in 6m 2s; 66 actionable tasks: 36 executed, 30 up-to-date.",
+      "exit_code": 0,
+      "name": "tidy"
+    },
+    {
+      "command": "git diff --exit-code HEAD",
+      "evidence": "Clean at exact head 1b5dff43d425eaa967426e904d0ee531e4170b13.",
+      "exit_code": 0,
+      "name": "tracked-diff-check"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+      "evidence": "21 tests, 1 failure, 0 errors, 0 skipped. Failed: org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax (:solr:core). org.junit.ComparisonFailure: Mapped xBasic challenge expected from first plugin which is BasicAuthPlugin expected:<xBasic realm=\"[solr]\"> but was:<xBasic realm=\"[basicRealm]\">. Reproduced in isolation: same comparison failure, exit code 1. Seed DEC102026; locale doi-IN; timezone ACT; aarch64/Adoptium 21.0.12.1.",
+      "exit_code": 1,
+      "name": "focused-tests"
+    },
+    {
+      "command": "./gradlew :solr:packaging:catsTests --rerun --no-build-cache --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest",
+      "evidence": "Not run: the focused core leg fails deterministically at the gate head, so the remaining non-Docker legs were not started.",
+      "exit_code": null,
+      "name": "catsTests",
+      "status": "not-run"
+    },
+    {
+      "command": "env -u SOLR_END_IMAGE SOLR_BEGIN_IMAGE=solr:9.11.0-slim ./gradlew -p solr/docker dockerRollingUpgradeTest",
+      "evidence": "Blocked, Docker unusable on vm2: no docker/podman/nerdctl binary; /var/run/docker.sock absent; DOCKER_HOST unset; ports 2375/2376 refuse connections; no sudo; non-root uid 1000; no rootless prerequisites. Recorded in docker-availability.txt.",
+      "exit_code": null,
+      "name": "docker-rolling-upgrade-secured",
+      "status": "blocked"
+    },
+    {
+      "command": "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks -Pvalidation.errorprone=true",
+      "evidence": "Not run: the focused core leg fails deterministically at the gate head.",
+      "exit_code": null,
+      "name": "root-check",
+      "status": "not-run"
+    },
+    {
+      "command": "env -u NODE_ENV ./gradlew :solr:solr-ref-guide:checkCliDocsUpToDate :solr:solr-ref-guide:checkSiteLinks",
+      "evidence": "Not run: the focused core leg fails deterministically at the gate head.",
+      "exit_code": null,
+      "name": "cli-docs-and-ref-guide-links",
+      "status": "not-run"
+    },
+    {
+      "command": "Disposable exact-head checkout with MultiAuthRuleBasedAuthorizationPlugin.java restored from base 59b8570c3c312de0ce55dc622813aacd4f0559de; ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin",
+      "evidence": "Not run: the focused core leg fails deterministically at the gate head. Worktree prepared at /workspace/worktrees/multiauth-r4-failbefore.",
+      "exit_code": null,
+      "name": "fail-before",
+      "status": "not-run"
+    }
+  ],
+  "notes": "Gate target 1b5dff43d425eaa967426e904d0ee531e4170b13. Tidy and tracked-diff passed. The focused core leg fails deterministically: the fixture multi_auth_plugin_security.json sets realm basicRealm on the basic scheme, and the head forwards that realm into BasicAuthPlugin, so the AJAX xBasic challenge is realm=\"basicRealm\"; MultiAuthPluginTest.java:479 still asserts the old default realm=\"solr\". A one-line repair (expectedScheme = xBasic realm=\"basicRealm\") was prepared locally as commit e52e37401f74de316df5125cefd15e99ab009006 on top of 1b5dff43 in /workspace/worktrees/multiauth-r4-head and was NOT pushed. During the run the fork/PR branch advanced to a1af39ce95daa66afc5b9a57939def45864cfb81, so the gate head no longer matched the live fork and pull request and this receipt records the run as failed rather than re-targeting. The same stale assertion is present at a1af39ce. Claim multiauth-cutover-compatibility-linux-gate-r4-20261211 lapsed at 2026-12-11T17:32:30Z. Evidence archive contains tidy.log, focused.log, focused-repro.log and docker-availability.txt; local and remote SHA-256 match.",
+  "type": "receipt",
+  "verdict": "failed"
+}
