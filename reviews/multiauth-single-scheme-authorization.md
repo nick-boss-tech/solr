@@ -41,3 +41,9 @@ Gus's versioned-format proposal gives operators a conversion they can validate b
 Upgrading an existing Solr 9 `security.json` would still need a migration step. This PR makes a MultiAuth config with one scheme valid, which gives that migration a working destination.
 
 I like Gus’s format-version suggestion. I’d keep reading unversioned files as legacy and use a separate format marker when Solr writes the new shape. If MultiAuth becomes the default, I’d test that an upgrade preserves the existing users, role mappings, and permissions.
+
+### Reply posted
+
+[Approved upgrade reply](https://github.com/apache/solr/pull/5487#issuecomment-7624908679) posted by `nick-boss-tech` on December 11, 2026 at 15:13:26 UTC. GitHub read-back matched the draft. The PR head at posting was `808095bc246f7f3cfc29410def0e0454548584a4`.
+
+[Eric also asked about making MultiAuth the default throughout the reference guide](https://github.com/apache/solr/pull/5487#issuecomment-7624861928). That separate request was outside the approved reply.
