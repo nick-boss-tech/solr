@@ -1,0 +1,713 @@
+diff --git a/changelog/unreleased/SOLR-16398-move-replica.yml b/changelog/unreleased/SOLR-16398-move-replica.yml
+new file mode 100644
+index 000000000000..e2b0184fb332
+--- /dev/null
++++ b/changelog/unreleased/SOLR-16398-move-replica.yml
+@@ -0,0 +1,7 @@
++title: Move the v2 move-replica command to the replica-specific JAX-RS endpoint
++type: added
++authors:
++  - name: Nick Shanin
++links:
++  - name: SOLR-16398
++    url: https://issues.apache.org/jira/browse/SOLR-16398
+diff --git a/solr/api/src/java/org/apache/solr/client/api/endpoint/MoveReplicaApi.java b/solr/api/src/java/org/apache/solr/client/api/endpoint/MoveReplicaApi.java
+new file mode 100644
+index 000000000000..8a768d3e0377
+--- /dev/null
++++ b/solr/api/src/java/org/apache/solr/client/api/endpoint/MoveReplicaApi.java
+@@ -0,0 +1,40 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.api.endpoint;
++
++import io.swagger.v3.oas.annotations.Operation;
++import io.swagger.v3.oas.annotations.parameters.RequestBody;
++import jakarta.ws.rs.POST;
++import jakarta.ws.rs.Path;
++import jakarta.ws.rs.PathParam;
++import org.apache.solr.client.api.model.MoveReplicaRequestBody;
++import org.apache.solr.client.api.model.MoveReplicaResponse;
++
++@Path("/collections/{collectionName}/shards/{shardName}/replicas/{replicaName}/move")
++public interface MoveReplicaApi {
++  @POST
++  @Operation(
++      summary = "Move a replica to a different node.",
++      tags = {"replicas"})
++  MoveReplicaResponse moveReplica(
++      @PathParam("collectionName") String collectionName,
++      @PathParam("shardName") String shardName,
++      @PathParam("replicaName") String replicaName,
++      @RequestBody(description = "Destination and options for the replica move", required = true)
++          MoveReplicaRequestBody requestBody)
++      throws Exception;
++}
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/MoveReplicaRequestBody.java b/solr/api/src/java/org/apache/solr/client/api/model/MoveReplicaRequestBody.java
+new file mode 100644
+index 000000000000..48a9ee641293
+--- /dev/null
++++ b/solr/api/src/java/org/apache/solr/client/api/model/MoveReplicaRequestBody.java
+@@ -0,0 +1,39 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.api.model;
++
++import com.fasterxml.jackson.annotation.JsonProperty;
++import io.swagger.v3.oas.annotations.media.Schema;
++
++/** Options for moving a replica to a different node. */
++public class MoveReplicaRequestBody {
++  @JsonProperty(required = true)
++  @Schema(description = "The destination Solr node")
++  public String targetNode;
++
++  @JsonProperty
++  @Schema(description = "Wait for the replica on the destination node to become active")
++  public Boolean waitForFinalState;
++
++  @JsonProperty public Integer timeout;
++
++  @JsonProperty public Boolean inPlaceMove;
++
++  @JsonProperty public Boolean followAliases;
++
++  @JsonProperty public String async;
++}
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/MoveReplicaResponse.java b/solr/api/src/java/org/apache/solr/client/api/model/MoveReplicaResponse.java
+new file mode 100644
+index 000000000000..6babebb584e1
+--- /dev/null
++++ b/solr/api/src/java/org/apache/solr/client/api/model/MoveReplicaResponse.java
+@@ -0,0 +1,31 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.api.model;
++
++import com.fasterxml.jackson.annotation.JsonProperty;
++import io.swagger.v3.oas.annotations.media.Schema;
++
++/** Result of a replica move. */
++public class MoveReplicaResponse extends AsyncJerseyResponse {
++  @JsonProperty
++  @Schema(description = "Confirmation of a completed replica move")
++  public String success;
++
++  @JsonProperty
++  @Schema(description = "Reason a replica move could not complete")
++  public String failure;
++}
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/CollectionsHandler.java b/solr/core/src/java/org/apache/solr/handler/admin/CollectionsHandler.java
+index bb3d43d19e59..56c079fa24b9 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/CollectionsHandler.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/CollectionsHandler.java
+@@ -81,7 +81,6 @@
+ import static org.apache.solr.common.params.CollectionParams.SOURCE_NODE;
+ import static org.apache.solr.common.params.CollectionParams.TARGET_NODE;
+ import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
+-import static org.apache.solr.common.params.CommonAdminParams.IN_PLACE_MOVE;
+ import static org.apache.solr.common.params.CommonAdminParams.WAIT_FOR_FINAL_STATE;
+ import static org.apache.solr.common.params.CommonParams.NAME;
+ import static org.apache.solr.common.params.CommonParams.VALUE_LONG;
+@@ -193,7 +192,7 @@
+ import org.apache.solr.handler.admin.api.MigrateDocs;
+ import org.apache.solr.handler.admin.api.MigrateReplicas;
+ import org.apache.solr.handler.admin.api.ModifyCollectionAPI;
+-import org.apache.solr.handler.admin.api.MoveReplicaAPI;
++import org.apache.solr.handler.admin.api.MoveReplica;
+ import org.apache.solr.handler.admin.api.RebalanceLeaders;
+ import org.apache.solr.handler.admin.api.ReloadCollectionAPI;
+ import org.apache.solr.handler.admin.api.RenameCollection;
+@@ -1008,24 +1007,14 @@ collection, propName, new UpdateCollectionPropertyRequestBody(val))
+           return null;
+         }),
+     /**
+-     * V2 equivalent: {@link MoveReplicaAPI} ({@code POST /collections/{collection}} with the {@code
+-     * move-replica} command).
++     * V2 equivalent: {@link MoveReplica} ({@code POST
++     * /collections/{collection}/shards/{shard}/replicas/{replica}/move}).
+      */
+     MOVEREPLICA_OP(
+         MOVEREPLICA,
+         (req, rsp, h) -> {
+-          Map<String, Object> map = copy(req.getParams().required(), null, COLLECTION_PROP);
+-
+-          return copy(
+-              req.getParams(),
+-              map,
+-              CollectionParams.SOURCE_NODE,
+-              TARGET_NODE,
+-              WAIT_FOR_FINAL_STATE,
+-              IN_PLACE_MOVE,
+-              "replica",
+-              "shard",
+-              FOLLOW_ALIASES);
++          MoveReplica.invokeWithV1Params(h.coreContainer, req, rsp);
++          return null;
+         }),
+     DELETENODE_OP(
+         DELETENODE,
+@@ -1214,6 +1203,7 @@ public Collection<Class<? extends JerseyResource>> getJerseyResources() {
+         SplitShard.class,
+         RebalanceLeaders.class,
+         MigrateDocs.class,
++        MoveReplica.class,
+         SyncShard.class,
+         CollectionProperty.class,
+         DeleteNode.class,
+@@ -1230,7 +1220,6 @@ public Collection<Class<? extends JerseyResource>> getJerseyResources() {
+   public Collection<Api> getApis() {
+     final List<Api> apis = new ArrayList<>();
+     apis.addAll(AnnotatedApi.getApis(new ModifyCollectionAPI(this)));
+-    apis.addAll(AnnotatedApi.getApis(new MoveReplicaAPI(this)));
+     return apis;
+   }
+ 
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/MoveReplica.java b/solr/core/src/java/org/apache/solr/handler/admin/api/MoveReplica.java
+new file mode 100644
+index 000000000000..1f11c436c6c4
+--- /dev/null
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/MoveReplica.java
+@@ -0,0 +1,147 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.solr.handler.admin.api;
++
++import static org.apache.solr.common.cloud.ZkStateReader.COLLECTION_PROP;
++import static org.apache.solr.common.cloud.ZkStateReader.REPLICA_PROP;
++import static org.apache.solr.common.cloud.ZkStateReader.SHARD_ID_PROP;
++import static org.apache.solr.common.params.CollectionAdminParams.CALLING_LOCK_ID_HEADER;
++import static org.apache.solr.common.params.CollectionAdminParams.FOLLOW_ALIASES;
++import static org.apache.solr.common.params.CollectionParams.CollectionAction.MOVEREPLICA;
++import static org.apache.solr.common.params.CollectionParams.SOURCE_NODE;
++import static org.apache.solr.common.params.CollectionParams.TARGET_NODE;
++import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
++import static org.apache.solr.common.params.CommonAdminParams.IN_PLACE_MOVE;
++import static org.apache.solr.common.params.CommonAdminParams.TIMEOUT;
++import static org.apache.solr.common.params.CommonAdminParams.WAIT_FOR_FINAL_STATE;
++import static org.apache.solr.handler.admin.CollectionsHandler.DEFAULT_COLLECTION_OP_TIMEOUT;
++import static org.apache.solr.security.PermissionNameProvider.Name.COLL_EDIT_PERM;
++
++import jakarta.inject.Inject;
++import java.util.HashMap;
++import java.util.Map;
++import org.apache.solr.client.api.endpoint.MoveReplicaApi;
++import org.apache.solr.client.api.model.MoveReplicaRequestBody;
++import org.apache.solr.client.api.model.MoveReplicaResponse;
++import org.apache.solr.client.solrj.SolrResponse;
++import org.apache.solr.cloud.api.collections.AdminCmdContext;
++import org.apache.solr.common.SolrException;
++import org.apache.solr.common.cloud.ZkNodeProps;
++import org.apache.solr.common.params.SolrParams;
++import org.apache.solr.core.CoreContainer;
++import org.apache.solr.handler.admin.CollectionsHandler;
++import org.apache.solr.jersey.PermissionName;
++import org.apache.solr.request.SolrQueryRequest;
++import org.apache.solr.response.SolrQueryResponse;
++
++/**
++ * V2 API for moving a replica from one node to another.
++ *
++ * <p>This API (POST /v2/collections/collectionName/shards/shardName/replicas/replicaName/move) is
++ * analogous to the v1 /admin/collections?action=MOVEREPLICA command.
++ */
++public class MoveReplica extends AdminAPIBase implements MoveReplicaApi {
++
++  @Inject
++  public MoveReplica(
++      CoreContainer coreContainer,
++      SolrQueryRequest solrQueryRequest,
++      SolrQueryResponse solrQueryResponse) {
++    super(coreContainer, solrQueryRequest, solrQueryResponse);
++  }
++
++  @Override
++  @PermissionName(COLL_EDIT_PERM)
++  public MoveReplicaResponse moveReplica(
++      String collectionName,
++      String shardName,
++      String replicaName,
++      MoveReplicaRequestBody requestBody)
++      throws Exception {
++    final var response = instantiateJerseyResponse(MoveReplicaResponse.class);
++    final var coreContainer = fetchAndValidateZooKeeperAwareCoreContainer();
++    ensureRequiredParameterProvided(COLLECTION_PROP, collectionName);
++    ensureRequiredParameterProvided(SHARD_ID_PROP, shardName);
++    ensureRequiredParameterProvided(REPLICA_PROP, replicaName);
++    ensureRequiredRequestBodyProvided(requestBody);
++    ensureRequiredParameterProvided(TARGET_NODE, requestBody.targetNode);
++
++    final String resolvedCollection =
++        resolveCollectionName(collectionName, Boolean.TRUE.equals(requestBody.followAliases));
++    final var collection =
++        coreContainer.getZkController().getClusterState().getCollectionOrNull(resolvedCollection);
++    final var shard = collection == null ? null : collection.getSlice(shardName);
++    if (shard == null || shard.getReplica(replicaName) == null) {
++      throw new SolrException(
++          SolrException.ErrorCode.NOT_FOUND,
++          "Replica '" + replicaName + "' was not found in shard '" + shardName + "'.");
++    }
++    recordCollectionForLogAndTracing(resolvedCollection, solrQueryRequest);
++
++    final Map<String, Object> messageProps = new HashMap<>();
++    messageProps.put(COLLECTION_PROP, resolvedCollection);
++    messageProps.put(SHARD_ID_PROP, shardName);
++    messageProps.put(REPLICA_PROP, replicaName);
++    messageProps.put(TARGET_NODE, requestBody.targetNode);
++    insertIfNotNull(messageProps, WAIT_FOR_FINAL_STATE, requestBody.waitForFinalState);
++    insertIfNotNull(messageProps, TIMEOUT, requestBody.timeout);
++    insertIfNotNull(messageProps, IN_PLACE_MOVE, requestBody.inPlaceMove);
++
++    final var remoteResponse =
++        submitRemoteMessageAndHandleAsync(
++            response, MOVEREPLICA, new ZkNodeProps(messageProps), requestBody.async);
++    response.success = (String) remoteResponse.getResponse().get("success");
++    response.failure = (String) remoteResponse.getResponse().get("failure");
++    return response;
++  }
++
++  /** Runs a v1 move with its legacy replica selectors, parameters, and response format. */
++  public static void invokeWithV1Params(
++      CoreContainer coreContainer,
++      SolrQueryRequest solrQueryRequest,
++      SolrQueryResponse solrQueryResponse)
++      throws Exception {
++    final SolrParams params = solrQueryRequest.getParams();
++    final Map<String, Object> messageProps =
++        CollectionsHandler.copy(params.required(), null, COLLECTION_PROP);
++    CollectionsHandler.copy(
++        params,
++        messageProps,
++        SOURCE_NODE,
++        TARGET_NODE,
++        WAIT_FOR_FINAL_STATE,
++        IN_PLACE_MOVE,
++        REPLICA_PROP,
++        SHARD_ID_PROP,
++        FOLLOW_ALIASES);
++
++    final SolrResponse remoteResponse =
++        CollectionsHandler.submitCollectionApiCommand(
++            coreContainer.getZkController(),
++            new AdminCmdContext(
++                MOVEREPLICA,
++                params.get(ASYNC),
++                (String) solrQueryRequest.getContext().get(CALLING_LOCK_ID_HEADER)),
++            new ZkNodeProps(messageProps),
++            DEFAULT_COLLECTION_OP_TIMEOUT);
++    solrQueryResponse.getValues().addAll(remoteResponse.getResponse());
++    if (remoteResponse.getException() != null) {
++      solrQueryResponse.setException(remoteResponse.getException());
++    }
++  }
++}
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/MoveReplicaAPI.java b/solr/core/src/java/org/apache/solr/handler/admin/api/MoveReplicaAPI.java
+deleted file mode 100644
+index 54bc62310b8e..000000000000
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/MoveReplicaAPI.java
++++ /dev/null
+@@ -1,65 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to You under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-package org.apache.solr.handler.admin.api;
+-
+-import static org.apache.solr.client.solrj.SolrRequest.METHOD.POST;
+-import static org.apache.solr.common.params.CollectionAdminParams.COLLECTION;
+-import static org.apache.solr.common.params.CommonParams.ACTION;
+-import static org.apache.solr.handler.ClusterAPI.wrapParams;
+-import static org.apache.solr.security.PermissionNameProvider.Name.COLL_EDIT_PERM;
+-
+-import java.util.HashMap;
+-import java.util.Map;
+-import org.apache.solr.api.Command;
+-import org.apache.solr.api.EndPoint;
+-import org.apache.solr.api.PayloadObj;
+-import org.apache.solr.client.solrj.request.beans.MoveReplicaPayload;
+-import org.apache.solr.common.params.CollectionParams;
+-import org.apache.solr.common.util.Utils;
+-import org.apache.solr.handler.admin.CollectionsHandler;
+-
+-/**
+- * V2 API for moving a collection replica to a different physical node.
+- *
+- * <p>The new API (POST /v2/collections/collectionName {'move-replica': {...}}) is analogous to the
+- * v1 /admin/collections?action=MOVEREPLICA command.
+- *
+- * @see MoveReplicaPayload
+- */
+-@EndPoint(
+-    path = {"/c/{collection}", "/collections/{collection}"},
+-    method = POST,
+-    permission = COLL_EDIT_PERM)
+-public class MoveReplicaAPI {
+-  private static final String V2_MOVE_REPLICA_CMD = "move-replica";
+-
+-  private final CollectionsHandler collectionsHandler;
+-
+-  public MoveReplicaAPI(CollectionsHandler collectionsHandler) {
+-    this.collectionsHandler = collectionsHandler;
+-  }
+-
+-  @Command(name = V2_MOVE_REPLICA_CMD)
+-  public void moveReplica(PayloadObj<MoveReplicaPayload> obj) throws Exception {
+-    final MoveReplicaPayload v2Body = obj.get();
+-    final Map<String, Object> v1Params = Utils.convertToMap(v2Body, new HashMap<>());
+-    v1Params.put(ACTION, CollectionParams.CollectionAction.MOVEREPLICA.toLower());
+-    v1Params.put(COLLECTION, obj.getRequest().getPathTemplateValues().get(COLLECTION));
+-
+-    collectionsHandler.handleRequestBody(wrapParams(obj.getRequest(), v1Params), obj.getResponse());
+-  }
+-}
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/MoveReplicaAPITest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/MoveReplicaAPITest.java
+new file mode 100644
+index 000000000000..0500ada8ae17
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/MoveReplicaAPITest.java
+@@ -0,0 +1,156 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.solr.handler.admin.api;
++
++import org.apache.solr.client.solrj.RemoteSolrException;
++import org.apache.solr.client.solrj.request.CollectionAdminRequest;
++import org.apache.solr.client.solrj.request.ReplicasApi;
++import org.apache.solr.client.solrj.response.RequestStatusState;
++import org.apache.solr.cloud.SolrCloudTestCase;
++import org.apache.solr.common.cloud.Replica;
++import org.junit.After;
++import org.junit.BeforeClass;
++import org.junit.Test;
++
++/** Exercises {@link MoveReplica} through the generated SolrJ client. */
++public class MoveReplicaAPITest extends SolrCloudTestCase {
++
++  @BeforeClass
++  public static void setupCluster() throws Exception {
++    configureCluster(2).addConfig("conf", configset("cloud-minimal")).configure();
++  }
++
++  @After
++  public void deleteCollections() throws Exception {
++    cluster.deleteAllCollections();
++  }
++
++  @Test
++  public void testMoveReplica() throws Exception {
++    final String collection = "v2MoveReplica";
++    final Replica replica = createCollectionAndGetReplica(collection, 1);
++    final String targetNode = otherNode(replica);
++
++    final var request = new ReplicasApi.MoveReplica(collection, "shard1", replica.getName());
++    request.setTargetNode(targetNode);
++    request.setInPlaceMove(false);
++    request.setWaitForFinalState(true);
++    final var response = request.process(cluster.getSolrClient());
++
++    assertEquals(0, response.responseHeader.status);
++    assertNull(response.failure);
++    assertNotNull(response.success);
++    assertTrue(response.success, response.success.contains(targetNode));
++    waitForReplicaOnNode(collection, targetNode);
++  }
++
++  @Test
++  public void testMoveReplicaAsyncThroughAlias() throws Exception {
++    final String collection = "v2MoveReplicaAsync";
++    final String alias = "v2MoveReplicaAlias";
++    final String asyncId = "v2MoveReplicaAsyncId";
++    final Replica replica = createCollectionAndGetReplica(collection, 1);
++    final String targetNode = otherNode(replica);
++    CollectionAdminRequest.createAlias(alias, collection).process(cluster.getSolrClient());
++
++    final var request = new ReplicasApi.MoveReplica(alias, "shard1", replica.getName());
++    request.setTargetNode(targetNode);
++    request.setFollowAliases(true);
++    request.setAsync(asyncId);
++    final var response = request.process(cluster.getSolrClient());
++
++    assertEquals(asyncId, response.requestId);
++    assertEquals(
++        RequestStatusState.COMPLETED,
++        CollectionAdminRequest.requestStatus(asyncId).waitFor(cluster.getSolrClient(), 120));
++    waitForReplicaOnNode(collection, targetNode);
++  }
++
++  @Test
++  public void testV1MovesReplicaByShardAndSourceNode() throws Exception {
++    final String collection = "v1MoveReplicaByShardAndSource";
++    final Replica replica = createCollectionAndGetReplica(collection, 1);
++    final String targetNode = otherNode(replica);
++    final var request =
++        new CollectionAdminRequest.MoveReplica(
++            collection, "shard1", replica.getNodeName(), targetNode);
++    request.setInPlaceMove(false);
++    final var response = request.process(cluster.getSolrClient());
++
++    assertEquals(0, response.getStatus());
++    assertNotNull(response.getResponse().get("success"));
++    waitForReplicaOnNode(collection, targetNode);
++  }
++
++  @Test
++  public void testRequiresTargetNode() throws Exception {
++    final String collection = "v2MoveReplicaMissingTarget";
++    final Replica replica = createCollectionAndGetReplica(collection, 1);
++    final var request = new ReplicasApi.MoveReplica(collection, "shard1", replica.getName());
++
++    final RemoteSolrException exception =
++        expectThrows(RemoteSolrException.class, () -> request.process(cluster.getSolrClient()));
++    assertEquals(400, exception.code());
++    assertTrue(exception.getMessage(), exception.getMessage().contains("targetNode"));
++  }
++
++  @Test
++  public void testRejectsReplicaFromAnotherShard() throws Exception {
++    final String collection = "v2MoveReplicaWrongShard";
++    final Replica replica = createCollectionAndGetReplica(collection, 2);
++    final var request = new ReplicasApi.MoveReplica(collection, "shard2", replica.getName());
++    request.setTargetNode(otherNode(replica));
++
++    final RemoteSolrException exception =
++        expectThrows(RemoteSolrException.class, () -> request.process(cluster.getSolrClient()));
++    assertEquals(404, exception.code());
++    assertTrue(exception.getMessage(), exception.getMessage().contains(replica.getName()));
++    assertTrue(exception.getMessage(), exception.getMessage().contains("shard2"));
++    waitForReplicaOnNode(collection, replica.getNodeName());
++  }
++
++  private static Replica createCollectionAndGetReplica(String collection, int shards)
++      throws Exception {
++    CollectionAdminRequest.createCollection(collection, "conf", shards, 1)
++        .process(cluster.getSolrClient());
++    cluster.waitForActiveCollection(collection, shards, shards);
++    return getCollectionState(collection).getSlice("shard1").iterator().next();
++  }
++
++  private static String otherNode(Replica replica) {
++    return cluster.getJettySolrRunners().stream()
++        .map(jetty -> jetty.getNodeName())
++        .filter(node -> !node.equals(replica.getNodeName()))
++        .findFirst()
++        .orElseThrow();
++  }
++
++  private static void waitForReplicaOnNode(String collection, String targetNode) {
++    waitForState(
++        "Expected the only shard1 replica to be active on " + targetNode,
++        collection,
++        c ->
++            c != null
++                && c.getSlice("shard1").getReplicas().size() == 1
++                && c.getSlice("shard1").getReplicas().stream()
++                    .allMatch(
++                        r ->
++                            r.getNodeName().equals(targetNode)
++                                && r.getState() == Replica.State.ACTIVE));
++  }
++}
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/V2CollectionAPIMappingTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/V2CollectionAPIMappingTest.java
+index 73a61ed9a92d..696591b49f1c 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/V2CollectionAPIMappingTest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/V2CollectionAPIMappingTest.java
+@@ -51,7 +51,6 @@ public class V2CollectionAPIMappingTest extends V2ApiMappingTest<CollectionsHand
+   public void populateApiBag() {
+     final CollectionsHandler collectionsHandler = getRequestHandler();
+     apiBag.registerObject(new ModifyCollectionAPI(collectionsHandler));
+-    apiBag.registerObject(new MoveReplicaAPI(collectionsHandler));
+   }
+ 
+   @Override
+@@ -91,33 +90,4 @@ public void testModifyCollectionAllProperties() throws Exception {
+     assertEquals("bar", v1Params.get("property.foo"));
+     assertEquals(456, v1Params.getPrimitiveInt("property.baz"));
+   }
+-
+-  @Test
+-  public void testMoveReplicaAllProperties() throws Exception {
+-    final SolrParams v1Params =
+-        captureConvertedV1Params(
+-            "/collections/collName",
+-            "POST",
+-            "{ 'move-replica': {"
+-                + "'sourceNode': 'someSourceNode', "
+-                + "'targetNode': 'someTargetNode', "
+-                + "'replica': 'someReplica', "
+-                + "'shard': 'someShard', "
+-                + "'waitForFinalState': true, "
+-                + "'timeout': 123, "
+-                + "'inPlaceMove': true, "
+-                + "'followAliases': true "
+-                + "}}");
+-
+-    assertEquals(CollectionParams.CollectionAction.MOVEREPLICA.lowerName, v1Params.get(ACTION));
+-    assertEquals("collName", v1Params.get(COLLECTION));
+-    assertEquals("someSourceNode", v1Params.get("sourceNode"));
+-    assertEquals("someTargetNode", v1Params.get("targetNode"));
+-    assertEquals("someReplica", v1Params.get("replica"));
+-    assertEquals("someShard", v1Params.get("shard"));
+-    assertTrue(v1Params.getPrimitiveBool("waitForFinalState"));
+-    assertEquals(123, v1Params.getPrimitiveInt("timeout"));
+-    assertTrue(v1Params.getPrimitiveBool("inPlaceMove"));
+-    assertTrue(v1Params.getPrimitiveBool("followAliases"));
+-  }
+ }
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc
+index 6c3fd63a56b2..590660d7cee6 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc
+@@ -301,7 +301,9 @@ If this command is interrupted or times out before the ADDREPLICA operation prod
+ Timeouts do not cancel the ADDREPLICA, and will result in extra shards.
+ In case of shared filesystems the `dataDir` will be reused.
+ 
+-If this command is used on a collection where more than one replica from the same shard exists on the same node, and the `shard` and `sourceNode` parameters match more than one replica, the replica selected is not deterministic (currently it's random).
++The v2 API takes the collection, shard, and replica names in the URL.
++The v1 API can also select a replica by `shard` and `sourceNode`.
++If those parameters match more than one replica, Solr selects one at random.
+ 
+ [tabs#movereplica-request]
+ ======
+@@ -336,14 +338,9 @@ V2 API::
+ 
+ [source,bash]
+ ----
+-curl 'http://localhost:8983/api/collections/techproducts' -H 'Content-Type: application/json' -d '
+-  {
+-    "move-replica":{
+-      "replica":"core_node6",
+-      "targetNode": "localhost:8983_solr"
+-    }
+-  }
+-'
++curl 'http://localhost:8983/api/collections/techproducts/shards/shard1/replicas/core_node6/move' \
++  -H 'Content-Type: application/json' \
++  -d '{"targetNode": "localhost:8983_solr"}'
+ ----
+ 
+ *Output*
+@@ -388,7 +385,7 @@ The name of the destination node.
+ |Optional |Default: none
+ |===
+ +
+-The name of the node that contains the replica to move.
++For v1, the name of the node that contains the replica to move.
+ This parameter is required unless `replica` is specified.
+ If `replica` is specified this parameter is ignored.
+ 
+@@ -399,9 +396,9 @@ If `replica` is specified this parameter is ignored.
+ |Optional |Default: none
+ |===
+ +
+-The name of the shard for which a replica should be moved.
+-This parameter is required unless `replica` is specified.
+-If `replica` is specified, this parameter is ignored.
++The name of the shard to which the replica belongs.
++In v2, specify the shard in the URL.
++In v1, the shard is required when selecting a replica by `sourceNode`.
+ 
+ `replica`::
+ +
+@@ -412,7 +409,17 @@ If `replica` is specified, this parameter is ignored.
+ +
+ The name of the replica to move, e.g., `core_node1`, not its core name.
+ See xref:getting-started:solr-glossary.adoc#replica[Replica].
+-This parameter is required unless `shard` and `sourceNode` are specified, however this parameter has precedence over those two parameters.
++In v2, specify the replica in the URL.
++In v1, `replica` takes precedence over `shard` and `sourceNode`.
++
++`waitForFinalState`::
+++
++[%autowidth,frame=none]
++|===
++|Optional |Default: `false`
++|===
+++
++Set to `true` to wait for the replica on the destination node to become active.
+ 
+ `timeout`::
+ +

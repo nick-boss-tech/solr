@@ -1,0 +1,57 @@
+🤖 *AI text below* 🤖
+
+[SOLR-16398](https://issues.apache.org/jira/browse/SOLR-16398)
+
+## What happens today
+
+**The v2 API exposes Move Replica as a command on the collection.**
+
+Clients send a `move-replica` object to `POST /api/collections/{collection}`. The legacy handler converts that object to v1 parameters and forwards the request to the Collections API. [Legacy handler](https://github.com/nick-boss-tech/solr/blob/f7a583a096e90650795400bc1f2b670000afa256/solr/core/src/java/org/apache/solr/handler/admin/api/MoveReplicaAPI.java#L43-L64)
+
+## What this change does
+
+**Move Replica gets a replica-specific JAX-RS endpoint with a typed request and response.**
+
+V2 callers use `POST /api/collections/{collection}/shards/{shard}/replicas/{replica}/move` and supply `targetNode` in the JSON body. Solr returns HTTP 400 for a missing `targetNode` and HTTP 404 when the replica does not belong to the shard in the URL. The reference guide shows the new request. [JAX-RS implementation](https://github.com/nick-boss-tech/solr/blob/3aab55b5ad73019ac35f14ecf82a0a9c20f2042b/solr/core/src/java/org/apache/solr/handler/admin/api/MoveReplica.java#L68-L111)
+
+V1 `MOVEREPLICA` still accepts a replica name or a `shard` and `sourceNode` pair. Its adapter forwards the async ID and returns the original command response or exception. [V1 adapter](https://github.com/nick-boss-tech/solr/blob/3aab55b5ad73019ac35f14ecf82a0a9c20f2042b/solr/core/src/java/org/apache/solr/handler/admin/api/MoveReplica.java#L113-L145)
+
+## Proof
+
+**All five Move Replica API tests passed, and the wrong-shard test caught the deliberately weakened validation.**
+
+<details>
+<summary>Round 3 Linux verification at 3aab55b5ad73019ac35f14ecf82a0a9c20f2042b</summary>
+
+Run on December 8, 2026 with JDK 21 and seed `16398DEC082026`. Across six suites, 23 tests passed with zero failures or errors.
+
+| Suite | Result |
+| --- | --- |
+| `MoveReplicaAPITest` | 5 passed |
+| `MoveReplicaTest` | 2 passed |
+| `V2CollectionAPIMappingTest` | 1 passed |
+| `SplitShardAPITest` | 5 passed |
+| `TestRebalanceLeaders` | 5 passed, 1 `@Nightly` case skipped in normal mode |
+| `MigrateRouteKeyTest` | 5 passed |
+
+OpenAPI generation confirmed the new route, the typed request and response, and required `targetNode`. API and core compilation with Error Prone, changelog validation, `tidy` with a clean tracked tree, and the root non-test check including Spotless all passed.
+
+In a disposable checkout at the tested commit, changing the replica lookup from the named shard to the whole collection let a wrong-shard request through. `testRejectsReplicaFromAnotherShard` then failed because the expected `RemoteSolrException` was missing.
+
+[Gate receipt and exact commands](https://github.com/nick-boss-tech/solr/blob/ab3c463d1bb6bc5174d1dbfb48505c0b10096c37/records/receipt/solr-16398-move-replica-linux-gate-r3-20261208-receipt.json) · [Evidence archive with JUnit XML and generated OpenAPI](https://raw.githubusercontent.com/nick-boss-tech/solr/e9725d39dbab9ac916155de33b8d330f2a9c85ec/artifacts/solr-16398-move-replica-linux-gate-r3-20261208-evidence.tar.gz)
+
+</details>
+
+## Related work
+
+**This follows the JAX-RS migrations for Split Shard, Rebalance Leaders, and Migrate Docs.** [Split Shard](https://github.com/apache/solr/pull/5265) · [Rebalance Leaders and Migrate Docs](https://github.com/apache/solr/pull/5284)
+
+The open `waitForFinalState` PR changes how collection commands choose the default. This migration forwards the value when the caller supplies it. [Related PR](https://github.com/apache/solr/pull/4783)
+
+## Limits
+
+**Verification covered the focused suites and root non-test checks.** The run excluded the ref-guide site build and link checks, and Docker-dependent tests. It checked the guide’s example path against the generated OpenAPI route.
+
+[Changelog fragment](https://github.com/nick-boss-tech/solr/blob/3aab55b5ad73019ac35f14ecf82a0a9c20f2042b/changelog/unreleased/SOLR-16398-move-replica.yml)
+
+*AI-generated description. Nick Shanin directed the work and takes responsibility for this contribution.*
