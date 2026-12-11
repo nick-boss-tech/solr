@@ -1,0 +1,88 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-11T19:45:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/eb36ce775aaed50e8d5ccf8daf1bee106ab1498c/records/evidence/multiauth-rollback-policy-docker-linux-gate-r7-20261211-evidence.tar.gz (SHA-256 785af561d438b79827ad9bb216f4365b7430d9a6050876a4b53603a1a35d7ab1)",
+  "exclusions": [
+    "Both rolling Docker methods and every runtime assertion inside them (mixed-version shard response, permission ID stability, 401/403 after rollback, fresh Solr 9 checks): Docker is not installed or usable on vm2.",
+    "The gate environment requires a Docker-capable host and says hosts without Docker must leave the assignment open; the owner directed this host to run the non-Docker legs and record the blocker instead.",
+    "Rolling Docker image digests for solr:9.11.0-slim and the exact-head image: unavailable because no image was pulled."
+  ],
+  "head": "4c402a8ed83793e5678a22edd499c07112737319",
+  "id": "multiauth-rollback-policy-docker-linux-gate-r7-20261211-receipt",
+  "job": "multiauth-rollback-policy-docker-linux-gate-r7-20261211",
+  "legs": [
+    {
+      "command": "docker info --format '{{.ServerVersion}}'",
+      "evidence": "No docker binary on vm2 and no /var/run/docker.sock; the gate requires a Docker-capable host, so both rolling Docker methods could not run. See docker-environment.txt.",
+      "exit_code": null,
+      "name": "docker-precheck",
+      "status": "blocked"
+    },
+    {
+      "command": "./gradlew tidy",
+      "evidence": "BUILD SUCCESSFUL at 4c402a8ed837; also run after each repair commit. Source unchanged by tidy.",
+      "exit_code": 0,
+      "name": "tidy",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --exit-code HEAD",
+      "evidence": "Clean at 4c402a8ed837.",
+      "exit_code": 0,
+      "name": "tracked-diff-check",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+      "evidence": "At pinned gate head 83e48187: 30 tests, 3 failures. SecurityConfHandlerTest.testStaleAuthenticationEditConflictsDuringMigration and ...DuringRollback and MultiAuthPluginTest.testSingleBasicMultiAuthRejectsOtherSchemesWhenAnonymousAllowed all threw IllegalStateException: No users configured yet. At least one user must be configured in security.json. Seed DEC102026.",
+      "exit_code": 1,
+      "name": "focused-tests-pinned-head",
+      "status": "failed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+      "evidence": "BUILD SUCCESSFUL at 4c402a8ed837: 30 tests, 0 failures, 0 errors, 0 skipped. Per class: AuthToolPicocliTest 9, AuthToolTest 9, SecurityConfHandlerTest 3, BasicAuthStandaloneTest 2, MultiAuthPluginTest 7. Seed DEC102026.",
+      "exit_code": 0,
+      "name": "focused-tests",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:packaging:catsTests --rerun --no-build-cache --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest",
+      "evidence": "BUILD SUCCESSFUL: AuthTest 4 tests with 2 platform-conditional skips (invalid-boolean option cases) and BasicAuthTest 5 tests, 0 failures. Run at 193206f0; both test sources are unchanged from 83e48187 through 4c402a8e.",
+      "exit_code": 0,
+      "name": "catsTests",
+      "status": "passed"
+    },
+    {
+      "command": "env -u SOLR_END_IMAGE SOLR_BEGIN_IMAGE=solr:9.11.0-slim ./gradlew -p solr/docker dockerRollingUpgradeTest",
+      "evidence": "Not run: no Docker daemon on this host. The secured and unsecured rolling methods, mixed-version shard participation, permission rollback and old-binary denial checks therefore have no runtime evidence.",
+      "exit_code": null,
+      "name": "docker-rolling-upgrade",
+      "status": "blocked"
+    },
+    {
+      "command": "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks -Pvalidation.errorprone=true",
+      "evidence": "BUILD SUCCESSFUL at 4c402a8ed837. Repairs were required on the way: validateSourcePatterns (core: diamond with var in AuthTool/AuthToolTest, missing assumeWorkingMockito; docker: diamond with var in RollingUpgradeTest), ecjLintTest (unused static import) and forbiddenApisTest (String#formatted default locale). All fixed in commits c519a87, 193206f0, 242dd837 and 4c402a8e.",
+      "exit_code": 0,
+      "name": "root-check",
+      "status": "passed"
+    },
+    {
+      "command": "env -u NODE_ENV ./gradlew :solr:solr-ref-guide:checkCliDocsUpToDate :solr:solr-ref-guide:checkSiteLinks",
+      "evidence": "BUILD SUCCESSFUL. Run at 193206f0; no guide or CLI reference source changed afterwards, so it covers 4c402a8e.",
+      "exit_code": 0,
+      "name": "cli-docs-and-ref-guide-links",
+      "status": "passed"
+    },
+    {
+      "command": "Disposable checkout at 4c402a8ed837 with solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java restored from base 59b8570c; ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin",
+      "evidence": "Expected failure reproduced: org.apache.solr.common.SolrException: Invalid config: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin requires at least two schemes! at MultiAuthRuleBasedAuthorizationPlugin.init line 66. Only the guard file differed from head; seed DEC102026.",
+      "exit_code": 1,
+      "name": "fail-before",
+      "status": "passed"
+    }
+  ],
+  "notes": "Pinned gate head 83e48187 is not gate-clean: the new focused tests configure Basic schemes with no users and fail 3/30, and validateSourcePatterns fails in core and docker. Repairs were pushed to the fork branch as b5d0e228 (credentials), c519a87 (diamond var and assumeWorkingMockito), 193206f0 (docker test diamond var), 242dd837 (unused import) and 4c402a8e (fixed-locale formatting); the branch head is now 4c402a8e. Gate requirement 1 says a repair needs a new gate for the repaired head; this receipt records the pinned-head failure and the repaired-head evidence, and a fresh gate record is needed to certify 4c402a8e. The non-Docker legs all pass at the repaired head. Docker absence keeps the verdict incomplete.",
+  "type": "receipt",
+  "verdict": "incomplete"
+}
