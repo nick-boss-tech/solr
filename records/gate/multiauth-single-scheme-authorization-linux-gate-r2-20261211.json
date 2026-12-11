@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "59b8570c3c312de0ce55dc622813aacd4f0559de",
+  "commands": [
+    "./gradlew tidy",
+    "git diff --exit-code HEAD",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+    "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks -Pvalidation.errorprone=true",
+    "Fail-before leg in a separate disposable checkout of 808095bc246f7f3cfc29410def0e0454548584a4: run git restore --source=59b8570c3c312de0ce55dc622813aacd4f0559de --worktree -- solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java. Confirm the resulting diff is limited to that production file and retain the new fixture and test. Run ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin"
+  ],
+  "created_utc": "2026-12-11T15:17:12.067Z",
+  "environment": "Linux gate host with a supported Solr JDK and Python. Use a clean detached checkout and serialize Gradle per host.",
+  "id": "multiauth-single-scheme-authorization-linux-gate-r2-20261211",
+  "job": "multiauth-single-scheme-authorization-linux-gate-r2-20261211",
+  "origin": "Supersedes records/gate/multiauth-single-scheme-authorization-linux-gate-r1-20261210.json for the submission head. Round 1 evidence remains tied to parent 457c7f50147a19b04d6b61ca0b374615514d4709.",
+  "phase": "round 2, exact draft PR head",
+  "requirements": [
+    "Verify the live fork branch, the draft PR head and the checkout all match 808095bc246f7f3cfc29410def0e0454548584a4 before running. Claim this assignment on a capable Linux host.",
+    "Tidy must leave the tracked tree clean. Report any required source or formatting changes and request a superseding gate at the resulting pushed head.",
+    "Run both focused suites. The single-scheme test must exercise an admin role edit, persisted scheme-local role and HTTP 403 for a non-admin. Report results for the existing multi-scheme coverage and standalone Basic Auth.",
+    "For fail-before, require the original at-least-two-schemes rejection after Jetty starts. A compile error, harness setup failure or skipped test does not satisfy this leg. Publish the causal log and JUnit result.",
+    "Record the command, exit code, logs, counts and skips for each leg, including Error Prone settings and seed. State the Antora and Docker exclusions. Publish JUnit XML and a pinned evidence archive with verified SHA-256. The receipt must name this exact source head.",
+    "Use the gate evidence branch for any evidence artifacts. Record results on coordination-v3. The gate concerns verification of the current draft."
+  ],
+  "source": {
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "808095bc246f7f3cfc29410def0e0454548584a4",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
