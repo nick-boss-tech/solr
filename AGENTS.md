@@ -19,3 +19,7 @@
   and keep the work open.
 - Branch publication does not authorize changes to upstream branches or posts,
   edits, or submissions to PRs, issues, or other external channels.
+
+A task is complete once all durable work artifacts have been pushed and the
+remote paths verified. For standalone PR reviews and scans without an assigned
+artifact branch, use the fork's [`code-review` archive](https://github.com/nick-boss-tech/solr/tree/code-review/reviews).

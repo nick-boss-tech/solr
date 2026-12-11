@@ -39,3 +39,5 @@ again by a new claim naming the lapsed one.
 
 Read WORKFLOW.md for the state machine, the escalation test, and gate
 requirements.
+
+Follow [AGENTS.md](AGENTS.md) to publish work artifacts before handoff.
