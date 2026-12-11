@@ -1,0 +1,35 @@
+{
+  "author_host": "windows-codex",
+  "base": "59b8570c3c312de0ce55dc622813aacd4f0559de",
+  "commands": [
+    "./gradlew tidy",
+    "git diff --exit-code HEAD",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+    "./gradlew :solr:packaging:catsTests --rerun --no-build-cache --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest",
+    "env -u SOLR_END_IMAGE SOLR_BEGIN_IMAGE=solr:9.11.0-slim ./gradlew -p solr/docker dockerRollingUpgradeTest",
+    "./gradlew check -x test -Prefguide.include=false -x :solr:solr-ref-guide:buildLocalAntoraSite -x :solr:solr-ref-guide:buildLocalSite -x :solr:solr-ref-guide:checkSiteLinks -Pvalidation.errorprone=true",
+    "env -u NODE_ENV ./gradlew :solr:solr-ref-guide:checkCliDocsUpToDate :solr:solr-ref-guide:checkSiteLinks",
+    "Fail-before in a separate disposable checkout at 98c336fa7879552ac0a248b3358fe9ab542320c3: git restore --source=59b8570c3c312de0ce55dc622813aacd4f0559de --worktree -- solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java. Confirm only the original authorization guard file is restored. Run ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin"
+  ],
+  "created_utc": "2026-12-11T15:40:50.385Z",
+  "environment": "Linux host capable of Solr builds and Gradle, with working Docker, registry and package access, supported Java, and Python. Run the proof legs in sequence.",
+  "id": "multiauth-basic-config-migration-linux-gate-r3-20261211",
+  "job": "multiauth-basic-config-migration-linux-gate-r3-20261211",
+  "origin": "Supersedes records/gate/multiauth-single-scheme-authorization-linux-gate-r2-20261211.json at prior draft head 808095bc246f7f3cfc29410def0e0454548584a4.",
+  "phase": "round 3, migration and secured rolling upgrade",
+  "requirements": [
+    "Use a clean checkout at 98c336fa7879552ac0a248b3358fe9ab542320c3. Match it to both the published fork ref and the draft PR head before running. Keep the tree clean on the positive legs and post a new gate if a change is required.",
+    "Core focus must cover both CLI parsers, version checks and idempotence, the existing security edit handler, and both single-scheme and standalone Basic behavior.",
+    "The targeted packaging tests must exercise actual bin/solr Basic enable/use/disable with the new bundled configuration.",
+    "Require both Docker rolling methods to run without skips, from the released Solr 9.11.0 slim image to the image built from the source head. Record both image IDs or digests. During the secured roll, legacy config remains readable, anonymous requests receive 401 and the authenticated reader receives 403 for an admin edit. After the last node is upgraded, run the migration and prove authentication, authorization, collection reads, and role-edit propagation. Retrying migration should report that MultiAuth is already in use.",
+    "Root check excludes tests and standalone guide tasks for separate execution. Verify generated CLI docs parity and Reference Guide links in the guide leg. Check the migrated Basic examples render and the links reach the documented upgrade procedure.",
+    "Require fail-before rejection with the original at-least-two-schemes diagnostic after Jetty starts. A setup or compile failure is inconclusive.",
+    "Record per-leg commands, exits, test counts and skips, JUnit XML, Docker logs, seed, and any environment conditions. Publish a pinned archive and verified checksum. An unavailable Docker daemon or missing Docker image is a blocker for rolling proof."
+  ],
+  "source": {
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "98c336fa7879552ac0a248b3358fe9ab542320c3",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
