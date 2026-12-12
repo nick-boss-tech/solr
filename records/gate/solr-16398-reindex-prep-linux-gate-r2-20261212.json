@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = fc8afa79b3e078b323a1aa79e61b234978130f80 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.cloud.ReindexCollectionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test"
+  ],
+  "created_utc": "2026-12-12T16:35:00Z",
+  "environment": "Linux, JDK 21, fresh dedicated checkout of the assigned fork branch, clean workspace. Run legs in order; stop and report on failure. Follow host lock, timeout, resource and heartbeat rules. Do not repair source during the gate.",
+  "id": "solr-16398-reindex-prep-linux-gate-r2-20261212",
+  "job": "solr-16398-reindex-prep-linux-gate-r2-20261212",
+  "origin": "Supersedes solr-16398-reindex-prep-linux-gate-r1-20261212",
+  "phase": "reindex preparation round 2",
+  "requirements": [
+    "Verify fork ref, full source head and clean checkout; round-one results do not cover this head.",
+    "Tidy must leave no tracked changes; report required formatting repairs rather than pushing.",
+    "Generate clients and compile with Error Prone; verify the reindex request and response models, including async ID and status.",
+    "Run the complete named test class with fresh XML; report count, failures, errors and skips. Require v2 success, status, async ID, existing-target failure with reason, and query, fields, router and layout coverage as well as the existing v1 tests.",
+    "Run module checks with tests excluded, reporting exclusions and failures; no silent scope reductions.",
+    "Archive logs, exact commands, exit codes, XML and generated artifacts in pinned evidence, and write an exact-head receipt listing every leg. No upstream comments or PR operations."
+  ],
+  "source": {
+    "branch": "solr-16398-reindex-prep",
+    "head": "fc8afa79b3e078b323a1aa79e61b234978130f80",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
