@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 079fcf5ec9912e3fbc58998926509655756f4a96 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreElectionV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2PermissionTest --tests org.apache.solr.handler.admin.api.V2NodeAPIMappingTest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test"
+  ],
+  "created_utc": "2026-12-12T19:22:36Z",
+  "environment": "Linux, JDK 21 and a fresh dedicated checkout. Run legs sequentially, heartbeat before each leg, and stop on failure. Report any tidy or source repair needed without changing the branch.",
+  "id": "solr-16398-core-election-sync-linux-r6-20261212",
+  "job": "solr-16398-core-election-sync-linux-r6-20261212",
+  "origin": "Supersedes solr-16398-core-election-sync-linux-r5-20261212",
+  "phase": "core election and shard sync follow-up review r6",
+  "requirements": [
+    "Verify the current fork ref, pinned source commit and clean checkout. Inspect generated OpenAPI and SolrJ classes for both routes and async placement. Tidy must leave tracked files unchanged.",
+    "Check required JSON body and fields. Verify sync and async rejoin replace the shard election znode and mismatched identity leaves it intact. Standalone rejoin must fail before task creation while the v1 command preserves its no-op result.",
+    "Confirm real two-replica shard sync and observe peer operations in the logs, async completion and missing-core failure, v2 404 versus v1 and legacy command no-op, configured permission boundaries, and the existing rebalance path. The two replicas start in sync; do not claim repair of a divergent replica from this test.",
+    "Record fresh JUnit XML counts for each class and report all skips, failures, errors and setup failures. A skipped focused test is not a pass. Archive exact commands, logs, JUnit XML and relevant generated artifacts. Post a receipt with every leg and pinned evidence."
+  ],
+  "source": {
+    "branch": "solr-16398-core-election-sync-prep",
+    "head": "079fcf5ec9912e3fbc58998926509655756f4a96",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
