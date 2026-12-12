@@ -1,0 +1,19 @@
+# Review: PR 5411 async subrequest failure lookup
+
+Reviewed 2026-12-12. **Finding: an earlier async failure can make a later migration step skip its own wait.** This is a source-traced failure path, not an executed reproduction. [PR](https://github.com/apache/solr/pull/5411) is open, head `33ac838adbca1106a46c73a85f1842cdab02ec2b`; base and merge base `5ecca7a5102752720954f623a483014a2377437c`. GitHub reports conflicts with the current base.
+
+## Finding: accumulated failures are not scoped to the current request
+
+[The new lookup](https://github.com/apache/solr/blob/33ac838adbca1106a46c73a85f1842cdab02ec2b/solr/core/src/java/org/apache/solr/cloud/api/collections/CollectionHandlingUtils.java#L822-L845) consults the shared `results.failure` map by `nodeName/coreNodeName`. That identifies a core, not a particular async request or tracker. A failure from an earlier phase with that same key is indistinguishable from a failed submission in the current phase.
+
+A concrete supported caller is async MIGRATE. [MigrateCmd](https://github.com/apache/solr/blob/33ac838adbca1106a46c73a85f1842cdab02ec2b/solr/core/src/java/org/apache/solr/cloud/api/collections/MigrateCmd.java#L218-L239) sends REQUESTBUFFERUPDATES to the target leader; [later phases](https://github.com/apache/solr/blob/33ac838adbca1106a46c73a85f1842cdab02ec2b/solr/core/src/java/org/apache/solr/cloud/api/collections/MigrateCmd.java#L459-L500) send MERGEINDEXES and REQUESTAPPLYUPDATES to that same replica and reuse the same `results`. MIGRATE [supports an async request ID](https://github.com/apache/solr/blob/33ac838adbca1106a46c73a85f1842cdab02ec2b/solr/solr-ref-guide/modules/deployment-guide/pages/collection-management.adoc#L1106-L1112).
+
+If the first submission succeeds but its polled async status is failed, `waitForAsyncCallsToComplete` adds the failure to `results`. `abortOnError` only throws for a submission response exception; it does not throw for that polled status. The caller continues. If later submissions succeed, the new lookup still sees the old failure under that replica's key and skips polling their distinct async IDs. MIGRATE can then proceed to apply updates and delete its temporary collection without having waited for the merge or apply operation. The prior slash-splitting lookup did not match that flat replica key, so it continued polling those later requests. This does not prove a particular data-loss outcome: the earlier failure already makes the migration unsuccessful, and the effect of racing cleanup with a still-running merge depends on timing and core-admin behavior. But it can leave submitted work running during cleanup and obscure its result, a material recovery risk.
+
+Recommend tying the skip decision to failures of the current submitted request/async ID, or ensuring an earlier terminal failure aborts the operation before another phase is sent. Preserve the intended benefit of not polling a subrequest whose own submission failed. Add a regression covering shared results across phases and a same-key later successful submission, plus the current test's distinct-key continuation. This needs Linux execution and a maintainer decision on failure propagation; no test was run here.
+
+## Remaining assessment
+
+The original lookup indeed treats the slash-containing flat key as a path, and changing `return` to `continue` prevents one failed subrequest from abandoning unrelated later waits. The new unit tests cover that direct case with two distinct keys but not stale results from an earlier tracker. No duplicate public finding was present in the captured discussion; an earlier reviewer approved and the author added the requested continuation test.
+
+All listed core and Gradle checks were successful at capture; their detailed logs were not independently inspected. The PR is currently conflicting with main. No tests, compilation or formatting were run for this review on Windows, and no upstream review or comment was posted.
