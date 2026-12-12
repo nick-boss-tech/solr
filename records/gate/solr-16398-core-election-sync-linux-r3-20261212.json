@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 1d49d12b45f2cdda505ff40bd5737add9aaa4b12 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreElectionSyncParametersTest --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest --tests org.apache.solr.handler.admin.api.V2NodeAPIMappingTest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test"
+  ],
+  "created_utc": "2026-12-12T17:11:13Z",
+  "environment": "Linux, JDK 21, fresh dedicated checkout, clean workspace. Execute legs in order; stop and report on failure. Follow host lock, timeout, resource and heartbeat rules. Do not repair source during this gate.",
+  "id": "solr-16398-core-election-sync-linux-r3-20261212",
+  "job": "solr-16398-core-election-sync-linux-r3-20261212",
+  "origin": "Supersedes solr-16398-core-commands-prep-linux-gate-r2-20261212",
+  "phase": "election migration review repair round 3",
+  "requirements": [
+    "Verify fork ref, full source head and clean checkout; all old receipts are stale for this head.",
+    "Tidy must leave no tracked changes; report required repairs without pushing.",
+    "Generate clients and compile with Error Prone; inspect the generated OpenAPI and the relevant generated client request and async fields.",
+    "Verify each required election field is reported with HTTP 400, a valid generated-client election request and shard sync route, preserved node/core mappings and operation parameter isolation.",
+    "For every test leg collect fresh XML and record per-class test counts, failures, errors and skips. Report exclusions and execution mode; never treat a setup failure as an assertion result.",
+    "Archive logs, exact commands, exit codes, XML and generated OpenAPI/client artifacts; write an exact-head receipt for every leg and include a pinned evidence link. No upstream PR or comment."
+  ],
+  "source": {
+    "branch": "solr-16398-core-election-sync-prep",
+    "head": "1d49d12b45f2cdda505ff40bd5737add9aaa4b12",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
