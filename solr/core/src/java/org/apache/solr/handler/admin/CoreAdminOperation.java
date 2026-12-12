@@ -62,6 +62,7 @@ import org.apache.solr.handler.admin.api.CreateCore;
 import org.apache.solr.handler.admin.api.GetNodeCommandStatus;
 import org.apache.solr.handler.admin.api.ReloadCore;
 import org.apache.solr.handler.admin.api.RenameCore;
+import org.apache.solr.handler.admin.api.RequestCoreRecovery;
 import org.apache.solr.handler.admin.api.SwapCores;
 import org.apache.solr.handler.admin.api.UnloadCore;
 import org.apache.solr.handler.api.V2ApiUtils;
@@ -151,20 +152,11 @@ public enum CoreAdminOperation implements CoreAdminOp {
   REQUESTRECOVERY_OP(
       REQUESTRECOVERY,
       it -> {
-        final SolrParams params = it.req.getParams();
-        final String cname = params.required().get(CoreAdminParams.CORE);
-        log().info("It has been requested that we recover: core=" + cname);
-
-        try (SolrCore core = it.handler.coreContainer.getCore(cname)) {
-          if (core != null) {
-            // This can take a while, but doRecovery is already async so don't worry about it here
-            core.getUpdateHandler()
-                .getSolrCoreState()
-                .doRecovery(it.handler.coreContainer, core.getCoreDescriptor());
-          } else {
-            throw new SolrException(ErrorCode.BAD_REQUEST, "Unable to locate core " + cname);
-          }
-        }
+        String coreName = it.req.getParams().required().get(CoreAdminParams.CORE);
+        var api =
+            new RequestCoreRecovery(
+                it.req, it.rsp, it.handler.coreContainer, it.handler.getCoreAdminAsyncTracker());
+        V2ApiUtils.squashIntoSolrResponseWithoutHeader(it.rsp, api.recover(coreName));
       }),
   REQUESTSYNCSHARD_OP(REQUESTSYNCSHARD, new RequestSyncShardOp()),
 
@@ -235,7 +227,9 @@ public enum CoreAdminOperation implements CoreAdminOp {
         } else {
           log()
               .warn(
-                  "zkController is null in CoreAdminHandler.handleRequestInternal:REJOINLEADERELECTION. No action taken.");
+                  "zkController is null in"
+                      + " CoreAdminHandler.handleRequestInternal:REJOINLEADERELECTION. No action"
+                      + " taken.");
         }
       }),
   BACKUPCORE_OP(BACKUPCORE, new BackupCoreOp()),

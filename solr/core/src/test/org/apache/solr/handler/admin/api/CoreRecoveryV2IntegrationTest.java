@@ -17,10 +17,16 @@
 
 package org.apache.solr.handler.admin.api;
 
+import java.time.Duration;
 import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrRequest;
+import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.CoresApi;
+import org.apache.solr.client.solrj.request.NodeApi;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.cloud.SolrCloudTestCase;
+import org.apache.solr.common.util.TimeSource;
+import org.apache.solr.util.TimeOut;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -43,6 +49,80 @@ public class CoreRecoveryV2IntegrationTest extends SolrCloudTestCase {
   @Test
   public void testRequestCoreRecoveryIsRouted() throws Exception {
     assertFailure("/cores/missingCore/request-recovery", "{}", "Unable to locate core");
+  }
+
+  @Test
+  public void testPrepareRecoveryRequiresValidStateAndReplica() throws Exception {
+    final String collection = "v2RecoveryValidation";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    final var replica = getCollectionState(collection).getSlice("shard1").getLeader();
+    final String path = "/cores/" + replica.getCoreName() + "/prep-recovery";
+    for (String payload :
+        new String[] {
+          "{}",
+          "{\"coreNodeName\":\"" + replica.getName() + "\"}",
+          "{\"coreNodeName\":\"" + replica.getName() + "\",\"state\":\"invalid\"}",
+          "{\"coreNodeName\":\"" + replica.getName() + "\",\"state\":\"active\",\"checkLive\":true}"
+        }) {
+      final var error =
+          expectThrows(
+              RemoteSolrException.class,
+              () -> request(path, payload).process(cluster.getSolrClient()));
+      assertEquals(payload, 400, error.code());
+    }
+  }
+
+  @Test
+  public void testGeneratedRecoveryRoutesOnExistingCore() throws Exception {
+    final String collection = "v2RecoverySuccess";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    final var replica = getCollectionState(collection).getSlice("shard1").getLeader();
+    final var prepare = new CoresApi.PrepareCoreRecovery(replica.getCoreName());
+    prepare.setCoreNodeName(replica.getName());
+    prepare.setNodeName(replica.getNodeName());
+    prepare.setState("active");
+    prepare.setCheckLive(true);
+    prepare.setOnlyIfLeader(true);
+    assertNotNull(prepare.process(cluster.getSolrClient()));
+    assertNotNull(
+        request(
+                "/cores/" + replica.getCoreName(),
+                "{\"prep-recovery\":{\"coreNodeName\":\""
+                    + replica.getName()
+                    + "\",\"state\":\"active\"}}")
+            .process(cluster.getSolrClient()));
+
+    final String prepId = "prep-" + random().nextLong();
+    prepare.setAsync(prepId);
+    assertEquals(prepId, prepare.process(cluster.getSolrClient()).requestId);
+    waitForTask(prepId);
+
+    final var recovery = new CoresApi.RequestCoreRecovery(replica.getCoreName());
+    final String recoveryId = "recovery-" + random().nextLong();
+    recovery.setAsync(recoveryId);
+    assertEquals(recoveryId, recovery.process(cluster.getSolrClient()).requestId);
+    waitForTask(recoveryId);
+    cluster.waitForActiveCollection(collection, 1, 1);
+  }
+
+  private static void waitForTask(String id) throws Exception {
+    new TimeOut(Duration.ofSeconds(60), TimeSource.NANO_TIME)
+        .waitFor(
+            "Task did not complete",
+            () -> {
+              try {
+                final var status =
+                    new NodeApi.GetCommandStatus(id).process(cluster.getSolrClient());
+                assertNotEquals("failed", status.status);
+                return "completed".equals(status.status);
+              } catch (Exception e) {
+                throw new AssertionError(e);
+              }
+            });
   }
 
   private static V2Request request(String path, String payload) {

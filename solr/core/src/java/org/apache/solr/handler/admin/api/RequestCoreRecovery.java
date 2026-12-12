@@ -16,20 +16,16 @@
  */
 package org.apache.solr.handler.admin.api;
 
-import static org.apache.solr.common.params.CommonParams.ACTION;
 import static org.apache.solr.common.params.CoreAdminParams.CORE;
 import static org.apache.solr.security.PermissionNameProvider.Name.CORE_EDIT_PERM;
 
 import jakarta.inject.Inject;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
 import org.apache.solr.client.api.endpoint.RequestCoreRecoveryApi;
 import org.apache.solr.client.api.model.AsyncJerseyResponse;
-import org.apache.solr.common.params.CoreAdminParams;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.core.CoreContainer;
+import org.apache.solr.core.SolrCore;
 import org.apache.solr.handler.admin.CoreAdminHandler;
-import org.apache.solr.handler.admin.CoreAdminOperation;
 import org.apache.solr.jersey.PermissionName;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
@@ -55,11 +51,20 @@ public class RequestCoreRecovery extends CoreAdminAPIBase implements RequestCore
   public AsyncJerseyResponse requestCoreRecovery(String coreName, String asyncId) throws Exception {
     ensureRequiredParameterProvided(CORE, coreName);
 
-    final Map<String, Object> v1Params = new HashMap<>();
-    v1Params.put(
-        ACTION, CoreAdminParams.CoreAdminAction.REQUESTRECOVERY.name().toLowerCase(Locale.ROOT));
-    v1Params.put(CORE, coreName);
+    final var response = instantiateJerseyResponse(AsyncJerseyResponse.class);
+    response.requestId = asyncId;
+    return runCoreTask(response, coreName, asyncId, "requestrecovery", () -> recover(coreName));
+  }
 
-    return invokeCoreAdminAction(v1Params, CoreAdminOperation.REQUESTRECOVERY_OP, asyncId);
+  public AsyncJerseyResponse recover(String coreName) {
+    try (SolrCore core = coreContainer.getCore(coreName)) {
+      if (core == null)
+        throw new SolrException(
+            SolrException.ErrorCode.BAD_REQUEST, "Unable to locate core " + coreName);
+      core.getUpdateHandler()
+          .getSolrCoreState()
+          .doRecovery(coreContainer, core.getCoreDescriptor());
+      return new AsyncJerseyResponse();
+    }
   }
 }

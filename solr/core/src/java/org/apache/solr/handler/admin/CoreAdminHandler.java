@@ -196,13 +196,6 @@ public class CoreAdminHandler extends RequestHandlerBase implements PermissionNa
 
   @Override
   public void handleRequestBody(SolrQueryRequest req, SolrQueryResponse rsp) throws Exception {
-    handleRequestBody(req, rsp, null);
-  }
-
-  /** Execute a specific core operation for an API that has already selected it. */
-  public void handleRequestBody(
-      SolrQueryRequest req, SolrQueryResponse rsp, CoreAdminOperation selectedOperation)
-      throws Exception {
     // Make sure the cores is enabled
     try {
       CoreContainer cores = getCoreContainer();
@@ -213,11 +206,8 @@ public class CoreAdminHandler extends RequestHandlerBase implements PermissionNa
       final String taskId = req.getParams().get(CommonAdminParams.ASYNC);
 
       // Pick the action
-      final String action =
-          selectedOperation == null
-              ? req.getParams().get(ACTION, STATUS.toString()).toLowerCase(Locale.ROOT)
-              : selectedOperation.action.toString().toLowerCase(Locale.ROOT);
-      CoreAdminOp op = selectedOperation == null ? opMap.get(action) : selectedOperation;
+      final String action = req.getParams().get(ACTION, STATUS.toString()).toLowerCase(Locale.ROOT);
+      CoreAdminOp op = opMap.get(action);
       if (op == null) {
         throw new SolrException(
             SolrException.ErrorCode.BAD_REQUEST, "Unsupported operation: " + action);
@@ -322,11 +312,13 @@ public class CoreAdminHandler extends RequestHandlerBase implements PermissionNa
     final List<Api> apis = new ArrayList<>();
     apis.addAll(AnnotatedApi.getApis(new RejoinLeaderElectionAPI(this)));
     apis.addAll(AnnotatedApi.getApis(new OverseerOperationAPI(this)));
+    // Internal APIs
     apis.addAll(AnnotatedApi.getApis(new RequestCoreRecoveryAPI(this)));
     apis.addAll(AnnotatedApi.getApis(new PrepareCoreRecoveryAPI(this)));
     apis.addAll(AnnotatedApi.getApis(new RequestApplyCoreUpdatesAPI(this)));
     apis.addAll(AnnotatedApi.getApis(new RequestSyncShardAPI(this)));
     apis.addAll(AnnotatedApi.getApis(new RequestBufferUpdatesAPI(this)));
+
     return apis;
   }
 

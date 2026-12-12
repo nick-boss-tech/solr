@@ -21,7 +21,6 @@ import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.QueryParam;
 import org.apache.solr.client.api.model.AsyncJerseyResponse;
 import org.apache.solr.client.api.model.PrepareCoreRecoveryRequestBody;
 
@@ -29,12 +28,11 @@ import org.apache.solr.client.api.model.PrepareCoreRecoveryRequestBody;
 public interface PrepareCoreRecoveryApi {
   @POST
   @Operation(
-      summary = "Prepare a core to recover by buffering updates.",
+      summary = "Wait for a replica to reach the requested recovery state.",
       tags = {"cores"})
   AsyncJerseyResponse prepareCoreRecovery(
       @PathParam("coreName") String coreName,
       @RequestBody(description = "Recovery preparation parameters")
-          PrepareCoreRecoveryRequestBody requestBody,
-      @QueryParam("async") String asyncId)
+          PrepareCoreRecoveryRequestBody requestBody)
       throws Exception;
 }

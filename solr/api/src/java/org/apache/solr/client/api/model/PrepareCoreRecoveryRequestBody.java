@@ -17,17 +17,29 @@
 package org.apache.solr.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public class PrepareCoreRecoveryRequestBody {
-  @JsonProperty public String nodeName;
+  @JsonProperty
+  @Schema(description = "Replica node name; required when checkLive is provided")
+  public String nodeName;
 
-  @JsonProperty public String coreNodeName;
+  @JsonProperty
+  @Schema(description = "Replica core node name", requiredMode = Schema.RequiredMode.REQUIRED)
+  public String coreNodeName;
 
-  @JsonProperty public String state;
+  @JsonProperty
+  @Schema(
+      description = "Desired replica state",
+      requiredMode = Schema.RequiredMode.REQUIRED,
+      allowableValues = {"active", "down", "recovering", "recovery_failed"})
+  public String state;
 
   @JsonProperty public Boolean checkLive;
 
   @JsonProperty public Boolean onlyIfLeader;
 
   @JsonProperty public Boolean onlyIfLeaderActive;
+
+  @JsonProperty public String async;
 }
