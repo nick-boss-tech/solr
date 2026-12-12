@@ -193,6 +193,7 @@ import org.apache.solr.handler.admin.api.MigrateDocs;
 import org.apache.solr.handler.admin.api.MigrateReplicas;
 import org.apache.solr.handler.admin.api.ModifyCollectionAPI;
 import org.apache.solr.handler.admin.api.MoveReplica;
+import org.apache.solr.handler.admin.api.NodeRolesAPI;
 import org.apache.solr.handler.admin.api.RebalanceLeaders;
 import org.apache.solr.handler.admin.api.ReloadCollectionAPI;
 import org.apache.solr.handler.admin.api.RenameCollection;
@@ -1204,6 +1205,7 @@ public class CollectionsHandler extends RequestHandlerBase implements Permission
         RebalanceLeaders.class,
         MigrateDocs.class,
         MoveReplica.class,
+        NodeRolesAPI.class,
         SyncShard.class,
         CollectionProperty.class,
         DeleteNode.class,
