@@ -29,7 +29,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /** Checks the authorization boundary of the migrated node/core mutations. */
-public class CoreV2PermissionTest extends SolrCloudTestCase {
+public class CoreElectionSyncV2PermissionTest extends SolrCloudTestCase {
   private static final String PASSWORD = "pwd";
 
   @BeforeClass
