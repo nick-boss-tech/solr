@@ -13,6 +13,8 @@ SOLR-12937: [ChildDocTransformer sort and start](https://github.com/apache/solr/
 
 This is a follow-up to the review at `933bd6cdb27406a9d7258444b666d8f942b16773`. The PR's only earlier finding was the empty-page failure described below. The maintainer approval visible on the PR is also from that earlier head, before the current push.
 
+The author also addressed David Smiley's later request to prefer HPPC native maps: the current head replaces the boxed maps with HPPC maps, and the author recorded the change in the [inline thread](https://github.com/apache/solr/pull/5483#discussion_r4883855208).
+
 ## Code assessment
 
 - **Correctness.** The current code follows SOLR-12937's paging contract: `sort` and `start` select matched descendants as one list, and the returned hierarchy retains ancestors without counting them toward `limit`. Sort by score and negative `start` are rejected. I found no additional actionable issue in the current diff.
