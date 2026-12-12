@@ -35,6 +35,12 @@ For example, when a child field formerly contained its parent's score, preservin
 
 Make the question proportionate. Ask only when the answer can change the review decision or design. A demonstrably broken documented contract can be reported directly. A speculative use case or an unimportant style preference does not automatically deserve a public thread. If the author has already responded or changed the code, refresh the discussion and acknowledge their work; do not pose an obsolete choice or imply the change must be undone. Correct an AI-generated finding candidly when its scenario may be contrived, while keeping established behavior and uncertainty accurate.
 
+## Offer a second pass on the draft
+
+Once Nick has been shown a review or comment draft, including a pending review staged in GitHub, offer an optional second pass focused on the premise and ambiguity. For example: “Would you like a second pass on the assumptions, realistic use, and maintainer decisions before this is submitted?” If he accepts, reconsider the draft against the real entry point, defaults, contract, evidence, alternative explanations and strongest maintainer objection. Check whether the proposed wording presents the actual choices and accurately distinguishes observations from uncertain user needs. Report any changed finding, recommendation or remaining limit, and revise the draft if needed.
+
+This is an additional opportunity to review, not a replacement for the initial premise check. If Nick already requested the second pass, do it without asking again. An explicit instruction to submit an approved comment remains authorization to act; do not impose another approval or hold. If a review or comment is already public, identify it as published and offer a reassessment rather than describing it as a pending draft. A later public clarification still needs the applicable authorization, and an existing draft-review hold still applies.
+
 Before public posting, refresh the head, diff and discussion. Check that the comment adds value and matches the established claim. If new evidence weakens an existing public finding, promptly tell the user, record the reassessment, and propose a correction or clarification. Follow the workspace's public-write authorization rules; do not silently edit, resolve or post a follow-up without authorization.
 
 ## Worked example: score context in the child transformer

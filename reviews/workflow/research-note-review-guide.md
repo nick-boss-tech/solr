@@ -245,6 +245,18 @@ defect contingent on a speculative policy discussion. Where AI-generated
 analysis produced a contrived scenario or overstated its premise, say so when
 correcting the record rather than implying demonstrated customer demand.
 
+After presenting a review or comment draft to Nick, including a staged pending
+review, offer one optional second pass on its premises, plausible use,
+ambiguities, strongest maintainer objections and relevant choices. For example:
+“Would you like a second pass on the assumptions and maintainer decisions
+before this is submitted?” If he asks for the pass, do it and report findings,
+changes and limits. If he already requested it, proceed without asking again.
+Do not turn the offer into a new mandatory approval or override a direct
+instruction to submit an approved comment. If the comment is already public,
+say so and offer a reassessment of the published review; any public correction
+still follows the workspace's authorization rules. Continue to apply the normal
+premise checks before the first draft.
+
 Before treating a patch or an additional test as useful, make a good-faith
 case against it. Check the current code and issue history for an existing fix,
 an intentional constraint, a mistaken reproduction, or a competing approach.
