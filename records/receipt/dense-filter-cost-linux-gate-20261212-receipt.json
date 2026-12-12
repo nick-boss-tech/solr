@@ -1,0 +1,57 @@
+{
+  "author_host": "vm2",
+  "base": "58e6083eaae1d39e7c0f1e20e6b2daf8a4e83745",
+  "created_utc": "2026-12-12T16:45:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/a1446e411601838554e9d6183588374a36d9375d/records/evidence/dense-filter-cost-linux-gate-20261212-evidence.tar.gz (SHA-256 f43fea0566198cea5e308d888fd1594dfa1b23b87b7649bfd64ecf7b532ccaeb)",
+  "gate": "dense-filter-cost-linux-gate-20261212",
+  "head": "0609aec69ddb75b8cfea2263b6645296a23a7651",
+  "id": "dense-filter-cost-linux-gate-20261212-receipt",
+  "job": "dense-filter-cost-linux-gate-20261212",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC12026CAFEBABE --tests org.apache.solr.search.TestDocSet && git diff --exit-code HEAD",
+      "evidence": "Exit 0 at PR head 0609aec6. BUILD SUCCESSFUL in 7m 11s; TestDocSet 6 tests, 0 failures, 0 errors, 0 skipped. Tracked tree clean. Fresh JUnit XML is junit/TEST-org.apache.solr.search.TestDocSet.xml.",
+      "exit_code": 0,
+      "name": "testdocset-head",
+      "status": "passed"
+    },
+    {
+      "command": "curl fixture; git hash-object --no-filters DenseFilterConjunctionCost.java; cp fixture to base and head; git show HEAD:KnnFilteredSearch.java and HEAD:cloud-minimal/conf/schema.xml into base; git status",
+      "evidence": "Fixture hash matched 2322e9c93797a5c8fe4d6e89c8e8d4d3b9d2e414 and is identical on both revisions. Base worktree differs from 58e6083e only by the untracked fixture, the untracked PR KnnFilteredSearch.java and the cloud-minimal schema copied from the head; head differs from 0609aec6 only by the untracked fixture. No production file differs from its commit (revisions.txt, overlay.log).",
+      "exit_code": 0,
+      "name": "fixture-and-overlay",
+      "status": "passed"
+    },
+    {
+      "command": "./jmh.sh '.*DenseFilterConjunctionCost\\.(scoreConjunction|scanRunEndsAtWindowStarts)$' -p docs=65536,262144,1048576,4194304 -p shape=CONTIGUOUS,FRAGMENTED -f 3 -wi 3 -i 5 -w 1s -r 1s -t 1 -bm avgt -tu ms -prof gc -foe true -rf json -rff evidence/base-dense.json",
+      "evidence": "Exit 0 at base 58e6083e. 16 benchmark configs (4 sizes x 2 shapes x 2 benchmarks), 3 forks each, 48 setup validations. Every setup printed scorer=DenseConjunctionBulkScorer docBase=1 with hits=(docs/64)*31 equal for both shapes at each size. Raw JSON base-dense.json, log base-dense.log.",
+      "exit_code": 0,
+      "name": "dense-base",
+      "status": "passed"
+    },
+    {
+      "command": "./jmh.sh '.*DenseFilterConjunctionCost\\.(scoreConjunction|scanRunEndsAtWindowStarts)$' -p docs=65536,262144,1048576,4194304 -p shape=CONTIGUOUS,FRAGMENTED -f 3 -wi 3 -i 5 -w 1s -r 1s -t 1 -bm avgt -tu ms -prof gc -foe true -rf json -rff evidence/head-dense.json",
+      "evidence": "Exit 0 at head 0609aec6. 16 benchmark configs, 3 forks each, 48 setup validations with the same hit counts. Full-scorer head/base: 0.174, 0.174, 0.176, 0.167, 0.195, 0.162, 0.289, 0.162 (5.7x to 6.2x faster except 3.5x at 4M contiguous). Direct probe head/base CONTIGUOUS 5.9 -> 19.3 -> 68.3 -> 282.4 and FRAGMENTED 1.85 -> 1.85 -> 1.54 -> 1.50. Score errors <= 2.1%. Raw JSON head-dense.json, log head-dense.log, tables dense-summary.md.",
+      "exit_code": 0,
+      "name": "dense-head",
+      "status": "passed"
+    },
+    {
+      "command": "./jmh.sh '.*KnnFilteredSearch\\.knnWithFilter$' -p numDocs=500000 -p density=50,90,99 -f 2 -wi 3 -i 5 -w 2s -r 2s -t 4 -bm thrpt -tu s -jvmArgsAppend '-Dsolr.bench.seed=549220261212' -prof gc -foe true -rf json -rff evidence/base-knn.json",
+      "evidence": "Exit 0 at base 58e6083e. 500000 docs, 4-dimensional vectors, seed 549220261212, 4 workers, 2 forks. Base: 916.75 / 726.11 / 753.05 ops/s at 50/90/99%. CI half-width 12.7-30.4%. Raw JSON base-knn.json, log base-knn.log.",
+      "exit_code": 0,
+      "name": "knn-base",
+      "status": "passed"
+    },
+    {
+      "command": "./jmh.sh '.*KnnFilteredSearch\\.knnWithFilter$' -p numDocs=500000 -p density=50,90,99 -f 2 -wi 3 -i 5 -w 2s -r 2s -t 4 -bm thrpt -tu s -jvmArgsAppend '-Dsolr.bench.seed=549220261212' -prof gc -foe true -rf json -rff evidence/head-knn.json",
+      "evidence": "Exit 0 at head 0609aec6. Head: 2749.79 / 2944.48 / 2920.25 ops/s at 50/90/99%, ratios 3.00 / 4.06 / 3.88. CI half-width 26.2-37.3% (noisy); every head fork exceeds every base fork per density, so the direction is reliable but the magnitude is not. Allocation 5-15% lower at head. Raw JSON head-knn.json, log head-knn.log, table knn-summary.md.",
+      "exit_code": 0,
+      "name": "knn-head",
+      "status": "passed"
+    }
+  ],
+  "notes": "Measurement complete: setup validation passed at both revisions, all dense scorer and direct-probe cases and all KNN densities completed, and every leg exited 0. Findings, recorded as measured rather than as gate failures: (1) the new BitDocSet docIDRunEnd path is much slower on long contiguous runs, growing 5.9x, 19.3x, 68.3x and 282.4x base at 64k/256k/1M/4M docs while the fragmented control stays near 1.5-1.9x, so long-run probe cost grows far faster with leaf size than the fragmented control; (2) the full conjunction scorer is still 3.5-6.2x faster at head in every case, but its contiguous/fragmented cost ratio rises from 1.01 at 64k to 1.82 at 4M (base stays ~1.02), so head's gain erodes on the longest runs as well; (3) filtered KNN throughput is 3.0-4.1x higher at head but with 21-37% score error, too noisy for a precise ratio. Host vm2 is aarch64, 4 cores, JDK Temurin 21.0.12.1+1; the 4-thread KNN runs saturate it, so absolute values are host-specific. Evidence archive pinned at coordination-v3 commit a1446e411601 with the SHA-256 above, verified after download.",
+  "type": "receipt",
+  "verdict": "passed"
+}
