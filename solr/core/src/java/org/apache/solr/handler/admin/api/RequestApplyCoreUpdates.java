@@ -16,23 +16,22 @@
  */
 package org.apache.solr.handler.admin.api;
 
-import static org.apache.solr.common.params.CommonParams.ACTION;
 import static org.apache.solr.common.params.CoreAdminParams.NAME;
 import static org.apache.solr.security.PermissionNameProvider.Name.CORE_EDIT_PERM;
 
 import jakarta.inject.Inject;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
+import java.util.concurrent.Future;
 import org.apache.solr.client.api.endpoint.RequestApplyCoreUpdatesApi;
 import org.apache.solr.client.api.model.CoreUpdateBufferResponse;
-import org.apache.solr.common.params.CoreAdminParams;
+import org.apache.solr.common.SolrException;
+import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.core.CoreContainer;
+import org.apache.solr.core.SolrCore;
 import org.apache.solr.handler.admin.CoreAdminHandler;
-import org.apache.solr.handler.admin.CoreAdminOperation;
 import org.apache.solr.jersey.PermissionName;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
+import org.apache.solr.update.UpdateLog;
 
 /**
  * V2 API for the v1 /admin/cores?action=requestapplyupdates command.
@@ -57,21 +56,41 @@ public class RequestApplyCoreUpdates extends CoreAdminAPIBase
       throws Exception {
     ensureRequiredParameterProvided(NAME, coreName);
 
-    final Map<String, Object> v1Params = new HashMap<>();
-    v1Params.put(
-        ACTION,
-        CoreAdminParams.CoreAdminAction.REQUESTAPPLYUPDATES.name().toLowerCase(Locale.ROOT));
-    v1Params.put(NAME, coreName);
-
-    final var operationResponse = new SolrQueryResponse();
-    invokeCoreAdminAction(
-        v1Params, CoreAdminOperation.REQUESTAPPLYUPDATES_OP, asyncId, operationResponse);
     final var response = instantiateJerseyResponse(CoreUpdateBufferResponse.class);
     response.requestId = asyncId;
-    if (asyncId == null) {
-      response.core = (String) operationResponse.getValues().get("core");
-      response.status = (String) operationResponse.getValues().get("status");
+    return runCoreTask(response, coreName, asyncId, "requestapplyupdates", () -> apply(coreName));
+  }
+
+  private CoreUpdateBufferResponse apply(String coreName) throws Exception {
+    try (SolrCore core = coreContainer.getCore(coreName)) {
+      if (core == null)
+        throw new SolrException(
+            SolrException.ErrorCode.BAD_REQUEST, "Core [" + coreName + "] not found");
+      UpdateLog updateLog = core.getUpdateHandler().getUpdateLog();
+      if (updateLog.getState() != UpdateLog.State.BUFFERING) {
+        throw new SolrException(
+            SolrException.ErrorCode.SERVER_ERROR, "Core " + coreName + " not in buffering state");
+      }
+      Future<UpdateLog.RecoveryInfo> future = updateLog.applyBufferedUpdates();
+      var result = new CoreUpdateBufferResponse();
+      result.core = coreName;
+      if (future == null) {
+        result.status = "EMPTY_BUFFER";
+        return result;
+      }
+      if (future.get().failed)
+        throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, "Replay failed");
+      coreContainer.getZkController().publish(core.getCoreDescriptor(), Replica.State.ACTIVE);
+      result.status = "BUFFER_APPLIED";
+      return result;
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw e;
+    } catch (SolrException e) {
+      throw e;
+    } catch (Exception e) {
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR, "Could not apply buffered updates", e);
     }
-    return response;
   }
 }

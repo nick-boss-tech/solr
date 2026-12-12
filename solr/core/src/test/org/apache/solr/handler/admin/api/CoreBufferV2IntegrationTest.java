@@ -200,6 +200,29 @@ public class CoreBufferV2IntegrationTest extends SolrCloudTestCase {
     new CoresApi.RequestApplyCoreUpdates(coreName).process(cluster.getSolrClient());
   }
 
+  @Test
+  public void testAsyncMissingCoreFails() throws Exception {
+    final String requestId = "missing-buffer-" + random().nextLong();
+    final var request = new CoresApi.RequestBufferUpdates("missingCore");
+    request.setAsync(requestId);
+    assertEquals(requestId, request.process(cluster.getSolrClient()).requestId);
+    final var status = new AtomicReference<GetNodeCommandStatusResponse>();
+    new TimeOut(Duration.ofSeconds(60), TimeSource.NANO_TIME)
+        .waitFor(
+            "Missing core task did not fail",
+            () -> {
+              try {
+                status.set(
+                    new NodeApi.GetCommandStatus(requestId).process(cluster.getSolrClient()));
+                assertNotEquals("completed", status.get().status);
+                return "failed".equals(status.get().status);
+              } catch (Exception e) {
+                throw new AssertionError(e);
+              }
+            });
+    assertTrue(String.valueOf(status.get().response).contains("does not exist"));
+  }
+
   private static V2Request request(String path, String payload) {
     return new V2Request.Builder(path)
         .withMethod(SolrRequest.METHOD.POST)
