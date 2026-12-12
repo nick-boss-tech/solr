@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = b6e22d7dba6fb50b06cc4db7ea019133f878bd09 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test"
+  ],
+  "created_utc": "2026-12-12T19:22:36Z",
+  "environment": "Linux, JDK 21 and a fresh dedicated checkout. Run legs sequentially, heartbeat before each leg, and stop on failure. Report any tidy or source repair needed without changing the branch.",
+  "id": "solr-16398-core-recovery-linux-r5-20261212",
+  "job": "solr-16398-core-recovery-linux-r5-20261212",
+  "origin": "Supersedes solr-16398-core-recovery-linux-r4-20261212",
+  "phase": "core recovery follow-up review r5",
+  "requirements": [
+    "Verify the current fork ref, pinned source commit and clean checkout. Inspect generated OpenAPI and SolrJ classes for both routes and async placement. Tidy must leave tracked files unchanged.",
+    "Verify both generated SolrJ routes against cloud and standalone instances. Check required JSON body, replica/state and conditional nodeName validation, prepared and missing cores, v2 404 versus v1 400, and standalone rejection before task creation.",
+    "Require successful sync request-recovery and observe the worker start. Confirm async request acknowledgement and task completion; the command status records dispatch, not recovery completion. Run the real v1 recovery neighbors and permission coverage.",
+    "Record fresh JUnit XML counts for each class and report all skips, failures, errors and setup failures. A skipped focused test is not a pass. Archive exact commands, logs, JUnit XML and relevant generated artifacts. Post a receipt with every leg and pinned evidence."
+  ],
+  "source": {
+    "branch": "solr-16398-core-recovery-prep",
+    "head": "b6e22d7dba6fb50b06cc4db7ea019133f878bd09",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
