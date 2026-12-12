@@ -1,0 +1,33 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 326ff0f6d22187de6d190a13df4b10eadb4e14e8 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.ReindexCollectionTest --tests org.apache.solr.cloud.ReindexCollectionErrorResponseTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.cloud.ReindexCollectionTest --tests org.apache.solr.cloud.ReindexCollectionErrorResponseTest",
+    "./gradlew :solr:core:check :solr:api:check -x test"
+  ],
+  "created_utc": "2026-12-12T17:11:13Z",
+  "environment": "Linux, JDK 21, fresh dedicated checkout, clean workspace. Execute legs in order; stop and report on failure. Follow host lock, timeout, resource and heartbeat rules. Do not repair source during this gate.",
+  "id": "solr-16398-reindex-linux-r3-20261212",
+  "job": "solr-16398-reindex-linux-r3-20261212",
+  "origin": "Supersedes solr-16398-reindex-prep-linux-gate-r2-20261212",
+  "phase": "reindex migration review repair round 3",
+  "requirements": [
+    "Verify fork ref, full source head and clean checkout; all old receipts are stale for this head.",
+    "Tidy must leave no tracked changes; report required repairs without pushing.",
+    "Generate clients and compile with Error Prone; inspect the generated OpenAPI and the relevant generated client request and async fields.",
+    "Run both modes explicitly. Verify v2 async existing-target failure is FAILED with the reason and aborted status, normal async success, v1 behavior, sync HTTP 500 includes reason and reindexStatus, query/fields/router/layout, and cleanup. Error-response class suppresses SSL.",
+    "For every test leg collect fresh XML and record per-class test counts, failures, errors and skips. Report exclusions and execution mode; never treat a setup failure as an assertion result.",
+    "Archive logs, exact commands, exit codes, XML and generated OpenAPI/client artifacts; write an exact-head receipt for every leg and include a pinned evidence link. No upstream PR or comment."
+  ],
+  "source": {
+    "branch": "solr-16398-reindex-prep",
+    "head": "326ff0f6d22187de6d190a13df4b10eadb4e14e8",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
