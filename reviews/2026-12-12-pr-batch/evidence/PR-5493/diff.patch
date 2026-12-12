@@ -1,0 +1,147 @@
+diff --git a/changelog/unreleased/SOLR-18744-log-update-repeated-commands.yml b/changelog/unreleased/SOLR-18744-log-update-repeated-commands.yml
+new file mode 100644
+index 00000000000..884c18c798f
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18744-log-update-repeated-commands.yml
+@@ -0,0 +1,9 @@
++title: >
++  The update log line counts its delete-by-query limit (maxNumToLog) per delete-by-query, instead of stopping early when the request has other commands. A request with several delete-by-query, commit or rollback commands no longer fails when tests run with the SimpleOrderedMap unique-key assertion.
++type: fixed
++authors:
++  - name: Ivan Šarić
++    nick: isaric
++links:
++  - name: SOLR-18744
++    url: https://issues.apache.org/jira/browse/SOLR-18744
+diff --git a/solr/core/src/java/org/apache/solr/update/processor/LogUpdateProcessorFactory.java b/solr/core/src/java/org/apache/solr/update/processor/LogUpdateProcessorFactory.java
+index 18db21611b2..b0a3c01b8d3 100644
+--- a/solr/core/src/java/org/apache/solr/update/processor/LogUpdateProcessorFactory.java
++++ b/solr/core/src/java/org/apache/solr/update/processor/LogUpdateProcessorFactory.java
+@@ -22,7 +22,6 @@
+ import java.util.List;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.NamedList;
+-import org.apache.solr.common.util.SimpleOrderedMap;
+ import org.apache.solr.request.SolrQueryRequest;
+ import org.apache.solr.response.SolrQueryResponse;
+ import org.apache.solr.update.AddUpdateCommand;
+@@ -75,6 +74,7 @@ static class LogUpdateProcessor extends UpdateRequestProcessor {
+ 
+     int numAdds;
+     int numDeletes;
++    private int numDeleteByQueriesLogged;
+ 
+     // hold on to the added list for logging and the response
+     private List<String> adds;
+@@ -98,7 +98,8 @@ public LogUpdateProcessor(
+       // (ryan) maybe?  I added it mostly to show that it *can* be configurable
+       slowUpdateThresholdMillis = factory.slowUpdateThresholdMillis;
+ 
+-      this.toLog = new SimpleOrderedMap<>();
++      // keys repeat: there is one entry per delete-by-query, commit, rollback and merge command
++      this.toLog = new NamedList<>();
+     }
+ 
+     @Override
+@@ -145,11 +146,12 @@ public void processDelete(DeleteUpdateCommand cmd) throws IOException {
+           deletes.add(msg);
+         }
+       } else {
+-        if (toLog.size() < maxNumToLog) {
++        if (numDeleteByQueriesLogged < maxNumToLog) {
+           long version = cmd.getVersion();
+           String msg = cmd.query;
+           if (version != 0) msg = msg + " (" + version + ')';
+           toLog.add("deleteByQuery", msg);
++          numDeleteByQueriesLogged++;
+         }
+       }
+       numDeletes++;
+diff --git a/solr/core/src/test/org/apache/solr/update/processor/LogUpdateProcessorFactoryTest.java b/solr/core/src/test/org/apache/solr/update/processor/LogUpdateProcessorFactoryTest.java
+new file mode 100644
+index 00000000000..a9ff72f042c
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/update/processor/LogUpdateProcessorFactoryTest.java
+@@ -0,0 +1,82 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.update.processor;
++
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.request.SolrQueryRequest;
++import org.apache.solr.request.SolrQueryRequestBase;
++import org.apache.solr.response.SolrQueryResponse;
++import org.apache.solr.update.CommitUpdateCommand;
++import org.apache.solr.update.DeleteUpdateCommand;
++import org.apache.solr.update.RollbackUpdateCommand;
++import org.apache.solr.util.LogListener;
++import org.junit.Test;
++
++/** Tests the summary line that {@link LogUpdateProcessorFactory} logs for an update request. */
++public class LogUpdateProcessorFactoryTest extends SolrTestCase {
++
++  @Test
++  public void testRepeatedCommandsAreAllLogged() throws Exception {
++    LogUpdateProcessorFactory factory = new LogUpdateProcessorFactory();
++    try (SolrQueryRequestBase req = new SolrQueryRequestBase(null, new ModifiableSolrParams());
++        LogListener updateLog = LogListener.info(LogUpdateProcessorFactory.class)) {
++      UpdateRequestProcessor processor = factory.getInstance(req, new SolrQueryResponse(), null);
++
++      processor.processCommit(new CommitUpdateCommand(req, false));
++      processor.processDelete(deleteByQuery(req, "id:a*"));
++      processor.processDelete(deleteByQuery(req, "id:b*"));
++      processor.processCommit(new CommitUpdateCommand(req, false));
++      processor.processRollback(new RollbackUpdateCommand(req));
++      processor.processRollback(new RollbackUpdateCommand(req));
++      processor.finish();
++
++      String message = updateLog.pollMessage();
++      assertNotNull(message);
++      assertTrue(
++          message,
++          message.contains(
++              "{commit=, deleteByQuery=id:a*, deleteByQuery=id:b*, commit=, rollback=, rollback=}"));
++    }
++  }
++
++  @Test
++  public void testDeleteByQueryLimitCountsOnlyDeleteByQueries() throws Exception {
++    LogUpdateProcessorFactory factory = new LogUpdateProcessorFactory();
++    factory.maxNumToLog = 2;
++    try (SolrQueryRequestBase req = new SolrQueryRequestBase(null, new ModifiableSolrParams());
++        LogListener updateLog = LogListener.info(LogUpdateProcessorFactory.class)) {
++      UpdateRequestProcessor processor = factory.getInstance(req, new SolrQueryResponse(), null);
++
++      processor.processCommit(new CommitUpdateCommand(req, false));
++      processor.processDelete(deleteByQuery(req, "id:a*"));
++      processor.processDelete(deleteByQuery(req, "id:b*"));
++      processor.processDelete(deleteByQuery(req, "id:c*"));
++      processor.finish();
++
++      String message = updateLog.pollMessage();
++      assertNotNull(message);
++      assertTrue(message, message.contains("{commit=, deleteByQuery=id:a*, deleteByQuery=id:b*}"));
++    }
++  }
++
++  private static DeleteUpdateCommand deleteByQuery(SolrQueryRequest req, String query) {
++    DeleteUpdateCommand cmd = new DeleteUpdateCommand(req);
++    cmd.setQuery(query);
++    return cmd;
++  }
++}

@@ -1,0 +1,27 @@
+https://issues.apache.org/jira/browse/SOLR-18744
+
+# Description
+
+`LogUpdateProcessor` builds the summary it logs for an update request as a `SimpleOrderedMap`, but adds one entry per delete-by-query, commit, rollback and merge command, so its keys repeat. Since SOLR-18612 the second such command fails the unique-key assertion (on under `tests.nightly`), and the request fails with a 500.
+
+# Solution
+
+Build the summary as a `NamedList`, which is the type for repeated keys. The logged line is unchanged: both types print the same way, and `PostLogsTool` parses these lines.
+
+Also count the `maxNumToLog` limit for delete-by-query per delete-by-query. It compared against the number of summary entries, so a request with other commands logged fewer queries than the limit.
+
+AI disclosure: the investigation, the edits and this description were drafted with Claude Code and reviewed by me.
+
+# Tests
+
+New `LogUpdateProcessorFactoryTest` asserts the logged line for repeated commands and for the limit. On `main` it fails on the limit, and with `-Ptests.nightly=true` also on the assertion. `gradlew check -x test` passes, and the `update.processor` package, `PostLogsToolTest` and `TestSimplePropagatorDistributedTracing` pass (390 tests).
+
+# Checklist
+
+- [x] I have reviewed the guidelines for [How to Contribute](https://github.com/apache/solr/blob/main/CONTRIBUTING.md) and my code conforms to the standards described there to the best of my ability.
+- [x] I have created a Jira issue and added the issue ID to my pull request title.
+- [x] I have given Solr maintainers [access](https://help.github.com/en/articles/allowing-changes-to-a-pull-request-branch-created-from-a-fork) to contribute to my PR branch. (optional but recommended, not available for branches on forks living under an organisation)
+- [x] I have developed this patch against the `main` branch.
+- [x] I have run `./gradlew check`.
+- [x] I have added tests for my changes.
+- [ ] I have added documentation for the [Reference Guide](https://github.com/apache/solr/tree/main/solr/solr-ref-guide)
