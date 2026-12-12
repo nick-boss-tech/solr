@@ -128,6 +128,28 @@ public class CoreBufferV2IntegrationTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testXmlErrorFormatIsPreserved() throws Exception {
+    final URI base = cluster.getJettySolrRunner(0).getBaseUrl().toURI();
+    final var connection =
+        (HttpURLConnection)
+            base.resolve("/api/cores/missingCore/request-buffer-updates?wt=xml")
+                .toURL()
+                .openConnection();
+    try {
+      connection.setRequestMethod("POST");
+      connection.setRequestProperty("Content-Type", "application/json");
+      connection.setDoOutput(true);
+      try (var output = connection.getOutputStream()) {
+        output.write("{}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      }
+      assertEquals(400, connection.getResponseCode());
+      assertTrue(connection.getContentType(), connection.getContentType().contains("xml"));
+    } finally {
+      connection.disconnect();
+    }
+  }
+
+  @Test
   public void testLegacyCoreCommandStillRuns() throws Exception {
     final String collection = "legacyCoreBuffer";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
