@@ -1142,8 +1142,16 @@ http://localhost:8983/solr/admin/collections?action=REINDEXCOLLECTION&name=techp
 V2 API::
 +
 ====
-We do not currently have a V2 equivalent.
-
+[source,bash]
+----
+curl -X POST 'http://localhost:8983/api/collections/techproducts_v2/reindex' \
+  -H 'Content-Type: application/json' \
+  -d '{}'
+----
+The collection name is part of the URL. Options are supplied in the JSON body;
+the V1 parameters `q`, `fl`, and `createNodeSet.shuffle` correspond to the V2
+properties `query`, `fields`, and `createNodeSetShuffle` respectively. Supply
+`router.*` options as properties of the `routerProperties` object.
 ====
 ======
 

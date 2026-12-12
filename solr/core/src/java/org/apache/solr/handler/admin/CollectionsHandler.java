@@ -194,6 +194,7 @@ import org.apache.solr.handler.admin.api.MigrateReplicas;
 import org.apache.solr.handler.admin.api.ModifyCollectionAPI;
 import org.apache.solr.handler.admin.api.MoveReplica;
 import org.apache.solr.handler.admin.api.RebalanceLeaders;
+import org.apache.solr.handler.admin.api.ReindexCollection;
 import org.apache.solr.handler.admin.api.ReloadCollectionAPI;
 import org.apache.solr.handler.admin.api.RenameCollection;
 import org.apache.solr.handler.admin.api.ReplaceNode;
@@ -1198,6 +1199,7 @@ public class CollectionsHandler extends RequestHandlerBase implements Permission
         RenameCollection.class,
         ReplaceNode.class,
         MigrateReplicas.class,
+        ReindexCollection.class,
         BalanceReplicas.class,
         RestoreCollection.class,
         SplitShard.class,

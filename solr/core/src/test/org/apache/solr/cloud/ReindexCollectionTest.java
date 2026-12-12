@@ -29,6 +29,7 @@ import org.apache.solr.client.solrj.cloud.DistribStateManager;
 import org.apache.solr.client.solrj.cloud.SolrCloudManager;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.CollectionsApi;
 import org.apache.solr.client.solrj.response.CollectionAdminResponse;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.client.solrj.response.RequestStatusState;
@@ -122,6 +123,42 @@ public class ReindexCollectionTest extends SolrCloudTestCase {
   }
 
   private static final int NUM_DOCS = 200; // at least two batches, default batchSize=100
+
+  @Test
+  public void testV2ReindexAndStatus() throws Exception {
+    final String source = "v2ReindexSource";
+    final String target = "v2ReindexTarget";
+    createCollection(source, "conf1", 1, 1);
+    indexDocs(source, 5, i -> new SolrInputDocument("id", String.valueOf(i)));
+
+    final var request = new CollectionsApi.ReindexCollection(source);
+    request.setTarget(target);
+    final var response = request.process(solrClient);
+    assertNotNull(response.reindexStatus);
+    assertEquals(5L, ((Number) response.reindexStatus.get("processedDocs")).longValue());
+    assertEquals(
+        5L, solrClient.query(target, params(CommonParams.Q, "*:*")).getResults().getNumFound());
+
+    final var statusRequest = new CollectionsApi.ReindexCollection(source);
+    statusRequest.setCmd("status");
+    assertNotNull(statusRequest.process(solrClient).reindexStatus);
+  }
+
+  @Test
+  public void testV2ReindexAsyncRequestId() throws Exception {
+    final String source = "v2ReindexAsync";
+    final String asyncId = "v2ReindexStatusTask";
+    createCollection(source, "conf1", 1, 1);
+
+    final var request = new CollectionsApi.ReindexCollection(source);
+    request.setCmd("status");
+    request.setAsync(asyncId);
+    final var response = request.process(solrClient);
+    assertEquals(asyncId, response.requestId);
+    assertEquals(
+        RequestStatusState.COMPLETED,
+        CollectionAdminRequest.requestStatus(asyncId).waitFor(solrClient, 120));
+  }
 
   @Test
   public void testBasicReindexing() throws Exception {
@@ -500,6 +537,6 @@ public class ReindexCollectionTest extends SolrCloudTestCase {
     // verify the docs exist
     QueryResponse rsp = solrClient.query(collection, params(CommonParams.Q, "*:*"));
 
-    assertEquals("num docs", NUM_DOCS, rsp.getResults().getNumFound());
+    assertEquals("num docs", numDocs, rsp.getResults().getNumFound());
   }
 }
