@@ -2,7 +2,7 @@
 Claim-first: add host and date under Claim, push, then work. Verdict file
 VERDICT.md on this branch when done.
 ## Claim
-(unclaimed)
+windows-codex, 2026-12-12. Live claim: coordination-v3 records/claim/solr-16398-core-reindex-prep-20261212.json.
 ## Context
 PR 5482 (move replica v2) merged 2026-12-12. Two prepared siblings from
 2026-10-29, gated green then, stale now:
