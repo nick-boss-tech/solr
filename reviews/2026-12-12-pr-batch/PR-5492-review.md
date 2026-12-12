@@ -12,7 +12,7 @@
 | GitHub base | `83cce6688542a23d2a29a2d5bce0e5208108df32` on `apache/solr:main` |
 | Merge base | `58e6083eaae1d39e7c0f1e20e6b2daf8a4e83745` |
 | Scope | 8 files, 272 additions, 13 deletions, 1 commit |
-| State | Open, mergeable, 1 approval, 6 inline comments |
+| State at initial review | Open, mergeable, 1 approval, 6 inline comments |
 
 ## Finding
 
@@ -35,13 +35,25 @@ The full scorer was 3.5–6.2× faster than base across the measured cases. At 4
 
 Filtered KNN throughput was higher at every density on this four-core host. Point estimates were 3.00×, 4.06× and 3.88× base at 50%, 90% and 99% density. Every head sample exceeded every base sample at each density, and JMH's 99.9% confidence interval half-widths ranged from 12.7% to 37.3% of the mean across both revisions. The direction is consistent on this host, and the magnitude is imprecise. Normalized allocation in the raw JSON fell by 15.1%, 2.6% and 1.2% at those densities, respectively. [Raw JMH evidence](https://github.com/nick-boss-tech/solr/blob/a1446e411601838554e9d6183588374a36d9375d/records/evidence/dense-filter-cost-linux-gate-20261212-evidence.tar.gz).
 
-### Draft inline comment
+### Posted inline review
 
-Anchor at `BitDocSet.java:345`, on the word scan loop. The PR remains open at the measured head. The six existing inline comments cover other parts of the change.
+GitHub recorded one `COMMENTED` review at `0609aec69ddb75b8cfea2263b6645296a23a7651`, submitted December 12, 2026 at 12:17:07 p.m. Eastern. [Published review](https://github.com/apache/solr/pull/5492#pullrequestreview-6314278268).
+
+#### Repeated run-end scan
+
+Posted at `BitDocSet.java:345`. [GitHub thread](https://github.com/apache/solr/pull/5492#discussion_r4899631270).
 
 > 🤖 *AI text below* 🤖
 >
-> With a dense companion clause that has gaps, `DenseConjunctionBulkScorer` can advance in 4,096-doc windows and rescan the same long BitDocSet run here. In a JMH comparison of `0609aec6` with its parent, the full scorer was faster on the PR in every case. At 4.19M docs, one long run cost 5.29 ms/op versus 2.91 ms/op for fragmented matches at the same density and hit count. The parent took about 18 ms/op for both shapes. Could the iterator cache the run end until it advances out of that run? [Benchmark results and raw data](https://github.com/nick-boss-tech/solr/blob/a1446e411601838554e9d6183588374a36d9375d/records/evidence/dense-filter-cost-linux-gate-20261212-evidence.tar.gz)
+> With a dense companion clause that has gaps, `DenseConjunctionBulkScorer` can advance in 4,096-doc windows and rescan the same long BitDocSet run here. In a JMH comparison of `0609aec6` with parent `58e6083e`, the full scorer was faster on the PR in every case. At 4.19M docs, one long run cost 5.29 ms/op versus 2.91 ms/op for fragmented matches at the same density and hit count. The parent took about 18 ms/op for both shapes. Could the iterator cache the run end until it advances out of that run? [Benchmark results and raw data](https://github.com/nick-boss-tech/solr/blob/a1446e411601838554e9d6183588374a36d9375d/records/evidence/dense-filter-cost-linux-gate-20261212-evidence.tar.gz)
+
+#### Empty-set rewrite
+
+Posted at `DocSetQuery.java:82`. [GitHub thread](https://github.com/apache/solr/pull/5492#discussion_r4899636363).
+
+> 🤖 *AI text below* 🤖
+>
+> For a `BitDocSet` with unknown cardinality, such as a fresh result from `BitDocSet.union()`, `size()` counts every word even if the first word contains a match. The benchmark uses the cached KNN path, which already computes the size during filter preparation. Could this use the cached size when available and `FixedBitSet.scanIsEmpty()` for an uncounted bitset so the check can stop at the first match? [BitDocSet size implementation](https://github.com/apache/solr/blob/0609aec69ddb75b8cfea2263b6645296a23a7651/solr/core/src/java/org/apache/solr/search/BitDocSet.java#L121-L125)
 
 ## Code and design assessment
 
@@ -61,4 +73,4 @@ GitHub reports Gradle Precommit, all four Solr Core Tests shards, Misc Tests, ch
 
 ## Disposition
 
-Keep this as a Medium performance finding. Ask about caching the run end and use the same benchmark pairs to verify any change. The inline comment is ready for Nick's review.
+The inline review asks about caching the run end and about checking emptiness without counting the entire bitset. Use the same benchmark pairs to verify an iterator revision.
