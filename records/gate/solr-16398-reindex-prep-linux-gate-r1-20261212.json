@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 3d9c36276bcc181557a879004e679621930e12f2 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.cloud.ReindexCollectionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test"
+  ],
+  "created_utc": "2026-12-12T16:05:44Z",
+  "environment": "Linux, JDK 21, fresh dedicated checkout of the named fork branch and clean workspace, normal non-nightly mode. Apply the execution host's current locking, timeout, resource and heartbeat rules. Run commands from the checkout root in order; stop on failure. Do not run Docker or change source during the gate.",
+  "id": "solr-16398-reindex-prep-linux-gate-r1-20261212",
+  "job": "solr-16398-reindex-prep-linux-gate-r1-20261212",
+  "phase": "reindex preparation round 1",
+  "requirements": [
+    "Verify the current fork ref and clean checkout match the full assigned head; no old receipt covers this head.",
+    "Require tidy to leave no tracked changes; report formatting failures instead of repairing or pushing source.",
+    "Verify generated client has the collection reindex request, typed body and response, and request ID and status fields; report generation or compilation failures explicitly.",
+    "Run the complete named ReindexCollectionTest class with fresh JUnit XML. Report count, failures, errors and skips, including the two new v2 tests; distinguish initialization failures from assertion failures. The v1 tests must also pass.",
+    "Run the named module checks with tests excluded and report all failures and exclusions; do not silently weaken the command.",
+    "Publish logs, exact commands and exit codes, fresh XML, and relevant generated artifacts in a pinned evidence archive; write an exact-head receipt with every leg and link the archive. Do not open or update PRs or post upstream comments."
+  ],
+  "source": {
+    "branch": "solr-16398-reindex-prep",
+    "head": "3d9c36276bcc181557a879004e679621930e12f2",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
