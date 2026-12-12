@@ -37,7 +37,7 @@ public class CoreElectionSyncV2IntegrationTest extends SolrCloudTestCase {
 
   @BeforeClass
   public static void setupCluster() throws Exception {
-    configureCluster(1).addConfig("conf", configset("cloud-minimal")).configure();
+    configureCluster(2).addConfig("conf", configset("cloud-minimal")).configure();
   }
 
   @Test
@@ -53,22 +53,25 @@ public class CoreElectionSyncV2IntegrationTest extends SolrCloudTestCase {
   @Test
   public void testRequestSyncShardOnExistingCore() throws Exception {
     final String collection = "v2SyncCore";
-    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 2)
         .process(cluster.getSolrClient());
-    cluster.waitForActiveCollection(collection, 1, 1);
-    final String core = getCollectionState(collection).getSlice("shard1").getLeader().getCoreName();
-    assertNotNull(new CoresApi.RequestSyncShard(core).process(cluster.getSolrClient()));
+    cluster.waitForActiveCollection(collection, 1, 2);
+    cluster.getSolrClient().add(collection, sdoc("id", "sync-doc"));
+    cluster.getSolrClient().commit(collection);
+    final var leader = getCollectionState(collection).getSlice("shard1").getLeader();
+    final var nodeClient = cluster.getReplicaJetty(leader).getSolrClient();
+    final String core = leader.getCoreName();
+    assertNotNull(new CoresApi.RequestSyncShard(core).process(nodeClient));
     final String id = "sync-" + random().nextLong();
     final var async = new CoresApi.RequestSyncShard(core);
     async.setAsync(id);
-    assertEquals(id, async.process(cluster.getSolrClient()).requestId);
+    assertEquals(id, async.process(nodeClient).requestId);
     new TimeOut(Duration.ofSeconds(60), TimeSource.NANO_TIME)
         .waitFor(
             "Sync task did not complete",
             () -> {
               try {
-                final var status =
-                    new NodeApi.GetCommandStatus(id).process(cluster.getSolrClient());
+                final var status = new NodeApi.GetCommandStatus(id).process(nodeClient);
                 assertNotEquals("failed", status.status);
                 return "completed".equals(status.status);
               } catch (Exception e) {
@@ -81,15 +84,16 @@ public class CoreElectionSyncV2IntegrationTest extends SolrCloudTestCase {
   public void testAsyncMissingCoreFails() throws Exception {
     final String id = "missing-sync-" + random().nextLong();
     final var request = new CoresApi.RequestSyncShard("missingCore");
+    final var nodeClient = cluster.getJettySolrRunner(0).getSolrClient();
     request.setAsync(id);
-    assertEquals(id, request.process(cluster.getSolrClient()).requestId);
+    assertEquals(id, request.process(nodeClient).requestId);
     final var status = new AtomicReference<GetNodeCommandStatusResponse>();
     new TimeOut(Duration.ofSeconds(60), TimeSource.NANO_TIME)
         .waitFor(
             "Sync task did not fail",
             () -> {
               try {
-                status.set(new NodeApi.GetCommandStatus(id).process(cluster.getSolrClient()));
+                status.set(new NodeApi.GetCommandStatus(id).process(nodeClient));
                 assertNotEquals("completed", status.get().status);
                 return "failed".equals(status.get().status);
               } catch (Exception e) {
@@ -136,7 +140,7 @@ public class CoreElectionSyncV2IntegrationTest extends SolrCloudTestCase {
     request.setCollection(collection);
     request.setCoreNodeName(replica.getName());
     request.setCore(replica.getCoreName());
-    assertNotNull(request.process(cluster.getSolrClient()));
+    assertNotNull(request.process(cluster.getReplicaJetty(replica).getSolrClient()));
     cluster.waitForActiveCollection(collection, 1, 1);
   }
 
