@@ -1,0 +1,63 @@
+{
+  "author_host": "vm6",
+  "created_utc": "2026-12-12T21:38:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/af6ff2975d6ed9e74d035e51bca02deb582f8e5f/records/evidence/solr-16398-core-buffer-linux-r7-20261212-evidence.tar.gz (SHA-256 512db9f2e09652c428a571c62f8132069b2e9c7a0572e3db06e7e52ab1d73b2a)",
+  "exclusions": [
+    "Leg 06 was not run because leg 05 failed and the gate environment says stop on failure.",
+    "Leg-05 per-class JUnit XML was not archived: the results directory was replaced by the separately seeded diagnostic run before it was copied. The leg-05 log preserves both stack traces and the 76 test / 2 failure counts.",
+    "Requirement 5 is not demonstrated: its carrier test fails before the RECOVERING to ACTIVE and document-visibility assertions.",
+    "The diagnostic SplitCoreAPITest run (seed 16398DEC122027) is outside the gate and is not a substitute for any leg.",
+    "Antora/ref-guide not run, per the standing owner rule.",
+    "No source or test change was made on the branch; the gate reports the failure only."
+  ],
+  "head": "938bbd6f33ec617b64b0b869a04e90bfe7ef3a43",
+  "id": "solr-16398-core-buffer-linux-r7-20261212-receipt",
+  "job": "solr-16398-core-buffer-linux-r7-20261212",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 938bbd6f33ec617b64b0b869a04e90bfe7ef3a43 && test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0. HEAD equals the pinned head and the working tree is empty before any leg (evidence/logs/01-head-clean.log, legs.txt).",
+      "exit_code": 0,
+      "name": "01-head-clean",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew tidy",
+      "evidence": "Exit 0, BUILD SUCCESSFUL (evidence/logs/02-tidy.log).",
+      "exit_code": 0,
+      "name": "02-tidy",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "evidence": "Exit 0; tidy left every tracked file unchanged (evidence/logs/03-diff.log, evidence/git-status-after-tidy.txt empty).",
+      "exit_code": 0,
+      "name": "03-diff",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 2m11s (evidence/logs/04-compile-errorprone.log). Generated OpenAPI and SolrJ CoresApi archived at evidence/gen/; both POST routes present with required path coreName and optional query async.",
+      "exit_code": 0,
+      "name": "04-compile-errorprone",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreBufferV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreBufferV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreBufferApplyInterruptionTest --tests org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest --tests org.apache.solr.cloud.MigrateRouteKeyTest --tests org.apache.solr.handler.admin.api.SplitShardAPITest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+      "evidence": "Exit 1. :solr:core:test (FAILURE): 76 test(s), 2 failure(s); BUILD FAILED in 2m24s. CoreBufferV2IntegrationTest.testAsyncApplyReplaysBufferedUpdate fails at line 126 and testAsyncBufferCommandReturnsStatus at line 340, both NPE because the completed async task's nested response is null. Other 74 focused tests pass (evidence/logs/05-focused-tests.log, failure-analysis.md). Per-class JUnit XML not archived: the results directory was later replaced by a separately seeded diagnostic run; task-level counts and both stacks are preserved in the log (junit-summary.txt).",
+      "exit_code": 1,
+      "name": "05-focused-tests",
+      "status": "failed"
+    },
+    {
+      "command": "./gradlew :solr:core:check :solr:api:check -x test",
+      "evidence": "Not run: the gate environment says stop on failure, and leg 05 failed. No evidence/logs/06-checks.log exists.",
+      "exit_code": null,
+      "name": "06-checks",
+      "status": "not run"
+    }
+  ],
+  "notes": "Gate failed at leg 05 at head 938bbd6f (base b0bfef80). Legs 01-04 pass: pinned head, clean tree, tidy no-op, OpenAPI generate and compile with Error Prone. Both new async buffer endpoints complete but expose no nested response: runCoreTask builds a fresh SolrQueryResponse and squashes the POJO top-level, so getOperationRspObject() (values.get(\"response\")) is null for the completed task. Requirements 1, 3 and 4 are otherwise met; requirement 2 misses the async nested-response assertions and requirement 6 lacks per-class XML. A source repair is needed, then a new exact-head gate. See failure-analysis.md and requirements-check.md in the archive.",
+  "type": "receipt",
+  "verdict": "failed"
+}
