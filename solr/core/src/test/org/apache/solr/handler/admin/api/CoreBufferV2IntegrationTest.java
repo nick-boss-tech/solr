@@ -112,7 +112,7 @@ public class CoreBufferV2IntegrationTest extends SolrCloudTestCase {
                 connection.getInputStream().readAllBytes(),
                 java.nio.charset.StandardCharsets.UTF_8);
         assertEquals(xml, 1, xml.split("name=\"core\"", -1).length - 1);
-        assertEquals(xml, 1, xml.split("name=\"status\"", -1).length - 1);
+        assertEquals(xml, 1, xml.split("<str name=\"status\"", -1).length - 1);
         assertTrue(xml, xml.contains(status));
       } else {
         try (var codec = new JavaBinCodec()) {
