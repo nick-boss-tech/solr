@@ -1,0 +1,12 @@
+{
+  "author_host": "vm6",
+  "created_utc": "2026-12-12T22:36:00Z",
+  "evidence": "https://raw.githubusercontent.com/nick-boss-tech/solr/ad7ed369e11615a19677c9fffa621ed46e56b52e/records/evidence/solr-16398-core-buffer-linux-r8-20261212-evidence.tar.gz (SHA-256 1889b6d74c71b8dd99a80a05b16dfa8cf5523cf60dc0aab9c5eeb5e20e685585). Inside: requirements-check.md, junit-summary.txt for all ten classes, xml/ with the original leg-05 XML, legs.txt and logs/01-07 plus the task-graph dry run, gen/ OpenAPI and CoresApi.java, production-and-test.diff, setup-environment.txt.",
+  "id": "solr-16398-core-buffer-linux-r8-20261212-report",
+  "job": "solr-16398-core-buffer-linux-r8-20261212",
+  "limits": "Leg 07 is the excluded-ref-guide root check required by the gate, not an unrestricted root check; :solr:solr-ref-guide:check was excluded and no Antora task ran, though some ref-guide validation tasks entered the graph as dependencies and passed. The focused XML was archived before any other Gradle invocation, so it is the original run output.",
+  "notes": "Repair at 1c40e22c: runCoreTask now squashes the worker result into a SimpleOrderedMap and stores it via taskResponse.addResponse, which populates values[response] that GetNodeCommandStatus reads through getOperationRspObject. CoreBufferV2IntegrationTest testAsyncApplyReplaysBufferedUpdate (document 0 before, 1 after, BUFFER_APPLIED, core, descriptor RECOVERING to ACTIVE) and testAsyncBufferCommandReturnsStatus (BUFFERING, core) now pass at seed 16398DEC122026. The other requirements keep their r7 coverage: standalone rejection before task creation, no-update-log 400 on PULL replicas, v1 interruption and legacy paths, permissions, Migrate and Split Shard callers, EMPTY_BUFFER, XML/javabin uniqueness and XML error status, and the async SplitCore status check. Generated OpenAPI and SolrJ keep both POST routes with optional async. No diagnostic rerun was needed.",
+  "summary": "Buffer r8 gate passed all seven legs at 1c40e22c: focused tests 83 of 83 with no skips, both formerly failing async assertions and the RECOVERING to ACTIVE publish assertion now pass, and the excluded-ref-guide root check is green.",
+  "type": "report",
+  "verdict": "passed"
+}
