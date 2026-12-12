@@ -16,13 +16,19 @@
  */
 package org.apache.solr.handler.admin.api;
 
+import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
+import static org.apache.solr.common.params.CommonParams.CORES_HANDLER_PATH;
+
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.function.Supplier;
 import org.apache.solr.api.JerseyResource;
 import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.common.SolrException;
+import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.handler.admin.CoreAdminHandler;
+import org.apache.solr.handler.admin.CoreAdminOperation;
 import org.apache.solr.handler.api.V2ApiUtils;
 import org.apache.solr.logging.MDCLoggingContext;
 import org.apache.solr.request.SolrQueryRequest;
@@ -118,8 +124,33 @@ public abstract class CoreAdminAPIBase extends JerseyResource {
   }
 
   /**
-   * Helper RuntimeException to allow passing checked exceptions to the caller of the handle method.
+   * Runs a selected CoreAdmin operation with the provided parameters. Any exception the handler
+   * records on the response is rethrown so the JAX-RS layer can surface it as an API error.
    */
+  protected SolrJerseyResponse invokeCoreAdminAction(
+      Map<String, Object> v1Params, CoreAdminOperation operation)
+      throws Exception {
+    final var coreAdminHandler =
+        (CoreAdminHandler) coreContainer.getRequestHandler(CORES_HANDLER_PATH);
+    if (coreAdminHandler == null) {
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR, "Core admin handler is not available");
+    }
+    final String asyncId = req.getParams().get(ASYNC);
+    final var params = new ModifiableSolrParams();
+    v1Params.forEach((key, value) -> params.set(key, String.valueOf(value)));
+    if (asyncId != null) {
+      params.set(ASYNC, asyncId);
+    }
+    req.setParams(params);
+    coreAdminHandler.handleRequestBody(req, rsp, operation);
+    if (rsp.getException() != null) {
+      throw rsp.getException();
+    }
+    return instantiateJerseyResponse(SolrJerseyResponse.class);
+  }
+
+  /** Carries a checked exception through a task supplier. */
   protected static class CoreAdminAPIBaseException extends RuntimeException {
     Exception trueException;
 

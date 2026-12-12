@@ -27,7 +27,6 @@ import com.github.benmanes.caffeine.cache.Expiry;
 import com.github.benmanes.caffeine.cache.Ticker;
 import io.opentelemetry.api.common.Attributes;
 import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -61,14 +60,14 @@ import org.apache.solr.handler.admin.api.GetNodeCommandStatus;
 import org.apache.solr.handler.admin.api.InstallCoreData;
 import org.apache.solr.handler.admin.api.MergeIndexes;
 import org.apache.solr.handler.admin.api.OverseerOperationAPI;
-import org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPI;
-import org.apache.solr.handler.admin.api.RejoinLeaderElectionAPI;
+import org.apache.solr.handler.admin.api.PrepareCoreRecovery;
+import org.apache.solr.handler.admin.api.RejoinLeaderElection;
 import org.apache.solr.handler.admin.api.ReloadCore;
 import org.apache.solr.handler.admin.api.RenameCore;
-import org.apache.solr.handler.admin.api.RequestApplyCoreUpdatesAPI;
-import org.apache.solr.handler.admin.api.RequestBufferUpdatesAPI;
-import org.apache.solr.handler.admin.api.RequestCoreRecoveryAPI;
-import org.apache.solr.handler.admin.api.RequestSyncShardAPI;
+import org.apache.solr.handler.admin.api.RequestApplyCoreUpdates;
+import org.apache.solr.handler.admin.api.RequestBufferUpdates;
+import org.apache.solr.handler.admin.api.RequestCoreRecovery;
+import org.apache.solr.handler.admin.api.RequestSyncShard;
 import org.apache.solr.handler.admin.api.RestoreCore;
 import org.apache.solr.handler.admin.api.SplitCoreAPI;
 import org.apache.solr.handler.admin.api.SwapCores;
@@ -194,6 +193,13 @@ public class CoreAdminHandler extends RequestHandlerBase implements PermissionNa
 
   @Override
   public void handleRequestBody(SolrQueryRequest req, SolrQueryResponse rsp) throws Exception {
+    handleRequestBody(req, rsp, null);
+  }
+
+  /** Execute a specific core operation for an API that has already selected it. */
+  public void handleRequestBody(
+      SolrQueryRequest req, SolrQueryResponse rsp, CoreAdminOperation selectedOperation)
+      throws Exception {
     // Make sure the cores is enabled
     try {
       CoreContainer cores = getCoreContainer();
@@ -204,8 +210,11 @@ public class CoreAdminHandler extends RequestHandlerBase implements PermissionNa
       final String taskId = req.getParams().get(CommonAdminParams.ASYNC);
 
       // Pick the action
-      final String action = req.getParams().get(ACTION, STATUS.toString()).toLowerCase(Locale.ROOT);
-      CoreAdminOp op = opMap.get(action);
+      final String action =
+          selectedOperation == null
+              ? req.getParams().get(ACTION, STATUS.toString()).toLowerCase(Locale.ROOT)
+              : selectedOperation.action.toString().toLowerCase(Locale.ROOT);
+      CoreAdminOp op = selectedOperation == null ? opMap.get(action) : selectedOperation;
       if (op == null) {
         throw new SolrException(
             SolrException.ErrorCode.BAD_REQUEST, "Unsupported operation: " + action);
@@ -307,17 +316,7 @@ public class CoreAdminHandler extends RequestHandlerBase implements PermissionNa
 
   @Override
   public Collection<Api> getApis() {
-    final List<Api> apis = new ArrayList<>();
-    apis.addAll(AnnotatedApi.getApis(new RejoinLeaderElectionAPI(this)));
-    apis.addAll(AnnotatedApi.getApis(new OverseerOperationAPI(this)));
-    // Internal APIs
-    apis.addAll(AnnotatedApi.getApis(new RequestCoreRecoveryAPI(this)));
-    apis.addAll(AnnotatedApi.getApis(new PrepareCoreRecoveryAPI(this)));
-    apis.addAll(AnnotatedApi.getApis(new RequestApplyCoreUpdatesAPI(this)));
-    apis.addAll(AnnotatedApi.getApis(new RequestSyncShardAPI(this)));
-    apis.addAll(AnnotatedApi.getApis(new RequestBufferUpdatesAPI(this)));
-
-    return apis;
+    return AnnotatedApi.getApis(new OverseerOperationAPI(this));
   }
 
   @Override
@@ -335,7 +334,13 @@ public class CoreAdminHandler extends RequestHandlerBase implements PermissionNa
         RenameCore.class,
         MergeIndexes.class,
         SplitCoreAPI.class,
-        GetNodeCommandStatus.class);
+        GetNodeCommandStatus.class,
+        PrepareCoreRecovery.class,
+        RequestCoreRecovery.class,
+        RequestSyncShard.class,
+        RequestBufferUpdates.class,
+        RequestApplyCoreUpdates.class,
+        RejoinLeaderElection.class);
   }
 
   public interface CoreAdminOp {
