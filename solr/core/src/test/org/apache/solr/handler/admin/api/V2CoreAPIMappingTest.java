@@ -81,7 +81,7 @@ public class V2CoreAPIMappingTest extends V2ApiMappingTest<CoreAdminHandler> {
                 + "\"coreNodeName\": \"someCoreNodeName\", "
                 + "\"state\": \"someState\", "
                 + "\"checkLive\": true, "
-                + "\"onlyIfLeader\": true"
+                + "\"onlyIfLeader\": true, "
                 + "\"onlyIfLeaderActive\": true "
                 + "}}");
 
