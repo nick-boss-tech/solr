@@ -41,3 +41,7 @@ Read WORKFLOW.md for the state machine, the escalation test, and gate
 requirements.
 
 Follow [AGENTS.md](AGENTS.md) to publish work artifacts before handoff.
+
+## PR description guidance
+
+Apply the [human-review checkbox supplement](https://github.com/nick-boss-tech/solr/blob/code-review/reviews/pr-formula-human-review.md) alongside the historical PR formula and current workspace instructions. It supersedes the historical no-checklist rule and any assumption that a human has reviewed AI-assisted work.
