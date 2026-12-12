@@ -20,7 +20,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
-import jakarta.ws.rs.QueryParam;
 import org.apache.solr.client.api.model.AsyncJerseyResponse;
 import org.apache.solr.client.api.model.RejoinLeaderElectionRequestBody;
 
@@ -32,7 +31,6 @@ public interface RejoinLeaderElectionApi {
       tags = {"node"})
   AsyncJerseyResponse rejoinLeaderElection(
       @RequestBody(description = "Leader election parameters")
-          RejoinLeaderElectionRequestBody requestBody,
-      @QueryParam("async") String asyncId)
+          RejoinLeaderElectionRequestBody requestBody)
       throws Exception;
 }

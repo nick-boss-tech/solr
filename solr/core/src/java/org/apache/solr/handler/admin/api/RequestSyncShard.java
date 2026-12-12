@@ -16,23 +16,31 @@
  */
 package org.apache.solr.handler.admin.api;
 
-import static org.apache.solr.common.params.CommonParams.ACTION;
 import static org.apache.solr.common.params.CoreAdminParams.CORE;
 import static org.apache.solr.security.PermissionNameProvider.Name.CORE_EDIT_PERM;
 
 import jakarta.inject.Inject;
+import java.lang.invoke.MethodHandles;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
+import org.apache.lucene.search.MatchAllDocsQuery;
 import org.apache.solr.client.api.endpoint.RequestSyncShardApi;
 import org.apache.solr.client.api.model.AsyncJerseyResponse;
-import org.apache.solr.common.params.CoreAdminParams;
+import org.apache.solr.cloud.SyncStrategy;
+import org.apache.solr.cloud.ZkController;
+import org.apache.solr.common.SolrException;
+import org.apache.solr.common.cloud.ZkNodeProps;
+import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.core.CoreContainer;
+import org.apache.solr.core.SolrCore;
 import org.apache.solr.handler.admin.CoreAdminHandler;
-import org.apache.solr.handler.admin.CoreAdminOperation;
 import org.apache.solr.jersey.PermissionName;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
+import org.apache.solr.search.SolrIndexSearcher;
+import org.apache.solr.util.RefCounted;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * V2 API for the v1 /admin/cores?action=requestsyncshard command.
@@ -40,6 +48,7 @@ import org.apache.solr.response.SolrQueryResponse;
  * <p>This API is equivalent to the v1 CoreAdmin 'requestSyncShard' command.
  */
 public class RequestSyncShard extends CoreAdminAPIBase implements RequestSyncShardApi {
+  private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   @Inject
   public RequestSyncShard(
@@ -55,11 +64,81 @@ public class RequestSyncShard extends CoreAdminAPIBase implements RequestSyncSha
   public AsyncJerseyResponse requestSyncShard(String coreName, String asyncId) throws Exception {
     ensureRequiredParameterProvided(CORE, coreName);
 
-    final Map<String, Object> v1Params = new HashMap<>();
-    v1Params.put(
-        ACTION, CoreAdminParams.CoreAdminAction.REQUESTSYNCSHARD.name().toLowerCase(Locale.ROOT));
-    v1Params.put(CORE, coreName);
+    final var response = instantiateJerseyResponse(AsyncJerseyResponse.class);
+    response.requestId = asyncId;
+    return runCoreTask(
+        response,
+        coreName,
+        asyncId,
+        "requestsyncshard",
+        () -> {
+          doSync(coreName, false);
+          return new AsyncJerseyResponse();
+        });
+  }
 
-    return invokeCoreAdminAction(v1Params, CoreAdminOperation.REQUESTSYNCSHARD_OP, asyncId);
+  /** Retain the v1 missing-core behavior for existing callers. */
+  public AsyncJerseyResponse requestSyncShardFromV1(String coreName) throws Exception {
+    doSync(coreName, true);
+    return new AsyncJerseyResponse();
+  }
+
+  private void doSync(String cname, boolean allowMissing) throws Exception {
+    log.info("I have been requested to sync up my shard");
+
+    ZkController zkController = coreContainer.getZkController();
+    if (zkController == null) {
+      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Only valid for SolrCloud");
+    }
+
+    SyncStrategy syncStrategy = null;
+    try (SolrCore core = coreContainer.getCore(cname)) {
+
+      if (core != null) {
+        syncStrategy = new SyncStrategy(core.getCoreContainer());
+
+        Map<String, Object> props = new HashMap<>();
+        props.put(ZkStateReader.CORE_NAME_PROP, cname);
+        props.put(ZkStateReader.NODE_NAME_PROP, zkController.getNodeName());
+        props.put(
+            ZkStateReader.BASE_URL_PROP,
+            zkController.getZkStateReader().getBaseUrlForNodeName(zkController.getNodeName()));
+
+        boolean success =
+            syncStrategy.sync(zkController, core, new ZkNodeProps(props), true, false).isSuccess();
+        // solrcloud_debug
+        if (log.isDebugEnabled()) {
+          try {
+            RefCounted<SolrIndexSearcher> searchHolder = core.getNewestSearcher(false);
+            SolrIndexSearcher searcher = searchHolder.get();
+            try {
+              if (log.isDebugEnabled()) {
+                log.debug(
+                    "{} synced {}",
+                    core.getCoreContainer().getZkController().getNodeName(),
+                    searcher.count(new MatchAllDocsQuery()));
+              }
+            } finally {
+              searchHolder.decref();
+            }
+          } catch (Exception e) {
+            log.debug("Error in solrcloud_debug block", e);
+          }
+        }
+        if (!success) {
+          throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, "Sync Failed");
+        }
+      } else {
+        if (!allowMissing)
+          throw new SolrException(
+              SolrException.ErrorCode.BAD_REQUEST, "Core [" + cname + "] not found");
+        log.error("Could not find core to call sync: {}", cname);
+      }
+    } finally {
+      // no recoveryStrat close for now
+      if (syncStrategy != null) {
+        syncStrategy.close();
+      }
+    }
   }
 }

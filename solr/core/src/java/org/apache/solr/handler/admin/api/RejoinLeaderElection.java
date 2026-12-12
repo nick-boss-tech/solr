@@ -17,20 +17,16 @@
 package org.apache.solr.handler.admin.api;
 
 import static org.apache.solr.common.cloud.ZkStateReader.CORE_NODE_NAME_PROP;
-import static org.apache.solr.common.params.CommonParams.ACTION;
 import static org.apache.solr.security.PermissionNameProvider.Name.CORE_EDIT_PERM;
 
 import jakarta.inject.Inject;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
 import org.apache.solr.client.api.endpoint.RejoinLeaderElectionApi;
 import org.apache.solr.client.api.model.AsyncJerseyResponse;
 import org.apache.solr.client.api.model.RejoinLeaderElectionRequestBody;
-import org.apache.solr.common.params.CoreAdminParams;
+import org.apache.solr.common.params.ModifiableSolrParams;
+import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.handler.admin.CoreAdminHandler;
-import org.apache.solr.handler.admin.CoreAdminOperation;
 import org.apache.solr.jersey.PermissionName;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
@@ -54,30 +50,33 @@ public class RejoinLeaderElection extends CoreAdminAPIBase implements RejoinLead
 
   @Override
   @PermissionName(CORE_EDIT_PERM)
-  public AsyncJerseyResponse rejoinLeaderElection(
-      RejoinLeaderElectionRequestBody requestBody, String asyncId) throws Exception {
+  public AsyncJerseyResponse rejoinLeaderElection(RejoinLeaderElectionRequestBody requestBody)
+      throws Exception {
     ensureRequiredRequestBodyProvided(requestBody);
     ensureRequiredParameterProvided("collection", requestBody.collection);
     ensureRequiredParameterProvided("coreNodeName", requestBody.coreNodeName);
     ensureRequiredParameterProvided("core", requestBody.core);
 
-    final Map<String, Object> v1Params = new HashMap<>();
-    v1Params.put(
-        ACTION,
-        CoreAdminParams.CoreAdminAction.REJOINLEADERELECTION.name().toLowerCase(Locale.ROOT));
-    if (requestBody.collection != null) {
-      v1Params.put("collection", requestBody.collection);
-    }
-    if (requestBody.core != null) {
-      v1Params.put("core", requestBody.core);
-    }
-    if (requestBody.coreNodeName != null) {
-      v1Params.put(CORE_NODE_NAME_PROP, requestBody.coreNodeName);
-    }
-    if (requestBody.rejoinAtHead != null) {
-      v1Params.put("rejoinAtHead", requestBody.rejoinAtHead);
-    }
+    final var params = new ModifiableSolrParams();
+    params.set("collection", requestBody.collection);
+    params.set("core", requestBody.core);
+    params.set(CORE_NODE_NAME_PROP, requestBody.coreNodeName);
+    if (requestBody.rejoinAtHead != null) params.set("rejoinAtHead", requestBody.rejoinAtHead);
+    final var response = instantiateJerseyResponse(AsyncJerseyResponse.class);
+    response.requestId = requestBody.async;
+    return runCoreTask(
+        response,
+        requestBody.core,
+        requestBody.async,
+        "rejoinleaderelection",
+        () -> rejoin(params));
+  }
 
-    return invokeCoreAdminAction(v1Params, CoreAdminOperation.REJOINLEADERELECTION_OP, asyncId);
+  /** Called by the v1 handler, which has already dealt with asynchronous submission. */
+  public AsyncJerseyResponse rejoin(SolrParams params) {
+    if (coreContainer.getZkController() != null) {
+      coreContainer.getZkController().rejoinShardLeaderElection(params);
+    }
+    return new AsyncJerseyResponse();
   }
 }

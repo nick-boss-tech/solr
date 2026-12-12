@@ -33,4 +33,6 @@ public class RejoinLeaderElectionRequestBody {
   public String core;
 
   @JsonProperty public Boolean rejoinAtHead;
+
+  @JsonProperty public String async;
 }

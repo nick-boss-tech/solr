@@ -17,12 +17,18 @@
 
 package org.apache.solr.handler.admin.api;
 
+import java.time.Duration;
+import java.util.concurrent.atomic.AtomicReference;
+import org.apache.solr.client.api.model.GetNodeCommandStatusResponse;
 import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.CoresApi;
 import org.apache.solr.client.solrj.request.NodeApi;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.cloud.SolrCloudTestCase;
+import org.apache.solr.common.util.TimeSource;
+import org.apache.solr.util.TimeOut;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -35,8 +41,69 @@ public class CoreElectionSyncV2IntegrationTest extends SolrCloudTestCase {
   }
 
   @Test
-  public void testRequestSyncShardIsRouted() throws Exception {
-    assertSuccess("/cores/missingCore/request-sync-shard", "{}");
+  public void testRequestSyncShardRejectsMissingCore() {
+    final var error =
+        expectThrows(
+            RemoteSolrException.class,
+            () -> new CoresApi.RequestSyncShard("missingCore").process(cluster.getSolrClient()));
+    assertEquals(400, error.code());
+    assertTrue(error.getMessage().contains("not found"));
+  }
+
+  @Test
+  public void testRequestSyncShardOnExistingCore() throws Exception {
+    final String collection = "v2SyncCore";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    final String core = getCollectionState(collection).getSlice("shard1").getLeader().getCoreName();
+    assertNotNull(new CoresApi.RequestSyncShard(core).process(cluster.getSolrClient()));
+    final String id = "sync-" + random().nextLong();
+    final var async = new CoresApi.RequestSyncShard(core);
+    async.setAsync(id);
+    assertEquals(id, async.process(cluster.getSolrClient()).requestId);
+    new TimeOut(Duration.ofSeconds(60), TimeSource.NANO_TIME)
+        .waitFor(
+            "Sync task did not complete",
+            () -> {
+              try {
+                final var status =
+                    new NodeApi.GetCommandStatus(id).process(cluster.getSolrClient());
+                assertNotEquals("failed", status.status);
+                return "completed".equals(status.status);
+              } catch (Exception e) {
+                throw new AssertionError(e);
+              }
+            });
+  }
+
+  @Test
+  public void testAsyncMissingCoreFails() throws Exception {
+    final String id = "missing-sync-" + random().nextLong();
+    final var request = new CoresApi.RequestSyncShard("missingCore");
+    request.setAsync(id);
+    assertEquals(id, request.process(cluster.getSolrClient()).requestId);
+    final var status = new AtomicReference<GetNodeCommandStatusResponse>();
+    new TimeOut(Duration.ofSeconds(60), TimeSource.NANO_TIME)
+        .waitFor(
+            "Sync task did not fail",
+            () -> {
+              try {
+                status.set(new NodeApi.GetCommandStatus(id).process(cluster.getSolrClient()));
+                assertNotEquals("completed", status.get().status);
+                return "failed".equals(status.get().status);
+              } catch (Exception e) {
+                throw new AssertionError(e);
+              }
+            });
+    assertTrue(String.valueOf(status.get().response).contains("not found"));
+  }
+
+  @Test
+  public void testLegacyMissingCoreBehaviorRemains() throws Exception {
+    assertNotNull(
+        request("/cores/missingCore", "{\"request-sync-shard\":{}}")
+            .process(cluster.getSolrClient()));
   }
 
   @Test
@@ -78,9 +145,5 @@ public class CoreElectionSyncV2IntegrationTest extends SolrCloudTestCase {
         .withMethod(SolrRequest.METHOD.POST)
         .withPayload(payload)
         .build();
-  }
-
-  private static void assertSuccess(String path, String payload) throws Exception {
-    assertNotNull(request(path, payload).process(cluster.getSolrClient()));
   }
 }
