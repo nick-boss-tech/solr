@@ -70,6 +70,9 @@ public class ReindexCollection extends AdminAPIBase implements ReindexCollection
 
     final Map<String, Object> v1Params = new HashMap<>();
     v1Params.put(NAME, collectionName);
+    if (requestBody.async != null) {
+      v1Params.put(ReindexCollectionCmd.REPORT_ASYNC_FAILURE, true);
+    }
     if (requestBody.cmd != null) {
       v1Params.put(ReindexCollectionCmd.COMMAND, requestBody.cmd);
     }

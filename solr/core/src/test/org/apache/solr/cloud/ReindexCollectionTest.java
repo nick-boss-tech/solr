@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrRequest;
@@ -176,6 +177,37 @@ public class ReindexCollectionTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testV2AsyncReindexFailureIsFailed() throws Exception {
+    final String source = "v2AsyncFailureSource";
+    final String target = "v2AsyncFailureTarget";
+    final String asyncId = "v2AsyncReindexFailure";
+    createCollection(source, "conf1", 1, 1);
+    createCollection(target, "conf1", 1, 1);
+    final var request = new CollectionsApi.ReindexCollection(source);
+    request.setTarget(target);
+    request.setAsync(asyncId);
+    assertEquals(asyncId, request.process(solrClient).requestId);
+    final var status = CollectionAdminRequest.requestStatus(asyncId);
+    final var lastResponse = new AtomicReference<CollectionAdminRequest.RequestStatusResponse>();
+    new TimeOut(120, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+        .waitFor(
+            "Async reindex did not finish",
+            () -> {
+              try {
+                lastResponse.set(status.process(solrClient));
+                final var state = lastResponse.get().getRequestStatus();
+                return state == RequestStatusState.FAILED || state == RequestStatusState.COMPLETED;
+              } catch (Exception e) {
+                throw new AssertionError(e);
+              }
+            });
+    assertEquals(RequestStatusState.FAILED, lastResponse.get().getRequestStatus());
+    final var result = lastResponse.get().getResponse();
+    assertTrue(result.toString(), result.toString().contains("already exists"));
+    assertTrue(result.toString(), result.toString().contains("aborted"));
+  }
+
+  @Test
   public void testV2ReindexWithLayoutAndQuery() throws Exception {
     final String source = "v2ReindexOptionsSource";
     final String target = "v2ReindexOptionsTarget";
@@ -196,7 +228,11 @@ public class ReindexCollectionTest extends SolrCloudTestCase {
     assertEquals(
         1L, solrClient.query(target, params(CommonParams.Q, "*:*")).getResults().getNumFound());
     final var aliases = ZkStateReader.from(solrClient).getAliases().resolveAliases(target);
-    assertEquals(2, solrClient.getClusterState().getCollection(aliases.get(0)).getSlices().size());
+    final var targetState = solrClient.getClusterState().getCollection(aliases.get(0));
+    assertEquals(2, targetState.getSlices().size());
+    assertEquals("implicit", targetState.getRouter().getName());
+    final var docs = solrClient.query(target, params(CommonParams.Q, "*:*")).getResults();
+    assertEquals("value", docs.get(0).getFieldValue("string_s"));
   }
 
   @Test

@@ -94,6 +94,10 @@ public class ReindexCollectionCmd implements CollApiCmds.CollectionApiCommand {
 
   public static final String COMMAND = "cmd";
   public static final String REINDEX_STATUS = "reindexStatus";
+
+  /** Internal flag requesting an async failure marker for the v2 endpoint. */
+  public static final String REPORT_ASYNC_FAILURE = "_reindexReportAsyncFailure";
+
   public static final String REMOVE_SOURCE = "removeSource";
   public static final String TARGET = "target";
   public static final String TARGET_COL_PREFIX = ".rx_";
@@ -239,7 +243,8 @@ public class ReindexCollectionCmd implements CollApiCmds.CollectionApiCommand {
           SolrException.ErrorCode.BAD_REQUEST,
           "Reindex is already running for collection "
               + collection
-              + ". If you are sure this is not the case you can issue &cmd=abort to clean up this state.");
+              + ". If you are sure this is not the case you can issue &cmd=abort to clean up this"
+              + " state.");
     }
 
     DocCollection coll = clusterState.getCollection(collection);
@@ -597,6 +602,9 @@ public class ReindexCollectionCmd implements CollApiCmds.CollectionApiCommand {
             createdTarget);
         if (exc != null) {
           results.add("error", exc.toString());
+          if (message.getBool(REPORT_ASYNC_FAILURE, false)) {
+            results.add("failure", exc.toString());
+          }
         }
         reindexingState.put(STATE, State.ABORTED.toLower());
       }
