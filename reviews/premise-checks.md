@@ -27,6 +27,14 @@ For performance and resource findings, include a realistic workload, scaling var
 
 Choose severity based on demonstrated or well-supported impact, not the existence of a failing test alone. Do not manufacture a frequency estimate. When a serious risk is plausible but its frequency is unknown, say so rather than hiding it. Keep substantive findings distinct from optional style preferences. Explain the uncertainty and the maintainer's actual choice without requiring them to reproduce the entire research trail.
 
+## Help maintainers make the decision
+
+When the evidence exposes a real ambiguity, name the decision and the people or behavior it affects. State what was observed, what is inferred, and what remains unknown. Give the alternatives that are genuinely available and their concrete tradeoffs, including compatibility, user meaning, performance, maintenance and scope where relevant. Recommend an option when the evidence supports it, with the reason. If the contract or tradeoff belongs to maintainers, end with a focused question that leaves room for them to choose or propose another approach.
+
+For example, when a child field formerly contained its parent's score, preserving that value may protect compatibility and also retain a misleading label. Returning null may avoid asserting an unsupported child score and also change an existing response. A reviewer can show both consequences without inventing client demand, insisting on either outcome, or claiming the child was reranked. A failing matched-pair test establishes the response difference; the maintainer decides the desired contract in light of compatibility and project context.
+
+Make the question proportionate. Ask only when the answer can change the review decision or design. A demonstrably broken documented contract can be reported directly. A speculative use case or an unimportant style preference does not automatically deserve a public thread. If the author has already responded or changed the code, refresh the discussion and acknowledge their work; do not pose an obsolete choice or imply the change must be undone. Correct an AI-generated finding candidly when its scenario may be contrived, while keeping established behavior and uncertainty accurate.
+
 Before public posting, refresh the head, diff and discussion. Check that the comment adds value and matches the established claim. If new evidence weakens an existing public finding, promptly tell the user, record the reassessment, and propose a correction or clarification. Follow the workspace's public-write authorization rules; do not silently edit, resolve or post a follow-up without authorization.
 
 ## Worked example: score context in the child transformer

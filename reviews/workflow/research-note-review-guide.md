@@ -234,6 +234,17 @@ public-write rules before correcting it. The shared
 [premise check guide](https://github.com/nick-boss-tech/solr/blob/code-review/reviews/premise-checks.md)
 includes a worked example.
 
+Use review to help maintainers decide, not just to flag code differences. When
+the product contract or user need is genuinely ambiguous, name the decision,
+show the plausible options and the material tradeoffs, and separate observed
+behavior from assumed usage. Give a recommendation when evidence warrants one,
+and ask one focused question when the choice belongs to maintainers. Preserve
+the maintainer's ability to accept, reject or narrow the suggestion. Do not
+turn every implementation detail into an open-ended question or make a clear
+defect contingent on a speculative policy discussion. Where AI-generated
+analysis produced a contrived scenario or overstated its premise, say so when
+correcting the record rather than implying demonstrated customer demand.
+
 Before treating a patch or an additional test as useful, make a good-faith
 case against it. Check the current code and issue history for an existing fix,
 an intentional constraint, a mistaken reproduction, or a competing approach.
