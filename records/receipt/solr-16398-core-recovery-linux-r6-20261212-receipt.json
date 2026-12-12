@@ -1,0 +1,50 @@
+{
+  "author_host": "vm2",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "created_utc": "2026-12-12T21:36:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/ff8816b005908b829e86b8106345a832832dcc89/records/evidence/solr-16398-core-recovery-linux-r6-20261212-evidence.tar.gz (SHA-256 f9c384eb98cc8e696ba8e994d275c1ceb7edaac65567db0e13d92ee0b2a8908f)",
+  "gate": "solr-16398-core-recovery-linux-r6-20261212",
+  "head": "9d88417b94917472b7be62975850fbad41563580",
+  "id": "solr-16398-core-recovery-linux-r6-20261212-receipt",
+  "job": "solr-16398-core-recovery-linux-r6-20261212",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 9d88417b94917472b7be62975850fbad41563580 && test -z \"$(git status --porcelain)\"",
+      "evidence": "Fresh single-branch clone of solr-16398-core-recovery-prep. Local HEAD and origin ref both 9d88417b94917472b7be62975850fbad41563580; git status --porcelain empty. revisions.txt, host.txt.",
+      "exit_code": 0,
+      "name": "pinned-ref-clean-checkout",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew tidy && git diff --exit-code HEAD --",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 2m 59s. git diff --exit-code HEAD returned 0: tidy left every tracked file unchanged, and git status --porcelain stayed empty. tidy.log.",
+      "exit_code": 0,
+      "name": "tidy",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 3m 31s. Generated OpenAPI and SolrJ CoresApi kept as generated/openapi-recovery.json and generated/CoresApi.java: prep-recovery takes PrepareCoreRecoveryRequestBody (required coreNodeName/state; conditional nodeName when checkLive is set) with async in the body; request-recovery takes async as a query parameter; both return AsyncJerseyResponse. CoreAdminHandler registers both v2 classes. compile-errorprone.log.",
+      "exit_code": 0,
+      "name": "openapi-errorprone-compile",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 5m 13s, 60 tests. Fresh JUnit XML in junit/: TestPrepRecovery 2, CoreAdminHandlerActionTest 2, CoreAdminOperationTest 44, CoreRecoveryV2IntegrationTest 5, CoreRecoveryV2PermissionTest 1, CoreRecoveryV2StandaloneTest 1, V2CoreAPIMappingTest 5; 0 skipped, 0 failures, 0 errors, 0 setup failures. Covers missing-core v2 404 versus v1 400, body/state/conditional-nodeName validation, different-live-node 400 with legacy v1 still accepted, omitted nodeName when checkLive is absent, sync request-recovery worker start, async ack plus task completion, standalone rejection before task creation (command status notfound), permission 403/editor coverage, and legacy neighbors. focused-tests.log, README.md.",
+      "exit_code": 0,
+      "name": "focused-tests",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:check :solr:api:check -x test",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 2m 56s, 80 actionable tasks. Includes spotlessCheck, forbiddenApis, ecjLint, validateLogCalls, validateOpenApiSpec, and jar checksum/license validation for both modules. check.log.",
+      "exit_code": 0,
+      "name": "module-checks",
+      "status": "passed"
+    }
+  ],
+  "notes": "Verdict passed: every leg exited 0, the checkout stayed at the pinned head with an empty tracked status after all legs, and no tidy or source repair was needed. Requirement mapping: generated OpenAPI/SolrJ inspected for both routes and async placement (prep-recovery body, request-recovery query); SolrCloud and standalone request-recovery behavior, required body, conditional nodeName, prepared and missing cores, v2 404 versus v1 400, and standalone rejection before task creation verified by CoreRecoveryV2IntegrationTest and CoreRecoveryV2StandaloneTest; sync worker start, async acknowledgement and completion, dispatch-only command status, v1 neighbors and permissions verified by the same suite plus TestPrepRecovery, CoreAdminOperationTest, CoreAdminHandlerActionTest and CoreRecoveryV2PermissionTest; prepare-recovery target-replica liveness, different-live-node 400 with legacy v1 preserved, and omitted nodeName when checkLive is absent verified by the generated-client integration test. Host vm2 is Linux aarch64, 4 cores, JDK Temurin 21.0.12.1+1. Evidence archive pinned at coordination-v3 commit ff8816b00590, SHA-256 verified identical after download. Branch was not modified.",
+  "type": "receipt",
+  "verdict": "passed"
+}
