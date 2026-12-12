@@ -1,0 +1,70 @@
+{
+  "author_host": "vm6",
+  "base": "966af5603f68452a6eeb7121993f9d8271bfa1a8",
+  "created_utc": "2026-12-12T18:30:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/ede35455b42c8646632a7382e278c651ba031a4d/records/evidence/child-transform-runtime-impact-linux-gate-20261212-evidence.tar.gz (SHA-256 485924234670772e13732bdaaf2c367f51d00ababca8b3ee19b8945ba9760458)",
+  "exclusions": [
+    "Optional 12000 and 20000 page sizes not run; no measurement above 8000 pages, so the full-block 800040000-byte payload is arithmetic from actual ids, not observed retention.",
+    "No OOM was induced or observed, and no precise retained-size measurement was obtained; live heap after and JFR are the measured layers.",
+    "Process RSS is whole-JVM and includes indexing and collector effects; it is not used as evidence of array size.",
+    "No upstream comment, PR edit, fix or merge; the archive branch and board branch are the only writes."
+  ],
+  "gate": "child-transform-runtime-impact-linux-gate-20261212",
+  "head": "c9ac32f6efa98e01a6859901695b8d249ac3872d",
+  "id": "child-transform-runtime-impact-linux-gate-20261212-receipt",
+  "job": "child-transform-runtime-impact-linux-gate-20261212",
+  "legs": [
+    {
+      "command": "mkdir -p \"$GATE_DIR/evidence\" && uname -a && lscpu && free -h && java -version && git --version",
+      "evidence": "Exit 0. GATE_DIR=/tmp/gate-ct-20261212. Linux 6.1.189 aarch64 microvm, 4 vCPU, 7 GiB RAM, Temurin 21.0.12.1+1, Gradle 9.7.0. Recorded in evidence/setup-04-environment.txt and setup-01-host.txt.",
+      "exit_code": 0,
+      "name": "environment-survey",
+      "status": "passed"
+    },
+    {
+      "command": "git clone --no-checkout --single-branch --branch child-transform-runtime-impact https://github.com/nick-boss-tech/solr.git \"$GATE_DIR/source\" && test \"$(git -C \"$GATE_DIR/source\" rev-parse refs/remotes/origin/child-transform-runtime-impact)\" = \"c9ac32f6efa98e01a6859901695b8d249ac3872d\" && git -C \"$GATE_DIR/source\" merge-base --is-ancestor 966af5603f68452a6eeb7121993f9d8271bfa1a8 c9ac32f6efa98e01a6859901695b8d249ac3872d && git -C \"$GATE_DIR/source\" worktree add --detach \"$GATE_DIR/base\" 966af5603f68452a6eeb7121993f9d8271bfa1a8 && git -C \"$GATE_DIR/source\" worktree add --detach \"$GATE_DIR/head\" c9ac32f6efa98e01a6859901695b8d249ac3872d",
+      "evidence": "Exit 0. remote branch resolved to c9ac32f6; base ancestor check passed; base HEAD 966af5603f and head HEAD c9ac32f6ef. Recorded in evidence/setup-02-clone-worktrees.txt.",
+      "exit_code": 0,
+      "name": "clone-and-worktrees",
+      "status": "passed"
+    },
+    {
+      "command": "cmp \"$GATE_DIR/base/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java\" \"$GATE_DIR/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java\" && sha256sum \"$GATE_DIR/base/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java\" \"$GATE_DIR/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java\" && git -C \"$GATE_DIR/base\" status --short && git -C \"$GATE_DIR/head\" status --short",
+      "evidence": "Exit 0. cmp identical; both files sha256 147a1a853ae27a457d53cdc7955674e27c561c4a5a3fcbc44022eb31e327b690; each worktree shows only the untracked probe file. Recorded in evidence/setup-03-fixture-check.txt; probe source archived at evidence/probe/TestChildTransformerImpact.java.",
+      "exit_code": 0,
+      "name": "fixture-and-overlay-check",
+      "status": "passed"
+    },
+    {
+      "command": "(cd \"$GATE_DIR/base\" && ./gradlew :solr:core:test --rerun --no-build-cache --no-daemon --max-workers=1 -Ptests.heapsize=2g -Ptests.seed=DEC12026CAFEBABE --tests org.apache.solr.response.transform.TestChildTransformerImpact.testMemory) 2>&1 | tee \"$GATE_DIR/evidence/base-memory.log\"",
+      "evidence": "Exit 0 (PIPESTATUS). BUILD SUCCESSFUL; JUnit XML tests=1 skipped=0 failures=0 errors=0 (evidence/xml/base-memory.xml). Response validation: 5 page sizes, every response has exactly N distinct ids in the same order as its fl=id control and zero child content (evidence/analysis/analysis.json). Probe JSON evidence/probe/base/testMemory-base.json; raw responses and per-file sha256 beside it; RSS samples evidence/rss-base-memory.csv.",
+      "exit_code": 0,
+      "name": "base-memory",
+      "status": "passed"
+    },
+    {
+      "command": "(cd \"$GATE_DIR/head\" && ./gradlew :solr:core:test --rerun --no-build-cache --no-daemon --max-workers=1 -Ptests.heapsize=2g -Ptests.seed=DEC12026CAFEBABE --tests org.apache.solr.response.transform.TestChildTransformerImpact.testMemory) 2>&1 | tee \"$GATE_DIR/evidence/head-memory.log\"",
+      "evidence": "Exit 0 (PIPESTATUS). BUILD SUCCESSFUL; JUnit XML tests=1 skipped=0 failures=0 errors=0 (evidence/xml/head-memory.xml). Same response validation passed. Probe JSON evidence/probe/head/testMemory-head.json; JFR evidence/probe/head/alloc-head-8000.jfr; RSS samples evidence/rss-head-memory.csv.",
+      "exit_code": 0,
+      "name": "head-memory",
+      "status": "passed"
+    },
+    {
+      "command": "(cd \"$GATE_DIR/base\" && ./gradlew :solr:core:test --rerun --no-build-cache --no-daemon --max-workers=1 -Ptests.heapsize=2g -Ptests.seed=DEC12026CAFEBABE --tests org.apache.solr.response.transform.TestChildTransformerImpact.testOriginalScore) 2>&1 | tee \"$GATE_DIR/evidence/base-original-score.log\"",
+      "evidence": "Exit 0 (PIPESTATUS). BUILD SUCCESSFUL; JUnit XML tests=1 skipped=0 failures=0 errors=0 (evidence/xml/base-original-score.xml). Raw reranked, non-reranked and child-score-control responses plus summary at evidence/probe/base/.",
+      "exit_code": 0,
+      "name": "base-original-score",
+      "status": "passed"
+    },
+    {
+      "command": "(cd \"$GATE_DIR/head\" && ./gradlew :solr:core:test --rerun --no-build-cache --no-daemon --max-workers=1 -Ptests.heapsize=2g -Ptests.seed=DEC12026CAFEBABE --tests org.apache.solr.response.transform.TestChildTransformerImpact.testOriginalScore) 2>&1 | tee \"$GATE_DIR/evidence/head-original-score.log\"",
+      "evidence": "Exit 0 (PIPESTATUS). BUILD SUCCESSFUL; JUnit XML tests=1 skipped=0 failures=0 errors=0 (evidence/xml/head-original-score.xml). Raw responses and summary at evidence/probe/head/.",
+      "exit_code": 0,
+      "name": "head-original-score",
+      "status": "passed"
+    }
+  ],
+  "notes": "All seven gate commands exited 0 at head c9ac32f6 (base 966af560). The probe overlay is byte-identical in both trees (sha256 147a1a85...) and production source is at the pinned commits; the only working-tree difference is the untracked probe. VERDICT H2 CONFIRMED: with rq={!rerank reRankQuery=$rqq reRankDocs=10} and rqq=type_s:origroot^5, base returns child originalScore()=0.31506687, head returns null for the same present child on the same request; top-level originalScore()=0.31506687 and score=3.4657357 are identical on both revisions, the child score-field control returns 3.4657357 on both, and non-reranked top and child originalScore() are null on both (documented default). The change is specific to reranked hits and loses the value base propagated to the child. VERDICT H1 PARTIALLY CONFIRMED / NOT REPRODUCED AS A REGRESSION AT TESTED SCALE: readPageBlocks does build one int[] per page document spanning first..segDoc; with 20,000 children under one root first=0 for every leaf. Computed from actual segment ids, the payload is 501000, 2002000, 8004000, 32008000 and 128016000 bytes at page sizes 500/1000/2000/4000/8000, and 200010000 ints (800040000 bytes) for the full 20,000 block. Head's live heap after the 8000 query (400.3 MB median) is consistent with ~128 MB of retained arrays; base has no pagePathOrds and 102.8 MB. But at 8000 pages head was 9.0x faster (1493 vs 13445 ms median) and allocated 18.6x less (161.7 vs 2999.8 MB), so the quadratic retention is a cost inside a large throughput/allocation win, not a reproduced performance regression at this scale. 12000 and 20000 were not run (resources) and no OOM was observed or claimed. INCOMPLETE: no measurement above 8000 pages; RSS peaks (base 651332 kB, head 771548 kB) are whole-process and not attributed to the arrays; heap peak sampled at 2 ms; JFR only at 8000 and only >=8192 B TLAB plus outside-TLAB allocations. Failed probe iterations under the runbook's probe authority are archived (seven failed compiles in compile-head*.log; fixture/fl diagnostics in diag-base.log); they are setup work, not gate legs. Antora/ref-guide not run, per standing owner rule.",
+  "type": "receipt",
+  "verdict": "passed"
+}
