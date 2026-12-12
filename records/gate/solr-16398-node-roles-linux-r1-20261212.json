@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 4a69da81b9d859ec4acda6948460342e64744cb0 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122028 --tests org.apache.solr.cloud.NodeRolesTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.handler.V2ClusterAPIMappingTest --tests org.apache.solr.handler.admin.TestCollectionAPIs",
+    "./gradlew :solr:core:check :solr:api:check -x test",
+    "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false"
+  ],
+  "created_utc": "2026-12-12T22:33:15Z",
+  "environment": "Linux, JDK 21, fresh dedicated checkout. Run legs sequentially; heartbeat before each leg; stop on failure. Archive focused XML and logs immediately even on failure, before any diagnostic reruns. No Antora or ref-guide tasks under the standing owner rule; inspect the task graph and stop if they would run. Report required source or formatting repairs; do not modify the source branch.",
+  "id": "solr-16398-node-roles-linux-r1-20261212",
+  "job": "solr-16398-node-roles-linux-r1-20261212",
+  "origin": "solr-16398-node-roles-migration-20261212",
+  "phase": "node-role JAX-RS migration r1",
+  "requirements": [
+    "Verify live fork ref and exact clean head. Inspect generated OpenAPI and generated SolrJ requests for all five GET paths and parameter/response shapes; capture artifacts. Tidy must leave the tracked tree unchanged.",
+    "Run the real cloud tests for all five paths through generated clients, including unknown future role and mode entries and node lookup; confirm existing direct v2 requests still work. Verify that supported roles and role/mode assignments keep their pre-migration JSON field shapes and no static route is shadowed by a path parameter.",
+    "Run the configured authorization test showing collection-admin-read is allowed and a user without that permission receives 403 on all five routes. Run the legacy cluster mapping and collection API tests to detect collateral changes. Report the behavior of the existing cluster overseer and rate-limiter routes if the focused tests do not exercise them.",
+    "Record per-class fresh JUnit XML counts and any skips, failures, errors, or setup failures; a skipped required test is not a pass. Archive exact commands, per-leg logs, fresh XML and generated artifacts; publish a receipt listing each exact command, result, and pinned evidence.",
+    "Record the root check's explicit ref-guide exclusion and do not describe it as an unrestricted root check. A tidy or source repair requires a new pushed head and successor gate."
+  ],
+  "source": {
+    "branch": "solr-16398-node-roles-prep",
+    "head": "4a69da81b9d859ec4acda6948460342e64744cb0",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
