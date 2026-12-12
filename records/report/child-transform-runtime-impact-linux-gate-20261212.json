@@ -1,0 +1,12 @@
+{
+  "author_host": "vm6",
+  "created_utc": "2026-12-12T18:33:00Z",
+  "evidence": "Archive https://raw.githubusercontent.com/nick-boss-tech/solr/ede35455b42c8646632a7382e278c651ba031a4d/records/evidence/child-transform-runtime-impact-linux-gate-20261212-evidence.tar.gz (SHA-256 485924234670772e13732bdaaf2c367f51d00ababca8b3ee19b8945ba9760458), containing analysis/README.md with the full tables and verdicts; board evidence commit ede35455b42c8646632a7382e278c651ba031a4d.",
+  "id": "child-transform-runtime-impact-linux-gate-20261212",
+  "job": "child-transform-runtime-impact-linux-gate-20261212",
+  "limits": "Five required page sizes only; 12000/20000 not run, so the full-block payload is arithmetic, not observed retention. Live heap after and JFR (8000 only, >=8192 B TLAB plus outside-TLAB) are the memory measurements; process RSS is whole-JVM and not attributed to the arrays; heap peak sampled at 2 ms. No OOM induced or claimed. One host, one seed (DEC12026CAFEBABE), one test JVM at a time; timings include full response serialization. Found values are observations at the pinned historical head c9ac32f6, not proof about any newer head.",
+  "notes": "Per-hypothesis verdicts and coverage limits are stated in the receipt notes and evidence/analysis/README.md. No upstream comment, PR edit, fix, merge or Jira post was made.",
+  "summary": "Reranked child originalScore() regression confirmed: base propagates 0.31506687 to the child of a reranked root, head returns null for the same child while top-level originalScore(), top-level score and the child score control are unchanged. Overlapping pagePathOrds arrays are real (128,016,000 bytes at 8000 pages; 800,040,000 bytes for the full 20,000 block, from actual segment ids) but at the largest executed page head was 9.0x faster and allocated 18.6x less than base, so the quadratic retention is not a reproduced performance regression at that scale.",
+  "type": "report",
+  "verdict": "regression-confirmed"
+}
