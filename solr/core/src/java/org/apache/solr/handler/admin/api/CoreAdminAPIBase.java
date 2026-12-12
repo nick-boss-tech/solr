@@ -16,16 +16,24 @@
  */
 package org.apache.solr.handler.admin.api;
 
+import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
+import static org.apache.solr.common.params.CommonParams.CORES_HANDLER_PATH;
+
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.function.Supplier;
 import org.apache.solr.api.JerseyResource;
+import org.apache.solr.client.api.model.AsyncJerseyResponse;
 import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.common.SolrException;
+import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.handler.admin.CoreAdminHandler;
+import org.apache.solr.handler.admin.CoreAdminOperation;
 import org.apache.solr.handler.api.V2ApiUtils;
 import org.apache.solr.logging.MDCLoggingContext;
 import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.util.tracing.TraceUtils;
 
@@ -118,8 +126,49 @@ public abstract class CoreAdminAPIBase extends JerseyResource {
   }
 
   /**
-   * Helper RuntimeException to allow passing checked exceptions to the caller of the handle method.
+   * Runs a selected CoreAdmin operation with the provided parameters. Any exception the handler
+   * records on the response is rethrown so the JAX-RS layer can surface it as an API error.
    */
+  protected AsyncJerseyResponse invokeCoreAdminAction(
+      Map<String, Object> v1Params, CoreAdminOperation operation, String asyncId) throws Exception {
+    return invokeCoreAdminAction(v1Params, operation, asyncId, new SolrQueryResponse());
+  }
+
+  protected AsyncJerseyResponse invokeCoreAdminAction(
+      Map<String, Object> v1Params,
+      CoreAdminOperation operation,
+      String asyncId,
+      SolrQueryResponse operationResponse)
+      throws Exception {
+    final var coreAdminHandler =
+        (CoreAdminHandler) coreContainer.getRequestHandler(CORES_HANDLER_PATH);
+    if (coreAdminHandler == null) {
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR, "Core admin handler is not available");
+    }
+    final var params = new ModifiableSolrParams();
+    v1Params.forEach((key, value) -> params.set(key, String.valueOf(value)));
+    if (asyncId != null) {
+      params.set(ASYNC, asyncId);
+    }
+    // Keep the outer request intact for Jersey's response filters. Async operations must also
+    // retain their own parameters after this method returns.
+    final SolrQueryRequest operationRequest = new SolrQueryRequestBase(null, params) {};
+    operationRequest.getContext().putAll(req.getContext());
+    try {
+      coreAdminHandler.handleRequestBody(operationRequest, operationResponse, operation);
+    } finally {
+      rsp.setHttpCaching(false);
+    }
+    if (operationResponse.getException() != null) {
+      throw operationResponse.getException();
+    }
+    final var response = instantiateJerseyResponse(AsyncJerseyResponse.class);
+    response.requestId = asyncId;
+    return response;
+  }
+
+  /** Carries a checked exception through a task supplier. */
   protected static class CoreAdminAPIBaseException extends RuntimeException {
     Exception trueException;
 
