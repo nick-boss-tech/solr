@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = e4fb358a4a29647a96b1e25ce20eafdcdf3dacd0 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreCommandParametersTest --tests org.apache.solr.handler.admin.api.CoreCommandsV2RoutesIntegrationTest --tests org.apache.solr.handler.admin.api.V2NodeAPIMappingTest --tests org.apache.solr.handler.admin.api.SplitCoreAPITest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest --tests org.apache.solr.cloud.TestPrepRecovery",
+    "./gradlew :solr:core:check :solr:api:check -x test"
+  ],
+  "created_utc": "2026-12-12T16:08:28Z",
+  "environment": "Linux, JDK 21, fresh dedicated checkout of the named fork branch and clean workspace, normal non-nightly mode. Apply the execution host's current locking, timeout, resource and heartbeat rules. Run commands from the checkout root in order; stop on failure. Do not run Docker or change source during the gate.",
+  "id": "solr-16398-core-commands-prep-linux-gate-r1-20261212",
+  "job": "solr-16398-core-commands-prep-linux-gate-r1-20261212",
+  "phase": "core command preparation round 1",
+  "requirements": [
+    "Verify the current fork ref and clean checkout match the full assigned head; no old receipt covers this head.",
+    "Require tidy to leave no tracked changes; report formatting failures instead of repairing or pushing source.",
+    "Generate clients and compile with Error Prone. Verify the generated core command routes, request bodies and response models; report generation or compilation failures explicitly.",
+    "Run all six named test classes with fresh JUnit XML and record the count, failures, errors and skips per class. In particular, require the new core command parameter and HTTP integration tests to run, including the update-buffer response test. The legacy node mapping, core admin action, prep recovery and SplitCore tests cover neighboring behavior.",
+    "Run the named module checks with tests excluded and report all failures and exclusions; do not silently weaken the command.",
+    "Publish logs, exact commands and exit codes, fresh XML, and relevant generated artifacts in a pinned evidence archive; write an exact-head receipt with every leg and link the archive. Do not open or update PRs or post upstream comments."
+  ],
+  "source": {
+    "branch": "solr-16398-core-commands-prep",
+    "head": "e4fb358a4a29647a96b1e25ce20eafdcdf3dacd0",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
