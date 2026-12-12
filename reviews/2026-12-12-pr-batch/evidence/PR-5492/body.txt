@@ -1,0 +1,34 @@
+# Description
+
+Improvements to DocSet / DocSetQuery, mainly benefiting KNN vector search with a dense cached `fq` as a pre-filter.
+
+# Solution
+
+* BitDocSet's per-segment iterator implements `intoBitSet` (word-level copy) and `docIDRunEnd`, which Lucene uses when materializing filters, e.g. KNN pre-filters and dense conjunctions.
+* DocSetQuery rewrites to MatchNoDocsQuery when its DocSet is empty, short-circuiting KNN entirely when a filter matches nothing.
+* DocSet is now a sealed class (permits BitDocSet, SortedIntDocSet).
+
+Developed with the assistance of Claude Code.
+
+# Tests
+
+* TestDocSet: randomized tests for the new iterator methods and for the rewrite.
+* New JMH benchmark `KnnFilteredSearch` (500K docs, 4-dim vectors, cached fq). Throughput vs main:
+
+| fq density | main (ops/s) | PR (ops/s) |
+|---|---|---|
+| 50% | 1,645 | 6,505 |
+| 90% | 1,134 | 7,843 |
+| 99% | 1,463 | 7,557 |
+
+The low vector dimension exaggerates the relative gain; absolute savings were ~3ms/query at 90%.
+
+# Checklist
+
+Please review the following and check all that apply:
+
+- [x] I have reviewed the guidelines for [How to Contribute](https://github.com/apache/solr/blob/main/CONTRIBUTING.md) and my code conforms to the standards described there to the best of my ability.
+
+🤖 This PR description was AI-generated.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
