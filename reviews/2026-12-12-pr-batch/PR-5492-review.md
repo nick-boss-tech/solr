@@ -1,6 +1,6 @@
 # Solr PR 5492 review
 
-**Needs work.** The new `docIDRunEnd()` can repeatedly scan the same long run during dense conjunction scoring. The bulk copy and empty-filter rewrite look sound by source inspection.
+**Medium finding confirmed.** Repeated run-end scans reduce the scorer's speedup on large leaves with long contiguous matches. The head is faster than the base in every measured full-scorer case. The bulk copy and empty-filter rewrite look sound by source inspection.
 
 ## Reviewed revision and public state
 
@@ -16,17 +16,32 @@
 
 ## Finding
 
-**Medium · Repeated scans in dense conjunctions.** The per-leaf iterator scans from the current doc to the end of the run every time `docIDRunEnd()` is called. Lucene 10.4's `DenseConjunctionBulkScorer` asks every clause for its run end each window. A second, dense clause with gaps, or a live-doc mask, can keep this scorer on its windowed path and limit progress to 4,096 docs per call. The BitDocSet clause can then rescan most of the same run each time. For an uninterrupted run spanning N windows, the work to discover that run end grows quadratically with N. The parent implementation's default run end took constant time per call. This is a source-confirmed change in work, with no measured latency result. [BitDocSet.java L332–L353](https://github.com/apache/solr/blob/0609aec69ddb75b8cfea2263b6645296a23a7651/solr/core/src/java/org/apache/solr/search/BitDocSet.java#L332-L353), [Lucene's scoring loop](https://github.com/apache/lucene/blob/releases/lucene/10.4.0/lucene/core/src/java/org/apache/lucene/search/DenseConjunctionBulkScorer.java#L142-L196).
+**Medium · Repeated scans in dense conjunctions.** The per-leaf iterator scans from the current doc to the end of the run every time `docIDRunEnd()` is called. Lucene 10.4's `DenseConjunctionBulkScorer` asks every clause for its run end each window. A second, dense clause with gaps, or a live-doc mask, can keep this scorer on its windowed path and limit progress to 4,096 docs per call. The BitDocSet clause can then rescan most of the same run each time. For an uninterrupted run spanning N windows, the work to discover that run end grows quadratically with N. The parent implementation's default run end took constant time per call. [BitDocSet.java L332–L353](https://github.com/apache/solr/blob/0609aec69ddb75b8cfea2263b6645296a23a7651/solr/core/src/java/org/apache/solr/search/BitDocSet.java#L332-L353), [Lucene's scoring loop](https://github.com/apache/lucene/blob/releases/lucene/10.4.0/lucene/core/src/java/org/apache/lucene/search/DenseConjunctionBulkScorer.java#L142-L196).
 
 Grouped facet queries are one in-tree consumer. `SimpleFacets` intersects a facet query with the base DocSet and runs an all-groups collector. With a large leaf, a long contiguous base result, and a dense facet query with gaps, Lucene can choose the dense conjunction scorer. A per-iterator cached run end would let later calls within the same run return in constant time. The new randomized fixture uses leaves under 300 docs, and the filtered-KNN benchmark exercises filter materialization, so neither measures this repeated-window cost. [Grouped facet query](https://github.com/apache/solr/blob/0609aec69ddb75b8cfea2263b6645296a23a7651/solr/core/src/java/org/apache/solr/request/SimpleFacets.java#L328-L339), [Lucene scorer selection](https://github.com/apache/lucene/blob/releases/lucene/10.4.0/lucene/core/src/java/org/apache/lucene/search/BooleanScorerSupplier.java#L374-L384), [TestDocSet.java L650–L705](https://github.com/apache/solr/blob/0609aec69ddb75b8cfea2263b6645296a23a7651/solr/core/src/test/org/apache/solr/search/TestDocSet.java#L650-L705).
 
+### Linux measurements
+
+On vm2, the gate compared the exact parent `58e6083eaae1d39e7c0f1e20e6b2daf8a4e83745` against `0609aec69ddb75b8cfea2263b6645296a23a7651` with the same benchmark fixtures. The dense test used a 50%-dense BitDocSet and a dense companion clause with gaps. All 48 fork setups on each revision selected `DenseConjunctionBulkScorer` on the leaf with `docBase=1` and collected the same `(docs / 64) * 31` hits across shapes. [Linux receipt](https://github.com/nick-boss-tech/solr/blob/f5b6955910f108e0d5898ac5d72dd56c2aa09cbc/records/receipt/dense-filter-cost-linux-gate-20261212-receipt.json), [Fixture source](evidence/PR-5492/DenseFilterConjunctionCost.java).
+
+| Leaf docs | Direct probe head/base, contiguous | Direct probe head/base, fragmented | Full scorer contiguous/fragmented, base | Full scorer contiguous/fragmented, head |
+| ---: | ---: | ---: | ---: | ---: |
+| 65,536 | 5.9× | 1.85× | 1.01× | 1.01× |
+| 262,144 | 19.3× | 1.85× | 1.00× | 1.05× |
+| 1,048,576 | 68.3× | 1.54× | 1.00× | 1.21× |
+| 4,194,304 | 282.4× | 1.50× | 1.02× | 1.82× |
+
+The full scorer was 3.5–6.2× faster than base across the measured cases. At 4.19M docs, the contiguous case went from 18.28 to 5.29 ms/op and the fragmented case went from 17.91 to 2.91 ms/op. The isolated contiguous run-end probe rose from 0.00849 to 2.397 ms/op at that size. These timings measure the Lucene scorer and iterator in a controlled fixture. The effect on end-to-end grouped faceting and the benefit of caching remain unmeasured. [Raw JMH JSON, logs and summaries](https://github.com/nick-boss-tech/solr/blob/a1446e411601838554e9d6183588374a36d9375d/records/evidence/dense-filter-cost-linux-gate-20261212-evidence.tar.gz).
+
+Filtered KNN throughput was higher at every density on this four-core host. Point estimates were 3.00×, 4.06× and 3.88× base at 50%, 90% and 99% density. Every head sample exceeded every base sample at each density, and JMH's 99.9% confidence interval half-widths ranged from 12.7% to 37.3% of the mean across both revisions. The direction is consistent on this host, and the magnitude is imprecise. Normalized allocation in the raw JSON fell by 15.1%, 2.6% and 1.2% at those densities, respectively. [Raw JMH evidence](https://github.com/nick-boss-tech/solr/blob/a1446e411601838554e9d6183588374a36d9375d/records/evidence/dense-filter-cost-linux-gate-20261212-evidence.tar.gz).
+
 ### Draft inline comment
 
-Anchor at `BitDocSet.java:345`, on the word scan. The six existing inline comments cover other parts of the change.
+Anchor at `BitDocSet.java:345`, on the word scan loop. The PR remains open at the measured head. The six existing inline comments cover other parts of the change.
 
 > 🤖 *AI text below* 🤖
 >
-> Lucene's `DenseConjunctionBulkScorer` calls this once per scoring window. If another dense clause has gaps or the leaf has a live-doc mask, the scorer can advance only 4,096 docs at a time, so a long BitDocSet run gets scanned almost in full again on the next call. Could the iterator remember the last run end and reuse it while the current doc is still inside that run? [Lucene’s scoring loop](https://github.com/apache/lucene/blob/releases/lucene/10.4.0/lucene/core/src/java/org/apache/lucene/search/DenseConjunctionBulkScorer.java#L158-L196)
+> With a dense companion clause that has gaps, `DenseConjunctionBulkScorer` can advance in 4,096-doc windows and rescan the same long BitDocSet run here. In a JMH comparison of `0609aec6` with its parent, the full scorer was faster on the PR in every case. At 4.19M docs, one long run cost 5.29 ms/op versus 2.91 ms/op for fragmented matches at the same density and hit count. The parent took about 18 ms/op for both shapes. Could the iterator cache the run end until it advances out of that run? [Benchmark results and raw data](https://github.com/nick-boss-tech/solr/blob/a1446e411601838554e9d6183588374a36d9375d/records/evidence/dense-filter-cost-linux-gate-20261212-evidence.tar.gz)
 
 ## Code and design assessment
 
@@ -36,8 +51,8 @@ Anchor at `BitDocSet.java:345`, on the word scan. The six existing inline commen
 
 ## Verification and description
 
-GitHub reports Gradle Precommit, all four Solr Core Tests shards, Misc Tests, changelog validation and Sonar checks passed. The labeler and LLM-triage workflows reported startup failures. They are separate from the build and test runs. The description's throughput numbers are author-reported for a 500,000-document, four-dimensional KNN workload. They do not measure the dense conjunction case above. The live coordination board had no matching assignment or receipt. No builds, tests or benchmarks were run for this review. [Core Tests run](https://github.com/apache/solr/actions/runs/48881396052), [Gradle Precommit](https://github.com/apache/solr/actions/runs/48881395826), [Captured evidence](evidence/PR-5492/summary.txt).
+GitHub reports Gradle Precommit, all four Solr Core Tests shards, Misc Tests, changelog validation and Sonar checks passed. The labeler and LLM-triage workflows reported startup failures. The Linux gate passed its measurement checks and was released. The fresh `TestDocSet` XML records 6 tests with zero failures, errors or skips at seed `DEC12026CAFEBABE`. Benchmark-only overlays match the receipt. The downloaded evidence archive matches SHA-256 `f43fea0566198cea5e308d888fd1594dfa1b23b87b7649bfd64ecf7b532ccaeb`. [Core Tests run](https://github.com/apache/solr/actions/runs/48881396052), [Gradle Precommit](https://github.com/apache/solr/actions/runs/48881395826), [Linux receipt](https://github.com/nick-boss-tech/solr/blob/f5b6955910f108e0d5898ac5d72dd56c2aa09cbc/records/receipt/dense-filter-cost-linux-gate-20261212-receipt.json), [Release](https://github.com/nick-boss-tech/solr/blob/d01fbd26f6cd599617145264a9843f3d96b6eb64/records/release/dense-filter-cost-linux-gate-20261212.json).
 
 ## Disposition
 
-Address the repeated scan before merging the run-end optimization. The inline comment above is a draft for Nick's review. No upstream comment was submitted.
+Keep this as a Medium performance finding. Ask about caching the run end and use the same benchmark pairs to verify any change. The inline comment is ready for Nick's review.
