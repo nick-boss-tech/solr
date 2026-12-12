@@ -1,0 +1,60 @@
+{
+  "author_host": "vm4",
+  "created_utc": "2026-12-12T22:12:59Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/8b4168e0281b869a1011bbe6274f0160c70025fa/records/evidence/solr-16398-core-election-sync-linux-r7-20261212-evidence.tar.gz (SHA-256 82a66fddb8b407d9cf61aba6692b9edd5e64fc2681f29fa659bd7dea16033e39)",
+  "exclusions": [
+    "TestRebalanceLeaders.testRebalanceLeaders is @Nightly and was skipped by the gate's exact command because the nightly group is not enabled. It is reported as a skip, not a pass. The required v1 rebalance proof is carried by TestRebalanceLeaders.testRebalanceLeadersClearsAsyncIds, which ran and passed.",
+    "No source or test change was made on the branch; the gate reports only.",
+    "The two-replica sync run starts with replicas in sync and does not claim repair of a divergent replica, per the gate record."
+  ],
+  "head": "8f24c707a6de61b54aaf65661aaf2b4936754419",
+  "id": "solr-16398-core-election-sync-linux-r7-20261212-receipt",
+  "job": "solr-16398-core-election-sync-linux-r7-20261212",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 8f24c707a6de61b54aaf65661aaf2b4936754419 && test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0. HEAD equals the pinned head and the working tree is empty before any leg (evidence/logs/01-head-clean.log, evidence/legs.txt).",
+      "exit_code": 0,
+      "name": "01-head-clean",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew tidy",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 10m 12s (evidence/logs/02-tidy.log).",
+      "exit_code": 0,
+      "name": "02-tidy",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "evidence": "Exit 0; tidy left every tracked file unchanged (evidence/logs/03-diff.log).",
+      "exit_code": 0,
+      "name": "03-diff",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 5m 39s (evidence/logs/04-compile-errorprone.log). Generated OpenAPI and SolrJ classes archived at evidence/gen/. POST /node/rejoin-leader-election has a required RejoinLeaderElectionRequestBody body and async in the body; POST /cores/{coreName}/request-sync-shard has required path coreName and optional query async.",
+      "exit_code": 0,
+      "name": "04-compile-errorprone",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreElectionV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2PermissionTest --tests org.apache.solr.handler.admin.api.V2NodeAPIMappingTest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+      "evidence": "Exit 0. :solr:core:test (SUCCESS): 68 test(s), 1 skipped; BUILD SUCCESSFUL in 7m 23s (evidence/logs/05-focused-tests.log). Per-class JUnit XML in evidence/junit/ and counts in evidence/junit-summary.txt: 68 tests, 0 failures, 0 errors, 1 skipped. Requirements mapped test by test in evidence/requirements-check.md.",
+      "exit_code": 0,
+      "name": "05-focused-tests",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:check :solr:api:check -x test",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 4m 35s (evidence/logs/06-checks.log).",
+      "exit_code": 0,
+      "name": "06-checks",
+      "status": "passed"
+    }
+  ],
+  "notes": "Gate passed at head 8f24c707 (base b0bfef80) on vm4, six of six legs green, seed 16398DEC122026. Requirement 1: pinned ref, clean checkout, tidy no-op, generated OpenAPI and SolrJ classes with async placement (body on the node route, query parameter on the core route). Requirement 2: required JSON fields; synchronous and asynchronous rejoin replace the shard election znode; a mismatched collection leaves it intact; standalone v2 rejoin fails before task creation while v1 keeps its no-op result. Requirement 3: two-replica sync with PeerSync peer logs and async completion, missing-core 404 with failed async task, v1 no-op preserved, reader 403 and editor reaching resource validation, v1 and v2 rebalance paths. Requirement 4: real PULL replica returns 400 synchronously, async task fails with the eligibility message, election entries stay intact; NRT rejoin and real v1 rebalance remain proven. Requirement 5: fresh per-class JUnit XML, skip reported explicitly, exact commands and generated artifacts archived. Logs also kept on the host at /workspace/gates/logs/vm4/solr-16398-core-election-sync-linux-r7-20261212/.",
+  "type": "receipt",
+  "verdict": "passed"
+}
