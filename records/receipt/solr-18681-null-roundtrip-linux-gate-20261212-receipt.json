@@ -1,0 +1,41 @@
+{
+  "author_host": "vm5",
+  "created_utc": "2026-12-12T22:30:06Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/98300e2297658a32eae819bc0c6831f63fa3d495/records/evidence/solr-18681-null-roundtrip-linux-gate-20261212-evidence.tar.gz (SHA-256 e18054f3a0c5ccbc60526f59d1b058f5bb7fde2403fdb207ca08a3dcd54fcd12)",
+  "head": "d4e3946e9d924ec500ef56016a6bb741e5bc07a6",
+  "id": "solr-18681-null-roundtrip-linux-gate-20261212-receipt",
+  "job": "solr-18681-null-roundtrip-linux-gate-20261212",
+  "legs": [
+    {
+      "command": "test \"$(git -C \"$GATE_PR_DIR\" rev-parse HEAD)\" = d4e3946e9d924ec500ef56016a6bb741e5bc07a6 && test -z \"$(git -C \"$GATE_PR_DIR\" status --porcelain)\"",
+      "evidence": "Exit 0 at PR head d4e3946e. The only working-tree entry was the untracked disposable probe class; no tracked file changed. Log pr/leg1.out, status pr/leg1.err empty, marker pr/leg1.exit.",
+      "exit_code": 0,
+      "name": "pr-head-clean",
+      "status": "passed"
+    },
+    {
+      "command": "test \"$(git -C \"$GATE_BASE_DIR\" rev-parse HEAD)\" = b0bfef80742599c60c92037535873ca545bfa8b3 && test -z \"$(git -C \"$GATE_BASE_DIR\" status --porcelain)\"",
+      "evidence": "Exit 0 at merge base b0bfef80. The only working-tree entry was the untracked disposable probe class; no tracked file changed. Log base/leg2.out, status base/leg2.err empty, marker base/leg2.exit.",
+      "exit_code": 0,
+      "name": "base-clean",
+      "status": "passed"
+    },
+    {
+      "command": "(cd \"$GATE_PR_DIR\" && ./gradlew :solr:core:test --rerun --no-build-cache --tests org.apache.solr.schema.TestSchemaMetadataRoundTripGate)",
+      "evidence": "Exit 0 at head d4e3946e. BUILD SUCCESSFUL in 2m 24s; 1 test, 0 failures, 0 errors. Fresh JUnit XML pr/leg3-junit.xml, full log pr/leg3.log, raw report pr/probe/pr-head-probe.json. Initialization retained both metadata entries in every core. With setIncludeMetadata(true), the returned map contains ext:nothing with a null value (containsKey true) plus the non-null dc:description. ReplaceField with the complete returned attributes returned status 0, applied stored=false, and afterwards the read-back meta and the persisted managed-schema both lack ext:nothing. With meta omitted, stored=false also applied and both metadata entries survived read-back and persistence. The non-null field's complete-map replace kept dc:description and ext:max_length, and the persisted schema kept the int element. Failed earlier attempts (test compile error, security-policy write denial, and a control run that replaced the wrong field for the non-null case) are archived separately and are not part of this exit-0 run.",
+      "exit_code": 0,
+      "name": "pr-head-probe",
+      "status": "passed"
+    },
+    {
+      "command": "(cd \"$GATE_BASE_DIR\" && ./gradlew :solr:core:test --rerun --no-build-cache --tests org.apache.solr.schema.TestSchemaMetadataRoundTripGate)",
+      "evidence": "Exit 0 at base b0bfef80. BUILD SUCCESSFUL in 2m 37s; 1 test, 0 failures, 0 errors. Fresh JUnit XML base/leg4-junit.xml, full log base/leg4.log, raw report base/probe/base-probe.json. The base has no metadata accessors, so the probe sent the pre-existing includeMetadata=true request parameter and read the raw meta NamedList (the SolrJ attribute map itself does not carry meta there; client_has_meta_key is false). Initialization retained both entries. The raw read-back contains ext:nothing with a null value. ReplaceField with the complete map returned status 0, applied stored=false, and dropped ext:nothing from both read-back and the persisted managed-schema. With meta omitted, the unrelated change applied and both entries survived. The non-null field's complete-map replace kept both entries and the persisted int element. The first base run, which replaced the null-bearing field for the non-null control, is archived as base/leg4-attempt1-* and is not this exit-0 run.",
+      "exit_code": 0,
+      "name": "base-probe",
+      "status": "passed"
+    }
+  ],
+  "notes": "Matched execution completed at both revisions with separate fresh fixtures per case. Recorded outcomes: (1) both revisions initialize the null-bearing field with both a non-null entry and ext:nothing mapped to null; (2) at head, includeMetadata=true returns a map that contains ext:nothing with a null value; (3) at head, submitting the complete returned attributes through ReplaceField is accepted, applies the unrelated stored=false change, and loses ext:nothing from the read-back and from the persisted managed-schema, while the meta-omitted control and the non-null-only control both preserve their entries; (4) at base, the same merge base fixtures and the pre-existing request parameter produce the same replace outcome: ext:nothing is dropped from read-back and from the persisted schema, the meta-omitted control preserves it, and the non-null control keeps both entries. The observed null loss on read-and-replace therefore exists at the merge base as well as at the PR head; the PR's new accessor makes the full metadata map available in the SolrJ attribute map, but the drop is a pre-existing server-side replace behavior, not a regression introduced by this PR. The proposed comment's premise that a null metadata entry is lost when the returned metadata is submitted back is confirmed at head, with the qualification that it is not new. Limits: one Linux aarch64 host on Temurin 21.0.12.1+1, StrField fixtures with <null> and <int> entries, no evidence about how clients use this API. Probes were untracked and disposable; nothing was committed to the PR or source branches, and no upstream writes were made. Evidence archive pinned at coordination-v3 commit 98300e2297658a32eae819bc0c6831f63fa3d495 with the SHA-256 above, re-downloaded and verified after upload.",
+  "type": "receipt",
+  "verdict": "passed"
+}
