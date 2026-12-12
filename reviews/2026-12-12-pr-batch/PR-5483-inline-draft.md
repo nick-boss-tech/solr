@@ -1,6 +1,6 @@
 # Inline review draft: reranked child original score
 
-Status: draft for Nick's review. Not posted. Current PR head when drafted: `c9ac32f6efa98e01a6859901695b8d249ac3872d`. Proposed anchor: [ChildDocTransformer.java line 484](https://github.com/apache/solr/blob/c9ac32f6efa98e01a6859901695b8d249ac3872d/solr/core/src/java/org/apache/solr/response/transform/ChildDocTransformer.java#L484). Recheck head and discussion before posting.
+Status: submitted as a `COMMENTED` review on 2026-12-12 at 19:40:26 UTC after Nick approved the draft. [Review](https://github.com/apache/solr/pull/5483#pullrequestreview-6314963210) and [inline comment](https://github.com/apache/solr/pull/5483#discussion_r4900237992). GitHub read-back confirms the stored body, right-side line 484 and reviewed head `c9ac32f6efa98e01a6859901695b8d249ac3872d`. The posted body uses a curly apostrophe in “PR’s,” as shown to Nick; the draft below retains its original straight apostrophe.
 
 ## Proposed comment
 
