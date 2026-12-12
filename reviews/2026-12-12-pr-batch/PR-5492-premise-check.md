@@ -31,3 +31,5 @@ The smallest discriminating experiment is an exact-base/head and candidate-varia
 ## Communication
 
 Both comments were published before this reassessment and neither claims an observed parent-to-head slowdown. The missing realistic-workload and planner caveats change the strength of our recommendations. Tell Nick promptly and offer a concise clarification if he wants one; do not post, edit or resolve either thread without authorization. No new tests or public writes were performed for this reassessment.
+
+Nick subsequently approved clarifications. Both replies were posted and read back on December 12: [run-end](https://github.com/apache/solr/pull/5492#discussion_r4900514281) and [empty-set rewrite](https://github.com/apache/solr/pull/5492#discussion_r4900514931). Their wording and posting times are preserved in the [clarification record](PR-5492-clarification-drafts.md).
