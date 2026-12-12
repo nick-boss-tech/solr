@@ -68,8 +68,10 @@ public class RequestApplyCoreUpdates extends CoreAdminAPIBase
         v1Params, CoreAdminOperation.REQUESTAPPLYUPDATES_OP, asyncId, operationResponse);
     final var response = instantiateJerseyResponse(CoreUpdateBufferResponse.class);
     response.requestId = asyncId;
-    response.core = (String) operationResponse.getValues().get("core");
-    response.status = (String) operationResponse.getValues().get("status");
+    if (asyncId == null) {
+      response.core = (String) operationResponse.getValues().get("core");
+      response.status = (String) operationResponse.getValues().get("status");
+    }
     return response;
   }
 }

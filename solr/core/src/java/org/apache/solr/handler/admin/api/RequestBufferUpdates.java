@@ -67,8 +67,10 @@ public class RequestBufferUpdates extends CoreAdminAPIBase implements RequestBuf
         v1Params, CoreAdminOperation.REQUESTBUFFERUPDATES_OP, asyncId, operationResponse);
     final var response = instantiateJerseyResponse(CoreUpdateBufferResponse.class);
     response.requestId = asyncId;
-    response.core = (String) operationResponse.getValues().get("core");
-    response.status = (String) operationResponse.getValues().get("status");
+    if (asyncId == null) {
+      response.core = (String) operationResponse.getValues().get("core");
+      response.status = (String) operationResponse.getValues().get("status");
+    }
     return response;
   }
 }

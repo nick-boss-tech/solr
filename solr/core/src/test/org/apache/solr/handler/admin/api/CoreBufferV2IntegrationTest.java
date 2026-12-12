@@ -156,7 +156,10 @@ public class CoreBufferV2IntegrationTest extends SolrCloudTestCase {
     final String requestId = "buffer-" + random().nextLong();
     final var request = new CoresApi.RequestBufferUpdates(coreName);
     request.setAsync(requestId);
-    assertEquals(requestId, request.process(cluster.getSolrClient()).requestId);
+    final var acknowledgement = request.process(cluster.getSolrClient());
+    assertEquals(requestId, acknowledgement.requestId);
+    assertNull(acknowledgement.core);
+    assertNull(acknowledgement.status);
     final var status = new AtomicReference<GetNodeCommandStatusResponse>();
     new TimeOut(Duration.ofSeconds(60), TimeSource.NANO_TIME)
         .waitFor(
