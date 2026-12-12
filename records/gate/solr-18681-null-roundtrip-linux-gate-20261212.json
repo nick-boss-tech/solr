@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git -C \"$GATE_PR_DIR\" rev-parse HEAD)\" = d4e3946e9d924ec500ef56016a6bb741e5bc07a6 && test -z \"$(git -C \"$GATE_PR_DIR\" status --porcelain)\"",
+    "test \"$(git -C \"$GATE_BASE_DIR\" rev-parse HEAD)\" = b0bfef80742599c60c92037535873ca545bfa8b3 && test -z \"$(git -C \"$GATE_BASE_DIR\" status --porcelain)\"",
+    "(cd \"$GATE_PR_DIR\" && ./gradlew :solr:core:test --rerun --no-build-cache --tests org.apache.solr.schema.TestSchemaMetadataRoundTripGate)",
+    "(cd \"$GATE_BASE_DIR\" && ./gradlew :solr:core:test --rerun --no-build-cache --tests org.apache.solr.schema.TestSchemaMetadataRoundTripGate)"
+  ],
+  "created_utc": "2026-12-12T21:11:02Z",
+  "environment": "Linux with the JDK required by the checked-out Solr revision, two isolated clean source checkouts at the specified exact heads, separate test outputs; set GATE_PR_DIR and GATE_BASE_DIR to their absolute paths. Follow Linux host resource, lock and heartbeat rules. Prepare only disposable probes after recording initial checkout status; do not modify contributor branch or publish upstream.",
+  "id": "solr-18681-null-roundtrip-linux-gate-20261212",
+  "job": "solr-18681-null-roundtrip-linux-gate-20261212",
+  "origin": "Review comment premise check for PR 5494; no implementation or public comment authorized.",
+  "phase": "premise verification",
+  "requirements": [
+    "Before executing the two test commands, create a temporary TestSchemaMetadataRoundTripGate in each checkout using existing core test infrastructure and schema XML conventions from TestSchemaMetadata. Archive the complete distinct probe sources and their hashes; do not commit them to the PR or source branches. The PR and base variants may differ only where needed to exercise available APIs; document those differences. Use separate fresh fixtures per case so state from one replace cannot affect another.",
+    "Use a real mutable managed schema initialized from an XML fixture containing a field with a valid metadata map with at least one null entry and one non-null entry, following the schema XML shape exercised by TestSchemaMetadata. First prove the initialized field retains both entries, then on the PR head use SchemaRequest.Field with setIncludeMetadata(true) through a real SolrJ client and record whether the returned map contains the null key with a null value and the non-null control. Do not infer a missing key from Map.get alone; assert containsKey.",
+    "On the PR head, change a valid unrelated field attribute, submit the complete returned attributes using SchemaRequest.ReplaceField, and read back metadata. Record HTTP status, request JSON, before and after maps, null-key presence and non-null control. Treat unexpected rejection or missing initial data as inconclusive, not proof of loss.",
+    "Run a fresh-fixture control that removes meta from otherwise equivalent replacement attributes before ReplaceField; verify the unrelated change took effect and both old metadata entries survive. Run a non-null-only metadata control through the complete-map workflow. Report all raw outcomes, even if the proposed null loss does not occur.",
+    "On the exact merge base, use the same schema fixtures and equivalent direct Schema API request or pre-existing request parameter facility, since the added SolrJ metadata accessors do not exist there. Show separately the effect of submitting meta with null versus omitting meta. This identifies which behavior already existed; do not characterize source-level differences or intentional omissions as test failures without evidence.",
+    "Make the probe report the observed data accurately without embedding the desired conclusion. Passing test execution does not itself prove data loss; failures in fixture setup, loading, HTTP, or assertions must be distinguished from a proven behavioral discrepancy. If matched execution is infeasible, give the exact blocker and do not promote a hypothesis to a finding.",
+    "Record exact source and base SHAs, OS/JDK, commands, exit codes, fresh logs and test XML, fixture/probe sources, request and response payloads, per-control outcomes, and limitations in a pinned evidence archive. Write the board receipt for this exact gate with all command legs and a concise interpretation. No comments, reviews, code changes, or other upstream writes."
+  ],
+  "source": {
+    "branch": "refs/pull/5494/head",
+    "head": "d4e3946e9d924ec500ef56016a6bb741e5bc07a6",
+    "repository": "apache/solr"
+  },
+  "type": "gate"
+}
