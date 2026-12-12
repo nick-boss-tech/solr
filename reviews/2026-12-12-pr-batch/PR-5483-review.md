@@ -46,5 +46,7 @@ After Nick's direction, the following [clarification was posted in the existing 
 >
 > Thanks for looking into this and adding the tests. A clarification: my earlier review comment was AI-generated, and the usage scenario may be contrived. The old value was the parent’s original score, not a score calculated for the child. I haven’t established that clients depend on that value or that it is the intended contract. I should have made that uncertainty clear before suggesting a change.
 
+The author [responded](https://github.com/apache/solr/pull/5483#discussion_r4900516729) that, in the discussed case, both `score` and `originalScore()` on descendants come from the root's `DocIterationInfo`. The prefetch is intended to preserve main's output, so the author prefers the fix and would consider any change to the score semantics separately. This is the author's scope decision, not evidence of an established permanent score contract or of actual client reliance. The PR also adds `sort` and `start`; its prefetch component is the behavior-preserving optimization. The existing gate remains scoped to `c9ac32f6efa98e01a6859901695b8d249ac3872d` and base `966af5603f68452a6eeb7121993f9d8271bfa1a8`, not the newer head.
+
 Evidence: [summary](evidence/PR-5483/summary.txt) · [diff](evidence/PR-5483/diff.patch) · [inline discussion](evidence/PR-5483/inline-comments.json) · [workflow runs](evidence/PR-5483/workflow-runs.json) · [checks](evidence/PR-5483/checks.txt)
 
