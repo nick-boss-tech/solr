@@ -25,11 +25,14 @@ import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+import org.apache.solr.client.solrj.RemoteSolrException;
+import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.cloud.DistribStateManager;
 import org.apache.solr.client.solrj.cloud.SolrCloudManager;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.CollectionsApi;
+import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.client.solrj.response.CollectionAdminResponse;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.client.solrj.response.RequestStatusState;
@@ -158,6 +161,42 @@ public class ReindexCollectionTest extends SolrCloudTestCase {
     assertEquals(
         RequestStatusState.COMPLETED,
         CollectionAdminRequest.requestStatus(asyncId).waitFor(solrClient, 120));
+  }
+
+  @Test
+  public void testV2ReindexReportsExistingTarget() throws Exception {
+    final String source = "v2ReindexFailureSource";
+    final String target = "v2ReindexFailureTarget";
+    createCollection(source, "conf1", 1, 1);
+    createCollection(target, "conf1", 1, 1);
+    final var request = new CollectionsApi.ReindexCollection(source);
+    request.setTarget(target);
+    final var error = expectThrows(RemoteSolrException.class, () -> request.process(solrClient));
+    assertTrue(error.getMessage(), error.getMessage().contains("already exists"));
+  }
+
+  @Test
+  public void testV2ReindexWithLayoutAndQuery() throws Exception {
+    final String source = "v2ReindexOptionsSource";
+    final String target = "v2ReindexOptionsTarget";
+    createCollection(source, "conf1", 1, 1);
+    indexDocs(source, 10, i -> new SolrInputDocument("id", String.valueOf(i), "string_s", "value"));
+    final var request =
+        new V2Request.Builder("/collections/" + source + "/reindex")
+            .withMethod(SolrRequest.METHOD.POST)
+            .withPayload(
+                "{\"target\":\""
+                    + target
+                    + "\",\"numShards\":2,"
+                    + "\"routerProperties\":{\"name\":\"implicit\"},"
+                    + "\"shards\":\"foo,bar\",\"query\":\"id:1\",\"fields\":\"id,string_s\"}")
+            .build();
+    final var response = request.process(solrClient).getResponse();
+    assertNotNull(response.get("reindexStatus"));
+    assertEquals(
+        1L, solrClient.query(target, params(CommonParams.Q, "*:*")).getResults().getNumFound());
+    final var aliases = ZkStateReader.from(solrClient).getAliases().resolveAliases(target);
+    assertEquals(2, solrClient.getClusterState().getCollection(aliases.get(0)).getSlices().size());
   }
 
   @Test

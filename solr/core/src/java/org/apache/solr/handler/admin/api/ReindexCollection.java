@@ -28,6 +28,7 @@ import org.apache.solr.client.api.model.ReindexCollectionRequestBody;
 import org.apache.solr.client.api.model.ReindexCollectionResponse;
 import org.apache.solr.cloud.api.collections.CollectionHandlingUtils;
 import org.apache.solr.cloud.api.collections.ReindexCollectionCmd;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.ZkNodeProps;
 import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.common.params.CollectionAdminParams;
@@ -92,7 +93,9 @@ public class ReindexCollection extends AdminAPIBase implements ReindexCollection
     insertIfNotNull(v1Params, "pullReplicas", requestBody.pullReplicas);
     insertIfNotNull(v1Params, CollectionHandlingUtils.CREATE_NODE_SET, requestBody.createNodeSet);
     insertIfNotNull(
-        v1Params, CollectionHandlingUtils.CREATE_NODE_SET_SHUFFLE, requestBody.createNodeSetShuffle);
+        v1Params,
+        CollectionHandlingUtils.CREATE_NODE_SET_SHUFFLE,
+        requestBody.createNodeSetShuffle);
     if (requestBody.shards != null) {
       v1Params.put("shards", requestBody.shards);
     }
@@ -121,6 +124,10 @@ public class ReindexCollection extends AdminAPIBase implements ReindexCollection
             requestBody.async);
     response.reindexStatus =
         (Map<String, Object>) remoteResponse.getResponse().get(ReindexCollectionCmd.REINDEX_STATUS);
+    final Object error = remoteResponse.getResponse().get("error");
+    if (error != null) {
+      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, error.toString());
+    }
     return response;
   }
 }
