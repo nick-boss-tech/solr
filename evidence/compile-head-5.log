@@ -1,0 +1,111 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava UP-TO-DATE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:api:resolve UP-TO-DATE
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper UP-TO-DATE
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava
+> Task :solr:solrj-jetty:compileJava UP-TO-DATE
+> Task :solr:solrj-streaming:compileJava UP-TO-DATE
+> Task :solr:solrj-zookeeper:compileJava UP-TO-DATE
+> Task :solr:core:compileJava UP-TO-DATE
+> Task :solr:core:processResources UP-TO-DATE
+> Task :solr:core:classes UP-TO-DATE
+> Task :solr:test-framework:compileJava UP-TO-DATE
+
+> Task :solr:core:compileTestJava
+/tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:151: error: cannot find symbol
+        int first = rootSegDocs.isEmpty() || doc == 0 ? 0 : prevRootBefore(rootSegDocs, doc) + 1;
+                    ^
+  symbol:   variable rootSegDocs
+  location: class TestChildTransformerImpact
+/tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:151: error: cannot find symbol
+        int first = rootSegDocs.isEmpty() || doc == 0 ? 0 : prevRootBefore(rootSegDocs, doc) + 1;
+                                                                           ^
+  symbol:   variable rootSegDocs
+  location: class TestChildTransformerImpact
+/tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:160: error: cannot find symbol
+      sizeObs.put("rootSegDocs", rootSegDocs);
+                                 ^
+  symbol:   variable rootSegDocs
+  location: class TestChildTransformerImpact
+/tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:165: error: cannot find symbol
+      if (rootSegDocs.size() == 1) {
+          ^
+  symbol:   variable rootSegDocs
+  location: class TestChildTransformerImpact
+/tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:166: error: cannot find symbol
+        prevRoot = rootSegDocs.get(0);
+                   ^
+  symbol:   variable rootSegDocs
+  location: class TestChildTransformerImpact
+/tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:169: error: cannot find symbol
+      sizeObs.put("fullBlockPathInts", fullBlockPathInts(seg, rootSegDocs));
+                                                              ^
+  symbol:   variable rootSegDocs
+  location: class TestChildTransformerImpact
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+6 errors
+
+> Task :solr:core:compileTestJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:core:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  Note: Recompile with -Xlint:deprecation for details.
+  /tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:151: error: cannot find symbol
+          int first = rootSegDocs.isEmpty() || doc == 0 ? 0 : prevRootBefore(rootSegDocs, doc) + 1;
+                      ^
+    symbol:   variable rootSegDocs
+    location: class TestChildTransformerImpact
+  /tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:151: error: cannot find symbol
+          int first = rootSegDocs.isEmpty() || doc == 0 ? 0 : prevRootBefore(rootSegDocs, doc) + 1;
+                                                                             ^
+    symbol:   variable rootSegDocs
+    location: class TestChildTransformerImpact
+  /tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:160: error: cannot find symbol
+        sizeObs.put("rootSegDocs", rootSegDocs);
+                                   ^
+    symbol:   variable rootSegDocs
+    location: class TestChildTransformerImpact
+  /tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:165: error: cannot find symbol
+        if (rootSegDocs.size() == 1) {
+            ^
+    symbol:   variable rootSegDocs
+    location: class TestChildTransformerImpact
+  /tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:166: error: cannot find symbol
+          prevRoot = rootSegDocs.get(0);
+                     ^
+    symbol:   variable rootSegDocs
+    location: class TestChildTransformerImpact
+  /tmp/gate-ct-20261212/head/solr/core/src/test/org/apache/solr/response/transform/TestChildTransformerImpact.java:169: error: cannot find symbol
+        sizeObs.put("fullBlockPathInts", fullBlockPathInts(seg, rootSegDocs));
+                                                                ^
+    symbol:   variable rootSegDocs
+    location: class TestChildTransformerImpact
+  Note: Some input files use or override a deprecated API.
+  6 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+
+BUILD FAILED in 1m 33s
+18 actionable tasks: 5 executed, 13 up-to-date
