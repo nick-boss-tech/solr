@@ -1,0 +1,68 @@
+{
+  "author_host": "vm6",
+  "created_utc": "2026-12-12T22:34:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/ad7ed369e11615a19677c9fffa621ed46e56b52e/records/evidence/solr-16398-core-buffer-linux-r8-20261212-evidence.tar.gz (SHA-256 1889b6d74c71b8dd99a80a05b16dfa8cf5523cf60dc0aab9c5eeb5e20e685585)",
+  "exclusions": [
+    "Leg 07 is the excluded-ref-guide root check named by the gate; it is not an unrestricted root check. No Antora site task ran and :solr:solr-ref-guide:check was excluded.",
+    "Some :solr:solr-ref-guide project validation tasks still ran as dependencies of the root aggregate (not the ref-guide check or its site tasks) and passed; they are visible in the leg-07 log.",
+    "No diagnostic Gradle run was made in this gate; the leg-05 XML is the original focused-run output.",
+    "The --console=plain flag was added to Gradle legs for readable logs; commands above are the gate's exact commands and the flag does not change task selection."
+  ],
+  "head": "1c40e22c55ae03d0c040dd973fbcf3885398516a",
+  "id": "solr-16398-core-buffer-linux-r8-20261212-receipt",
+  "job": "solr-16398-core-buffer-linux-r8-20261212",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 1c40e22c55ae03d0c040dd973fbcf3885398516a && test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0. HEAD equals the pinned head and the worktree is empty before any leg; origin/solr-16398-core-buffer-prep resolves to the same commit (evidence/logs/01-head-clean.log, commits.txt).",
+      "exit_code": 0,
+      "name": "01-head-clean",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew tidy",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 2m45s (evidence/logs/02-tidy.log). --console=plain added to the leg invocation for log readability; no other change.",
+      "exit_code": 0,
+      "name": "02-tidy",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "evidence": "Exit 0; tidy left every tracked file unchanged (evidence/logs/03-diff.log; git-status-after-tidy.txt empty).",
+      "exit_code": 0,
+      "name": "03-diff",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 2m11s (evidence/logs/04-compile-errorprone.log). Generated OpenAPI and SolrJ CoresApi archived at evidence/gen/: both POST routes carry required path coreName and optional query async, and CoresApi exposes setAsync for both.",
+      "exit_code": 0,
+      "name": "04-compile-errorprone",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreBufferV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreBufferV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreBufferApplyInterruptionTest --tests org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest --tests org.apache.solr.cloud.MigrateRouteKeyTest --tests org.apache.solr.handler.admin.api.SplitShardAPITest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest --tests org.apache.solr.handler.admin.api.SplitCoreAPITest",
+      "evidence": "Exit 0. :solr:core:test (SUCCESS): 83 test(s); 0 failures, 0 errors, 0 skipped across the ten classes (evidence/junit-summary.txt, xml/). JUnit XML was copied immediately after the leg and before any other Gradle invocation. The two formerly failing async assertions now pass: testAsyncApplyReplaysBufferedUpdate asserts non-null response, BUFFER_APPLIED and core (lines 126-130) and RECOVERING to ACTIVE; testAsyncBufferCommandReturnsStatus asserts non-null response, BUFFERING and core (lines 342-344). SplitCoreAPITest passes 7/7, including its async status check; testAsyncMissingCoreFails covers the async failure response.",
+      "exit_code": 0,
+      "name": "05-focused-tests",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:check :solr:api:check -x test",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 2m1s, 80 actionable tasks (evidence/logs/06-checks.log). --console=plain added for log readability.",
+      "exit_code": 0,
+      "name": "06-checks",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 3m1s, 531 actionable tasks: 420 executed (evidence/logs/07-root-check.log). This is an excluded-ref-guide root check, not an unrestricted one: :solr:solr-ref-guide:check never appears in the executed log, and no Antora task ran (0 matches for checkSiteLinks, checkCliDocsUpToDate, buildLocalAntoraSite, renderSite). Some ref-guide validation tasks entered the graph as dependencies (jar checksums, licenses, rat, spotless, forbiddenApis) and passed in seconds. Task-graph dry run at evidence/logs/07-root-check-dryrun.log; ref-guide lines at evidence/logs/07-refguide-taskgraph.txt. --console=plain added for log readability.",
+      "exit_code": 0,
+      "name": "07-root-check",
+      "status": "passed"
+    }
+  ],
+  "notes": "All seven legs exit 0 at head 1c40e22c (base b0bfef80). Focused tests: 83 tests, 0 failures, 0 errors, 0 skipped at seed 16398DEC122026. The repair in 1c40e22c puts each worker's result in the response slot the status endpoint reads (SimpleOrderedMap squashed into taskResponse.addResponse), and both formerly failing integration assertions now pass along with the RECOVERING to ACTIVE publication assertion. Requirements 1-7 are met; per-requirement citations are in requirements-check.md in the archive.",
+  "type": "receipt",
+  "verdict": "passed"
+}
