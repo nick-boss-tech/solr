@@ -19,7 +19,7 @@ package org.apache.solr.client.api.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /** Result of a core update-buffer operation. */
-public class CoreUpdateBufferResponse extends SolrJerseyResponse {
+public class CoreUpdateBufferResponse extends AsyncJerseyResponse {
   @JsonProperty public String core;
   @JsonProperty public String status;
 }

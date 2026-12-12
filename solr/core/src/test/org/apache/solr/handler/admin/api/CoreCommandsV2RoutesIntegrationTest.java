@@ -17,23 +17,30 @@
 
 package org.apache.solr.handler.admin.api;
 
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.time.Duration;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
+import org.apache.solr.SolrTestCaseJ4.SuppressSSL;
+import org.apache.solr.client.api.model.GetNodeCommandStatusResponse;
 import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.CoresApi;
+import org.apache.solr.client.solrj.request.NodeApi;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.cloud.SolrCloudTestCase;
+import org.apache.solr.common.util.TimeSource;
+import org.apache.solr.util.TimeOut;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Checks that the JAX-RS core command APIs are served over HTTP. Each request targets a core or
- * node that does not exist, so the handler fails inside the API; a route that is not registered
- * fails earlier with "Cannot find API for the path".
+ * Exercises core command routes, legacy compatibility, asynchronous status and response formats.
  */
+@SuppressSSL
 public class CoreCommandsV2RoutesIntegrationTest extends SolrCloudTestCase {
-
-  private static final String MISSING_ROUTE = "Cannot find API for the path";
 
   @BeforeClass
   public static void setupCluster() throws Exception {
@@ -42,27 +49,30 @@ public class CoreCommandsV2RoutesIntegrationTest extends SolrCloudTestCase {
 
   @Test
   public void testPrepareCoreRecoveryIsRouted() throws Exception {
-    assertRouted("/cores/missingCore/prep-recovery", "{\"coreNodeName\": \"core_node1\"}");
+    assertFailure(
+        "/cores/missingCore/prep-recovery",
+        "{\"coreNodeName\": \"core_node1\", \"state\": \"recovering\"}",
+        "core not found");
   }
 
   @Test
   public void testRequestCoreRecoveryIsRouted() throws Exception {
-    assertRouted("/cores/missingCore/request-recovery", "{}");
+    assertFailure("/cores/missingCore/request-recovery", "{}", "Unable to locate core");
   }
 
   @Test
   public void testRequestSyncShardIsRouted() throws Exception {
-    assertRouted("/cores/missingCore/request-sync-shard", "{}");
+    assertSuccess("/cores/missingCore/request-sync-shard", "{}");
   }
 
   @Test
   public void testRequestBufferUpdatesIsRouted() throws Exception {
-    assertRouted("/cores/missingCore/request-buffer-updates", "{}");
+    assertFailure("/cores/missingCore/request-buffer-updates", "{}", "does not exist");
   }
 
   @Test
   public void testRequestApplyCoreUpdatesIsRouted() throws Exception {
-    assertRouted("/cores/missingCore/request-apply-updates", "{}");
+    assertFailure("/cores/missingCore/request-apply-updates", "{}", "not found");
   }
 
   @Test
@@ -85,22 +95,98 @@ public class CoreCommandsV2RoutesIntegrationTest extends SolrCloudTestCase {
   }
 
   @Test
-  public void testRejoinLeaderElectionIsRouted() throws Exception {
-    assertRouted("/node/rejoin-leader-election", "{}");
+  public void testLegacyCoreCommandStillRuns() throws Exception {
+    final String collection = "legacyCoreBuffer";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    final String coreName =
+        getCollectionState(collection).getSlice("shard1").getLeader().getCoreName();
+    final var request =
+        new V2Request.Builder("/cores/" + coreName)
+            .withMethod(SolrRequest.METHOD.POST)
+            .withPayload("{\"request-buffer-updates\":{}}")
+            .build();
+    final var response = request.process(cluster.getSolrClient()).getResponse();
+    assertEquals("BUFFERING", response.get("status"));
+    new CoresApi.RequestApplyCoreUpdates(coreName).process(cluster.getSolrClient());
   }
 
-  private static void assertRouted(String path, String payload) throws Exception {
-    V2Request request =
-        new V2Request.Builder(path)
-            .withMethod(SolrRequest.METHOD.POST)
-            .withPayload(payload)
-            .build();
-    String error = null;
+  @Test
+  public void testAsyncBufferCommandReturnsStatus() throws Exception {
+    final String collection = "asyncCoreBuffer";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    final String coreName =
+        getCollectionState(collection).getSlice("shard1").getLeader().getCoreName();
+    final String requestId = "buffer-" + random().nextLong();
+    final var request = new CoresApi.RequestBufferUpdates(coreName);
+    request.setAsync(requestId);
+    assertEquals(requestId, request.process(cluster.getSolrClient()).requestId);
+    final var status = new AtomicReference<GetNodeCommandStatusResponse>();
+    new TimeOut(Duration.ofSeconds(60), TimeSource.NANO_TIME)
+        .waitFor(
+            "Buffer task did not complete",
+            () -> {
+              try {
+                status.set(
+                    new NodeApi.GetCommandStatus(requestId).process(cluster.getSolrClient()));
+                assertNotEquals("failed", status.get().status);
+                return "completed".equals(status.get().status);
+              } catch (Exception e) {
+                throw new AssertionError(e);
+              }
+            });
+    assertEquals("BUFFERING", ((Map<?, ?>) status.get().response).get("status"));
+    new CoresApi.RequestApplyCoreUpdates(coreName).process(cluster.getSolrClient());
+  }
+
+  @Test
+  public void testXmlFormatSurvivesOperationOnSuccessAndError() throws Exception {
+    assertXmlResponse("/api/cores/missingCore/request-sync-shard?wt=xml", 200);
+    assertXmlResponse("/api/cores/missingCore/request-buffer-updates?wt=xml", 400);
+  }
+
+  private static void assertXmlResponse(String path, int expectedCode) throws Exception {
+    final URI base = cluster.getJettySolrRunner(0).getBaseUrl().toURI();
+    final HttpURLConnection connection =
+        (HttpURLConnection) base.resolve(path).toURL().openConnection();
     try {
-      request.process(cluster.getSolrClient());
-    } catch (RemoteSolrException e) {
-      error = e.getMessage();
+      connection.setRequestMethod("POST");
+      connection.setRequestProperty("Content-Type", "application/json");
+      connection.setDoOutput(true);
+      try (var output = connection.getOutputStream()) {
+        output.write("{}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      }
+      assertEquals(expectedCode, connection.getResponseCode());
+      assertTrue(connection.getContentType(), connection.getContentType().contains("xml"));
+    } finally {
+      connection.disconnect();
     }
-    assertFalse(path + " is not routed: " + error, error != null && error.contains(MISSING_ROUTE));
+  }
+
+  @Test
+  public void testRejoinLeaderElectionIsRouted() throws Exception {
+    assertFailure("/node/rejoin-leader-election", "{}", "Unable to rejoin election");
+  }
+
+  private static V2Request request(String path, String payload) {
+    return new V2Request.Builder(path)
+        .withMethod(SolrRequest.METHOD.POST)
+        .withPayload(payload)
+        .build();
+  }
+
+  private static void assertSuccess(String path, String payload) throws Exception {
+    assertNotNull(request(path, payload).process(cluster.getSolrClient()));
+  }
+
+  private static void assertFailure(String path, String payload, String expected) {
+    final var error =
+        expectThrows(
+            RemoteSolrException.class,
+            () -> request(path, payload).process(cluster.getSolrClient()));
+    assertTrue(error.getMessage(), error.getMessage().contains(expected));
   }
 }

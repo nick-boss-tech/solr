@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.QueryParam;
 import org.apache.solr.client.api.model.CoreUpdateBufferResponse;
 
 @Path("/cores/{coreName}/request-apply-updates")
@@ -28,6 +29,6 @@ public interface RequestApplyCoreUpdatesApi {
   @Operation(
       summary = "Request that a core apply its buffered updates.",
       tags = {"cores"})
-  CoreUpdateBufferResponse requestApplyCoreUpdates(@PathParam("coreName") String coreName)
-      throws Exception;
+  CoreUpdateBufferResponse requestApplyCoreUpdates(
+      @PathParam("coreName") String coreName, @QueryParam("async") String asyncId) throws Exception;
 }

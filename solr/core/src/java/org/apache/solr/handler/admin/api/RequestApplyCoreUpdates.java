@@ -53,7 +53,8 @@ public class RequestApplyCoreUpdates extends CoreAdminAPIBase
 
   @Override
   @PermissionName(CORE_EDIT_PERM)
-  public CoreUpdateBufferResponse requestApplyCoreUpdates(String coreName) throws Exception {
+  public CoreUpdateBufferResponse requestApplyCoreUpdates(String coreName, String asyncId)
+      throws Exception {
     ensureRequiredParameterProvided(NAME, coreName);
 
     final Map<String, Object> v1Params = new HashMap<>();
@@ -62,8 +63,9 @@ public class RequestApplyCoreUpdates extends CoreAdminAPIBase
         CoreAdminParams.CoreAdminAction.REQUESTAPPLYUPDATES.name().toLowerCase(Locale.ROOT));
     v1Params.put(NAME, coreName);
 
-    invokeCoreAdminAction(v1Params, CoreAdminOperation.REQUESTAPPLYUPDATES_OP);
+    invokeCoreAdminAction(v1Params, CoreAdminOperation.REQUESTAPPLYUPDATES_OP, asyncId);
     final var response = instantiateJerseyResponse(CoreUpdateBufferResponse.class);
+    response.requestId = asyncId;
     response.core = (String) rsp.getValues().get("core");
     response.status = (String) rsp.getValues().get("status");
     return response;

@@ -25,8 +25,8 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import org.apache.solr.client.api.endpoint.PrepareCoreRecoveryApi;
+import org.apache.solr.client.api.model.AsyncJerseyResponse;
 import org.apache.solr.client.api.model.PrepareCoreRecoveryRequestBody;
-import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.handler.admin.CoreAdminHandler;
@@ -54,8 +54,9 @@ public class PrepareCoreRecovery extends CoreAdminAPIBase implements PrepareCore
 
   @Override
   @PermissionName(CORE_EDIT_PERM)
-  public SolrJerseyResponse prepareCoreRecovery(
-      String coreName, PrepareCoreRecoveryRequestBody requestBody) throws Exception {
+  public AsyncJerseyResponse prepareCoreRecovery(
+      String coreName, PrepareCoreRecoveryRequestBody requestBody, String asyncId)
+      throws Exception {
     ensureRequiredParameterProvided(CORE, coreName);
     if (requestBody == null) {
       requestBody = new PrepareCoreRecoveryRequestBody();
@@ -84,6 +85,6 @@ public class PrepareCoreRecovery extends CoreAdminAPIBase implements PrepareCore
       v1Params.put("onlyIfLeaderActive", requestBody.onlyIfLeaderActive);
     }
 
-    return invokeCoreAdminAction(v1Params, CoreAdminOperation.PREPRECOVERY_OP);
+    return invokeCoreAdminAction(v1Params, CoreAdminOperation.PREPRECOVERY_OP, asyncId);
   }
 }

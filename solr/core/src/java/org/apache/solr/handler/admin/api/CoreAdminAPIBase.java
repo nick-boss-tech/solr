@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.function.Supplier;
 import org.apache.solr.api.JerseyResource;
+import org.apache.solr.client.api.model.AsyncJerseyResponse;
 import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.params.ModifiableSolrParams;
@@ -32,6 +33,7 @@ import org.apache.solr.handler.admin.CoreAdminOperation;
 import org.apache.solr.handler.api.V2ApiUtils;
 import org.apache.solr.logging.MDCLoggingContext;
 import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.util.tracing.TraceUtils;
 
@@ -127,27 +129,31 @@ public abstract class CoreAdminAPIBase extends JerseyResource {
    * Runs a selected CoreAdmin operation with the provided parameters. Any exception the handler
    * records on the response is rethrown so the JAX-RS layer can surface it as an API error.
    */
-  protected SolrJerseyResponse invokeCoreAdminAction(
-      Map<String, Object> v1Params, CoreAdminOperation operation)
-      throws Exception {
+  protected AsyncJerseyResponse invokeCoreAdminAction(
+      Map<String, Object> v1Params, CoreAdminOperation operation, String asyncId) throws Exception {
     final var coreAdminHandler =
         (CoreAdminHandler) coreContainer.getRequestHandler(CORES_HANDLER_PATH);
     if (coreAdminHandler == null) {
       throw new SolrException(
           SolrException.ErrorCode.SERVER_ERROR, "Core admin handler is not available");
     }
-    final String asyncId = req.getParams().get(ASYNC);
     final var params = new ModifiableSolrParams();
     v1Params.forEach((key, value) -> params.set(key, String.valueOf(value)));
     if (asyncId != null) {
       params.set(ASYNC, asyncId);
     }
-    req.setParams(params);
-    coreAdminHandler.handleRequestBody(req, rsp, operation);
-    if (rsp.getException() != null) {
-      throw rsp.getException();
+    // Keep the outer request intact for Jersey's response filters. Async operations must also
+    // retain their own parameters after this method returns.
+    final SolrQueryRequest operationRequest = new SolrQueryRequestBase(null, params) {};
+    operationRequest.getContext().putAll(req.getContext());
+    final SolrQueryResponse operationResponse = asyncId == null ? rsp : new SolrQueryResponse();
+    coreAdminHandler.handleRequestBody(operationRequest, operationResponse, operation);
+    if (operationResponse.getException() != null) {
+      throw operationResponse.getException();
     }
-    return instantiateJerseyResponse(SolrJerseyResponse.class);
+    final var response = instantiateJerseyResponse(AsyncJerseyResponse.class);
+    response.requestId = asyncId;
+    return response;
   }
 
   /** Carries a checked exception through a task supplier. */

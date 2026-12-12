@@ -25,8 +25,8 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import org.apache.solr.client.api.endpoint.RejoinLeaderElectionApi;
+import org.apache.solr.client.api.model.AsyncJerseyResponse;
 import org.apache.solr.client.api.model.RejoinLeaderElectionRequestBody;
-import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.handler.admin.CoreAdminHandler;
@@ -54,8 +54,8 @@ public class RejoinLeaderElection extends CoreAdminAPIBase implements RejoinLead
 
   @Override
   @PermissionName(CORE_EDIT_PERM)
-  public SolrJerseyResponse rejoinLeaderElection(RejoinLeaderElectionRequestBody requestBody)
-      throws Exception {
+  public AsyncJerseyResponse rejoinLeaderElection(
+      RejoinLeaderElectionRequestBody requestBody, String asyncId) throws Exception {
     ensureRequiredRequestBodyProvided(requestBody);
 
     final Map<String, Object> v1Params = new HashMap<>();
@@ -75,6 +75,6 @@ public class RejoinLeaderElection extends CoreAdminAPIBase implements RejoinLead
       v1Params.put("rejoinAtHead", requestBody.rejoinAtHead);
     }
 
-    return invokeCoreAdminAction(v1Params, CoreAdminOperation.REJOINLEADERELECTION_OP);
+    return invokeCoreAdminAction(v1Params, CoreAdminOperation.REJOINLEADERELECTION_OP, asyncId);
   }
 }

@@ -17,10 +17,13 @@
 package org.apache.solr.handler.admin.api;
 
 import static org.apache.solr.common.params.CommonParams.CORES_HANDLER_PATH;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.HashMap;
 import org.apache.solr.SolrTestCaseJ4;
 import org.apache.solr.client.api.model.PrepareCoreRecoveryRequestBody;
 import org.apache.solr.client.api.model.RejoinLeaderElectionRequestBody;
@@ -54,7 +57,9 @@ public class CoreCommandParametersTest extends SolrTestCaseJ4 {
     request = mock(SolrQueryRequest.class);
     response = new SolrQueryResponse();
     when(container.getRequestHandler(CORES_HANDLER_PATH)).thenReturn(handler);
-    when(request.getParams()).thenReturn(new ModifiableSolrParams().set("async", "task1"));
+    when(request.getParams())
+        .thenReturn(new ModifiableSolrParams().set("wt", "xml").set("action", "unload"));
+    when(request.getContext()).thenReturn(new HashMap<>());
   }
 
   @Test
@@ -67,9 +72,9 @@ public class CoreCommandParametersTest extends SolrTestCaseJ4 {
     body.onlyIfLeader = true;
     body.onlyIfLeaderActive = false;
 
-    new PrepareCoreRecovery(request, response, container, null).prepareCoreRecovery("core1", body);
-    verify(handler).handleRequestBody(request, response, CoreAdminOperation.PREPRECOVERY_OP);
-    final SolrParams params = capturedParams();
+    new PrepareCoreRecovery(request, response, container, null)
+        .prepareCoreRecovery("core1", body, "task1");
+    final SolrParams params = capturedParams(CoreAdminOperation.PREPRECOVERY_OP);
     assertEquals("core1", params.get("core"));
     assertEquals("node1", params.get("nodeName"));
     assertEquals("coreNode1", params.get("coreNodeName"));
@@ -78,6 +83,9 @@ public class CoreCommandParametersTest extends SolrTestCaseJ4 {
     assertTrue(params.getBool("onlyIfLeader"));
     assertFalse(params.getBool("onlyIfLeaderActive"));
     assertEquals("task1", params.get("async"));
+    assertEquals("preprecovery", params.get("action"));
+    assertNull(params.get("wt"));
+    assertEquals("xml", request.getParams().get("wt"));
   }
 
   @Test
@@ -88,9 +96,8 @@ public class CoreCommandParametersTest extends SolrTestCaseJ4 {
     body.coreNodeName = "coreNode1";
     body.rejoinAtHead = true;
 
-    new RejoinLeaderElection(request, response, container, null).rejoinLeaderElection(body);
-    verify(handler).handleRequestBody(request, response, CoreAdminOperation.REJOINLEADERELECTION_OP);
-    final SolrParams params = capturedParams();
+    new RejoinLeaderElection(request, response, container, null).rejoinLeaderElection(body, null);
+    final SolrParams params = capturedParams(CoreAdminOperation.REJOINLEADERELECTION_OP);
     assertEquals("collection1", params.get("collection"));
     assertEquals("core1", params.get("core"));
     assertEquals("coreNode1", params.get("core_node_name"));
@@ -99,21 +106,21 @@ public class CoreCommandParametersTest extends SolrTestCaseJ4 {
 
   @Test
   public void testRequestRecoveryParameters() throws Exception {
-    new RequestCoreRecovery(request, response, container, null).requestCoreRecovery("core1");
-    verify(handler).handleRequestBody(request, response, CoreAdminOperation.REQUESTRECOVERY_OP);
-    assertEquals("core1", capturedParams().get("core"));
+    new RequestCoreRecovery(request, response, container, null).requestCoreRecovery("core1", null);
+    assertEquals("core1", capturedParams(CoreAdminOperation.REQUESTRECOVERY_OP).get("core"));
   }
 
   @Test
   public void testRequestSyncShardParameters() throws Exception {
-    new RequestSyncShard(request, response, container, null).requestSyncShard("core1");
-    verify(handler).handleRequestBody(request, response, CoreAdminOperation.REQUESTSYNCSHARD_OP);
-    assertEquals("core1", capturedParams().get("core"));
+    new RequestSyncShard(request, response, container, null).requestSyncShard("core1", null);
+    assertEquals("core1", capturedParams(CoreAdminOperation.REQUESTSYNCSHARD_OP).get("core"));
   }
 
-  private SolrParams capturedParams() {
-    final var captor = ArgumentCaptor.forClass(SolrParams.class);
-    verify(request).setParams(captor.capture());
-    return captor.getValue();
+  private SolrParams capturedParams(CoreAdminOperation operation) throws Exception {
+    final var captor = ArgumentCaptor.forClass(SolrQueryRequest.class);
+    verify(handler)
+        .handleRequestBody(captor.capture(), any(SolrQueryResponse.class), eq(operation));
+    assertNotSame(request, captor.getValue());
+    return captor.getValue().getParams();
   }
 }

@@ -20,7 +20,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
-import org.apache.solr.client.api.model.SolrJerseyResponse;
+import jakarta.ws.rs.QueryParam;
+import org.apache.solr.client.api.model.AsyncJerseyResponse;
 
 @Path("/cores/{coreName}/request-sync-shard")
 public interface RequestSyncShardApi {
@@ -28,5 +29,6 @@ public interface RequestSyncShardApi {
   @Operation(
       summary = "Request a shard sync for a core.",
       tags = {"cores"})
-  SolrJerseyResponse requestSyncShard(@PathParam("coreName") String coreName) throws Exception;
+  AsyncJerseyResponse requestSyncShard(
+      @PathParam("coreName") String coreName, @QueryParam("async") String asyncId) throws Exception;
 }

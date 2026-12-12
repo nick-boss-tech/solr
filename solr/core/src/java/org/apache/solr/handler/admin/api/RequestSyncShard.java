@@ -25,7 +25,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import org.apache.solr.client.api.endpoint.RequestSyncShardApi;
-import org.apache.solr.client.api.model.SolrJerseyResponse;
+import org.apache.solr.client.api.model.AsyncJerseyResponse;
 import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.handler.admin.CoreAdminHandler;
@@ -52,7 +52,7 @@ public class RequestSyncShard extends CoreAdminAPIBase implements RequestSyncSha
 
   @Override
   @PermissionName(CORE_EDIT_PERM)
-  public SolrJerseyResponse requestSyncShard(String coreName) throws Exception {
+  public AsyncJerseyResponse requestSyncShard(String coreName, String asyncId) throws Exception {
     ensureRequiredParameterProvided(CORE, coreName);
 
     final Map<String, Object> v1Params = new HashMap<>();
@@ -60,6 +60,6 @@ public class RequestSyncShard extends CoreAdminAPIBase implements RequestSyncSha
         ACTION, CoreAdminParams.CoreAdminAction.REQUESTSYNCSHARD.name().toLowerCase(Locale.ROOT));
     v1Params.put(CORE, coreName);
 
-    return invokeCoreAdminAction(v1Params, CoreAdminOperation.REQUESTSYNCSHARD_OP);
+    return invokeCoreAdminAction(v1Params, CoreAdminOperation.REQUESTSYNCSHARD_OP, asyncId);
   }
 }
