@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 231379501766c429e2144269f044a7772f9afc71 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2PermissionTest --tests org.apache.solr.handler.admin.api.V2NodeAPIMappingTest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test"
+  ],
+  "created_utc": "2026-12-12T18:01:00Z",
+  "environment": "Linux, JDK 21, fresh dedicated checkout; execute legs sequentially and stop on failure. Follow host locks and heartbeat before each leg. Do not modify or push source.",
+  "id": "solr-16398-core-election-sync-linux-r5-20261212",
+  "job": "solr-16398-core-election-sync-linux-r5-20261212",
+  "origin": "Supersedes solr-16398-core-election-sync-linux-r4-20261212",
+  "phase": "election-sync deep review repair r5",
+  "requirements": [
+    "Verify remote ref, full source head and clean dedicated checkout; old heads and receipts do not cover this head.",
+    "Tidy must leave no tracked changes; if source repair is needed, stop and report without pushing.",
+    "Inspect generated OpenAPI and generated SolrJ request classes for both routes, including required fields and async location.",
+    "Verify generated-client rejoin on a live core, missing fields and body async OpenAPI; sync using a real leader and second active replica with indexed data, sync and async missing-core failures, legacy missing-core behavior, node/core mappings and core edit permission. Confirm which peer operations actually ran from logs and report their limits.",
+    "Record fresh JUnit XML per-class counts, failures, errors and skips; a skipped permission or focused test is not a pass. Report any exclusions and setup failures separately.",
+    "Archive logs, exact commands, exit codes, generated OpenAPI/client artifacts and XML; provide a pinned evidence link and exact-head receipt. No upstream PR or comment."
+  ],
+  "source": {
+    "branch": "solr-16398-core-election-sync-prep",
+    "head": "231379501766c429e2144269f044a7772f9afc71",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
