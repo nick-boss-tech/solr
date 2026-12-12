@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 1c40e22c55ae03d0c040dd973fbcf3885398516a && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreBufferV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreBufferV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreBufferApplyInterruptionTest --tests org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest --tests org.apache.solr.cloud.MigrateRouteKeyTest --tests org.apache.solr.handler.admin.api.SplitShardAPITest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest --tests org.apache.solr.handler.admin.api.SplitCoreAPITest",
+    "./gradlew :solr:core:check :solr:api:check -x test",
+    "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false"
+  ],
+  "created_utc": "2026-12-12T21:54:01Z",
+  "environment": "Linux, JDK 21 and a fresh dedicated checkout. Run legs sequentially, heartbeat before each leg, and stop on failure. Archive leg-05 JUnit XML and logs immediately after the focused run, including on failure and before any diagnostic rerun can overwrite results. Do not run Antora or ref-guide tasks under the standing owner rule; verify the task graph and stop if they would run. Report any tidy or source repair needed without changing the branch.",
+  "id": "solr-16398-core-buffer-linux-r8-20261212",
+  "job": "solr-16398-core-buffer-linux-r8-20261212",
+  "origin": "Supersedes solr-16398-core-buffer-linux-r7-20261212 after failed async response assertions",
+  "phase": "core buffer and apply async response repair r8",
+  "requirements": [
+    "Verify the current fork ref, pinned source commit and clean checkout. Inspect generated OpenAPI and SolrJ classes for both routes and async placement. Tidy must leave tracked files unchanged.",
+    "Verify nonempty replay in v1 and async v2, with the document absent before replay and visible afterward. Inspect nested async task response for BUFFER_APPLIED and core and confirm the ACTIVE publish path. Also verify EMPTY_BUFFER, async buffering failure, XML/javabin response uniqueness and XML error status.",
+    "Verify the v1 interrupted apply returns absent status/core and preserves the interrupt flag, while v2 propagates the interruption. Verify missing-core status for both generations, configured permission checks, legacy command and existing Migrate and Split Shard callers.",
+    "Verify both native v2 routes reject standalone mode before task creation, and that a buffered standalone update remains buffered after v2 apply is rejected. Check the existing v1 standalone buffer path and the cloud PULL replica responses for cores without an update log.",
+    "Verify that nonempty async replay publishes ACTIVE by observing the cloud descriptor change from RECOVERING to ACTIVE as well as the document becoming visible.",
+    "Record fresh JUnit XML counts for each class and report all skips, failures, errors and setup failures. A skipped focused test is not a pass. Archive exact commands, logs, JUnit XML and relevant generated artifacts. Post a receipt with every leg and pinned evidence.",
+    "Reproduce the two formerly failing async integration assertions at the same seed and verify status/core in their nested responses, plus the existing async SplitCore status check and async failure response. Preserve leg-05 XML before any diagnostic task. Run the root check with the stated ref-guide exclusion and report the exclusion; do not claim an unrestricted root check."
+  ],
+  "source": {
+    "branch": "solr-16398-core-buffer-prep",
+    "head": "1c40e22c55ae03d0c040dd973fbcf3885398516a",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
