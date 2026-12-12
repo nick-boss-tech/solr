@@ -19,6 +19,8 @@ package org.apache.solr.handler.admin.api;
 
 import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrRequest;
+import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.NodeApi;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.junit.BeforeClass;
@@ -54,6 +56,21 @@ public class CoreElectionSyncV2IntegrationTest extends SolrCloudTestCase {
       assertEquals(400, error.code());
       assertTrue(error.getMessage(), error.getMessage().contains(example[1]));
     }
+  }
+
+  @Test
+  public void testRejoinLeaderElectionWithValidFields() throws Exception {
+    final String collection = "v2RejoinElection";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    final var replica = getCollectionState(collection).getSlice("shard1").getLeader();
+    final var request = new NodeApi.RejoinLeaderElection();
+    request.setCollection(collection);
+    request.setCoreNodeName(replica.getName());
+    request.setCore(replica.getCoreName());
+    assertNotNull(request.process(cluster.getSolrClient()));
+    cluster.waitForActiveCollection(collection, 1, 1);
   }
 
   private static V2Request request(String path, String payload) {
