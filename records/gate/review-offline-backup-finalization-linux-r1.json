@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "b95d7aff75602ea6427eadd7dfba39bd4fcd29d7",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 34e08123e29566da179d2c62ffb2395ae0793acc && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5465DEC12 --tests org.apache.solr.local.OfflineIndexingManagerTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5465DEC13 --tests org.apache.solr.local.OfflineFinalizationProbeTest",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-13T00:09:02Z",
+  "environment": "Linux and JDK 21, fresh dedicated checkout. Check out the pinned head; verify fork ref and clean tree. Run legs sequentially and heartbeat before each. Copy original test logs and XML before the probe. After the original suite create only a temporary uncommitted OfflineFinalizationProbeTest, archive its source and SHA-256, then run its specified leg. Remove all temporary files and verify clean tree. Do not patch production or push source changes. If compilation or setup blocks the probe, report blocker and exact failing command; do not attribute to this PR without a control.",
+  "id": "review-offline-backup-finalization-linux-r1",
+  "job": "review-offline-backup-finalization-linux-r1",
+  "origin": "Contributor PR 5465; pinned review evidence https://github.com/nick-boss-tech/solr/blob/f7498a884d1d9ad152244546bc41142a7f1d9cba/reviews/2026-12-12-pr-batch/PR-5465-review.md",
+  "phase": "review probe r1",
+  "requirements": [
+    "Start from OfflineIndexingManagerTest and reuse its local filesystem and cloud restore infrastructure where feasible. First establish successful normal finish and restore as control.",
+    "Inject a controlled IOException while writing the final backup properties file after the actual local repository has created its final pathname and after a known partial prefix has reached the underlying file. Confirm the injection reached that boundary; preserve marker bytes and logs. Do not substitute a pre-write setup exception or claim a process crash was run.",
+    "Record whether the partial file is listed or accepted as a backup point, whether finish retry succeeds or rejects it, what a new builder start selects or throws, and whether RESTORE can read the point. Record thrown exceptions and any surviving staging, and distinguish demonstrated effects from conjecture. A normal-output control must be attempted.",
+    "The earlier CI compilation error at SchemaDesignerConfigSetHelper.java:275 may block execution; preserve full error and classify as unresolved rather than calling it caused by or unrelated to the change.",
+    "Archive source and checksum of the temporary probe, exact commands, exit codes, logs, fresh JUnit XML, marker contents and relevant observations on an approved shareable evidence branch. Report failures, skips, and setup/compile errors individually. A reproduction is evidence, not proof of customer frequency or a complete production fix."
+  ],
+  "source": {
+    "branch": "review-offline-backup-finalization",
+    "head": "34e08123e29566da179d2c62ffb2395ae0793acc",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
