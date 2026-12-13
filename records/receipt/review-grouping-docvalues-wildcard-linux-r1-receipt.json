@@ -1,0 +1,55 @@
+{
+  "author_host": "vm6",
+  "created_utc": "2026-12-13T03:23:13Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/c9dc62e75749f0be75eab58ad9cf5c4dd15f81e1/records/evidence/review-grouping-docvalues-wildcard-linux-r1-evidence.tar.gz (SHA-256 a27bed8ed2f99ef5175af3fa847f148c3a65a30ee81fe3311547bd22c8a63296)",
+  "head": "51d715de123412fb70a31e01b04e58c51741f0d9",
+  "id": "review-grouping-docvalues-wildcard-linux-r1-receipt",
+  "job": "review-grouping-docvalues-wildcard-linux-r1",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 51d715de123412fb70a31e01b04e58c51741f0d9 && test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0 at head 51d715de. HEAD matched and status_porcelain_lines=0 (evidence/logs/01-head-clean.log).",
+      "exit_code": 0,
+      "name": "head-clean",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5435DEC12 --tests org.apache.solr.TestDistributedGroupingUniqueKeyDocValues",
+      "evidence": "Exit 0 at head 51d715de, BUILD SUCCESSFUL in 9m13s. Fresh JUnit XML: 3 tests, 0 skipped, 0 failures, 0 errors, 94.0s (evidence/leg2-head-contributor/). Note: this test loops only fl=id and fl=* (no omitted fl) and its schema leaves useDocValuesAsStored at its default true.",
+      "exit_code": 0,
+      "name": "head-contributor-test",
+      "status": "passed"
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 5ecca7a5102752720954f623a483014a2377437c && test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0 at base 5ecca7a5. HEAD matched and status_porcelain_lines=0 (evidence/logs/03-base-clean.log).",
+      "exit_code": 0,
+      "name": "base-clean",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5435DEC13 --tests org.apache.solr.GroupingDocValuesWildcardProbeTest",
+      "evidence": "Exit 1 at base 5ecca7a5, BUILD FAILED in 3m3s, from the product failures recorded by the probe (evidence/leg4-base-probe/). Probe was byte-identical to the head copy (sha256 facb70cd..., schema bf580a36...). All nine cases ran and were recorded. Base: regular/fl=id passes (id 10/10); regular/fl=* and omitted fail with NPE at QueryComponent.returnFields:1519; groupQuery/fl=id, groupQuery/fl=*, groupQuery/fl=omitted, groupField/fl=id and groupField/fl=omitted fail with NPE at FieldType.toExternal:421 via TopGroupsResultTransformer.serializeTopDocs:308; groupField/fl=* recorded a transport 'Connection refused' from the harness's seeded dead-server shard URLs instead. No purpose=64 GET_FIELDS request with fl=id appears in the base log; grouped cases fail in the first phase (GET_TOP_IDS status 500).",
+      "exit_code": 1,
+      "name": "base-probe",
+      "status": "failed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5435DEC13 --tests org.apache.solr.GroupingDocValuesWildcardProbeTest",
+      "evidence": "Exit 1 at head 51d715de, BUILD FAILED in 3m33s, from the product failures recorded by the probe (evidence/leg5-head-probe/). Same probe, schema and seed as leg 4. groupQuery/fl=id and groupField/fl=id now pass distributed (matches=10, doclist ids 2/2 and group ids [2/2 2/2 2/2]), so the patch fixes the explicit-unique-key grouped path. groupQuery/fl=*, groupQuery/fl=omitted, groupField/fl=* and groupField/fl=omitted fail with NPE at StoredFieldsShardResponseProcessor.process:50 (null uniqueKey on the fetched document); regular/fl=* and omitted fail with the same QueryComponent.returnFields:1519 NPE as base. Captured GET_FIELDS (purpose=64) requests: 6 with fl=*, 6 with no fl, 4 with fl=id; the wildcard/omitted requests carry no unique key. With useDocValuesAsStored=false the wildcard output correctly does not expose id (idPresence 0/n), so this is a null dereference in the second phase, not id leakage.",
+      "exit_code": 1,
+      "name": "head-probe",
+      "status": "failed"
+    },
+    {
+      "command": "test -z \"$(git status --porcelain)\" in both worktrees after probe and schema removal",
+      "evidence": "Exit 0. Both trees clean after removing the probe Java and schema fixture; base HEAD 5ecca7a5 and head HEAD 51d715de unchanged. Nothing was committed to either checkout and no probe source was pushed to the contributor branch.",
+      "exit_code": 0,
+      "name": "clean-after-removal",
+      "status": "passed"
+    }
+  ],
+  "notes": "Matched probe at base 5ecca7a5 and head 51d715de, seed 5435DEC13, two shards, id indexed=true stored=false docValues=true useDocValuesAsStored=false. Finding: the patch fixes distributed grouping when fl names the docValues-only uniqueKey explicitly, but leaves fl=* and omitted fl uncovered in this supported configuration. Mechanism: SolrReturnFields.returnsField(id) is true for wildcard/omitted (_returnAllFields), so StoredFieldsShardRequestFactory does not add fl=id to the purpose=64 GET_FIELDS request; the returned documents carry no id, and StoredFieldsShardResponseProcessor.process:50 calls getFieldValue(id).toString(). The contributor test does not catch this because it omits the omitted-fl case and its schema leaves useDocValuesAsStored=true. The regular-search wildcard/omitted NPEs exist at base as well and are not attributed to this patch. Probe harness setup failures are reported separately and are not part of these exit-1 runs: an initial test compile error (private 'log' access, no test ran) and an AccessControlException on the /tmp summary write under the Solr test security policy. Limits: one Linux aarch64 host, one seed per leg, StringField fixtures. No production patch, no PR, no JIRA or GitHub write.",
+  "type": "receipt",
+  "verdict": "failed"
+}
