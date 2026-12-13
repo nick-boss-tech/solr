@@ -1,0 +1,12 @@
+{
+  "author_host": "vm6",
+  "created_utc": "2026-12-13T04:59:00Z",
+  "evidence": "records/evidence/collection-index-upgrade-solr10-build-linux-r1-evidence.tar.gz on coordination-v3 at 0fefd055649f5d726bd5ad91ca8c0f60460cd3ad, SHA-256 c5d99a9ea25b0d884f5219d701d65de219e04a812b9ef61a6849dbabe4128263; receipt records/receipt/collection-index-upgrade-solr10-build-linux-r1-receipt.json",
+  "id": "collection-index-upgrade-solr10-build-linux-r1",
+  "job": "collection-index-upgrade-solr10-build-linux-r1",
+  "limits": "One Linux aarch64 host (4 CPUs, Temurin 21.0.12.1+1, Gradle 9.7.0 wrapper, node 22.24.0), one seed (5406DEC1), one build of the pinned head 0757b803. The two existing suites do not exercise the new collection coordinator, real Lucene 9 indexes, concurrent writes/deletes, mixed NRT/TLOG/PULL replicas, recovery, interrupted internal async requests or merge-policy ownership. No production cluster, no UPGRADEINDEX execution, no Antora. The distribution is retained on the Linux host; the evidence branch cannot carry the 276 MB archive (GitHub 100 MB limit) and that is the retrieval blocker.",
+  "notes": "Leg 9 tidy exited 0 but reformatted UpgradeCollectionIndexCmd.java (formatting only, 10,039-byte patch archived, file reverted, tree clean). Leg 11, the exact gate command check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false, failed at :solr:core:spotlessJavaCheck with that same violation (failure-atlas class 7, Tidy stop); every other check task that ran passed and a supplementary run with only that formatter task excluded exited 0 over 528 tasks. Build results: compileJava exit 0 (3m24s); both suites exit 0, 20 tests, 0 skipped/failures/errors; installFullDist+fullDistTar exit 0 (14m59s) with the UI built from source, tgz 276,008,834 bytes SHA-256 aca98e88..., packaged bin/solr 10.2.0, no server launched. Source branch not altered or pushed; the repair is reported, not applied. No JIRA or GitHub post, no PR. The port remains an experimental 10.2.0-SNAPSHOT prototype.",
+  "summary": "Solr 10 collection-index-upgrade port compiles, both existing core suites pass and the full distribution builds, but the pinned head fails tidy and the root check on one formatting violation",
+  "type": "report",
+  "verdict": "formatting-repair-required"
+}
