@@ -1,0 +1,116 @@
+{
+  "author_host": "vm6",
+  "created_utc": "2026-12-13T04:58:00Z",
+  "evidence_archive": "records/evidence/collection-index-upgrade-solr10-build-linux-r1-evidence.tar.gz on coordination-v3 at commit 0fefd055649f5d726bd5ad91ca8c0f60460cd3ad, 99,676 bytes, SHA-256 c5d99a9ea25b0d884f5219d701d65de219e04a812b9ef61a6849dbabe4128263 (remote bytes re-downloaded and hashed, match); 49 files including MANIFEST.sha256",
+  "exclusions": [
+    "-x test (both check legs)",
+    "-x :solr:solr-ref-guide:check (both check legs, exact gate command)",
+    "-Prefguide.include=false (packaging and check legs; no Antora site, checkSiteLinks, checkCliDocsUpToDate or buildLocalSite task scheduled or run)",
+    "errorprone was skipped by project convention on non-CI builds (message in the compile and test logs); not a gate exclusion",
+    "tidy ran with no exclusions; the root check ran on the unchanged pinned checkout after the tidy output was reverted"
+  ],
+  "head": "0757b803c13e68a9f8fba5780d15333eae116298",
+  "id": "collection-index-upgrade-solr10-build-linux-r1",
+  "job": "collection-index-upgrade-solr10-build-linux-r1",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 0757b803c13e68a9f8fba5780d15333eae116298 && test -z \"$(git status --porcelain)\"",
+      "evidence": "evidence/leg1-head-clean.log, evidence/setup-environment.txt",
+      "exit": 0,
+      "leg": 1,
+      "result": "detached worktree at 0757b803, tree clean; fork ref re-read before claiming, branch had not moved",
+      "what": "pinned head and clean checkout"
+    },
+    {
+      "command": "./gradlew :solr:core:compileJava --dry-run",
+      "evidence": "evidence/task-graphs/leg2-compilejava-dryrun.log, leg2-tasks.txt",
+      "exit": 0,
+      "leg": 2,
+      "result": "17 tasks, no Antora/ref-guide task",
+      "what": "compile task graph"
+    },
+    {
+      "command": "./gradlew :solr:core:compileJava",
+      "evidence": "evidence/leg3-compile/",
+      "exit": 0,
+      "leg": 3,
+      "result": "BUILD SUCCESSFUL in 3m 24s; 15 actionable tasks",
+      "what": "compile"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --dry-run",
+      "evidence": "evidence/task-graphs/leg4-tests-dryrun.log, leg4-tasks.txt",
+      "exit": 0,
+      "leg": 4,
+      "result": "graph inspected, no Antora/ref-guide task",
+      "what": "test task graph"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest",
+      "evidence": "evidence/leg5-core-tests/ (both JUnit XML, log, checksums)",
+      "exit": 0,
+      "leg": 5,
+      "result": "BUILD SUCCESSFUL in 6m 15s; 20 tests, 0 skipped, 0 failures, 0 errors (UpgradeCoreIndexActionTest 10, UpgradeCoreIndexCloudTest 10); tests.seed=5406DEC1",
+      "what": "both named core suites"
+    },
+    {
+      "command": "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --dry-run",
+      "evidence": "evidence/task-graphs/leg6-packaging-dryrun.log, leg6-tasks.txt",
+      "exit": 0,
+      "leg": 6,
+      "result": "130 tasks, no Antora/ref-guide task",
+      "what": "packaging task graph"
+    },
+    {
+      "command": "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false",
+      "evidence": "evidence/leg7-packaging/",
+      "exit": 0,
+      "leg": 7,
+      "result": "BUILD SUCCESSFUL in 14m 59s; 91 tasks. tgz 276,008,834 bytes SHA-256 aca98e888abbf5aa3c66a3fdabc989597f223c2742f12a6cd1f20d24f10a0403; install dir 323,090,398 bytes; archive 1983 entries; packaged bin/solr version 10.2.0 (client version, no server launched); log shows 'Solr Admin UI: building from source (solr.ui.buildFromSource=true)'",
+      "what": "full distribution and archive, UI from source"
+    },
+    {
+      "command": "./gradlew tidy --dry-run",
+      "evidence": "evidence/task-graphs/leg8-tidy-dryrun.log, leg8-tasks.txt",
+      "exit": 0,
+      "leg": 8,
+      "result": "4 actionable tasks; no Antora task; ref-guide entries are spotless formatter hooks only, no site build",
+      "what": "tidy task graph"
+    },
+    {
+      "command": "./gradlew tidy",
+      "evidence": "evidence/leg9-tidy/ (tidy.patch, log, result.txt, checksums)",
+      "exit": 0,
+      "leg": 9,
+      "result": "BUILD SUCCESSFUL in 1m 33s; 66 tasks. Changed one tracked file, formatting only: solr/core/src/java/org/apache/solr/cloud/api/collections/UpgradeCollectionIndexCmd.java. 10,039-byte patch archived; file restored, tree verified clean (git diff --exit-code && git diff --cached --exit-code && test -z \"$(git status --porcelain)\" -> exit 0). FORMATTING REPAIR REQUIRED",
+      "what": "tidy"
+    },
+    {
+      "command": "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false --dry-run",
+      "evidence": "evidence/task-graphs/leg10-check-dryrun-exact.log, leg10-tasks-exact.txt, leg11-root-check-graph-check.txt",
+      "exit": 0,
+      "leg": 10,
+      "result": "790 tasks; no Antora task; :solr:solr-ref-guide:check absent as required",
+      "what": "root check task graph (exact gate command)"
+    },
+    {
+      "command": "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false",
+      "evidence": "evidence/leg11-root-check-exact/",
+      "exit": 1,
+      "leg": 11,
+      "result": "BUILD FAILED in 2m 51s at :solr:core:spotlessJavaCheck: format violations in UpgradeCollectionIndexCmd.java, identical to the tidy output. Classified per failure-atlas class 7 (Tidy stop). Root check does not pass at the pinned head as pushed; formatting repair required",
+      "what": "root check (exact gate command, authoritative)"
+    },
+    {
+      "command": "check without -x :solr:solr-ref-guide:check (failed identically at :solr:core:spotlessJavaCheck); check with -x :solr:core:spotlessJavaCheck added (exit 0, 528 tasks)",
+      "evidence": "evidence/supplementary-checks/",
+      "exit": null,
+      "leg": "supplementary",
+      "result": "the only failing root-check task is the formatter check on the one tidy-touched file",
+      "what": "not gate legs; used only to scope the check failure"
+    }
+  ],
+  "notes": "Distribution location: /workspace/worktrees/collection-index-upgrade-solr10/solr/packaging/build/distributions/solr-10.2.0-SNAPSHOT.tgz (276,008,834 bytes, SHA-256 aca98e88...) and installed tree solr/packaging/build/solr-10.2.0-SNAPSHOT (323,090,398 bytes); retained on the Linux host only - the evidence branch cannot take it (GitHub contents API 100 MB limit), so that is the retrieval blocker. No server was launched. Source branch was neither altered nor pushed; the tidy patch is evidence only and nothing here claims the reformatted tree proves this head. Skipped/unproven work: no production cluster, no UPGRADEINDEX execution, no genuine Lucene 9 segments, NRT/TLOG/PULL mixed replicas, concurrent full/in-place writes and deletes, recovery, interrupted internal async requests or merge-policy ownership testing; the two existing suites do not exercise the new collection coordinator. The port remains an experimental 10.2.0-SNAPSHOT prototype, not release-ready. Build gate does not establish collection-command behaviour or production readiness.",
+  "type": "receipt",
+  "verdict": "formatting-repair-required"
+}
