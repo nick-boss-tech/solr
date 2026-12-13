@@ -1,0 +1,62 @@
+{
+  "author_host": "vm4",
+  "created_utc": "2026-12-13T03:45:48Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/810cc330c74115999e96865e1cdc3e50bafc213f/records/evidence/review-async-request-phases-linux-r1-evidence.tar.gz (SHA-256 e3702258814e7a7269de33632e549722de5df3cbcf2c3639300e71acddaf45ea)",
+  "exclusions": [
+    "The probe uses a mocked ShardHandler and ZkStateReader. It establishes only whether ShardRequestTracker waits for its own async id given a shared results NamedList. It does not establish a distributed cleanup race, actual data loss, or end-to-end MIGRATE behavior.",
+    "The current-phase submission failure was recorded with CollectionHandlingUtils.addFailure rather than an injected ShardResponse because this test runtime's Mockito cannot mock the final ShardResponse. addFailure is the same call processResponses makes for a failed submission; the tracker state is equivalent. No test was skipped.",
+    "Two earlier base attempts are excluded from the result and are not probe observations: 04a-base-probe-compile-fail.log (compileTestJava failed because the probe used CommonParams.ASYNC, which exists on neither revision) and 04b-base-probe-mockito-fail.log (4 tests, 2 MockitoException failures on the final ShardResponse). Both logs are in the evidence archive.",
+    "One seed per revision. The probe is deterministic and makes no timing or flakiness claim.",
+    "No implementation assignment, no source change, no PR comment or upstream write."
+  ],
+  "head": "33ac838adbca1106a46c73a85f1842cdab02ec2b",
+  "id": "review-async-request-phases-linux-r1-receipt",
+  "job": "review-async-request-phases-linux-r1",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 33ac838adbca1106a46c73a85f1842cdab02ec2b && test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0 at head 33ac838a. Fresh head checkout matched the pinned head with an empty working tree (evidence/logs/01-head-clean.log).",
+      "exit_code": 0,
+      "name": "01-head-clean",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5411DEC12 --tests org.apache.solr.cloud.api.collections.AsyncRequestFailureLookupTest",
+      "evidence": "Exit 0 at head 33ac838a, BUILD SUCCESSFUL in 9m11s. Fresh JUnit XML: 3 tests, 0 skipped, 0 failures, 0 errors (evidence/junit/02-head-existing-test-TEST-AsyncRequestFailureLookupTest.xml).",
+      "exit_code": 0,
+      "name": "02-head-existing-test",
+      "status": "passed"
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 5ecca7a5102752720954f623a483014a2377437c && test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0 at base 5ecca7a5. Fresh base checkout matched the pinned base with an empty working tree (evidence/logs/03-base-clean.log).",
+      "exit_code": 0,
+      "name": "03-base-clean",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5411DEC13 --tests org.apache.solr.cloud.api.collections.AsyncPhaseReuseProbeTest",
+      "evidence": "Exit 0 at base 5ecca7a5, BUILD SUCCESSFUL in 2m21s. Fresh JUnit XML: 4 tests, 0 skipped, 0 failures, 0 errors (evidence/junit/04-base-probe-TEST-AsyncPhaseReuseProbeTest.xml). Probe source sha256 d922d3b8, identical in both checkouts. Observations: stale-same-key phase 2 polls node1/core_node1 with its own new async id and records completed; current-failure-same-key polls its own request; different-key-continue polls both node1 and node2; control polls once. Base does not suppress any later poll.",
+      "exit_code": 0,
+      "name": "04-base-probe",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5411DEC13 --tests org.apache.solr.cloud.api.collections.AsyncPhaseReuseProbeTest",
+      "evidence": "Exit 0 at head 33ac838a, BUILD SUCCESSFUL in 3m57s. Same probe source and seed as leg 4. Fresh JUnit XML: 4 tests, 0 skipped, 0 failures, 0 errors (evidence/junit/05-head-probe-TEST-AsyncPhaseReuseProbeTest.xml). Observations: stale-same-key phase 2 submits MERGEINDEXES with a distinct async id and polls 0 times, recording no success, because the phase 1 failed entry for node1/core_node1 is still in the shared results; current-failure-same-key polls 0 times; different-key-continue polls only node2/core_node2; control polls once. The retained failure suppresses the later same-key poll on head and not on base.",
+      "exit_code": 0,
+      "name": "05-head-probe",
+      "status": "passed"
+    },
+    {
+      "command": "test -z \"$(git status --porcelain)\" in both checkouts after removing the temporary probe source",
+      "evidence": "Exit 0. Both trees clean after removing AsyncPhaseReuseProbeTest.java; base HEAD 5ecca7a5 and head HEAD 33ac838a unchanged (evidence/logs/06-clean-verify.log). No production code or contributor branch was changed.",
+      "exit_code": 0,
+      "name": "06-clean-verify",
+      "status": "passed"
+    }
+  ],
+  "notes": "Matched probe at base 5ecca7a5 and head 33ac838a, seed 5411DEC13. Answer to the gate question: yes at the tracker level. Head getRequestFailure reads the flat failure map by node/core and skips a later request to the same core even when that request has a different async id; the phase 2 status that would return completed is never polled and no success is recorded. Base looked up failure/node/core through NamedList._get, which slash-splits and does not match the flat key, so it polls. The real MIGRATE caller reuses one results NamedList across REQUESTBUFFERUPDATES, MERGEINDEXES and REQUESTAPPLYUPDATES against the same target replica (MigrateCmd.java:218-239 and 455-489, fresh tracker per phase with the parent async id), so the skip is reachable from supported async MIGRATE. The intended continue fix does keep a different key polling (node2 was polled on head). Limits and the two excluded setup attempts are listed in exclusions. Logs also kept on the host at /workspace/gates/logs/vm4/review-async-request-phases-linux-r1/.",
+  "type": "receipt",
+  "verdict": "failed"
+}
