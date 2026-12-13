@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "749712b71940c9f96d824c533f32f5c56dcd3924",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 749712b71940c9f96d824c533f32f5c56dcd3924 && test -z \"$(git status --porcelain)\"",
+    "python3 .gate-probe/online_upgrade_probe.py prepare",
+    "python3 .gate-probe/online_upgrade_probe.py create-nine-cloud",
+    "python3 .gate-probe/online_upgrade_probe.py transition-ten",
+    "python3 .gate-probe/online_upgrade_probe.py client-upgrade",
+    "python3 .gate-probe/online_upgrade_probe.py verify-replicas",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-13T02:33:08.563972Z",
+  "environment": "Linux on a dedicated isolated environment with enough RAM/disk for a small multi-node SolrCloud and supported JDKs. Use verified official Apache Solr 9.10.1 and 10.1.0 binaries; record URLs, SHA-512 verification and effective Java for each. On loopback use only synthetic documents and a private ZooKeeper chroot; no external services, production data, credentials, or network. After leg 1 author a temporary uncommitted .gate-probe/online_upgrade_probe.py implementing the named phases, archive source and SHA-256. Sequential legs; heartbeat before each. Record all child commands, captures and cleanup. Isolate process/port state and remove only task-owned scratch after preserving evidence. Remove .gate-probe before final clean check. Missing artifact or setup failure blocks dependent legs and is not a product defect.",
+  "id": "review-online-index-upgrade-linux-r1",
+  "job": "review-online-index-upgrade-linux-r1",
+  "origin": "https://github.com/nick-boss-tech/solr/blob/59be3e8c918cf2f0ddbce5bb7de1ec6b0f822fc3/reviews/2026-12-12-pr-batch/PR-5406-deep-review.md",
+  "phase": "9-to-10 online reindex feasibility probe r1",
+  "requirements": [
+    "Create a small real 9.10.1 SolrCloud with at least two shards, more than one NRT replica and a PULL replica, using supported placement. Index synthetic records with stored and docValues-backed fields, commit and preserve a restorable baseline. Record cluster identity, shard leaders, replica types and every replica segment version/minVersion.",
+    "On the same isolated cloud transition software to official 10.1.0 while reusing the index and chroot. The fixture may stop nodes to make this phase deterministic: explicitly report any downtime and do not describe this as proof of a zero-downtime binary upgrade. Verify each core loads and record pre-reindex query/document results and segment versions.",
+    "With a reviewed temporary configset using LatestVersionMergePolicyFactory, follow the released SolrCloud guide and implement a bounded client to rewrite eligible documents in place. Keep collection serving reads and use normal distributed Solr updates, not direct offline IndexWriter access. Preserve existing source values and enforce optimistic version checks so stale client snapshots do not overwrite concurrent edits or revive deletes; record exact retry/skip behavior.",
+    "Use deterministic barriers to create concurrent full updates, deletes, new adds and supported in-place updates while re-adds occur. Capture expected events and verify final IDs and values by direct replica reads, including no deleted-document resurrection and no lost newer updates. Log every conflict, retry, error and result; a benchmark alone or merely seeing no exception is insufficient.",
+    "Use fixed high-watermark selection as in the released guide and check behavior on multiple shards, including concurrent writes and retries. Record any rows newly eligible or not selected, and do not assume version ordering across shards without evidence. Verify completion and each replica separately, including PULL convergence, actual per-segment minVersion and segment version; show any unconverted or unverified replicas as incomplete.",
+    "Verify on the same fixture the limits of reconstruction for indexed-only source fields and direct copy-field-target inputs, plus an explicit successful control with fully reconstructible data. Separate schema-specific value changes from format changes and do not claim absent production use. Record accepted limitations rather than silently dropping fields.",
+    "Archive the harness source/checksum, configuration, binary verification, exact child commands, timestamps, logs, versioned requests and responses, document parity, and per-replica segment inventories on code-review with synthetic data only. This tests a client-driven released workflow, not the unfinished PR 5406 collection command, and is not proof of production performance, correctness or availability."
+  ],
+  "source": {
+    "branch": "review-online-index-upgrade",
+    "head": "749712b71940c9f96d824c533f32f5c56dcd3924",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
