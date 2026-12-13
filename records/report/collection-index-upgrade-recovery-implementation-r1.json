@@ -1,0 +1,21 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-13T03:56:19.534218Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/tree/72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+    "https://github.com/nick-boss-tech/solr/blob/6632508449d6c5adf878c7c508963df583d61425/reviews/2026-12-12-pr-batch/index-upgrade-recovery-tests-r1.md",
+    "https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/receipt/collection-index-upgrade-recovery-shell-tests-r1-receipt.json",
+    "https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/receipt/collection-index-upgrade-recovery-shell-compile-r2-receipt.json"
+  ],
+  "id": "collection-index-upgrade-recovery-implementation-r1",
+  "job": "collection-index-upgrade-recovery-implementation-r1",
+  "limits": [
+    "The two tests use simulated old segment metadata and a single shard with NRT replicas; they do not prove conversion of genuine Lucene 9 segments or cover PULL/TLOG, multi-shard operation, leader changes, process death, ambiguous network outcomes, nested documents or production schemas.",
+    "Failure now retains policies and reports potentially active cores, but ownership, durable tracking of internal async IDs, safe concurrent administration, recovery after core restart, and a reviewed operator recovery procedure remain unfinished.",
+    "No full build, runnable distribution, root check or Error Prone proof on the current source head; the separately running original port gate targets a different commit."
+  ],
+  "notes": "A first shell-host compile probe timed out during cold dependency setup; a fresh gate with a warm cache compiled the parent source head successfully. At the later head only two focused tests were run and passed. Scratch and logs remain isolated; sanitized evidence is archived.",
+  "summary": "Refactored failure cleanup and added two focused collection tests; exact-head focused tests passed on an isolated shell host.",
+  "type": "report",
+  "verdict": "partial-proof-pending"
+}
