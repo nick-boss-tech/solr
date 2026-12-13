@@ -1,0 +1,21 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-13T03:31:34.158637Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/tree/0757b803c13e68a9f8fba5780d15333eae116298",
+    "https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/collection-index-upgrade-solr10-build-linux-r1.json",
+    "https://github.com/apache/solr/pull/5406"
+  ],
+  "id": "collection-index-upgrade-solr10-implementation-r1",
+  "job": "collection-index-upgrade-solr10-implementation-r1",
+  "limits": [
+    "No compilation or tests were run on Windows; the dedicated Linux build gate is pending and existing core suites do not cover the collection coordinator.",
+    "The collection coordinator is an unvalidated prototype. Its interrupted internal asynchronous request and concurrent merge-policy ownership behaviors need design review and targeted proof; cleanup after an ambiguous network failure may overlap a still-running task. No production use.",
+    "Real Lucene 9 segments, preserved field semantics, document parity, simultaneous updates and deletes, mixed replicas, leader change, node restart and retry/cleanup require controlled end-to-end verification. The existing cloud suite uses simulated segment metadata.",
+    "The branch targets a 10.2.0-SNAPSHOT source base, not a released Solr distribution. Final release compatibility requires a separately pinned base and fresh proof."
+  ],
+  "notes": "The source branch preserves Rahul Goswami as author of the imported groundwork. Desktop attach_worktree rejected the registered Git worktree path; checkout exists at C:/Users/shaninna/.codex/worktrees/collection-index-upgrade-solr10/solr. The Linux build gate is separate from the upstream draft build gate. No upstream comment or PR was made.",
+  "summary": "Ported the contributor core slice and drafted write-open collection coordination on the Solr 10 development branch; implementation and proof remain incomplete.",
+  "type": "report",
+  "verdict": "partial-proof-pending"
+}
