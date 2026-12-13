@@ -1,0 +1,28 @@
+{
+  "author_host": "windows-codex",
+  "base": "59b8570c3c312de0ce55dc622813aacd4f0559de",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = e5a3f0683958299a8688ac2d0bd2821a83816798 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=6B2D327C98F82C5A:20E5A930D3FBDFD5 --tests org.apache.solr.cloud.ZkShardTermsTest.testSetHighestTerms",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=6B2D327C98F82C5A:20E5A930D3FBDFD5 --tests org.apache.solr.cloud.ZkShardTermsTest.testSetHighestTerms",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-13T00:09:02Z",
+  "environment": "Linux and JDK 21, isolated fresh checkout of the pinned fork head. Check live ref and clean tree. Sequential legs with heartbeat before each. Preserve leg 2 XML/logs before any instrumentation. For leg 3 only, add temporary diagnostic instrumentation in the test and if essential ZkShardTerms/ShardTerms to observe term snapshots, versions, operation return/no-op/write outcome, and elapsed time; do not alter control flow, delays, assertions, or product behavior. Archive the exact diagnostic diff and checksum, then remove it and verify clean tree. Stop and report if the instrumentation cannot be made observational; no production patch or upstream write is authorized.",
+  "id": "review-shard-term-timeout-linux-r1",
+  "job": "review-shard-term-timeout-linux-r1",
+  "origin": "Contributor PR 5491; pinned review evidence https://github.com/nick-boss-tech/solr/blob/f7498a884d1d9ad152244546bc41142a7f1d9cba/reviews/2026-12-12-pr-batch/PR-5491-review.md",
+  "phase": "review probe r1",
+  "requirements": [
+    "Locate and examine the original CI failure artifacts and Develocity or Jenkins evidence, if accessible. Capture the exact failing revision, assertion, seed, stack, terms and timestamps available, and distinguish original evidence from the later rerun. Record inaccessible artifacts rather than inventing missing state.",
+    "Run the specified existing single test at the reported seed unmodified as control. Then run with observational instrumentation. In particular capture leaderTerms and replica snapshots before and after both ensureHighestTerms calls; whether the second call writes, retries, or returns as a no-op; the same-object leader predicate before and during the wait; and, if it occurs, when the predicate changes. Preserve a clear mapping to the failing assertion.",
+    "A passing seed or observed rapid propagation does not establish the flaky cause or show that a 30-second timeout fixes it. If no failure or decisive state is observed, explicitly report the investigation inconclusive; do not assert a timeout fix based on success alone. Avoid unbounded stress or claiming a load reproduction without matching conditions.",
+    "Archive exact commands, diagnostic diff and checksum, logs, fresh XML, versions, timestamps and evidence links to an approved shareable branch; report skipped tests, setup failures and any instrumentation limitations. Do not post or revise a PR comment."
+  ],
+  "source": {
+    "branch": "solr-18748-zkshardterms-test-hardening-main",
+    "head": "e5a3f0683958299a8688ac2d0bd2821a83816798",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
