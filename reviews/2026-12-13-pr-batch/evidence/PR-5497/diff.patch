@@ -1,0 +1,64 @@
+diff --git a/.github/workflows/dependency-graph-submission.yml b/.github/workflows/dependency-graph-submission.yml
+index 14baade1efc..3a99d9483a4 100644
+--- a/.github/workflows/dependency-graph-submission.yml
++++ b/.github/workflows/dependency-graph-submission.yml
+@@ -10,6 +10,7 @@ permissions:
+ jobs:
+   dependency-submission:
+     runs-on: ubuntu-latest
++    timeout-minutes: 20
+     steps:
+       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+ 
+diff --git a/.github/workflows/docker-nightly.yml b/.github/workflows/docker-nightly.yml
+index e88df30a1b0..e3594891108 100644
+--- a/.github/workflows/docker-nightly.yml
++++ b/.github/workflows/docker-nightly.yml
+@@ -5,8 +5,8 @@ name: Nightly Docker Build & Publish
+ 
+ on:
+   schedule:
+-    # Run daily at 2 AM UTC
+-    - cron: '0 2 * * *'
++    # Run daily at 02:43 UTC (off the hour, when runners are busiest)
++    - cron: '43 2 * * *'
+   workflow_dispatch:
+     # Allow manual triggering
+ 
+diff --git a/.github/workflows/stale.yml b/.github/workflows/stale.yml
+index b07b6f98a64..41b2eddbd4b 100644
+--- a/.github/workflows/stale.yml
++++ b/.github/workflows/stale.yml
+@@ -4,16 +4,17 @@
+ name: Mark stale pull requests
+ 
+ on:
+-  # Run every day at 00:00 UTC
++  # Run every day at 00:17 UTC (off the hour, when runners are busiest)
+   schedule:
+-    - cron: '0 0 * * *'
++    - cron: '17 0 * * *'
+   # Or run on demand
+   workflow_dispatch:
+ 
+ jobs:
+   stale:
+     if: github.repository == 'apache/solr'
+-    runs-on: ubuntu-latest
++    runs-on: ubuntu-slim
++    timeout-minutes: 10
+     permissions:
+       pull-requests: write
+       actions: write
+diff --git a/.github/workflows/validate-changelog.yml b/.github/workflows/validate-changelog.yml
+index e5cd610b8b2..95ad0866f4b 100644
+--- a/.github/workflows/validate-changelog.yml
++++ b/.github/workflows/validate-changelog.yml
+@@ -23,6 +23,7 @@ jobs:
+     # this check only validates the structure of entries that are present.
+     if: github.event.pull_request.user.login != 'solrbot'
+     runs-on: ubuntu-latest
++    timeout-minutes: 5
+ 
+     permissions:
+       contents: read

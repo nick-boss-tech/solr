@@ -1,0 +1,31 @@
+🤖 The dependency validation tasks in `gradle/validation/jar-checks.gradle` declared no outputs, so `validateJarChecksums`, `validateJarLicenses` (34 projects each) and `checkDanglingLicenseFiles` ran on every `check`. Together they took about 20s of CPU time, even with nothing changed. This makes them incremental.
+
+# Description
+
+These tasks shared state in memory: each validator added the license-folder files it used to `jarInfos[].referencedFiles`, and `checkDanglingLicenseFiles` read that list. A file comment said that's why they couldn't declare outputs, and a TODO suggested passing the state through files instead. This PR does that.
+
+# Solution
+
+- `validateJarChecksums` and `validateJarLicenses` now declare inputs:
+  - `validateJarChecksums`: the dependency jars, the `*.sha1` files and `lucene.dev.version`.
+  - `validateJarLicenses`: the shipped dependencies and the `*-LICENSE-*.txt` / `*-NOTICE.txt` files.
+- Each validator writes the files it referenced to `build/jar-checks/<task>-referenced.txt`, which is its output.
+- `checkDanglingLicenseFiles` reads those lists instead of in-memory state, and declares them plus the licenses folder as inputs.
+- `collectJarInfos` still shares `jarInfos` in memory, so it still always runs. It's cheap: about 3s CPU in total.
+- `validateJarLicenses` now lists the licenses folder once, instead of running a `fileTree` scan for every dependency and name prefix.
+
+Claude Code wrote this change.
+
+# Tests
+
+- `gradlew licenses` run twice: on the second run, every validator and `checkDanglingLicenseFiles` is UP-TO-DATE, and only `collectJarInfos` runs.
+- Each of these still fails the right task on the next run:
+  - a corrupted `.sha1` file (`validateJarChecksums`)
+  - an extra file in `solr/licenses` (`checkDanglingLicenseFiles`)
+  - a missing LICENSE file (`validateJarLicenses`)
+- `gradlew updateLicenses` changes nothing.
+- `gradlew check -x test` passes.
+
+Related: #5455 fixes `spotlessJava`, which also never went UP-TO-DATE.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

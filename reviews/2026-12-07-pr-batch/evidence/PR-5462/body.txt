@@ -1,0 +1,28 @@
+https://issues.apache.org/jira/browse/SOLR-18720
+
+# Description
+
+The CrossDC consumer submitted every batch to a thread pool (`solr.crossdc.consumerProcessingThreads`, default 5) without waiting for the previous one. Batches of the same collection could reach the target in any order, so a document added and then deleted on the source could survive on the target, a document re-added after a delete-by-query could be lost, overwrites could be lost, and a mirrored commit could run before the updates in front of it.
+
+# Solution
+
+- New `KeyedSerialExecutor`: batches with the same record key (the collection, per SOLR-18077) run one at a time in offset order. Different collections still run in parallel. If a batch fails, the later queued batches of that key are not run, so offsets stay uncommitted and Kafka redelivers them.
+- The number of pending batches across all keys is bounded (`threads + 10`, as the old work queue allowed). `submit()` blocks the poll loop at the limit, so a slow target slows polling instead of piling batches up in memory.
+- Records with different keys are no longer collapsed into one batch, so each batch has a single chain key.
+- The pending update batch is flushed before a non-update (ADMIN/CONFIGSET) request, so those cannot overtake earlier updates.
+- Ref guide: updates of a collection are applied in order; the threads add parallelism across collections only.
+
+Not addressed here: `FAILED_RESUBMIT` still sends the request to the end of the topic, behind later requests for the same collection (noted in the JIRA as a separate ticket).
+
+🤖 Developed with assistance from Claude Code.
+
+# Tests
+
+- `KeyedSerialExecutorTest`: same-key ordering, cross-key concurrency, failure skipping, blocking at the pending limit, interruptible submit.
+- `KafkaCrossDcConsumerTest`: batches of one collection are handled in offset order with slow adds and 5 threads (fails without the fix), batches split on record key, pending updates flushed before an admin request.
+- `SolrAndKafkaIntegrationTest` run with `-Ptests.nightly=true` and the default thread count passes.
+- `gradlew :solr:cross-dc-manager:check` passes.
+
+# Checklist
+
+- [x] I have reviewed the guidelines for [How to Contribute](https://github.com/apache/solr/blob/main/CONTRIBUTING.md) and my code conforms to the standards described there to the best of my ability.

@@ -1,0 +1,240 @@
+diff --git a/.github/workflows/labeler.yml b/.github/workflows/labeler.yml
+index 772a7fc1f51..7c9b0f6e282 100644
+--- a/.github/workflows/labeler.yml
++++ b/.github/workflows/labeler.yml
+@@ -1,19 +1,51 @@
+ name: "Pull Request Labeler"
++
++# Labels PRs per .github/labeler.yml. Runs from the default branch on completion of
++# pr-signal.yml, so it has a write token even for PRs from forks; the PR is only read
++# through the API, and no PR code is checked out or executed.
+ on:
+-  - pull_request_target
++  workflow_run:
++    workflows:
++      - PR Signal
++    types:
++      - completed
+ 
+ concurrency:
+-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
++  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}-${{ github.event.workflow_run.head_sha }}
+   cancel-in-progress: true
+ 
++permissions: {}
++
+ jobs:
+   labeler:
++    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+     permissions:
++      actions: read  # the signal run's artifact
+       contents: read
+       pull-requests: write
+     runs-on: ubuntu-latest
++    timeout-minutes: 5
+     steps:
+-      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
++      - name: Find the PR
++        id: pr
++        env:
++          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          REPO: ${{ github.repository }}
++          RUN_ID: ${{ github.event.workflow_run.id }}
++          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
++        run: |
++          set -euo pipefail
++          gh run download "$RUN_ID" --repo "$REPO" --name pr-number --dir "$RUNNER_TEMP/pr"
++          n=$(head -c 20 "$RUNNER_TEMP/pr/pr_number")
++          [[ "$n" =~ ^[0-9]+$ ]] || { echo "::error::Not a PR number: $n"; exit 1; }
++          # The number comes from a workflow a fork's PR could have edited: check it ourselves.
++          gh api "repos/${REPO}/pulls/${n}" --jq '{state, sha: .head.sha}' > "$RUNNER_TEMP/pr.json"
++          jq -e --arg sha "$HEAD_SHA" '.state == "open" and .sha == $sha' "$RUNNER_TEMP/pr.json" > /dev/null \
++            || { echo "PR $n is not open at $HEAD_SHA"; exit 0; }
++          echo "pr_number=$n" >> "$GITHUB_OUTPUT"
++
++      - if: steps.pr.outputs.pr_number != ''
++        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+         with:
++          pr-number: ${{ steps.pr.outputs.pr_number }}
+           sync-labels: true
+-      
+diff --git a/.github/workflows/pr-signal.yml b/.github/workflows/pr-signal.yml
+new file mode 100644
+index 00000000000..f314b421ee7
+--- /dev/null
++++ b/.github/workflows/pr-signal.yml
+@@ -0,0 +1,31 @@
++name: PR Signal
++
++# Notes the PR number for the workflows that act on PRs with a write token or secrets
++# (labeler.yml, pr-triage-llm.yml), which run on completion of this one. This workflow has no
++# secrets or write access and runs the definition from the PR when the PR is from a fork, so it
++# only passes along the number; those workflows treat it as untrusted and re-check it through
++# the API. See https://infra.apache.org/github-actions-workflow-run.html
++on:
++  pull_request:
++    types:
++      - opened
++      - synchronize
++      - reopened
++      - ready_for_review
++
++permissions: {}
++
++jobs:
++  signal:
++    runs-on: ubuntu-slim
++    timeout-minutes: 2
++    steps:
++      - name: Record the PR number
++        env:
++          PR_NUMBER: ${{ github.event.pull_request.number }}
++        run: echo "$PR_NUMBER" > pr_number
++      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
++        with:
++          name: pr-number
++          path: pr_number
++          retention-days: 1
+diff --git a/.github/workflows/pr-triage-llm.yml b/.github/workflows/pr-triage-llm.yml
+index 49c0cafdc62..23d5ff32f3e 100644
+--- a/.github/workflows/pr-triage-llm.yml
++++ b/.github/workflows/pr-triage-llm.yml
+@@ -4,37 +4,73 @@ name: PR Triage (LLM)
+ # questions in .github/pr-triage/judgements.json (does this change warrant a
+ # changelog entry, docs, ...?) and posts one comment comparing each verdict with
+ # what the PR actually includes, highlighting mismatches. Advisory only: it never
+-# fails the PR (no comment is posted if the model gives no usable answer), and it
+-# does not run again on later pushes.
++# fails the PR (no comment is posted if the model gives no usable answer), and once
++# it has commented it does not run again on later pushes.
+ #
+-# Why pull_request_target: PRs from forks get no secrets under 'pull_request',
+-# and the gateway key is a secret. pull_request_target runs this file and the
+-# script from the trusted workflow commit. PR content is only ever fetched through the API
+-# and handed to the model as text; no PR code is checked out or executed.
++# Runs from the default branch on completion of pr-signal.yml, so it has the secret even for
++# PRs from forks. The PR is only ever read through the API and handed to the model as text; no
++# PR code is checked out or executed. It skips PRs that already have its comment.
++# See https://infra.apache.org/github-actions-workflow-run.html
+ #
+-# Two jobs, so the one holding the LLM key has a read-only token, and the one
++# Three jobs, so the one holding the LLM key has a read-only token, and the one
+ # that can comment never sees the key or talks to the model.
+ #
+ # Setup: repository secret ASF_LLM_API_KEY (an automation key from
+ # llm.apache.org), and optionally repository variable LLM_MODEL.
+ on:
+-  pull_request_target:
+-    # 'ready_for_review' covers PRs opened as drafts; drafts themselves are skipped.
++  workflow_run:
++    workflows:
++      - PR Signal
+     types:
+-      - opened
+-      - ready_for_review
++      - completed
+ 
+ concurrency:
+-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
++  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+ 
+ permissions: {}
+ 
+ jobs:
++  resolve:
++    name: Find the PR
++    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
++    runs-on: ubuntu-slim
++    timeout-minutes: 5
++
++    permissions:
++      actions: read  # the signal run's artifact
++      pull-requests: read
++
++    outputs:
++      pr_number: ${{ steps.pr.outputs.pr_number }}
++
++    steps:
++      - name: Find the PR, if it needs triage
++        id: pr
++        env:
++          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          REPO: ${{ github.repository }}
++          RUN_ID: ${{ github.event.workflow_run.id }}
++          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
++        run: |
++          set -euo pipefail
++          gh run download "$RUN_ID" --repo "$REPO" --name pr-number --dir "$RUNNER_TEMP/pr"
++          n=$(head -c 20 "$RUNNER_TEMP/pr/pr_number")
++          [[ "$n" =~ ^[0-9]+$ ]] || { echo "::error::Not a PR number: $n"; exit 1; }
++          # The number comes from a workflow a fork's PR could have edited: check it ourselves.
++          gh api "repos/${REPO}/pulls/${n}" --jq '{state, sha: .head.sha, draft, login: .user.login}' > "$RUNNER_TEMP/pr.json"
++          jq -e --arg sha "$HEAD_SHA" '.state == "open" and .sha == $sha' "$RUNNER_TEMP/pr.json" > /dev/null \
++            || { echo "PR $n is not open at $HEAD_SHA"; exit 0; }
++          jq -e '.draft == false and .login != "solrbot"' "$RUNNER_TEMP/pr.json" > /dev/null \
++            || { echo "Skipping a draft or solrbot PR"; exit 0; }
++          existing=$(gh api --paginate "repos/${REPO}/issues/${n}/comments" \
++            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("**Automated PR readiness judgements**"))) | .id' | sed -n 1p)
++          [ -z "$existing" ] || { echo "Already triaged"; exit 0; }
++          echo "pr_number=$n" >> "$GITHUB_OUTPUT"
++
+   judge:
+     name: Ask the model
+-    if: |
+-      github.event.pull_request.draft == false &&
+-      github.event.pull_request.user.login != 'solrbot'
++    needs: resolve
++    if: needs.resolve.outputs.pr_number != ''
+     runs-on: ubuntu-latest
+     timeout-minutes: 10
+     continue-on-error: true  # advisory: never put a red X on a PR
+@@ -49,16 +85,14 @@ jobs:
+     env:
+       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+       REPO: ${{ github.repository }}
+-      PR_NUMBER: ${{ github.event.pull_request.number }}
++      PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
+ 
+     steps:
+-      # Use the trusted workflow revision even when the PR targets an older branch.
+       - name: Checkout the triage script
+         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+-          ref: ${{ github.workflow_sha }}
+           sparse-checkout: |
+-            dev-tools/scripts/pr-triage-llm.py
++            dev-tools/scripts
+             .github/pr-triage
+           sparse-checkout-cone-mode: false
+           fetch-depth: 1
+@@ -104,7 +138,7 @@ jobs:
+ 
+   comment:
+     name: Post the triage comment
+-    needs: judge
++    needs: [resolve, judge]
+     if: needs.judge.outputs.result != ''
+     runs-on: ubuntu-latest
+     timeout-minutes: 5
+@@ -117,7 +151,7 @@ jobs:
+         env:
+           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+           REPO: ${{ github.repository }}
+-          PR_NUMBER: ${{ github.event.pull_request.number }}
++          PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
+           RESULT: ${{ needs.judge.outputs.result }}
+         run: |
+           set -euo pipefail
+diff --git a/dev-tools/scripts/pr-triage-llm.py b/dev-tools/scripts/pr-triage-llm.py
+index 655b6ae0ace..2ff39cb933b 100644
+--- a/dev-tools/scripts/pr-triage-llm.py
++++ b/dev-tools/scripts/pr-triage-llm.py
+@@ -5,7 +5,7 @@
+ key for the format) about a pull request, and writes the verdicts plus an advisory
+ comment comparing each with what the PR includes.
+ 
+-Run by .github/workflows/pr-triage-llm.yml when a PR is opened or marked ready. If the
++Run by .github/workflows/pr-triage-llm.yml for a ready PR until it has commented. If the
+ model gives no usable answer, or there is nothing to judge (e.g. only docs or tests
+ changed), it writes no result and exits 0.  It can also be executed by a custom skill, e.g.:
+ https://github.com/dsmiley/solr-claude-skills/blob/main/skills/pr-judgements/SKILL.md

@@ -1,0 +1,19 @@
+🤖 Small GitHub Actions hygiene fixes. They come from reviewing our workflows and last week's run history against ASF Infra's [Optimizing GitHub Actions workflows](https://infra.apache.org/github-actions-optimization.html), using Apache Magpie's `workflow-optimization` skill.
+
+# Description
+
+- Added `timeout-minutes` to jobs that had none, and so would default to 6 hours: `dependency-graph-submission`, `stale`, `validate-changelog`.
+- Moved `stale` to the `ubuntu-slim` runner.
+- Moved the scheduled crons off the top of the hour, when shared runners are busiest: `stale` to 00:17 UTC, `docker-nightly` to 02:43 UTC.
+
+The review's main finding, that `pull_request_target` is now disabled, is fixed separately in #5496. Most other recommendations were already in place: path filters, PR concurrency cancellation, no push-to-main test runs, the Develocity remote cache, and `creation_cap`.
+
+# Tests
+
+None. Workflow-only changes; `stale` can be checked with a manual run after merge.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

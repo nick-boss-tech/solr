@@ -1,0 +1,23 @@
+🤖 ASF Infra disabled `pull_request_target` in November 2026, so the PR labeler and the LLM triage workflows have failed (`startup_failure`) on every run since 2026-12-02.
+
+# Description
+
+Converts both workflows to the three-workflow `workflow_run` pattern, following the ASF Infra recommendation: https://infra.apache.org/github-actions-workflow-run.html
+
+# Solution
+
+- `pr-signal.yml` (new): runs on `pull_request` with no secrets and uploads the PR number.
+- `labeler.yml` and `pr-triage-llm.yml`: run when PR Signal completes, from the default branch. They check through the API that the PR is open at the signalled commit, and never check out PR code.
+- LLM triage now skips PRs that already have its comment, instead of firing only on opened or ready-for-review PRs. PRs missed during the outage get triaged on their next push.
+
+Fork PRs that need workflow approval are labeled and triaged only after that approval.
+
+# Tests
+
+None. `workflow_run` only fires from the default branch, so this will be verified after merge.
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

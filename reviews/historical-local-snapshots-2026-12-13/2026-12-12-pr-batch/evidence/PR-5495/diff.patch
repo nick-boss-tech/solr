@@ -1,0 +1,1049 @@
+diff --git a/changelog/unreleased/SOLR-18753.yml b/changelog/unreleased/SOLR-18753.yml
+new file mode 100644
+index 00000000000..61eb63b4e6a
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18753.yml
+@@ -0,0 +1,9 @@
++title: >
++  bin/solr start -e secure no longer requires OpenSSL or curl; it generates its certificate with
++  BouncyCastle and makes its HTTP requests in Java
++type: changed
++authors:
++  - name: Eric Pugh
++links:
++  - name: SOLR-18753
++    url: https://issues.apache.org/jira/browse/SOLR-18753
+diff --git a/solr/api/gradle.lockfile b/solr/api/gradle.lockfile
+index 2603e683c07..1681bead3c5 100644
+--- a/solr/api/gradle.lockfile
++++ b/solr/api/gradle.lockfile
+@@ -129,6 +129,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,testRuntimeClasspath
+diff --git a/solr/benchmark/gradle.lockfile b/solr/benchmark/gradle.lockfile
+index a3008771336..03586bbc564 100644
+--- a/solr/benchmark/gradle.lockfile
++++ b/solr/benchmark/gradle.lockfile
+@@ -119,6 +119,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=compileClasspath,jarValidation,ru
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,runtimeClasspath,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,runtimeClasspath,testRuntimeClasspath
+diff --git a/solr/core/build.gradle b/solr/core/build.gradle
+index 9d2e45e51f8..7b1ba52c06e 100644
+--- a/solr/core/build.gradle
++++ b/solr/core/build.gradle
+@@ -98,6 +98,9 @@ dependencies {
+   implementation libs.commonscli.commonscli
+   implementation libs.picocli
+ 
++  implementation libs.bouncycastle.bcpkix
++  implementation libs.bouncycastle.bcprov
++
+   implementation libs.locationtech.spatial4j
+ 
+   implementation libs.fasterxml.jackson.core.annotations
+diff --git a/solr/core/gradle.lockfile b/solr/core/gradle.lockfile
+index ebac5501d18..e28edd2273d 100644
+--- a/solr/core/gradle.lockfile
++++ b/solr/core/gradle.lockfile
+@@ -133,6 +133,9 @@ org.apache.opennlp:opennlp-tools:2.5.13=jarValidation,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper-jute:3.9.6=cliDocsRuntime,compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=cliDocsRuntime,compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testCompileClasspath,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=cliDocsRuntime,compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,testCompileClasspath,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=cliDocsRuntime,compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,testCompileClasspath,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=cliDocsRuntime,compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,testCompileClasspath,testRuntimeClasspath
+ org.carrot2:morfologik-fsa:2.1.9=jarValidation,testRuntimeClasspath
+ org.carrot2:morfologik-polish:2.1.9=jarValidation,testRuntimeClasspath
+ org.carrot2:morfologik-stemming:2.1.9=jarValidation,testRuntimeClasspath
+diff --git a/solr/core/src/java/org/apache/solr/cli/RunExampleTool.java b/solr/core/src/java/org/apache/solr/cli/RunExampleTool.java
+index ca1850e05d3..e1b2c6b213c 100644
+--- a/solr/core/src/java/org/apache/solr/cli/RunExampleTool.java
++++ b/solr/core/src/java/org/apache/solr/cli/RunExampleTool.java
+@@ -20,19 +20,24 @@
+ import java.io.ByteArrayInputStream;
+ import java.io.IOException;
+ import java.io.InputStream;
+-import java.io.UncheckedIOException;
+ import java.net.Socket;
+ import java.net.URI;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
+ import java.nio.charset.StandardCharsets;
+ import java.nio.file.Files;
+ import java.nio.file.Path;
+ import java.nio.file.StandardCopyOption;
+ import java.nio.file.StandardOpenOption;
+ import java.nio.file.attribute.PosixFilePermissions;
++import java.security.GeneralSecurityException;
+ import java.security.SecureRandom;
++import java.security.cert.X509Certificate;
+ import java.time.Duration;
+ import java.util.ArrayList;
+ import java.util.Arrays;
++import java.util.Base64;
+ import java.util.HashMap;
+ import java.util.List;
+ import java.util.Locale;
+@@ -40,6 +45,10 @@
+ import java.util.Scanner;
+ import java.util.Set;
+ import java.util.concurrent.TimeUnit;
++import java.util.concurrent.TimeoutException;
++import java.util.concurrent.atomic.AtomicReference;
++import javax.net.ssl.SSLContext;
++import javax.net.ssl.TrustManagerFactory;
+ import org.apache.commons.cli.CommandLine;
+ import org.apache.commons.cli.Option;
+ import org.apache.commons.cli.Options;
+@@ -712,83 +721,25 @@ void runSecureExample(CloudExampleParams params, boolean userManaged) throws Exc
+             """,
+             secureExampleShellQuote(home.toString()),
+             secureExampleShellQuote("-Dsolr.security.allow.paths=" + home)));
++    HttpClient https = null;
+     boolean ready = false;
+     try {
+       echo("\n");
+       echo("1. Start both nodes.");
+       startSecureNodes(params, home, environment, zkHost);
+-      for (int nodePort : List.of(port, port + 1)) {
+-        waitForSecureExample(
+-            environment, tls, null, "http://localhost:" + nodePort + "/api/node/health");
++      try (HttpClient http =
++          HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()) {
++        waitForSecureNodes(http, "http", port, null, null, "/api/node/health");
+       }
+       stopSecureNodes(port, environment);
+ 
+       echo("\n");
+       echo("2. Generate a self-signed certificate and PKCS12 key and trust stores.");
+-      String keytool = Path.of(EnvUtils.getProperty("java.home"), "bin", "keytool").toString();
+-      runSecureCommand(
+-          environment,
+-          keytool,
+-          "-genkeypair",
+-          "-alias",
+-          "solr-ssl",
+-          "-keyalg",
+-          "RSA",
+-          "-keysize",
+-          "2048",
+-          "-validity",
+-          "365",
+-          "-dname",
+-          "CN=localhost",
+-          "-ext",
+-          "SAN=DNS:localhost,IP:127.0.0.1",
+-          "-storetype",
+-          "PKCS12",
+-          "-keystore",
+-          tls.resolve("solr-ssl.keystore.p12").toString(),
+-          "-storepass",
+-          password,
+-          "-keypass",
+-          password);
+-      runSecureCommand(
+-          environment,
+-          keytool,
+-          "-exportcert",
+-          "-rfc",
+-          "-alias",
+-          "solr-ssl",
+-          "-keystore",
+-          tls.resolve("solr-ssl.keystore.p12").toString(),
+-          "-storetype",
+-          "PKCS12",
+-          "-storepass",
+-          password,
+-          "-file",
+-          tls.resolve("cert.pem").toString());
+-      runSecureCommand(
+-          environment,
+-          keytool,
+-          "-importcert",
+-          "-noprompt",
+-          "-alias",
+-          "solr-ssl",
+-          "-file",
+-          tls.resolve("cert.pem").toString(),
+-          "-storetype",
+-          "PKCS12",
+-          "-keystore",
+-          tls.resolve("solr-ssl.truststore.p12").toString(),
+-          "-storepass",
+-          password);
+-      runSecureCommand(
+-          environment,
+-          "openssl",
+-          "x509",
+-          "-in",
+-          tls.resolve("cert.pem").toString(),
+-          "-noout",
+-          "-subject",
+-          "-dates");
++      X509Certificate certificate = SecureExampleCertificate.write(tls, password.toCharArray());
++      echo("subject=" + certificate.getSubjectX500Principal().getName());
++      echo("notBefore=" + certificate.getNotBefore().toInstant());
++      echo("notAfter=" + certificate.getNotAfter().toInstant());
++      https = secureExampleHttpClient(certificate);
+       Files.writeString(
+           include,
+           String.format(
+@@ -823,13 +774,7 @@ void runSecureExample(CloudExampleParams params, boolean userManaged) throws Exc
+       echo("\n");
+       echo("3. Restart both nodes with HTTPS and verify the certificate.");
+       startSecureNodes(params, home, environment, zkHost);
+-      for (int nodePort : List.of(port, port + 1)) {
+-        waitForSecureExample(
+-            environment,
+-            tls,
+-            "admin:" + password,
+-            "https://localhost:" + nodePort + "/api/node/health");
+-      }
++      waitForSecureNodes(https, "https", port, "admin", password, "/api/node/health");
+       echo("\n");
+       echo("\n");
+       echo(
+@@ -848,13 +793,12 @@ void runSecureExample(CloudExampleParams params, boolean userManaged) throws Exc
+           "-z",
+           zkHost);
+       waitForSecureExample(
+-          environment, tls, "admin:" + password, "https://localhost:" + port + "/api/node/health");
++          https, "admin", password, secureExampleUrl("https", port, "/api/node/health"));
+       secureExampleRequest(
+-          environment,
+-          tls,
+-          port,
++          https,
++          "admin",
+           password,
+-          "/api/cluster/security/authentication",
++          secureExampleUrl("https", port, "/api/cluster/security/authentication"),
+           String.format(
+               Locale.ROOT,
+               """
+@@ -868,11 +812,10 @@ void runSecureExample(CloudExampleParams params, boolean userManaged) throws Exc
+               password,
+               password));
+       secureExampleRequest(
+-          environment,
+-          tls,
+-          port,
++          https,
++          "admin",
+           password,
+-          "/api/cluster/security/authorization",
++          secureExampleUrl("https", port, "/api/cluster/security/authorization"),
+           """
+           {
+             "update-permission": {"index": 9, "role": ["admin", "search"]},
+@@ -919,13 +862,7 @@ void runSecureExample(CloudExampleParams params, boolean userManaged) throws Exc
+       echo(zkSettings.strip());
+       stopSecureNodes(port, environment);
+       startSecureNodes(params, home, environment, zkHost);
+-      for (int nodePort : List.of(port, port + 1)) {
+-        waitForSecureExample(
+-            environment,
+-            tls,
+-            "admin:" + password,
+-            "https://localhost:" + nodePort + "/api/node/health");
+-      }
++      waitForSecureNodes(https, "https", port, "admin", password, "/api/node/health");
+       runSecureCommand(environment, script, "zk", "updateacls", "/", "-z", zkHost);
+       Map<String, String> adminEnvironment = new HashMap<>(environment);
+       adminEnvironment.put("SOLR_INCLUDE", "/dev/null");
+@@ -967,8 +904,16 @@ void runSecureExample(CloudExampleParams params, boolean userManaged) throws Exc
+           "--solr-url",
+           "https://localhost:" + port,
+           exampleDir.resolve("exampledocs/*.xml").toAbsolutePath().toString());
++      waitForSecureNodes(
++          https,
++          "https",
++          port,
++          "search",
++          password,
++          "/api/collections/techproducts/select?q=*:*&rows=0&shards.tolerant=false");
+       ready = true;
+     } finally {
++      if (https != null) https.close();
+       if (!ready) {
+         echo(
+             "Setup failed. See "
+@@ -983,15 +928,6 @@ void runSecureExample(CloudExampleParams params, boolean userManaged) throws Exc
+         }
+       }
+     }
+-    for (int nodePort : List.of(port, port + 1)) {
+-      waitForSecureExample(
+-          environment,
+-          tls,
+-          "search:" + password,
+-          "https://localhost:"
+-              + nodePort
+-              + "/api/collections/techproducts/select?q=*:*&rows=0&shards.tolerant=false");
+-    }
+     echo("\n\n");
+     echo(
+         "Two-node secure example is ready: https://localhost:"
+@@ -1088,47 +1024,96 @@ private void writeSecureExampleFile(Path file, String content) throws IOExceptio
+     Files.writeString(file, content);
+   }
+ 
++  /** An HTTP client that trusts only the secure example's generated certificate. */
++  private static HttpClient secureExampleHttpClient(X509Certificate certificate)
++      throws GeneralSecurityException, IOException {
++    TrustManagerFactory trust =
++        TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
++    trust.init(SecureExampleCertificate.trustStore(certificate));
++    SSLContext ssl = SSLContext.getInstance("TLS");
++    ssl.init(null, trust.getTrustManagers(), null);
++    return HttpClient.newBuilder().sslContext(ssl).connectTimeout(Duration.ofSeconds(10)).build();
++  }
++
++  /**
++   * A URL on one of the secure example's nodes. Uses {@code 127.0.0.1}, which the nodes bind to,
++   * rather than {@code localhost}, which may resolve to {@code ::1} first; {@link HttpClient} does
++   * not fall back to the next address.
++   */
++  private static String secureExampleUrl(String scheme, int port, String path) {
++    return scheme + "://127.0.0.1:" + port + path;
++  }
++
+   private void secureExampleRequest(
+-      Map<String, String> environment, Path tls, int port, String password, String api, String json)
+-      throws IOException {
+-    runSecureCommand(
+-        environment,
+-        "curl",
+-        "--silent",
+-        "--show-error",
+-        "--fail",
+-        "--cacert",
+-        tls.resolve("cert.pem").toString(),
+-        "--user",
+-        "admin:" + password,
+-        "-H",
+-        "Content-Type: application/json",
+-        "--data-binary",
+-        json,
+-        "https://localhost:" + port + api);
++      HttpClient client, String user, String password, String url, String json) throws Exception {
++    echo("\nPOST " + url + " (as " + user + ")\n" + json.strip().replace(password, "********"));
++    HttpResponse<String> response =
++        client.send(
++            secureExampleHttpRequest(url, user, password)
++                .header("Content-Type", "application/json")
++                .POST(HttpRequest.BodyPublishers.ofString(json))
++                .build(),
++            HttpResponse.BodyHandlers.ofString());
++    if (response.statusCode() / 100 != 2) {
++      throw new IOException(
++          "Secure example request to "
++              + url
++              + " failed: HTTP "
++              + response.statusCode()
++              + "\n"
++              + response.body());
++    }
+   }
+ 
+-  private void waitForSecureExample(
+-      Map<String, String> environment, Path tls, String credentials, String url) throws Exception {
+-    List<String> command = new ArrayList<>(List.of("curl", "--silent", "--show-error", "--fail"));
+-    if (url.startsWith("https://")) {
+-      command.addAll(List.of("--cacert", tls.resolve("cert.pem").toString()));
++  /** Waits for {@code path} to answer with a 2xx on both nodes. */
++  private void waitForSecureNodes(
++      HttpClient client, String scheme, int port, String user, String password, String path)
++      throws Exception {
++    for (int nodePort : List.of(port, port + 1)) {
++      waitForSecureExample(client, user, password, secureExampleUrl(scheme, nodePort, path));
+     }
+-    if (credentials != null) command.addAll(List.of("--user", credentials));
+-    command.add(url);
+-    new TimeOut(60, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+-        .waitFor(
+-            "Timed out waiting for " + url,
+-            () -> {
+-              try {
+-                runSecureCommand(environment, command.toArray(String[]::new));
+-                return true;
+-              } catch (ExecuteException e) {
+-                return false;
+-              } catch (IOException e) {
+-                throw new UncheckedIOException(e);
+-              }
+-            });
++  }
++
++  private void waitForSecureExample(HttpClient client, String user, String password, String url)
++      throws Exception {
++    echo("\nGET " + url + (user == null ? "" : " (as " + user + ")"));
++    HttpRequest request = secureExampleHttpRequest(url, user, password).GET().build();
++    AtomicReference<String> lastFailure = new AtomicReference<>("no response");
++    try {
++      new TimeOut(60, TimeUnit.SECONDS, TimeSource.NANO_TIME)
++          .waitFor(
++              "Timed out waiting for " + url,
++              () -> {
++                try {
++                  int status =
++                      client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
++                  lastFailure.set("HTTP " + status);
++                  return status / 100 == 2;
++                } catch (IOException e) {
++                  lastFailure.set(e.toString());
++                  return false;
++                } catch (InterruptedException e) {
++                  Thread.currentThread().interrupt();
++                  throw new RuntimeException(e);
++                }
++              });
++    } catch (TimeoutException e) {
++      throw new TimeoutException(e.getMessage() + "; last failure: " + lastFailure.get());
++    }
++  }
++
++  private static HttpRequest.Builder secureExampleHttpRequest(
++      String url, String user, String password) {
++    HttpRequest.Builder request =
++        HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(30));
++    if (user != null) {
++      String credentials = user + ":" + password;
++      request.header(
++          "Authorization",
++          "Basic "
++              + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8)));
++    }
++    return request;
+   }
+ 
+   private String secureExampleDisplayArgument(String argument) {
+diff --git a/solr/core/src/java/org/apache/solr/cli/SecureExampleCertificate.java b/solr/core/src/java/org/apache/solr/cli/SecureExampleCertificate.java
+new file mode 100644
+index 00000000000..872a26cdae7
+--- /dev/null
++++ b/solr/core/src/java/org/apache/solr/cli/SecureExampleCertificate.java
+@@ -0,0 +1,124 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.solr.cli;
++
++import java.io.IOException;
++import java.io.OutputStream;
++import java.math.BigInteger;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.security.GeneralSecurityException;
++import java.security.KeyPair;
++import java.security.KeyPairGenerator;
++import java.security.KeyStore;
++import java.security.SecureRandom;
++import java.security.cert.Certificate;
++import java.security.cert.X509Certificate;
++import java.time.Instant;
++import java.time.temporal.ChronoUnit;
++import java.util.Date;
++import org.bouncycastle.asn1.x500.X500Name;
++import org.bouncycastle.asn1.x509.Extension;
++import org.bouncycastle.asn1.x509.GeneralName;
++import org.bouncycastle.asn1.x509.GeneralNames;
++import org.bouncycastle.cert.X509v3CertificateBuilder;
++import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
++import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder;
++import org.bouncycastle.openssl.jcajce.JcaPEMWriter;
++import org.bouncycastle.operator.OperatorCreationException;
++import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
++
++/**
++ * Generates the self-signed certificate for {@code bin/solr start -e secure}. Kept apart from
++ * {@link RunExampleTool} so BouncyCastle is only loaded when the secure example runs.
++ */
++final class SecureExampleCertificate {
++
++  static final String ALIAS = "solr-ssl";
++
++  private SecureExampleCertificate() {}
++
++  /**
++   * Generates a certificate for {@code localhost} and {@code 127.0.0.1} and writes it under {@code
++   * tls} as a PKCS12 key store, a PKCS12 trust store and {@code cert.pem}.
++   */
++  static X509Certificate write(Path tls, char[] password)
++      throws GeneralSecurityException, IOException {
++    SecureRandom random = new SecureRandom();
++    KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
++    generator.initialize(2048, random);
++    KeyPair keyPair = generator.generateKeyPair();
++    X500Name subject = new X500Name("CN=localhost");
++    Instant now = Instant.now();
++    X509v3CertificateBuilder builder =
++        new JcaX509v3CertificateBuilder(
++            subject,
++            new BigInteger(64, random),
++            Date.from(now),
++            Date.from(now.plus(365, ChronoUnit.DAYS)),
++            subject,
++            keyPair.getPublic());
++    builder.addExtension(
++        Extension.subjectAlternativeName,
++        false,
++        new GeneralNames(
++            new GeneralName[] {
++              new GeneralName(GeneralName.dNSName, "localhost"),
++              new GeneralName(GeneralName.iPAddress, "127.0.0.1")
++            }));
++    X509Certificate certificate;
++    try {
++      certificate =
++          new JcaX509CertificateConverter()
++              .getCertificate(
++                  builder.build(
++                      new JcaContentSignerBuilder("SHA256withRSA").build(keyPair.getPrivate())));
++    } catch (OperatorCreationException e) {
++      throw new GeneralSecurityException(e);
++    }
++
++    KeyStore keyStore = KeyStore.getInstance("PKCS12");
++    keyStore.load(null, null);
++    keyStore.setKeyEntry(ALIAS, keyPair.getPrivate(), password, new Certificate[] {certificate});
++    store(keyStore, tls.resolve("solr-ssl.keystore.p12"), password);
++    store(trustStore(certificate), tls.resolve("solr-ssl.truststore.p12"), password);
++    try (JcaPEMWriter pem =
++        new JcaPEMWriter(
++            Files.newBufferedWriter(tls.resolve("cert.pem"), StandardCharsets.UTF_8))) {
++      pem.writeObject(certificate);
++    }
++    return certificate;
++  }
++
++  /** An in-memory PKCS12 trust store holding only {@code certificate}. */
++  static KeyStore trustStore(X509Certificate certificate)
++      throws GeneralSecurityException, IOException {
++    KeyStore trustStore = KeyStore.getInstance("PKCS12");
++    trustStore.load(null, null);
++    trustStore.setCertificateEntry(ALIAS, certificate);
++    return trustStore;
++  }
++
++  private static void store(KeyStore store, Path file, char[] password)
++      throws GeneralSecurityException, IOException {
++    try (OutputStream out = Files.newOutputStream(file)) {
++      store.store(out, password);
++    }
++  }
++}
+diff --git a/solr/cross-dc-manager/gradle.lockfile b/solr/cross-dc-manager/gradle.lockfile
+index 92dc3024385..464b0f37b8a 100644
+--- a/solr/cross-dc-manager/gradle.lockfile
++++ b/solr/cross-dc-manager/gradle.lockfile
+@@ -136,6 +136,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+diff --git a/solr/docker/gradle.lockfile b/solr/docker/gradle.lockfile
+index 4503cfd522d..3290da66356 100644
+--- a/solr/docker/gradle.lockfile
++++ b/solr/docker/gradle.lockfile
+@@ -117,6 +117,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,testRuntimeClasspath
+diff --git a/solr/licenses/bcpkix-LICENSE-MIT.txt b/solr/licenses/bcpkix-LICENSE-MIT.txt
+new file mode 100644
+index 00000000000..9dfdf7c6a12
+--- /dev/null
++++ b/solr/licenses/bcpkix-LICENSE-MIT.txt
+@@ -0,0 +1,15 @@
++Copyright (c) 2000-2010 The Legion Of The Bouncy Castle (http://www.bouncycastle.org)
++Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
++associated documentation files (the "Software"), to deal in the Software without restriction,
++including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
++and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
++ subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all copies or substantial portions
++ of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
++ TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
++ THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
++ CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
++ IN THE SOFTWARE.
+diff --git a/solr/licenses/bcpkix-NOTICE.txt b/solr/licenses/bcpkix-NOTICE.txt
+new file mode 100644
+index 00000000000..be0638a2ba8
+--- /dev/null
++++ b/solr/licenses/bcpkix-NOTICE.txt
+@@ -0,0 +1,2 @@
++Copyright (c) 2000-2006 The Legion Of The Bouncy Castle
++(http://www.bouncycastle.org)
+diff --git a/solr/licenses/bcprov-LICENSE-MIT.txt b/solr/licenses/bcprov-LICENSE-MIT.txt
+new file mode 100644
+index 00000000000..9dfdf7c6a12
+--- /dev/null
++++ b/solr/licenses/bcprov-LICENSE-MIT.txt
+@@ -0,0 +1,15 @@
++Copyright (c) 2000-2010 The Legion Of The Bouncy Castle (http://www.bouncycastle.org)
++Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
++associated documentation files (the "Software"), to deal in the Software without restriction,
++including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
++and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
++ subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all copies or substantial portions
++ of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
++ TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
++ THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
++ CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
++ IN THE SOFTWARE.
+diff --git a/solr/licenses/bcprov-NOTICE.txt b/solr/licenses/bcprov-NOTICE.txt
+new file mode 100644
+index 00000000000..be0638a2ba8
+--- /dev/null
++++ b/solr/licenses/bcprov-NOTICE.txt
+@@ -0,0 +1,2 @@
++Copyright (c) 2000-2006 The Legion Of The Bouncy Castle
++(http://www.bouncycastle.org)
+diff --git a/solr/licenses/bcutil-LICENSE-MIT.txt b/solr/licenses/bcutil-LICENSE-MIT.txt
+new file mode 100644
+index 00000000000..9dfdf7c6a12
+--- /dev/null
++++ b/solr/licenses/bcutil-LICENSE-MIT.txt
+@@ -0,0 +1,15 @@
++Copyright (c) 2000-2010 The Legion Of The Bouncy Castle (http://www.bouncycastle.org)
++Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
++associated documentation files (the "Software"), to deal in the Software without restriction,
++including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
++and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
++ subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all copies or substantial portions
++ of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
++ TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
++ THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
++ CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
++ IN THE SOFTWARE.
+diff --git a/solr/licenses/bcutil-NOTICE.txt b/solr/licenses/bcutil-NOTICE.txt
+new file mode 100644
+index 00000000000..be0638a2ba8
+--- /dev/null
++++ b/solr/licenses/bcutil-NOTICE.txt
+@@ -0,0 +1,2 @@
++Copyright (c) 2000-2006 The Legion Of The Bouncy Castle
++(http://www.bouncycastle.org)
+diff --git a/solr/modules/analysis-extras/gradle.lockfile b/solr/modules/analysis-extras/gradle.lockfile
+index 4f1913bbfc3..70be72bc049 100644
+--- a/solr/modules/analysis-extras/gradle.lockfile
++++ b/solr/modules/analysis-extras/gradle.lockfile
+@@ -131,6 +131,9 @@ org.apache.opennlp:opennlp-tools:2.5.13=compileClasspath,jarValidation,runtimeCl
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.carrot2:morfologik-fsa:2.1.9=jarValidation,runtimeClasspath,runtimeLibs,testRuntimeClasspath
+ org.carrot2:morfologik-polish:2.1.9=jarValidation,runtimeClasspath,runtimeLibs,testRuntimeClasspath
+ org.carrot2:morfologik-stemming:2.1.9=jarValidation,runtimeClasspath,runtimeLibs,testRuntimeClasspath
+diff --git a/solr/modules/clustering/gradle.lockfile b/solr/modules/clustering/gradle.lockfile
+index 2f3b30e3163..14ea988afa4 100644
+--- a/solr/modules/clustering/gradle.lockfile
++++ b/solr/modules/clustering/gradle.lockfile
+@@ -121,6 +121,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.carrot2:carrot2-core:4.8.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,testCompileClasspath,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+diff --git a/solr/modules/cross-dc/gradle.lockfile b/solr/modules/cross-dc/gradle.lockfile
+index 6455c052e00..3a16f449ecf 100644
+--- a/solr/modules/cross-dc/gradle.lockfile
++++ b/solr/modules/cross-dc/gradle.lockfile
+@@ -126,6 +126,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+diff --git a/solr/modules/cuvs/gradle.lockfile b/solr/modules/cuvs/gradle.lockfile
+index b1131e6f9e7..c7c60542ab4 100644
+--- a/solr/modules/cuvs/gradle.lockfile
++++ b/solr/modules/cuvs/gradle.lockfile
+@@ -123,6 +123,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+diff --git a/solr/modules/extraction/gradle.lockfile b/solr/modules/extraction/gradle.lockfile
+index adfef8ac3db..2c9d78d359d 100644
+--- a/solr/modules/extraction/gradle.lockfile
++++ b/solr/modules/extraction/gradle.lockfile
+@@ -122,6 +122,9 @@ org.apache.tika:tika-core:3.4.0=compileClasspath,jarValidation,runtimeClasspath,
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+diff --git a/solr/modules/gcs-repository/gradle.lockfile b/solr/modules/gcs-repository/gradle.lockfile
+index 35eeacfc4cc..1d619d387ad 100644
+--- a/solr/modules/gcs-repository/gradle.lockfile
++++ b/solr/modules/gcs-repository/gradle.lockfile
+@@ -178,6 +178,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.checkerframework:checker-qual:4.4.0=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,testCompileClasspath,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.conscrypt:conscrypt-openjdk-uber:2.6.2=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,testCompileClasspath,testRuntimeClasspath
+diff --git a/solr/modules/jwt-auth/gradle.lockfile b/solr/modules/jwt-auth/gradle.lockfile
+index 555e1a9441f..4fa8679495c 100644
+--- a/solr/modules/jwt-auth/gradle.lockfile
++++ b/solr/modules/jwt-auth/gradle.lockfile
+@@ -145,9 +145,9 @@ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtime
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
+ org.bitbucket.b_c:jose4j:0.9.7=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,testCompileClasspath,testRuntimeClasspath
+-org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,testCompileClasspath,testRuntimeClasspath
+-org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,testCompileClasspath,testRuntimeClasspath
+-org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,testCompileClasspath,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+diff --git a/solr/modules/langid/gradle.lockfile b/solr/modules/langid/gradle.lockfile
+index db2a64df24a..776c59fa9dd 100644
+--- a/solr/modules/langid/gradle.lockfile
++++ b/solr/modules/langid/gradle.lockfile
+@@ -123,6 +123,9 @@ org.apache.opennlp:opennlp-tools:2.5.13=compileClasspath,jarValidation,runtimeCl
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+diff --git a/solr/modules/language-models/gradle.lockfile b/solr/modules/language-models/gradle.lockfile
+index e733f4692a2..4bfb1e75320 100644
+--- a/solr/modules/language-models/gradle.lockfile
++++ b/solr/modules/language-models/gradle.lockfile
+@@ -136,6 +136,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+diff --git a/solr/modules/ltr/gradle.lockfile b/solr/modules/ltr/gradle.lockfile
+index b642d08d190..f0546cd19b8 100644
+--- a/solr/modules/ltr/gradle.lockfile
++++ b/solr/modules/ltr/gradle.lockfile
+@@ -122,6 +122,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+diff --git a/solr/modules/opentelemetry/gradle.lockfile b/solr/modules/opentelemetry/gradle.lockfile
+index be6b6ad6cb6..630dc45a59e 100644
+--- a/solr/modules/opentelemetry/gradle.lockfile
++++ b/solr/modules/opentelemetry/gradle.lockfile
+@@ -131,6 +131,9 @@ org.apache.tomcat:annotations-api:6.0.53=compileClasspath,jarValidation
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+diff --git a/solr/modules/s3-repository/gradle.lockfile b/solr/modules/s3-repository/gradle.lockfile
+index e8e6751b69a..3ae37bc344b 100644
+--- a/solr/modules/s3-repository/gradle.lockfile
++++ b/solr/modules/s3-repository/gradle.lockfile
+@@ -128,6 +128,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+diff --git a/solr/modules/scripting/gradle.lockfile b/solr/modules/scripting/gradle.lockfile
+index a2d2e0cf7a8..2b183042bdd 100644
+--- a/solr/modules/scripting/gradle.lockfile
++++ b/solr/modules/scripting/gradle.lockfile
+@@ -121,6 +121,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+diff --git a/solr/modules/sql/gradle.lockfile b/solr/modules/sql/gradle.lockfile
+index 9bff9c0590a..ebc9b276aa0 100644
+--- a/solr/modules/sql/gradle.lockfile
++++ b/solr/modules/sql/gradle.lockfile
+@@ -139,6 +139,9 @@ org.apache.opennlp:opennlp-tools:2.5.13=jarValidation,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=compileClasspath,jarValidation,runtimeClasspath,runtimeLibs,testCompileClasspath,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,runtimeLibs,solrPlatformLibs,testRuntimeClasspath
+ org.carrot2:morfologik-fsa:2.1.9=jarValidation,testRuntimeClasspath
+ org.carrot2:morfologik-polish:2.1.9=jarValidation,testRuntimeClasspath
+ org.carrot2:morfologik-stemming:2.1.9=jarValidation,testRuntimeClasspath
+diff --git a/solr/packaging/gradle.lockfile b/solr/packaging/gradle.lockfile
+index 8af84d5a946..5b38173c927 100644
+--- a/solr/packaging/gradle.lockfile
++++ b/solr/packaging/gradle.lockfile
+@@ -117,6 +117,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,testRuntimeClasspath
+diff --git a/solr/packaging/src/test/org/apache/solr/shell/SecureExampleTest.java b/solr/packaging/src/test/org/apache/solr/shell/SecureExampleTest.java
+index b6c2464c4be..20db8f63319 100644
+--- a/solr/packaging/src/test/org/apache/solr/shell/SecureExampleTest.java
++++ b/solr/packaging/src/test/org/apache/solr/shell/SecureExampleTest.java
+@@ -27,7 +27,6 @@
+ import org.apache.lucene.tests.util.LuceneTestCase.Nightly;
+ import org.apache.solr.cats.EnabledOnShell;
+ import org.apache.solr.cats.exec.CommandResult;
+-import org.junit.Assume;
+ import org.junit.Before;
+ import org.junit.Test;
+ 
+@@ -54,8 +53,6 @@ public class SecureExampleTest extends SolrCatsTestCase {
+ 
+   @Before
+   public void setUpSecureExample() {
+-    // The example shells out to openssl to print the certificate it generated.
+-    Assume.assumeTrue("OpenSSL is not available", tryRun("openssl version").succeeded());
+     // The distribution's own include file is shared with every test class, so the example is
+     // handed a private one and must come back without having written to it.
+     globalInclude = touch("global-solr.in.sh");
+@@ -85,8 +82,8 @@ public void startsTwoHttpsNodesWithAuthenticationAndZooKeeperAcls() throws IOExc
+             "solr start -e secure --no-prompt --solr-home \"${SOLR_HOME}\" -p ${SOLR_PORT}");
+     example
+         .assertContains("Two-node secure example is ready")
+-        .assertContains("http://localhost:${SOLR_PORT}/api/node/health")
+-        .assertContains("http://localhost:${SOLR2_PORT}/api/node/health")
++        .assertContains("http://127.0.0.1:${SOLR_PORT}/api/node/health")
++        .assertContains("http://127.0.0.1:${SOLR2_PORT}/api/node/health")
+         .assertNotContains("forcefully killing it now")
+         .assertNotContains("set SOLR_ULIMIT_CHECKS to false")
+         .assertContains("Check status: SOLR_INCLUDE=");
+diff --git a/solr/server/gradle.lockfile b/solr/server/gradle.lockfile
+index b7183796bd7..ffc756c1a69 100644
+--- a/solr/server/gradle.lockfile
++++ b/solr/server/gradle.lockfile
+@@ -112,6 +112,9 @@ org.apache.lucene:lucene-spatial3d:10.6.1=jarValidation,runtimeClasspath,solrCor
+ org.apache.lucene:lucene-suggest:10.6.1=jarValidation,runtimeClasspath,solrCore
+ org.apache.zookeeper:zookeeper-jute:3.9.6=jarValidation,runtimeClasspath,solrCore
+ org.apache.zookeeper:zookeeper:3.9.6=jarValidation,runtimeClasspath,solrCore
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,solrCore
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,solrCore
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,solrCore
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,solrCore
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,runtimeClasspath,solrCore
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,runtimeClasspath,solrCore
+diff --git a/solr/solr-ref-guide/gradle.lockfile b/solr/solr-ref-guide/gradle.lockfile
+index b67d6a3bd7b..789bd304744 100644
+--- a/solr/solr-ref-guide/gradle.lockfile
++++ b/solr/solr-ref-guide/gradle.lockfile
+@@ -128,6 +128,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=testCompileClasspath,testRuntimeC
+ org.apache.zookeeper:zookeeper-jute:3.9.6=cliClasspath,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=cliClasspath,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=cliClasspath,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=cliClasspath,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=cliClasspath,testRuntimeClasspath
+ org.checkerframework:checker-qual:4.4.0=testRuntimeClasspath
+ org.codehaus.janino:commons-compiler:3.1.12=testRuntimeClasspath
+ org.codehaus.janino:janino:3.1.12=testRuntimeClasspath
+diff --git a/solr/solr-ref-guide/modules/getting-started/pages/tutorial-securing-solr.adoc b/solr/solr-ref-guide/modules/getting-started/pages/tutorial-securing-solr.adoc
+index 911ebff15b7..4e9d31e5d3a 100644
+--- a/solr/solr-ref-guide/modules/getting-started/pages/tutorial-securing-solr.adoc
++++ b/solr/solr-ref-guide/modules/getting-started/pages/tutorial-securing-solr.adoc
+@@ -497,6 +497,7 @@ Its include file is `example/secure/tls/solr.in.sh`.
+ Unlike the manual steps above, the shortcut generates a fresh password each run instead of reusing a fixed one; it prints that password, and the demonstration accounts `admin`, `index`, `search`, `zk-admin`, and `zk-readonly` all use it.
+ The example performs the setup from this tutorial and prints its configuration path and commands for checking status and stopping the nodes.
+ Inspect its generated files to connect the automated setup to the manual steps above.
++The shortcut generates the certificate and makes its HTTP requests in Java, so it does not need `keytool`, OpenSSL, or `curl`.
+ 
+ For unattended startup, a different first port, or a separate cluster directory, use the existing start options:
+ 
+diff --git a/solr/solrj-jetty/gradle.lockfile b/solr/solrj-jetty/gradle.lockfile
+index 257a4f0609d..71af9faa525 100644
+--- a/solr/solrj-jetty/gradle.lockfile
++++ b/solr/solrj-jetty/gradle.lockfile
+@@ -118,6 +118,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=compileClasspath,jarValidation,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=compileClasspath,jarValidation,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+diff --git a/solr/solrj-streaming/gradle.lockfile b/solr/solrj-streaming/gradle.lockfile
+index 8c3d1a18b93..625b1033026 100644
+--- a/solr/solrj-streaming/gradle.lockfile
++++ b/solr/solrj-streaming/gradle.lockfile
+@@ -126,6 +126,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,testRuntimeClasspath
+ org.checkerframework:checker-qual:4.4.0=jarValidation,testRuntimeClasspath
+ org.codehaus.janino:commons-compiler:3.1.12=jarValidation,testRuntimeClasspath
+ org.codehaus.janino:janino:3.1.12=jarValidation,testRuntimeClasspath
+diff --git a/solr/solrj-zookeeper/gradle.lockfile b/solr/solrj-zookeeper/gradle.lockfile
+index 3191b741703..f8b4fa9fc35 100644
+--- a/solr/solrj-zookeeper/gradle.lockfile
++++ b/solr/solrj-zookeeper/gradle.lockfile
+@@ -118,6 +118,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,testRuntimeClasspath
+diff --git a/solr/solrj/gradle.lockfile b/solr/solrj/gradle.lockfile
+index 346dc7b60b8..d5c30719439 100644
+--- a/solr/solrj/gradle.lockfile
++++ b/solr/solrj/gradle.lockfile
+@@ -119,6 +119,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=jarValidation,testCompileClasspath,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=jarValidation,testCompileClasspath,testRuntimeClasspath
+diff --git a/solr/test-framework/gradle.lockfile b/solr/test-framework/gradle.lockfile
+index 4d7b2ebdf6d..ab72b4c2a8a 100644
+--- a/solr/test-framework/gradle.lockfile
++++ b/solr/test-framework/gradle.lockfile
+@@ -119,6 +119,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=compileClasspath,jarValidation,ru
+ org.apache.zookeeper:zookeeper-jute:3.9.6=compileClasspath,jarValidation,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=compileClasspath,jarValidation,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=compileClasspath,jarValidation,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,runtimeClasspath,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,runtimeClasspath,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,runtimeClasspath,testRuntimeClasspath
+ org.codehaus.woodstox:stax2-api:4.3.1=jarValidation,runtimeClasspath,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-common:12.1.14=compileClasspath,jarValidation,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+ org.eclipse.jetty.compression:jetty-compression-gzip:12.1.14=compileClasspath,jarValidation,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+diff --git a/solr/webapp/gradle.lockfile b/solr/webapp/gradle.lockfile
+index 160f8762fcd..9eacc4063a6 100644
+--- a/solr/webapp/gradle.lockfile
++++ b/solr/webapp/gradle.lockfile
+@@ -131,6 +131,9 @@ org.apache.lucene:lucene-test-framework:10.6.1=jarValidation,testCompileClasspat
+ org.apache.zookeeper:zookeeper-jute:3.9.6=jarValidation,solrCore,testCompileClasspath,testRuntimeClasspath
+ org.apache.zookeeper:zookeeper:3.9.6=jarValidation,solrCore,testCompileClasspath,testRuntimeClasspath
+ org.apiguardian:apiguardian-api:1.1.2=jarValidation,testRuntimeClasspath
++org.bouncycastle:bcpkix-jdk18on:1.87=jarValidation,solrCore,testRuntimeClasspath
++org.bouncycastle:bcprov-jdk18on:1.87=jarValidation,solrCore,testRuntimeClasspath
++org.bouncycastle:bcutil-jdk18on:1.87=jarValidation,solrCore,testRuntimeClasspath
+ org.checkerframework:checker-qual:4.4.0=jarValidation,testRuntimeClasspath
+ org.codehaus.janino:commons-compiler:3.1.12=jarValidation,testRuntimeClasspath
+ org.codehaus.janino:janino:3.1.12=jarValidation,testRuntimeClasspath

@@ -1,0 +1,13 @@
+# Description
+
+With debug enabled (including just `debug=timing`), a `type:query` JSON facet put the raw Lucene `Query` object into `debug/facet-trace`. JavaBinCodec has no codec for `Query`, so it falls back to reflection, which throws `IllegalAccessException` for non-public query classes such as `SortedNumericDocValuesRangeQuery` (a range on a docValues-only numeric field). The request then fails.
+
+# Solution
+
+`FacetQuery.getFacetDescription()` now uses `q.toString()`.
+
+# Tests
+
+Added a case to `TestJsonFacets.doStats` (local and distributed) faceting on a range of `_version_` with debug on; it failed before the fix.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
