@@ -1,0 +1,49 @@
+{
+  "author_host": "vm5",
+  "created_utc": "2026-12-13T02:54:45Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/2da31d1af5feee14a166d0d56076b8aac4ff7bb5/records/evidence/review-shard-term-timeout-linux-r1-evidence.tar.gz (SHA-256 35db63d22bd45d65e478ee2150d9845c33acda51b834a842ca25c076c25a47d6)",
+  "exclusions": [
+    "Reproduction: not observed. Legs 2 and 3 both passed the reported seed on the pinned head, so this probe does not establish the flaky cause and does not show that the 30-second timeout fixes it; an added 20s cannot introduce the retry the silent no-op lacks, so on the recorded mechanism the change only delays the same assertion.",
+    "Develocity evidence: unauthenticated API returns 404 problem JSON and the UI requires ASF sign-in; no build scan contents were examined. Jenkins: retention lists no build from 2026-12-10 (Solr-Test-main only 15811-15816, PreCommit-SOLR-Build 0), so no original Jenkins evidence exists to examine.",
+    "Original-vs-rerun: attempt 2 of run 48575202479 (2026-12-10T15:25:20Z) is the original failure; attempt 3 (2026-12-11T15:00:44Z) is a later rerun at a different seed and was not treated as original evidence.",
+    "Reporter percentages in the PR comment are claims, not examined artifacts.",
+    "Instrumentation limits: logging inside the wait supplier slightly perturbs thread timing and could mask a race-sensitive failure; the null action return is inferred from absence of the code's own update/retry log lines plus ZK version deltas rather than read directly; no production instrumentation was added; one instrumented run only and no stress repetition (explicitly out of scope).",
+    "No PR comment posted or revised; no upstream write; no production patch."
+  ],
+  "head": "e5a3f0683958299a8688ac2d0bd2821a83816798",
+  "id": "review-shard-term-timeout-linux-r1-receipt",
+  "job": "review-shard-term-timeout-linux-r1",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = e5a3f0683958299a8688ac2d0bd2821a83816798 && test -z \"$(git status --porcelain)\"",
+      "evidence": "Isolated worktree /workspace/worktrees/gate-shard-term at the pinned fork head; empty porcelain at 2026-12-13T02:41:07Z (leg1/meta.txt).",
+      "exit_code": 0,
+      "name": "pinned-head-clean-tree",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=6B2D327C98F82C5A:20E5A930D3FBDFD5 --tests org.apache.solr.cloud.ZkShardTermsTest.testSetHighestTerms",
+      "evidence": "Unmodified tree at e5a3f068. BUILD SUCCESSFUL in 9m38s; tests=1 failures=0 errors=0 skipped=0; testSetHighestTerms passed in 0.93s. Both ensureHighestTerms calls wrote successfully (v4 then v5). No reproduction. leg2/meta.txt, console.log, results/TEST-...xml, results/testSetHighestTerms.log.",
+      "exit_code": 0,
+      "name": "control-unmodified",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=6B2D327C98F82C5A:20E5A930D3FBDFD5 --tests org.apache.solr.cloud.ZkShardTermsTest.testSetHighestTerms",
+      "evidence": "Test-only observational instrumentation (exact diff + checksum in inst/). BUILD SUCCESSFUL; tests=1 failures=0; testSetHighestTerms passed in 0.74s. DIAG: local views stale at v3 with 3 keys while ZK was at v4 after registerTerm; both views and ZK at v4 at call time; ensureHighestTerms-1 wrote v4->v5 in 1ms; replica2 predicate was false on the first poll (0ms); ensureHighestTerms-2 wrote v5->v6 in 1ms, no retry or no-op. No failure state re-entered. leg3/.",
+      "exit_code": 0,
+      "name": "instrumented-rerun",
+      "status": "passed"
+    },
+    {
+      "command": "test -z \"$(git status --porcelain)\"",
+      "evidence": "git checkout of the test file after leg 3; porcelain empty at head e5a3f068 (leg4-check.txt).",
+      "exit_code": 0,
+      "name": "instrumentation-removed-clean-tree",
+      "status": "passed"
+    }
+  ],
+  "notes": "Requirement-1 record with run identity, attempts, exact assertion, line mapping, per-test trace and mechanism is notes/req1-original-evidence.md inside the archive. Product files ZkShardTerms.java and ShardTerms.java are byte-identical between failing revision 3aab55b5 and the pinned head; the only test changes are try-with-resources and the 10s->30s waitFor timeout. The original failure's per-test log contains no ensureHighestTerms write or retry line before the assertion, consistent with the first ensureHighestTerms returning as a silent no-op at maxTerm 0 with the 10s timeout exhausted.",
+  "type": "receipt",
+  "verdict": "inconclusive"
+}
