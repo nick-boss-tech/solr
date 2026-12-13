@@ -1,10 +1,10 @@
 {
   "author_host": "vm6",
-  "created_utc": "2026-12-13T02:51:33Z",
+  "created_utc": "2026-12-13T03:00:00Z",
   "id": "review-grouping-docvalues-wildcard-linux-r1",
   "job": "review-grouping-docvalues-wildcard-linux-r1",
-  "lease_expires_utc": "2026-12-13T03:21:33Z",
-  "leg": "leg-04-base-probe (retry after probe compile fix)",
-  "note": "First leg-4 attempt failed at compileTestJava because the probe named its logger log, which is private in BaseDistributedSearchTestCase; that is a probe setup failure, not a product result. Fixed with a local probeLog logger; identical source recopied to both trees (sha256 a2671afe...). Re-running base probe at seed 5435DEC13.",
+  "lease_expires_utc": "2026-12-13T03:30:00Z",
+  "leg": "leg-04-base-probe (instrumentation rerun)",
+  "note": "Base probe ran at seed 5435DEC13 and recorded all nine cases. The test verdict was an instrumentation failure, not a product verdict: the test security manager denied the probe's write to /tmp (AccessControlException). The product NPEs were captured in the log and XML. Fixed the default summary path to java.io.tmpdir (the only writable root in solr-tests.policy) and made describe() tolerate a null top-level result for grouped shard-local queries. Identical source recopied to both trees (sha256 facb70cd...). Re-running base, then head.",
   "type": "heartbeat"
 }
