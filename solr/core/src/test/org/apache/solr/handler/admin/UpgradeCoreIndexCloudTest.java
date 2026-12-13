@@ -25,8 +25,10 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntPredicate;
 import org.apache.lucene.index.FilterLeafReader;
+import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.LeafReaderContext;
 import org.apache.lucene.index.SegmentInfo;
 import org.apache.lucene.index.SegmentReader;
@@ -35,6 +37,7 @@ import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.response.QueryResponse;
+import org.apache.solr.client.solrj.response.RequestStatusState;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrException;
@@ -48,6 +51,7 @@ import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.embedded.JettySolrRunner;
 import org.apache.solr.handler.admin.api.UpgradeCoreIndex;
+import org.apache.solr.index.LatestVersionMergePolicy;
 import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.search.SolrIndexSearcher;
 import org.apache.solr.update.AddUpdateCommand;
@@ -294,6 +298,81 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
 
     SolrException e = expectThrows(SolrException.class, () -> upgradeIndex(leader(collection)));
     assertThat(e.getMessage(), containsString("read-only"));
+  }
+
+  @Test
+  public void testCollectionUpgradePreservesConcurrentWrites() throws Exception {
+    final String collection = "collection_concurrent_writes";
+    createCollectionWithOldSegments(collection, 2, 0);
+    AtomicBoolean updated = new AtomicBoolean();
+    beforePass(
+        pass -> pass == 1 && updated.compareAndSet(false, true),
+        () -> {
+          cluster.getSolrClient().deleteById(collection, "2");
+          SolrInputDocument overwrite = new SolrInputDocument();
+          overwrite.setField("id", "3");
+          overwrite.setField(INPLACE_FIELD, OVERWRITTEN_VALUE);
+          cluster.getSolrClient().add(collection, overwrite);
+        });
+
+    String requestId = "collection_upgrade_concurrent";
+    submitCollectionUpgrade(collection, requestId);
+    assertEquals(
+        RequestStatusState.COMPLETED,
+        CollectionAdminRequest.requestStatus(requestId).waitFor(cluster.getSolrClient(), 120));
+    assertTrue("the concurrent updates must run during a pass", updated.get());
+    cluster.getSolrClient().commit(collection);
+    for (Replica replica : replicas(collection)) {
+      assertEquals(NUM_DOCS - 1, numDocs(replica));
+      assertEquals(0, query(replica, "id:2").getResults().getNumFound());
+      assertEquals(OVERWRITTEN_VALUE, inPlaceFieldValue(replica, "3"));
+      assertEquals(Boolean.TRUE, upgradeIndex(replica, "checkOnly", "true").get("indexUpgraded"));
+    }
+  }
+
+  @Test
+  public void testFailedCollectionUpgradeRetainsMergePolicies() throws Exception {
+    final String collection = "collection_failed_upgrade";
+    createCollectionWithOldSegments(collection, 2, 0);
+    AtomicBoolean reachedPass = new AtomicBoolean();
+    beforePass(
+        pass -> reachedPass.compareAndSet(false, true),
+        () -> {
+          throw new IllegalStateException("injected core upgrade failure");
+        });
+
+    String requestId = "collection_upgrade_failure";
+    submitCollectionUpgrade(collection, requestId);
+    assertEquals(
+        RequestStatusState.FAILED,
+        CollectionAdminRequest.requestStatus(requestId).waitFor(cluster.getSolrClient(), 120));
+    assertTrue("the failure must occur during a core pass", reachedPass.get());
+    for (Replica replica : replicas(collection)) {
+      try (SolrCore core =
+          cluster.getReplicaJetty(replica).getCoreContainer().getCore(replica.getCoreName())) {
+        RefCounted<IndexWriter> writer = core.getSolrCoreState().getIndexWriter(core);
+        try {
+          assertTrue(
+              replica.getCoreName(),
+              writer.get().getConfig().getMergePolicy() instanceof LatestVersionMergePolicy);
+        } finally {
+          writer.decref();
+        }
+      }
+    }
+  }
+
+  private void submitCollectionUpgrade(String collection, String requestId) throws Exception {
+    ModifiableSolrParams params = new ModifiableSolrParams();
+    params.set("action", "UPGRADEINDEX");
+    params.set("name", collection);
+    params.set("async", requestId);
+    cluster.getSolrClient().request(
+        new GenericSolrRequest(
+            SolrRequest.METHOD.GET,
+            "/admin/collections",
+            SolrRequest.SolrRequestType.ADMIN,
+            params));
   }
 
   private void createCollectionWithOldSegments(String collection, int numNrt, int numPull)
