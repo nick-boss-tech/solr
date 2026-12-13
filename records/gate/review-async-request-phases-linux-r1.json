@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "5ecca7a5102752720954f623a483014a2377437c",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 33ac838adbca1106a46c73a85f1842cdab02ec2b && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5411DEC12 --tests org.apache.solr.cloud.api.collections.AsyncRequestFailureLookupTest",
+    "test \"$(git rev-parse HEAD)\" = 5ecca7a5102752720954f623a483014a2377437c && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5411DEC13 --tests org.apache.solr.cloud.api.collections.AsyncPhaseReuseProbeTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5411DEC13 --tests org.apache.solr.cloud.api.collections.AsyncPhaseReuseProbeTest",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-13T00:09:02Z",
+  "environment": "Linux and JDK 21, separate fresh head and base checkouts. Sequential legs and heartbeat before each. Copy original suite XML/logs before probes. After base cleanliness leg, place identical temporary source into both checkouts, archive source and matching checksum. Leg 4 is base and leg 5 head. A behavioral assertion failure is an expected possible observation and must not prevent the matched leg. Remove temporary files and verify both checkouts clean. Never change production code or contributor branches.",
+  "id": "review-async-request-phases-linux-r1",
+  "job": "review-async-request-phases-linux-r1",
+  "origin": "Contributor PR 5411; pinned review evidence https://github.com/nick-boss-tech/solr/blob/f7498a884d1d9ad152244546bc41142a7f1d9cba/reviews/2026-12-12-pr-batch/PR-5411-review.md",
+  "phase": "review probe r1",
+  "requirements": [
+    "Build a focused deterministic probe around ShardRequestTracker using the existing AsyncRequestFailureLookupTest approach and APIs present on both revisions. Reuse one NamedList results across two trackers with the same node/core key but different async request IDs. First phase submission succeeds and status poll returns terminal failed; second phase submission succeeds and its status returns completed if polled.",
+    "Record each actual submission, tracker ID, number and target of status polls, and results contents. Also include current-phase submission failure and a different-key request to check the intended skip/continue behavior; do not require the old implementation to have the new fix.",
+    "Compare base and head using the same source and seed. Trace the real MIGRATE caller to establish whether these tracker calls and result reuse match a reachable path. A mocked tracker probe does not establish a distributed cleanup race, actual data loss, or end-to-end MIGRATE behavior; report that limit.",
+    "Archive probe source and checksum, per-leg commands, logs, fresh XML and poll observations. Report skipped Mockito tests, setup and compile failures separately; a failure to build is not reproduction."
+  ],
+  "source": {
+    "branch": "review-async-request-phases",
+    "head": "33ac838adbca1106a46c73a85f1842cdab02ec2b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
