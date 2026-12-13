@@ -1,10 +1,10 @@
 {
   "author_host": "vm6",
-  "created_utc": "2026-12-13T03:00:00Z",
+  "created_utc": "2026-12-13T03:04:00Z",
   "id": "review-grouping-docvalues-wildcard-linux-r1",
   "job": "review-grouping-docvalues-wildcard-linux-r1",
-  "lease_expires_utc": "2026-12-13T03:30:00Z",
-  "leg": "leg-04-base-probe (instrumentation rerun)",
-  "note": "Base probe ran at seed 5435DEC13 and recorded all nine cases. The test verdict was an instrumentation failure, not a product verdict: the test security manager denied the probe's write to /tmp (AccessControlException). The product NPEs were captured in the log and XML. Fixed the default summary path to java.io.tmpdir (the only writable root in solr-tests.policy) and made describe() tolerate a null top-level result for grouped shard-local queries. Identical source recopied to both trees (sha256 facb70cd...). Re-running base, then head.",
+  "lease_expires_utc": "2026-12-13T03:34:00Z",
+  "leg": "leg-05-head-probe",
+  "note": "Leg 4 (base 5ecca7a5, seed 5435DEC13) complete with fixed instrumentation: all nine cases recorded, no AccessControlException; test rc=1 from the product failures themselves. Base: regular/fl=id passes; regular/fl=* and omitted NPE at QueryComponent.returnFields:1519; every grouping case fails distributed, with TopGroupsResultTransformer.serializeTopDocs:308 -> FieldType.toExternal:421 NPE on the docValues-only unique key. groupField/fl=* recorded a transport 'Connection refused' instead of the NPE (shard URL down), noted separately. Probe+schema sha256 identical in both trees (probe facb70cd..., schema bf580a36...). Starting leg 5 at head 51d715de with the same seed.",
   "type": "heartbeat"
 }
