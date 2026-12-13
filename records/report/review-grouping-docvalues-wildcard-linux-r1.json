@@ -1,0 +1,12 @@
+{
+  "author_host": "vm6",
+  "created_utc": "2026-12-13T03:23:13Z",
+  "evidence": "records/evidence/review-grouping-docvalues-wildcard-linux-r1-evidence.tar.gz on coordination-v3 at c9dc62e75749f0be75eab58ad9cf5c4dd15f81e1, SHA-256 a27bed8ed2f99ef5175af3fa847f148c3a65a30ee81fe3311547bd22c8a63296; receipt records/receipt/review-grouping-docvalues-wildcard-linux-r1-receipt.json",
+  "id": "review-grouping-docvalues-wildcard-linux-r1",
+  "job": "review-grouping-docvalues-wildcard-linux-r1",
+  "limits": "One Linux aarch64 host (Temurin 21.0.12.1+1), one seed per leg (contributor 5435DEC12, probe 5435DEC13), two shards, 10 StringField documents. This probes one supported schema configuration; it does not measure how clients use wildcard fl or how common useDocValuesAsStored=false is. Regular-search wildcard/omitted failures predate the patch and are not attributed to it. No JIRA or GitHub write, no PR, no production patch, no contributor-branch push.",
+  "notes": "Origin PR 5435, branch review-grouping-docvalues-wildcard, head 51d715de123412fb70a31e01b04e58c51741f0d9, base 5ecca7a5102752720954f623a483014a2377437c. Both worktrees verified clean before and after; probe and schema removed in leg 6 and both trees clean. Leg 2 reproduced the contributor test green at head seed 5435DEC12 (3 tests). Legs 4 and 5 used the identical probe and schema at seed 5435DEC13, base then head, run sequentially. Probe harness setup failures (compile error; test security policy denying the summary write outside java.io.tmpdir) are archived separately in evidence/attempts/ and are not product results. The probe did not inadvertently expose id through wildcard: with useDocValuesAsStored=false the wildcard and omitted-fl responses contain no id.",
+  "summary": "Review probe for PR 5435: patch fixes grouped fl=id but leaves fl=* and omitted fl broken for a docValues-only uniqueKey with useDocValuesAsStored=false",
+  "type": "report",
+  "verdict": "changes-needed"
+}
