@@ -1,3 +1,5 @@
+Title: SOLR-16398: Migrate v2 core recovery commands to JAX-RS
+
 🤖 *AI text below* 🤖 *(posted on behalf of Nick Shanin)*
 
 https://issues.apache.org/jira/browse/SOLR-16398
@@ -35,7 +37,7 @@ The verification used a fresh clone of the branch at the pinned head on a 4-core
 
 The tests cover the missing-core 404 on both routes against the v1 400, the required body and state validation, the different-live-node 400 with the legacy v1 request still accepted, an omitted `nodeName` when `checkLive` is absent, synchronous `request-recovery` starting the worker, async acknowledgement and task completion on both routes, standalone rejection with no command created, and reader/editor permission behavior.
 
-## Decisions to check
+## A choice to check
 
 **These are convention and shape choices, not known defects.**
 
@@ -56,6 +58,4 @@ The tests cover the missing-core 404 on both routes against the v1 400, the requ
 
 Changelog: [`changelog/unreleased/SOLR-16398-recovery-core.yml`](https://github.com/nick-boss-tech/solr/blob/9d88417b94917472b7be62975850fbad41563580/changelog/unreleased/SOLR-16398-recovery-core.yml)
 
-### AI assistance
-
-AI agents assisted with implementation, review, and drafting. Nick Shanin directed the work and takes responsibility for this contribution.
+*AI-generated description. Nick Shanin directed the work and takes responsibility for this contribution.*
