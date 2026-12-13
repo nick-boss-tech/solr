@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+  "commands": [
+    "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 rev-parse HEAD",
+    "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 status --porcelain",
+    "df -Pk /tmp",
+    "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 600s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 --no-daemon --console=plain --max-workers=2 :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --dry-run",
+    "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 600s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 --no-daemon --console=plain --max-workers=2 :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false"
+  ],
+  "created_utc": "2026-12-13T03:57:02.652414Z",
+  "environment": "Verified isolated Linux fixture shell and task-owned checkout/cache from focused tests; JDK 21, Node tooling, network for build dependencies. Require at least 30 GiB scratch free. Limit Gradle to two workers and 600 seconds per leg, without detached jobs. The longer bounded duration covers full distribution and UI dependency builds. No Windows Gradle, Antora/ref-guide tasks, production services, credentials or data.",
+  "id": "collection-index-upgrade-recovery-shell-package-r1",
+  "job": "collection-index-upgrade-recovery-shell-package-r1",
+  "origin": "https://github.com/nick-boss-tech/solr/tree/72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "phase": "isolated shell-host distribution packaging r1",
+  "requirements": [
+    "Verify live fork and checkout heads match the pinned SHA, tracked tree is unchanged, only the known task-owned cache is untracked, and at least 30 GiB scratch is free before each Gradle leg. Stop on mismatch, other dirty files or insufficient space.",
+    "Inspect the complete successful dry-run task graph; stop if it contains any Antora or reference-guide tasks. Stop on timeout or setup failure and record exact output and exit status. A timeout is not evidence of source failure or success.",
+    "Build both full installed distribution and full compressed distribution archive with UI from source. Record actual paths, sizes, SHA-256, archive contents, and execute only the packaged bin/solr version command. Do not start Solr or deploy anywhere. Identify it as a custom Solr 10.2.0-SNAPSHOT build.",
+    "Preserve the archive on the fixture host and provide its checksum; publish to an approved retrievable artifact store if available, otherwise explicitly report the retrieval limitation. Archive sanitized build output and a receipt on the approved code-review branch. A successful package alone does not establish runtime behavior, security, recovery or production readiness."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-recovery-solr10",
+    "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
