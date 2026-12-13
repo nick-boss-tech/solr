@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+  "commands": [
+    "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 status --porcelain",
+    "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 fetch origin collection-index-upgrade-recovery-solr10",
+    "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 merge --ff-only FETCH_HEAD",
+    "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 rev-parse HEAD",
+    "df -Pk /tmp",
+    "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 300s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 --no-daemon --console=plain :solr:core:test -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testCollectionUpgradePreservesConcurrentWrites --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testFailedCollectionUpgradeRetainsMergePolicies --dry-run",
+    "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 300s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 --no-daemon --console=plain :solr:core:test -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testCollectionUpgradePreservesConcurrentWrites --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testFailedCollectionUpgradeRetainsMergePolicies"
+  ],
+  "created_utc": "2026-12-13T03:51:16.478022Z",
+  "environment": "Verified isolated Linux fixture shell; task-owned checkout and Gradle cache from compile gate. Use JDK 21; at least 30 GiB free scratch, no production services or external Solr/ZooKeeper. Tests may start only their disposable loopback MiniSolrCloud. Bound each Gradle leg to 300 seconds, no detached work. No Windows Gradle and no Antora/ref-guide tasks.",
+  "id": "collection-index-upgrade-recovery-shell-tests-r1",
+  "job": "collection-index-upgrade-recovery-shell-tests-r1",
+  "origin": "https://github.com/nick-boss-tech/solr/tree/72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "phase": "focused collection behavior tests r1",
+  "requirements": [
+    "Before updating, verify only the task-owned Gradle cache is untracked, no tracked source edits exist, the parent checkout equals the gate base and the live fork ref matches the new head. Fetch and fast-forward only; stop on any mismatch or conflict. Verify the resulting full head and scratch space.",
+    "Inspect the complete successful dry-run graph and stop if it contains any Antora or reference-guide task. Stop after timeout or setup failure; record all commands, outputs, per-leg exit codes and skip reasons.",
+    "Run the two named collection methods in the existing cloud test suite. Record JUnit counts, failures, skips, seed and logs. The tests simulate old segment metadata rather than use real Lucene 9 files; report any test or compilation failure accurately without repairing the source during the gate.",
+    "Archive sanitized logs and JUnit XML to the approved code-review evidence branch and post an exact-head receipt. These tests do not establish real-index conversion, interrupted network/leader-change behavior, merge-policy ownership, nested-document support or production readiness."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-recovery-solr10",
+    "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
