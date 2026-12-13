@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "5ecca7a5102752720954f623a483014a2377437c",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 51d715de123412fb70a31e01b04e58c51741f0d9 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5435DEC12 --tests org.apache.solr.TestDistributedGroupingUniqueKeyDocValues",
+    "test \"$(git rev-parse HEAD)\" = 5ecca7a5102752720954f623a483014a2377437c && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5435DEC13 --tests org.apache.solr.GroupingDocValuesWildcardProbeTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5435DEC13 --tests org.apache.solr.GroupingDocValuesWildcardProbeTest",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-13T00:09:02Z",
+  "environment": "Linux and JDK 21, separate fresh head and base checkouts. Run sequentially and heartbeat before each leg. Save original suite XML and logs before probes. After base cleanliness leg, add identical temporary probe source and schema fixture to both checkouts, archive both and matching checksums. Leg 4 runs at base, leg 5 at head. Probe failure is an observation: preserve logs and continue to matched leg. Remove probes/fixtures afterward and verify both trees clean. Do not patch production or push probe source to contributor branch.",
+  "id": "review-grouping-docvalues-wildcard-linux-r1",
+  "job": "review-grouping-docvalues-wildcard-linux-r1",
+  "origin": "Contributor PR 5435; pinned review evidence https://github.com/nick-boss-tech/solr/blob/f7498a884d1d9ad152244546bc41142a7f1d9cba/reviews/2026-12-12-pr-batch/PR-5435-review.md",
+  "phase": "review probe r1",
+  "requirements": [
+    "Reuse BaseDistributedSearchTestCase and the contributor test shape. Set id indexed=true, stored=false, docValues=true, useDocValuesAsStored=false in a temporary configset/schema available to both base and head. Use at least two shards and indexed test documents.",
+    "Record results for regular distributed search and grouped field and query cases, separately for fl=id, fl=*, and omitted fl. Capture status, response document fields, exception stack if any, and evidence of whether the internal shard response contains the unique key. Verify requested output does not accidentally expose id when wildcard excludes it.",
+    "Run identical probe and seed against base and head. Existing base failures establish preexisting behavior, not a regression. Determine whether the patch leaves a supported configuration uncovered; avoid asserting user harm solely from a behavior difference.",
+    "Archive exact probe and schema, checksums, commands, per-leg exit codes, fresh JUnit XML and shard/response evidence. Report skips, compilation errors and harness startup failures separately; a setup failure is not a reproduced product failure."
+  ],
+  "source": {
+    "branch": "review-grouping-docvalues-wildcard",
+    "head": "51d715de123412fb70a31e01b04e58c51741f0d9",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
