@@ -1,6 +1,5 @@
-# SOLR-16398: Migrate v2 core sync and leader election commands to JAX-RS
+Title: SOLR-16398: Migrate v2 core sync and leader election commands to JAX-RS
 
-```text
 SOLR-16398: Migrate v2 core sync and leader election commands to JAX-RS
 ```
 
@@ -46,7 +45,7 @@ The verification used a fresh detached checkout of the branch at the pinned head
 
 The tests cover the required rejoin body and fields, the mismatched-identity 400 with the election znode unchanged, synchronous and asynchronous rejoin replacing that znode, a two-replica shard sync whose peer logs show `PeerSync` and "We are already in sync", async completion, missing-core 404 on the v2 routes against the v1 no-op, standalone rejection with no task created, PULL replica rejection with the election entries intact, reader 403 and editor behavior, and the existing v1 and v2 rebalance paths.
 
-## Decisions to check
+## A choice to check
 
 **These are convention and shape choices, not known defects.**
 
@@ -68,9 +67,4 @@ The tests cover the required rejoin body and fields, the mismatched-identity 400
 
 Changelog: [`changelog/unreleased/SOLR-16398-election-core.yml`](https://github.com/nick-boss-tech/solr/blob/8f24c707a6de61b54aaf65661aaf2b4936754419/changelog/unreleased/SOLR-16398-election-core.yml)
 
-### AI assistance
-
-AI agents assisted with implementation, review, and drafting. Nick Shanin directed the work and takes responsibility for this contribution.
-```
-
-Two notes before it goes out: the human-review checkbox is left out entirely rather than pre-checked, and the body assumes a draft PR until you confirm the target repo and base (`solr-16398-core-election-sync-prep` at `8f24c707`, base `b0bfef80`). Opening it still needs your go-ahead.
+*AI-generated description. Nick Shanin directed the work and takes responsibility for this contribution.*
