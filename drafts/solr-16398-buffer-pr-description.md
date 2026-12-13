@@ -1,6 +1,8 @@
+Title: SOLR-16398: Migrate v2 core buffer commands to JAX-RS
+
 🤖 *AI text below* 🤖 *(posted on behalf of Nick Shanin)*
 
-SOLR-16398: https://issues.apache.org/jira/browse/SOLR-16398
+https://issues.apache.org/jira/browse/SOLR-16398
 
 ## What happens today
 
@@ -18,9 +20,9 @@ Two typed POST routes, `/cores/{coreName}/request-buffer-updates` and `/cores/{c
 
 ## Proof
 
-**Seven gate legs green, with the repaired async assertions passing at a fixed seed.**
+**All verification steps green, with the repaired async assertions passing at a fixed seed.**
 
-Seven legs green at `1c40e22c`: clean head, `tidy` with empty diff, OpenAPI + Error Prone compile, focused tests, module `check -x test`, root `check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false`. Focused: 83 tests in ten classes, 0 failures, 0 errors, 0 skipped at seed `16398DEC122026`; Linux aarch64, Temurin 21.0.12.1+1, Gradle 9.7.0, 2026-12-12. The async assertions failing at the previous head now pass: non-null response, `BUFFER_APPLIED`, `core`, count 0→1, and `Replica.State.ACTIVE` ([CoreBufferV2IntegrationTest.java#L126-L130](https://github.com/nick-boss-tech/solr/blob/1c40e22c55ae03d0c040dd973fbcf3885398516a/solr/core/src/test/org/apache/solr/handler/admin/api/CoreBufferV2IntegrationTest.java#L126-L130)). The proof is inconclusive by construction for the routes themselves: they are new API surface, so a test of them cannot compile on base, and the only fail-before evidence is those assertions failing on the branch's own earlier head.
+Verification steps green at `1c40e22c`: clean head, `tidy` with empty diff, OpenAPI + Error Prone compile, focused tests, module `check -x test`, root `check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false`. Focused: 83 tests in ten classes, 0 failures, 0 errors, 0 skipped at seed `16398DEC122026`; Linux aarch64, Temurin 21.0.12.1+1, Gradle 9.7.0, 2026-12-12. The async assertions failing at the previous head now pass: non-null response, `BUFFER_APPLIED`, `core`, count 0→1, and `Replica.State.ACTIVE` ([CoreBufferV2IntegrationTest.java#L126-L130](https://github.com/nick-boss-tech/solr/blob/1c40e22c55ae03d0c040dd973fbcf3885398516a/solr/core/src/test/org/apache/solr/handler/admin/api/CoreBufferV2IntegrationTest.java#L126-L130)). The proof is inconclusive by construction for the routes themselves: they are new API surface, so a test of them cannot compile on base, and the only fail-before evidence is those assertions failing on the branch's own earlier head.
 
 ## A choice to check
 
@@ -31,8 +33,8 @@ Seven legs green at `1c40e22c`: clean head, `tidy` with empty diff, OpenAPI + Er
 **One seed, and v1 async dispatch is not asserted directly.**
 
 - One seed (`16398DEC122026`); no repeated-seed or stress claim.
-- v1 async dispatch is exercised through the legacy path, not asserted directly; the root check is the gate's excluded-ref-guide check, and no Antora site task ran. No performance claim.
+- v1 async dispatch is exercised through the legacy path, not asserted directly; the root check excludes the reference guide, and no Antora site task ran. No performance claim.
 
-[Changelog entry](https://github.com/nick-boss-tech/solr/blob/1c40e22c55ae03d0c040dd973fbcf3885398516a/changelog/unreleased/SOLR-16398-buffer-core.yml)
+Changelog: [changelog/unreleased/SOLR-16398-buffer-core.yml](https://github.com/nick-boss-tech/solr/blob/1c40e22c55ae03d0c040dd973fbcf3885398516a/changelog/unreleased/SOLR-16398-buffer-core.yml)
 
 *AI-generated description. Nick Shanin directed the work and takes responsibility for this contribution.*
