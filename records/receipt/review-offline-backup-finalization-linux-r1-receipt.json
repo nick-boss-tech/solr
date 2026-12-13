@@ -1,0 +1,43 @@
+{
+  "author_host": "vm2",
+  "base": "b95d7aff75602ea6427eadd7dfba39bd4fcd29d7",
+  "created_utc": "2026-12-13T02:55:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/52197f759a40ee8000f736e54f6789c5f6e31b7c/records/evidence/review-offline-backup-finalization-linux-r1-20261213-evidence.tar.gz (SHA-256 66d6f55227defb9e9409df12b5d6ec0ec44f49b2d6d2b5857dda09813aec0dd9)",
+  "gate": "review-offline-backup-finalization-linux-r1",
+  "head": "34e08123e29566da179d2c62ffb2395ae0793acc",
+  "id": "review-offline-backup-finalization-linux-r1-receipt",
+  "job": "review-offline-backup-finalization-linux-r1",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 34e08123e29566da179d2c62ffb2395ae0793acc && test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0 in a fresh worktree: HEAD matched the pinned head 34e08123e295 and the tracked tree was clean before any test run.",
+      "exit_code": 0,
+      "name": "head-clean",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5465DEC12 --tests org.apache.solr.local.OfflineIndexingManagerTest",
+      "evidence": "Exit 0 at 34e08123e295: BUILD SUCCESSFUL in 8m 59s; OfflineIndexingManagerTest 6 tests, 0 failures, 0 errors, 0 skipped. Fresh JUnit XML was copied out before any later Gradle run. The head compiled through the previously reported SchemaDesignerConfigSetHelper.java:275 concern on this host; that earlier compile error is recorded here as unresolved and is not attributed to this PR.",
+      "exit_code": 0,
+      "name": "offlineindexingmanager-control",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5465DEC13 --tests org.apache.solr.local.OfflineFinalizationProbeTest",
+      "evidence": "Exit 0 at 34e08123e295: 1 probe test passed, seed 5465DEC13, probe source SHA-256 faf299fad994. Temporary untracked test subclassed LocalFileSystemRepository and failed createOutput for backup_0.properties after the real pathname existed and a 24-byte prefix '#Backup properties file\\n' was written and flushed, then raised IOException. Control in the same test: finish and restore succeeded, 25 docs. Observed effects of the partial file: it survives as backup_0.properties (24 bytes) with the offline_staging_0_* directory still present; findMostRecentBackupIdFromFileListing accepts it as finalized BackupId 0; BackupProperties.readFrom yields null collection, null config and empty shard metadata; retry finish() is rejected with 'Backup point 0 of backup [prb2] is already finalized'; a new builder start selects id 1 and leaves both the partial point and staging in place; LISTBACKUP fails with an NPE ('Cannot invoke \"String.trim()\" because \"in\" is null'); RESTORE with backupId=0 returns FAILED and creates no collection. First probe attempt (logs/03a) failed on the harness's own SecurityManager write outside the Lucene temp sandbox; the harness was fixed and product code was untouched.",
+      "exit_code": 0,
+      "name": "final-properties-write-probe",
+      "status": "passed"
+    },
+    {
+      "command": "test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0 after the temporary probe source was deleted: the worktree returned to a clean tracked and untracked state at 34e08123e295. The probe was never committed and no source or PR branch was modified.",
+      "exit_code": 0,
+      "name": "post-probe-clean",
+      "status": "passed"
+    }
+  ],
+  "notes": "Review probe complete; the control and the fault-injection probe both ran to completion and all four gate legs exited 0. Answer to the probe question, recorded as observed behavior rather than as a pass/fail judgment on the PR: a partially written properties file both blocks retry and exposes an unusable backup. Because backup_N.properties existence alone is the completion marker, a write interrupted after the pathname is created and any prefix reaches the file is treated as a finalized backup point by file-listing discovery. A finish() retry then refuses with 'already finalized', a new builder advances to the next id and leaves the partial point behind, LISTBACKUP throws an NPE while parsing the truncated properties, and RESTORE of that point fails without creating a collection. The surviving offline_staging directory shows finalization cleanup did not run. Limits: one Linux aarch64 host (vm2, 4 cores, Temurin 21.0.12.1+1), local-filesystem repository, a single 24-byte prefix at one seed, and one shard/one core; no Windows run, no derived conclusion about non-local repository implementations or about other interruption offsets. The probe was temporary and uncommitted; nothing was pushed to the PR branch, and no upstream comments or PR writes were made. Evidence archive pinned at coordination-v3 commit 52197f759a40 with the SHA-256 above, re-downloaded and verified after upload.",
+  "type": "receipt",
+  "verdict": "passed"
+}
