@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --dry-run",
+    "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false",
+    "git status --porcelain"
+  ],
+  "created_utc": "2026-12-13T03:59:39.429260Z",
+  "environment": "Dedicated Linux gate host with sufficient available disk and capacity, Java 21 and Node/UI build prerequisites. Isolated clean checkout and no production service, data or credentials. Follow board claim and heartbeat requirements. No Windows Gradle, Antora or reference-guide tasks.",
+  "id": "collection-index-upgrade-recovery-package-linux-r1",
+  "job": "collection-index-upgrade-recovery-package-linux-r1",
+  "origin": "https://github.com/nick-boss-tech/solr/tree/72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "phase": "exact-head full distribution packaging on dedicated Linux r1",
+  "requirements": [
+    "Verify the live fork branch and clean checkout match the pinned head and record JDK, disk, host architecture and build dependencies. If the branch moves, stop and report stale; never silently substitute another head.",
+    "Inspect the complete dry-run graph before the build. If it schedules any Antora or reference-guide task, stop and report it; do not run or silently change exclusions. Preserve commands, outputs, timestamps, exit status and build errors.",
+    "Produce the full installed distribution and compressed full distribution archive with UI built from source. Record exact paths, size and SHA-256, inspect the archive and run packaged bin/solr version without starting a server. Identify this as a custom non-release 10.2.0-SNAPSHOT artifact.",
+    "Put the archive in an approved retrievable artifact store and provide its URL/path and checksum. If no suitable artifact store is available, retain it on the gate host and report the retrieval blocker explicitly. Publish sanitized logs, graph and metadata on the approved code-review evidence branch and write the exact-head receipt.",
+    "No production deployment or service access. This gate proves packaging only; it does not prove genuine old-segment conversion, update safety, recovery or production readiness. The focused shell-host tests and compile receipts are separate proof."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-recovery-solr10",
+    "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
