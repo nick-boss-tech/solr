@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "0757b803c13e68a9f8fba5780d15333eae116298",
+  "commands": [
+    "test ! -e /tmp/solr-upgrade-recovery-fa547e73",
+    "df -Pk /tmp",
+    "timeout 90s git --no-pager clone --depth 1 --single-branch --branch collection-index-upgrade-recovery-solr10 https://github.com/nick-boss-tech/solr.git /tmp/solr-upgrade-recovery-fa547e73",
+    "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 rev-parse HEAD",
+    "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 status --porcelain",
+    "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 100s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 :solr:core:compileJava --dry-run",
+    "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 100s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 :solr:core:compileJava"
+  ],
+  "created_utc": "2026-12-13T03:41:04.317192Z",
+  "environment": "Verified Linux fixture shell lane; explicit JDK 21, git, network and local task-specific scratch. Bound all remote operations with timeout and record completion. Check free space before clone and each Gradle leg, requiring at least 30 GiB available; shared scratch is near capacity, so stop on that condition. No production services, data, credentials or cluster. No background jobs, no Windows Gradle, no Antora or ref-guide tasks.",
+  "id": "collection-index-upgrade-recovery-shell-compile-r1",
+  "job": "collection-index-upgrade-recovery-shell-compile-r1",
+  "origin": "https://github.com/nick-boss-tech/solr/tree/fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+  "phase": "isolated shell-host compilation probe r1",
+  "requirements": [
+    "Confirm the ref still equals the pinned source head, the checkout is new and task-owned, Java 21 is selected, and at least 30 GiB is available on scratch before cloning and before each Gradle invocation. Never delete or reuse an existing scratch path. Preserve the scratch directory for follow-up.",
+    "Inspect the entire successful dry-run task graph before compilation; stop if any Antora or reference-guide task is present. Stop after any timeout, failed clone, head mismatch, dirty checkout, unavailable dependency, or insufficient space. Timeouts and setup failures are not product defects and must not be reported as passing.",
+    "Record each actual command, bounded timeout, start/end time, exit status and sanitized stdout/stderr. Do not start or connect to Solr. This is an initial compile probe only: it cannot establish runtime correctness, formatting, test coverage, durable recovery, safe concurrent updates, or production readiness.",
+    "Publish a sanitized evidence artifact to the approved code-review branch and an exact-head receipt with each completed or skipped leg. Do not put internal hostname, private filesystem details, credentials or organization data into public evidence; distinguish any inaccessible environment evidence in the receipt."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-recovery-solr10",
+    "head": "fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
