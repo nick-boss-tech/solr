@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b && test -z \"$(git status --porcelain)\"",
+    "python3 .gate-probe/rolling_collection_upgrade.py prepare",
+    "python3 .gate-probe/rolling_collection_upgrade.py create-nine-cloud",
+    "python3 .gate-probe/rolling_collection_upgrade.py rolling-transition",
+    "python3 .gate-probe/rolling_collection_upgrade.py upgrade-collection",
+    "python3 .gate-probe/rolling_collection_upgrade.py verify-and-recover",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-13T19:46:50.716991Z",
+  "environment": "Dedicated isolated Linux Docker-capable gate host, sufficient capacity, Java 21 and required Docker/network prerequisites. After verifying the pinned clean checkout, author a temporary uncommitted .gate-probe/rolling_collection_upgrade.py implementing the named phases and archive its source and SHA-256. Use an official Solr 9.10.1 image pinned by digest with recorded provenance and a custom image built from the pinned fork; private Docker network, unique task-owned names and volumes, synthetic documents only, no production data, services or credentials. Inspect all Gradle task graphs before builds; no Antora/reference-guide tasks and no Windows Gradle. Sequential legs; heartbeat before each. Preserve diagnostics and archive evidence before removing only task-owned temporary files, containers and volumes. Missing images, Docker or setup are blockers, not product failures.",
+  "id": "collection-index-upgrade-rolling-linux-r1",
+  "job": "collection-index-upgrade-rolling-linux-r1",
+  "origin": "https://github.com/nick-boss-tech/solr/tree/72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "phase": "real-index rolling SolrCloud upgrade and collection API probe r1",
+  "requirements": [
+    "Reuse design ideas, not a green claim, from the security rolling test: three separately named nodes, persistent per-node volumes and the same private ZooKeeper chroot while replacing nodes one at a time. Create actual Lucene 9 segments with synthetic, reconstructible fields on a two-shard cloud with NRT, TLOG and PULL replicas where placement supports it. Record exact image digests, source head, document IDs and per-replica segment version and minVersion.",
+    "Roll from the pinned released 9.10.1 image to the image built from this exact fork, retaining volumes and ZooKeeper. At each transition observe the expected mixed versions, node readiness, leader/replica placement, reads and controlled writes. Report observed outages and incompatible behaviors; do not assume a rolling major-version transition is supported or zero downtime. If the binary transition cannot safely reach the all-new state, stop later legs and report the observed blocker.",
+    "Only once every node is on the fork image, run the collection upgrade API on the synthetic collection with deterministic barriers for full updates, adds, deletes and supported in-place updates. Verify a real old-format baseline, async states and conflicts. If invocation rejects or fails, preserve the actual response and recovery state rather than modifying the source or silently testing another API.",
+    "Check final IDs and representative values directly on all replicas; check per-segment version and minVersion, PULL/TLOG convergence, source and target health and any remaining old segments. Exercise one task-owned controlled interruption or leader change, policy ownership/cleanup, retries, and recovery or explain explicitly why any leg is blocked. Validate stored/nonstored and copyField target limitations including both a reconstructible control and directly supplied destination value; nested-document handling is a separate explicit case.",
+    "Archive harness source/checksum, image and binary identity, complete graph and exact commands, timestamps, exit statuses, synthetic data and results, per-replica segment inventory, cleanup and limitations on code-review. Record a receipt for each leg and do not describe this as proof for organization data, production performance, no downtime, a different head or a release build."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-recovery-solr10",
+    "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
