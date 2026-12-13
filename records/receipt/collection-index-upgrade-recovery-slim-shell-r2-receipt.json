@@ -1,0 +1,52 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-13T04:35:28.290231Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/635d92f886ecda23ed7e9f41237f72834edda9da/reviews/2026-12-12-pr-batch/index-upgrade-slim-shell-r2.md",
+  "exclusions": [
+    "Source UI was not built; a pinned checksum-verified prebuilt UI was used.",
+    "No full distribution, release artifact, production service, installation or real-index proof."
+  ],
+  "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "id": "collection-index-upgrade-recovery-slim-shell-r2",
+  "job": "collection-index-upgrade-recovery-slim-shell-r2",
+  "legs": [
+    {
+      "command": "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 rev-parse HEAD",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/635d92f886ecda23ed7e9f41237f72834edda9da/reviews/2026-12-12-pr-batch/index-upgrade-slim-shell-r2.md",
+      "exit_code": 0,
+      "name": "verify head",
+      "notes": "Exact pinned head matched."
+    },
+    {
+      "command": "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 status --porcelain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/635d92f886ecda23ed7e9f41237f72834edda9da/reviews/2026-12-12-pr-batch/index-upgrade-slim-shell-r2.md",
+      "exit_code": 0,
+      "name": "verify status",
+      "notes": "Only task-owned Gradle cache was untracked."
+    },
+    {
+      "command": "df -Pk /tmp",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/635d92f886ecda23ed7e9f41237f72834edda9da/reviews/2026-12-12-pr-batch/index-upgrade-slim-shell-r2.md",
+      "exit_code": 0,
+      "name": "free space",
+      "notes": "More than 30 GiB available before each leg; 100% reported filesystem usage."
+    },
+    {
+      "command": "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 600s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 --no-daemon --console=plain --max-workers=2 :solr:packaging:installSlimDist :solr:packaging:slimDistTar -Psolr.ui.buildFromSource=false -Prefguide.include=false --dry-run",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/635d92f886ecda23ed7e9f41237f72834edda9da/reviews/2026-12-12-pr-batch/index-upgrade-slim-shell-r2.md",
+      "exit_code": 0,
+      "name": "task graph",
+      "notes": "Completed; no forbidden documentation tasks."
+    },
+    {
+      "command": "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 600s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 --no-daemon --console=plain --max-workers=2 :solr:packaging:installSlimDist :solr:packaging:slimDistTar -Psolr.ui.buildFromSource=false -Prefguide.include=false",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/635d92f886ecda23ed7e9f41237f72834edda9da/reviews/2026-12-12-pr-batch/index-upgrade-slim-shell-r2.md",
+      "exit_code": 0,
+      "name": "slim distribution",
+      "notes": "Built slim archive and installed directory; pinned downloaded UI checksum verified; archive and target copy checksums match."
+    }
+  ],
+  "notes": "Slim archive: 87093073 bytes, SHA-256 660b69f51e62f08a1741745d879010d31e8c3730a56d01bcf44816851dcf3e4a. Built on isolated fixture and copied via the mounted share in under one second to a user-owned private test-host location; destination hash and size matched. Target path provided privately to the user. Heartbeats covered the Gradle legs, not each setup step.",
+  "type": "receipt",
+  "verdict": "pass-slim-package-and-stage"
+}
