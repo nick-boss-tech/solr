@@ -1,0 +1,65 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-13T03:45:44.193497Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/961b383ac89486a9e16bdb5cd519d67decbcf711/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r1.md",
+  "exclusions": [
+    "No compile, tests, distribution, task-graph proof, Solr service or production-data access."
+  ],
+  "head": "fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+  "id": "collection-index-upgrade-recovery-shell-compile-r1",
+  "job": "collection-index-upgrade-recovery-shell-compile-r1",
+  "legs": [
+    {
+      "command": "test ! -e /tmp/solr-upgrade-recovery-fa547e73",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/961b383ac89486a9e16bdb5cd519d67decbcf711/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r1.md",
+      "exit_code": 0,
+      "name": "scratch absent",
+      "notes": "passed"
+    },
+    {
+      "command": "df -Pk /tmp",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/961b383ac89486a9e16bdb5cd519d67decbcf711/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r1.md",
+      "exit_code": null,
+      "name": "free space inspection",
+      "notes": "Output reported more than 30 GiB; individual exit code was not captured."
+    },
+    {
+      "command": "timeout 90s git --no-pager clone --depth 1 --single-branch --branch collection-index-upgrade-recovery-solr10 https://github.com/nick-boss-tech/solr.git /tmp/solr-upgrade-recovery-fa547e73",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/961b383ac89486a9e16bdb5cd519d67decbcf711/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r1.md",
+      "exit_code": 0,
+      "name": "shallow clone",
+      "notes": "passed"
+    },
+    {
+      "command": "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 rev-parse HEAD",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/961b383ac89486a9e16bdb5cd519d67decbcf711/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r1.md",
+      "exit_code": null,
+      "name": "verify head",
+      "notes": "Output matched pinned head; individual exit code was not captured."
+    },
+    {
+      "command": "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 status --porcelain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/961b383ac89486a9e16bdb5cd519d67decbcf711/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r1.md",
+      "exit_code": null,
+      "name": "verify clean checkout",
+      "notes": "No status output was observed; individual exit code was not captured."
+    },
+    {
+      "command": "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 100s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 :solr:core:compileJava --dry-run",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/961b383ac89486a9e16bdb5cd519d67decbcf711/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r1.md",
+      "exit_code": 124,
+      "name": "compile task graph",
+      "notes": "Timed out while configuring; no complete graph."
+    },
+    {
+      "command": "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 100s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 :solr:core:compileJava",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/961b383ac89486a9e16bdb5cd519d67decbcf711/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r1.md",
+      "exit_code": null,
+      "name": "compile",
+      "notes": "Not run because dry run timed out."
+    }
+  ],
+  "notes": "The dry run timed out after initial dependency acquisition and partial configuration. The scoped Gradle daemon was stopped and its absence checked; scratch retained. Heartbeats were posted before clone and dry run, but not separately for each preceding setup check. Some setup exit codes were not captured individually; output is described without inferring them. A fresh gate is required for any retry.",
+  "type": "receipt",
+  "verdict": "incomplete-timeout"
+}
