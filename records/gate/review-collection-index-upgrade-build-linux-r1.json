@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "c0c9894ac33b15a16ac6a4bd8a6c0829416f1df6",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 6b4d64d4cb93035130b844fc519af2c1bd13a07c && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --dry-run",
+    "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false",
+    "./gradlew :solr:core:test --rerun --no-build-cache --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest",
+    "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false --dry-run",
+    "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false",
+    "git status --porcelain"
+  ],
+  "created_utc": "2026-12-13T03:05:25.931784Z",
+  "environment": "Dedicated isolated Linux build environment with an appropriate JDK (source minimum 21), disk, memory, network for declared build dependencies and Node tooling as required by the source. No Windows Gradle. No production services, credentials, data, or external Solr cluster. Follow live board claim and heartbeat rules. Record host resources, git and Java versions, Gradle wrapper, UI build prerequisites and dependency/setup failures; do not change source or override the version to impersonate a release.",
+  "id": "review-collection-index-upgrade-build-linux-r1",
+  "job": "review-collection-index-upgrade-build-linux-r1",
+  "origin": "https://github.com/nick-boss-tech/solr/blob/59be3e8c918cf2f0ddbce5bb7de1ec6b0f822fc3/reviews/2026-12-12-pr-batch/PR-5406-deep-review.md",
+  "phase": "exact contributor head distribution build and focused tests r1",
+  "requirements": [
+    "Before claiming or running, read the assignment and verify the fork branch and contributor PR https://github.com/apache/solr/pull/5406 head. If either differs, do not silently substitute a head; mark this gate stale and request replacement. Confirm a clean source checkout at the pinned head and record the base and effective Java and tooling versions.",
+    "Build the full runnable distribution and compressed distribution archive from the exact unchanged head with the UI built from source. Capture the task graph first; the standing no-go for Antora and reference-guide tasks applies on Linux too. If the task graph includes any such task, stop that leg and report the blocking task; never run it or silently replace the requested build. Record every command, exit code, timestamps and relevant logs, separating setup failure from source/build failure.",
+    "Locate the actual installed directory and archive, record their filenames, size and SHA-256, verify archive contents and run the packaged bin/solr version command without starting a server. The build identifies as Solr 11.0.0-SNAPSHOT; it is a custom non-release testing artifact, not Solr 10.2. Preserve the archive in an existing approved artifact location if available, and provide a retrievable path and checksum. If no suitable artifact store exists, retain it on the Linux host and explicitly report the distribution retrieval blocker instead of claiming delivery.",
+    "Run both existing focused core tests at this head and record per-class counts, skips, exit status and JUnit evidence. The cloud test simulates an old segment version; a green result is not evidence of a real older-codec migration or production readiness. No new test implementation or source edits are requested.",
+    "Inspect the root-check dry-run graph before running it and stop that leg if it schedules Antora or any reference-guide task. Report exact exclusions, results and source status; do not repair formatting or alter the contributor branch as part of this gate. If a build or test leg fails, preserve its failure and execute independent remaining legs only when their prerequisites are satisfied.",
+    "Do not invoke the unfinished collection-level command or connect to a production environment. Record that collection orchestration and other draft work remain unfinished; this gate is a build and existing-test check, not an online-upgrade, write-safety, production-readiness, or Solr 10 port proof.",
+    "Archive sanitized task graphs, logs, JUnit outputs, checksums, command results and version evidence on the approved code-review evidence branch, then publish the exact-head receipt with a link to the evidence and a separate link or location for the built distribution. Do not commit bulky binary archives to the evidence Git branch unless its established storage policy permits it."
+  ],
+  "source": {
+    "branch": "review-collection-index-upgrade",
+    "head": "6b4d64d4cb93035130b844fc519af2c1bd13a07c",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
