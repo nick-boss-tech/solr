@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+  "commands": [
+    "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 rev-parse HEAD",
+    "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 status --porcelain",
+    "df -Pk /tmp",
+    "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 600s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 --no-daemon --console=plain --max-workers=2 :solr:packaging:installSlimDist :solr:packaging:slimDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --dry-run",
+    "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 600s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 --no-daemon --console=plain --max-workers=2 :solr:packaging:installSlimDist :solr:packaging:slimDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false"
+  ],
+  "created_utc": "2026-12-13T04:26:35.587102Z",
+  "environment": "Verified Linux fixture shell and task-owned checkout/cache from the focused tests. Explicit JDK 21, at most two workers and 600-second foreground timeout. At least 30 GiB available scratch required before each Gradle leg. The shared scratch filesystem reports 100% while retaining over 40 GiB available: slim build is a user-requested limited trial; stop if free space falls below 30 GiB or errors occur. No production or target-host service execution, data or credentials. No Windows Gradle, Antora or reference-guide tasks.",
+  "id": "collection-index-upgrade-recovery-slim-shell-r1",
+  "job": "collection-index-upgrade-recovery-slim-shell-r1",
+  "origin": "https://github.com/nick-boss-tech/solr/tree/72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "phase": "slim distribution packaging on isolated fixture host r1",
+  "requirements": [
+    "Verify fork and checkout both match the pinned head, no tracked edits are present, only task-owned cache is untracked and sufficient disk is free. Inspect the complete successful dry-run graph; stop if it schedules Antora or reference-guide tasks.",
+    "Build only the slim installed distribution and compressed archive with UI built from source. Capture logs, timestamps and exit statuses. No source repair during the gate. If successful, identify actual paths, byte counts, SHA-256 and packaged bin/solr version without starting a Solr service. Verify the archive contains the Solr core and upgrade classes.",
+    "User authorizes staging the test artifact to their test host, not installation or service operation. First verify destination lane, disk, target path absence and source checksum. Prefer the existing mounted home share if writable; use a unique task-owned temporary path, bound the copy to 180 seconds, inspect after any timeout, and verify bytes and SHA-256 on the destination before announcing success. Do not replace any existing file. If transfer cannot complete within three minutes, stop and provide a concrete local/accessible artifact and checksum for the user to transfer through their preferred FTP workflow.",
+    "Archive sanitized build logs, graph, exact package checksums and transfer outcome on the approved code-review branch; post the exact-head receipt. The package is a custom 10.2.0-SNAPSHOT prototype; a build is not proof of safe in-place reindexing or production readiness."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-recovery-solr10",
+    "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
