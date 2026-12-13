@@ -93,8 +93,7 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
       }
     }
     List<Replica> attemptedPolicyChanges = new ArrayList<>();
-    Exception failure = null;
-    Exception cleanupFailure = null;
+    boolean upgradeValidated = false;
     try {
       for (Replica replica : writers) {
         requireUnchangedTopology(collectionName, topology);
@@ -111,24 +110,41 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
       }
       waitForConvergence(context, collectionName, shard.getName(), topology, timeoutSecs);
       results.add("validatedReplicas", shard.getReplicas().stream().map(Replica::getCoreName).toList());
+      upgradeValidated = true;
     } catch (Exception e) {
-      failure = e;
-      throw e;
+      if (attemptedPolicyChanges.isEmpty()) throw e;
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR,
+          "UPGRADEINDEX stopped before validating shard "
+              + shard.getName()
+              + ". An internal request may still be running; merge policies may remain enabled on "
+              + attemptedPolicyChanges.stream().map(Replica::getCoreName).toList()
+              + ". Inspect the core operations and restore policies only after they have stopped.",
+          e);
     } finally {
-      for (Replica replica : attemptedPolicyChanges) {
-        try {
-          send(context, replica, policyParams(replica, "disable"), false);
-        } catch (Exception cleanupError) {
-          if (failure != null) {
-            failure.addSuppressed(cleanupError);
-          } else if (cleanupFailure == null) {
-            cleanupFailure = cleanupError;
-          } else {
-            cleanupFailure.addSuppressed(cleanupError);
+      if (upgradeValidated) {
+        Exception cleanupFailure = null;
+        for (Replica replica : attemptedPolicyChanges) {
+          try {
+            send(context, replica, policyParams(replica, "disable"), false);
+          } catch (Exception cleanupError) {
+            if (cleanupFailure == null) {
+              cleanupFailure = cleanupError;
+            } else {
+              cleanupFailure.addSuppressed(cleanupError);
+            }
           }
         }
+        if (cleanupFailure != null) {
+          throw new SolrException(
+              SolrException.ErrorCode.SERVER_ERROR,
+              "UPGRADEINDEX validated shard "
+                  + shard.getName()
+                  + " but could not restore every temporary merge policy on "
+                  + attemptedPolicyChanges.stream().map(Replica::getCoreName).toList(),
+              cleanupFailure);
+        }
       }
-      if (cleanupFailure != null) throw cleanupFailure;
     }
   }
 
