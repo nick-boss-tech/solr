@@ -1,0 +1,8 @@
+{
+  "author_host": "vm6",
+  "created_utc": "2026-12-13T03:23:13Z",
+  "id": "review-grouping-docvalues-wildcard-linux-r1",
+  "job": "review-grouping-docvalues-wildcard-linux-r1",
+  "note": "Released after filing the receipt and changes-needed report. Six gate legs: head clean exit 0; contributor test at head 51d715de seed 5435DEC12 exit 0 (3 tests, 0 failures); base clean exit 0; base probe 5ecca7a5 seed 5435DEC13 exit 1; head probe 51d715de same seed exit 1; both trees clean after probe removal exit 0. Recorded finding: the patch fixes distributed grouped search when fl names the docValues-only uniqueKey explicitly, but fl=* and omitted fl still fail at StoredFieldsShardResponseProcessor.process:50 in the supported useDocValuesAsStored=false configuration, because StoredFieldsShardRequestFactory omits fl=id when returnsField(id) is true under wildcard. The contributor test misses it by looping only fl=id and fl=* with useDocValuesAsStored defaulting to true. Regular-search wildcard/omitted NPEs are preexisting at base. Probe, schema, logs, JUnit XML, shard-request evidence and checksums archived at records/evidence/review-grouping-docvalues-wildcard-linux-r1-evidence.tar.gz (commit c9dc62e75749, SHA-256 a27bed8e). No production patch, no PR, no upstream write.",
+  "type": "release"
+}
