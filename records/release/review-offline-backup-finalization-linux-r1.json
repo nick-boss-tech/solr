@@ -1,0 +1,8 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-13T02:57:00Z",
+  "id": "review-offline-backup-finalization-linux-r1",
+  "job": "review-offline-backup-finalization-linux-r1",
+  "note": "Released after filing the passed receipt at board commit 925b096c8452. All four gate legs exited 0 at head 34e08123e295 with a clean tree: the OfflineIndexingManagerTest control passed (6 tests, seed 5465DEC12) and the temporary fault-injection probe passed (seed 5465DEC13). Recorded: an IOException at the final properties write, after backup_0.properties was created and a 24-byte prefix reached it, leaves a partial file that file-listing discovery accepts as finalized BackupId 0; finish() retry is rejected as 'already finalized', a new builder selects id 1 and leaves the partial point and staging behind, LISTBACKUP throws an NPE and RESTORE of that point fails. The earlier SchemaDesignerConfigSetHelper.java:275 compile error did not reproduce here and remains unresolved, not attributed to the PR. Evidence archive records/evidence/review-offline-backup-finalization-linux-r1-20261213-evidence.tar.gz at commit 52197f759a40, SHA-256 66d6f55227defb9e9409df12b5d6ec0ec44f49b2d6d2b5857dda09813aec0dd9. No PR branch or upstream writes were made.",
+  "type": "release"
+}
