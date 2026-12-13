@@ -1,0 +1,76 @@
+{
+  "author_host": "vm5",
+  "created_utc": "2026-12-13T04:50:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/e1ff750ddc3e372d501a331e782e18a9ba6662f8/records/evidence/review-collection-index-upgrade-build-linux-r1-evidence.tar.gz (SHA-256 a256141d5c93c9a22edd4b59f407b8f78527c0ed4d1b41d37809575073835375)",
+  "exclusions": [
+    "Distribution delivery: no approved remote artifact store is configured for this job, and the 274 MB archive exceeds the git per-file limit, so it is retained on the Linux host at /workspace/artifacts/review-collection-index-upgrade-build-linux-r1/solr-11.0.0-SNAPSHOT.tgz with a .sha256 sidecar. Retrieval from another host is blocked and delivery is not claimed.",
+    "Version scope: the build is Solr 11.0.0-SNAPSHOT, a custom non-release testing artifact, not a Solr 10.2 build. Collection-level orchestration and other draft work remain unfinished.",
+    "Test scope: UpgradeCoreIndexCloudTest simulates an older segment version by reflecting on SegmentInfo.minVersion (Version.LATEST.major - 1). Green is not evidence of a real older-codec migration, write safety, production readiness, or an online-upgrade proof.",
+    "Root check: command 6 was not run because its graph schedules reference-guide tasks; this is the gate's required stop, not a pass or a source failure.",
+    "No collection-level command was invoked; no production system, credentials, or external cluster was contacted; no source change, version override, formatting repair, or branch alteration was made; no PR comment or upstream write was made."
+  ],
+  "head": "6b4d64d4cb93035130b844fc519af2c1bd13a07c",
+  "id": "review-collection-index-upgrade-build-linux-r1-receipt",
+  "job": "review-collection-index-upgrade-build-linux-r1",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 6b4d64d4cb93035130b844fc519af2c1bd13a07c && test -z \"$(git status --porcelain)\"",
+      "evidence": "Fresh isolated worktree /workspace/worktrees/gate-collection-build at the pinned fork head; empty porcelain at 2026-12-13T03:53Z. Fork branch review-collection-index-upgrade and apache/solr#5406 head both equal the pin before and after the run. Base c0c9894ac33b15a16ac6a4bd8a6c0829416f1df6 is an ancestor. JVM 21.0.12.1+1, git 2.34.1, Gradle wrapper 9.7.0, Node 22.24.0/npm 10.9.9 (leg1/env.txt).",
+      "exit_code": 0,
+      "name": "pinned-head-clean-tree",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --dry-run",
+      "evidence": "127 task lines, 4 actionable tasks. Zero Antora and zero reference-guide tasks; leg allowed to run. 03:54:28Z-04:01:04Z (legA/dryrun.log, graph-summary.txt, graph-packaging.txt).",
+      "exit_code": 0,
+      "name": "dist-task-graph-dry-run",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false",
+      "evidence": "BUILD SUCCESSFUL, 04:05:08Z-04:23:34Z. UI built from source (log: 'Solr Admin UI: building from source (solr.ui.buildFromSource=true)'; wasm UI assets present in the installed webapp). No source edits (legB/build.log, build-meta.txt).",
+      "exit_code": 0,
+      "name": "full-distribution-build",
+      "status": "passed"
+    },
+    {
+      "command": "locate install dir + archive; sha256; tar listing; bin/solr version",
+      "evidence": "Install dir solr/packaging/build/solr-11.0.0-SNAPSHOT (320,617,697 bytes, 1,861 files). Archive solr/packaging/build/distributions/solr-11.0.0-SNAPSHOT.tgz, 273,878,661 bytes, SHA-256 535eefaeccceed5f0fe638693424b88e27ce4ada8a097fcadb4a268a5d980418, 1,953 entries with bin/solr, server/start.jar and server/solr-webapp/webapp/index.html. Packaged bin/solr version -> 'Client version: 11.0.0', exit 0, no server started. Full identity is 11.0.0-SNAPSHOT (install dir and all component jars carry -SNAPSHOT) (legC/).",
+      "exit_code": 0,
+      "name": "artifact-inspection-and-version",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest",
+      "evidence": "BUILD SUCCESSFUL, 04:32:13Z-04:37:47Z, seed A2596CB6A81E07F4. UpgradeCoreIndexActionTest tests=10 failures=0 errors=0 skipped=0 (28.8s); UpgradeCoreIndexCloudTest tests=10 failures=0 errors=0 skipped=0 (47.8s). JUnit XML and per-class listing in legD/.",
+      "exit_code": 0,
+      "name": "focused-core-tests",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false --dry-run",
+      "evidence": "Graph captured (787 task lines) but schedules 25 :solr:solr-ref-guide:* tasks despite -x (collectJarInfos, validateJarChecksums, validateJarLicenses, licenses, ecjLintMain, validateSourcePatterns, compileJava, processResources, classes, ecjLintTest, ecjLint, forbiddenApisMain, compileTestJava, copySolrjTestResources, processTestResources, testClasses, forbiddenApisTest, forbiddenApis, renderJavadoc, javadoc, rat, spotlessJava, spotlessJavaCheck, spotlessCheck, validateLogCalls). Per requirement 5 the leg is stopped and the blocking tasks reported; no Antora task was present (legE/).",
+      "exit_code": 0,
+      "name": "root-check-dry-run",
+      "status": "stopped"
+    },
+    {
+      "command": "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false",
+      "evidence": "Deliberately not executed because the dry-run graph schedules reference-guide tasks (see root-check-dry-run). Not a failure and not silently substituted.",
+      "exit_code": null,
+      "name": "root-check",
+      "status": "not_run"
+    },
+    {
+      "command": "git status --porcelain",
+      "evidence": "0 porcelain lines at head 6b4d64d4cb93035130b844fc519af2c1bd13a07c, 2026-12-13T04:42:28Z. Source untouched (legF/status.txt).",
+      "exit_code": 0,
+      "name": "final-clean-tree",
+      "status": "passed"
+    }
+  ],
+  "notes": "Distribution location (host retention, not a remote store): /workspace/artifacts/review-collection-index-upgrade-build-linux-r1/solr-11.0.0-SNAPSHOT.tgz (273,878,661 bytes, SHA-256 535eefaeccceed5f0fe638693424b88e27ce4ada8a097fcadb4a268a5d980418). Evidence archive holds sanitized task graphs, build/test logs, JUnit XML, checksums, version probes and command results. Build and focused-test legs passed at the exact pinned head; the root-check leg is reported stopped per the standing reference-guide no-go.",
+  "type": "receipt",
+  "verdict": "partial"
+}
