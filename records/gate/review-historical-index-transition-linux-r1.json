@@ -1,0 +1,33 @@
+{
+  "author_host": "windows-codex",
+  "base": "e62cb3b65f979f17ad988a11542e7a21d42244bc",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = e62cb3b65f979f17ad988a11542e7a21d42244bc && test -z \"$(git status --porcelain)\"",
+    "python3 .gate-probe/upgrade_release_probe.py prepare",
+    "python3 .gate-probe/upgrade_release_probe.py create-old-index",
+    "python3 .gate-probe/upgrade_release_probe.py test-old-segments",
+    "python3 .gate-probe/upgrade_release_probe.py upgrade-on-nine",
+    "python3 .gate-probe/upgrade_release_probe.py test-upgraded-segments",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-13T02:26:21Z",
+  "environment": "Linux, isolated fresh checkout of the pinned 9.11.0 source release and loopback-only synthetic standalone Solr cores. Use JDKs supported by each tested release. Sequential legs, heartbeat before each. After leg 1 create an uncommitted .gate-probe/upgrade_release_probe.py with the phases named in commands; archive its exact source and SHA-256. Obtain official Apache release binaries for Solr 8.11.4, 9.10.1, 9.11.0, 10.0.0 and 10.1.0; verify official SHA-512 and record artifact URLs, hashes and effective JDK before execution. Use no external cluster, production configuration, data, credentials, or writes. Keep each case in a separate temporary directory and stop all servers after each phase. Archive all diagnostics then remove .gate-probe before final clean check. A failure to obtain or validate an artifact blocks affected legs; report rather than substitute builds.",
+  "id": "review-historical-index-transition-linux-r1",
+  "job": "review-historical-index-transition-linux-r1",
+  "origin": "https://github.com/nick-boss-tech/solr/blob/59be3e8c918cf2f0ddbce5bb7de1ec6b0f822fc3/reviews/2026-12-12-pr-batch/PR-5406-deep-review.md",
+  "phase": "released-version compatibility probe r1",
+  "requirements": [
+    "Create a tiny synthetic 8.11.4 standalone core and documents; commit and record creation major, each actual segment version, document IDs and stored values. Preserve an immutable snapshot. Show that the 8-created index opens on 9.10.1 and 9.11.0 before modification.",
+    "Use independent clones of the unchanged old-segment snapshot for actual Solr 10.0.0 and 10.1.0 startup attempts. Record core load status, errors, underlying Lucene version and relevant segment metadata. Do not assume either expected outcome.",
+    "On a separate copy, start 9.11.0 and run the RELEASED CoreAdmin UPGRADEINDEX on the standalone core. Verify the API response, every old-format segment is gone, document IDs and recoverable stored values match, and metadata including createdVersionMajor and segment versions is captured. Stop cleanly and snapshot the result; do not assert the creation major changes.",
+    "Attempt to open separate identical upgraded snapshots on Solr 10.0.0 and 10.1.0. Record startup/core load, original creation major, segment versions, document IDs and values and logs. This compares the release boundary, not a proposed production rollout. Preserve exact controls and checksums.",
+    "Use actual release binaries and actual historical codecs, not reflected or edited minVersion metadata. A startup or download failure is not evidence of the hypothesized version behavior unless its cause is established. If the old-version snapshot cannot be built or upgrade does not remove old segments, stop dependent legs and report why.",
+    "Archive probe source/checksum, distribution verification, versions/JDK, per-leg command and exit code, logs, index metadata and observed responses on the approved code-review evidence branch. No real document contents or internal operational details. These standalone fixture results do not demonstrate PR 5406 collection orchestration, production schema preservation, or concurrent-write safety."
+  ],
+  "source": {
+    "branch": "review-historical-index-transition",
+    "head": "e62cb3b65f979f17ad988a11542e7a21d42244bc",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
