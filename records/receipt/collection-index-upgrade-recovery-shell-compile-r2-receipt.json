@@ -1,0 +1,51 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-13T03:50:00.912427Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/4d00fedc55c64f66aa63de578b36f928d8ac5615/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r2.md",
+  "exclusions": [
+    "No tests, packaged distribution, runtime Solr exercise, error-prone validation or production-data access."
+  ],
+  "head": "fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+  "id": "collection-index-upgrade-recovery-shell-compile-r2",
+  "job": "collection-index-upgrade-recovery-shell-compile-r2",
+  "legs": [
+    {
+      "command": "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 rev-parse HEAD",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/4d00fedc55c64f66aa63de578b36f928d8ac5615/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r2.md",
+      "exit_code": 0,
+      "name": "verify head",
+      "notes": "Preflight output matched the head; post-build recheck recorded exit 0."
+    },
+    {
+      "command": "git --no-pager -C /tmp/solr-upgrade-recovery-fa547e73 status --porcelain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/4d00fedc55c64f66aa63de578b36f928d8ac5615/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r2.md",
+      "exit_code": 0,
+      "name": "verify source status",
+      "notes": "Only task-owned cache was untracked; post-build recheck recorded exit 0."
+    },
+    {
+      "command": "df -Pk /tmp",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/4d00fedc55c64f66aa63de578b36f928d8ac5615/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r2.md",
+      "exit_code": 0,
+      "name": "free space",
+      "notes": "More than 30 GiB before each build leg; post-build recheck recorded exit 0."
+    },
+    {
+      "command": "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 300s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 --no-daemon --console=plain :solr:core:compileJava --dry-run",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/4d00fedc55c64f66aa63de578b36f928d8ac5615/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r2.md",
+      "exit_code": 0,
+      "name": "compile task graph",
+      "notes": "Completed successfully; no Antora or reference-guide tasks in graph."
+    },
+    {
+      "command": "env JAVA_HOME=/usr/lib/jvm/java-21-openjdk GRADLE_USER_HOME=/tmp/solr-upgrade-recovery-fa547e73/.gate-gradle timeout 300s /tmp/solr-upgrade-recovery-fa547e73/gradlew -p /tmp/solr-upgrade-recovery-fa547e73 --no-daemon --console=plain :solr:core:compileJava",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/4d00fedc55c64f66aa63de578b36f928d8ac5615/reviews/2026-12-12-pr-batch/index-upgrade-recovery-shell-compile-r2.md",
+      "exit_code": 0,
+      "name": "core compilation",
+      "notes": "BUILD SUCCESSFUL; Error Prone skipped outside CI."
+    }
+  ],
+  "notes": "Java 21 and an isolated checkout. The dry run and compile were bounded and returned 0. Setup checks produced the expected preflight output; explicit individual exit codes were captured in a post-build recheck. Heartbeats were posted before each Gradle leg but not before each individual setup check. The first cold-cache gate timed out and is separately recorded.",
+  "type": "receipt",
+  "verdict": "pass-compile-only"
+}
