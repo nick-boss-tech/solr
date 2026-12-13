@@ -11,3 +11,5 @@ Snapshot: GitHub's newest-first open PR list, 25 results, fetched on December 13
 Prior review records have their own reviewed heads and scopes; their existence does not establish that today's heads or all later changes have been reviewed. This batch did not submit a GitHub review or comment. The only new question is the merge-conflict signal coverage in PR 5496; it is an operational choice rather than a demonstrated blocker. Both new reviews are static, and no local tests or builds were run.
 
 Evidence snapshots for both new reviews are under `evidence/`. Archived earlier local-only material is under [December 7](../2026-12-07-pr-batch/) and [historical local snapshots](../historical-local-snapshots-2026-12-13/).
+
+A [second premise pass](workflow-reviews-second-pass.md) narrowed the PR 5496 merge-conflict observation and confirmed the no-actionable-finding conclusion for PR 5497.

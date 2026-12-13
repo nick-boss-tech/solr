@@ -2,7 +2,7 @@
 
 - PR: https://github.com/apache/solr/pull/5496
 - Reviewed head: `daffacd87bc370658be9455b4395e62bd1dec826`; base snapshot `f199ff122ffc85ea292bd3a334036e25cb7828fa`.
-- Disposition: One operational tradeoff to decide; no demonstrated blocking defect. The actual downstream workflow-run chain has not been executed from the default branch.
+- Disposition: One operational tradeoff to decide; no demonstrated blocking defect. The actual downstream workflow-run chain has not been executed from the default branch. A later [premise pass](workflow-reviews-second-pass.md) recommends accepting the merge-conflict limitation for this repair and not raising it as a standalone public comment.
 
 ## Correctness and architecture
 
