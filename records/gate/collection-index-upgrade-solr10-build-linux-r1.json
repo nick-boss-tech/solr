@@ -1,0 +1,39 @@
+{
+  "author_host": "windows-codex",
+  "base": "a030de1608ca3b2f8eb61dd946064b3d89debb22",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 0757b803c13e68a9f8fba5780d15333eae116298 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:compileJava --dry-run",
+    "./gradlew :solr:core:compileJava",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --dry-run",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest",
+    "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --dry-run",
+    "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false",
+    "./gradlew tidy --dry-run",
+    "./gradlew tidy",
+    "git diff --exit-code && git diff --cached --exit-code && test -z \"$(git status --porcelain)\"",
+    "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false --dry-run",
+    "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false"
+  ],
+  "created_utc": "2026-12-13T03:30:31.801700Z",
+  "environment": "Dedicated isolated Linux checkout, JDK and tooling supported by the source, sufficient disk and memory, network for declared dependencies. No production cluster, data or credentials; no Windows Gradle. Observe board claim and per-leg heartbeat rules. Record exact JDK, Gradle wrapper, UI prerequisites, commands and versions.",
+  "id": "collection-index-upgrade-solr10-build-linux-r1",
+  "job": "collection-index-upgrade-solr10-build-linux-r1",
+  "origin": "https://github.com/apache/solr/pull/5406",
+  "phase": "Solr 10 port compile, package and existing core tests r1",
+  "requirements": [
+    "Verify the pinned fork ref, current claim and a clean checkout. Do not silently replace the head if the branch moves; report a stale gate. The source is an experimental Solr 10.2.0-SNAPSHOT port, not a released binary.",
+    "Before each Gradle leg inspect its task graph; the standing prohibition on Antora and reference-guide tasks applies to Linux. If a graph schedules either, stop that leg and report the blocking tasks; do not run them or silently adjust exclusions. Capture task graphs, command lines, start/end times, exit codes, logs and setup errors. Run only independent legs after a failed prerequisite.",
+    "Run both existing named core suites, preserving JUnit XML, per-class counts and skips. The cloud test simulates old segment metadata. These tests do not exercise the new collection coordinator, real Lucene 9 files, concurrency end to end, interrupted internal async operations or merge-policy ownership.",
+    "Produce a full installed distribution and compressed archive with the UI built from source. Record actual paths, sizes, SHA-256, archive contents and packaged bin/solr version without launching a server. Preserve the non-release binary in approved retrievable storage if possible; if unavailable, retain on host and report the retrieval blocker.",
+    "Run tidy only after its task graph passes the no-Antora/ref-guide check. If tidy changes tracked source, archive its patch on the approved evidence branch and report a formatting repair required; do not alter or push the source branch and do not claim that the modified tree proves this head. Run root check only on an unchanged pinned checkout and record all exclusions.",
+    "This gate is only compile/package and existing core proof. Do not execute UPGRADEINDEX on a production cluster. Before any production consideration a separate test phase must exercise the collection command with genuine Lucene 9 segments, NRT/TLOG/PULL replicas, concurrent full and in-place writes and deletes, schema reconstruction, restart, leader changes, failed internal async requests, merge-policy ownership and cleanup, and independent per-replica segment and document validation.",
+    "Publish sanitized task graphs, build logs, JUnit, checksums and version evidence to the approved code-review evidence branch, then write the exact-head receipt with all leg outcomes, skipped work, evidence links and distribution location. A failure or missing proof is not a pass."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-solr10",
+    "head": "0757b803c13e68a9f8fba5780d15333eae116298",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
