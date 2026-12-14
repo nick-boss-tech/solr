@@ -1,5 +1,7 @@
 # PR 5328 review
 
+The [second pass and revised drafts](PR-5328-second-pass.md) supersede the initial review's transformer severity and comment wording. The findings below record the first pass.
+
 **Verdict: needs changes.** Handler CI fails at the reviewed head. Raw-vector fetching also misses a transformer field-loading requirement, and the previously reported RealTime Get copy-target discrepancy remains open. The `indexed=false` query contract needs a decision before the retrieval-only configuration is documented as supported.
 
 ## Reviewed revision
@@ -54,20 +56,4 @@ The guide documents no graph construction. It does not settle whether a raw-only
 
 ## Inline comment drafts
 
-### `SolrDocumentFetcher.java` line 795
-
-> 🤖 *AI text below* 🤖
->
-> Could this honor `loadsAllFields()`? With an explicit `fl` such as `id,related:[subquery]`, the transformer requests the whole document for its `row.*` parameters, but `getLuceneFieldNames()` can still contain only the explicit load names. That leaves a raw-only vector out of the transformer's input unless it is listed in the response. A regression check could assert that the transformer receives the vector while the outer response still filters it out.
-
-### `SchemaField.java` line 500
-
-> 🤖 *AI text below* 🤖
->
-> The handler CI job fails in `TestFieldResource.testGetField` because `showDefaults=true` now adds `useRawVectorsAsStored=false` to the ordinary text field response. Could we expose this vector-only default on dense vector fields, or assert the new response shape if it is deliberate for every field? [Handler CI](https://github.com/apache/solr/actions/runs/49260443436/job/151554058191)
-
-### `DenseVectorField.java` line 464
-
-> 🤖 *AI text below* 🤖
->
-> What should `{!knn}` do when `indexed=false` and raw retrieval selects the flat codec? With the default type algorithm the parser still admits the query. Lucene can score the raw vector via the exact path with a selective prefilter, while the unfiltered path asks the flat reader to collect approximate neighbors and gets none. Could the parser check the effective field configuration, or explicitly support exact search for both cases if that is intended?
+See the [current drafts and disposition](PR-5328-second-pass.md#revised-drafts). The [original drafts](https://github.com/nick-boss-tech/solr/blob/c3994ed189d3999156fe104157c7d1781f492255/reviews/2026-12-14-pr-batch/PR-5328-review.md#inline-comment-drafts) are preserved in the first-pass commit.
