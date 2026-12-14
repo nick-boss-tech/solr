@@ -1,0 +1,63 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-14T19:40:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/b3c581d0f5611adaf63183b1ffddf6952aecbab9/records/evidence/shard-term-product-refresh-linux-r2-20261214-evidence.tar.gz (SHA-256 3fb908549f2b570f076a65066f5b31d19dbb327a7afe07bec76610f1ad72db9b, re-downloaded and verified)",
+  "head": "b001e622941cf49741e0dde9f216e6031562cd64",
+  "base": "42ce56ffc1997f1d09ed4dfc90c72b946c263f3d",
+  "id": "shard-term-product-refresh-linux-r2-20261214-receipt",
+  "job": "shard-term-product-refresh-linux-r2-20261214",
+  "legs": [
+    {
+      "name": "exact-head-and-base-clean",
+      "command": "test \"$(git -C head rev-parse HEAD)\" = b001e622941cf49741e0dde9f216e6031562cd64 && test -z \"$(git -C head status --porcelain)\"; same for base = 42ce56ffc1997f1d09ed4dfc90c72b946c263f3d; verify live fork and PR refs",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "Fresh isolated worktrees /workspace/gates/shard-term-product-r2-{base,head}. Both trees clean (status --porcelain empty) at their exact heads; base is an ancestor of head. At start and finish, fork refs/heads/solr-18748-zkshardterms-test-hardening-main and apache/solr PR 5491 head both resolved to b001e622941cf49741e0dde9f216e6031562cd64. Source checksums archived in source-checksums.txt; ZkShardTerms.java 3ccb0d73...f8432 at head versus 4d809583...5bdf at base."
+    },
+    {
+      "name": "head-original-seed-testSetHighestTerms",
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=6B2D327C98F82C5A:20E5A930D3FBDFD5 --tests org.apache.solr.cloud.ZkShardTermsTest.testSetHighestTerms",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "BUILD SUCCESSFUL in 6m 03s. Log randomization seed 6B2D327C98F82C5A:20E5A930D3FBDFD5. Fresh XML: 1 test, 0 failures, 0 errors, 0 skipped, 12.399s class time, testSetHighestTerms 1.361s. Log leg2.log, XML leg2-xml/, task-graph dry run leg2-dryrun.log. Passing this seed does not independently reproduce or disprove the original flake."
+    },
+    {
+      "name": "head-full-ZkShardTermsTest",
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=18748DEC14 --tests org.apache.solr.cloud.ZkShardTermsTest",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "BUILD SUCCESSFUL in 6m 14s. Seed 18748DEC14. Fresh XML: 10 tests, 0 failures, 0 errors, 0 skipped, 34.145s. All ten methods ok: testCoreTermWatcher, testRaceConditionOnUpdates, testRegisterTerm, testCoreRemovalWhileRecovering, testReplicaCanBecomeLeader, testSetHighestTerms, testParticipationOfReplicas, testSetTermEqualsToLeader, testRecoveringFlag, testSetTermToZero. Log leg3.log, XML leg3-xml/, dry run leg3-dryrun.log."
+    },
+    {
+      "name": "base-stale-view-negative",
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=18748DEC14 --tests org.apache.solr.cloud.ShardTermsRefreshGateTest (probe installed identically in base and head)",
+      "exit_code": 1,
+      "status": "expected-negative-passed",
+      "evidence": "Deliberate nonzero, accepted as negative evidence because the controlled precondition and the asserted outcome are both demonstrated. Precondition printed: localSize=2, staleVersion=2, zkVersion=4, zkTerms={leader=0, replica1=0, replica3=0, replica2=0}, replica2Eligible=true (a genuine earlier local snapshot captured before replica2/replica3 registration, reinstalled on the same leader object by reflection; ZooKeeper independently held all four terms). After ensureHighestTerms: zkVersionBefore=4, zkVersionAfter=4, terms unchanged. Failure is the intended assertion 'ensureHighestTerms must write a refreshed view (zk version 4 -> 4)' at ShardTermsRefreshGateTest.java:121, a single java.lang.AssertionError, no setup or timeout failure and no ObjectTracker cascade. Probe source and overlay hashes in probe-overlay/, log leg4-base.log, XML leg4-xml/."
+    },
+    {
+      "name": "head-stale-view-positive",
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=18748DEC14 --tests org.apache.solr.cloud.ShardTermsRefreshGateTest",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "Same probe, seed and injection as the base leg. Identical precondition printed: localSize=2, staleVersion=2, zkVersion=4, all four terms in ZooKeeper, replica2Eligible=true. After ensureHighestTerms: zkVersionBefore=4, zkVersionAfter=5, zkTermsAfter={leader=1, replica1=1, replica3=0, replica2=0}, FINAL replica2Eligible=false. 1 test, 0 failures, 0 errors, 0 skipped, 8.079s. Log leg5-head.log, XML leg5-xml/."
+    },
+    {
+      "name": "head-tidy-and-core-check",
+      "command": "./gradlew tidy :solr:core:check -x test -x :solr:solr-ref-guide:tidy -x :solr:solr-ref-guide:spotlessJava -x :solr:solr-ref-guide:spotlessJavaApply -x :solr:solr-ref-guide:spotlessApply (after dry-run task-graph inspection)",
+      "exit_code": 0,
+      "status": "passed-with-reported-exclusions",
+      "evidence": "First dry run (leg6a-dryrun-blocked.log) showed :solr:solr-ref-guide:tidy and three spotless tasks in the root tidy graph, so the leg was stopped by the no-reference-guide rule. The four tasks were excluded explicitly and recorded, not hidden; the second dry run (leg6b-dryrun.log) has zero antora/reference-guide/ref-guide matches. Actual run BUILD SUCCESSFUL in 4m 16s; log leg6.log. git diff --exit-code HEAD returned 0; both trees 0 porcelain lines (leg6-status.txt, leg6-base-status.txt). No source or formatting changes were made by tidy."
+    },
+    {
+      "name": "final-refs-checksums-and-clean-tree",
+      "command": "git rev-parse HEAD and git status --porcelain in both worktrees; git ls-remote fork; PR 5491 head API read; sha256sum product files",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "Both trees still clean at their exact pinned heads. Fork ref and PR head unchanged at b001e622941cf49741e0dde9f216e6031562cd64. final-refs.txt and source-checksums.txt archived. All probe files removed from both trees before leg 6."
+    }
+  ],
+  "type": "receipt",
+  "verdict": "passed",
+  "notes": "Matched controlled result: with the same injected realistic stale view (local 2 keys at version 2, ZooKeeper 4 keys at version 4), base 42ce56ff performed no write (version 4 -> 4) and left replica2 eligible, failing the expected write assertion, while head b001e622 wrote version 4 -> 5 with leader=1 and replica1=1 and made replica2 ineligible. This supports the product-side refreshTerms() call in ensureHighestTerms as the mechanism that prevents the silent no-op at this head. It does not assert the cause of the original CI flake: that run's local view and null return were not observed, and the probe's stale state was installed by reflection rather than produced by a naturally delayed watcher. All probe objects used one shared ZooKeeper client session, so the experiment does not demonstrate multi-session ensemble read freshness, and refreshTerms() uses getData without sync, so ZooKeeper reads need not be linearizable; no complete stale-read guarantee is claimed. Passing tests do not prove production incidence or all concurrent registration cases. One Linux aarch64 host on Temurin 21.0.12.1+1. Leg 6 excluded four :solr:solr-ref-guide tidy/spotless tasks under the gate's no-reference-guide rule; no Antora task was present. No PR branch changes or upstream writes were made, and no PR description or comment was edited."
+}
