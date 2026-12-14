@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "42ce56ffc1997f1d09ed4dfc90c72b946c263f3d",
+  "commands": [
+    "verify clean exact head b001e622941cf49741e0dde9f216e6031562cd64 and live fork/PR refs; verify clean exact base 42ce56ffc1997f1d09ed4dfc90c72b946c263f3d",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=6B2D327C98F82C5A:20E5A930D3FBDFD5 --tests org.apache.solr.cloud.ZkShardTermsTest.testSetHighestTerms",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=18748DEC14 --tests org.apache.solr.cloud.ZkShardTermsTest",
+    "install identical temporary controlled stale-local-view probe in both checkouts; archive overlay and checksums; run ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=18748DEC14 --tests org.apache.solr.cloud.ShardTermsRefreshGateTest at base then head",
+    "remove probe and restore both checkouts; ./gradlew tidy :solr:core:check -x test on head after inspecting task graphs; git diff --exit-code HEAD and test -z \"$(git status --porcelain)\" in both checkouts"
+  ],
+  "created_utc": "2026-12-14T16:56:00Z",
+  "environment": "Linux, JDK 21, fresh isolated base and head checkouts and disposable test services. A prior r1 claim lapsed without release and its worker may still be running; do not touch its checkout or release its claim. Use the host's build lock; heartbeat before each leg. Verify live fork and PR heads at start and finish; report a changed head, do not retarget. Before each Gradle invocation inspect the task graph; if it schedules Antora or reference-guide tasks stop that leg and report the blocker. No upstream writes, production cluster, real user data or source-branch pushes.",
+  "id": "shard-term-product-refresh-linux-r2-20261214",
+  "job": "shard-term-product-refresh-linux-r2-20261214",
+  "origin": "PR 5491 source changed from test-side refresh 42ce56ff to product-side refresh b001e622; prior mechanism report https://github.com/nick-boss-tech/solr/blob/470f0b759b212571fa5ae8499fef26dc5ee46eca/reviews/2026-12-13-shard-term-flake-review.md",
+  "phase": "production-fix verification r2",
+  "requirements": [
+    "The PR and fork must still point to b001e622941cf49741e0dde9f216e6031562cd64; base 42ce56ffc1997f1d09ed4dfc90c72b946c263f3d is an ancestor. Capture clean trees, host, JDK and commands. Run original-seed test and entire current-head class independently, save fresh per-class XML and logs, report counts and skips. Distinguish author-reported stress from independent evidence.",
+    "For controlled proof use an identical temporary test-only probe against the real ensureHighestTerms API on both snapshots, independent of testSetHighestTerms and its base-only explicit refresh. Register at least leader, selected replica and two non-selected replicas in disposable ZooKeeper; let watcher events settle; prove ZooKeeper state/version includes all four, then install by reflection the same realistic older local snapshot missing all non-selected replicas on the same leader object. Record local and ZK versions before/after, actual term write, and whether the non-selected replica is ineligible. Use same code, setup and seed. On base require the controlled precondition and expected no-write failure; on head require a refreshed view, actual write and expected outcome. Expected failure is valid only if it is the asserted outcome, not setup/timeout. Restore and archive all temporary changes. Continue to head even after a demonstrated expected base failure.",
+    "Distinguish a local watcher-cache delay from ZooKeeper returning an old cross-client read. All tests using a shared ZooKeeper client session do not demonstrate multi-session ensemble read freshness. The change uses getData without sync; ZooKeeper reads need not be linearizable. Do not assert a complete stale-read guarantee. If a safe controlled stale-read injection or multi-server ensemble is feasible, investigate and report its exact setup and controls separately; artificial returned data is not proof of real ensemble occurrence. This optional investigation must not block the required matched proof. Do not prescribe sync as a strict linearizability guarantee or claim a production incident.",
+    "Run head tidy and core check only if their dry-run graphs obey the no-Antora/no-reference-guide rule; report excluded or blocked tasks rather than silently adjusting. Verify both trees clean and HEADs unchanged after cleanup. If fixture or test setup fails, classify as inconclusive; do not silently rerun product failures.",
+    "Archive exact probe source, overlay hashes, each leg's original XML and logs, environment, precondition evidence, commands and exit codes in a shareable checksum-verified archive. Post receipt and release on coordination-v3 with exact head and note that prior r1 claim may still have a worker. Passing tests do not prove the original uninstrumented CI failure's precise local view, production incidence, or all concurrent registration cases."
+  ],
+  "source": {
+    "branch": "solr-18748-zkshardterms-test-hardening-main",
+    "head": "b001e622941cf49741e0dde9f216e6031562cd64",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
