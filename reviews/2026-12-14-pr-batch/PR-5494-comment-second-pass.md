@@ -2,9 +2,11 @@
 
 PR: https://github.com/apache/solr/pull/5494
 
-Current head inspected: `38f7d37429b5ff32c61f03f809084e2f0e8dd9c1`; base: `b0bfef80742599c60c92037535873ca545bfa8b3`. Proposed inline anchor: `solr/solrj/src/java/org/apache/solr/client/solrj/response/schema/SchemaResponse.java:48`, the changed Javadoc suggesting a replace. No upstream comment has been posted or staged.
+Current head inspected: `38f7d37429b5ff32c61f03f809084e2f0e8dd9c1`; base: `b0bfef80742599c60c92037535873ca545bfa8b3`. Inline anchor: `solr/solrj/src/java/org/apache/solr/client/solrj/response/schema/SchemaResponse.java:48`, the changed Javadoc suggesting a replace.
 
-## Prepared comment
+## Published comment
+
+On 2026-12-14 at 15:35:59 UTC, Nick authorized submission of the text below. GitHub stored it in [review 6333803722](https://github.com/apache/solr/pull/5494#pullrequestreview-6333803722), state `COMMENTED`, as [inline comment 4915547601](https://github.com/apache/solr/pull/5494#discussion_r4915547601) on line 48 at head `38f7d37429b5ff32c61f03f809084e2f0e8dd9c1`. The review and comment were independently read back; body, author, path, line and review association matched the submission.
 
 🤖 *AI text below* 🤖
 
