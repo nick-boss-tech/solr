@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 67b47ef32fbd67f2f6b89d041b3f0f5868051228 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy --dry-run",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD -- && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --dry-run",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest",
+    "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false --dry-run",
+    "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-14T16:17:00Z",
+  "environment": "Isolated dedicated Linux checkout, supported JDK 21 and sufficient memory/disk, no production Solr or data. Verify fork ref and exact clean checkout before claiming; claim and heartbeat before each leg, serialize all Gradle use. No Windows Gradle, Antora or reference-guide site, link or CLI documentation tasks. Inspect each dry-run graph first and stop if it schedules prohibited tasks. The historical tidy dry run included reference-guide formatter hooks only, not guide site tasks; report exact graph and distinguish formatter hooks. Save the original focused-test XML immediately before any later invocation. Stop and record any tidy/source change; never commit, push or silently absorb a repair. Root check excludes tests and :solr:solr-ref-guide:check and is not unrestricted. Capture per-leg logs and exact exit status, use a separate pinned evidence archive with checksum, and clean up only task-owned resources.",
+  "id": "collection-index-upgrade-format-linux-r1-20261214",
+  "job": "collection-index-upgrade-format-linux-r1-20261214",
+  "origin": "Separate repair of formatting failure recorded in collection-index-upgrade-solr10-build-linux-r1, now applied to later recovery head; does not replace the existing 72990bf packaging or rolling gates",
+  "phase": "format repair exact-head Linux proof r1",
+  "requirements": [
+    "Verify the live fork ref matches the exact source head; inspect the commit against parent 72990bf and confirm only formatting changes in UpgradeCollectionIndexCmd.java and UpgradeCoreIndexCloudTest.java. Confirm checkout pristine and record host, Java and source identity.",
+    "Inspect tidy graph before running; tidy must exit successfully and leave the full tracked and untracked checkout clean. The original port at 0757b803 failed spotless on UpgradeCollectionIndexCmd.java; that old receipt does not verify this later branch. If tidy changes anything, archive its diff and issue failed/repair-required rather than modifying or pushing the source.",
+    "Run both named core test classes at the specified seed; record fresh per-class JUnit XML, counts, failures, errors and skips. These suites include only simulated old segment metadata and limited cloud tests. Their pass is not proof of real Lucene 9 conversion, mixed replica types, policy ownership, restart/leader change, network interruption or production safety.",
+    "Inspect root non-test check graph and run it only if compliant with the owner documentation task rule. Record exact exclusions, output and any validation skipped by project convention, including whether Error Prone actually ran. A passing excluded-guide root check is not unrestricted repo proof.",
+    "Publish exact commands, per-leg exit codes, dry-run graphs, logs, clean-tree output and per-class JUnit in shareable pinned evidence with verified SHA-256; file an exact-head receipt. If source repair or setup failure occurs, stop/report accurately. Do not repin existing packaging or rolling jobs, use production data, or post to an upstream PR."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-format-repair",
+    "head": "67b47ef32fbd67f2f6b89d041b3f0f5868051228",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
