@@ -1,0 +1,62 @@
+{
+  "author_host": "vm4",
+  "created_utc": "2026-12-14T17:00:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/b1c41542d2c1e0af3bfad3933c46279ee3df6afa/records/evidence/embedded-solr-runtime-smoke-linux-r1-evidence.tar.gz (SHA-256 1bc7e1a0f1898eea6d660b780e30bc6a9bcb902f99ab805afaf8588c93258b5a)",
+  "exclusions": [
+    "One run per leg on one host and JDK 21.0.12.1. No repeated-run flakiness claim.",
+    "The smoke task is a JavaExec, so there is no JUnit XML; evidence is the complete Gradle logs plus extracted classpaths and the child exception chain.",
+    "The spotless failure is in an unmodified pre-existing file and is not evidence about the smoke test. No source was modified to make it pass.",
+    "The filtered linkage failure is an application class-loading failure inside the started child JVM, not a Gradle or compile setup failure.",
+    "No production code, contributor branch, PR or upstream comment was touched."
+  ],
+  "head": "6acce51b068db466f647be183a33851da4a8b2b6",
+  "id": "embedded-solr-runtime-smoke-linux-r1-receipt",
+  "job": "embedded-solr-runtime-smoke-linux-r1",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 6acce51b068db466f647be183a33851da4a8b2b6 && test -z \"$(git status --porcelain)\" && java -version",
+      "evidence": "Exit 0. Fresh detached worktree at the pinned head, empty porcelain. openjdk 21.0.12.1 Temurin 21.0.12.1+1 (evidence/01-verify.log).",
+      "exit_code": 0,
+      "name": "01-verify",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:embeddedSolrSmokeTest --dry-run --console=plain",
+      "evidence": "Exit 0, BUILD SUCCESSFUL. Graph compiles embeddedSolrSmoke and main, plus solrj, solrj-jetty, solrj-streaming and solrj-zookeeper jars. No :solr:core:test, solr-test-framework, server distribution, Antora or reference-guide task in the graph (evidence/02-dry-run.log, 02-dry-run-tasks.txt).",
+      "exit_code": 0,
+      "name": "02-dry-run",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:embeddedSolrSmokeTest --console=plain --stacktrace --info",
+      "evidence": "Exit 0, BUILD SUCCESSFUL. Forked JVM ran EmbeddedSolrSmokeTest on 139 runtime entries. Jersey 7 and HK2 5 entries present; zero solr-test-framework and zero JUnit entries. Booted the temporary core, indexed and committed one document, verified the hit and the <em>embedded</em> solr highlight, closed the server (evidence/03-full-classpath.log, 03-full-classpath-classpath.txt).",
+      "exit_code": 0,
+      "name": "03-full-classpath",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:embeddedSolrSmokeTest -PembeddedSolrSmokeWithoutJersey --console=plain --stacktrace --info",
+      "evidence": "Exit 1. Child JVM failed at EmbeddedSolrServer.<init>(EmbeddedSolrServer.java:101) from EmbeddedSolrSmokeTest.main(EmbeddedSolrSmokeTest.java:40) with NoClassDefFoundError org/glassfish/jersey/server/ResourceConfig, caused by ClassNotFoundException org.glassfish.jersey.server.ResourceConfig. Child classpath 127 entries, zero Jersey and zero HK2, still has jakarta.ws.rs-api 4.0.0, jakarta.servlet-api 6.1.0 and 14 Jetty entries. Removed: aopalliance-repackaged, hk2-api, hk2-locator, hk2-utils, jersey-client, jersey-common, jersey-container-jetty-http, jersey-entity-filtering, jersey-hk2, jersey-media-json-jackson, jersey-server, osgi-resource-locator (evidence/04-filtered.log, 04-filtered-classpath.txt, 04-removed-artifacts.txt).",
+      "exit_code": 1,
+      "name": "04-filtered",
+      "status": "failed"
+    },
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "Exit 1. Format violation in solr/core/src/java/org/apache/solr/cloud/api/collections/MoveReplicaCmd.java line 95. That file is unchanged between base dec13ca0 and head; the branch commit touches only solr/core/build.gradle and the new smoke test, so the violation is pre-existing and unrelated to the smoke change (evidence/05-spotless.log).",
+      "exit_code": 1,
+      "name": "05-spotless",
+      "status": "failed"
+    },
+    {
+      "command": "test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0. Worktree still clean at head 6acce51b after all runs; no production code or contributor branch changed (evidence/06-clean.log).",
+      "exit_code": 0,
+      "name": "06-clean",
+      "status": "passed"
+    }
+  ],
+  "notes": "Full classpath exits 0: the embedded core boots, indexes, queries, highlights and closes. Filtered classpath exits 1 at the first EmbeddedSolrServer construction because EmbeddedSolrServer links org.glassfish.jersey.server.ResourceConfig, so removing Jersey and HK2 is not sufficient for this client path even though Jakarta JAX-RS, Servlet and Jetty remain. Spotless is red on a pre-existing unrelated file. Verdict failed reflects the two nonzero legs; the full control passed and the filtered result is the diagnostic the gate asked for.",
+  "type": "receipt",
+  "verdict": "failed"
+}
