@@ -1,0 +1,12 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-14T16:17:00Z",
+  "evidence": "https://github.com/nick-boss-tech/solr/commit/67b47ef32fbd67f2f6b89d041b3f0f5868051228; records/gate/collection-index-upgrade-format-linux-r1-20261214.json; records/receipt/collection-index-upgrade-solr10-build-linux-r1-receipt.json",
+  "id": "collection-index-upgrade-format-repair-20261214-report",
+  "job": "collection-index-upgrade-format-repair-20261214",
+  "limits": "Standalone formatter and static diff checks only; no Gradle, compilation or runtime tests on Windows. Existing packaging and rolling gates cover parent 72990bf, not the repair head; the new gate is pending. Experimental prototype still lacks real-segment, replica, concurrent-write and failure-recovery proof; no production readiness claim.",
+  "notes": "The original Linux archive SHA-256 c5d99a9ea25b0d884f5219d701d65de219e04a812b9ef61a6849dbabe4128263 was verified. Formatter 1.35.0 matches the recovery tree's pinned version; at the original head its output matched the archived Linux tidy patch byte-for-byte after LF normalization (SHA-256 934ca0bd42f685948bb8dabe66f6eef4a5b18c6be64c329b10b3d95789514164). The patch formats the changed coordinator and recovery test only; all non-whitespace bytes match parent and git diff --check passes. Separate source branch collection-index-upgrade-format-repair at 67b47ef32fbd67f2f6b89d041b3f0f5868051228; verified remote ref. Recovery branch remains 72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b, preserving the claimed packaging gate and open rolling gate.",
+  "summary": "Pushed a separate formatting-only repair of the collection index upgrade recovery branch and filed an exact-head Linux gate without moving the active recovery branch.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
