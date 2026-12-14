@@ -1,0 +1,41 @@
+{
+  "author_host": "windows-codex",
+  "base": "b0bfef80742599c60c92037535873ca545bfa8b3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 97485172431096d04da7fe228fcc8f435aa0bcb3 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122028 --tests org.apache.solr.cloud.NodeRolesTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.handler.V2ClusterAPIMappingTest --tests org.apache.solr.handler.admin.TestCollectionAPIs",
+    "test \"$(git rev-parse HEAD)\" = b0bfef80742599c60c92037535873ca545bfa8b3 && git diff --exit-code HEAD --",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122029 --tests org.apache.solr.cloud.NodeRolesCompatibilityProbeTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122029 --tests org.apache.solr.cloud.NodeRolesCompatibilityProbeTest",
+    "test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:check :solr:api:check -x test",
+    "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false"
+  ],
+  "created_utc": "2026-12-14T20:16:00Z",
+  "environment": "Linux, JDK 21. Use separate fresh dedicated head and base checkouts; verify the exact revisions and pristine trees before placing any probe. Run legs sequentially and heartbeat before each; stop on a failed build/test. After the original focused test leg, copy its XML and logs before any later invocation. For matched probe legs 07 and 08 only, author the same temporary uncommitted org.apache.solr.cloud.NodeRolesCompatibilityProbeTest in each checkout using only APIs available on the base. Record and archive the probe source and identical checksum before running. Run leg 06 and leg 07 at the pinned base and leg 08 at the pinned head; preserve each XML, logs and raw HTTP observations separately. Remove the probe after the head run and run the clean check before the module and root checks. Never commit or push a gate repair. No Antora or ref-guide tasks under the standing owner rule; inspect task graphs and stop if they would run. For omitHeader, the temporary probe must record base/head observations without asserting parity as an unconditional requirement; the documented default route contract and permissions remain required. Do not assert a custom-handler registration contract in the temporary probe. Inspect each Gradle task graph before execution; if Antora or any prohibited reference-guide task would run, stop that leg and record the exact blocker without silently changing exclusions. The r3 probe was prepared and archived but never run; it may be reviewed and reused only after verifying suitability and matching base/head bytes, and its old archive is not runtime evidence. No Windows testing, branch push or upstream comment.",
+  "id": "solr-16398-node-roles-linux-r4-20261214",
+  "job": "solr-16398-node-roles-linux-r4-20261214",
+  "origin": "Supersedes solr-16398-node-roles-linux-r3-20261212, which failed to compile at 4a69da81b9d859ec4acda6948460342e64744cb0; the repair adds the retained helper import at 97485172431096d04da7fe228fcc8f435aa0bcb3.",
+  "phase": "node-role JAX-RS migration and scoped compatibility r4",
+  "requirements": [
+    "Verify live fork ref and exact clean head. Inspect generated OpenAPI and generated SolrJ requests for all five GET paths and parameter/response shapes; capture artifacts. Tidy must leave the tracked tree unchanged.",
+    "Run the real cloud tests for all five paths through generated clients, including unknown future role and mode entries and node lookup; confirm existing direct v2 requests still work. Verify that supported roles and role/mode assignments keep their pre-migration JSON field shapes and no static route is shadowed by a path parameter.",
+    "Run the configured authorization test showing collection-admin-read is allowed and a user without that permission receives 403 on all five routes. Run the legacy cluster mapping and collection API tests to detect collateral changes. Report the behavior of the existing cluster overseer and rate-limiter routes if the focused tests do not exercise them.",
+    "Record per-class fresh JUnit XML counts and any skips, failures, errors, or setup failures; a skipped required test is not a pass. Archive exact commands, per-leg logs, fresh XML and generated artifacts; publish a receipt listing each exact command, result, and pinned evidence.",
+    "Record the root check's explicit ref-guide exclusion and do not describe it as an unrestricted root check. A tidy or source repair requires a new pushed head and successor gate.",
+    "Use identical temporary probe source and seed on the pinned base and head. Via real HTTP on SolrCloud exercise the five documented paths with JSON and representative XML/javabin, normal and future role/mode names, a real host:port_context node including an encoded colon, and empty/missing cases. Capture HTTP status, media type and normalized response data; preserve pre-existing behavior differences separately from failures.",
+    "Compare JSON with and without omitHeader=true on base and head; record actual outputs and inspect whether OpenAPI describes observed node-roles shapes. A difference in this optional parameter is an observation and possible maintainer decision, not by itself a gate failure or proof of user harm. Do not claim complete historical wire parity when it differs. The documented default route data and required permission are acceptance requirements.",
+    "Archive the temporary probe source, exact copy and cleanup commands, baseline/head checkout identities, raw results and JUnit XML for each probe leg separately. A probe setup/compilation failure is not evidence of a product regression; a known baseline failure is not a new regression. Preserve the original leg-05 XML before either probe.",
+    "Record the static custom-handler registration concern from the linked premise pass as a limitation. No synthetic custom CollectionsHandler fixture is required for this gate; do not classify that hypothetical case as a demonstrated regression.",
+    "At command 4 explicitly verify core compilation succeeds with the restored ZkStateReader import. The prior r3 receipt observed five generated paths with generic default responses and no node-roles-specific response schema; compare and report actual r4 OpenAPI and generated clients, and do not treat the generic schema observation as proof of runtime failure or a schema-specific guarantee. The r3 tests, wire probes, permissions, module checks and root check never ran and must not be reported as passing on the basis of r3."
+  ],
+  "source": {
+    "branch": "solr-16398-node-roles-prep",
+    "head": "97485172431096d04da7fe228fcc8f435aa0bcb3",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
