@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "59b8570c3c312de0ce55dc622813aacd4f0559de",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 42ce56ffc1997f1d09ed4dfc90c72b946c263f3d && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=6B2D327C98F82C5A:20E5A930D3FBDFD5 --tests org.apache.solr.cloud.ZkShardTermsTest.testSetHighestTerms",
+    "./gradlew :solr:core:test --rerun --no-build-cache --tests org.apache.solr.cloud.ZkShardTermsTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=6B2D327C98F82C5A:20E5A930D3FBDFD5 --tests org.apache.solr.cloud.ZkShardTermsTest.testSetHighestTerms",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=6B2D327C98F82C5A:20E5A930D3FBDFD5 --tests org.apache.solr.cloud.ZkShardTermsTest.testSetHighestTerms",
+    "./gradlew tidy spotlessJavaCheck",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-14T15:35:14Z",
+  "environment": "Linux, JDK 21, fresh isolated checkout of exact fork head. Check live PR and fork heads before start and at finish. Run sequentially; heartbeat before every leg. Do not alter PR branch or make upstream writes. Archive all temporary diffs, exact commands and checksums, logs, fresh XML, seed and build environment. Restore checkout after probes and ensure clean tree.",
+  "id": "shard-term-test-sync-linux-gate-r1-20261214",
+  "job": "shard-term-test-sync-linux-gate-r1-20261214",
+  "origin": "https://github.com/apache/solr/pull/5491; implementation shard-term-test-sync-implementation-20261214; prior controlled investigation https://github.com/nick-boss-tech/solr/blob/470f0b759b212571fa5ae8499fef26dc5ee46eca/reviews/2026-12-13-shard-term-flake-review.md",
+  "phase": "implementation verification r1",
+  "requirements": [
+    "Legs 1 through 3 run unmodified exact head: verify clean checkout; the original reported seed test passes with no skip; the full ZkShardTermsTest class passes with no skips. Preserve fresh XML separately; report test count, actual seed and errors. Passing the seed does not independently reproduce or disprove the original flake.",
+    "Legs 4 and 5 are controlled negative and positive proof using the same test-only stale-view instrumentation added to testSetHighestTerms just before its new refreshTerms call. Based on the prior r2 probe, ensure watcher events have settled, inject a realistic older local snapshot missing both non-selected replicas, and record leader local terms/version and ZooKeeper terms/version before the call. For leg 4 temporarily disable ONLY the new refresh line: require the expected replica2 false assertion to fail after an unchanged ZooKeeper version (and no object-tracker cascade). This intentional nonzero exit is successful negative evidence only if the expected assertion and controlled precondition are demonstrated, not a setup or unrelated failure. For leg 5 restore the new refresh line, keep identical injection, and require the target test to pass with a real term write and replica2 ineligible. Preserve the exact instrumentation and the single-line negative mutation diff, commands, raw logs, fresh XML and timestamps. If a stable precondition cannot be established or watcher timing invalidates the injected state, report the leg inconclusive rather than forcing a conclusion; no unbounded stress.",
+    "Remove all temporary instrumentation and mutations before leg 6. Require tidy and spotlessJavaCheck to pass and leg 7 to show a clean checkout. Report any formatting changes, skips, infrastructure failures or changed source head distinctly; a different head needs a superseding gate.",
+    "Post an exact-head receipt with per-command exit/status including the deliberate negative leg, link a checksum-verified shareable evidence archive, and explain any natural-reproduction limitation. The prior controlled experiment was artificial and the original CI local view was not recorded; do not assert that this proves the cause of the original flake. Publish no PR description edits or comment."
+  ],
+  "source": {
+    "branch": "solr-18748-zkshardterms-test-hardening-main",
+    "head": "42ce56ffc1997f1d09ed4dfc90c72b946c263f3d",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
