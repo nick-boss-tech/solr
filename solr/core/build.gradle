@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
 apply plugin: 'java-library'
 
 description = 'Apache Solr Core'
@@ -203,6 +205,35 @@ dependencies {
   })
 
   testImplementation libs.opentelemetry.sdk.testing
+}
+
+def embeddedSolrSmoke = sourceSets.create('embeddedSolrSmoke') {
+  compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
+}
+
+def coreRuntime = configurations.runtimeClasspath.incoming
+def fullRuntime = coreRuntime.files
+def withoutJersey = providers.gradleProperty('embeddedSolrSmokeWithoutJersey').isPresent()
+// Filter artifacts after resolution so both runs use the same dependency graph.
+def jerseyFreeRuntime = coreRuntime.artifactView {
+  componentFilter { component ->
+    !(component instanceof ModuleComponentIdentifier &&
+        (component.group ==~ /org\.glassfish\.(jersey|hk2)(\..*)?/))
+  }
+}.files
+def smokeRuntime = withoutJersey ? jerseyFreeRuntime : fullRuntime
+
+tasks.register('embeddedSolrSmokeTest', JavaExec) {
+  group = 'verification'
+  description = 'Exercises an embedded core in a fresh JVM. Use -PembeddedSolrSmokeWithoutJersey to omit Jersey and HK2.'
+  mainClass = 'org.apache.solr.client.solrj.embedded.EmbeddedSolrSmokeTest'
+  classpath = files(embeddedSolrSmoke.output, sourceSets.main.output, smokeRuntime)
+  if (withoutJersey) {
+    doFirst {
+      def removed = fullRuntime.files - jerseyFreeRuntime.files
+      logger.lifecycle("Excluded Jersey/HK2 artifacts: ${removed*.name.sort()}")
+    }
+  }
 }
 
 // Expose a configuration for CLI doc generation in the solr-ref-guide project.
