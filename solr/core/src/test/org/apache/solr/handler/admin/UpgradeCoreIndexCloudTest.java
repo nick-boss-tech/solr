@@ -367,12 +367,14 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
     params.set("action", "UPGRADEINDEX");
     params.set("name", collection);
     params.set("async", requestId);
-    cluster.getSolrClient().request(
-        new GenericSolrRequest(
-            SolrRequest.METHOD.GET,
-            "/admin/collections",
-            SolrRequest.SolrRequestType.ADMIN,
-            params));
+    cluster
+        .getSolrClient()
+        .request(
+            new GenericSolrRequest(
+                SolrRequest.METHOD.GET,
+                "/admin/collections",
+                SolrRequest.SolrRequestType.ADMIN,
+                params));
   }
 
   private void createCollectionWithOldSegments(String collection, int numNrt, int numPull)

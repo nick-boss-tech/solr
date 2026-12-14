@@ -63,9 +63,11 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     if (message.getBool(CollectionAdminParams.FOLLOW_ALIASES, false)) {
       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Aliases are not supported");
     }
-    int timeoutSecs = message.getInt(REPLICA_CONVERGENCE_TIMEOUT_SECS_PARAM, DEFAULT_CONVERGENCE_TIMEOUT_SECS);
+    int timeoutSecs =
+        message.getInt(REPLICA_CONVERGENCE_TIMEOUT_SECS_PARAM, DEFAULT_CONVERGENCE_TIMEOUT_SECS);
     if (timeoutSecs <= 0) {
-      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "replicaConvergenceTimeoutSecs must be positive");
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST, "replicaConvergenceTimeoutSecs must be positive");
     }
 
     ClusterState state = ccc.getZkStateReader().getClusterState();
@@ -82,8 +84,14 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     results.add("shardResults", shardResults);
   }
 
-  private void upgradeShard(AdminCmdContext context, String collectionName, Slice shard,
-      Map<String, String> topology, int timeoutSecs, NamedList<Object> results) throws Exception {
+  private void upgradeShard(
+      AdminCmdContext context,
+      String collectionName,
+      Slice shard,
+      Map<String, String> topology,
+      int timeoutSecs,
+      NamedList<Object> results)
+      throws Exception {
     Replica leader = shard.getLeader();
     List<Replica> writers = new ArrayList<>();
     writers.add(leader);
@@ -100,7 +108,8 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
         attemptedPolicyChanges.add(replica);
         NamedList<Object> response = send(context, replica, policyParams(replica, "enable"), false);
         if (!Boolean.TRUE.equals(response.get("latestVersionMergePolicyEnabled"))) {
-          throw new SolrException(SolrException.ErrorCode.SERVER_ERROR,
+          throw new SolrException(
+              SolrException.ErrorCode.SERVER_ERROR,
               "Merge policy was not enabled for " + replica.getCoreName());
         }
       }
@@ -109,7 +118,8 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
         send(context, replica, upgradeParams(replica), true);
       }
       waitForConvergence(context, collectionName, shard.getName(), topology, timeoutSecs);
-      results.add("validatedReplicas", shard.getReplicas().stream().map(Replica::getCoreName).toList());
+      results.add(
+          "validatedReplicas", shard.getReplicas().stream().map(Replica::getCoreName).toList());
       upgradeValidated = true;
     } catch (Exception e) {
       if (attemptedPolicyChanges.isEmpty()) throw e;
@@ -148,9 +158,15 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     }
   }
 
-  private void waitForConvergence(AdminCmdContext context, String collectionName, String shardName,
-      Map<String, String> topology, int timeoutSecs) throws Exception {
-    TimeOut timeout = new TimeOut(timeoutSecs, TimeUnit.SECONDS, ccc.getSolrCloudManager().getTimeSource());
+  private void waitForConvergence(
+      AdminCmdContext context,
+      String collectionName,
+      String shardName,
+      Map<String, String> topology,
+      int timeoutSecs)
+      throws Exception {
+    TimeOut timeout =
+        new TimeOut(timeoutSecs, TimeUnit.SECONDS, ccc.getSolrCloudManager().getTimeSource());
     while (true) {
       DocCollection current = requireUnchangedTopology(collectionName, topology);
       Slice shard = current.getSlice(shardName);
@@ -166,33 +182,44 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
       requireUnchangedTopology(collectionName, topology);
       if (pending.isEmpty()) return;
       if (timeout.hasTimedOut()) {
-        throw new SolrException(SolrException.ErrorCode.SERVER_ERROR,
+        throw new SolrException(
+            SolrException.ErrorCode.SERVER_ERROR,
             "Timed out waiting for upgraded replicas in shard " + shardName + ": " + pending);
       }
       timeout.sleep(POLL_INTERVAL_MS);
     }
   }
 
-  private NamedList<Object> send(AdminCmdContext context, Replica replica,
-      ModifiableSolrParams params, boolean async) {
+  private NamedList<Object> send(
+      AdminCmdContext context, Replica replica, ModifiableSolrParams params, boolean async) {
     ShardHandler handler = ccc.newShardHandler();
-    ShardRequestTracker tracker = async
-        ? CollectionHandlingUtils.asyncRequestTracker(context, ccc)
-        : CollectionHandlingUtils.syncRequestTracker(context, ccc);
+    ShardRequestTracker tracker =
+        async
+            ? CollectionHandlingUtils.asyncRequestTracker(context, ccc)
+            : CollectionHandlingUtils.syncRequestTracker(context, ccc);
     NamedList<Object> result = new NamedList<>();
     tracker.sendShardRequest(replica, params, handler);
-    tracker.processResponses(result, handler, true, "Core upgrade request failed for " + replica.getCoreName());
+    tracker.processResponses(
+        result, handler, true, "Core upgrade request failed for " + replica.getCoreName());
     if (result.get("failure") != null) {
-      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR,
-          "Core upgrade request failed for " + replica.getCoreName() + ": " + result.get("failure"));
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR,
+          "Core upgrade request failed for "
+              + replica.getCoreName()
+              + ": "
+              + result.get("failure"));
     }
     Object successes = result.get("success");
     if (!(successes instanceof NamedList<?> success)) {
-      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, "Missing core response for " + replica.getCoreName());
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR,
+          "Missing core response for " + replica.getCoreName());
     }
     Object response = success.get(CollectionHandlingUtils.requestKey(replica));
     if (!(response instanceof NamedList<?> named)) {
-      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, "Invalid core response for " + replica.getCoreName());
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR,
+          "Invalid core response for " + replica.getCoreName());
     }
     @SuppressWarnings("unchecked")
     NamedList<Object> typed = (NamedList<Object>) named;
@@ -212,10 +239,13 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     return params;
   }
 
-  private DocCollection requireUnchangedTopology(String collectionName, Map<String, String> expected) {
-    DocCollection current = requireHealthyCollection(ccc.getZkStateReader().getClusterState(), collectionName);
+  private DocCollection requireUnchangedTopology(
+      String collectionName, Map<String, String> expected) {
+    DocCollection current =
+        requireHealthyCollection(ccc.getZkStateReader().getClusterState(), collectionName);
     if (!topology(current).equals(expected)) {
-      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR,
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR,
           "Collection topology changed during UPGRADEINDEX; retry after it stabilizes");
     }
     return current;
@@ -224,19 +254,23 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
   private static DocCollection requireHealthyCollection(ClusterState state, String name) {
     DocCollection collection = state.getCollectionOrNull(name);
     if (collection == null || collection.isReadOnly()) {
-      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST,
-          "Collection is missing or read-only: " + name);
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST, "Collection is missing or read-only: " + name);
     }
     if (collection.getSlices().isEmpty()) {
-      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Collection has no shards: " + name);
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST, "Collection has no shards: " + name);
     }
     for (Slice shard : collection.getSlices()) {
       if (shard.getState() != Slice.State.ACTIVE || shard.getLeader() == null) {
-        throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Shard is inactive or has no leader: " + shard.getName());
+        throw new SolrException(
+            SolrException.ErrorCode.BAD_REQUEST,
+            "Shard is inactive or has no leader: " + shard.getName());
       }
       for (Replica replica : shard.getReplicas()) {
         if (!replica.isActive(state.getLiveNodes())) {
-          throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Replica is not active: " + replica.getName());
+          throw new SolrException(
+              SolrException.ErrorCode.BAD_REQUEST, "Replica is not active: " + replica.getName());
         }
       }
     }
@@ -248,7 +282,8 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     for (Slice shard : collection.getSlices()) {
       topology.put(shard.getName() + "/leader", shard.getLeader().getName());
       for (Replica replica : shard.getReplicas()) {
-        topology.put(shard.getName() + "/" + replica.getName(),
+        topology.put(
+            shard.getName() + "/" + replica.getName(),
             replica.getNodeName() + "/" + replica.getCoreName() + "/" + replica.getType());
       }
     }
