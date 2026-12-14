@@ -1,0 +1,50 @@
+{
+  "author_host": "vm6",
+  "created_utc": "2026-12-14T18:55:00Z",
+  "evidence_archive": "records/evidence/collection-index-upgrade-recovery-package-linux-r1-evidence.tar.gz on coordination-v3 at commit 13bd6639e3d6bdb49b303269d4257c53d70d4bae, 20,576 bytes, SHA-256 f43adfd769813f74965e65b9519f46d84f7621ae58dcccfcbe15deff5126c1c8 (remote bytes re-downloaded and hashed, match); 11 files including MANIFEST.sha256",
+  "exclusions": [
+    "-Prefguide.include=false on the packaging legs, exactly as the gate command names it; no Antora site, checkSiteLinks, checkCliDocsUpToDate or buildLocalSite task was scheduled or run",
+    "no other exclusion, task disable or property was added; the only flags on the build command are the two the gate specifies (-Psolr.ui.buildFromSource=true and -Prefguide.include=false), plus --dry-run on the graph leg",
+    "no tests were run by this gate, by design: the gate proves packaging only"
+  ],
+  "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "id": "collection-index-upgrade-recovery-package-linux-r1",
+  "job": "collection-index-upgrade-recovery-package-linux-r1",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b && test -z \"$(git status --porcelain)\"",
+      "evidence": "evidence/leg1-head-clean.log, evidence/setup-environment.txt",
+      "exit": 0,
+      "leg": 1,
+      "result": "detached worktree /workspace/worktrees/collection-index-upgrade-recovery-solr10 at 72990bfdeb4, tree clean; origin/collection-index-upgrade-recovery-solr10 re-read before claiming and equal to the pinned head, branch had not moved",
+      "what": "pinned head and clean checkout"
+    },
+    {
+      "command": "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --dry-run",
+      "evidence": "evidence/task-graphs/",
+      "exit": 0,
+      "leg": 2,
+      "result": "BUILD SUCCESSFUL in 3m 12s, 4 actionable tasks; 127 task lines, zero Antora/ref-guide tasks (no checkSiteLinks, checkCliDocsUpToDate, buildLocalSite, buildLocalAntoraSite or antora CLI)",
+      "what": "packaging task graph (dry-run)"
+    },
+    {
+      "command": "./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false",
+      "evidence": "evidence/leg3-packaging/",
+      "exit": 0,
+      "leg": 3,
+      "result": "BUILD SUCCESSFUL in 13m 39s, 91 actionable tasks (87 executed, 4 up-to-date). Archive 276,009,197 bytes SHA-256 c99151a3349c4b66088d9218b0702a621afa562758e536e6e524e85b5a5cd144; install dir 323,090,671 bytes; 1983 archive entries; packaged bin/solr version 10.2.0 (rc=0, no server started); log shows 'Solr Admin UI: building from source (solr.ui.buildFromSource=true)'",
+      "what": "full distribution and archive, UI from source"
+    },
+    {
+      "command": "git status --porcelain",
+      "evidence": "evidence/leg4-post-build-status.log",
+      "exit": 0,
+      "leg": 4,
+      "result": "empty output, 0 lines; HEAD still 72990bfdeb4",
+      "what": "worktree status after the build"
+    }
+  ],
+  "notes": "Distribution location: /workspace/worktrees/collection-index-upgrade-recovery-solr10/solr/packaging/build/distributions/solr-10.2.0-SNAPSHOT.tgz (276,009,197 bytes, SHA-256 c99151a3...) and installed tree solr/packaging/build/solr-10.2.0-SNAPSHOT (323,090,671 bytes); retained on the Linux gate host only - no approved retrievable artifact store was available and the 100 MB GitHub contents API limit blocks the evidence branch, so that is the explicit retrieval blocker. This is a custom non-release 10.2.0-SNAPSHOT artifact. No server was launched (pgrep 'solr\\.Solr' = 0). No production deployment, service access, source modification or push. The gate proves packaging only: it does not prove genuine old-segment conversion, update safety, recovery or production readiness, and the focused shell-host tests and compile receipts are separate proof.",
+  "type": "receipt",
+  "verdict": "pass"
+}
