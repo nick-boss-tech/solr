@@ -50,4 +50,18 @@ The removed public codec method remains an unverified external extension concern
 >
 > Could this no-graph statement specify `SchemaCodecFactory`? The bundled CuVS codec delegates ordinary HNSW fields to that factory, but its `cagra_hnsw` branch selects the accelerated graph format directly. A raw-only field that reuses a CAGRA type still takes that branch. [CuVS codec](https://github.com/apache/solr/blob/cee2c53143b6088ff1c1cd2566d2362abc818061/solr/modules/cuvs/src/java/org/apache/solr/cuvs/CuVSCodec.java#L58-L106)
 
-The copy-target comment is already public. The transformer draft was withdrawn from this set. These revised drafts are unstaged on the PR.
+The copy-target comment was already public. The transformer draft was withdrawn from this set.
+
+## Published review
+
+Nick authorized submission as a Comment review. Before publishing, I refreshed the PR and traced the three approved comments against the new head `7fd9dbc241c174c1cfcd4108ef47eb82cc490b29`. The new commit changes field retrievability and internal RTG reconstruction. The three reviewed lines still apply. I changed the first comment to identify the earlier failing CI head `cee2c53143b6` and updated the CuVS source link to the new head. [Head delta](https://github.com/apache/solr/compare/cee2c53143b6088ff1c1cd2566d2362abc818061...7fd9dbc241c174c1cfcd4108ef47eb82cc490b29)
+
+The browser connection did not open the diff. I staged one pending review through the GitHub API, verified the three comments and their positions, then submitted with `COMMENT`. A separate read-back at the same head confirmed `COMMENTED`, all three bodies and diff anchors, and no overall review text. [Published review](https://github.com/apache/solr/pull/5328#pullrequestreview-6333953350)
+
+| Comment | Verified line |
+| --- | --- |
+| [Schema defaults and CI](https://github.com/apache/solr/pull/5328#discussion_r4915667931) | `SchemaField.java:505` |
+| [kNN on retrieval-only fields](https://github.com/apache/solr/pull/5328#discussion_r4915667944) | `DenseVectorField.java:467` |
+| [CuVS documentation](https://github.com/apache/solr/pull/5328#discussion_r4915667967) | `dense-vector-search.adoc:160` |
+
+GitHub showed two passing SonarCloud checks at the submitted head. There was no handler test result for that head. [Previous head's handler run](https://github.com/apache/solr/actions/runs/49260443436/job/151554058191)
