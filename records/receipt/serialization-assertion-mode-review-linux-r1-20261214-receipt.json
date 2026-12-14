@@ -1,0 +1,92 @@
+{
+  "author_host": "vm3",
+  "created_utc": "2026-12-14T17:50:00Z",
+  "id": "serialization-assertion-mode-review-linux-r1-20261214-receipt",
+  "job": "serialization-assertion-mode-review-linux-r1-20261214",
+  "type": "receipt",
+  "head": "10f34727f416546e478cfd4dbb6091b3f1dc7f59",
+  "base": "3c3a73ca5ca27682069caa66979edac76322432c",
+  "verdict": "passed",
+  "result": "The assertions-disabled hypothesis is confirmed on Linux JDK 21. At the PR head with -Ptests.asserts=false the new test testNonPublicClassValue runs to completion and fails only at its first expectThrows, because Utils does not throw AssertionError when its assertions are disabled; the intended class-name-plus-toString fallback is written instead. With -Ptests.asserts=true the same test passes and both expectThrows paths are reached. testAllTypes passes with assertions disabled at both head and base, so the environment runs tests normally and leg 3 is not a harness failure. The temporary probe confirms Utils.class.desiredAssertionStatus() is false in that mode and that both JavaBinCodec and Utils.writeJson produce the intended fallback string. This is evidence of nondefault test-mode incompatibility, not a production regression.",
+  "seed": "5470DEC14",
+  "assertion_states": {
+    "leg2": "enabled (-ea -esa in test-JVM cmdline; test passes)",
+    "leg3": "disabled (no -ea/-esa; new test fails at expectThrows)",
+    "leg4": "disabled (no -ea/-esa; existing test passes)",
+    "leg6": "disabled (no -ea/-esa; existing test passes)",
+    "leg7": "disabled (probe asserts Utils.class.desiredAssertionStatus() false; probe passes)"
+  },
+  "scope_notes": "Separate clean detached checkouts at fork head 10f34727f4 and base 3c3a73ca5c, repository Gradle wrapper 9.7.0, Temurin 21.0.12.1+1, Linux aarch64, seed 5470DEC14. Fork branch head and live apache/solr PR 5470 head were both 10f34727f4 before and after; the job is not stale. No PR comment, branch change, or other upstream write was made. The only source change was the temporary untracked probe, removed before legs 8 and 9.",
+  "heads_after": {
+    "fork": "10f34727f416546e478cfd4dbb6091b3f1dc7f59",
+    "pr5470": "10f34727f416546e478cfd4dbb6091b3f1dc7f59 (open, draft=true)",
+    "stale": false
+  },
+  "legs": [
+    {
+      "name": "1-head-clean",
+      "command": "test \"$(git rev-parse HEAD)\" = 10f34727f416546e478cfd4dbb6091b3f1dc7f59 && test -z \"$(git status --porcelain)\"",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "Ran in the head checkout /workspace/worktrees/serialization-assertion-r1-head. HEAD 10f34727f4, porcelain 0 before and after. evidence/leg-1-clean-head-check/."
+    },
+    {
+      "name": "2-new-test-asserts-on",
+      "command": "./gradlew :solr:solrj:test --rerun --no-build-cache -Ptests.seed=5470DEC14 -Ptests.asserts=true --tests org.apache.solr.common.util.TestJavaBinCodec.testNonPublicClassValue",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "BUILD SUCCESSFUL in 14m 40s at head 10f34727f4. Fresh XML tests=1 skipped=0 failures=0 errors=0, testNonPublicClassValue time 0.171s, actual seed 5470DEC14. The suite log shows ###Starting/###Ending and four Utils fallback warnings, two for each of NonPublicValue and NonPublicValueWithField, so both expectThrows calls (JavaBin and JSON) were reached and satisfied. Test-JVM assertion evidence: the sampled Gradle Test Executor cmdline contains -ea and -esa. evidence/leg-2-new-test-asserts-on/."
+    },
+    {
+      "name": "3-new-test-asserts-off",
+      "command": "./gradlew :solr:solrj:test --rerun --no-build-cache -Ptests.seed=5470DEC14 -Ptests.asserts=false --tests org.apache.solr.common.util.TestJavaBinCodec.testNonPublicClassValue",
+      "exit_code": 1,
+      "status": "expected-failure",
+      "evidence": "BUILD FAILED in 2m 44s at the same head; exit 1 is the expected outcome. The test started (###Starting testNonPublicClassValue), the Utils fallback warning was logged, the test ended, and the only failure is junit.framework.AssertionFailedError: Expected exception AssertionError but no exception was thrown, with the stack at org.apache.solr.common.util.TestJavaBinCodec.testNonPublicClassValue(TestJavaBinCodec.java:426) through LuceneTestCase.expectThrows. Fresh XML tests=1 skipped=0 failures=1 errors=0, seed 5470DEC14. No compile, dependency, filter, harness, security, or infrastructure error appears. Test-JVM assertion evidence: the sampled Gradle Test Executor cmdline has no -ea, -esa or -da, consistent with enableAssertions=false. evidence/leg-3-new-test-asserts-off/."
+    },
+    {
+      "name": "4-testalltypes-asserts-off-head",
+      "command": "./gradlew :solr:solrj:test --rerun --no-build-cache -Ptests.seed=5470DEC14 -Ptests.asserts=false --tests org.apache.solr.common.util.TestJavaBinCodec.testAllTypes",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "BUILD SUCCESSFUL in 2m 29s at head 10f34727f4. Fresh XML tests=1 skipped=0 failures=0 errors=0, testAllTypes time 0.165s, seed 5470DEC14, no -ea/-esa in the worker cmdline. This is a harness control: the environment runs an existing test with assertions disabled; it is not a matched execution of the new method. evidence/leg-4-testalltypes-asserts-off-head/."
+    },
+    {
+      "name": "5-base-clean",
+      "command": "test \"$(git rev-parse HEAD)\" = 3c3a73ca5ca27682069caa66979edac76322432c && test -z \"$(git status --porcelain)\"",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "Ran in the base checkout /workspace/worktrees/serialization-assertion-r1-base. HEAD 3c3a73ca5c, porcelain 0 before and after. evidence/leg-5-clean-base-check/."
+    },
+    {
+      "name": "6-testalltypes-asserts-off-base",
+      "command": "./gradlew :solr:solrj:test --rerun --no-build-cache -Ptests.seed=5470DEC14 -Ptests.asserts=false --tests org.apache.solr.common.util.TestJavaBinCodec.testAllTypes",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "BUILD SUCCESSFUL in 8m 19s at base 3c3a73ca5c. Fresh XML tests=1 skipped=0 failures=0 errors=0, testAllTypes time 0.165s, seed 5470DEC14, no -ea/-esa in the worker cmdline. Existing test, same seed, assertions disabled, so the environment is not the cause of leg 3. evidence/leg-6-testalltypes-asserts-off-base/."
+    },
+    {
+      "name": "7-nonpublic-fallback-probe",
+      "command": "./gradlew :solr:solrj:test --rerun --no-build-cache -Ptests.seed=5470DEC14 -Ptests.asserts=false --tests org.apache.solr.common.util.TestJavaBinCodec.testNonPublicFallbackProbe",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "Placement: the requirements place the probe and its run in the head checkout and say the new test does not exist at base; the command list places this command after leg 5. Ran at head 10f34727f4 in the head checkout. Temporary method testNonPublicFallbackProbe added to TestJavaBinCodec.java using the existing NonPublicValue fixture: it asserts Utils.class.desiredAssertionStatus() is false, serializes a NamedList with the fixture through JavaBinCodec and Utils.writeJson, parses both outputs, and asserts each equals val.getClass().getName() + ':' + val.toString(). BUILD SUCCESSFUL in 2m 39s; fresh XML tests=1 skipped=0 failures=0 errors=0, probe time 0.135s, seed 5470DEC14; no -ea/-esa in the worker cmdline; two Utils fallback warnings, one per serialization. The probe diff is evidence/probe.diff (SHA-256 bc45e19c1a795ee1a0bd954dbcb01c87339a9b3f1842c1a3de6e95d97c49e7aa) and the patched file SHA-256 is 3c8f960533c75aa4721662d74ae2fd897ef2c5bd6fb6a0b0577849639e79d233. The probe was then removed with git checkout, restoring the file to blob SHA-256 8ce74fe3517aef6409167ad1e47e2a179025bbbb79954b862b56af9ba59037a7 and a clean tree. evidence/leg-7-fallback-probe-asserts-off-head/."
+    },
+    {
+      "name": "8-head-clean-after-probe",
+      "command": "test \"$(git rev-parse HEAD)\" = 10f34727f416546e478cfd4dbb6091b3f1dc7f59 && test -z \"$(git status --porcelain)\"",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "After removing only the temporary probe, HEAD 10f34727f4 and porcelain 0. evidence/leg-8-post-probe-clean-head/."
+    },
+    {
+      "name": "9-base-clean-after-probe",
+      "command": "test \"$(git rev-parse HEAD)\" = 3c3a73ca5ca27682069caa66979edac76322432c && test -z \"$(git status --porcelain)\"",
+      "exit_code": 0,
+      "status": "passed",
+      "evidence": "Base checkout unchanged: HEAD 3c3a73ca5c, porcelain 0. evidence/leg-9-post-probe-clean-base/."
+    }
+  ],
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/2c116a6f23eda152fd9feb31b10a56eaff987acf/records/evidence/serialization-assertion-mode-review-linux-r1-20261214-evidence.tar.gz (SHA-256 b8831101c403fb0d1aef759109d0033782d20877a0c62ee461170512f076113f), pinned at coordination-v3 commit 2c116a6f23eda152fd9feb31b10a56eaff987acf",
+  "notes": "Command strings above are the nine gate commands, run with the repository Gradle wrapper. The first, fifth, eighth and ninth were executed through bash -c because of their quoting; the recorded command.txt in each leg keeps that wrapper. XML, logs, worker cmdline samples, probe diff, environment and heads are in the tarball with evidence/SHA256SUMS. The slowest suite in each Gradle run was TestJavaBinCodec at 9 to 13 seconds, matching a single focused test."
+}
