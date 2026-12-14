@@ -1,0 +1,96 @@
+{
+  "author_host": "vm5",
+  "created_utc": "2026-12-14T17:06:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/f512d646dc8bb6e5179247af1af1a1f30907cfcb/records/evidence/solr-16398-node-roles-linux-r3-20261212-evidence.tar.gz (SHA-256 1a81af2faef3c1c31a99c9b03f028c18e773b836d0302cd986d0f760ce7ce1e9)",
+  "exclusions": [
+    "The pinned head does not compile: solr/core/src/java/org/apache/solr/handler/ClusterAPI.java:65 uses org.apache.solr.common.cloud.ZkStateReader without importing it. No source repair, tidy fix, version override, commit or push was made; per gate requirement 5 a repair requires a new pushed head and a successor gate.",
+    "Commands 5 through 11 were not run because the gate environment requires stopping on a failed build/test. No wire-compatibility, permission, node-lookup, omitHeader, module-check or root-check evidence exists from this gate, and the unexecuted required tests and probes are not a pass.",
+    "Generated OpenAPI describes all five node-role GET paths with required string path parameters but only a generic default response (no node-roles-specific response schema); this is an observation from the generated document, not a runtime result.",
+    "No collection-level command was invoked; no production system, credentials, or external cluster was contacted; no PR comment or upstream write was made."
+  ],
+  "head": "4a69da81b9d859ec4acda6948460342e64744cb0",
+  "id": "solr-16398-node-roles-linux-r3-20261212-receipt",
+  "job": "solr-16398-node-roles-linux-r3-20261212",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 4a69da81b9d859ec4acda6948460342e64744cb0 && test -z \"$(git status --porcelain)\"",
+      "evidence": "Fresh detached worktree /workspace/worktrees/gate-node-roles-head at the pinned head; 0 porcelain lines. Live fork branch solr-16398-node-roles-prep matched the pin at claim time and again at 2026-12-14T17:05:29Z. Separate base worktree /workspace/worktrees/gate-node-roles-base at b0bfef80742599c60c92037535873ca545bfa8b3, 0 porcelain lines; base is an ancestor of head. JDK 21.0.12.1+1, git 2.34.1, Node 22.24.0 (leg1/env.txt, identity.txt).",
+      "exit_code": 0,
+      "name": "head-and-clean-tree",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew tidy",
+      "evidence": "BUILD SUCCESSFUL, 5m37s, 66 actionable tasks, 2026-12-14T16:30Z-16:35Z (leg2/tidy.log, leg2/meta.txt).",
+      "exit_code": 0,
+      "name": "tidy",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "evidence": "Exit 0; git status --porcelain 0 lines after tidy. Tidy made no tracked change (leg2/cmd3-diff.txt, leg2/status-after-tidy.txt).",
+      "exit_code": 0,
+      "name": "tracked-tree-unchanged-after-tidy",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "evidence": "BUILD FAILED at :solr:core:compileJava, 2026-12-14T16:41:28Z-16:48:05Z. Source-level error in solr/core/src/java/org/apache/solr/handler/ClusterAPI.java:65: 'cannot find symbol: variable ZkStateReader' in the retained static helper getNodesByRole; commit 4a69da8 removed the ZkStateReader import (present at base line 40) together with the five other uses but left this one. :solr:api:compileJava, :solr:solrj:openApiGenerate, :solr:solrj:compileJava and the solrj-* compile tasks succeeded first; generated OpenAPI and SolrJ artifacts were captured (leg4/build.log, leg4/compile-failure.txt, leg4/generated/).",
+      "exit_code": 1,
+      "name": "generate-openapi-and-compile-errorprone",
+      "status": "failed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122028 --tests org.apache.solr.cloud.NodeRolesTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.handler.V2ClusterAPIMappingTest --tests org.apache.solr.handler.admin.TestCollectionAPIs",
+      "evidence": "Not executed: gate environment requires stopping on a failed build/test, and command 4 failed. No JUnit XML was produced, so no per-class counts exist. This is not a pass.",
+      "exit_code": null,
+      "name": "focused-core-tests",
+      "status": "not_run"
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = b0bfef80742599c60c92037535873ca545bfa8b3 && git diff --exit-code HEAD --",
+      "evidence": "Not executed after the stop. The base worktree was created at the pinned base and verified clean (0 porcelain lines) before the run.",
+      "exit_code": null,
+      "name": "base-checkout-verification",
+      "status": "not_run"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122029 --tests org.apache.solr.cloud.NodeRolesCompatibilityProbeTest (at base)",
+      "evidence": "Not executed after the stop. The matched temporary probe was authored and archived with its SHA-256 but was never placed in a checkout, compiled, or run; it produced no observations (probe-not-run/).",
+      "exit_code": null,
+      "name": "base-compatibility-probe",
+      "status": "not_run"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122029 --tests org.apache.solr.cloud.NodeRolesCompatibilityProbeTest (at head)",
+      "evidence": "Not executed after the stop; same reason as the base probe.",
+      "exit_code": null,
+      "name": "head-compatibility-probe",
+      "status": "not_run"
+    },
+    {
+      "command": "test -z \"$(git status --porcelain)\"",
+      "evidence": "Not executed after the stop. No probe was placed, and the head worktree ended the run with 0 porcelain lines (identity.txt).",
+      "exit_code": null,
+      "name": "clean-tree-after-probe",
+      "status": "not_run"
+    },
+    {
+      "command": "./gradlew :solr:core:check :solr:api:check -x test",
+      "evidence": "Not executed: gate stopped on the failed core compile; these checks cannot pass while :solr:core:compileJava fails.",
+      "exit_code": null,
+      "name": "module-checks",
+      "status": "not_run"
+    },
+    {
+      "command": "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false",
+      "evidence": "Not executed: gate stopped on the failed core compile. No task graph was inspected, so this receipt makes no claim about Antora or ref-guide tasks; the exclusion flag is recorded only as the gate-specified invocation that was not reached.",
+      "exit_code": null,
+      "name": "root-check-with-ref-guide-exclusion",
+      "status": "not_run"
+    }
+  ],
+  "notes": "Evidence archive holds the head/base identities, environment, tidy log and tracked-tree check, the full compile log with the failing task, the exact compiler error, and the generated OpenAPI and SolrJ artifacts. The temporary probe source is archived separately as not-run material. The failure is deterministic and source-level: the base imported ZkStateReader and used it in six places; head commit 4a69da8 'Migrate node role reads to JAX-RS' removed five uses and the import but retained getNodesByRole's use at line 65.",
+  "type": "receipt",
+  "verdict": "fail"
+}
