@@ -1,0 +1,39 @@
+{
+  "author_host": "windows-codex",
+  "base": "59b8570c3c312de0ce55dc622813aacd4f0559de",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 9f1138cefcba6338d065c033761e08574a06e958 && test -z \"$(git status --porcelain)\"",
+    "docker info --format '{{.ServerVersion}}'",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest",
+    "./gradlew :solr:packaging:catsTests --rerun --no-build-cache --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest",
+    "env -u SOLR_END_IMAGE SOLR_BEGIN_IMAGE=solr:9.11.0-slim ./gradlew -p solr/docker dockerRollingUpgradeTest --rerun --no-build-cache -Ptests.seed=DEC102026 -Prefguide.include=false",
+    "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false -Pvalidation.errorprone=true --dry-run",
+    "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false -Pvalidation.errorprone=true",
+    "git restore --source=59b8570c3c312de0ce55dc622813aacd4f0559de --worktree -- solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC102026 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin"
+  ],
+  "created_utc": "2026-12-14T16:10:00Z",
+  "environment": "Docker-capable isolated Linux with JDK 21 and working Docker daemon only. Before claiming, verify daemon availability, registry access and ability to pull/run solr:9.11.0-slim; record server version, architecture and host capacity. Hosts without Docker leave job open. Use fresh dedicated checkout; verify fork ref and live PR head against exact source SHA before starting. Keep all work and containers disposable; do not touch unrelated Docker containers, images, volumes or services. Use only test-created resources and no user or production credentials; sanitize any shareable logs. Heartbeat before each leg, run sequentially and preserve fresh per-class XML and logs before further Gradle invocations. Inspect task graphs for Docker and root commands before execution: no Antora or reference-guide site/link/CLI documentation tasks under the owner rule; stop and report blocked if required graph would run them. Leg 8 is the root dry run; run leg 9 only if graph respects this rule. The root check explicitly excludes :solr:solr-ref-guide:check and is not unrestricted. For leg 10 use a separate clean disposable checkout at the exact head: restore only the named guard file from the pinned base, verify that it is the sole diff before executing the named test, and preserve the expected negative-test XML and logs separately. Do not modify the real PR branch, commit or push any repair. A tidy or source change requires a successor exact-head gate. If no qualifying Docker host is available, leave open for one; do not substitute a non-Docker host or report skips as rolling proof.",
+  "id": "multiauth-rollback-policy-docker-linux-gate-r8-20261214",
+  "job": "multiauth-rollback-policy-docker-linux-gate-r8-20261214",
+  "origin": "Successor to incomplete multiauth-rollback-policy-docker-linux-gate-r7-20261211; PR 5487 current fork head 9f1138ce, prior repaired-head non-Docker evidence at 4c402a8e",
+  "phase": "round 8 exact-head Docker and security verification",
+  "requirements": [
+    "Recheck the fork ref, public PR head, and pristine test checkout match 9f1138cefcba6338d065c033761e08574a06e958. Record current PR base separately; the gate base 59b8570c is the historical guard source for negative proof, not a claim that it remains the live merge base. Tidy must leave tracked files unchanged; no source repair is absorbed by this gate.",
+    "Run both CLI parser variants and focused core suites at exact head. Verify legacy Basic enable, migration confirmation and stable live-node/replica preconditions, rollback of current credentials and policy, repeat/no-op behavior, ACL enforcement, unsupported-scheme 401 behavior, and the stale authorization/authentication edit 409 paths in both format directions as exercised by the tests. Record the exact tests, fresh per-class counts, failures and skips; do not infer cases from class names alone.",
+    "Run both shell auth classes and record actual per-class counts and every skip. The r7 shell run had two platform-conditional skips at an older head; do not call them no-skip proof or silently treat them as required behaviors covered. Explain any skip and whether an acceptance requirement remains untested.",
+    "Run dockerRollingUpgradeTest against the real released solr:9.11.0-slim begin image and a new end image built from this exact clean source head. Do not substitute an older local image or set SOLR_END_IMAGE. Capture image IDs/digests, architecture, build provenance, Docker version and registry outcome. Both dockerSolrCloudRollingUpgrade and dockerSecuredSolrCloudRollingUpgrade must run without skips and succeed; Docker absence or image/setup failures are incomplete, not a pass.",
+    "In the secured rolling method verify the actual test assertions and record evidence of rejected migration without confirmation, with older live nodes, and with an offline replica host, with unchanged security configuration. Require a successful mixed-version distributed query with at least one successful shard on a still-running 9.11 node and legacy role edit. Preserve shard diagnostics on failure.",
+    "Verify rotated credentials, authentication/authorization plugin classes, 401/403 denial after role revocation, rollback using current policy, and those denials on all upgraded nodes and a freshly started Solr 9 binary with fresh volume; verify the administrator can still read. Verify the permission edit's stable ID and ordered-policy preservation and permission-only reader denial before and after rollback on that old binary. Distinguish security configuration rollback from index downgrade, which the fresh volume does not prove.",
+    "Record root check with tests and reference-guide check excluded, and do not call it an unrestricted root or full reference-guide check. The current source head includes a guide-link correction after r7's non-Docker proof; this gate does not run guide CLI parity or site/link tasks. Leave those head-specific checks as an explicit proof gap, and do not claim r7's earlier guide proof verifies the later edit.",
+    "The negative guard test at the separate exact-head checkout must fail for the original two-scheme authorization guard after the test fixture starts, not because of setup/build failures. Capture the exit code, relevant exception, exact single-file diff, seed, fresh XML and clean source identities. The expected exit 1 is a passing negative control only if that error is confirmed.",
+    "Archive per-leg exact commands and exit codes, task graphs, JUnit XML and counts/skips, non-sensitive test/container diagnostics, image provenance and cleanup outcome in a shareable evidence archive. Publish receipt with pinned URL and verified SHA-256. Distinguish this current-head result from r7's failed pinned head 83e48187 and repaired-head 4c402a8e evidence. Never publish fixture/environment secrets or touch upstream PR body, comments or status."
+  ],
+  "source": {
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "9f1138cefcba6338d065c033761e08574a06e958",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
