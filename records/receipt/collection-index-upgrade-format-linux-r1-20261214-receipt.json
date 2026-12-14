@@ -1,0 +1,83 @@
+{
+  "author_host": "vm4",
+  "created_utc": "2026-12-14T21:45:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/dfdbd267e4f128582aff937adf732bd07e770c17/records/evidence/collection-index-upgrade-format-linux-r1-evidence.tar.gz (SHA-256 cad3d262954a0aade10534e26842faed7422f3ec15e93c3362f5eae2cff18ec4)",
+  "exclusions": [
+    "Linux aarch64 single host, JDK 21.0.12.1, one run per leg. No repeated-run flakiness claim.",
+    "This is proof of the formatting repair and the two named focused suites only. The suites use simulated old segment metadata and limited cloud fixtures; the run does not establish real Lucene 9 conversion, mixed replica types, policy ownership, restart or leader change, network interruption, or production safety.",
+    "A passing excluded-guide root check is not unrestricted repository proof: tests were excluded, :solr:solr-ref-guide:check was excluded, refguide.include was false, and Error Prone was skipped by project convention.",
+    "No Windows Gradle, Antora or reference-guide site, link or CLI documentation task was scheduled or run.",
+    "No commit, push, PR comment or production data; no repin of the existing packaging or rolling gates at 72990bf."
+  ],
+  "head": "67b47ef32fbd67f2f6b89d041b3f0f5868051228",
+  "id": "collection-index-upgrade-format-linux-r1-20261214-receipt",
+  "job": "collection-index-upgrade-format-linux-r1-20261214",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 67b47ef32fbd67f2f6b89d041b3f0f5868051228 && test -z \"$(git status --porcelain)\" && java -version",
+      "evidence": "Exit 0. Detached worktree at the pinned head, fork ref matches, porcelain 0, openjdk 21.0.12.1 Temurin 21.0.12.1+1, df -h and df -i recorded (evidence/01-verify.log). The commit against parent 72990bfdeb changes exactly two files and both are whitespace-only: stripping all [:space:] gives identical SHA-256 for parent and commit (UpgradeCollectionIndexCmd.java 234db05d..., UpgradeCoreIndexCloudTest.java c9314d04...) (evidence/01-format-proof.txt).",
+      "exit_code": 0,
+      "name": "01-verify",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew tidy --dry-run --console=plain",
+      "evidence": "Exit 0, BUILD SUCCESSFUL. 128 formatter-hook task lines. The :solr:documentation:tidy, :solr:solr-ref-guide:tidy and :solr:webapp:js-client:tidy hooks are SKIPPED. No Antora, site, link or CLI documentation task is scheduled (evidence/02-tidy-dry-run.log, 02-tidy-dry-run-tasks.txt).",
+      "exit_code": 0,
+      "name": "02-tidy-dry-run",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew tidy --console=plain",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 1m37s. pre_tidy_porcelain=0 and the checkout is unchanged after the run; no repair was applied (evidence/03-tidy.log, 03-tidy-meta.txt).",
+      "exit_code": 0,
+      "name": "03-tidy",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --exit-code HEAD -- && test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0. diff_exit=0, porcelain_lines=0 (evidence/04-clean-after-tidy.log).",
+      "exit_code": 0,
+      "name": "04-clean-after-tidy",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --dry-run --console=plain",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 47s. Graph contains the two named test classes and no prohibited documentation task (evidence/05-tests-dry-run.log).",
+      "exit_code": 0,
+      "name": "05-tests-dry-run",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --console=plain",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 7m24s at seed 5406DEC1. UpgradeCoreIndexActionTest tests 10, failures 0, errors 0, skipped 0. UpgradeCoreIndexCloudTest tests 12, failures 0, errors 0, skipped 0. Fresh per-class JUnit XML copied out immediately: 06-junit-UpgradeCoreIndexActionTest.xml (a2e5b078...), 06-junit-UpgradeCoreIndexCloudTest.xml (27852589...) (evidence/06-tests.log, 06-junit-meta.txt, 06-junit-*.xml).",
+      "exit_code": 0,
+      "name": "06-tests",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false --dry-run --console=plain",
+      "evidence": "Exit 0, 792 task lines inspected. No Antora, checkSiteLinks, renderSite, local-guide or CLI task is scheduled. The only solr-ref-guide tasks are compile, validation, spotless and javadoc tasks, and :solr:solr-ref-guide:check is excluded. The documentation project appears only as its empty lifecycle check plus jar/licence/rat/source-pattern validation (evidence/07-root-check-dry-run.log, 07-graph-analysis.txt).",
+      "exit_code": 0,
+      "name": "07-root-check-dry-run",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false --console=plain",
+      "evidence": "Exit 0, BUILD SUCCESSFUL in 11m25s, 531 actionable tasks (505 executed, 26 up-to-date). Error Prone did not run: :errorProneSkipped reports errorprone is disabled on builds not running inside CI, with -Pvalidation.errorprone=true the documented opt-in; recorded as a validation the root check skips by project convention. :solr:solr-ref-guide:check excluded, its javadoc and renderJavadoc tasks SKIPPED and compileJava NO-SOURCE. No Antora, site, link or CLI documentation task executed. df recorded before and after (evidence/08-root-check.log, 08-root-check-summary.txt, 08-disk-before.txt, 08-disk-after.txt).",
+      "exit_code": 0,
+      "name": "08-root-check",
+      "status": "passed"
+    },
+    {
+      "command": "test -z \"$(git status --porcelain)\"",
+      "evidence": "Exit 0. head 67b47ef3, git_diff_exit=0, porcelain_lines=0, tracked_changes=0 (evidence/09-clean-tree.txt).",
+      "exit_code": 0,
+      "name": "09-clean-tree",
+      "status": "passed"
+    }
+  ],
+  "notes": "All nine legs exited 0. tidy is a no-op on the head, so no repair was needed. The two named classes pass 22 of 22 at seed 5406DEC1. The root non-test check passes with the documented exclusions and Error Prone disabled outside CI. The evidence archive is deterministic (sorted, fixed mtime, numeric owner) and its pinned URL was downloaded back and hash-compared before filing.",
+  "type": "receipt",
+  "verdict": "passed"
+}
