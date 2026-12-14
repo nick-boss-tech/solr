@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "dec13ca08d633ba5406cf9168a2d8e98d62b3e5c",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 6acce51b068db466f647be183a33851da4a8b2b6 && test -z \"$(git status --porcelain)\" && java -version",
+    "./gradlew :solr:core:embeddedSolrSmokeTest --dry-run --console=plain",
+    "./gradlew :solr:core:embeddedSolrSmokeTest --console=plain --stacktrace --info",
+    "./gradlew :solr:core:embeddedSolrSmokeTest -PembeddedSolrSmokeWithoutJersey --console=plain --stacktrace --info",
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-14T15:12:31Z",
+  "environment": "Approved Linux gate host, JDK 21 or the build-supported JDK used for both legs, clean isolated checkout at the pinned fork head, sufficient disk and network to resolve the checkout's existing Gradle dependencies. Use the same environment for both JVM runs. No production services or data.",
+  "id": "embedded-solr-runtime-smoke-linux-r1",
+  "job": "embedded-solr-runtime-smoke-linux-r1",
+  "origin": "https://github.com/nick-boss-tech/solr/tree/6acce51b068db466f647be183a33851da4a8b2b6",
+  "phase": "Solr 10.x isolated embedded runtime comparison r1",
+  "requirements": [
+    "Verify the live fork ref and clean checkout match the source head. Claim before work and refresh the lease before each leg per coordination-v3.",
+    "Inspect the dry-run graph. The smoke task must compile the dedicated source set and must not schedule the ordinary core test suite, solr-test-framework, SolrCloud, a server distribution, Antora or the reference guide. Stop and classify any unexpected graph or classpath setup separately.",
+    "Full-classpath control must use the forked Java process and exit zero after loading the temporary standalone core, adding and committing the document, checking the result and its highlight, and closing. Verify the forked classpath uses main runtime dependencies and the smoke output with no test-framework artifacts.",
+    "Run the filtered leg independently and record its actual command exit code even if it fails. Preserve the removed artifact list, child JVM classpath and first application exception with its cause chain. Confirm neither Jersey nor HK2 is present, and that the same run still has Jakarta JAX-RS, Servlet and Jetty artifacts used by the baseline. An observed linkage failure is the desired diagnostic evidence, distinct from a setup/build error. A green filtered leg is also a valid result.",
+    "Run the formatting and cleanliness checks after the filtered leg even when the filtered process exits nonzero. Preserve complete sanitized logs or consistently linked evidence and per-leg exits in the receipt. A JavaExec smoke command has no JUnit XML. If the full control fails, report its actual failure and the filtered result separately; do not treat that pair as proof of a Jersey-specific blocker. Any repair needs a new exact-head gate."
+  ],
+  "source": {
+    "branch": "embedded-solr-runtime-smoke",
+    "head": "6acce51b068db466f647be183a33851da4a8b2b6",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
