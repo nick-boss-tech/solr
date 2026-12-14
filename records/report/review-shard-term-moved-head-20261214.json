@@ -1,0 +1,12 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-14T16:58:00Z",
+  "evidence": "https://github.com/nick-boss-tech/solr/blob/77a3c19c0c6b36cc2d735c1deb62d52f528ea708/reviews/2026-12-14-pr-5491-moved-head-followup.md; https://github.com/nick-boss-tech/solr/blob/5561cc4c3d4bcdd3610a7c2042693a48c5e2c9f1/records/gate/shard-term-product-refresh-linux-r2-20261214.json",
+  "id": "review-shard-term-moved-head-20261214-report",
+  "job": "review-shard-term-moved-head-20261214",
+  "limits": "No Windows tests or independent current-head production probe. Existing shared-client test does not establish cross-client ensemble read freshness. A sync is not a strict linearizability guarantee. Old gate can only establish its pinned head and actual legs; PR head may change again.",
+  "notes": "Prior r1 is stalled with a lapsed lease, which does not prove the worker stopped; it was not released or disturbed. Current change refreshes before mutation; earlier controlled probe tested a related but not identical implementation. ZooKeeper docs say reads may be stale across clients; no actual stale read, production incident or data loss demonstrated. Author's CI and stress claims and suggested narrower wording recorded in review; no upstream edit. New r2 assignment and gate were read back and unclaimed at snapshot 5561cc4c.",
+  "summary": "PR 5491 and fork moved from test-only head 42ce56ff to production refresh b001e622 while r1 was claimed. Posted a separate exact-head r2 gate; direct ZooKeeper read freshness across clients remains an unproven consistency question.",
+  "type": "report",
+  "verdict": "source-review-complete-new-head-gate-posted"
+}
