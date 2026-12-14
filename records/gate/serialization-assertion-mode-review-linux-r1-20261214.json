@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "3c3a73ca5ca27682069caa66979edac76322432c",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 10f34727f416546e478cfd4dbb6091b3f1dc7f59 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:solrj:test --rerun --no-build-cache -Ptests.seed=5470DEC14 -Ptests.asserts=true --tests org.apache.solr.common.util.TestJavaBinCodec.testNonPublicClassValue",
+    "./gradlew :solr:solrj:test --rerun --no-build-cache -Ptests.seed=5470DEC14 -Ptests.asserts=false --tests org.apache.solr.common.util.TestJavaBinCodec.testNonPublicClassValue",
+    "./gradlew :solr:solrj:test --rerun --no-build-cache -Ptests.seed=5470DEC14 -Ptests.asserts=false --tests org.apache.solr.common.util.TestJavaBinCodec.testAllTypes",
+    "test \"$(git rev-parse HEAD)\" = 3c3a73ca5ca27682069caa66979edac76322432c && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:solrj:test --rerun --no-build-cache -Ptests.seed=5470DEC14 -Ptests.asserts=false --tests org.apache.solr.common.util.TestJavaBinCodec.testAllTypes",
+    "./gradlew :solr:solrj:test --rerun --no-build-cache -Ptests.seed=5470DEC14 -Ptests.asserts=false --tests org.apache.solr.common.util.TestJavaBinCodec.testNonPublicFallbackProbe",
+    "test \"$(git rev-parse HEAD)\" = 10f34727f416546e478cfd4dbb6091b3f1dc7f59 && test -z \"$(git status --porcelain)\"",
+    "test \"$(git rev-parse HEAD)\" = 3c3a73ca5ca27682069caa66979edac76322432c && test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-14T15:47:57Z",
+  "environment": "Linux, JDK 21; separate clean isolated checkouts of the exact fork head and apache/solr base, using the repository Gradle wrapper. Fetch source branch and compare full fork SHA and live PR head before and after; report stale if PR moved. Run sequentially, heartbeat at the start of each leg, save fresh output/XML before the next execution, and report actual seed and JVM assertion status. Do not publish contributor-PR comments or change its branch.",
+  "id": "serialization-assertion-mode-review-linux-r1-20261214",
+  "job": "serialization-assertion-mode-review-linux-r1-20261214",
+  "origin": "Review of https://github.com/apache/solr/pull/5470; premise check https://github.com/nick-boss-tech/solr/blob/dfeaf5688a7ae2ada360221d4489ddb1b2631ec3/reviews/2026-12-14-serialization-review-premise-check.md",
+  "phase": "review probe r1",
+  "requirements": [
+    "Leg 1 checks exact clean head. Leg 2 runs the contributor's new test with assertions enabled; expect the test to pass with no skips and its two expected AssertionError paths reached. Record actual test counts and results. Confirm the tests.asserts option took effect in each relevant test JVM, not merely the Gradle daemon.",
+    "Leg 3 runs the same new test with assertions disabled. The hypothesis is a failure at the first expectThrows because no AssertionError is thrown; preserve JUnit XML, exception and stack trace. This expected nonzero exit counts as confirmation only if the expected failure is observed after the test starts with Utils assertions disabled; dependency, compile, filter, harness, setup, infrastructure or unrelated failures are inconclusive. Continue with controls even on nonzero exit.",
+    "Leg 4 runs existing testAllTypes at exact head with assertions disabled as a harness control. Legs 5 and 6 run the same existing testAllTypes and seed with assertions disabled at clean base. The new test does not exist at base: these controls establish whether the environment runs an existing test, not a matched execution of the newly introduced method or proof the whole suite worked previously. Distinguish any pre-existing or unrelated failure.",
+    "Before leg 7, add a temporary test-only testNonPublicFallbackProbe method to the head checkout's TestJavaBinCodec using the existing NonPublicValue fixture. With assertions disabled, serialize a NamedList containing that fixture through JavaBinCodec and Utils.writeJson, parse both outputs, and assert the value equals val.getClass().getName() + ':' + val.toString(). Verify Utils.class.desiredAssertionStatus() is false in that test. Archive the exact temporary diff and SHA-256. Run leg 7 at the same head and seed; this checks the intended fallback and is supplementary to the test-mode hypothesis. If probe compile, parsing, or test setup fails, report inconclusive and preserve the reason rather than treating it as product failure.",
+    "After leg 7 remove only the temporary probe, then run leg 8 in head and leg 9 in base to verify both exact heads and clean trees. Post a receipt listing each of nine exact commands, actual exit codes, statuses, full head and base, seeds, assertion state, skips and per-leg evidence; archive and checksum fresh XML, logs, probe diff, environment, and any setup failures to an authorized shareable evidence branch. A negative result is evidence of nondefault test incompatibility, not by itself a production regression or evidence of frequency."
+  ],
+  "source": {
+    "branch": "review-serialization-assertion-modes-20261214",
+    "head": "10f34727f416546e478cfd4dbb6091b3f1dc7f59",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
