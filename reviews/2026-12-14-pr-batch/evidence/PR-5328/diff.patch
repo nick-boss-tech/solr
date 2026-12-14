@@ -1,0 +1,2194 @@
+diff --git a/changelog/unreleased/SOLR-18207_avoid_duplicate_vector_storage.yml b/changelog/unreleased/SOLR-18207_avoid_duplicate_vector_storage.yml
+new file mode 100644
+index 00000000000..3b96105e2d1
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18207_avoid_duplicate_vector_storage.yml
+@@ -0,0 +1,14 @@
++title: >
++  Add opt-in useRawVectorsAsStored support for dense vector fields,
++  allowing retrieval without duplicate stored-field storage when
++  stored=false. Supports FLOAT32 and BYTE encodings, single-valued
++  and multivalued fields, SearchHandler, RealTimeGetHandler, and preservation
++  of single-valued vectors during atomic updates.
++type: added
++authors:
++  - name: Andrea Gazzarini
++  - name: Alessandro Benedetti
++  - name: David Smiley
++links:
++  - name: SOLR-18207
++    url: https://issues.apache.org/jira/browse/SOLR-18207
+diff --git a/solr/core/src/java/org/apache/solr/core/SchemaCodecFactory.java b/solr/core/src/java/org/apache/solr/core/SchemaCodecFactory.java
+index 4d4815fbfd7..9043928e8c0 100644
+--- a/solr/core/src/java/org/apache/solr/core/SchemaCodecFactory.java
++++ b/solr/core/src/java/org/apache/solr/core/SchemaCodecFactory.java
+@@ -123,20 +123,20 @@ public DocValuesFormat getDocValuesFormatForField(String field) {
+           }
+ 
+           @Override
+-          public KnnVectorsFormat getKnnVectorsFormatForField(String field) {
+-            final SchemaField schemaField = core.getLatestSchema().getFieldOrNull(field);
+-            FieldType fieldType = (schemaField == null ? null : schemaField.getType());
+-            if (fieldType instanceof DenseVectorField vectorField) {
+-              final String knnAlgorithm = vectorField.getKnnAlgorithm();
++          public KnnVectorsFormat getKnnVectorsFormatForField(String fieldName) {
++            final SchemaField field = core.getLatestSchema().getFieldOrNull(fieldName);
++            FieldType fieldType = (field == null ? null : field.getType());
++            if (fieldType instanceof DenseVectorField vectorFieldType) {
++              final String knnAlgorithm = vectorFieldType.getKnnAlgorithm();
+               if (!DenseVectorField.HNSW_ALGORITHM.equals(knnAlgorithm)
+                   && !DenseVectorField.FLAT_ALGORITHM.equals(knnAlgorithm)) {
+                 throw new SolrException(
+                     ErrorCode.SERVER_ERROR, knnAlgorithm + " KNN algorithm is not supported");
+               }
+               return new SolrDelegatingKnnVectorsFormat(
+-                  vectorField.buildKnnVectorsFormat(), vectorField.getDimension());
++                  vectorFieldType.buildKnnVectorsFormatFor(field), vectorFieldType.getDimension());
+             }
+-            return super.getKnnVectorsFormatForField(field);
++            return super.getKnnVectorsFormatForField(fieldName);
+           }
+         };
+   }
+diff --git a/solr/core/src/java/org/apache/solr/handler/component/RealTimeGetComponent.java b/solr/core/src/java/org/apache/solr/handler/component/RealTimeGetComponent.java
+index edff5351c88..1ccc7008f4c 100644
+--- a/solr/core/src/java/org/apache/solr/handler/component/RealTimeGetComponent.java
++++ b/solr/core/src/java/org/apache/solr/handler/component/RealTimeGetComponent.java
+@@ -40,6 +40,8 @@
+ import java.util.stream.Collectors;
+ import org.apache.lucene.document.Document;
+ import org.apache.lucene.document.Field;
++import org.apache.lucene.document.KnnByteVectorField;
++import org.apache.lucene.document.KnnFloatVectorField;
+ import org.apache.lucene.index.DocValuesType;
+ import org.apache.lucene.index.IndexableField;
+ import org.apache.lucene.index.LeafReader;
+@@ -79,6 +81,7 @@
+ import org.apache.solr.response.ResultContext;
+ import org.apache.solr.response.SolrQueryResponse;
+ import org.apache.solr.response.transform.DocTransformer;
++import org.apache.solr.schema.DenseVectorField;
+ import org.apache.solr.schema.FieldType;
+ import org.apache.solr.schema.IndexSchema;
+ import org.apache.solr.schema.SchemaField;
+@@ -365,6 +368,9 @@ public void process(ResponseBuilder rb) throws IOException {
+         }
+         docFetcher.decorateDocValueFields(
+             doc, docid, docFetcher.getNonStoredDVsUsedAsStored(), reuseDvIters);
++
++        docFetcher.decorateWithRawVectorFields(doc, docid, rsp.getReturnFields());
++
+         if (null != transformer) {
+           if (null == resultContext) {
+             // either first pass, or we've re-opened searcher - either way now we setContext
+@@ -886,7 +892,12 @@ private static SolrInputDocument toSolrInputDocument(SolrDocument doc, IndexSche
+       boolean fieldArrayListCreated = false;
+       SchemaField sf = schema.getFieldOrNull(fname);
+       if (sf != null) {
+-        if ((!sf.hasDocValues() && !sf.stored()) || schema.isCopyFieldTarget(sf)) continue;
++        if (!shouldKeepFieldInInputDocument(sf, schema)) {
++          continue;
++        }
++        if (sf.getType() instanceof DenseVectorField) {
++          out.setField(fname, new ArrayList<>());
++        }
+       }
+       for (Object val : doc.getFieldValues(fname)) {
+         if (val instanceof IndexableField f) {
+@@ -916,6 +927,17 @@ private static SolrInputDocument toSolrInputDocument(SolrDocument doc, IndexSche
+     return out;
+   }
+ 
++  /**
++   * Returns whether a schema field should be kept when rebuilding a {@link SolrInputDocument} from
++   * the index. For instance, the value must be recoverable from doc values, a stored field, or
++   * Lucene's vector values when {@code useRawVectorsAsStored} is enabled. Copy-field targets are
++   * excluded because indexing regenerates them from their source fields.
++   */
++  private static boolean shouldKeepFieldInInputDocument(SchemaField field, IndexSchema schema) {
++    return (field.hasDocValues() || field.stored() || field.useRawVectorsAsStored())
++        && !schema.isCopyFieldTarget(field);
++  }
++
+   private static SolrDocument toSolrDoc(Document doc, IndexSchema schema) {
+     return toSolrDoc(doc, schema, null);
+   }
+@@ -1009,13 +1031,23 @@ public static SolrDocument toSolrDoc(
+     // TODO: do something more performant than this double conversion
+     Document doc = DocumentBuilder.toDocument(sdoc, schema, forInPlaceUpdate, true);
+ 
++    Map<String, List<Number>> rawVectorFields = new HashMap<>();
++
+     // copy the stored fields only
+     Document out = new Document();
+     for (IndexableField f : doc.getFields()) {
++      SchemaField schemaField = schema.getFieldOrNull(f.name());
++      if (shouldReadRawVectorValues(schemaField, schema)) {
++        List<Number> rawVectorValues = getRawVectorValues(f);
++        if (rawVectorValues != null) {
++          rawVectorFields.put(f.name(), rawVectorValues);
++          continue;
++        }
++      }
++
+       if (f.fieldType().stored()) {
+         out.add(f);
+       } else if (f.fieldType().docValuesType() != DocValuesType.NONE) {
+-        SchemaField schemaField = schema.getFieldOrNull(f.name());
+         if (schemaField != null && !schemaField.stored() && schemaField.useDocValuesAsStored()) {
+           out.add(f);
+         }
+@@ -1025,6 +1057,7 @@ public static SolrDocument toSolrDoc(
+     }
+ 
+     SolrDocument solrDoc = toSolrDoc(out, schema);
++    rawVectorFields.forEach(solrDoc::setField);
+ 
+     // add child docs
+     for (SolrInputField solrInputField : sdoc) {
+@@ -1048,6 +1081,41 @@ public static SolrDocument toSolrDoc(
+     return solrDoc;
+   }
+ 
++  /**
++   * Returns whether the schema allows reading raw vector values for this field. The field must be
++   * defined in the schema and opt into {@code useRawVectorsAsStored}. Copy-field targets are
++   * excluded because indexing regenerates them from their source fields.
++   */
++  private static boolean shouldReadRawVectorValues(SchemaField field, IndexSchema schema) {
++    return field != null && field.useRawVectorsAsStored() && !schema.isCopyFieldTarget(field);
++  }
++
++  /**
++   * Converts a Lucene float or byte vector field to a list of numbers. For other Lucene field types
++   * returns {@code null}.
++   */
++  private static List<Number> getRawVectorValues(IndexableField field) {
++    if (field instanceof KnnFloatVectorField vectorField) {
++      float[] vector = vectorField.vectorValue();
++      List<Number> values = new ArrayList<>(vector.length);
++      for (float value : vector) {
++        values.add(value);
++      }
++      return values;
++    }
++
++    if (field instanceof KnnByteVectorField vectorField) {
++      byte[] vector = vectorField.vectorValue();
++      List<Number> values = new ArrayList<>(vector.length);
++      for (byte value : vector) {
++        values.add((int) value);
++      }
++      return values;
++    }
++
++    return null;
++  }
++
+   @Override
+   public int distributedProcess(ResponseBuilder rb) throws IOException {
+     if (rb.getStage() < ResponseBuilder.STAGE_GET_FIELDS) return ResponseBuilder.STAGE_GET_FIELDS;
+diff --git a/solr/core/src/java/org/apache/solr/response/transform/ChildDocTransformer.java b/solr/core/src/java/org/apache/solr/response/transform/ChildDocTransformer.java
+index 6f7b1b39b13..e9c53b3e303 100644
+--- a/solr/core/src/java/org/apache/solr/response/transform/ChildDocTransformer.java
++++ b/solr/core/src/java/org/apache/solr/response/transform/ChildDocTransformer.java
+@@ -358,45 +358,57 @@ private void addFlatMultiValuedVectorsToParent(
+       VectorEncoding encoding) {
+     for (String multiValuedVectorField : multiValuedVectorFields) {
+       List<SolrDocument> solrDocuments = children.get(multiValuedVectorField);
++      if (solrDocuments == null || solrDocuments.isEmpty()) {
++        continue;
++      }
++
+       List<List<Number>> multiValuedVectors = new ArrayList<>(solrDocuments.size());
+-      for (SolrDocument singleVector : solrDocuments) {
+-        List<Number> extractedVectors;
+-        switch (encoding) {
+-          case FLOAT32:
+-            extractedVectors =
+-                this.extractFloatVector(singleVector.getFieldValues(multiValuedVectorField));
+-            break;
+-          case BYTE:
+-            extractedVectors =
+-                this.extractByteVector(singleVector.getFieldValues(multiValuedVectorField));
+-            break;
+-          default:
+-            throw new SolrException(
+-                SolrException.ErrorCode.BAD_REQUEST, "Unsupported vector encoding: " + encoding);
++      for (SolrDocument singleVectorDocument : solrDocuments) {
++        var values = singleVectorDocument.getFieldValues(multiValuedVectorField);
++        if (values == null || values.isEmpty()) {
++          continue;
+         }
+-        multiValuedVectors.add(extractedVectors);
++
++        multiValuedVectors.add(extractVector(encoding, values));
+       }
+       parent.setField(multiValuedVectorField, multiValuedVectors);
+     }
+   }
+ 
++  private List<Number> extractVector(VectorEncoding encoding, Collection<Object> values) {
++    return switch (encoding) {
++      case FLOAT32 -> extractFloatVector(values);
++      case BYTE -> extractByteVector(values);
++      default ->
++          throw new SolrException(
++              SolrException.ErrorCode.SERVER_ERROR, "Unsupported vector encoding: " + encoding);
++    };
++  }
++
+   private List<Number> extractFloatVector(Collection<Object> fieldValues) {
+-    List<Number> vector = new ArrayList<>(fieldValues.size());
+-    for (Object fieldValue : fieldValues) {
+-      StoredField storedVectorValue = (StoredField) fieldValue;
+-      vector.add(storedVectorValue.numericValue());
+-    }
+-    return vector;
++    return fieldValues.stream()
++        // If field values are Number instances that means they come from the vector values
++        // On the other hand, if they are StoredField instances, they come from the stored field
++        .map(
++            value ->
++                value instanceof StoredField storedField
++                    ? storedField.numericValue()
++                    : (Number) value)
++        .toList();
+   }
+ 
+   private List<Number> extractByteVector(Collection<Object> singleVector) {
+-    StoredField vector = (StoredField) singleVector.iterator().next();
+-    BytesRef byteVector = vector.binaryValue();
+-    List<Number> extractedVector = new ArrayList<>(byteVector.length);
+-    for (Byte element : byteVector.bytes) {
+-      extractedVector.add(element.byteValue());
++    if (singleVector.iterator().next() instanceof StoredField storedVector) {
++      BytesRef byteVector = storedVector.binaryValue();
++      List<Number> extractedVector = new ArrayList<>(byteVector.length);
++      for (int i = byteVector.offset; i < byteVector.offset + byteVector.length; i++) {
++        extractedVector.add(byteVector.bytes[i]);
++      }
++      return extractedVector;
++    } else {
++      // If field values are Number instances that means they come from the vector values
++      return singleVector.stream().map(Number.class::cast).<Number>map(Number::byteValue).toList();
+     }
+-    return extractedVector;
+   }
+ 
+   private static String getLastPath(String path) {
+diff --git a/solr/core/src/java/org/apache/solr/schema/BinaryQuantizedDenseVectorField.java b/solr/core/src/java/org/apache/solr/schema/BinaryQuantizedDenseVectorField.java
+index d71ff43f434..c9a0b7e1b23 100644
+--- a/solr/core/src/java/org/apache/solr/schema/BinaryQuantizedDenseVectorField.java
++++ b/solr/core/src/java/org/apache/solr/schema/BinaryQuantizedDenseVectorField.java
+@@ -41,7 +41,7 @@ public boolean isQuantized() {
+   }
+ 
+   @Override
+-  public KnnVectorsFormat buildKnnVectorsFormat() {
++  public KnnVectorsFormat buildIndexedKnnVectorsFormat() {
+     return new Lucene104HnswScalarQuantizedVectorsFormat(
+         ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE, getHnswM(), getHnswEfConstruction());
+   }
+diff --git a/solr/core/src/java/org/apache/solr/schema/DenseVectorField.java b/solr/core/src/java/org/apache/solr/schema/DenseVectorField.java
+index 094c404a85f..579000302d3 100644
+--- a/solr/core/src/java/org/apache/solr/schema/DenseVectorField.java
++++ b/solr/core/src/java/org/apache/solr/schema/DenseVectorField.java
+@@ -319,29 +319,20 @@ public void checkSchemaField(final SchemaField field) throws SolrException {
+           getClass().getSimpleName() + " fields can not have docValues: " + field.getName());
+     }
+ 
+-    switch (vectorEncoding) {
+-      case FLOAT32:
+-        if (dimension > KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS) {
+-          if (log.isWarnEnabled()) {
+-            log.warn(
+-                "The vector dimension {} specified for field {} exceeds the current Lucene default max dimension of {}. It's un-tested territory, extra caution and benchmarks are recommended for production systems.",
+-                dimension,
+-                field.getName(),
+-                KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS);
+-          }
+-        }
+-        break;
+-      case BYTE:
+-        if (dimension > KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS) {
+-          if (log.isWarnEnabled()) {
+-            log.warn(
+-                "The vector dimension {} specified for field {} exceeds the current Lucene default max dimension of {}. It's un-tested territory, extra caution and benchmarks are recommended for production systems.",
+-                dimension,
+-                field.getName(),
+-                KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS);
+-          }
+-        }
+-        break;
++    if (field.stored() && field.useRawVectorsAsStored()) {
++      log.warn(
++          "You set both \"stored\"=\"true\" and \"useRawVectorsAsStored\"=\"true\" on field '{}', there is no benefit in this. "
++              + "Stored values are not used for retrieval because \"useRawVectorsAsStored\"=true; consider stored=false to save space. ",
++          field.getName());
++    }
++
++    if (dimension > KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS && log.isWarnEnabled()) {
++      log.warn(
++          "The vector dimension {} specified for field {} exceeds the current Lucene default max dimension of {}."
++              + " It's un-tested territory, extra caution and benchmarks are recommended for production systems.",
++          dimension,
++          field.getName(),
++          KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS);
+     }
+   }
+ 
+@@ -352,9 +343,10 @@ public List<IndexableField> createFields(SchemaField field, Object value) {
+       DenseVectorParser vectorBuilder =
+           getVectorBuilder(value, DenseVectorParser.BuilderPhase.INDEX);
+ 
+-      if (field.indexed()) {
++      if (field.indexed() || field.useRawVectorsAsStored()) {
+         fields.add(createField(field, vectorBuilder));
+       }
++
+       if (field.stored()) {
+         switch (vectorEncoding) {
+           case FLOAT32:
+@@ -465,12 +457,19 @@ public DenseVectorParser getVectorBuilder(
+     }
+   }
+ 
+-  public KnnVectorsFormat buildKnnVectorsFormat() {
+-    if (FLAT_ALGORITHM.equals(knnAlgorithm)) {
++  public final KnnVectorsFormat buildKnnVectorsFormatFor(SchemaField field) {
++    boolean isNotIndexedButWeWantRawVectorsAsStored =
++        !field.indexed() && field.useRawVectorsAsStored();
++    if (isNotIndexedButWeWantRawVectorsAsStored) {
+       return new Solr101FlatVectorFormat();
+-    } else {
+-      return new Lucene99HnswVectorsFormat(hnswM, hnswEfConstruction);
+     }
++    return buildIndexedKnnVectorsFormat();
++  }
++
++  protected KnnVectorsFormat buildIndexedKnnVectorsFormat() {
++    return FLAT_ALGORITHM.equals(knnAlgorithm)
++        ? new Solr101FlatVectorFormat()
++        : new Lucene99HnswVectorsFormat(hnswM, hnswEfConstruction);
+   }
+ 
+   @Override
+diff --git a/solr/core/src/java/org/apache/solr/schema/FieldProperties.java b/solr/core/src/java/org/apache/solr/schema/FieldProperties.java
+index 78ca11b8775..e61b2eff95f 100644
+--- a/solr/core/src/java/org/apache/solr/schema/FieldProperties.java
++++ b/solr/core/src/java/org/apache/solr/schema/FieldProperties.java
+@@ -53,6 +53,7 @@ public abstract class FieldProperties {
+   protected static final int USE_DOCVALUES_AS_STORED = 0b100000000000000000;
+   protected static final int LARGE_FIELD = 0b1000000000000000000;
+   protected static final int UNINVERTIBLE = 0b10000000000000000000;
++  protected static final int USE_RAW_VECTORS_AS_STORED = 0b100000000000000000000;
+ 
+   static final String[] propertyNames = {
+     "indexed",
+@@ -74,7 +75,8 @@ public abstract class FieldProperties {
+     "termPayloads",
+     "useDocValuesAsStored",
+     "large",
+-    "uninvertible"
++    "uninvertible",
++    "useRawVectorsAsStored"
+   };
+ 
+   static final Map<String, Integer> propertyMap = new HashMap<>();
+diff --git a/solr/core/src/java/org/apache/solr/schema/FieldType.java b/solr/core/src/java/org/apache/solr/schema/FieldType.java
+index 6804f904959..a40ecbf35c4 100644
+--- a/solr/core/src/java/org/apache/solr/schema/FieldType.java
++++ b/solr/core/src/java/org/apache/solr/schema/FieldType.java
+@@ -1235,6 +1235,14 @@ public void checkSchemaField(final SchemaField field) {
+       throw new SolrException(
+           ErrorCode.SERVER_ERROR, "Field type " + this + " is 'large'; can't support numerics");
+     }
++
++    if (field.useRawVectorsAsStored() && !(this instanceof DenseVectorField)) {
++      throw new SolrException(
++          SolrException.ErrorCode.SERVER_ERROR,
++          "Invalid option on field type "
++              + this
++              + ": \"useRawVectorsAsStored\" is only supported for vector types.");
++    }
+   }
+ 
+   /**
+diff --git a/solr/core/src/java/org/apache/solr/schema/ScalarQuantizedDenseVectorField.java b/solr/core/src/java/org/apache/solr/schema/ScalarQuantizedDenseVectorField.java
+index f15ef919cf7..1dcbdb0075d 100644
+--- a/solr/core/src/java/org/apache/solr/schema/ScalarQuantizedDenseVectorField.java
++++ b/solr/core/src/java/org/apache/solr/schema/ScalarQuantizedDenseVectorField.java
+@@ -116,7 +116,7 @@ public boolean isQuantized() {
+   }
+ 
+   @Override
+-  public KnnVectorsFormat buildKnnVectorsFormat() {
++  public KnnVectorsFormat buildIndexedKnnVectorsFormat() {
+     ScalarEncoding encoding = ScalarEncoding.fromNumBits(getBits());
+     if (FLAT_ALGORITHM.equals(getKnnAlgorithm())) {
+       return new Lucene104ScalarQuantizedVectorsFormat(encoding);
+@@ -129,11 +129,10 @@ public KnnVectorsFormat buildKnnVectorsFormat() {
+   @Override
+   public void checkSchemaField(final SchemaField field) throws SolrException {
+     super.checkSchemaField(field);
+-
+     try {
+       // format does not expose any validation, however by constructing
+       // we will run lucene level argument validation
+-      buildKnnVectorsFormat();
++      buildKnnVectorsFormatFor(field);
+     } catch (IllegalArgumentException e) {
+       throw new SolrException(
+           SolrException.ErrorCode.SERVER_ERROR,
+diff --git a/solr/core/src/java/org/apache/solr/schema/SchemaField.java b/solr/core/src/java/org/apache/solr/schema/SchemaField.java
+index fb178329483..6362086551b 100644
+--- a/solr/core/src/java/org/apache/solr/schema/SchemaField.java
++++ b/solr/core/src/java/org/apache/solr/schema/SchemaField.java
+@@ -173,6 +173,10 @@ public boolean isLarge() {
+     return (properties & LARGE_FIELD) != 0;
+   }
+ 
++  public boolean useRawVectorsAsStored() {
++    return (properties & USE_RAW_VECTORS_AS_STORED) != 0;
++  }
++
+   public Map<String, ?> getArgs() {
+     return Collections.unmodifiableMap(args);
+   }
+@@ -493,6 +497,7 @@ public SimpleOrderedMap<Object> getNamedPropertyValues(
+       properties.add(getPropertyName(REQUIRED), isRequired());
+       properties.add(getPropertyName(TOKENIZED), isTokenized());
+       properties.add(getPropertyName(USE_DOCVALUES_AS_STORED), useDocValuesAsStored());
++      properties.add(getPropertyName(USE_RAW_VECTORS_AS_STORED), useRawVectorsAsStored());
+       // The BINARY property is always false
+       // properties.add(getPropertyName(BINARY), isBinary());
+     } else {
+diff --git a/solr/core/src/java/org/apache/solr/search/SolrDocumentFetcher.java b/solr/core/src/java/org/apache/solr/search/SolrDocumentFetcher.java
+index c36bfb0e2c4..601663d7779 100644
+--- a/solr/core/src/java/org/apache/solr/search/SolrDocumentFetcher.java
++++ b/solr/core/src/java/org/apache/solr/search/SolrDocumentFetcher.java
+@@ -17,6 +17,9 @@
+ 
+ package org.apache.solr.search;
+ 
++import static java.util.Optional.ofNullable;
++import static java.util.stream.Collectors.toSet;
++
+ import java.io.IOException;
+ import java.io.Reader;
+ import java.io.UncheckedIOException;
+@@ -33,6 +36,7 @@
+ import java.util.Set;
+ import java.util.function.Predicate;
+ import java.util.function.Supplier;
++import java.util.stream.Collectors;
+ import org.apache.lucene.analysis.Analyzer;
+ import org.apache.lucene.analysis.TokenStream;
+ import org.apache.lucene.document.Document;
+@@ -43,12 +47,15 @@
+ import org.apache.lucene.document.StoredValue;
+ import org.apache.lucene.document.TextField;
+ import org.apache.lucene.index.BinaryDocValues;
++import org.apache.lucene.index.ByteVectorValues;
+ import org.apache.lucene.index.DocValuesType;
+ import org.apache.lucene.index.FieldInfo;
++import org.apache.lucene.index.FloatVectorValues;
+ import org.apache.lucene.index.IndexOptions;
+ import org.apache.lucene.index.IndexReader;
+ import org.apache.lucene.index.IndexableField;
+ import org.apache.lucene.index.IndexableFieldType;
++import org.apache.lucene.index.KnnVectorValues;
+ import org.apache.lucene.index.LeafReader;
+ import org.apache.lucene.index.LeafReaderContext;
+ import org.apache.lucene.index.NumericDocValues;
+@@ -68,6 +75,7 @@
+ import org.apache.solr.response.DocsStreamer;
+ import org.apache.solr.response.ResultContext;
+ import org.apache.solr.schema.BoolField;
++import org.apache.solr.schema.DenseVectorField;
+ import org.apache.solr.schema.EnumFieldType;
+ import org.apache.solr.schema.LatLonPointSpatialField;
+ import org.apache.solr.schema.NumberType;
+@@ -95,6 +103,7 @@ public class SolrDocumentFetcher {
+   private final Set<String> allStored;
+ 
+   private final Set<String> dvsCanSubstituteStored;
++  private final Set<String> rawVectorsFields;
+ 
+   /** Contains the names/patterns of all docValues=true,stored=false fields in the schema. */
+   private final Set<String> allNonStoredDVs;
+@@ -133,6 +142,7 @@ private SolrDocumentFetcher(SolrDocumentFetcher template, StoredFields storedFie
+     this.largeFields = template.largeFields;
+     this.dvsCanSubstituteStored = template.dvsCanSubstituteStored;
+     this.allStored = template.allStored;
++    this.rawVectorsFields = template.rawVectorsFields;
+     this.storedHighlightFieldNames = template.indexedFieldNames;
+     this.indexedFieldNames = template.indexedFieldNames;
+     this.storedFields = storedFields;
+@@ -169,6 +179,7 @@ protected SolrDocumentFetcher clone() {
+     final Set<String> storedLargeFields = new HashSet<>();
+     final Set<String> dvsCanSubstituteStored = new HashSet<>();
+     final Set<String> allStoreds = new HashSet<>();
++    final Set<String> vectorFieldsWithRawVectorsAsStored = new HashSet<>();
+ 
+     // can find materialized dynamic fields, unlike using the Solr IndexSchema.
+     for (FieldInfo fieldInfo : searcher.getFieldInfos()) {
+@@ -182,6 +193,12 @@ protected SolrDocumentFetcher clone() {
+       if (schemaField.stored()) {
+         allStoreds.add(fieldInfo.name);
+       }
++
++      if (schemaField.getType() instanceof DenseVectorField
++          && schemaField.useRawVectorsAsStored()) {
++        vectorFieldsWithRawVectorsAsStored.add(fieldInfo.name);
++      }
++
+       if (!schemaField.stored() && schemaField.hasDocValues()) {
+         if (schemaField.useDocValuesAsStored()) {
+           nonStoredDVsUsedAsStored.add(fieldInfo.name);
+@@ -203,6 +220,7 @@ protected SolrDocumentFetcher clone() {
+     this.largeFields = Collections.unmodifiableSet(storedLargeFields);
+     this.dvsCanSubstituteStored = Collections.unmodifiableSet(dvsCanSubstituteStored);
+     this.allStored = Collections.unmodifiableSet(allStoreds);
++    this.rawVectorsFields = Collections.unmodifiableSet(vectorFieldsWithRawVectorsAsStored);
+     this.storedFields = null; // template docFetcher should throw NPE if used directly
+     this.storedHighlightFieldNames = new Collection[1];
+     this.indexedFieldNames = new Collection[1];
+@@ -769,8 +787,66 @@ public Set<String> getNonStoredDVsWithoutCopyTargets() {
+     return nonStoredDVsWithoutCopyTargets;
+   }
+ 
++  private Set<String> getRawVectorFieldsFrom(ReturnFields returnFields) {
++    if (rawVectorsFields.isEmpty()) {
++      return new HashSet<>();
++    }
++
++    if (returnFields.returnsAllFields()) {
++      return new HashSet<>(rawVectorsFields);
++    }
++
++    if (returnFields.hasPatternMatching()) {
++      return rawVectorsFields.stream().filter(returnFields::loadsField).collect(toSet());
++    } else {
++      return ofNullable(returnFields.getLuceneFieldNames())
++          .map(fields -> fields.stream().filter(rawVectorsFields::contains))
++          .orElseGet(() -> rawVectorsFields.stream().filter(returnFields::loadsField))
++          .collect(Collectors.toSet());
++    }
++  }
++
++  /** Adds raw vector values for the fields requested by {@code returnFields}. */
++  public void decorateWithRawVectorFields(
++      SolrDocument toDecorate, int luceneDocId, ReturnFields returnFields) throws IOException {
++    decorateWithRawVectorFields(toDecorate, luceneDocId, getRawVectorFieldsFrom(returnFields));
++  }
++
++  private void decorateWithRawVectorFields(
++      SolrDocument sdoc, int luceneDocId, Set<String> vectorFieldNames) throws IOException {
++    if (vectorFieldNames.isEmpty()) {
++      return;
++    }
++
++    final List<LeafReaderContext> leafContexts = searcher.getLeafContexts();
++    final int subIndex = ReaderUtil.subIndex(luceneDocId, leafContexts);
++    final LeafReaderContext leafReaderContext = leafContexts.get(subIndex);
++    final LeafReader leafReader = leafReaderContext.reader();
++    final int localId = luceneDocId - leafReaderContext.docBase;
++
++    for (String vectorFieldName : vectorFieldNames) {
++      DenseVectorField vectorField =
++          (DenseVectorField) searcher.getSchema().getField(vectorFieldName).getType();
++
++      KnnVectorValues segmentVectorValues =
++          switch (vectorField.getVectorEncoding()) {
++            case FLOAT32 -> leafReader.getFloatVectorValues(vectorFieldName);
++            case BYTE -> leafReader.getByteVectorValues(vectorFieldName);
++          };
++
++      if (segmentVectorValues == null) {
++        continue;
++      }
++
++      KnnVectorValues.DocIndexIterator iterator = segmentVectorValues.iterator();
++      if (iterator.advance(localId) == localId) {
++        sdoc.setField(vectorFieldName, getRawVector(segmentVectorValues, iterator.index()));
++      }
++    }
++  }
++
+   /**
+-   * Moved as a private class here, we consider it an impelmentation detail. It should not be
++   * Moved as a private class here, we consider it an implementation detail. It should not be
+    * exposed outside of this class.
+    *
+    * <p>This class is in charge of insuring that SolrDocuments can have their fields populated
+@@ -782,6 +858,7 @@ class RetrieveFieldsOptimizer {
+     private final Set<String> storedFields;
+     // always non null
+     private final Set<String> dvFields;
++    private final Set<String> rawVectorFields;
+ 
+     private final SolrReturnFields solrReturnFields;
+ 
+@@ -790,6 +867,7 @@ class RetrieveFieldsOptimizer {
+     RetrieveFieldsOptimizer(SolrReturnFields solrReturnFields) {
+       this.storedFields = getStoredFieldsToLoad(solrReturnFields);
+       this.dvFields = calcDocValueFieldsForReturn(solrReturnFields);
++      this.rawVectorFields = getRawVectorFieldsFrom(solrReturnFields);
+       this.solrReturnFields = solrReturnFields;
+ 
+       if (canSubstituteStoredFields(storedFields)) {
+@@ -863,20 +941,20 @@ private Set<String> calcDocValueFieldsForReturn(ReturnFields returnFields) {
+     }
+ 
+     private SolrDocument getSolrDoc(int luceneDocId) {
++      boolean returnNonStoredFields = returnDVFields() || !rawVectorFields.isEmpty();
+ 
+-      SolrDocument sdoc = null;
++      SolrDocument sdoc;
+       try {
+         if (returnStoredFields()) {
+           Document doc = doc(luceneDocId, getStoredFields());
+           // make sure to use the schema from the searcher and not the request (cross-core)
+           sdoc =
+               DocsStreamer.convertLuceneDocToSolrDoc(doc, searcher.getSchema(), getReturnFields());
+-          if (returnDVFields() == false) {
+-            solrReturnFields.setFieldSources(SolrReturnFields.FIELD_SOURCES.ALL_FROM_STORED);
+-            return sdoc;
+-          } else {
+-            solrReturnFields.setFieldSources(SolrReturnFields.FIELD_SOURCES.MIXED_SOURCES);
+-          }
++
++          solrReturnFields.setFieldSources(
++              returnNonStoredFields
++                  ? SolrReturnFields.FIELD_SOURCES.MIXED_SOURCES
++                  : SolrReturnFields.FIELD_SOURCES.ALL_FROM_STORED);
+         } else {
+           // no need to get stored fields of the document, see SOLR-5968
+           sdoc = new SolrDocument();
+@@ -887,6 +965,7 @@ private SolrDocument getSolrDoc(int luceneDocId) {
+         if (returnDVFields()) {
+           decorateDocValueFields(sdoc, luceneDocId, getDvFields(), reuseDvIters);
+         }
++        decorateWithRawVectorFields(sdoc, luceneDocId, rawVectorFields);
+       } catch (IOException e) {
+         throw new SolrException(
+             SolrException.ErrorCode.SERVER_ERROR,
+@@ -897,6 +976,31 @@ private SolrDocument getSolrDoc(int luceneDocId) {
+     }
+   }
+ 
++  private static List<Number> getRawVector(KnnVectorValues segmentVectorValues, int ord)
++      throws IOException {
++    return switch (segmentVectorValues) {
++      case FloatVectorValues floatValues -> {
++        float[] vector = floatValues.vectorValue(ord);
++        List<Number> values = new ArrayList<>(vector.length);
++        for (float value : vector) {
++          values.add(value);
++        }
++        yield values;
++      }
++      case ByteVectorValues byteValues -> {
++        byte[] vector = byteValues.vectorValue(ord);
++        List<Number> values = new ArrayList<>(vector.length);
++        for (byte value : vector) {
++          values.add((int) value);
++        }
++        yield values;
++      }
++      default ->
++          throw new IllegalStateException(
++              "Unsupported vector values: " + segmentVectorValues.getClass().getName());
++    };
++  }
++
+   /**
+    * Returns the stored fields selected by the response and its transformers, before DocValues
+    * substitution. A null result means all stored fields; otherwise the returned set is mutable.
+@@ -905,35 +1009,30 @@ public Set<String> getStoredFieldsToLoad(ReturnFields returnFields) {
+     if (returnFields.loadsAllFields()) {
+       return null;
+     }
++
+     final Set<String> storedFields = new HashSet<>();
+-    Set<String> fnames = returnFields.getLuceneFieldNames();
++    Set<String> fieldNames = returnFields.getLuceneFieldNames();
++
+     if (returnFields.hasPatternMatching()) {
+-      for (String s : getAllStored()) {
+-        if (returnFields.loadsField(s)) {
+-          storedFields.add(s);
++      for (String fieldName : getAllStored()) {
++        if (returnFields.loadsField(fieldName)) {
++          storedFields.add(fieldName);
+         }
+       }
+-    } else if (fnames != null) {
+-      storedFields.addAll(fnames);
+-      storedFields.removeIf(
+-          (String name) -> {
+-            SchemaField schemaField = searcher.getSchema().getFieldOrNull(name);
+-            if (schemaField == null) {
+-              // Get it from the stored fields if, for some reason, we can't get the schema.
+-              return false;
+-            }
+-            if (schemaField.stored() && schemaField.multiValued()) {
+-              // must return multivalued fields from stored data if possible.
+-              return false;
+-            }
+-            if (schemaField.stored() == false) {
+-              // if it's not stored, no choice but to return from DV.
+-              return true;
+-            }
+-            return false;
+-          });
++    } else if (fieldNames != null) {
++      storedFields.addAll(fieldNames);
+     }
++
+     storedFields.remove(SolrReturnFields.SCORE);
++    storedFields.removeIf(
++        name -> {
++          SchemaField schemaField = searcher.getSchema().getFieldOrNull(name);
++          if (schemaField == null) {
++            return false;
++          }
++          return schemaField.useRawVectorsAsStored() || !schemaField.stored();
++        });
++
+     return storedFields;
+   }
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/bad-schema-use-raw-vectors-as-stored-non-vector.xml b/solr/core/src/test-files/solr/collection1/conf/bad-schema-use-raw-vectors-as-stored-non-vector.xml
+new file mode 100644
+index 00000000000..05c7112e315
+--- /dev/null
++++ b/solr/core/src/test-files/solr/collection1/conf/bad-schema-use-raw-vectors-as-stored-non-vector.xml
+@@ -0,0 +1,38 @@
++<?xml version="1.0" ?>
++<!--
++ Licensed to the Apache Software Foundation (ASF) under one or more
++ contributor license agreements.  See the NOTICE file distributed with
++ this work for additional information regarding copyright ownership.
++ The ASF licenses this file to You under the Apache License, Version 2.0
++ (the "License"); you may not use this file except in compliance with
++ the License.  You may obtain a copy of the License at
++
++     http://www.apache.org/licenses/LICENSE-2.0
++
++ Unless required by applicable law or agreed to in writing, software
++ distributed under the License is distributed on an "AS IS" BASIS,
++ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ See the License for the specific language governing permissions and
++ limitations under the License.
++-->
++<schema name="bad-schema-use-raw-vectors-as-stored-non-vector" version="1.7">
++  <fieldType name="string" class="solr.StrField"/>
++  <fieldType name="boolean" class="solr.BoolField"/>
++  <fieldType name="pint" class="solr.IntPointField"/>
++  <fieldType name="plong" class="solr.LongPointField"/>
++  <fieldType name="pfloat" class="solr.FloatPointField"/>
++  <fieldType name="pdouble" class="solr.DoublePointField"/>
++
++  <field name="id" type="string" indexed="true" stored="true" required="true"/>
++  <field name="text" type="string" indexed="true" stored="true"/>
++  <field name="enabled" type="boolean" indexed="true" stored="true"/>
++  <field name="count" type="pint" indexed="true" stored="true"/>
++  <field name="total" type="plong" indexed="true" stored="true"/>
++  <field name="weight" type="pfloat" indexed="true" stored="true"/>
++  <field name="price" type="pdouble" indexed="true" stored="true"/>
++
++  <field name="invalid" type="${solr.tests.rawvectors.invalidFieldType:string}"
++         indexed="true" stored="true" useRawVectorsAsStored="true"/>
++
++  <uniqueKey>id</uniqueKey>
++</schema>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/schema-densevector-raw.xml b/solr/core/src/test-files/solr/collection1/conf/schema-densevector-raw.xml
+new file mode 100644
+index 00000000000..095c333016a
+--- /dev/null
++++ b/solr/core/src/test-files/solr/collection1/conf/schema-densevector-raw.xml
+@@ -0,0 +1,71 @@
++<?xml version="1.0" ?>
++<!--
++ Licensed to the Apache Software Foundation (ASF) under one or more
++ contributor license agreements.  See the NOTICE file distributed with
++ this work for additional information regarding copyright ownership.
++ The ASF licenses this file to You under the Apache License, Version 2.0
++ (the "License"); you may not use this file except in compliance with
++ the License.  You may obtain a copy of the License at
++
++     http://www.apache.org/licenses/LICENSE-2.0
++
++ Unless required by applicable law or agreed to in writing, software
++ distributed under the License is distributed on an "AS IS" BASIS,
++ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ See the License for the specific language governing permissions and
++ limitations under the License.
++-->
++<schema name="densevector-raw" version="1.6">
++  <fieldType name="string" class="solr.StrField"/>
++  <fieldType name="plong" class="solr.LongPointField"/>
++  <fieldType name="nest_path" class="solr.NestPathField"/>
++  <fieldType name="raw_float" class="solr.DenseVectorField" vectorDimension="4"  vectorEncoding="FLOAT32" useRawVectorsAsStored="true"/>
++  <fieldType name="raw_byte" class="solr.DenseVectorField" vectorDimension="4" vectorEncoding="BYTE" useRawVectorsAsStored="true"/>
++  <fieldType name="raw_float_1d" class="solr.DenseVectorField" vectorDimension="1" vectorEncoding="FLOAT32" useRawVectorsAsStored="true"/>
++  <fieldType name="raw_byte_1d" class="solr.DenseVectorField" vectorDimension="1" vectorEncoding="BYTE" useRawVectorsAsStored="true"/>
++
++  <field name="id" type="string" indexed="true" stored="true" required="true"/>
++  <field name="_root_" type="string" indexed="true" stored="true"/>
++  <field name="_version_" type="plong" indexed="false" stored="false" docValues="true"/>
++  <field name="_nest_path_" type="nest_path"/>
++
++  <!-- single valued vector fields -->
++  <field name="vector_single_value_float_encoding" type="raw_float" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++  <field name="vector_single_value_byte_encoding" type="raw_byte" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++
++  <!-- multivalued vector fields -->
++  <field name="vector_multi_value_float_encoding" type="raw_float" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}" multiValued="true"/>
++  <field name="vector_multi_value_byte_encoding" type="raw_byte" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}" multiValued="true"/>
++
++  <!-- for in-place update tests-->
++  <field name="counter" type="plong" indexed="false" stored="false" docValues="true"/>
++
++  <!-- for atomic update tests-->
++  <field name="a_string_field" type="string" indexed="true" stored="true"/>
++
++  <!-- Edge case: when the vector has 1 as size, we still want a List as a value -->
++  <field name="vector_single_value_float_1d" type="raw_float_1d" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++  <field name="vector_single_value_byte_1d" type="raw_byte_1d" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++
++  <fieldType name="raw_field_default" class="solr.DenseVectorField" vectorDimension="4"/>
++  <fieldType name="raw_scalar" class="solr.ScalarQuantizedDenseVectorField" vectorDimension="4" similarityFunction="cosine" useRawVectorsAsStored="true"/>
++  <fieldType name="raw_binary" class="solr.BinaryQuantizedDenseVectorField" vectorDimension="4" useRawVectorsAsStored="true"/>
++  <fieldType name="raw_flat" class="solr.DenseVectorField" vectorDimension="4" knnAlgorithm="flat" useRawVectorsAsStored="true"/>
++  <fieldType name="raw_scalar_flat" class="solr.ScalarQuantizedDenseVectorField" vectorDimension="4" knnAlgorithm="flat" similarityFunction="cosine" useRawVectorsAsStored="true"/>
++  <fieldType name="raw_flat_byte" class="solr.DenseVectorField" vectorDimension="4" knnAlgorithm="flat" vectorEncoding="BYTE" useRawVectorsAsStored="true"/>
++
++  <field name="unstored_vector_with_raw_retrieval_enabled_by_override" type="raw_field_default" indexed="true" stored="false" useRawVectorsAsStored="true"/>
++  <field name="unstored_vector_with_raw_retrieval_disabled_by_override" type="raw_float" indexed="true" stored="false" useRawVectorsAsStored="false"/>
++  <field name="stored_vector_with_raw_retrieval_disabled_by_override" type="raw_float" indexed="true" stored="true" useRawVectorsAsStored="false"/>
++  <dynamicField name="raw_dynamic_*" type="raw_float" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++  <field name="raw_copy_source" type="raw_float" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++  <field name="raw_copy_target" type="raw_float" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++  <copyField source="raw_copy_source" dest="raw_copy_target"/>
++  <field name="scalar_quantized_vector" type="raw_scalar" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++  <field name="binary_quantized_vector" type="raw_binary" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++  <field name="flat_float_vector" type="raw_flat" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++  <field name="flat_scalar_quantized_vector" type="raw_scalar_flat" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++  <field name="flat_byte_vector" type="raw_flat_byte" indexed="${tests.rawvectors.indexed:true}" stored="${tests.rawvectors.stored:false}"/>
++
++  <uniqueKey>id</uniqueKey>
++</schema>
+diff --git a/solr/core/src/test/org/apache/solr/schema/DenseVectorFieldRetrievalTest.java b/solr/core/src/test/org/apache/solr/schema/DenseVectorFieldRetrievalTest.java
+new file mode 100644
+index 00000000000..e975b48092f
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/schema/DenseVectorFieldRetrievalTest.java
+@@ -0,0 +1,1168 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.schema;
++
++import static java.util.Optional.empty;
++import static java.util.Optional.of;
++
++import com.carrotsearch.randomizedtesting.annotations.Name;
++import com.carrotsearch.randomizedtesting.annotations.ParametersFactory;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Optional;
++import java.util.Set;
++import org.apache.lucene.index.IndexableField;
++import org.apache.lucene.index.Term;
++import org.apache.lucene.tests.util.TestUtil;
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.SolrTestCaseJ4;
++import org.apache.solr.client.solrj.SolrClient;
++import org.apache.solr.client.solrj.request.QueryRequest;
++import org.apache.solr.client.solrj.request.SolrQuery;
++import org.apache.solr.client.solrj.request.UpdateRequest;
++import org.apache.solr.client.solrj.response.UpdateResponse;
++import org.apache.solr.common.SolrDocument;
++import org.apache.solr.common.SolrDocumentList;
++import org.apache.solr.common.SolrInputDocument;
++import org.apache.solr.common.params.CommonParams;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.request.SolrQueryRequestBase;
++import org.apache.solr.search.SolrReturnFields;
++import org.apache.solr.util.EmbeddedSolrServerTestRule;
++import org.apache.solr.util.ExternalPaths;
++import org.junit.Before;
++import org.junit.Rule;
++import org.junit.Test;
++
++public class DenseVectorFieldRetrievalTest extends SolrTestCase {
++
++  private static final String SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME =
++      "vector_single_value_float_encoding";
++  private static final String SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME =
++      "vector_single_value_byte_encoding";
++
++  private static final String MULTI_VALUE_FLOAT_ENCODED_FIELD_NAME =
++      "vector_multi_value_float_encoding";
++  private static final String MULTI_VALUE_BYTE_ENCODED_FIELD_NAME =
++      "vector_multi_value_byte_encoding";
++
++  private static final String UNSTORED_VECTOR_WITH_RAW_RETRIEVAL_ENABLED =
++      "unstored_vector_with_raw_retrieval_enabled_by_override";
++  private static final String UNSTORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED =
++      "unstored_vector_with_raw_retrieval_disabled_by_override";
++  private static final String STORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED =
++      "stored_vector_with_raw_retrieval_disabled_by_override";
++
++  private static final String STRING_FIELD_NAME = "a_string_field";
++
++  private static final List<Float> A_FLOAT_VECTOR = List.of(1.25f, 2.5f, 3.75f, 4.0f);
++  private static final List<Integer> A_BYTE_VECTOR = List.of(-128, -1, 0, 127);
++
++  private static final List<Float> ANOTHER_FLOAT_VECTOR = List.of(4.0f, 3.75f, 2.5f, 1.25f);
++  private static final List<Integer> ANOTHER_BYTE_VECTOR = List.of(127, 0, -1, -128);
++
++  private final boolean indexed;
++  private final boolean stored;
++
++  @Rule public final EmbeddedSolrServerTestRule solrTestRule = new EmbeddedSolrServerTestRule();
++
++  private SolrClient client;
++
++  /**
++   * Tests raw vector retrieval for all four combinations of {@code indexed} and {@code stored}.
++   * Each test runs once per combination. The retrieved vector values must be the same in every
++   * configuration.
++   */
++  public DenseVectorFieldRetrievalTest(
++      @Name("indexed") boolean indexed, @Name("stored") boolean stored) {
++    this.indexed = indexed;
++    this.stored = stored;
++  }
++
++  @ParametersFactory
++  public static Iterable<Object[]> parameters() {
++    return List.of(
++        new Object[] {false, false},
++        new Object[] {false, true},
++        new Object[] {true, false},
++        new Object[] {true, true});
++  }
++
++  @Before
++  public void setUpCore() throws Exception {
++    SolrTestCaseJ4.newRandomConfig();
++    System.setProperty("solr.index.updatelog.enabled", "true");
++    System.setProperty("tests.rawvectors.indexed", Boolean.toString(indexed));
++    System.setProperty("tests.rawvectors.stored", Boolean.toString(stored));
++
++    solrTestRule.startSolr();
++    solrTestRule
++        .newCollection()
++        .withConfigSet(
++            ExternalPaths.SOURCE_HOME.resolve("core/src/test-files/solr/collection1/conf"))
++        .withConfigFile("solrconfig.xml")
++        .withSchemaFile("schema-densevector-raw.xml")
++        .create();
++
++    client = solrTestRule.getSolrClient();
++
++    client.add(newDocumentWithVectors("0", A_FLOAT_VECTOR, A_BYTE_VECTOR));
++    client.add(newDocumentWithVectors("1", ANOTHER_FLOAT_VECTOR, ANOTHER_BYTE_VECTOR));
++
++    SolrInputDocument withoutVectors = new SolrInputDocument();
++    withoutVectors.setField(CommonParams.ID, "2");
++    client.add(withoutVectors);
++
++    client.commit();
++  }
++
++  @Test
++  public void selectWithFieldPattern_shouldReturnAllMatchingVectorFields() throws Exception {
++    var query = new SolrQuery("id:0").setFields(CommonParams.ID, "vector*");
++    var docs = new QueryRequest("/select", query).process(client).getResults();
++
++    assertEquals(1L, docs.getNumFound());
++    assertEquals(1, docs.size());
++    var doc = docs.getFirst();
++    assertEquals(
++        Set.of(
++            CommonParams.ID,
++            SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++            SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME),
++        doc.keySet());
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_FLOAT_VECTOR, doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertEquals(A_BYTE_VECTOR, doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void selectWithReturnAllFields_shouldReturnAllVectorFields() throws Exception {
++    var query = new SolrQuery("id:0").setFields("*");
++    var docs = new QueryRequest("/select", query).process(client).getResults();
++
++    assertEquals(1L, docs.getNumFound());
++    assertEquals(1, docs.size());
++
++    var doc = docs.getFirst();
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_FLOAT_VECTOR, doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertEquals(A_BYTE_VECTOR, doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void selectWithNoFieldList_shouldReturnAllVectorFields() throws Exception {
++    // Search must include raw vectors when no field list is provided.
++    var query = new SolrQuery("id:0");
++    var docs = new QueryRequest("/select", query).process(client).getResults();
++
++    assertEquals(1L, docs.getNumFound());
++    assertEquals(1, docs.size());
++
++    var doc = docs.getFirst();
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_FLOAT_VECTOR, doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertEquals(A_BYTE_VECTOR, doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void selectGetWithExplicitFieldList_shouldExcludeUnrequestedVectorFields()
++      throws Exception {
++    var query = new SolrQuery("id:0").setFields(CommonParams.ID);
++    var docs = new QueryRequest("/select", query).process(client).getResults();
++
++    assertEquals(1L, docs.getNumFound());
++    assertEquals(1, docs.size());
++    assertEquals(Set.of(CommonParams.ID), docs.getFirst().keySet());
++    assertEquals("0", docs.getFirst().getFieldValue(CommonParams.ID));
++  }
++
++  @Test
++  public void selectWithExplicitFieldList_shouldReturnVectorFields() throws Exception {
++    var query =
++        new SolrQuery("id:0")
++            .setFields(
++                CommonParams.ID,
++                SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++                SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME);
++
++    var docs = new QueryRequest("/select", query).process(client).getResults();
++
++    assertEquals(1L, docs.getNumFound());
++    assertEquals(1, docs.size());
++    assertEquals("0", docs.getFirst().getFieldValue(CommonParams.ID));
++    assertEquals(
++        A_FLOAT_VECTOR, docs.getFirst().getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertEquals(
++        A_BYTE_VECTOR, docs.getFirst().getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGetWithMultipleIds_shouldReturnMatchingDocumentsWithVectors()
++      throws Exception {
++    var fieldList =
++        Set.of(
++            CommonParams.ID,
++            SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++            SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME);
++    var params =
++        new ModifiableSolrParams()
++            .set("ids", "1,2,0")
++            .set(CommonParams.FL, String.join(",", fieldList));
++    var docs = (SolrDocumentList) client.request(new QueryRequest("/get", params)).get("response");
++
++    assertNotNull(docs);
++    assertEquals(3L, docs.getNumFound());
++    assertEquals(3, docs.size());
++
++    var firstDoc = docs.getFirst();
++    assertEquals(fieldList, firstDoc.keySet());
++    assertEquals("1", firstDoc.getFieldValue(CommonParams.ID));
++    assertEquals(
++        ANOTHER_FLOAT_VECTOR, firstDoc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertEquals(ANOTHER_BYTE_VECTOR, firstDoc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++
++    var secondDoc = docs.get(1);
++    assertEquals(Set.of(CommonParams.ID), secondDoc.keySet());
++    assertEquals("2", secondDoc.getFieldValue(CommonParams.ID));
++    assertNull(secondDoc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertNull(secondDoc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++
++    var last = docs.get(2);
++    assertEquals(fieldList, last.keySet());
++    assertEquals("0", last.getFieldValue(CommonParams.ID));
++    assertEquals(A_FLOAT_VECTOR, last.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertEquals(A_BYTE_VECTOR, last.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGetWithExplicitFieldList_shouldReturnVectorsForRequestedDocument()
++      throws Exception {
++    var fieldList =
++        Set.of(
++            CommonParams.ID,
++            SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++            SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME);
++    var doc = realTimeGet("1", of(fieldList));
++
++    assertEquals(fieldList, doc.keySet());
++    assertEquals("1", doc.getFieldValue(CommonParams.ID));
++    assertEquals(ANOTHER_FLOAT_VECTOR, doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertEquals(ANOTHER_BYTE_VECTOR, doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGetWithExplicitFieldList_shouldReturnOnlyRequestedFloatVectorField()
++      throws Exception {
++    var fieldList = Set.of(CommonParams.ID, SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME);
++    var doc = realTimeGet("0", of(fieldList));
++
++    assertEquals(Set.of(CommonParams.ID, SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME), doc.keySet());
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_FLOAT_VECTOR, doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertNull(doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGetWithExplicitFieldList_shouldReturnOnlyRequestedByteVectorField()
++      throws Exception {
++    var fieldList = Set.of(CommonParams.ID, SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME);
++    var doc = realTimeGet("0", of(fieldList));
++
++    assertEquals(Set.of(CommonParams.ID, SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME), doc.keySet());
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_BYTE_VECTOR, doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++    assertNull(doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGetWithExplicitFieldList_shouldExcludeUnrequestedVectorFields()
++      throws Exception {
++    var fieldList = Set.of(CommonParams.ID);
++    var doc = realTimeGet("0", of(fieldList));
++
++    assertEquals(Set.of(CommonParams.ID), doc.keySet());
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertNull(doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++    assertNull(doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGetWithFieldPattern_shouldReturnAllMatchingVectorFields() throws Exception {
++    var fieldList = Set.of(CommonParams.ID, "vector*");
++    var doc = realTimeGet("0", of(fieldList));
++
++    assertEquals(
++        Set.of(
++            CommonParams.ID,
++            SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++            SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME),
++        doc.keySet());
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_FLOAT_VECTOR, doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertEquals(A_BYTE_VECTOR, doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGetWithReturnAllFields_shouldReturnAllVectorFields() throws Exception {
++    var fieldList = Set.of("*");
++    var doc = realTimeGet("0", of(fieldList));
++
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_FLOAT_VECTOR, doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertEquals(A_BYTE_VECTOR, doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGetWithNoFieldList_shouldReturnAllVectorFields() throws Exception {
++    var doc = realTimeGet("0", empty());
++
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_FLOAT_VECTOR, doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertEquals(A_BYTE_VECTOR, doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGet_shouldOmitMissingVectorsEvenIfRequested() throws Exception {
++    var missingVectorsDocumentId = "2";
++    var fieldList =
++        Set.of(
++            CommonParams.ID,
++            SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++            SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME);
++
++    var expectedFieldList = Set.of(CommonParams.ID);
++    var doc = realTimeGet(missingVectorsDocumentId, of(fieldList));
++
++    assertEquals(expectedFieldList, doc.keySet());
++    assertEquals(missingVectorsDocumentId, doc.getFieldValue(CommonParams.ID));
++    assertNull(doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertNull(doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGetWithFieldPattern_shouldReturnMatchingFloatVectorField() throws Exception {
++    var doc = realTimeGet("0", of(Set.of(CommonParams.ID, "vector_single_value_float*")));
++
++    assertEquals(Set.of(CommonParams.ID, SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME), doc.keySet());
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_FLOAT_VECTOR, doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertNull(doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGetWithFieldPattern_shouldReturnMatchingByteVectorField() throws Exception {
++    // A byte-only pattern must exclude the float vector from the response.
++    var doc = realTimeGet("0", of(Set.of(CommonParams.ID, "vector_single_value_byte*")));
++
++    assertEquals(Set.of(CommonParams.ID, SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME), doc.keySet());
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_BYTE_VECTOR, doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++    assertNull(doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void rawVectors_winOverStoredValues() throws Exception {
++    try (var core = solrTestRule.getCoreContainer().getCore("collection1");
++        var request = new SolrQueryRequestBase(core, new ModifiableSolrParams())) {
++      var searcher = request.getSearcher();
++      int docId = searcher.getFirstMatch(new Term(CommonParams.ID, "0"));
++      assertTrue(docId >= 0);
++
++      var prepopulatedDocWithStoredValues = new SolrDocument();
++      prepopulatedDocWithStoredValues.setField(
++          SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME, ANOTHER_FLOAT_VECTOR);
++      prepopulatedDocWithStoredValues.setField(
++          SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME, ANOTHER_BYTE_VECTOR);
++
++      searcher
++          .getDocFetcher()
++          .decorateWithRawVectorFields(
++              prepopulatedDocWithStoredValues,
++              docId,
++              new SolrReturnFields(
++                  Set.of(
++                      SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME, SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME),
++                  null));
++
++      assertEquals(
++          A_FLOAT_VECTOR,
++          prepopulatedDocWithStoredValues.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++      assertEquals(
++          A_BYTE_VECTOR,
++          prepopulatedDocWithStoredValues.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++    }
++  }
++
++  @Test
++  public void rawVectorsDisabledStoredEnabled_shouldReturnStoredVector() throws Exception {
++    String id = generateRandomStringValue();
++
++    var doc = new SolrInputDocument();
++    doc.setField(CommonParams.ID, id);
++    doc.setField(STORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED, A_FLOAT_VECTOR);
++    assertEquals(0, client.add(doc).getStatus());
++    client.commit();
++
++    var query = new SolrQuery("id:" + id).setFields(STORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED);
++    var docs = new QueryRequest("/select", query).process(client).getResults();
++
++    assertEquals(1L, docs.getNumFound());
++    assertEquals(
++        A_FLOAT_VECTOR, docs.getFirst().getFieldValue(STORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED));
++  }
++
++  @Test
++  public void rawVectorsDisabled_shouldPreferStoredVectorOverIndexedVector() throws Exception {
++    String id = generateRandomStringValue();
++
++    try (var core = solrTestRule.getCoreContainer().getCore("collection1")) {
++      var schema = core.getLatestSchema();
++      var vectorField = schema.getField(STORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED);
++      List<IndexableField> luceneFields =
++          new ArrayList<>(schema.getField(CommonParams.ID).createFields(id));
++
++      vectorField.createFields(A_FLOAT_VECTOR).stream()
++          .filter(field -> field.fieldType().vectorDimension() > 0)
++          .forEach(luceneFields::add);
++      vectorField.createFields(ANOTHER_FLOAT_VECTOR).stream()
++          .filter(field -> field.fieldType().stored())
++          .forEach(luceneFields::add);
++
++      var writer = core.getSolrCoreState().getIndexWriter(core);
++      try {
++        writer.get().addDocument(luceneFields);
++      } finally {
++        writer.decref();
++      }
++    }
++    client.commit();
++
++    var query = new SolrQuery("id:" + id).setFields(STORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED);
++    var docs = new QueryRequest("/select", query).process(client).getResults();
++
++    assertEquals(1L, docs.getNumFound());
++    assertEquals(
++        ANOTHER_FLOAT_VECTOR,
++        docs.getFirst().getFieldValue(STORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED));
++  }
++
++  @Test
++  public void realtimeGetMissingByteVectorFieldInDocument_shouldntPreventOtherVectorFieldRetrieval()
++      throws Exception {
++    var input = new SolrInputDocument();
++    input.setField(CommonParams.ID, "3");
++    input.setField(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME, A_FLOAT_VECTOR);
++    client.add(input);
++    client.commit();
++
++    var doc =
++        realTimeGet(
++            "3",
++            of(
++                Set.of(
++                    CommonParams.ID,
++                    SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++                    SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME)));
++
++    assertEquals(Set.of(CommonParams.ID, SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME), doc.keySet());
++    assertEquals("3", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_FLOAT_VECTOR, doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertNull(doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void
++      realtimeGetMissingFloatVectorFieldInDocument_shouldntPreventOtherVectorFieldRetrieval()
++          throws Exception {
++    var input = new SolrInputDocument();
++    input.setField(CommonParams.ID, "3");
++    input.setField(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME, A_BYTE_VECTOR);
++    client.add(input);
++    client.commit();
++
++    var doc =
++        realTimeGet(
++            "3",
++            of(
++                Set.of(
++                    CommonParams.ID,
++                    SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++                    SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME)));
++
++    assertEquals(Set.of(CommonParams.ID, SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME), doc.keySet());
++    assertEquals("3", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_BYTE_VECTOR, doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++    assertNull(doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++  }
++
++  @Test
++  public void realtimeGetWithAliasedFloatVectorField_shouldReturnVectorFieldUnderAlias()
++      throws Exception {
++    var doc =
++        realTimeGet(
++            "0", of(Set.of(CommonParams.ID, "anAlias:" + SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME)));
++
++    assertEquals(Set.of(CommonParams.ID, "anAlias"), doc.keySet());
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_FLOAT_VECTOR, doc.getFieldValue("anAlias"));
++  }
++
++  @Test
++  public void realtimeGetWithAliasedByteVectorField_shouldReturnVectorFieldUnderAlias()
++      throws Exception {
++    var doc =
++        realTimeGet(
++            "0",
++            of(Set.of(CommonParams.ID, "anotherAlias:" + SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME)));
++
++    assertEquals(Set.of(CommonParams.ID, "anotherAlias"), doc.keySet());
++    assertEquals("0", doc.getFieldValue(CommonParams.ID));
++    assertEquals(A_BYTE_VECTOR, doc.getFieldValue("anotherAlias"));
++  }
++
++  @Test
++  public void realtimeGetOnUncommittedDocument_shouldReturnVectorsMatchingFieldList()
++      throws Exception {
++    client.add(newDocumentWithVectors("3", A_FLOAT_VECTOR, A_BYTE_VECTOR));
++
++    var bothVectorFields =
++        Set.of(
++            CommonParams.ID,
++            SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++            SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME);
++
++    var fieldLists =
++        List.of(
++            bothVectorFields,
++            Set.of("*"),
++            Set.of(CommonParams.ID, "vector*"),
++            Set.of(CommonParams.ID, "vector_single_value_float*"),
++            Set.of(CommonParams.ID, "vector_single_value_byte*"),
++            Set.of(CommonParams.ID));
++
++    var correspondingExpectedFieldLists =
++        List.of(
++            bothVectorFields,
++            bothVectorFields,
++            bothVectorFields,
++            Set.of(CommonParams.ID, SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME),
++            Set.of(CommonParams.ID, SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME),
++            Set.of(CommonParams.ID));
++
++    List<Map<String, Object>> uncommittedDocsFromTLog = new ArrayList<>();
++
++    for (int i = 0; i < fieldLists.size(); i++) {
++      var fieldList = fieldLists.get(i);
++      var expectedFieldListInResponse = correspondingExpectedFieldLists.get(i);
++
++      var doc = realTimeGet("3", of(fieldList));
++      assertEquals("3", doc.getFieldValue(CommonParams.ID));
++
++      if (fieldLists.get(i).contains("*")) {
++        // Could contain also other fields, like _version_
++        assertTrue(doc.keySet().containsAll(expectedFieldListInResponse));
++      } else {
++        assertEquals(expectedFieldListInResponse, doc.keySet());
++      }
++
++      assertEquals(
++          expectedFieldListInResponse.contains(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME)
++              ? A_FLOAT_VECTOR
++              : null,
++          doc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++      assertEquals(
++          expectedFieldListInResponse.contains(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME)
++              ? A_BYTE_VECTOR
++              : null,
++          doc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++      uncommittedDocsFromTLog.add(new HashMap<>(doc));
++    }
++
++    client.commit();
++
++    for (int i = 0; i < fieldLists.size(); i++) {
++      var uncommittedDoc = uncommittedDocsFromTLog.get(i);
++      Map<String, Object> committedDoc = new HashMap<>(realTimeGet("3", of(fieldLists.get(i))));
++      assertEquals(uncommittedDoc, committedDoc);
++    }
++  }
++
++  @Test
++  public void realtimeGetOnUncommittedDocuments_shouldOmitMissingVectorsEvenIfRequested()
++      throws Exception {
++    var floatOnly = new SolrInputDocument();
++    floatOnly.setField(CommonParams.ID, "3");
++    floatOnly.setField(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME, A_FLOAT_VECTOR);
++    client.add(floatOnly);
++
++    var byteOnly = new SolrInputDocument();
++    byteOnly.setField(CommonParams.ID, "4");
++    byteOnly.setField(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME, A_BYTE_VECTOR);
++    client.add(byteOnly);
++
++    var noVectorsAtAll = new SolrInputDocument();
++    noVectorsAtAll.setField(CommonParams.ID, "5");
++    client.add(noVectorsAtAll);
++
++    var fields =
++        of(
++            Set.of(
++                CommonParams.ID,
++                SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++                SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++
++    var floatDoc = realTimeGet("3", fields);
++    assertEquals(Set.of(CommonParams.ID, SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME), floatDoc.keySet());
++    assertEquals(A_FLOAT_VECTOR, floatDoc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertNull(floatDoc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++
++    var byteDoc = realTimeGet("4", fields);
++    assertEquals(Set.of(CommonParams.ID, SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME), byteDoc.keySet());
++    assertEquals(A_BYTE_VECTOR, byteDoc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++    assertNull(byteDoc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++
++    var missingDoc = realTimeGet("5", fields);
++    assertEquals(Set.of(CommonParams.ID), missingDoc.keySet());
++    assertNull(missingDoc.getFieldValue(SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME));
++    assertNull(missingDoc.getFieldValue(SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME));
++
++    client.commit();
++
++    assertEquals(new HashMap<>(floatDoc), new HashMap<>(realTimeGet("3", fields)));
++    assertEquals(new HashMap<>(byteDoc), new HashMap<>(realTimeGet("4", fields)));
++    assertEquals(new HashMap<>(missingDoc), new HashMap<>(realTimeGet("5", fields)));
++  }
++
++  @Test
++  public void atomicUpdateOnStringField_shouldPreserveVectors() throws Exception {
++    var alreadyInIndexDocumentId = "0";
++    var newFieldValue = generateRandomStringValue();
++    var updateResponse = atomicSetOnStringField(alreadyInIndexDocumentId, newFieldValue);
++    assertEquals(0, updateResponse.getStatus());
++
++    assertAtomicUpdateResultsUsingGet(
++        alreadyInIndexDocumentId, A_FLOAT_VECTOR, A_BYTE_VECTOR, newFieldValue);
++
++    client.commit();
++
++    assertAtomicUpdateResultsUsingGet(
++        alreadyInIndexDocumentId, A_FLOAT_VECTOR, A_BYTE_VECTOR, newFieldValue);
++    assertAtomicUpdateResultsUsingSelect(
++        alreadyInIndexDocumentId, A_FLOAT_VECTOR, A_BYTE_VECTOR, newFieldValue);
++  }
++
++  @Test
++  public void atomicUpdateOnUncommittedDocument_shouldPreserveVectors() throws Exception {
++    var newFieldValue = generateRandomStringValue();
++    var documentId = "3";
++    var newDocument = newDocumentWithVectors(documentId, A_FLOAT_VECTOR, A_BYTE_VECTOR);
++    var updateResponse = client.add(newDocument);
++    assertEquals(0, updateResponse.getStatus());
++
++    updateResponse = atomicSetOnStringField(documentId, newFieldValue);
++    assertEquals(0, updateResponse.getStatus());
++
++    assertAtomicUpdateResultsUsingGet(documentId, A_FLOAT_VECTOR, A_BYTE_VECTOR, newFieldValue);
++
++    client.commit();
++
++    assertAtomicUpdateResultsUsingGet(documentId, A_FLOAT_VECTOR, A_BYTE_VECTOR, newFieldValue);
++    assertAtomicUpdateResultsUsingSelect(documentId, A_FLOAT_VECTOR, A_BYTE_VECTOR, newFieldValue);
++  }
++
++  @Test
++  public void atomicUpdateOnDocumentWithoutVectors_shouldNotAddVectors() throws Exception {
++    var documentIdAlreadyIndexedWithoutVectors = "2";
++    var newFieldValue = generateRandomStringValue();
++
++    var updateResponse =
++        atomicSetOnStringField(documentIdAlreadyIndexedWithoutVectors, newFieldValue);
++    assertEquals(0, updateResponse.getStatus());
++
++    assertAtomicUpdateResultsUsingGet(
++        documentIdAlreadyIndexedWithoutVectors, null, null, newFieldValue);
++
++    client.commit();
++    assertAtomicUpdateResultsUsingGet(
++        documentIdAlreadyIndexedWithoutVectors, null, null, newFieldValue);
++    assertAtomicUpdateResultsUsingSelect(
++        documentIdAlreadyIndexedWithoutVectors, null, null, newFieldValue);
++  }
++
++  @Test
++  public void atomicUpdateOnUncommittedDocumentWithoutVectors_shouldNotAddVectors()
++      throws Exception {
++    var newFieldValue = generateRandomStringValue();
++    var documentId = "3";
++
++    var newDocumentWithoutVectors = new SolrInputDocument();
++    newDocumentWithoutVectors.setField(CommonParams.ID, documentId);
++
++    var updateResponse = client.add(newDocumentWithoutVectors);
++    assertEquals(0, updateResponse.getStatus());
++
++    updateResponse = atomicSetOnStringField(documentId, newFieldValue);
++    assertEquals(0, updateResponse.getStatus());
++
++    assertAtomicUpdateResultsUsingGet(documentId, null, null, newFieldValue);
++
++    client.commit();
++
++    assertAtomicUpdateResultsUsingGet(documentId, null, null, newFieldValue);
++    assertAtomicUpdateResultsUsingSelect(documentId, null, null, newFieldValue);
++  }
++
++  @Test
++  public void atomicUpdateAfterInPlaceUpdate_shouldPreserveVectors() throws Exception {
++    var newFieldValue = generateRandomStringValue();
++    var documentId = "3";
++    var doc = newDocumentWithVectors(documentId, A_FLOAT_VECTOR, A_BYTE_VECTOR);
++    doc.setField("counter", 1L);
++
++    var updateResponse = client.add(doc);
++    assertEquals(0, updateResponse.getStatus());
++
++    client.commit();
++
++    var documentWithInPlaceUpdates = new SolrInputDocument();
++    documentWithInPlaceUpdates.setField(CommonParams.ID, documentId);
++    documentWithInPlaceUpdates.setField("counter", Map.of("inc", 1L));
++
++    var request = new UpdateRequest();
++    request.setParam("update.partial.requireInPlace", "true");
++    request.add(documentWithInPlaceUpdates);
++    request.process(client);
++
++    updateResponse = atomicSetOnStringField(documentId, newFieldValue);
++    assertEquals(0, updateResponse.getStatus());
++
++    client.commit();
++
++    assertAtomicUpdateResultsUsingGet(documentId, A_FLOAT_VECTOR, A_BYTE_VECTOR, newFieldValue);
++    assertAtomicUpdateResultsUsingSelect(documentId, A_FLOAT_VECTOR, A_BYTE_VECTOR, newFieldValue);
++
++    var actualCounterValue =
++        of(realTimeGet(documentId, of(Set.of("counter"))))
++            .map(document -> document.getFieldValue("counter"))
++            .orElseThrow();
++    assertEquals(2L, actualCounterValue);
++  }
++
++  @Test
++  public void atomicUpdateOnSingleDimensionVectors_shouldPreserveVectors() throws Exception {
++    var documentId = "3";
++    var floatVector = List.of(1.25f);
++    var byteVector = List.of(-128);
++    var newFieldValue = generateRandomStringValue();
++
++    var doc =
++        newDocumentWithVectors(
++            documentId,
++            "vector_single_value_float_1d",
++            "vector_single_value_byte_1d",
++            floatVector,
++            byteVector);
++
++    var addResponse = client.add(doc);
++    assertEquals(0, addResponse.getStatus());
++    client.commit();
++
++    var atomicUpdateResponse = atomicSetOnStringField(documentId, newFieldValue);
++    assertEquals(0, atomicUpdateResponse.getStatus());
++    client.commit();
++
++    assertAtomicUpdateResultsUsingGet(
++        documentId,
++        "vector_single_value_float_1d",
++        "vector_single_value_byte_1d",
++        floatVector,
++        byteVector,
++        newFieldValue);
++    assertAtomicUpdateResultsUsingSelect(
++        documentId,
++        "vector_single_value_float_1d",
++        "vector_single_value_byte_1d",
++        floatVector,
++        byteVector,
++        newFieldValue);
++  }
++
++  @Test
++  public void atomicUpdateOnParentDocument_shouldPreserveNestedChildVectors() throws Exception {
++    var parentId = "3";
++    var childId = "4";
++    var newFieldValue = generateRandomStringValue();
++
++    var child = newDocumentWithVectors(childId, A_FLOAT_VECTOR, A_BYTE_VECTOR);
++    var parent = new SolrInputDocument();
++    parent.setField(CommonParams.ID, parentId);
++    parent.setField("child", child);
++
++    assertEquals(0, client.add(parent).getStatus());
++    client.commit();
++
++    assertEquals(0, atomicSetOnStringField(parentId, newFieldValue).getStatus());
++    client.commit();
++
++    assertAtomicUpdateResultsUsingGet(parentId, null, null, newFieldValue);
++    assertAtomicUpdateResultsUsingGet(childId, A_FLOAT_VECTOR, A_BYTE_VECTOR, null);
++
++    assertAtomicUpdateResultsUsingSelect(parentId, null, null, newFieldValue);
++    assertAtomicUpdateResultsUsingSelect(childId, A_FLOAT_VECTOR, A_BYTE_VECTOR, null);
++
++    var docs =
++        new QueryRequest("/select", new SolrQuery("_root_:" + parentId).setFields(CommonParams.ID))
++            .process(client)
++            .getResults();
++    assertEquals(2L, docs.getNumFound());
++    assertEquals(2, docs.size());
++    assertEquals(
++        Set.of(parentId, childId),
++        Set.of(
++            docs.get(0).getFieldValue(CommonParams.ID),
++            docs.get(1).getFieldValue(CommonParams.ID)));
++  }
++
++  @Test
++  public void multivaluedVectorField_shouldFlattenVectorsOnParentOnRetrieval() throws Exception {
++    var documentId = "3";
++    var floatFieldName = MULTI_VALUE_FLOAT_ENCODED_FIELD_NAME;
++    var byteFieldName = MULTI_VALUE_BYTE_ENCODED_FIELD_NAME;
++    var floatVectors = List.of(A_FLOAT_VECTOR, ANOTHER_FLOAT_VECTOR);
++    var byteVectors = List.of(A_BYTE_VECTOR, ANOTHER_BYTE_VECTOR);
++
++    var doc = new SolrInputDocument();
++    doc.setField(CommonParams.ID, documentId);
++    doc.setField(floatFieldName, floatVectors);
++    doc.setField(byteFieldName, byteVectors);
++
++    assertEquals(0, client.add(doc).getStatus());
++    client.commit();
++
++    assertFlattenedVectorsOnParent(
++        documentId,
++        Map.of(floatFieldName, floatVectors, byteFieldName, asByteVectors(byteVectors)));
++  }
++
++  @Test
++  public void fieldOverrides_shouldControlRawVectorRetrieval() throws Exception {
++    var doc = new SolrInputDocument();
++    doc.setField(CommonParams.ID, "80");
++    doc.setField(UNSTORED_VECTOR_WITH_RAW_RETRIEVAL_ENABLED, A_FLOAT_VECTOR);
++    doc.setField(UNSTORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED, A_FLOAT_VECTOR);
++    doc.setField(STORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED, A_FLOAT_VECTOR);
++    assertEquals(0, client.add(doc).getStatus());
++    var fields =
++        Set.of(
++            CommonParams.ID,
++            UNSTORED_VECTOR_WITH_RAW_RETRIEVAL_ENABLED,
++            UNSTORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED,
++            STORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED);
++    for (boolean commit : List.of(false, true)) {
++      if (commit) {
++        client.commit();
++      }
++      var actual = realTimeGet("80", of(fields));
++      assertEquals(
++          A_FLOAT_VECTOR, actual.getFieldValue(UNSTORED_VECTOR_WITH_RAW_RETRIEVAL_ENABLED));
++      assertNull(actual.getFieldValue(UNSTORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED));
++      assertEquals(A_FLOAT_VECTOR, actual.getFieldValue(STORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED));
++    }
++    var actual =
++        new QueryRequest("/select", new SolrQuery("id:80").setFields(fields.toArray(String[]::new)))
++            .process(client)
++            .getResults()
++            .getFirst();
++    assertEquals(A_FLOAT_VECTOR, actual.getFieldValue(UNSTORED_VECTOR_WITH_RAW_RETRIEVAL_ENABLED));
++    assertNull(actual.getFieldValue(UNSTORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED));
++    assertEquals(A_FLOAT_VECTOR, actual.getFieldValue(STORED_VECTOR_WITH_RAW_RETRIEVAL_DISABLED));
++  }
++
++  @Test
++  public void dynamicVectorFields_shouldSupportWildcards() throws Exception {
++    var doc = new SolrInputDocument();
++    doc.setField(CommonParams.ID, "90");
++    doc.setField("raw_dynamic_first", A_FLOAT_VECTOR);
++    doc.setField("raw_dynamic_second", ANOTHER_FLOAT_VECTOR);
++    assertEquals(0, client.add(doc).getStatus());
++    for (boolean commit : List.of(false, true)) {
++      if (commit) {
++        client.commit();
++      }
++      var actual = realTimeGet("90", of(Set.of(CommonParams.ID, "raw_dynamic_*")));
++      assertEquals(A_FLOAT_VECTOR, actual.getFieldValue("raw_dynamic_first"));
++      assertEquals(ANOTHER_FLOAT_VECTOR, actual.getFieldValue("raw_dynamic_second"));
++    }
++    var actual =
++        new QueryRequest(
++                "/select", new SolrQuery("id:90").setFields(CommonParams.ID, "raw_dynamic_*"))
++            .process(client)
++            .getResults()
++            .getFirst();
++    assertEquals(A_FLOAT_VECTOR, actual.getFieldValue("raw_dynamic_first"));
++    assertEquals(ANOTHER_FLOAT_VECTOR, actual.getFieldValue("raw_dynamic_second"));
++  }
++
++  @Test
++  public void dynamicVectorFields_shouldSupportAliases() throws Exception {
++    var doc = new SolrInputDocument();
++    doc.setField(CommonParams.ID, "91");
++    doc.setField("raw_dynamic_first", A_FLOAT_VECTOR);
++    doc.setField("raw_dynamic_second", ANOTHER_FLOAT_VECTOR);
++    assertEquals(0, client.add(doc).getStatus());
++    for (boolean commit : List.of(false, true)) {
++      if (commit) {
++        client.commit();
++      }
++      var actual = realTimeGet("91", of(Set.of(CommonParams.ID, "alias:raw_dynamic_first")));
++      assertEquals(Set.of(CommonParams.ID, "alias"), actual.keySet());
++      assertEquals(A_FLOAT_VECTOR, actual.getFieldValue("alias"));
++    }
++    var actual =
++        new QueryRequest(
++                "/select",
++                new SolrQuery("id:91").setFields(CommonParams.ID, "alias:raw_dynamic_first"))
++            .process(client)
++            .getResults()
++            .getFirst();
++    assertEquals(Set.of(CommonParams.ID, "alias"), actual.keySet());
++    assertEquals(A_FLOAT_VECTOR, actual.getFieldValue("alias"));
++  }
++
++  @Test
++  public void copyField_shouldBeRebuiltDuringAtomicUpdates() throws Exception {
++    var doc = new SolrInputDocument();
++    doc.setField(CommonParams.ID, "100");
++    doc.setField("raw_copy_source", A_FLOAT_VECTOR);
++    assertEquals(0, client.add(doc).getStatus());
++    client.commit();
++    assertCopyVectorValues("100", A_FLOAT_VECTOR);
++    assertEquals(0, atomicSetOnStringField("100", "updated").getStatus());
++    client.commit();
++    assertCopyVectorValues("100", A_FLOAT_VECTOR);
++    atomicSetVectorField("100", "raw_copy_source", ANOTHER_FLOAT_VECTOR);
++    client.commit();
++    assertCopyVectorValues("100", ANOTHER_FLOAT_VECTOR);
++  }
++
++  @Test
++  public void alternativeVectorCodecs_shouldPreserveOriginalValues() throws Exception {
++    var expected =
++        Map.of(
++            "scalar_quantized_vector", A_FLOAT_VECTOR,
++            "binary_quantized_vector", A_FLOAT_VECTOR,
++            "flat_float_vector", A_FLOAT_VECTOR,
++            "flat_scalar_quantized_vector", A_FLOAT_VECTOR,
++            "flat_byte_vector", A_BYTE_VECTOR);
++    var doc = new SolrInputDocument();
++    doc.setField(CommonParams.ID, "110");
++    expected.forEach(doc::setField);
++    assertEquals(0, client.add(doc).getStatus());
++    for (boolean commit : List.of(false, true)) {
++      if (commit) {
++        client.commit();
++      }
++      var actual = realTimeGet("110", of(expected.keySet()));
++      for (var entry : expected.entrySet()) {
++        assertEquals(entry.getValue(), actual.getFieldValue(entry.getKey()));
++      }
++    }
++    assertEquals(0, atomicSetOnStringField("110", "updated").getStatus());
++    client.commit();
++    var actual =
++        new QueryRequest(
++                "/select",
++                new SolrQuery("id:110").setFields(expected.keySet().toArray(String[]::new)))
++            .process(client)
++            .getResults()
++            .getFirst();
++    for (var entry : expected.entrySet()) {
++      assertEquals(entry.getValue(), actual.getFieldValue(entry.getKey()));
++    }
++  }
++
++  private void addMultivaluedVectors(
++      String id, List<List<Float>> floats, List<List<Integer>> bytes, boolean commit)
++      throws Exception {
++    var doc = new SolrInputDocument();
++    doc.setField(CommonParams.ID, id);
++    doc.setField(MULTI_VALUE_FLOAT_ENCODED_FIELD_NAME, floats);
++    doc.setField(MULTI_VALUE_BYTE_ENCODED_FIELD_NAME, bytes);
++    assertEquals(0, client.add(doc).getStatus());
++    if (commit) {
++      client.commit();
++    }
++  }
++
++  private void atomicSetVectorField(String id, String field, Object value) throws Exception {
++    var operation = new HashMap<String, Object>();
++    operation.put("set", value);
++    var update = new SolrInputDocument();
++    update.setField(CommonParams.ID, id);
++    update.setField(field, operation);
++    assertEquals(0, client.add(update).getStatus());
++  }
++
++  private SolrDocument realTimeGet(String id, Optional<Set<String>> fields) throws Exception {
++    var params = new ModifiableSolrParams().set(CommonParams.ID, id);
++    fields.ifPresent(names -> params.set(CommonParams.FL, String.join(",", names)));
++
++    var request = new QueryRequest(params);
++    request.setPath("/get");
++
++    var doc = (SolrDocument) client.request(request).get("doc");
++    assertNotNull(doc);
++
++    return doc;
++  }
++
++  private static SolrInputDocument newDocumentWithVectors(
++      String id, List<Float> floatVector, List<Integer> byteVector) {
++    return newDocumentWithVectors(
++        id,
++        SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++        SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME,
++        floatVector,
++        byteVector);
++  }
++
++  private static SolrInputDocument newDocumentWithVectors(
++      String id,
++      String floatVectorFieldName,
++      String byteVectorFieldName,
++      List<Float> floatVector,
++      List<Integer> byteVector) {
++    var doc = new SolrInputDocument();
++    doc.setField(CommonParams.ID, id);
++    doc.setField(floatVectorFieldName, floatVector);
++    doc.setField(byteVectorFieldName, byteVector);
++    return doc;
++  }
++
++  private UpdateResponse atomicSetOnStringField(String id, String value) throws Exception {
++    var update = new SolrInputDocument();
++    update.setField(CommonParams.ID, id);
++    update.setField(STRING_FIELD_NAME, Map.of("set", value));
++    return client.add(update);
++  }
++
++  private void assertAtomicUpdateResultsUsingGet(
++      String id,
++      List<Float> expectedFloatVector,
++      List<Integer> expectedByteVector,
++      String expectedStringFieldValue)
++      throws Exception {
++    assertAtomicUpdateResultsUsingGet(
++        id,
++        SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++        SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME,
++        expectedFloatVector,
++        expectedByteVector,
++        expectedStringFieldValue);
++  }
++
++  private void assertAtomicUpdateResultsUsingGet(
++      String id,
++      String floatVectorFieldName,
++      String byteVectorFieldName,
++      List<Float> expectedFloatVector,
++      List<Integer> expectedByteVector,
++      String expectedStringFieldValue)
++      throws Exception {
++    var doc = realTimeGet(id, empty());
++
++    assertEquals(expectedStringFieldValue, doc.getFieldValue(STRING_FIELD_NAME));
++    assertEquals(expectedFloatVector, doc.getFieldValue(floatVectorFieldName));
++    assertEquals(expectedByteVector, doc.getFieldValue(byteVectorFieldName));
++  }
++
++  private void assertAtomicUpdateResultsUsingSelect(
++      String id,
++      List<Float> expectedFloatVector,
++      List<Integer> expectedByteVector,
++      String expectedStringFieldValue)
++      throws Exception {
++    assertAtomicUpdateResultsUsingSelect(
++        id,
++        SINGLE_VALUE_FLOAT_ENCODED_FIELD_NAME,
++        SINGLE_VALUE_BYTE_ENCODED_FIELD_NAME,
++        expectedFloatVector,
++        expectedByteVector,
++        expectedStringFieldValue);
++  }
++
++  private void assertAtomicUpdateResultsUsingSelect(
++      String id,
++      String floatVectorFieldName,
++      String byteVectorFieldName,
++      List<Float> expectedFloatVector,
++      List<Integer> expectedByteVector,
++      String expectedStringFieldValue)
++      throws Exception {
++    var docs = new QueryRequest("/select", new SolrQuery("id:" + id)).process(client).getResults();
++    assertEquals(1L, docs.getNumFound());
++    assertEquals(1, docs.size());
++
++    var doc = docs.getFirst();
++    assertEquals(expectedStringFieldValue, doc.getFieldValue(STRING_FIELD_NAME));
++    assertEquals(expectedFloatVector, doc.getFieldValue(floatVectorFieldName));
++    assertEquals(expectedByteVector, doc.getFieldValue(byteVectorFieldName));
++  }
++
++  private void assertFlattenedVectorsOnParent(
++      String documentId, Map<String, ?> expectedVectorsByField) throws Exception {
++    var fields = new ArrayList<String>();
++    fields.add(CommonParams.ID);
++    fields.addAll(expectedVectorsByField.keySet());
++    fields.add("[child fl=\"" + String.join(",", expectedVectorsByField.keySet()) + "\"]");
++
++    var query = new SolrQuery("id:" + documentId).setFields(fields.toArray(String[]::new));
++    var docs = new QueryRequest("/select", query).process(client).getResults();
++
++    assertEquals(1L, docs.getNumFound());
++    assertEquals(1, docs.size());
++
++    var parent = docs.getFirst();
++    assertEquals(documentId, parent.getFieldValue(CommonParams.ID));
++
++    for (var entry : expectedVectorsByField.entrySet()) {
++      assertEquals(entry.getValue(), parent.getFieldValue(entry.getKey()));
++    }
++  }
++
++  private void assertCopyVectorValues(String id, List<Float> expected) throws Exception {
++    var actual =
++        new QueryRequest(
++                "/select",
++                new SolrQuery("id:" + id).setFields("raw_copy_source", "raw_copy_target"))
++            .process(client)
++            .getResults()
++            .getFirst();
++    assertEquals(expected, actual.getFieldValue("raw_copy_source"));
++    assertEquals(expected, actual.getFieldValue("raw_copy_target"));
++  }
++
++  private static List<List<Byte>> asByteVectors(List<List<Integer>> vectors) {
++    return vectors.stream().map(vector -> vector.stream().map(Number::byteValue).toList()).toList();
++  }
++
++  private String generateRandomStringValue() {
++    return TestUtil.randomSimpleString(random(), 5, 20);
++  }
++}
+diff --git a/solr/core/src/test/org/apache/solr/schema/DenseVectorFieldTest.java b/solr/core/src/test/org/apache/solr/schema/DenseVectorFieldTest.java
+index f2d6816f014..ed5b055f5bd 100644
+--- a/solr/core/src/test/org/apache/solr/schema/DenseVectorFieldTest.java
++++ b/solr/core/src/test/org/apache/solr/schema/DenseVectorFieldTest.java
+@@ -1412,4 +1412,17 @@ private DenseVectorField getVectorFieldType(String fieldName) {
+     assertNotNull(schemaField);
+     return (DenseVectorField) schemaField.getType();
+   }
++
++  @Test
++  public void fieldDefinition_useRawVectorsAsStoredOnNonVectorFieldType_shouldThrowException()
++      throws Exception {
++    for (var fieldType : List.of("string", "boolean", "pint", "plong", "pfloat", "pdouble")) {
++      System.setProperty("solr.tests.rawvectors.invalidFieldType", fieldType);
++
++      assertConfigs(
++          "solrconfig-basic.xml",
++          "bad-schema-use-raw-vectors-as-stored-non-vector.xml",
++          "\"useRawVectorsAsStored\" is only supported for vector types.");
++    }
++  }
+ }
+diff --git a/solr/core/src/test/org/apache/solr/schema/ScalarQuantizedDenseVectorFieldTest.java b/solr/core/src/test/org/apache/solr/schema/ScalarQuantizedDenseVectorFieldTest.java
+index a864b022283..2f97a5aa0f0 100644
+--- a/solr/core/src/test/org/apache/solr/schema/ScalarQuantizedDenseVectorFieldTest.java
++++ b/solr/core/src/test/org/apache/solr/schema/ScalarQuantizedDenseVectorFieldTest.java
+@@ -162,11 +162,14 @@ public void flatAlgorithm_buildKnnVectorsFormat_shouldReturnScalarQuantizedForma
+       initCore("solrconfig_codec.xml", "schema-densevector-flat-scalarQuantized.xml");
+       IndexSchema schema = h.getCore().getLatestSchema();
+ 
+-      SchemaField vector = schema.getField("vector_sq_flat");
+-      ScalarQuantizedDenseVectorField type = (ScalarQuantizedDenseVectorField) vector.getType();
++      SchemaField vectorField = schema.getField("vector_sq_flat");
++      ScalarQuantizedDenseVectorField type =
++          (ScalarQuantizedDenseVectorField) vectorField.getType();
+ 
+       assertThat(
+-          type.buildKnnVectorsFormat() instanceof Lucene104ScalarQuantizedVectorsFormat, is(true));
++          type.buildKnnVectorsFormatFor(vectorField)
++              instanceof Lucene104ScalarQuantizedVectorsFormat,
++          is(true));
+     } finally {
+       deleteCore();
+     }
+diff --git a/solr/solr-ref-guide/modules/query-guide/pages/dense-vector-search.adoc b/solr/solr-ref-guide/modules/query-guide/pages/dense-vector-search.adoc
+index 46991abe6b8..23391af91cc 100644
+--- a/solr/solr-ref-guide/modules/query-guide/pages/dense-vector-search.adoc
++++ b/solr/solr-ref-guide/modules/query-guide/pages/dense-vector-search.adoc
+@@ -143,6 +143,25 @@ Please note that the `knnAlgorithm` accepted values may change in future release
+ +
+ Accepted values: `FLOAT32`, `BYTE`.
+ 
++`useRawVectorsAsStored`::
+++
++[%autowidth,frame=none]
++|===
++|Optional |Default: `false`
++|===
+++
++When `true`, Solr returns vectors from Lucene's raw vector values, including when `stored="false"`.
++This option supports both `FLOAT32` and `BYTE` encodings, single-valued and multivalued dense vector fields.
++It can be set on the field type or an individual field.
+++
++When both `useRawVectorsAsStored="true"` and `stored="true"` are set, raw vector values take precedence for retrieval, but Solr still writes the stored-field copy.
++Set `stored="false"` to avoid that duplicate storage.
+++
++With `indexed="false"` and `useRawVectorsAsStored="true"`, Solr still writes the raw vector values needed for retrieval, using a flat vector format without building an HNSW graph.
++The `useRawVectorsAsStored` is only supported by `DenseVectorField` and its subclasses.
+++
++Accepted values: `true`, `false`.
++
+ 
+ `hnswM`::
+ +
+@@ -176,7 +195,24 @@ For more details, refer to the official https://arxiv.org/pdf/1603.09320[2018 pa
+ Accepted values:
+ Any integer.
+ 
+-`DenseVectorField` supports the attributes: `indexed`, `stored`, `multivalued`.
++`DenseVectorField` supports the attributes: `indexed`, `stored`, `multiValued`, `useRawVectorsAsStored`.
++
++For example, to index a vector and return it without a separate stored-field copy:
++
++[source,xml]
++----
++<fieldType name="raw_vector" class="solr.DenseVectorField" vectorDimension="4"
++           similarityFunction="cosine" useRawVectorsAsStored="true"/>
++<field name="vector" type="raw_vector" indexed="true" stored="false"/>
++----
++
++The vector can be returned by `/select` and xref:configuration-guide:realtime-get.adoc[RealTime Get].
++RealTime Get also returns vectors from uncommitted updates.
++The `fl` parameter controls which fields are returned, including explicit field names, wildcards, and aliases.
++Single-valued raw vectors are also preserved when atomic updates change other fields in the document.
++
++Reading raw vector values has a different access cost from reading stored fields.
++If your application frequently returns vectors, for example with `fl=*`, benchmark the retrieval workload before choosing between the two options.
+ 
+ Here's how a `DenseVectorField` should be indexed when single valued:
+ 
+@@ -188,11 +224,11 @@ JSON::
+ [source,json]
+ ----
+ [
+-  { 
++  {
+     "id": "1",
+     "vector": [1.0, 2.5, 3.7, 4.1]
+   },
+-  { 
++  {
+     "id": "2",
+     "vector": [1.5, 5.5, 6.7, 65.1]
+   }
+@@ -255,11 +291,11 @@ JSON::
+ [source,json]
+ ----
+ [
+-  { 
++  {
+     "id": "1",
+     "vector_multivalued": [[1.0, 2.0, 3.0, 4.0],[5.0, 6.0, 7.0, 8.0]]
+   },
+-  { 
++  {
+     "id": "2",
+     "vector_multivalued": [[1.0, 2.0, 3.0, 4.0],[5.0, 6.0, 7.0, 8.0]]
+   }
+@@ -636,7 +672,6 @@ So you should query a multivalued vector fields following the same syntax:
+ &someParents=color_s:RED
+ 
+ In terms of rendering the results, you need the child transformer if you want to output them flat (you can choose to only return the best vector per result or all vectors):
+-
+ All Children
+ [source,text]
+ fl=id,vector_multivalued,[child fl="vector_multivalued"]

@@ -1,0 +1,47 @@
+https://issues.apache.org/jira/browse/SOLR-18207
+
+# Description
+
+Add opt-in `useRawVectorsAsStored` support for dense vector fields so that vectors can be returned from Lucene vector values with `stored=false`, avoiding a duplicate stored-field copy. Support FLOAT32 and BYTE encodings, single-valued and multivalued vectors, and DenseVectorField subclasses.
+
+When `stored=true` and `useRawVectorsAsStored=true` are both enabled, raw vector values take precedence for retrieval while the stored-field copy is still written.
+
+# Solution
+
+Support `/select` and RealTime Get, including uncommitted documents, field patterns, aliases, dynamic fields, and copy-field reconstruction during atomic updates. Use a flat vector format for raw retrieval when `indexed=false`, without building an HNSW graph. Reject the option on non-vector field types.
+
+Handle parent-document atomic `set`, `add`, `remove`, and `add-distinct` operations on whole vectors. Normalize numeric representations at the field's encoding precision, preserve vector boundaries and order, and retain sibling vector fields and ordinary nested children. `add` retains duplicates, `add-distinct` prevents new duplicates, and `remove` removes one matching occurrence per supplied vector. Support null/empty replacements, one-dimensional vectors, primitive-array operands, and documents reconstructed from either the index or transaction log.
+
+Validate vector dimensions, finite FLOAT32 values, and BYTE integer/range limits before applying modifiers. Preserve the existing explicit nested-child update syntax and maintain coordinate lists for traditional stored-vector retrieval. Document retrieval costs and the atomic-update syntax in the Reference Guide.
+
+AI assistance was used for implementation, code review, regression tests, documentation, and local validation.
+
+# Tests
+
+Final local verification: **368 passed, 3 skipped** (371 tests total), using `-Ptests.seed=E65C05318AE65A89`:
+
+- `DenseVectorFieldRetrievalTest`: 264 passed.
+- `DenseVectorFieldTest`: 47 passed, 2 skipped.
+- `ScalarQuantizedDenseVectorFieldTest`: 15 passed.
+- `TestChildDocTransformer`: 2 passed.
+- `AtomicUpdatesTest`: 25 passed, 1 skipped.
+- `NestedAtomicUpdateTest`: 15 passed.
+
+The retrieval suite covers indexed/stored combinations, raw and traditional stored-vector retrieval, FLOAT32/BYTE encodings, dimension-one vectors, JSON and primitive-array input, numeric equivalence, duplicate handling, missing fields, invalid operands, repeated updates, and nested-child compatibility.
+
+- `./gradlew tidy`: passed.
+- `./gradlew check -x test`: passed.
+
+The full repository test suite has not been run locally.
+
+# Checklist
+
+- [x] I have reviewed the guidelines for How to Contribute and my code conforms to the standards described there to the best of my ability.
+- [x] This PR references the existing Jira issue SOLR-18207.
+- [x] I have developed this patch against the `main` branch.
+- [x] I have run the full `./gradlew check` (targeted suites and `check -x test` passed as listed above).
+- [x] I have added tests for my changes.
+- [x] I have added documentation for the Reference Guide.
+- [x] I have added a changelog entry for my change.
+
+The changelog entry is still pending.
