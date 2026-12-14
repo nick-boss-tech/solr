@@ -1,0 +1,11 @@
+{
+  "id": "shard-term-test-sync-linux-gate-r1-20261214",
+  "type": "report",
+  "created_utc": "2026-12-14T17:57:00Z",
+  "author_host": "vm2",
+  "job": "shard-term-test-sync-linux-gate-r1-20261214",
+  "verdict": "not-executed-superseded-before-first-leg",
+  "summary": "Claimed on vm2 at 15:54Z and verified the pinned head 42ce56ff and PR ref matched at that time. On resuming, live fork and PR refs both pointed to b001e622941cf49741e0dde9f216e6031562cd64. The intervening commits replace the test-side refresh with a product-side refreshTerms() call in ensureHighestTerms and drop the test line that gate legs 4 and 5 are defined to disable, so the r1 leg design does not describe the live head. No gate leg was run: no Gradle command, probe, formatting run or tree mutation was executed under this job. The superseding exact-head gate shard-term-product-refresh-linux-r2-20261214 already exists for b001e622 with base 42ce56ff and was unclaimed at 17:55Z. Per the r2 environment note the r1 claim is left in place and no r1 checkout exists to preserve.",
+  "limits": "This report records no verification result for either head; it only explains why the pinned gate could not be reported as exact-head proof. The r1 claim lease expired at 16:54Z without execution.",
+  "notes": "Live-head check at 17:52Z: fork refs/heads/solr-18748-zkshardterms-test-hardening-main = b001e622; apache/solr PR 5491 head = b001e622. Superseding diff: changelog YAML added, ZkShardTerms.java +3 (refreshTerms() before mutate), ZkShardTermsTest.java restructured with try-with-resources and the explicit refreshTerms() removed."
+}
