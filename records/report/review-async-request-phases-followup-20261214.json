@@ -1,0 +1,12 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-14T16:00:00Z",
+  "evidence": "https://github.com/nick-boss-tech/solr/blob/c03c2b8d6b1c6f62a27157a1c7d3af93f613dc5e/reviews/2026-12-14-async-request-phases-followup.md; https://github.com/nick-boss-tech/solr/blob/f72e7fd56e892dcf11bb43369c27a58c604b6481/records/receipt/review-async-request-phases-linux-r1-receipt.json",
+  "id": "review-async-request-phases-followup-20261214-report",
+  "job": "review-async-request-phases-followup-20261214",
+  "limits": "No distributed race, data loss, false success, production incidence or full MIGRATE reproduction established. No new tests or source changes. PR 5411 is conflicting with base and no public comment was made.",
+  "notes": "The prior Linux gate proved two-tracker behavior with mocked transport, not the real intervening MIGRATE operations. Actual CreateCollectionCmd checks shared failure before returning. On the later pair, a terminal MERGEINDEXES failure is recorded without throwing before REQUESTAPPLYUPDATES on same replica; that source-traced path needs end-to-end verification. Archive SHA-256 and probe source hash verified; a stray differing probe hash appears in archived report.md. Draft inline comment remains unpublished. The previously approved offline-backup inline comment was posted at https://github.com/apache/solr/pull/5465#discussion_r4915841022 and read back at line 496, review state COMMENTED.",
+  "summary": "Tracker-level stale-failure behavior confirmed; earlier buffer-to-merge MIGRATE example narrowed because intervening collection creation detects accumulated failure. A later merge-to-apply sequence is source-traced but not end-to-end tested.",
+  "type": "report",
+  "verdict": "review-complete-example-corrected-comment-drafted"
+}
