@@ -1,0 +1,110 @@
+diff --git a/changelog/unreleased/PR#5503-rerank-query-limit-partial-results.yml b/changelog/unreleased/PR#5503-rerank-query-limit-partial-results.yml
+new file mode 100644
+index 00000000000..30ccb2ec586
+--- /dev/null
++++ b/changelog/unreleased/PR#5503-rerank-query-limit-partial-results.yml
+@@ -0,0 +1,11 @@
++# See https://github.com/apache/solr/blob/main/dev-docs/changelog.adoc
++title: >
++  Re-ranked queries ({!rerank}) that reach a query limit such as timeAllowed while rescoring now
++  return partial results instead of failing with a 400 error
++type: fixed
++authors:
++  - name: Siju Varghese
++    nick: sijuv
++links:
++  - name: PR#5503
++    url: https://github.com/apache/solr/pull/5503
+diff --git a/solr/core/src/java/org/apache/solr/search/ReRankCollector.java b/solr/core/src/java/org/apache/solr/search/ReRankCollector.java
+index 44d89d8ebfd..8a8c16ecebf 100644
+--- a/solr/core/src/java/org/apache/solr/search/ReRankCollector.java
++++ b/solr/core/src/java/org/apache/solr/search/ReRankCollector.java
+@@ -26,6 +26,7 @@
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Set;
++import org.apache.lucene.index.ExitableDirectoryReader;
+ import org.apache.lucene.index.LeafReaderContext;
+ import org.apache.lucene.search.FieldDoc;
+ import org.apache.lucene.search.IndexSearcher;
+@@ -220,6 +221,13 @@ public TopDocs topDocs(int start, int howMany) {
+         rescoredDocs.scoreDocs = scoreDocs;
+       }
+       return toRescoredDocs(rescoredDocs, docToOriginalScore);
++    } catch (QueryLimitsExceededException e) {
++      // partial results are not allowed (partialResults=false): an error, as before
++      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, e);
++    } catch (ExitableDirectoryReader.ExitingReaderException e) {
++      // A query limit such as timeAllowed was reached while rescoring. Wrapping it would turn a
++      // limit that SearchHandler handles (a partial result) into a 400 error.
++      throw e;
+     } catch (Exception e) {
+       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, e);
+     }
+diff --git a/solr/core/src/test/org/apache/solr/search/TestReRankQParserPlugin.java b/solr/core/src/test/org/apache/solr/search/TestReRankQParserPlugin.java
+index 0524e72b672..8ef87987de2 100644
+--- a/solr/core/src/test/org/apache/solr/search/TestReRankQParserPlugin.java
++++ b/solr/core/src/test/org/apache/solr/search/TestReRankQParserPlugin.java
+@@ -21,6 +21,7 @@
+ import java.util.HashMap;
+ import java.util.Locale;
+ import java.util.Map;
++import java.util.Set;
+ import java.util.function.Function;
+ import java.util.stream.Collectors;
+ import java.util.stream.IntStream;
+@@ -36,6 +37,7 @@
+ import org.apache.solr.response.SolrQueryResponse;
+ import org.apache.solr.util.ErrorLogMuter;
+ import org.apache.solr.util.SolrMetricTestUtils;
++import org.apache.solr.util.TestInjection;
+ import org.junit.Before;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+@@ -132,6 +134,46 @@ public void testIntrospection() throws Exception {
+     }
+   }
+ 
++  @Test
++  public void testQueryLimitReachedWhileReRanking() throws Exception {
++    assertU(delQ("*:*"));
++    assertU(commit());
++    for (int i = 0; i < 20; i++) {
++      assertU(adoc("id", Integer.toString(i), "term_s", "YYYY", "test_ti", Integer.toString(i)));
++    }
++    assertU(commit());
++
++    // The limit trips only while ReRankCollector rescores, as timeAllowed does when it runs out
++    // during the rerank: the rerank query reads doc values through ExitableDirectoryReader, which
++    // throws ExitingReaderException.
++    CallerSpecificQueryLimit limit =
++        new CallerSpecificQueryLimit(Set.of("ReRankCollector.topDocs"));
++    QueryLimit previous = TestInjection.queryTimeout;
++    TestInjection.queryTimeout = limit;
++    try {
++      ModifiableSolrParams params = new ModifiableSolrParams();
++      params.add(
++          "rq",
++          "{!"
++              + ReRankQParserPlugin.NAME
++              + " "
++              + ReRankQParserPlugin.RERANK_QUERY
++              + "=$rqq "
++              + ReRankQParserPlugin.RERANK_DOCS
++              + "=10}");
++      params.add("rqq", "{!func}field(test_ti)");
++      params.add("q", "term_s:YYYY");
++      params.add("fl", "id");
++      params.add("rows", "5");
++      assertJQ(req(params), "/responseHeader/partialResults==true");
++      assertFalse(
++          "the limit should have tripped while re-ranking",
++          limit.getCallerMatcher().getTrippedBy().isEmpty());
++    } finally {
++      TestInjection.queryTimeout = previous;
++    }
++  }
++
+   @Test
+   public void testRerankReturnOriginalScore() throws Exception {
+ 

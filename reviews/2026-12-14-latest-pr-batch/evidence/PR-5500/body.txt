@@ -1,0 +1,43 @@
+https://issues.apache.org/jira/browse/SOLR-18754
+
+🤖 _This PR description was written by AI (Claude Code)._
+
+**Stacked on #5495 (SOLR-18753).** Until that merges, this PR also shows its commits. The change here is the last commit.
+
+# Description
+
+`bin/solr start -e secure` refuses to run on Windows. With #5495 it no longer needs OpenSSL or curl, so this removes the refusal and fixes what broke on `cmd.exe`.
+
+# Solution
+
+`solr.cmd`, affecting every example:
+- Exit with an error code when `run_example` fails. Before, it always exited 0.
+- Pass `--solr-home` to `run_example`, as `bin/solr` does. Before, every example on Windows used `example\<name>`.
+
+Secure example (`RunExampleTool`):
+- Ignore the empty `--jvm-opts ""` that `solr.cmd` always passes.
+- Remove `EXAMPLE` from the environment of the `solr.cmd` commands it spawns. Otherwise each one ran the example again.
+- Run spawned commands with `ProcessBuilder.inheritIO()` and wait only for the command. On Windows the Solr node that `solr.cmd start` launches holds the inherited output pipes open, so commons-exec never returned.
+- Post the `exampledocs` directory with `--filetypes xml` instead of `exampledocs/*.xml`, which is not a valid Windows path.
+- Name the offending option in the "Unsupported argument" error.
+
+Ref guide: the secure example section now says it runs on Windows.
+
+# Tests
+
+`SecureExampleTest` no longer has the bash-only gate. It stays `@Nightly`, so regular CI won't run it. I ran it on the CATS `cmd.exe` and bash jobs in a fork by temporarily removing `@Nightly`, and both passed (https://github.com/epugh/solr/actions/runs/49134940016). Locally on macOS it passes with `-Ptests.nightly=true`, and `gradlew check -x test -Pvalidation.errorprone=true` passes.
+
+# Checklist
+
+- [x] I have reviewed the guidelines for [How to Contribute](https://github.com/apache/solr/blob/main/CONTRIBUTING.md) and my code conforms to the standards described there to the best of my ability.
+- [x] I have created a Jira issue and added the issue ID to my pull request title.
+- [x] I have given Solr maintainers access to contribute to my PR branch.
+- [x] I have developed this patch against the `main` branch.
+- [x] I have run `./gradlew check`.
+- [x] I have added tests for my changes.
+- [x] I have added documentation for the Reference Guide
+- [x] I have added a changelog entry for my change
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_018RwsEiU2Qp9kPzoyRoXSkh

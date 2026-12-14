@@ -1,0 +1,196 @@
+diff --git a/changelog/unreleased/SOLR-18655-postlogs-npe-exit.yml b/changelog/unreleased/SOLR-18655-postlogs-npe-exit.yml
+new file mode 100644
+index 00000000000..72109f4b12d
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18655-postlogs-npe-exit.yml
+@@ -0,0 +1,10 @@
++title: >
++  Fix `solr postlogs` NPE on query log lines without a `params=` section, and
++  exit non-zero when any log record fails to parse so a partial index is visible.
++type: fixed
++authors:
++  - name: Prithvi S
++    nick: iprithv
++links:
++  - name: SOLR-18655
++    url: https://issues.apache.org/jira/browse/SOLR-18655
+diff --git a/solr/core/src/java/org/apache/solr/cli/PostLogsTool.java b/solr/core/src/java/org/apache/solr/cli/PostLogsTool.java
+index 5f02b57ece2..8ff0597772a 100644
+--- a/solr/core/src/java/org/apache/solr/cli/PostLogsTool.java
++++ b/solr/core/src/java/org/apache/solr/cli/PostLogsTool.java
+@@ -152,11 +152,11 @@ public void runImpl(CommandLine cli) throws Exception {
+     runCommand(params);
+   }
+ 
+-  void runCommand(PostLogsParams params) throws IOException {
++  void runCommand(PostLogsParams params) throws Exception {
+     runCommand(params.url(), params.rootDir(), params.credentials());
+   }
+ 
+-  public void runCommand(String baseUrl, String root, String credentials) throws IOException {
++  public void runCommand(String baseUrl, String root, String credentials) throws Exception {
+     if (URLUtil.isBaseUrl(baseUrl)) {
+       throw new IllegalArgumentException(
+           "'url' parameter ["
+@@ -171,6 +171,7 @@ public void runCommand(String baseUrl, String root, String credentials) throws I
+             .withOptionalBasicAuthCredentials(credentials);
+     try (SolrClient client = builder.build()) {
+       int rec = 0;
++      int parseErrors = 0;
+       UpdateRequest request = new UpdateRequest();
+ 
+       List<Path> files;
+@@ -188,6 +189,7 @@ public void runCommand(String baseUrl, String root, String credentials) throws I
+             try {
+               doc = recordReader.readRecord();
+             } catch (Throwable t) {
++              parseErrors++;
+               CLIO.err(
+                   "Error reading log record:" + reader.getLineNumber() + " from file:" + fileName);
+               CLIO.err(t.getMessage());
+@@ -215,6 +217,11 @@ public void runCommand(String baseUrl, String root, String credentials) throws I
+       if (rec > 0) {
+         sendBatch(client, request, true /* last batch */);
+       }
++
++      if (parseErrors > 0) {
++        throw new Exception(
++            "Failed to parse " + parseErrors + " log record(s); index may be incomplete");
++      }
+     }
+   }
+ 
+@@ -409,7 +416,7 @@ private void parseQueryRecord(SolrInputDocument lineRecord, String line) {
+ 
+       if (path != null && path.contains("/admin")) {
+         lineRecord.setField("type_s", "admin");
+-      } else if (path != null && params.contains("/replication")) {
++      } else if (path != null && path.contains("/replication")) {
+         lineRecord.setField("type_s", "replication");
+       } else if (path != null && path.contains("/get")) {
+         lineRecord.setField("type_s", "get");
+@@ -560,6 +567,13 @@ private String readUntil(String s, char[] chars) {
+     }
+ 
+     private void addParams(SolrInputDocument doc, String params) {
++      if (params == null) {
++        setFieldIfUnset(doc, "distrib_s", "true");
++        setFieldIfUnset(doc, "shards_s", "false");
++        setFieldIfUnset(doc, "ids_s", "false");
++        return;
++      }
++
+       String[] pairs = params.split("&");
+       for (String pair : pairs) {
+         String[] parts = pair.split("=");
+diff --git a/solr/core/src/test/org/apache/solr/cli/PostLogsToolCliTest.java b/solr/core/src/test/org/apache/solr/cli/PostLogsToolCliTest.java
+index 43659498398..18c872e40b0 100644
+--- a/solr/core/src/test/org/apache/solr/cli/PostLogsToolCliTest.java
++++ b/solr/core/src/test/org/apache/solr/cli/PostLogsToolCliTest.java
+@@ -23,6 +23,7 @@
+ import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+ import org.apache.solr.client.solrj.request.SolrQuery;
+ import org.apache.solr.cloud.SolrCloudTestCase;
++import org.junit.Before;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+ 
+@@ -42,6 +43,12 @@ public static void setupCluster() throws Exception {
+     cluster.waitForActiveCollection(COLLECTION, 1, 1);
+   }
+ 
++  @Before
++  public void clearCollection() throws Exception {
++    cluster.getSolrClient().deleteByQuery(COLLECTION, "*:*");
++    cluster.getSolrClient().commit(COLLECTION);
++  }
++
+   private String solrUrl() {
+     return cluster.getJettySolrRunner(0).getBaseUrl().toString();
+   }
+@@ -80,4 +87,31 @@ public void testFailsWithoutAConnectionTarget() throws Exception {
+     String[] args = {"postlogs", "-c", COLLECTION, "--rootdir", logDirWithTwoQueries().toString()};
+     assertNotEquals(0, runTool(args, PostLogsTool.class));
+   }
++
++  @Test
++  public void testQueryWithoutParamsStillIndexed() throws Exception {
++    Path dir = createTempDir();
++    Files.writeString(
++        dir.resolve("solr.log"),
++        "2019-12-09 15:05:11.931 INFO  (qtp2103763750-21) [c:logs4 s:shard1 r:core_node2 x:logs4_shard1_replica_n1] o.a.s.c.S.Request [logs4_shard1_replica_n1]  path=/select hits=1 status=0 QTime=8\n",
++        StandardCharsets.UTF_8);
++    String[] args = {
++      "postlogs", "-c", COLLECTION, "--solr-url", solrUrl(), "--rootdir", dir.toString()
++    };
++    assertEquals(0, runTool(args, PostLogsTool.class));
++  }
++
++  @Test
++  public void testParseFailureExitsNonZero() throws Exception {
++    Path dir = createTempDir();
++    Files.writeString(
++        dir.resolve("solr.log"),
++        "2019-12-09 15:05:11.931 INFO  (qtp2103763750-21) [c:logs4 s:shard1 r:core_node2 x:logs4_shard1_replica_n1] o.a.s.c.S.Request [logs4_shard1_replica_n1]  path=/select params={q=*:*&wt=javabin} hits=1 status=0 QTime=8\n"
++            + "2019-12-09 15:05:12.931 INFO  (qtp2103763750-21) [c:logs4 s:shard1 r:core_node2 x:logs4_shard1_replica_n1] o.a.s.c.S.Request [logs4_shard1_replica_n1]  path=/select params={ status=0 QTime=8\n",
++        StandardCharsets.UTF_8);
++    String[] args = {
++      "postlogs", "-c", COLLECTION, "--solr-url", solrUrl(), "--rootdir", dir.toString()
++    };
++    assertNotEquals(0, runTool(args, PostLogsTool.class));
++  }
+ }
+diff --git a/solr/core/src/test/org/apache/solr/cli/PostLogsToolTest.java b/solr/core/src/test/org/apache/solr/cli/PostLogsToolTest.java
+index 5f2089bb5f0..b5569ea8afe 100644
+--- a/solr/core/src/test/org/apache/solr/cli/PostLogsToolTest.java
++++ b/solr/core/src/test/org/apache/solr/cli/PostLogsToolTest.java
+@@ -309,6 +309,49 @@ public void testNewSearcher() throws Exception {
+     assertEquals(collection.getValue(), "test");
+   }
+ 
++  @Test
++  public void testQueryRecordWithoutParams() throws Exception {
++    String record =
++        sometimesSolr9Format(
++            "2019-12-09 15:05:11.931 INFO  (qtp2103763750-21) [c:logs4 s:shard1 r:core_node2 x:logs4_shard1_replica_n1] o.a.s.c.S.Request [logs4_shard1_replica_n1]  path=/select hits=234868 status=0 QTime=8\n");
++    List<SolrInputDocument> docs = readDocs(record);
++    assertEquals(1, docs.size());
++    SolrInputDocument doc = docs.get(0);
++
++    assertEquals("query", doc.getField("type_s").getValue());
++    assertEquals("/select", doc.getField("path_s").getValue());
++    assertEquals("0", doc.getField("status_s").getValue());
++    assertEquals("8", doc.getField("qtime_i").getValue());
++    assertNull(doc.getFieldValue("params_t"));
++    assertEquals("true", doc.getField("distrib_s").getValue());
++    assertEquals("false", doc.getField("shards_s").getValue());
++    assertEquals("false", doc.getField("ids_s").getValue());
++  }
++
++  @Test
++  public void testQueryRecordWithJerseyQueryParamsDoesNotNpe() throws Exception {
++    String record =
++        "2026-11-12 20:38:17.299 INFO  (qtp2103763750-21) [c:logs4 s:shard1 r:core_node2 x:logs4_shard1_replica_n1] o.a.s.c.S.Request method=GET path=/select query-params={q=*:*&wt=javabin} entity={} status=0 QTime=8\n";
++    List<SolrInputDocument> docs = readDocs(record);
++    assertEquals(1, docs.size());
++    SolrInputDocument doc = docs.get(0);
++
++    assertEquals("query", doc.getField("type_s").getValue());
++    assertEquals("/select", doc.getField("path_s").getValue());
++    assertNull(doc.getFieldValue("params_t"));
++    assertNull(doc.getFieldValue("q_s"));
++  }
++
++  @Test
++  public void testReplicationPathType() throws Exception {
++    String record =
++        sometimesSolr9Format(
++            "2019-12-09 15:05:11.931 INFO  (qtp2103763750-21) [c:logs4 s:shard1 r:core_node2 x:logs4_shard1_replica_n1] o.a.s.c.S.Request [logs4_shard1_replica_n1]  path=/replication params={command=details&wt=javabin} status=0 QTime=2\n");
++    List<SolrInputDocument> docs = readDocs(record);
++    assertEquals(1, docs.size());
++    assertEquals("replication", docs.get(0).getField("type_s").getValue());
++  }
++
+   // Ensure PostLogsTool parses _all_ log lines into searchable records
+   @Test
+   public void testOtherRecord() throws Exception {

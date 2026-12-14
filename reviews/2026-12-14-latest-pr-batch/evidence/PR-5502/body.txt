@@ -1,0 +1,32 @@
+# Description
+
+🤖 The 34 drawable icons in the Admin UI are Google's Material Symbols, but carried the ASF source header, which says they were licensed to the ASF. The [header policy](https://www.apache.org/legal/src-headers.html) says not to add it to third-party files.
+
+The UI sources also have had no license header check since the UI [became a separate Gradle build](https://github.com/apache/solr/pull/4650).
+
+# Solution
+
+🤖
+- Each icon now has a short comment naming its origin, the Apache License 2.0, and that it was modified. The icon data is unchanged.
+- The UI build has its own `rat` task, part of its `check`: `./gradlew -p ui rat`.
+- It lists the third-party files one by one in `ui/gradle/rat.gradle`, so new XML files are still checked.
+- The RAT task type moved to `gradle/validation/rat-task.gradle`, shared by both builds with the same `rat-config.xml`.
+- The root build still excludes `ui/`, so people who do not work on the UI are not affected.
+- The "Solr UI Tests" workflow also runs when the shared RAT files change.
+
+Unlike the root task, the UI task is not limited to files tracked by Git, so an untracked file without a header also fails it.
+
+# Tests
+
+🤖
+- Compared all 34 icons with Google's published copies: 33 match at 98% or better by outline, and `folder_data` at 96.7%.
+- `./gradlew -p ui check` passes, including `:shared:jvmTest` and `:rat`.
+- `:rat` scans 194 files under `ui/`. A Kotlin file or a new XML file without a header makes it fail.
+- `check -x test` passes with `checkCliDocsUpToDate` excluded, which also fails on unchanged `main` on Windows.
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

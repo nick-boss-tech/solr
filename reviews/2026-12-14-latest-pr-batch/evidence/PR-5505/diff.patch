@@ -1,0 +1,53 @@
+diff --git a/solr/solrj/src/java/org/apache/solr/common/util/NamedList.java b/solr/solrj/src/java/org/apache/solr/common/util/NamedList.java
+index 93e81c40a06..3ad96ab8c66 100644
+--- a/solr/solrj/src/java/org/apache/solr/common/util/NamedList.java
++++ b/solr/solrj/src/java/org/apache/solr/common/util/NamedList.java
+@@ -207,10 +207,10 @@ public T setVal(int idx, T val) {
+    * @return the value at the index removed
+    */
+   public T remove(int idx) {
+-    int index = (idx << 1);
+-    nvPairs.remove(index);
+-    @SuppressWarnings("unchecked")
+-    T result = (T) nvPairs.remove(index); // same index, as things shifted in previous remove
++    int index = idx << 1;
++    T result = (T) nvPairs.get(index + 1);
++    // remove name/value pair with a single shift
++    nvPairs.subList(index, index + 2).clear();
+     return result;
+   }
+ 
+diff --git a/solr/solrj/src/java/org/apache/solr/common/util/SimpleOrderedMap.java b/solr/solrj/src/java/org/apache/solr/common/util/SimpleOrderedMap.java
+index 63c66045ee3..03de0db7bd6 100644
+--- a/solr/solrj/src/java/org/apache/solr/common/util/SimpleOrderedMap.java
++++ b/solr/solrj/src/java/org/apache/solr/common/util/SimpleOrderedMap.java
+@@ -141,7 +141,17 @@ public SimpleOrderedMap<T> getImmutableCopy() {
+   @SuppressWarnings("EqualsDoesntCheckParameterClass")
+   @Override
+   public boolean equals(Object obj) {
+-    return obj == this || new InnerMap().equals(obj); // Use AbstractMap's code
++
++    if (obj == this) {
++      return true;
++    }
++    // comparing the nvPairs is more efficient compared to Map.equals
++    if (obj instanceof SimpleOrderedMap<?> other) {
++      if (other.nvPairs.equals(this.nvPairs)) {
++        return true;
++      }
++    }
++    return new InnerMap().equals(obj); // Use AbstractMap's code
+   }
+ 
+   @Override
+@@ -185,9 +195,7 @@ public T put(String key, T value) {
+       add(key, value);
+       return null;
+     } else {
+-      T t = get(key);
+-      setVal(idx, value);
+-      return t;
++      return setVal(idx, value);
+     }
+   }
+ 

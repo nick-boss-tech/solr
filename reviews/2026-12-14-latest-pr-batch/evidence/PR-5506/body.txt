@@ -1,0 +1,31 @@
+https://issues.apache.org/jira/browse/SOLR-18756
+
+🤖 This description was written with an AI assistant.
+
+# Description
+
+A replica that missed only a few updates does not request them from the leader during PeerSync. PeerSync fails and recovery does a full index copy. This happens when the gap is smaller
+than about 20% of `numRecordsToKeep` and the leader's version list fills the whole window (`completeList=false`), for example when the window holds no COMMIT record. We saw this on
+rolling restarts.
+
+# Solution
+
+`MissedUpdatesFinderBase.handleVersionsWithRanges` walks the version lists from the oldest version to the newest. The `ourLowThreshold` check inside that walk was a `break`, which it
+inherited from the older newest-to-oldest loop (SOLR-9207). When the leader's oldest version is below the threshold, the walk stops at its first step and requests nothing.
+
+The check now skips the entry (`otherUpdatesIndex--; continue;`) instead of ending the walk. Entries below the threshold are only at the oldest end, so the walk passes them and compares
+the newer versions. Versions below the threshold are still ignored. The `nUpdates` limit and the fingerprint check after the sync do not change.
+
+# Tests
+
+- `PeerSyncTest.handleVersionsWithRangesTests`: updated the three `// request no updates because ???` cases (SOLR-15667) to the new results:
+  - Missing versions `4...6`, threshold 3: now requests `4...6` (was nothing).
+  - Missing versions `2...4,6...8`, threshold 5: now requests only `6...8` (was nothing).
+  - Missing versions `4...6`, all below the threshold: still requests nothing. Only the comment changed, to give the reason.
+- New `PeerSyncSmallGapTest` (SolrCloud, 2 replicas): a replica that missed a few updates recovers with PeerSync, not a full index copy. It has two cases: no COMMIT record in the
+leader's window (fails without the fix) and a COMMIT record in the window (passes with and without the fix).
+- Ran `PeerSyncTest`, `PeerSyncWithLeaderTest`, `PeerSyncReplicationTest`, `PeerSyncSmallGapTest` and `gradlew check -x test`.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.

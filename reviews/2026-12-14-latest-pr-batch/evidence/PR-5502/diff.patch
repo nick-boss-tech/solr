@@ -1,0 +1,1217 @@
+diff --git a/.github/workflows/new-ui-check.yml b/.github/workflows/new-ui-check.yml
+index 0aff37dcc57d..93076494725f 100644
+--- a/.github/workflows/new-ui-check.yml
++++ b/.github/workflows/new-ui-check.yml
+@@ -8,6 +8,8 @@ on:
+       - '.github/workflows/new-ui-check.yml'
+       # the new UI
+       - 'ui/**'
++      # the license header check shared with the root build
++      - 'gradle/validation/rat-*'
+       # the v2 API contract the UI is built against
+       # - 'solr/api/**'
+       # the v2 API implementations backing the UI screens
+diff --git a/gradle/validation/rat-sources.gradle b/gradle/validation/rat-sources.gradle
+index b3c989aa0a74..b37d6ca2341e 100644
+--- a/gradle/validation/rat-sources.gradle
++++ b/gradle/validation/rat-sources.gradle
+@@ -15,7 +15,6 @@
+  * limitations under the License.
+  */
+ 
+-import groovy.xml.XmlSlurper
+ import org.eclipse.jgit.storage.file.FileRepositoryBuilder
+ 
+ buildscript {
+@@ -26,6 +25,8 @@ buildscript {
+   }
+ }
+ 
++apply from: rootProject.file('gradle/validation/rat-task.gradle')
++
+ // Configure rat dependencies for use in the custom task.
+ configure(rootProject) {
+   configurations {
+@@ -103,7 +104,7 @@ Set<String> gitTrackedFiles(File dir) {
+ 
+ // Configure the rat validation task and all scanned directories.
+ allprojects {
+-  tasks.register("rat", RatTask) {
++  tasks.register("rat", rootProject.ext.RatTask) {
+     group = 'Verification'
+     description = 'Runs Apache Rat checks.'
+ 
+@@ -184,7 +185,7 @@ allprojects {
+           exclude "CHANGELOG.md"
+           exclude "changelog"
+ 
+-          // solr/ui is a registered subproject with its own rat task, but it may be disabled
++          // The UI is a separate Gradle build with its own rat task, see ui/gradle/rat.gradle
+           exclude "ui"
+ 
+           break
+@@ -254,68 +255,3 @@ allprojects {
+     logging.captureStandardOutput(LogLevel.DEBUG)
+   }
+ }
+-
+-/**
+- * An Apache RAT adapter that validates whether files contain acceptable licenses.
+- */
+-class RatTask extends DefaultTask {
+-  @InputFiles
+-  final ListProperty<ConfigurableFileTree> inputFileTrees = project.objects.listProperty(
+-      ConfigurableFileTree)
+-
+-  @OutputFile
+-  final RegularFileProperty xmlReport = project.objects.fileProperty().convention(
+-      project.layout.buildDirectory.file("rat/rat-report.xml"))
+-
+-  @InputFiles
+-  final ConfigurableFileCollection ratClasspath = project.objects.fileCollection()
+-
+-  @InputFile
+-  final RegularFileProperty ratConfig = project.objects.fileProperty()
+-
+-  /** Path (as reported by RAT, with leading /) of a file with no header used to verify detection. */
+-  @Input
+-  @Optional
+-  final Property<String> ratCanaryPath = project.objects.property(String)
+-
+-  @TaskAction
+-  def execute() {
+-    // RAT's Ant task has shared static state; synchronize to prevent parallel-execution interference.
+-    synchronized (RatTask.class) { doRat() }
+-  }
+-
+-  private void doRat() {
+-    ant.taskdef(resource: 'org/apache/rat/anttasks/antlib.xml', classpath: ratClasspath.asPath)
+-
+-    File reportFile = xmlReport.get().asFile
+-    reportFile.parentFile.mkdirs()
+-
+-    ant.report(outputStyle: 'xml', outputFile: reportFile.absolutePath) {
+-      // Pass all gradle file trees to the ant task (Gradle's internal adapters are used).
+-      inputFileTrees.get().each {fileTree ->
+-        fileTree.addToAntBuilder(ant, 'resources', FileCollection.AntType.ResourceCollection)
+-      }
+-      config {
+-        fileset(file: ratConfig.get().asFile.absolutePath)
+-      }
+-    }
+-
+-    def ratXml = new XmlSlurper().parse(reportFile)
+-    def violations = ratXml.resource
+-        .findAll { it.license.any { lic -> lic.@approval.text() == 'false' } }
+-        .collect { resource ->
+-          def licName = resource.license.find { lic -> lic.@approval.text() == 'false' }.@name.text()
+-          "${resource.@name.text()}  ${licName}"
+-        }
+-    if (ratCanaryPath.present) {
+-      def canary = ratCanaryPath.get()
+-      def hit = violations.find { it.startsWith(canary) }
+-      if (hit == null) {
+-        throw new GradleException("RAT self-test failed: '${canary}' was not flagged — is license detection broken?")
+-      }
+-      violations.remove(hit)
+-    }
+-    violations.each { logger.error(it.toString()) }
+-    project.failOrWarn("validation.rat.failOnError", "Detected license header issues", violations)
+-  }
+-}
+diff --git a/gradle/validation/rat-task.gradle b/gradle/validation/rat-task.gradle
+new file mode 100644
+index 000000000000..cd608440633e
+--- /dev/null
++++ b/gradle/validation/rat-task.gradle
+@@ -0,0 +1,98 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++import groovy.xml.XmlSlurper
++
++// The RAT task type, shared by the root build and the UI build. Each build registers its own tasks
++// and decides what they scan.
++ext.RatTask = RatTask
++
++/**
++ * An Apache RAT adapter that validates whether files contain acceptable licenses.
++ */
++class RatTask extends DefaultTask {
++  @InputFiles
++  final ListProperty<ConfigurableFileTree> inputFileTrees = project.objects.listProperty(
++      ConfigurableFileTree)
++
++  @OutputFile
++  final RegularFileProperty xmlReport = project.objects.fileProperty().convention(
++      project.layout.buildDirectory.file("rat/rat-report.xml"))
++
++  @InputFiles
++  final ConfigurableFileCollection ratClasspath = project.objects.fileCollection()
++
++  @InputFile
++  final RegularFileProperty ratConfig = project.objects.fileProperty()
++
++  @Input
++  final Property<Boolean> failOnError = project.objects.property(Boolean).convention(
++      Boolean.valueOf((project.findProperty('validation.rat.failOnError')
++          ?: System.getProperty('validation.rat.failOnError') ?: true).toString()))
++
++  /** Path (as reported by RAT, with leading /) of a file with no header used to verify detection. */
++  @Input
++  @Optional
++  final Property<String> ratCanaryPath = project.objects.property(String)
++
++  @TaskAction
++  def execute() {
++    // RAT's Ant task has shared static state; synchronize to prevent parallel-execution interference.
++    synchronized (RatTask.class) { doRat() }
++  }
++
++  private void doRat() {
++    ant.taskdef(resource: 'org/apache/rat/anttasks/antlib.xml', classpath: ratClasspath.asPath)
++
++    File reportFile = xmlReport.get().asFile
++    reportFile.parentFile.mkdirs()
++
++    ant.report(outputStyle: 'xml', outputFile: reportFile.absolutePath) {
++      // Pass all gradle file trees to the ant task (Gradle's internal adapters are used).
++      inputFileTrees.get().each {fileTree ->
++        fileTree.addToAntBuilder(ant, 'resources', FileCollection.AntType.ResourceCollection)
++      }
++      config {
++        fileset(file: ratConfig.get().asFile.absolutePath)
++      }
++    }
++
++    def ratXml = new XmlSlurper().parse(reportFile)
++    def violations = ratXml.resource
++        .findAll { it.license.any { lic -> lic.@approval.text() == 'false' } }
++        .collect { resource ->
++          def licName = resource.license.find { lic -> lic.@approval.text() == 'false' }.@name.text()
++          "${resource.@name.text()}  ${licName}"
++        }
++    if (ratCanaryPath.present) {
++      def canary = ratCanaryPath.get()
++      def hit = violations.find { it.startsWith(canary) }
++      if (hit == null) {
++        throw new GradleException("RAT self-test failed: '${canary}' was not flagged — is license detection broken?")
++      }
++      violations.remove(hit)
++    }
++    violations.each { logger.error(it.toString()) }
++    if (violations) {
++      def message = "Detected license header issues"
++      if (failOnError.get()) {
++        throw new GradleException("${message} (skip with -Pvalidation.rat.failOnError=false):\n${violations.join('\n')}")
++      }
++      logger.warn("NOTE: ${message}:\n${violations.join('\n')}")
++    }
++  }
++}
+diff --git a/ui/build.gradle.kts b/ui/build.gradle.kts
+index 4064b1e06e21..355a2158492a 100644
+--- a/ui/build.gradle.kts
++++ b/ui/build.gradle.kts
+@@ -26,6 +26,8 @@ plugins {
+   alias(rootLibs.plugins.diffplug.spotless) apply false
+ }
+ 
++apply(from = "gradle/rat.gradle")
++
+ group = "org.apache.solr.ui"
+ version = "0.1.0"
+ 
+diff --git a/ui/gradle/rat.gradle b/ui/gradle/rat.gradle
+new file mode 100644
+index 000000000000..61efe234fd30
+--- /dev/null
++++ b/ui/gradle/rat.gradle
+@@ -0,0 +1,89 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++// License header check of the UI sources: `gradlew -p ui rat`, also part of `gradlew -p ui check`.
++
++apply from: rootProject.file('../gradle/validation/rat-task.gradle')
++apply plugin: 'base'
++
++configurations {
++  ratDeps {
++    exclude group: 'commons-logging', module: 'commons-logging'
++    exclude group: 'commons-cli', module: 'commons-cli'
++  }
++}
++
++dependencies {
++  ratDeps rootLibs.apache.rat.rat
++  ratDeps rootLibs.slf4j.simple
++}
++
++// Third-party files, listed explicitly. Google Material Symbols (Apache-2.0):
++def materialSymbols = [
++    "add",
++    "analytics",
++    "analytics_filled",
++    "apps",
++    "broken_image",
++    "bug_report",
++    "chevron_left",
++    "close",
++    "code",
++    "dashboard",
++    "dashboard_filled",
++    "draft",
++    "edit",
++    "folder_data",
++    "folder_data_filled",
++    "folder_zip",
++    "groups",
++    "hub",
++    "hub_filled",
++    "info",
++    "logout",
++    "memory",
++    "memory_filled",
++    "menu_book",
++    "other_admission",
++    "other_admission_filled",
++    "search",
++    "security",
++    "tag",
++    "text_snippet",
++    "text_snippet_filled",
++    "upload",
++    "view_list",
++    "view_list_filled"
++]
++
++def rat = tasks.register('rat', ext.RatTask) {
++  group = 'verification'
++  description = 'Runs Apache Rat checks on the UI sources.'
++  ratClasspath.from(configurations.ratDeps)
++  ratConfig.set(file('../gradle/validation/rat-config.xml'))
++  inputFileTrees.add(fileTree(projectDir) {
++    // Build output, caches and local files.
++    exclude 'build', '*/build', '**/.*', '**/.*/**', 'kotlin-js-store', 'local.properties'
++    // File types that carry no license header.
++    exclude '**/*.png', '**/*.svg', '**/*.ico', '**/*.json', '**/*.txt', '**/*.lockfile'
++    materialSymbols.each { exclude "shared/src/commonMain/composeResources/drawable/${it}.xml" }
++  })
++}
++
++tasks.named('check') {
++  dependsOn rat
++}
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/add.xml b/ui/shared/src/commonMain/composeResources/drawable/add.xml
+index de769ceca8f4..f23cc6232dfa 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/add.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/add.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/analytics.xml b/ui/shared/src/commonMain/composeResources/drawable/analytics.xml
+index af7e8bf2d0e6..37d5d9b3c319 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/analytics.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/analytics.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/analytics_filled.xml b/ui/shared/src/commonMain/composeResources/drawable/analytics_filled.xml
+index 0480c8d03bca..7c8106225dcd 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/analytics_filled.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/analytics_filled.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/apps.xml b/ui/shared/src/commonMain/composeResources/drawable/apps.xml
+index 3bbc4a54ba01..16766cd63b32 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/apps.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/apps.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/broken_image.xml b/ui/shared/src/commonMain/composeResources/drawable/broken_image.xml
+index 69ecace36480..7ee5ba28a73a 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/broken_image.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/broken_image.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/bug_report.xml b/ui/shared/src/commonMain/composeResources/drawable/bug_report.xml
+index a390b9918f33..16707a106b02 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/bug_report.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/bug_report.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/chevron_left.xml b/ui/shared/src/commonMain/composeResources/drawable/chevron_left.xml
+index f6c05ec3b76e..a4508a5fe280 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/chevron_left.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/chevron_left.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/close.xml b/ui/shared/src/commonMain/composeResources/drawable/close.xml
+index 4549e02c2334..4f2a23b122d8 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/close.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/close.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/code.xml b/ui/shared/src/commonMain/composeResources/drawable/code.xml
+index 537574ae0f40..01aa65b03f48 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/code.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/code.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/dashboard.xml b/ui/shared/src/commonMain/composeResources/drawable/dashboard.xml
+index 87d19cbaac2e..c5f6db53af21 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/dashboard.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/dashboard.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/dashboard_filled.xml b/ui/shared/src/commonMain/composeResources/drawable/dashboard_filled.xml
+index 9cc2e00e7d16..357eab8c3d8c 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/dashboard_filled.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/dashboard_filled.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/draft.xml b/ui/shared/src/commonMain/composeResources/drawable/draft.xml
+index ae50a4a454aa..90c08ab6d02d 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/draft.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/draft.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/edit.xml b/ui/shared/src/commonMain/composeResources/drawable/edit.xml
+index 3c3ed8470166..bd7ec735bfd3 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/edit.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/edit.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/folder_data.xml b/ui/shared/src/commonMain/composeResources/drawable/folder_data.xml
+index 11381444b0b5..589f0c728ba0 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/folder_data.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/folder_data.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/folder_data_filled.xml b/ui/shared/src/commonMain/composeResources/drawable/folder_data_filled.xml
+index 670d5a136396..1eaa3d52286b 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/folder_data_filled.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/folder_data_filled.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/folder_zip.xml b/ui/shared/src/commonMain/composeResources/drawable/folder_zip.xml
+index 2c3e98ec5b95..66b410c350f1 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/folder_zip.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/folder_zip.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/groups.xml b/ui/shared/src/commonMain/composeResources/drawable/groups.xml
+index 3201f0664bc1..0a3016488bae 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/groups.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/groups.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/hub.xml b/ui/shared/src/commonMain/composeResources/drawable/hub.xml
+index eab48bf6df5b..f3d088b25852 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/hub.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/hub.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/hub_filled.xml b/ui/shared/src/commonMain/composeResources/drawable/hub_filled.xml
+index 6dd3662ac413..96b60e142a67 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/hub_filled.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/hub_filled.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/info.xml b/ui/shared/src/commonMain/composeResources/drawable/info.xml
+index dba4606d5d57..ff499f0755b7 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/info.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/info.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/logout.xml b/ui/shared/src/commonMain/composeResources/drawable/logout.xml
+index 776fd92ed14d..46ab14dfefa3 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/logout.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/logout.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/memory.xml b/ui/shared/src/commonMain/composeResources/drawable/memory.xml
+index ef65647d731b..eda4450cb75b 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/memory.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/memory.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/memory_filled.xml b/ui/shared/src/commonMain/composeResources/drawable/memory_filled.xml
+index 1bfa6f7140fd..3f6b8664a615 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/memory_filled.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/memory_filled.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/menu_book.xml b/ui/shared/src/commonMain/composeResources/drawable/menu_book.xml
+index 906e019bd89e..7cba6752b12d 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/menu_book.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/menu_book.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/other_admission.xml b/ui/shared/src/commonMain/composeResources/drawable/other_admission.xml
+index 96642f586897..8175904d4d95 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/other_admission.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/other_admission.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/other_admission_filled.xml b/ui/shared/src/commonMain/composeResources/drawable/other_admission_filled.xml
+index ef30d0a720f6..9ae5abd4eac1 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/other_admission_filled.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/other_admission_filled.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/search.xml b/ui/shared/src/commonMain/composeResources/drawable/search.xml
+index c15176a40852..80dfd533de84 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/search.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/search.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/security.xml b/ui/shared/src/commonMain/composeResources/drawable/security.xml
+index 2d5930c8dd61..a7223395d7e5 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/security.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/security.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/tag.xml b/ui/shared/src/commonMain/composeResources/drawable/tag.xml
+index 37cb85d3a760..54d4d0ff73e7 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/tag.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/tag.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/text_snippet.xml b/ui/shared/src/commonMain/composeResources/drawable/text_snippet.xml
+index 88836c3bee50..9bda49959e3b 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/text_snippet.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/text_snippet.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/text_snippet_filled.xml b/ui/shared/src/commonMain/composeResources/drawable/text_snippet_filled.xml
+index 23e2679d03e3..d4401eab7d4c 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/text_snippet_filled.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/text_snippet_filled.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/upload.xml b/ui/shared/src/commonMain/composeResources/drawable/upload.xml
+index 13ce5701f79b..426b1c23640b 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/upload.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/upload.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/view_list.xml b/ui/shared/src/commonMain/composeResources/drawable/view_list.xml
+index 324a0294c9f6..4b3c5f655411 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/view_list.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/view_list.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"
+diff --git a/ui/shared/src/commonMain/composeResources/drawable/view_list_filled.xml b/ui/shared/src/commonMain/composeResources/drawable/view_list_filled.xml
+index 7c8a2e22bd1f..8f7577f6864c 100644
+--- a/ui/shared/src/commonMain/composeResources/drawable/view_list_filled.xml
++++ b/ui/shared/src/commonMain/composeResources/drawable/view_list_filled.xml
+@@ -1,18 +1,7 @@
+ <!--
+-Licensed to the Apache Software Foundation (ASF) under one or more
+-contributor license agreements.  See the NOTICE file distributed with
+-this work for additional information regarding copyright ownership.
+-The ASF licenses this file to You under the Apache License, Version 2.0
+-(the "License"); you may not use this file except in compliance with
+-the License.  You may obtain a copy of the License at
+-
+-http://www.apache.org/licenses/LICENSE-2.0
+-
+-Unless required by applicable law or agreed to in writing, software
+-distributed under the License is distributed on an "AS IS" BASIS,
+-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-See the License for the specific language governing permissions and
+-limitations under the License.
++Material Symbols by Google, https://github.com/google/material-design-icons
++Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
++Modified from the original for use in the Solr Admin UI.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+   android:width="24dp"

@@ -1,0 +1,125 @@
+diff --git a/build.gradle b/build.gradle
+index 5e24335c07e5..55795ac4d069 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -92,6 +92,8 @@ ext {
+   }
+   // snapshot build marker used in scripts.
+   snapshotBuild = version.contains("SNAPSHOT")
++  // an explicitly given release version, as the release scripts do.
++  releaseBuild = propertyOrDefault('version.release', null) != null
+ 
+   // Build timestamp.
+   def tstamp = ZonedDateTime.now()
+diff --git a/changelog/unreleased/PR#5501-build-admin-ui-from-source.yml b/changelog/unreleased/PR#5501-build-admin-ui-from-source.yml
+new file mode 100644
+index 000000000000..7cf9f962fc9b
+--- /dev/null
++++ b/changelog/unreleased/PR#5501-build-admin-ui-from-source.yml
+@@ -0,0 +1,8 @@
++title: Release builds now compile the Admin UI from source instead of packaging the prebuilt one meant for development.
++type: fixed
++authors:
++- name: Christos Malliaridis
++  nick: malliaridis
++links:
++- name: PR#5501
++  url: https://github.com/apache/solr/pull/5501
+diff --git a/gradle/solr/solr-ui.gradle b/gradle/solr/solr-ui.gradle
+index e66e7e1b90f9..aac4723e2d3c 100644
+--- a/gradle/solr/solr-ui.gradle
++++ b/gradle/solr/solr-ui.gradle
+@@ -17,7 +17,8 @@
+ 
+ // Downloads a pinned, checksum-verified Admin UI wasmJs artifact from nightlies.apache.org,
+ // or builds it from source (solr.ui.buildFromSource=true), and wires the result into the
+-// consuming project's resources.
++// consuming project's resources. Release versions (-Dversion.release) are always built from
++// source, as the release must contain only what was compiled from the voted source tree.
+ 
+ import java.security.MessageDigest
+ import org.gradle.tooling.GradleConnector
+@@ -37,8 +38,9 @@ if (!uiProps.getProperty('solr.ui.commit')) {
+   uiProps = loadProps(file("$rootDir/gradle/template.gradle.properties"))
+ }
+ 
+-def buildFromSource = project.hasProperty('solr.ui.buildFromSource') &&
+-    project.property('solr.ui.buildFromSource') == 'true'
++def buildFromSource = rootProject.ext.releaseBuild ||
++    (project.hasProperty('solr.ui.buildFromSource') &&
++        project.property('solr.ui.buildFromSource') == 'true')
+ 
+ def uiCommit = uiProps.getProperty('solr.ui.commit')
+ if (!uiCommit && !buildFromSource) {
+@@ -137,13 +139,16 @@ tasks.register('buildUiFromSource') {
+   inputs.dir(file("$rootDir/ui/shared/src"))
+   inputs.dir(file("$rootDir/ui/webApp/src"))
+   outputs.dir(uiFromSourceOutputDir)
++  // The inputs above don't cover the UI's build scripts and dependency versions. The UI build does
++  // its own up-to-date checks, so always delegate to it instead of risking a stale result.
++  outputs.upToDateWhen { false }
+   doFirst {
+     // The source build resolves Compose Desktop's per-platform native libraries, which have no
+     // s390x variant. The published wasm artifact is platform independent, so use that instead.
+     if ("s390x".equalsIgnoreCase(System.getProperty("os.arch"))) {
+       throw new GradleException(
+-          "Building the Admin UI from source is not supported on s390x; " +
+-              "drop -Psolr.ui.buildFromSource=true to use the published artifact."
++          "Building the Admin UI from source is not supported on s390x. For a non-release " +
++              "build, drop -Psolr.ui.buildFromSource=true to use the published artifact."
+       )
+     }
+   }
+@@ -171,7 +176,7 @@ tasks.register('prepareUiResources', Sync) {
+   if (buildFromSource) {
+     dependsOn tasks.named('buildUiFromSource')
+     from uiFromSourceOutputDir
+-    doFirst { logger.lifecycle("Solr Admin UI: building from source (solr.ui.buildFromSource=true)") }
++    doFirst { logger.lifecycle("Solr Admin UI: building from source") }
+   } else {
+     dependsOn tasks.named('verifyUiWasm')
+     from zipTree(uiWasmZip)
+@@ -185,10 +190,6 @@ tasks.named('processResources') {
+ 
+ sourceSets.main.resources.srcDir(uiWebResourcesDir)
+ 
+-// Exposed so other scripts (e.g. the RM guard in the root build) can check what
+-// mode this project resolved to, without re-parsing the property themselves.
+-ext.solrUiBuildFromSource = buildFromSource
+-
+ def wasmJsUIBundleDir = layout.buildDirectory.dir("generated/ui-resources").get().asFile
+ 
+ configurations.create("wasmJsUIBundle") {
+diff --git a/gradle/template.gradle.properties b/gradle/template.gradle.properties
+index 12afc1587688..5ca9286ab3a8 100644
+--- a/gradle/template.gradle.properties
++++ b/gradle/template.gradle.properties
+@@ -141,6 +141,7 @@ solr.ui.commit=473a55ef64a9a1605e00eb6c1c386887d4cb7dac
+ # Leave blank/omit to skip verification (build will WARN, not fail).
+ solr.ui.wasmSha256=654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2
+ # Whether to ignore solr.ui.commit and build Solr from source
++# Release versions (-Dversion.release) are built from source regardless of this setting.
+ solr.ui.buildFromSource=false
+ 
+ # Changelog generator settings (./gradlew writeChangelog, see dev-docs/changelog.adoc)
+diff --git a/solr/packaging/build.gradle b/solr/packaging/build.gradle
+index 42077904306b..d5ed76988768 100644
+--- a/solr/packaging/build.gradle
++++ b/solr/packaging/build.gradle
+@@ -363,16 +363,3 @@ tasks.register('integrationTests') {
+   description = 'Alias for catsTests.'
+   dependsOn 'catsTests'
+ }
+-
+-tasks.matching { it.name in ['assembleDist', 'releaseArtifacts'] }.configureEach {
+-  doFirst {
+-    def flagIsTrue = project.hasProperty('solr.ui.buildFromSource') &&
+-        project.property('solr.ui.buildFromSource') == 'true'
+-    if (!flagIsTrue) {
+-      throw new GradleException(
+-          "Release builds must set -Psolr.ui.buildFromSource=true so the Admin UI is " +
+-              "built from the voted source tree, not pulled from nightlies.apache.org."
+-      )
+-    }
+-  }
+-}
