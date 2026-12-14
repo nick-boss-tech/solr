@@ -1,0 +1,12 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-14T20:17:00Z",
+  "evidence": "https://github.com/nick-boss-tech/solr/commit/97485172431096d04da7fe228fcc8f435aa0bcb3; https://github.com/nick-boss-tech/solr/blob/4d7ce1b3e0d7/records/gate/solr-16398-node-roles-linux-r4-20261214.json; https://github.com/nick-boss-tech/solr/blob/9a55128f6a53494aff5129352a503516b9379374/records/receipt/solr-16398-node-roles-linux-r3-20261212-receipt.json",
+  "id": "solr-16398-node-roles-compile-repair-20261214-report",
+  "job": "solr-16398-node-roles-compile-repair-20261214",
+  "limits": "No Gradle, compilation, tests or probes were run on Windows. The r3 compilation failed and r3 commands 5-11 were not run, so runtime behavior, permissions, wire shapes and checks are unverified at both heads. r4 must independently verify the repaired head.",
+  "notes": "Verified the retained helper is called by OverseerNodePrioritizer and Assign; the referenced NODE_ROLES constant remains on org.apache.solr.common.cloud.ZkStateReader. Worktree was clean before editing, diff contains exactly the missing import, git diff --check passed, and fork head read back as 97485172431096d04da7fe228fcc8f435aa0bcb3. The r4 assignment and gate preserve the r3 test and matched-probe requirements and record r3's generic OpenAPI response schema observation.",
+  "summary": "Restored the missing ZkStateReader import used by ClusterAPI.getNodesByRole and pushed a one-line compile repair to the node-role preparation branch.",
+  "type": "report",
+  "verdict": "repair-pushed-proof-pending"
+}
