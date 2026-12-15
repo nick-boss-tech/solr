@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "00b1562cc3acdf955616d676412bea9d7580690c",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 31c7c1f184b444e748fe72c7afecf0235ff515ec && test -z \"$(git status --porcelain)\"",
+    "node --check solr/webapp/web/js/angular/app.js",
+    "./gradlew :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiNodePickerTest --tests org.apache.solr.webapp.AdminUiNodeScreensTest",
+    "./gradlew tidy",
+    "./gradlew check -x test",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-15T16:45:15Z",
+  "environment": "Linux with JDK 21, Node and a working browser. Heartbeat before each leg; retain fresh logs and JUnit XML. No exclusions except -x test for root check. A formatting change requires a new head and a superseding gate.",
+  "id": "admin-menu-route-selection-linux-r1-20261215",
+  "job": "admin-menu-route-selection-linux-r1-20261215",
+  "phase": "implementation verification r1",
+  "requirements": [
+    "Exercise the menu in a browser with two collections. Navigate from A to B, then Back to A while forcing the collection-list request to fail, and separately while forcing the alias-list request to fail. Verify the old B links are not usable on A; capture route, selected menu and error evidence.",
+    "Verify a same-collection refresh retains its selection while requests are pending or fail, and a successful refresh chooses the route-matching collection. Check navigation to a different collection while requests are pending as well as after failure.",
+    "If possible compare the same failure scenario on the recorded base; record any setup failure separately from a product observation. Do not claim existing browser suites cover the failure ordering unless they actually exercise it.",
+    "Report per-command exits, test counts and skips, browser/version, screenshots or logs for the behavioral observations, and evidence archive location and checksum. A skipped browser suite or an unperformed browser scenario is not passing proof."
+  ],
+  "source": {
+    "branch": "solr-16398-admin-ui-showcollection",
+    "head": "31c7c1f184b444e748fe72c7afecf0235ff515ec",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
