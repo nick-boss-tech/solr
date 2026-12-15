@@ -122,10 +122,15 @@ public class AdminUiNodePickerTest extends AdminUiTestBase {
     String coreName = coreNameOnNode0(CORE_COLLECTION);
     String localNode = cluster.getJettySolrRunner(0).getNodeName();
 
-    // Boot the app directly on the core page with no node selected (cleared in @Before), as a
-    // bookmark or a fresh login does; openPage() would pick the local node first.
+    // Leave the app before clearing storage, so no in-flight callback can reselect a node.
+    // Navigating from this same-origin document then starts a fresh app on the bookmarked core.
+    driver.get(baseUrl + "/admin/info/system?wt=json");
+    assertNull(
+        ((JavascriptExecutor) driver)
+            .executeScript(
+                "sessionStorage.removeItem('adminui.selectedNode');"
+                    + " return sessionStorage.getItem('adminui.selectedNode');"));
     driver.get(baseUrl + "/index.html#/" + coreName + "/plugins");
-    driver.navigate().refresh();
 
     waitFor(By.cssSelector("#plugins #navigation a[rel]"));
     assertFalse(

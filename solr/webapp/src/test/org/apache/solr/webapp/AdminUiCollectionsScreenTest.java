@@ -152,6 +152,22 @@ public class AdminUiCollectionsScreenTest extends AdminUiTestBase {
             page + " should be hidden for an alias with multiple collections",
             driver.findElement(By.cssSelector("#collection-menu ." + page)).isDisplayed());
       }
+      waitForTextContains(By.cssSelector("#dashboard #collection h2"), alias);
+      By overviewLinks = By.cssSelector("#dashboard #collection dd a");
+      waitUntil(
+          "the alias overview should show each aliased collection",
+          () -> driver.findElements(overviewLinks).size() == collections.size());
+      List<WebElement> overviewCollectionLinks = driver.findElements(overviewLinks);
+      for (int i = 0; i < collections.size(); i++) {
+        WebElement link = overviewCollectionLinks.get(i);
+        assertEquals(collections.get(i), link.getText());
+        assertTrue(link.getAttribute("href").endsWith("#~collections/" + collections.get(i)));
+      }
+      waitForTextContains(
+          By.xpath(
+              "//div[@id='dashboard']//div[@id='collection']"
+                  + "//dt[span='description']/following-sibling::dd[1]"),
+          description);
 
       openPage("~collections/alias_" + alias, By.id("collections"));
       waitForTextContains(By.cssSelector("#alias-data h2"), alias);
