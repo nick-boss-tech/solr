@@ -1,0 +1,35 @@
+{
+  "author_host": "windows-codex",
+  "base": "31c7c1f184b444e748fe72c7afecf0235ff515ec",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 0559cec9a3b368fc48ed236cbd85f8eee2716ad8 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiNodePickerTest --tests org.apache.solr.webapp.AdminUiCollectionsScreenTest",
+    "./gradlew tidy",
+    "./gradlew check -x test",
+    "test -z \"$(git status --porcelain)\"",
+    "test \"$(git rev-parse HEAD)\" = 0f9bb4c53762d7d6d2e3f821e1d5e335979cbd7a && test -z \"$(git status --porcelain)\"",
+    "git show 0559cec9a3b368fc48ed236cbd85f8eee2716ad8:solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java > solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java",
+    "git show 0559cec9a3b368fc48ed236cbd85f8eee2716ad8:solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java > solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java",
+    "./gradlew :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiNodePickerTest.testCorePageWithoutNodeSelectionTargetsLocalNode",
+    "./gradlew :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiCollectionsScreenTest.testAliasCollectionsAndPropertiesDisplay",
+    "git restore -- solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java && test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-15T17:04:00Z",
+  "environment": "Linux, JDK 21 and working Chrome/Chromium with matching driver. Use a clean test-branch checkout for legs 1-5 and a separate disposable checkout at upstream base 0f9bb4c53762d7d6d2e3f821e1d5e335979cbd7a for legs 6-11. Make the test-branch commit available as a Git object in the base checkout. Run sequentially, heartbeat before each leg, save independent logs and fresh JUnit XML. A formatting/source repair changes the source head and requires a superseding gate. Restore the two temporary files in the disposable base checkout after recording evidence; never push them to the base.",
+  "id": "admin-ui-selection-test-coverage-linux-r1-20261215",
+  "job": "admin-ui-selection-test-coverage-linux-r1-20261215",
+  "origin": "Separate test-coverage branch based on the existing PR head; see https://github.com/nick-boss-tech/solr/blob/4d78330e9bc271c4348e2ed62965314e72ee8f21/reviews/2026-12-15-pr-5282-test-premise.md",
+  "phase": "test coverage verification r1",
+  "requirements": [
+    "On the test branch run both full named Selenium classes; record executed/passed/failed/skipped counts and browser version. A disabled Selenium group or unavailable browser is not a pass.",
+    "On the pre-fix base run both transplanted methods separately with the same seed. Both are negative-proof attempts: record the actual assertion, timeout, or pass for each. A compile, driver, fixture, or cluster setup error is not a product fail-before observation; a base pass means that test did not establish fail-before and must not be reported as one. Continue to the second attempt even if the first fails.",
+    "Verify the node test starts its fresh application with the storage key absent, and the alias test checks the overview name, collection links and property. Keep the baseline test files temporary and record their exact hashes.",
+    "Run full tidy and root check excluding tests, with no other exclusions; archive independent per-leg commands, exits, logs, JUnit XML, failure screenshots where available, evidence archive location and checksum. Report skipped legs and environment limitations explicitly."
+  ],
+  "source": {
+    "branch": "admin-ui-selection-test-coverage",
+    "head": "0559cec9a3b368fc48ed236cbd85f8eee2716ad8",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
