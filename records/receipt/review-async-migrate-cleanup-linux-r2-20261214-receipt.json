@@ -1,0 +1,75 @@
+{
+  "author_host": "vm4",
+  "created_utc": "2026-12-15T00:22:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/6a3dac9e6e8a3cc5131b257aa1ff099850d6b3d3/records/evidence/review-async-migrate-cleanup-linux-r2-evidence.tar.gz (SHA-256 95804bdf95197366a3602b96ed1b4618b2d197f71e69c08b290c4caa903884d9)",
+  "exclusions": [
+    "The gate is inconclusive on setup, not a finding about the patch: the no-fault control assertion and the submission identity check were wrong in the temporary probe, and the merge-failure-to-apply sequence was not observed on either checkout.",
+    "No head run, no base/head behavioral comparison, no poll or cleanup order conclusion.",
+    "Linux aarch64 single host, JDK 21.0.12.1, one base attempt, seed 5411DEC14. No repeated-run claim.",
+    "No production patch, fork push, PR comment or commit of the temporary instrumentation. The overlay existed only in the disposable worktrees and was removed after the run."
+  ],
+  "head": "33ac838adbca1106a46c73a85f1842cdab02ec2b",
+  "id": "review-async-migrate-cleanup-linux-r2-20261214-receipt",
+  "job": "review-async-migrate-cleanup-linux-r2-20261214",
+  "legs": [
+    {
+      "command": "git rev-parse HEAD; git status --porcelain; java -version; df -h /; df -i /",
+      "evidence": "Base worktree /workspace/worktrees/async-base at 5ecca7a5, porcelain 0, openjdk 21.0.12.1 Temurin, 25G free of 32G, 3 percent inodes used (evidence/01-base-verify.log).",
+      "exit_code": 0,
+      "name": "01-base-verify",
+      "status": "passed"
+    },
+    {
+      "command": "git rev-parse HEAD; git status --porcelain; java -version; df -h /; df -i /",
+      "evidence": "Head worktree /workspace/worktrees/async-head at 33ac838a, porcelain 0, same JDK and disk figures (evidence/02-head-verify.log).",
+      "exit_code": 0,
+      "name": "02-head-verify",
+      "status": "passed"
+    },
+    {
+      "command": "python3 /workspace/gates/work/async-r2/apply-overlay.py <worktree>; sha256sum; git diff",
+      "evidence": "The same apply script ran on both checkouts. The two new files (MigratePhaseGate.java, MigrateAsyncPhaseGateTest.java) and three of the four modified sources hash identically in base and head; CollectionHandlingUtils.java differs only because the pinned sources themselves differ in waitForAsyncCallsToComplete, the review target. All new files and tracked diffs were archived with checksums before the run, and the exact files that ran are archived under run-overlay/ (evidence/03-overlay-identity.txt, overlay/, run-overlay/).",
+      "exit_code": 0,
+      "name": "03-overlay-identity",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:compileJava :solr:core:compileTestJava --console=plain",
+      "evidence": "First compile attempt failed only because the probe imported SolrQuery from org.apache.solr.client.solrj; at this pin it is org.apache.solr.client.solrj.request.SolrQuery. After that import fix, compileJava and compileTestJava exited 0 (evidence/03a-compile-base.log, 03b-compile-base-fixed.log). This was a setup defect in the temporary probe, before any test executed.",
+      "exit_code": 1,
+      "name": "04-compile-base",
+      "status": "inconclusive"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5411DEC14 --tests org.apache.solr.cloud.MigrateAsyncPhaseGateTest --console=plain",
+      "evidence": "Exit 1, 2 tests and 2 failures, BUILD FAILED in 3m31s. testNoFaultControl failed at the post-MIGRATE target count (expected 1, was 0): the normal path completed and reported COMPLETED, but mergeIndexes left the merged segments uncommitted and the apply phase had no buffered updates, so the probe queried before a target commit. testMergeFailureThenApply failed its submission identity check (expected Replica.getCoreName(), event carried the replica name core_node2, which is the coreNodeName the tracker uses). The instrumentation did submit the async MERGEINDEXES command to the target leader before the probe aborted; no merge terminal status, between-phase hold, apply barrier, poll count or cleanup ordering was collected (evidence/04-base-test.log, 04-junit-base.xml, 04-output-base.txt, 04-base-failure-analysis.md).",
+      "exit_code": 1,
+      "name": "05-base-test",
+      "status": "failed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=5411DEC14 --tests org.apache.solr.cloud.MigrateAsyncPhaseGateTest --console=plain",
+      "evidence": "Not run. The standing rule forbids relaunching a run that executed tests and failed, and the base leg did not establish the matched comparison. No corrected probe was reapplied and the head checkout was never built.",
+      "exit_code": null,
+      "name": "06-head-test",
+      "status": "not_run"
+    },
+    {
+      "command": "git checkout -- .; rm temporary files; git status --porcelain; git diff --exit-code HEAD --",
+      "evidence": "Overlay removed. head 5ecca7a5, porcelain 0, diff exit 0, df 25G free, 3 percent inodes (evidence/05-base-clean.txt).",
+      "exit_code": 0,
+      "name": "07-base-clean",
+      "status": "passed"
+    },
+    {
+      "command": "git checkout -- .; rm temporary files; git status --porcelain; git diff --exit-code HEAD --",
+      "evidence": "Overlay removed. head 33ac838a, porcelain 0, diff exit 0, same disk figures (evidence/06-head-clean.txt).",
+      "exit_code": 0,
+      "name": "08-head-clean",
+      "status": "passed"
+    }
+  ],
+  "notes": "The temporary probe reached the real async path: REQUESTBUFFERUPDATES, SPLIT with one moving document, MERGEINDEXES accepted asynchronously on the target leader. It failed on its own assumptions: Replica.getCoreName() versus the replica name used by CollectionHandlingUtils, and a target query before a commit even though mergeIndexes does not commit. Per the standing rule the failed run was recorded and not relaunched; the head leg was left unrun. Evidence archive is deterministic and its pinned URL was downloaded back and hash-compared before filing.",
+  "type": "receipt",
+  "verdict": "inconclusive"
+}
