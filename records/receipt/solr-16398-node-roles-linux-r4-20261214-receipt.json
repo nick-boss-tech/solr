@@ -1,0 +1,97 @@
+{
+  "author_host": "vm5",
+  "created_utc": "2026-12-15T00:50:00Z",
+  "evidence_archive": "https://raw.githubusercontent.com/nick-boss-tech/solr/5e8650cddaada8783e6b9c865ccf7978b64c7489/records/evidence/solr-16398-node-roles-linux-r4-20261214-evidence.tar.gz (SHA-256 59dc4efd0ad3a2e7eb1d01751434d16df6935dfdf7c8e38f7ec4d5a25df35475)",
+  "exclusions": [
+    "No root check result exists: command 11 was stopped at the graph inspection because 25 :solr:solr-ref-guide:* tasks would run under the standing owner rule. This is a recorded blocker, not a pass and not a silent exclusion change. The r3 root check and module checks never ran and are not reported as passing here.",
+    "omitHeader=true is not honored at head and base honored it; per the gate this is an observation and a possible maintainer decision, not a gate failure. No complete historical wire parity is claimed: key order, QTime type, array order, JSON formatting and content types also differ between base and head.",
+    "The static custom-handler registration concern from the linked premise pass is a limitation only; no synthetic custom CollectionsHandler fixture was built and it is not classified as a demonstrated regression.",
+    "The rate-limiter routes are not exercised by the focused tests; the base..head ClusterAPI.java diff deletes only the five node-role read endpoints and their helpers, so no claim is made about their runtime behavior beyond being untouched by the diff.",
+    "No Windows testing, branch push, upstream comment, or PR/JIRA write was made; no production system was contacted. All Gradle runs used the local vm5 lock."
+  ],
+  "head": "97485172431096d04da7fe228fcc8f435aa0bcb3",
+  "id": "solr-16398-node-roles-linux-r4-20261214-receipt",
+  "job": "solr-16398-node-roles-linux-r4-20261214",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 97485172431096d04da7fe228fcc8f435aa0bcb3 && test -z \"$(git status --porcelain)\"",
+      "evidence": "Fresh detached worktree /workspace/worktrees/gate-node-roles-r4-head at the pinned head; 0 porcelain lines. Separate base worktree at b0bfef80742599c60c92037535873ca545bfa8b3, 0 porcelain lines; base is an ancestor of head. JDK 21.0.12.1+1, git 2.34.1, Node 22.24.0 (leg1/identity.txt, env.txt).",
+      "exit_code": 0,
+      "name": "head-and-clean-tree",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew tidy",
+      "evidence": "BUILD SUCCESSFUL at head (leg2/tidy.log).",
+      "exit_code": 0,
+      "name": "tidy",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "evidence": "Exit 0 and 0 porcelain lines after tidy; tidy made no tracked change (leg2/cmd3-diff.txt).",
+      "exit_code": 0,
+      "name": "tracked-tree-unchanged-after-tidy",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "evidence": "BUILD SUCCESSFUL (leg4/build.log). The r3 compile failure is repaired: head ClusterAPI.java has import org.apache.solr.common.cloud.ZkStateReader at line 38 and its use at line 66; base had the import at line 40 with six uses (leg4/import-verification.txt). Requirement 10: generated OpenAPI declares all five GET paths (operationIds listNodeRoles, listSupportedNodeRoles, listNodesForRole, listNodesForRoleMode, listRolesForNode; required string path parameters role, role+mode, node) with NodeRolesResponse for /cluster/node-roles, /role/{role} and /role/{role}/{mode}, SupportedNodeRolesResponse for /supported, FlexibleSolrJerseyResponse for /node/{node}, all under a default */* response (leg4/node-roles-paths-r4.txt, leg4/schema-shapes.txt, leg4/generated/). The r4 OpenAPI and SolrJ artifacts are byte-identical to r3's (solr-openapi c9318dfc..., NodeRolesApi 8d04cf08...), so r3's generated outputs remain valid; the r3 receipt's wording 'no node-roles-specific response schema' was inaccurate because the r3 dump itself showed the NodeRolesResponse and SupportedNodeRolesResponse $refs. NodeRolesResponse types node-roles only as an untyped object with a description, so it does not describe the observed role -> mode -> string[] nesting; SupportedNodeRolesResponse does describe its nested map precisely.",
+      "exit_code": 0,
+      "name": "generate-openapi-and-compile-errorprone",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122028 --tests org.apache.solr.cloud.NodeRolesTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.handler.V2ClusterAPIMappingTest --tests org.apache.solr.handler.admin.TestCollectionAPIs",
+      "evidence": "BUILD SUCCESSFUL; fresh JUnit XML copied to leg5/xml before any probe (leg5/xml-files.txt, leg5/test.log). Per-class counts: NodeRolesTest 2 tests 0 failures 0 errors 0 skipped; JaxRsPredefinedPermissionTest 3/0/0/0; V2ClusterAPIMappingTest 1/0/0/0; TestCollectionAPIs 2/0/0/0. testGeneratedNodeRoleEndpoints exercises all five paths through generated SolrJ clients with a future role, future mode and future node (ListNodesForRole, ListNodesForRoleMode, ListRolesForNode, ListSupportedNodeRoles) and direct V2Request calls still work in testRoleIntegration. JaxRsPredefinedPermissionTest.testNodeRoleReadPermissions shows user 'reader' 403 and 'collreader' allowed on all five routes. Overseer is covered by V2ClusterAPIMappingTest.testClusterOverseerAllParams; the rate-limiter routes are not exercised by these tests, and the base..head ClusterAPI.java diff is deletions only (113 lines, all five node-role read endpoints and their helpers, no rate-limiter or overseer code), so those routes are untouched rather than proven working here (leg4/clusterapi-diff-summary.txt).",
+      "exit_code": 0,
+      "name": "focused-core-tests",
+      "status": "passed"
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = b0bfef80742599c60c92037535873ca545bfa8b3 && git diff --exit-code HEAD --",
+      "evidence": "Exit 0, 0 porcelain lines at the pinned base (leg6/verify.txt).",
+      "exit_code": 0,
+      "name": "base-checkout-verification",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122029 --tests org.apache.solr.cloud.NodeRolesCompatibilityProbeTest (at base)",
+      "evidence": "Attempt 9 ran green at base after eight recorded probe setup failures (attempts 1-8: URL type, SecurityManager write path, live-node NodeExists fixture, PKIX trust, setHostnameVerifier denial, missing IP SAN, /api 404, /____v2 prefix discovery; logs and partial outputs preserved in leg7-base-probe/). 29 observations: all five documented paths in json/xml/javabin plus json omitHeader returned 200; future/empty/off routes 200; missing-node 200 header-only; missing-role and missing-mode 500 with NoSuchElementException semantics (leg7-base-probe/run.log, probe-out/, xml/). Probe source byte-identical to the head run, sha256 e92a3a2daeb5697079d043e19fe8c83683102a68837e04216974742fdddd8bfb (leg7-base-probe/probe-source.java, probe-source.sha256). Setup failures are not product evidence.",
+      "exit_code": 0,
+      "name": "base-compatibility-probe",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122029 --tests org.apache.solr.cloud.NodeRolesCompatibilityProbeTest (at head)",
+      "evidence": "BUILD SUCCESSFUL in 4m26s, same source checksum e92a3a2d and seed as base (leg8-head-probe/run.log, probe-out/, xml/, probe-source.java). All 29 route/encoding combinations return the same HTTP status as base; JSON payloads are semantically identical after key sort (same node-roles/supported-roles maps and membership). Observations, not failures: head does not honor omitHeader=true (responseHeader still returned and identical body to the non-omitHeader call, e.g. all 379 vs 381 bytes; base removed it, 513 vs 571); responseHeader is emitted last instead of first; XML QTime is <long> instead of <int>; data.on/future-mode list the live node before future-node (same membership); compact JSON without charset in the content type and application/vnd.apache.solr.javabin for javabin; missing-role/missing-mode remain 500 with the same error classes and messages and only handler frames differ (leg8-head-probe/comparison.txt).",
+      "exit_code": 0,
+      "name": "head-compatibility-probe",
+      "status": "passed"
+    },
+    {
+      "command": "test -z \"$(git status --porcelain)\"",
+      "evidence": "Probe removed from both checkouts; head and base each 0 porcelain lines, probe absent (leg9/verify.txt). Nothing was committed or pushed.",
+      "exit_code": 0,
+      "name": "clean-tree-after-probe",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew :solr:core:check :solr:api:check -x test",
+      "evidence": "Task graph inspected with --dry-run first (exit 0, no Antora and no ref-guide task, 48 core/api task lines: leg10/dry-run.log), then BUILD SUCCESSFUL in 5m11s, 80 actionable tasks (leg10/run.log).",
+      "exit_code": 0,
+      "name": "module-checks",
+      "status": "passed"
+    },
+    {
+      "command": "./gradlew check -x test -x :solr:solr-ref-guide:check -Prefguide.include=false",
+      "evidence": "Stopped before execution per the gate instruction to inspect the graph and stop if Antora or prohibited ref-guide tasks would run. The --dry-run (exit 0, 787 task lines) still schedules 25 :solr:solr-ref-guide:* tasks (collectJarInfos, validateJarChecksums, validateJarLicenses, licenses, ecjLintMain, validateSourcePatterns, compileJava, processResources, classes, ecjLintTest, ecjLint, forbiddenApisMain, compileTestJava, copySolrjTestResources, processTestResources, testClasses, forbiddenApisTest, forbiddenApis, renderJavadoc, javadoc, rat, spotlessJava, spotlessJavaCheck, spotlessCheck, validateLogCalls); -x removes only :solr:solr-ref-guide:check. Exclusions were not silently changed. No Antora task appears in the graph. The exact blocker is recorded in leg11/blocker.txt; there is no root-check result, and this receipt does not describe an unrestricted root check.",
+      "exit_code": null,
+      "name": "root-check-with-ref-guide-exclusion",
+      "status": "not_run"
+    }
+  ],
+  "notes": "Head 9748517 fixes the deterministic r3 compile failure by restoring the retained helper's ZkStateReader import (present at line 38, used at line 66), with errorprone compilation green. Generated r4 OpenAPI and SolrJ artifacts are byte-identical to r3's. Focused tests (8 tests, 0 failures/errors/skips) pass, both matched probes ran with identical source and seed and show the same status semantics on every route, trees are clean, and module checks pass. The only unrun command is the root check, stopped exactly as the gate requires. Evidence tarball (218 entries) was re-downloaded from the coordination branch and its SHA-256 matched.",
+  "type": "receipt",
+  "verdict": "partial"
+}
