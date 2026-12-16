@@ -1,0 +1,43 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-16T14:26:15.974126Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/dade752145d858a6fbd4bfd0b1c47c103564f6ab/reviews/index-upgrade-http2-trace-r1-2026-12-16.md",
+  "exclusions": [
+    "Synthetic only; no live cloud logging or cloud test."
+  ],
+  "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "id": "index-upgrade-stream-http2-trace-linux-r1-20261216",
+  "job": "index-upgrade-stream-http2-trace-linux-r1-20261216",
+  "legs": [
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-http2-trace-source-20261216/run-fixture.sh prepare /tmp/stream-stall-http2-trace-work-20261216 /tmp/stream-stall-fixture-libs-20261216 /tmp/stream-stall-fixture-ext-20261216 /tmp/stream-stall-fixture-server-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/dade752145d858a6fbd4bfd0b1c47c103564f6ab/reviews/index-upgrade-http2-trace-r1-2026-12-16.md",
+      "exit_code": 0,
+      "name": "prepare",
+      "notes": "Pinned jar checks and standalone compilation succeeded."
+    },
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-http2-trace-source-20261216/run-fixture.sh progress /tmp/stream-stall-http2-trace-work-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/dade752145d858a6fbd4bfd0b1c47c103564f6ab/reviews/index-upgrade-http2-trace-r1-2026-12-16.md",
+      "exit_code": 0,
+      "name": "progress",
+      "notes": "HTTP/2 stall with same-stream progress; receiver saw fake header and fake body."
+    },
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-http2-trace-source-20261216/run-fixture.sh blocked /tmp/stream-stall-http2-trace-work-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/dade752145d858a6fbd4bfd0b1c47c103564f6ab/reviews/index-upgrade-http2-trace-r1-2026-12-16.md",
+      "exit_code": 0,
+      "name": "blocked",
+      "notes": "HTTP/2 stall with blocked receiver; receiver saw fake header."
+    },
+    {
+      "command": "python3 /tmp/stream-stall-http2-trace-source-20261216/check-trace.py /tmp/stream-stall-http2-trace-work-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/dade752145d858a6fbd4bfd0b1c47c103564f6ab/reviews/index-upgrade-http2-trace-r1-2026-12-16.md",
+      "exit_code": 1,
+      "name": "trace-check",
+      "notes": "Trace found the unique request but no matching data-available events. Exit 1; no sentinel found in progressing trace."
+    }
+  ],
+  "type": "receipt",
+  "verdict": "inconclusive-trace"
+}
