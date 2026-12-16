@@ -1,0 +1,29 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-16T14:51:13.558909Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/68c0658944471d5f64ed5b91cd4639d3189eb865/reviews/index-upgrade-trace-workload-r1-2026-12-16.md",
+  "exclusions": [
+    "No explicit check that extraction destination was absent; no live Solr or final runtime plan tested."
+  ],
+  "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "id": "index-upgrade-trace-workload-linux-r1-20261216",
+  "job": "index-upgrade-trace-workload-linux-r1-20261216",
+  "legs": [
+    {
+      "command": "printf '%s  %s\\n' e6731dc7676abe79672982c65c6041039034953de24451ea7f1f818ee08358dd /tmp/gap-trace-run-bundle-20261216.zip | sha256sum -c - && python3 -m zipfile -e /tmp/gap-trace-run-bundle-20261216.zip /tmp/gap-trace-run-fixture-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/68c0658944471d5f64ed5b91cd4639d3189eb865/reviews/index-upgrade-trace-workload-r1-2026-12-16.md",
+      "exit_code": 0,
+      "name": "archive setup",
+      "notes": "Archive SHA-256 matched and extraction exited 0; no explicit pre-extraction absence check was captured."
+    },
+    {
+      "command": "env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/gap-trace-run-fixture-20261216 python3 -B -m unittest -v test_baseline_capture test_bounded_writer test_validate_transport test_orchestrate_upgrade test_verify_writer_results test_parallel_writer",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/68c0658944471d5f64ed5b91cd4639d3189eb865/reviews/index-upgrade-trace-workload-r1-2026-12-16.md",
+      "exit_code": 0,
+      "name": "mock tests",
+      "notes": "33 mocked Python tests passed; the private plan and preimage hashes remain placeholders."
+    }
+  ],
+  "type": "receipt",
+  "verdict": "tests-pass-setup-limitation"
+}
