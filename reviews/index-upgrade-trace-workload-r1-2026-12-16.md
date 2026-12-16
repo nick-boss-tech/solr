@@ -1,0 +1,5 @@
+# Trace-run workload: isolated unit tests
+
+The private, scoped TEST workload bundle with restore-specific paths passed 33 isolated Python tests against fake APIs and temporary files. Its archive SHA-256 was `e6731dc7676abe79672982c65c6041039034953de24451ea7f1f818ee08358dd`. The tests cover baseline bounds, selected-document and optimistic-version rules, workload limits and unknown outcomes, transport validation, orchestration, and the parallel writer ledger. No real document, service or credential was used. The restore-specific preimage and plan hashes are placeholders at this stage, so this result does not validate the final bound runtime files or a live run.
+
+The archive checksum and extraction command returned 0, followed by the 33-test command returning 0. The fixture extraction used a task-specific path but the prepare command did not explicitly assert that the path was absent first; this is a setup-evidence limitation. The corresponding Solr snapshot source is `72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b`. Private harness files and later run evidence remain in the authorized private environment.
