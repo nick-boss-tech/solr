@@ -1,0 +1,36 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-16T14:19:03.438330Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/13935083be45ad5f6e90e4744f117f663a92e730/reviews/index-upgrade-stream-http2-2026-12-16.md",
+  "exclusions": [
+    "HTTP/2 cleartext loopback only; no live cloud, index upgrade API, replica recovery, batching or separately built public PR head tested."
+  ],
+  "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "id": "index-upgrade-stream-http2-fixture-linux-r1-20261216",
+  "job": "index-upgrade-stream-http2-fixture-linux-r1-20261216",
+  "legs": [
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-http2-source-20261216/run-fixture.sh prepare /tmp/stream-stall-http2-work-20261216 /tmp/stream-stall-fixture-libs-20261216 /tmp/stream-stall-fixture-ext-20261216 /tmp/stream-stall-fixture-server-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/13935083be45ad5f6e90e4744f117f663a92e730/reviews/index-upgrade-stream-http2-2026-12-16.md",
+      "exit_code": 0,
+      "name": "prepare",
+      "notes": "Pinned SolrJ jar checks and standalone fixture compilation succeeded; copied dependency hashes recorded."
+    },
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-http2-source-20261216/run-fixture.sh progress /tmp/stream-stall-http2-work-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/13935083be45ad5f6e90e4744f117f663a92e730/reviews/index-upgrade-stream-http2-2026-12-16.md",
+      "exit_code": 0,
+      "name": "progress",
+      "notes": "Exit 0: IOException at 1090 ms while the same unfinished stream delivered 14 complete documents and 460017 bytes in the last 989 ms."
+    },
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-http2-source-20261216/run-fixture.sh blocked /tmp/stream-stall-http2-work-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/13935083be45ad5f6e90e4744f117f663a92e730/reviews/index-upgrade-stream-http2-2026-12-16.md",
+      "exit_code": 0,
+      "name": "blocked",
+      "notes": "Exit 0: IOException at 1101 ms with one unfinished stream and zero bytes read by the deliberately blocked receiver."
+    }
+  ],
+  "type": "receipt",
+  "verdict": "pass-diagnostic-only"
+}
