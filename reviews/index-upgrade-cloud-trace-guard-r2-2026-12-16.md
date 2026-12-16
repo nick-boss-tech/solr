@@ -1,0 +1,5 @@
+# Cloud trace guard: unit and subprocess tests
+
+Ten tests passed on isolated Linux using fake APIs and temporary files. In addition to time, growth, uncertain enable, explicit/inherited restoration, concurrent logger change and symlink cases, a real child-process test killed the controller after a simulated logger was enabled and observed the independent child restore the fake level. Another test made the child fail at startup and verified the controller did not enable logging. The guard now waits for an emergency-child readiness marker before attempting an enable.
+
+Source `cf48ede175759f974fb31e7b756c093377ed6c7d`; Python 3; command exit 0. The process tests do not reproduce real HTTP latency, log-volume spikes, host failure, prolonged API loss or an unrelated actor changing a logger at the same time. A sampled size threshold can overshoot, and the emergency child can only attempt restoration while the host and API are available. No live Solr request or logger change was made by these tests.
