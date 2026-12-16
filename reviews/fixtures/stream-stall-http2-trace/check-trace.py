@@ -21,11 +21,11 @@ for mode in ('progress', 'blocked'):
     if len(matches) != 1:
         raise SystemExit(f'{mode}: unable to identify exactly one request stream')
     stream = next(iter(matches))
-    events = sum('Processing data available on ' in line and
+    events = sum(' Reading ' in line and
                  identity.search(line) is not None and identity.search(line).groups() == stream
                  for line in lines)
     if mode == 'progress' and events < 2:
-        raise SystemExit('progress: insufficient same-stream data-available events')
+        raise SystemExit('progress: insufficient same-stream read events')
     result[mode] = {'size_bytes': path.stat().st_size, 'matching_request_streams': len(matches),
                     'matching_data_events': events, 'sentinel_leaked': False}
 print(json.dumps(result, sort_keys=True))
