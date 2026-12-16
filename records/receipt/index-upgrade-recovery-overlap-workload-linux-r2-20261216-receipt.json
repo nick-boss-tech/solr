@@ -1,0 +1,29 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-16T15:28:13.821665Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/aab0c5e82a8068235208369a1ebdc12bc7097516/reviews/index-upgrade-recovery-overlap-workload-r2-2026-12-16.md",
+  "exclusions": [
+    "Threaded orchestration used mocked API and monitors; no live transport, final plan, Solr tests or live TEST workload."
+  ],
+  "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "id": "index-upgrade-recovery-overlap-workload-linux-r2-20261216",
+  "job": "index-upgrade-recovery-overlap-workload-linux-r2-20261216",
+  "legs": [
+    {
+      "command": "test ! -e /tmp/gap-overlap-fixture-r2-20261216 && printf '%s  %s\\n' 5977e6ad4eabb9da42d09fcc71122e7476a4215178d0a47d133d0327a523159e /tmp/gap-overlap-fixture-r2-20261216.zip | sha256sum -c - && python3 -m zipfile -e /tmp/gap-overlap-fixture-r2-20261216.zip /tmp/gap-overlap-fixture-r2-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/aab0c5e82a8068235208369a1ebdc12bc7097516/reviews/index-upgrade-recovery-overlap-workload-r2-2026-12-16.md",
+      "exit_code": 0,
+      "name": "archive setup",
+      "notes": "Fresh extraction path verified absent, archive SHA-256 matched, extraction succeeded."
+    },
+    {
+      "command": "env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/gap-overlap-fixture-r2-20261216 python3 -B -m unittest -v test_baseline_capture test_bounded_writer test_validate_transport test_orchestrate_upgrade test_verify_writer_results test_overlap_guard test_verify_overlap test_overlap_integration",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/aab0c5e82a8068235208369a1ebdc12bc7097516/reviews/index-upgrade-recovery-overlap-workload-r2-2026-12-16.md",
+      "exit_code": 0,
+      "name": "mock tests",
+      "notes": "44 isolated fake-API Python tests passed including threaded coordinator and five workers; no live transport, final plan, Solr or cloud evidence."
+    }
+  ],
+  "type": "receipt",
+  "verdict": "pass-fixture-only"
+}
