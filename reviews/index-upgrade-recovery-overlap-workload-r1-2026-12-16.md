@@ -1,0 +1,7 @@
+# Recovery-overlap workload fixture: first validation
+
+The isolated Linux mock fixture validated the bounded baseline and transport helpers and the new recovery guard. A fresh extraction directory and the bundle SHA-256 `8c8429befabdb4badb4aca849ea587b3be66ce259b65d447f7ceb2a8666694db` were verified; 42 Python unit tests passed. Tests covered successful `rf=1` classification, missing replication factor, conflicts and unknown outcomes; stale monitor and leader-change stops; sustained heap pressure versus a transient spike; and matching a preserved marker to two recovering-state observations.
+
+This pass did not exercise the entire threaded orchestration, a live authenticated transport, a real Solr server, or the final private plan. Those remain separate proof requirements. In particular, the previous verifier rejected successful `rf=1` writes, and overwriting a document after a recovery-window write would hide that marker. The new design preserves the first marker written by each worker after it observes recovery. It still verifies only the final preserved markers, not every intermediate write.
+
+The private source bundle contains TEST endpoint identifiers and remains on the isolated host; no collection documents or credentials were included. The run used fake APIs only. Its gate is `index-upgrade-recovery-overlap-workload-linux-r1-20261216`; this record is fixture evidence, not an exact-head Solr build or PR gate. A successor fixture must exercise the live-shaped threaded coordination before another TEST-cloud run.
