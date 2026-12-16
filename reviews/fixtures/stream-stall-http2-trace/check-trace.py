@@ -16,16 +16,16 @@ for mode in ('progress', 'blocked'):
     if 'FIXTURE_ONLY_AUTH_SENTINEL_7349' in content or 'FIXTURE_ONLY_BODY_SENTINEL_7349' in content:
         raise SystemExit(f'{mode}: synthetic authorization or body leaked to trace')
     lines = content.splitlines()
-    starts = [line for line in lines if '/solr/fixture/update' in line and 'Processing' in line]
+    starts = [line for line in lines if '/solr/fixture/update' in line and 'Data received,' in line and 'stream recv window' in line]
     matches = {identity.search(line).groups() for line in starts if identity.search(line)}
     if len(matches) != 1:
         raise SystemExit(f'{mode}: unable to identify exactly one request stream')
     stream = next(iter(matches))
-    events = sum(' Reading ' in line and
+    events = sum('Data received,' in line and 'stream recv window' in line and
                  identity.search(line) is not None and identity.search(line).groups() == stream
                  for line in lines)
     if mode == 'progress' and events < 2:
-        raise SystemExit('progress: insufficient same-stream read events')
+        raise SystemExit('progress: insufficient same-stream received-data events')
     result[mode] = {'size_bytes': path.stat().st_size, 'matching_request_streams': len(matches),
                     'matching_data_events': events, 'sentinel_leaked': False}
 print(json.dumps(result, sort_keys=True))
