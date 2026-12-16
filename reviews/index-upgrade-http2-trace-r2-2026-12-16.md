@@ -1,0 +1,9 @@
+# Synthetic HTTP/2 stream trace: second attempt
+
+Using two exact Jetty logger categories, the isolated synthetic fixture associated the request path with a unique HTTP/2 session and stream and counted 106 read events for that stream in the progressing case. The non-reading control had zero matching stream reads. Both clients also reproduced the stall exception: 1,082 ms in the progressing case and 1,049 ms in the blocked case, with a 1,000 ms threshold. All four diagnostic commands exited 0.
+
+The receiver confirmed it saw the fake authorization header in both cases and the fake document body in the progressing case. Neither fake sentinel appeared in either captured log. The progressing trace was 327,659 bytes; the blocked trace was 160,821 bytes. These tests do not establish that all headers, trailers, URI parameters, errors, other request types, or traffic volumes are safe to log. The trace contains request metadata and may include sensitive data in a real deployment; retain any real trace privately. The blocked case can still have data buffered below the application. No live logging or cloud data was used in this fixture.
+
+This demonstrates a possible correlation mechanism, not a validated live-cloud procedure. In particular, a live test would need stream attribution beyond a matching path, tightly bounded log volume and duration, a reliable independent restoration of prior logger levels, and unambiguous handling of process or network failures. A logging class that emits full request headers was deliberately excluded.
+
+The fixture was pinned at code-review commit `68de8dea5d5f0caab34bf1ee15087dfef5676209` and used the packaged fork snapshot `72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b`, Java 21 and the same checksummed 142-jar manifest as the main HTTP/2 probe. Single run per condition; one-second threshold. It does not demonstrate cloud behavior, recovery, indexing, or a fix.
