@@ -1,0 +1,23 @@
+{
+  "author_host": "windows-codex",
+  "base": "fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+  "commands": [
+    "printf '%s  %s\\n' e6731dc7676abe79672982c65c6041039034953de24451ea7f1f818ee08358dd /tmp/gap-trace-run-bundle-20261216.zip | sha256sum -c - && python3 -m zipfile -e /tmp/gap-trace-run-bundle-20261216.zip /tmp/gap-trace-run-fixture-20261216",
+    "env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/gap-trace-run-fixture-20261216 python3 -B -m unittest -v test_baseline_capture test_bounded_writer test_validate_transport test_orchestrate_upgrade test_verify_writer_results test_parallel_writer"
+  ],
+  "created_utc": "2026-12-16T14:49:38.439655Z",
+  "environment": "Verified isolated Linux fixture shell, Python 3, task-owned scratch. Private harness contains TEST endpoint identifiers but fixture tests use mocks only and no credentials, organization data or live services.",
+  "id": "index-upgrade-trace-workload-linux-r1-20261216",
+  "job": "index-upgrade-trace-workload-linux-r1-20261216",
+  "requirements": [
+    "Verify archive hash and ensure extraction path is new. Stop if prepare fails. Capture exact status and complete unit-test summary.",
+    "Run existing scoped workload, validator, orchestration and ledger tests with fake APIs only. Unit results do not validate the live restore, actual stress, stream trace or cloud recovery.",
+    "Keep private endpoint identifiers and raw organization data out of public evidence; archive sanitized results and release."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-recovery-solr10",
+    "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
