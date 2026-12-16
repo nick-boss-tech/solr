@@ -1,0 +1,23 @@
+{
+  "author_host": "windows-codex",
+  "base": "fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+  "commands": [
+    "test ! -e /tmp/gap-overlap-fixture-r1-20261216 && printf '%s  %s\\n' 8c8429befabdb4badb4aca849ea587b3be66ce259b65d447f7ceb2a8666694db /tmp/gap-overlap-fixture-r1-20261216.zip | sha256sum -c - && python3 -m zipfile -e /tmp/gap-overlap-fixture-r1-20261216.zip /tmp/gap-overlap-fixture-r1-20261216",
+    "env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/gap-overlap-fixture-r1-20261216 python3 -B -m unittest -v test_baseline_capture test_bounded_writer test_validate_transport test_orchestrate_upgrade test_verify_writer_results test_overlap_guard test_verify_overlap"
+  ],
+  "created_utc": "2026-12-16T15:22:54.577134Z",
+  "environment": "Verified isolated iebdev22 Linux fixture shell, Python 3, fresh task-owned scratch. Private source bundle contains TEST endpoint identifiers; tests use fakes only.",
+  "id": "index-upgrade-recovery-overlap-workload-linux-r1-20261216",
+  "job": "index-upgrade-recovery-overlap-workload-linux-r1-20261216",
+  "requirements": [
+    "Verify archive hash and new extraction directory before execution; stop on failure.",
+    "Exercise existing transport and baseline guards plus recovery overlap, replication-factor classification, frozen marker, topology, stale monitors, and sustained heap conditions with fake inputs. Capture all results.",
+    "These tests do not run Solr or prove production transport, final plan, live recovery or external writes. Keep endpoint identifiers and private data out of public evidence."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-recovery-solr10",
+    "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
