@@ -11,9 +11,18 @@ source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 if [ "$mode" = prepare ]; then
   libdir=${3:?read-only packaged Solr library directory required}
+  extdir=${4:?read-only packaged server/lib/ext directory required}
   mkdir -m 700 -- "$work"
   mkdir -m 700 -- "$work/lib" "$work/classes"
   cp -- "$libdir"/*.jar "$work/lib/"
+  for jar in "$extdir"/*.jar; do
+    dest="$work/lib/${jar##*/}"
+    if [ -e "$dest" ]; then
+      cmp -s -- "$jar" "$dest" || { echo "conflicting jar: ${jar##*/}" >&2; exit 1; }
+    else
+      cp -- "$jar" "$dest"
+    fi
+  done
   cd -- "$work/lib"
   sha256sum ./*.jar > "$work/libraries.sha256"
   printf '%s  %s\n' \

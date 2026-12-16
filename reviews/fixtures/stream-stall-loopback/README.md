@@ -7,9 +7,9 @@ The progress result is affirmative only if the same unfinished HTTP request rece
 On an isolated Linux host with Java 21 and the experimental distribution's `server/solr-webapp/webapp/WEB-INF/lib` available read-only:
 
 ```sh
-bash run-fixture.sh prepare /tmp/solr-stream-probe-unique /path/to/packaged/lib
+bash run-fixture.sh prepare /tmp/solr-stream-probe-unique /path/to/packaged/webapp/lib /path/to/packaged/server/lib/ext
 bash run-fixture.sh progress /tmp/solr-stream-probe-unique
 bash run-fixture.sh blocked /tmp/solr-stream-probe-unique
 ```
 
-The prepare step requires a new private working directory, copies the jars, checks the two SolrJ jar hashes, records checksums for all jars, and compiles only this standalone diagnostic. Results and logs remain in the private working directory. A 45-second watchdog limits each run; the output includes the exit code, and a timeout or missing verdict is not a successful test. The packaged client binaries are from fork snapshot `72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b`; the relevant source was compared with the PR head, but this is not a separately built upstream PR binary.
+The prepare step requires a new private working directory, copies the webapp and matching server extension jars, checks the two SolrJ jar hashes, records checksums for all jars, and compiles only this standalone diagnostic. A duplicate filename must have identical contents. Results and logs remain in the private working directory. A 45-second watchdog limits each run; the output includes the exit code, and a timeout or missing verdict is not a successful test. The packaged client binaries are from fork snapshot `72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b`; the relevant source was compared with the PR head, but this is not a separately built upstream PR binary.
