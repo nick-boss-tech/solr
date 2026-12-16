@@ -112,7 +112,9 @@ public class StreamStallFixture {
     ObservedClient(Builder builder) { super(builder); }
     int queueDepth() { return queue.size(); }
     @Override public void onSuccess(Object metadata, InputStream body) { completed.incrementAndGet(); }
-    @Override public void handleError(Throwable error) { asyncErrors.incrementAndGet(); }
+    @Override public void handleError(Throwable error) {
+      if (asyncErrors.incrementAndGet() == 1) error.printStackTrace(System.err);
+    }
   }
 
   public static void main(String[] args) throws Exception {
@@ -145,6 +147,7 @@ public class StreamStallFixture {
       ModifiableSolrParams params = new ModifiableSolrParams();
       long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(PRODUCER_LIMIT_MS);
       for (int i = 0; i < MAX_UPDATES && System.nanoTime() < deadline; i++) {
+        if (updateClient.asyncErrors.get() != 0) break;
         SolrInputDocument doc = new SolrInputDocument();
         doc.setField("id", "synthetic-" + i);
         doc.setField("payload_s", PAYLOAD);
@@ -179,7 +182,7 @@ public class StreamStallFixture {
       long recentMs = window.isEmpty() ? -1 : TimeUnit.NANOSECONDS.toMillis(end - window.getLast().nanos());
       long delta = window.size() < 2 ? 0 : window.getLast().bytes() - window.getFirst().bytes();
       int docsDelta = window.size() < 2 ? 0 : window.getLast().documents() - window.getFirst().documents();
-      boolean stall = stallMessage && detectorElapsedMs > STALL_MS;
+      boolean stall = stallMessage && detectorElapsedMs > STALL_MS && updateClient.asyncErrors.get() == 0;
       boolean sameStream = receiver.streams.get() == 1 && receiver.completedStreams.get() == 0 && completedAtError == 0;
       boolean progressDuringWindow = window.size() >= 2 && span >= STALL_MS / 2 && recentMs <= STALL_MS / 3 && delta > 0 && docsDelta > 0;
       String verdict;
@@ -192,9 +195,9 @@ public class StreamStallFixture {
         verdict = "inconclusive";
       }
       System.out.printf(Locale.ROOT,
-          "{\"mode\":\"%s\",\"verdict\":\"%s\",\"opened\":%s,\"streams\":%d,\"receiver_completed\":%d,\"client_completed_at_error\":%d,\"accepted\":%d,\"rejected\":%d,\"error_type\":\"%s\",\"stall_threshold_ms\":%d,\"detector_elapsed_ms\":%d,\"queue_at_error\":%d,\"receiver_bytes\":%d,\"receiver_documents\":%d,\"window_samples\":%d,\"window_span_ms\":%d,\"last_read_age_ms\":%d,\"window_bytes\":%d,\"window_documents\":%d}%n",
+          "{\"mode\":\"%s\",\"verdict\":\"%s\",\"opened\":%s,\"streams\":%d,\"receiver_completed\":%d,\"client_completed_at_error\":%d,\"accepted\":%d,\"rejected\":%d,\"async_errors\":%d,\"error_type\":\"%s\",\"stall_threshold_ms\":%d,\"detector_elapsed_ms\":%d,\"queue_at_error\":%d,\"receiver_bytes\":%d,\"receiver_documents\":%d,\"window_samples\":%d,\"window_span_ms\":%d,\"last_read_age_ms\":%d,\"window_bytes\":%d,\"window_documents\":%d}%n",
           args[0], verdict, opened, receiver.streams.get(), receiver.completedStreams.get(), completedAtError,
-          accepted, rejected, errorType, STALL_MS, detectorElapsedMs, queueAtError, receiver.bytes.get(), receiver.documents.get(),
+          accepted, rejected, updateClient.asyncErrors.get(), errorType, STALL_MS, detectorElapsedMs, queueAtError, receiver.bytes.get(), receiver.documents.get(),
           window.size(), span, recentMs, delta, docsDelta);
       if (verdict.equals("inconclusive")) throw new IllegalStateException("fixture inconclusive");
     } finally {
