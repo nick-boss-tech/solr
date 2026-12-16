@@ -87,7 +87,7 @@ class GuardTest(unittest.TestCase):
         self.api = FakeApi('DEBUG', True)
         config = Path(self.temp.name) / 'config.json'
         stat = self.log.stat()
-        config.write_text(json.dumps({'done':str(Path(self.temp.name)/'done'), 'cancel':str(Path(self.temp.name)/'cancel'), 'audit':str(Path(self.temp.name)/'audit'),
+        config.write_text(json.dumps({'ready':str(Path(self.temp.name)/'ready'), 'done':str(Path(self.temp.name)/'done'), 'cancel':str(Path(self.temp.name)/'cancel'), 'audit':str(Path(self.temp.name)/'audit'),
             'host':'test', 'original':self.original, 'parent_pid':123, 'log_path':str(self.log),
             'log_dev':stat.st_dev, 'log_ino':stat.st_ino, 'log_size':stat.st_size, 'max_growth':16}))
         def dead(pid, sig): raise ProcessLookupError()
@@ -101,7 +101,7 @@ class GuardTest(unittest.TestCase):
         self.api = FakeApi('DEBUG', True)
         config = Path(self.temp.name) / 'config.json'
         stat = self.log.stat()
-        config.write_text(json.dumps({'done':str(Path(self.temp.name)/'done'), 'cancel':str(Path(self.temp.name)/'cancel'), 'audit':str(Path(self.temp.name)/'audit'),
+        config.write_text(json.dumps({'ready':str(Path(self.temp.name)/'ready'), 'done':str(Path(self.temp.name)/'done'), 'cancel':str(Path(self.temp.name)/'cancel'), 'audit':str(Path(self.temp.name)/'audit'),
             'host':'test', 'original':self.original, 'parent_pid':123, 'log_path':str(self.log),
             'log_dev':stat.st_dev, 'log_ino':stat.st_ino, 'log_size':stat.st_size, 'max_growth':1}))
         with self.log.open('ab') as f: f.write(b'x')

@@ -93,6 +93,7 @@ def emergency(config_path, *, api=None, clock=time.monotonic, sleep=time.sleep, 
     cfg = json.loads(config_path.read_text(encoding='utf-8'))
     if api is None:
         api = api_module().bounded_wrapper
+    Path(cfg['ready']).touch(mode=0o600, exist_ok=False)
     # This independent child runs even if the main guard is interrupted.
     deadline = clock() + MAX_SECONDS + 30
     reason = 'deadline'
@@ -127,6 +128,7 @@ def emergency(config_path, *, api=None, clock=time.monotonic, sleep=time.sleep, 
 
 
 def main():
+    os.umask(0o077)
     parser = argparse.ArgumentParser()
     parser.add_argument('mode', choices=['run', 'emergency'])
     parser.add_argument('config', type=Path)
@@ -136,6 +138,10 @@ def main():
         raise SystemExit('requires validated TEST maintenance host')
     if args.config.is_symlink() or not args.config.is_file():
         raise SystemExit('config must be a regular file')
+    directory = args.config.parent
+    directory_stat = directory.stat()
+    if directory.is_symlink() or directory_stat.st_uid != os.getuid() or directory_stat.st_mode & 0o077:
+        raise SystemExit('run directory must be private and owned by the current user')
     config_stat = args.config.stat()
     if config_stat.st_uid != os.getuid() or config_stat.st_mode & 0o077:
         raise SystemExit('config must be private and owned by the current user')
@@ -149,10 +155,13 @@ def main():
     instance = os.environ.get('TRACE_ALLOWED_INSTANCE', '')
     if not re.fullmatch(r'[A-Za-z0-9_-]+', instance):
         raise SystemExit('expected an explicitly scoped instance')
-    expected_log = '/net/' + cfg['host'] + '/export/home/solr/' + instance + '/solr.log'
+    mount_root = os.environ.get('TRACE_ALLOWED_MOUNT_ROOT', '')
+    if not mount_root or not Path(mount_root).is_absolute():
+        raise SystemExit('expected an explicitly scoped mount root')
+    expected_log = str(Path(mount_root) / cfg['host'] / 'export/home/solr' / instance / 'solr.log')
     if cfg['log_path'] != expected_log:
         raise SystemExit('unexpected TEST log path')
-    for key, name in [('audit', 'trace-audit.jsonl'), ('done', 'trace-done'), ('cancel', 'trace-cancel'), ('emergency_log', 'trace-emergency.log')]:
+    for key, name in [('audit', 'trace-audit.jsonl'), ('done', 'trace-done'), ('cancel', 'trace-cancel'), ('ready', 'trace-ready'), ('emergency_log', 'trace-emergency.log')]:
         if Path(cfg[key]) != args.config.parent / name or Path(cfg[key]).exists() or Path(cfg[key]).is_symlink():
             raise SystemExit('trace output must stay inside the private run directory')
     if not 0 < cfg['seconds'] <= MAX_SECONDS or not 0 < cfg['max_growth'] <= MAX_GROWTH:
@@ -175,13 +184,22 @@ def main():
         child = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), 'emergency', str(args.config)],
                                  stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
     append(cfg['audit'], {'event': 'emergency_started', 'pid': child.pid})
+    ready_deadline = time.monotonic() + 5
+    while not Path(cfg['ready']).is_file():
+        if child.poll() is not None or time.monotonic() >= ready_deadline:
+            if child.poll() is None:
+                child.terminate()
+            raise RuntimeError('emergency process did not become ready; logging was not changed')
+        time.sleep(0.1)
+    if child.poll() is not None or Path(cfg['cancel']).exists():
+        raise RuntimeError('emergency process is not available; logging was not changed')
     def interrupt(signum, frame):
         raise InterruptedError('guard interrupted')
     signal.signal(signal.SIGTERM, interrupt)
     signal.signal(signal.SIGINT, interrupt)
     try:
         outcome = window(api, cfg['host'], Path(cfg['log_path']), original, cfg['seconds'], cfg['max_growth'],
-                         cancelled=lambda: Path(cfg['cancel']).exists())
+                         cancelled=lambda: Path(cfg['cancel']).exists() or child.poll() is not None)
         append(cfg['audit'], {'event': 'window_finished', **outcome})
         Path(cfg['done']).touch(exist_ok=False, mode=0o600)
         print(json.dumps(outcome, sort_keys=True), flush=True)
