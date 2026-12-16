@@ -1,0 +1,5 @@
+# Loopback streaming fixture: second setup result
+
+The second isolated Linux attempt included the distribution's Jetty extension jars. Preparation and compilation passed, including checks of both pinned SolrJ jars and recorded checksums for the copied jars. Both scenario processes exited 1 with `inconclusive`: each accepted 2,048 asynchronous submissions but opened zero receiver streams. No stall was observed in either case. The fixture counted asynchronous client errors internally but did not expose their details, so the cause cannot be established from these results.
+
+These are fixture setup results, not evidence for or against the suspected stall. The next fixture revision must report the first asynchronous error and its cause, and must reject any would-be positive result if an asynchronous error has occurred. Source: code-review commit `3238633edada1bbedc0dc8717371fd2a5a80aa66`; packaged source snapshot `72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b`. No Solr server or live collection was contacted.
