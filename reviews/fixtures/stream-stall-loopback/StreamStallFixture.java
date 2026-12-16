@@ -136,6 +136,7 @@ public class StreamStallFixture {
     int completedAtError = -1;
     ObservedClient updateClient = null;
     try (HttpJettySolrClient http = new HttpJettySolrClient.Builder()
+        .useHttp1_1(true)
         .withRequestWriter(new XMLRequestWriter())
         .withIdleTimeout(20, TimeUnit.SECONDS).build()) {
       String base = "http://127.0.0.1:" + server.getAddress().getPort() + "/solr";
