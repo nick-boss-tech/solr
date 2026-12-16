@@ -94,7 +94,7 @@ def main():
            'SOLR_OPTS': '-Dsolr.host.bind=127.0.0.1', 'LC_ALL': 'C'}
     logpath = root / 'server-output.log'
     process = None
-    result = {'archive_sha256': SHA, 'port': port, 'cases': {}}
+    result = {'archive_sha256': SHA, 'port': port, 'cases': {}, 'toggle_responses': []}
 
     def api(path, params):
         url = 'http://127.0.0.1:' + str(port) + '/solr/' + path + '?' + urlencode(params)
@@ -112,8 +112,11 @@ def main():
         return data['info']['core']['indexWriterConfig']['mergePolicy']
 
     def toggle(core, mode):
-        return api('admin/cores', {'action': 'UPGRADEINDEX', 'core': core,
-                                  'latestVersionMergePolicy': mode, 'wt': 'json'})
+        response = api('admin/cores', {'action': 'UPGRADEINDEX', 'core': core,
+                                       'latestVersionMergePolicy': mode, 'wt': 'json'})
+        result['toggle_responses'].append({'core': 'plain' if core == plain else 'configured',
+                                           'mode': mode, 'response': response})
+        return response
 
     try:
         with logpath.open('wb') as log:

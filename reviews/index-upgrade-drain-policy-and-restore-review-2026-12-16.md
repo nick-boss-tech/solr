@@ -20,6 +20,8 @@ On iebdev22, an isolated user-managed Solr server from the checksum-verified sli
 
 This demonstrates the internal toggle on two empty standalone cores. It does not test a live SolrCloud, partially upgraded index, outstanding stream, replica recovery, server-side exclusion, or data integrity. The [first fixture attempt](index-upgrade-policy-fixture-r1-2026-12-16.md) failed before server startup due to its command-line option; no toggle ran in that attempt.
 
+The r2 fixture asserted the returned policy booleans, but its result file did not retain the individual API responses required by its gate. The cases passed as observed, but the gate receipt is incomplete; a successor fixture records the responses explicitly.
+
 ## Proposed coordinated stop and restore — review only
 
 The prior successful restore used the shared backup named `snapshot.261214-200002` from the `gap_filters1` source; it is a PROD-derived backup, not a new request against a PROD Solr server. Its location and exact historical RESTORE parameters remain in the restricted maintenance-host script `submit_restore_overlap.py`. A read-only check found the named directory with `snapshot.shard1`, `zk_backup` and `backup.properties`; the properties file SHA-256 was `3900d19055067a19e970be5c16110c9594b5570fa91ddb53b7a259a5195cd5ab`. Existence and one metadata checksum do not validate every backup file. The earlier restore and old-segment baseline provide useful history, but are not a fresh integrity check. Do not run the old script unchanged: it embeds an old request ID and old preconditions.
