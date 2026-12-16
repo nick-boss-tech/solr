@@ -32,7 +32,7 @@ if [ "$mode" = prepare ]; then
     0e3e5b3d4742ecbeef043ada78da8b11fa1aa4ec559866d6f4fe7e2e63455347 ./solr-solrj-jetty-10.2.0-SNAPSHOT.jar | sha256sum -c -
   java -version 2> "$work/java-version.txt"
   javac -proc:none -cp "$work/lib/*" -d "$work/classes" "$source_dir/StreamStallFixture.java"
-  sha256sum "$source_dir/StreamStallFixture.java" "$source_dir/run-fixture.sh" "$source_dir/log4j2.xml" > "$work/fixture.sha256"
+  sha256sum "$source_dir/StreamStallFixture.java" "$source_dir/run-fixture.sh" "$source_dir/log4j2.xml" "$source_dir/check-trace.py" > "$work/fixture.sha256"
   printf 'PREPARE_OK work=%s\n' "$work"
 elif [ "$mode" = progress ] || [ "$mode" = blocked ]; then
   test -f "$work/fixture.sha256"
