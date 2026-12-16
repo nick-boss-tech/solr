@@ -1,0 +1,36 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-16T03:30:45.625054Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/ad6b12a63d4c64e628d694af06b0dae1bc1f3d74/reviews/index-upgrade-stream-loopback-r4-2026-12-16.md",
+  "exclusions": [
+    "HTTP/1.1 loopback only; no live cloud, index upgrade API, replica recovery, batching or separately built public PR head tested."
+  ],
+  "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "id": "index-upgrade-stream-fixture-linux-r4-20261216",
+  "job": "index-upgrade-stream-fixture-linux-r4-20261216",
+  "legs": [
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-fixture-source-r4-20261216/run-fixture.sh prepare /tmp/stream-stall-fixture-work-r4-20261216 /tmp/stream-stall-fixture-libs-20261216 /tmp/stream-stall-fixture-ext-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ad6b12a63d4c64e628d694af06b0dae1bc1f3d74/reviews/index-upgrade-stream-loopback-r4-2026-12-16.md",
+      "exit_code": 0,
+      "name": "prepare",
+      "notes": "Pinned SolrJ jar checks and standalone fixture compilation succeeded; copied dependency hashes recorded."
+    },
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-fixture-source-r4-20261216/run-fixture.sh progress /tmp/stream-stall-fixture-work-r4-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ad6b12a63d4c64e628d694af06b0dae1bc1f3d74/reviews/index-upgrade-stream-loopback-r4-2026-12-16.md",
+      "exit_code": 0,
+      "name": "progress",
+      "notes": "Exit 0: IOException at 1017 ms while the same unfinished stream delivered 10 complete documents and 360036 bytes in the last 979 ms."
+    },
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-fixture-source-r4-20261216/run-fixture.sh blocked /tmp/stream-stall-fixture-work-r4-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ad6b12a63d4c64e628d694af06b0dae1bc1f3d74/reviews/index-upgrade-stream-loopback-r4-2026-12-16.md",
+      "exit_code": 0,
+      "name": "blocked",
+      "notes": "Exit 0: IOException at 1001 ms with one unfinished stream and zero bytes read by the deliberately blocked receiver."
+    }
+  ],
+  "type": "receipt",
+  "verdict": "pass-diagnostic-only"
+}
