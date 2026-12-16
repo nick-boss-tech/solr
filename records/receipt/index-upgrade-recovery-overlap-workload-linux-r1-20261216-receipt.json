@@ -1,0 +1,29 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-16T15:25:39.652755Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/09a6029f56123afd99cdf40648fb94a7480e75ad/reviews/index-upgrade-recovery-overlap-workload-r1-2026-12-16.md",
+  "exclusions": [
+    "Does not validate threaded orchestration, live transport or a final plan; no Solr tests or live TEST workload."
+  ],
+  "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "id": "index-upgrade-recovery-overlap-workload-linux-r1-20261216",
+  "job": "index-upgrade-recovery-overlap-workload-linux-r1-20261216",
+  "legs": [
+    {
+      "command": "test ! -e /tmp/gap-overlap-fixture-r1-20261216 && printf '%s  %s\\n' 8c8429befabdb4badb4aca849ea587b3be66ce259b65d447f7ceb2a8666694db /tmp/gap-overlap-fixture-r1-20261216.zip | sha256sum -c - && python3 -m zipfile -e /tmp/gap-overlap-fixture-r1-20261216.zip /tmp/gap-overlap-fixture-r1-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/09a6029f56123afd99cdf40648fb94a7480e75ad/reviews/index-upgrade-recovery-overlap-workload-r1-2026-12-16.md",
+      "exit_code": 0,
+      "name": "archive setup",
+      "notes": "Fresh extraction path verified absent, archive SHA-256 matched, extraction succeeded."
+    },
+    {
+      "command": "env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/gap-overlap-fixture-r1-20261216 python3 -B -m unittest -v test_baseline_capture test_bounded_writer test_validate_transport test_orchestrate_upgrade test_verify_writer_results test_overlap_guard test_verify_overlap",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/09a6029f56123afd99cdf40648fb94a7480e75ad/reviews/index-upgrade-recovery-overlap-workload-r1-2026-12-16.md",
+      "exit_code": 0,
+      "name": "mock tests",
+      "notes": "42 isolated fake-API Python tests passed; no threaded end-to-end, live transport, final plan, Solr or cloud evidence."
+    }
+  ],
+  "type": "receipt",
+  "verdict": "pass-fixture-only"
+}
