@@ -1,0 +1,26 @@
+{
+  "author_host": "windows-codex",
+  "base": "fa547e73cd7441be63e9b1f90f4b7b8962cb41ff",
+  "commands": [
+    "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-fixture-source-r3-20261216/run-fixture.sh prepare /tmp/stream-stall-fixture-work-r3-20261216 /tmp/stream-stall-fixture-libs-20261216 /tmp/stream-stall-fixture-ext-20261216",
+    "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-fixture-source-r3-20261216/run-fixture.sh progress /tmp/stream-stall-fixture-work-r3-20261216",
+    "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-fixture-source-r3-20261216/run-fixture.sh blocked /tmp/stream-stall-fixture-work-r3-20261216"
+  ],
+  "created_utc": "2026-12-16T03:23:47.714864Z",
+  "environment": "Verified isolated Linux fixture shell; Java 21; private scratch; read-only copy of already packaged experimental SolrJ jars; ephemeral loopback receiver; no Solr process or cloud data.",
+  "id": "index-upgrade-stream-fixture-linux-r3-20261216",
+  "job": "index-upgrade-stream-fixture-linux-r3-20261216",
+  "phase": "loopback fixture r3, superseding inconclusive fixture r2",
+  "requirements": [
+    "Use fixture at code-review commit c948b6e90570520032d759b16629018108669d54; verify transferred source hashes, the fork head, and the two SolrJ artifact hashes specified by the fixture. Record all packaged jar hashes. The packaged binaries are from the pinned fork snapshot; this is not a build of the public PR.",
+    "Prepare and compile the standalone fixture; if setup fails, record both scenarios as not run. Otherwise run both scenarios independently, even if the first is inconclusive. Each Java process has a 45-second watchdog and no remote network endpoint.",
+    "Capture actual command exit status and JSON results. A timeout, different exception, or insufficient same-stream progress is inconclusive. Record that receiver reads demonstrate network delivery, not server indexing, and that the fixture does not test batching, API recovery, production-scale timing, or live cluster behavior.",
+    "Publish sanitized evidence on code-review and post a receipt and release. Do not alter source code in this gate; an amended fixture requires a successor gate."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-recovery-solr10",
+    "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
