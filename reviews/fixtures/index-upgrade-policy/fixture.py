@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import random
 import shutil
 import signal
 import socket
@@ -69,9 +70,24 @@ def main():
         (root / name).mkdir()
     include = root / 'empty.in.sh'
     include.write_text('', encoding='utf-8')
-    with socket.socket() as sock:
-        sock.bind(('127.0.0.1', 0))
-        port = sock.getsockname()[1]
+    port = None
+    for _ in range(50):
+        candidate = random.SystemRandom().randrange(20000, 40000)
+        probes = []
+        try:
+            for probe_port in (candidate, candidate - 1000, candidate + 10000):
+                sock = socket.socket()
+                probes.append(sock)
+                sock.bind(('127.0.0.1', probe_port))
+            port = candidate
+            break
+        except OSError:
+            pass
+        finally:
+            for sock in probes:
+                sock.close()
+    if port is None:
+        raise RuntimeError('no available fixture port set')
     env = {'PATH': '/usr/bin:/bin', 'HOME': str(root / 'user'), 'JAVA_HOME': JAVA,
            'SOLR_INCLUDE': str(include), 'SOLR_PID_DIR': str(root / 'pid'),
            'SOLR_LOGS_DIR': str(root / 'logs'), 'SOLR_JAVA_MEM': '-Xms256m -Xmx768m',
@@ -101,8 +117,8 @@ def main():
 
     try:
         with logpath.open('wb') as log:
-            process = subprocess.Popen([str(dist / 'bin/solr'), 'start', '-f', '-p', str(port),
-                                        '-s', str(home), '-h', '127.0.0.1'], env=env,
+            process = subprocess.Popen([str(dist / 'bin/solr'), 'start', '--user-managed', '-f', '-p', str(port),
+                                        '--solr-home', str(home), '--host', '127.0.0.1'], env=env,
                                        stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             deadline = time.monotonic() + 90
             while True:
@@ -118,23 +134,29 @@ def main():
                     raise TimeoutError('fixture cores not ready')
                 time.sleep(1)
             initial = policy(plain)
+            result['plain_initial_policy'] = initial
             assert 'LatestVersionMergePolicy' not in initial, initial
             assert toggle(plain, 'disable')['latestVersionMergePolicyEnabled'] is False
             assert policy(plain) == initial
             assert toggle(plain, 'enable')['latestVersionMergePolicyEnabled'] is True
-            assert 'InstalledLatestVersionMergePolicy' in policy(plain)
+            enabled_policy = policy(plain)
+            assert 'InstalledLatestVersionMergePolicy' in enabled_policy
+            result['plain_enabled_policy'] = enabled_policy
             assert toggle(plain, 'enable')['latestVersionMergePolicyEnabled'] is True
             assert toggle(plain, 'disable')['latestVersionMergePolicyEnabled'] is False
             assert policy(plain) == initial
+            result['plain_final_policy'] = policy(plain)
             assert toggle(plain, 'disable')['latestVersionMergePolicyEnabled'] is False
             assert policy(plain) == initial
             result['cases']['temporary_policy'] = 'pass: install, repeated enable, unwrap, repeated disable'
             initial_configured = policy(configured)
+            result['configured_initial_policy'] = initial_configured
             assert 'LatestVersionMergePolicy' in initial_configured, initial_configured
             assert 'InstalledLatestVersionMergePolicy' not in initial_configured
             assert toggle(configured, 'enable')['latestVersionMergePolicyEnabled'] is True
             assert toggle(configured, 'disable')['latestVersionMergePolicyEnabled'] is True
             assert policy(configured) == initial_configured
+            result['configured_final_policy'] = policy(configured)
             result['cases']['configured_policy'] = 'pass: enable and disable preserve configured policy'
     finally:
         if process is not None and process.poll() is None:
