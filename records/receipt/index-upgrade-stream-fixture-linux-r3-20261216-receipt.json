@@ -1,0 +1,36 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-16T03:26:09.394867Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/d05a73122db5846b1707aeac562d5ce12a2d8d0e/reviews/index-upgrade-stream-loopback-r3-2026-12-16.md",
+  "exclusions": [
+    "No receiver scenario ran; no Solr API, live cloud, production data or batching behavior tested."
+  ],
+  "head": "72990bfdeb4c84cb75ec1fded7f2f7ee39aa5d1b",
+  "id": "index-upgrade-stream-fixture-linux-r3-20261216",
+  "job": "index-upgrade-stream-fixture-linux-r3-20261216",
+  "legs": [
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-fixture-source-r3-20261216/run-fixture.sh prepare /tmp/stream-stall-fixture-work-r3-20261216 /tmp/stream-stall-fixture-libs-20261216 /tmp/stream-stall-fixture-ext-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/d05a73122db5846b1707aeac562d5ce12a2d8d0e/reviews/index-upgrade-stream-loopback-r3-2026-12-16.md",
+      "exit_code": 0,
+      "name": "prepare",
+      "notes": "SolrJ jar checks and fixture compile succeeded."
+    },
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-fixture-source-r3-20261216/run-fixture.sh progress /tmp/stream-stall-fixture-work-r3-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/d05a73122db5846b1707aeac562d5ce12a2d8d0e/reviews/index-upgrade-stream-loopback-r3-2026-12-16.md",
+      "exit_code": 1,
+      "name": "progress",
+      "notes": "HTTP/2 client and HTTP/1.1 receiver protocol mismatch; no receiver stream opened."
+    },
+    {
+      "command": "env PATH=/usr/lib/jvm/java-21-openjdk/bin:/usr/bin:/bin bash /tmp/stream-stall-fixture-source-r3-20261216/run-fixture.sh blocked /tmp/stream-stall-fixture-work-r3-20261216",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/d05a73122db5846b1707aeac562d5ce12a2d8d0e/reviews/index-upgrade-stream-loopback-r3-2026-12-16.md",
+      "exit_code": 1,
+      "name": "blocked",
+      "notes": "HTTP/2 client and HTTP/1.1 receiver protocol mismatch; no receiver stream opened."
+    }
+  ],
+  "type": "receipt",
+  "verdict": "inconclusive-setup-failure"
+}
