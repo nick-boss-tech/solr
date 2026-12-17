@@ -239,6 +239,17 @@ public abstract class CloudSolrClient extends SolrClient {
     return parallelUpdates;
   }
 
+  // Internal signal only: a failure from one route says nothing about the outcome of other routes.
+  @SuppressWarnings("serial")
+  private static final class RoutedUpdateFailure extends RuntimeException {
+    private final Exception failure;
+
+    private RoutedUpdateFailure(Exception failure) {
+      super(failure);
+      this.failure = failure;
+    }
+  }
+
   @SuppressWarnings({"unchecked"})
   private NamedList<Object> directUpdate(UpdateRequest request, String collection)
       throws SolrServerException {
@@ -351,12 +362,18 @@ public abstract class CloudSolrClient extends SolrClient {
 
       if (exceptions.size() > 0) {
         Throwable firstException = exceptions.getVal(0);
+        RouteException routeException;
         if (firstException instanceof SolrException e) {
-          throw getRouteException(
-              SolrException.ErrorCode.getErrorCode(e.code()), exceptions, routes);
+          routeException =
+              getRouteException(SolrException.ErrorCode.getErrorCode(e.code()), exceptions, routes);
         } else {
-          throw getRouteException(SolrException.ErrorCode.SERVER_ERROR, exceptions, routes);
+          routeException =
+              getRouteException(SolrException.ErrorCode.SERVER_ERROR, exceptions, routes);
         }
+        if (routes.size() > 1) {
+          throw new RoutedUpdateFailure(routeException);
+        }
+        throw routeException;
       }
     } else {
       for (Map.Entry<String, ? extends LBSolrClient.Req> entry : routes.entrySet()) {
@@ -366,6 +383,10 @@ public abstract class CloudSolrClient extends SolrClient {
           NamedList<Object> rsp = getLbClient().request(lbRequest).getResponse();
           shardResponses.add(url, rsp);
         } catch (Exception e) {
+          if (routes.size() > 1) {
+            throw new RoutedUpdateFailure(
+                e instanceof SolrException ? e : new SolrServerException(e));
+          }
           if (e instanceof SolrException) {
             throw (SolrException) e;
           } else {
@@ -405,8 +426,9 @@ public abstract class CloudSolrClient extends SolrClient {
         LBSolrClient.Rsp rsp = getLbClient().request(req);
         shardResponses.add(endpoints.get(0).toString(), rsp.getResponse());
       } catch (Exception e) {
-        throw new SolrException(
-            SolrException.ErrorCode.SERVER_ERROR, endpoints.get(0).toString(), e);
+        throw new RoutedUpdateFailure(
+            new SolrException(
+                SolrException.ErrorCode.SERVER_ERROR, endpoints.get(0).toString(), e));
       }
     }
 
@@ -703,7 +725,11 @@ public abstract class CloudSolrClient extends SolrClient {
           getDocCollection((String) e.getKey(), ((Number) e.getValue()).intValue());
         }
       }
-    } catch (Exception exc) {
+    } catch (Exception caught) {
+      boolean mayHaveCompletedRoutedUpdates = caught instanceof RoutedUpdateFailure;
+      // Keep the public failure unchanged while preventing a replay of successful routes.
+      Exception exc =
+          mayHaveCompletedRoutedUpdates ? ((RoutedUpdateFailure) caught).failure : caught;
 
       Throwable rootCause = SolrException.getRootCause(exc);
       // don't do retry support for admin requests
@@ -757,7 +783,7 @@ public abstract class CloudSolrClient extends SolrClient {
             }
           }
         }
-        if (retryCount < MAX_STALE_RETRIES) { // if it is a communication error , we must try again
+        if (retryCount < MAX_STALE_RETRIES && !mayHaveCompletedRoutedUpdates) {
           // may be, we have a stale version of the collection state,
           // and we could not get any information from the server
           // it is probably not worth trying again and again because
@@ -801,7 +827,7 @@ public abstract class CloudSolrClient extends SolrClient {
               || errorCode == 404)) {
         // cached state for one or more external collections was stale
         // re-issue request using updated state
-        stateWasStale = true;
+        stateWasStale = !mayHaveCompletedRoutedUpdates;
 
         // just re-read state for all of them, which is a little heavy-handed but hopefully a rare
         // occurrence
@@ -814,6 +840,7 @@ public abstract class CloudSolrClient extends SolrClient {
       // with ZK just to make sure the node we're trying to hit is still part of the collection
       if (retryCount < MAX_STALE_RETRIES
           && !stateWasStale
+          && !mayHaveCompletedRoutedUpdates
           && requestedCollections != null
           && !requestedCollections.isEmpty()
           && wasCommError) {
