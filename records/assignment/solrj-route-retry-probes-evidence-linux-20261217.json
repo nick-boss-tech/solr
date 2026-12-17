@@ -1,0 +1,21 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "created_utc": "2026-12-17T16:51:57Z",
+  "id": "solrj-route-retry-probes-evidence-linux-20261217",
+  "notes": "For the original Linux gate worker if available. Claim records/claim/solrj-route-retry-probes-evidence-linux-20261217.json and renew within v3 lease limits. The original gate explicitly required fresh per-leg logs, full JUnit XML, per-test counts, SHA-256 and a receipt, but only a summary report has been published: https://github.com/nick-boss-tech/solr/blob/405f2401df9f918c144cada48865d4048c39a6a9/records/report/solrj-route-retry-probes-linux-r1-20261217.json . Before any rerun or cleanup, recover and copy the EXISTING original per-leg console logs, all original SolrJ and core JUnit XML including embedded output, per-method counts, skip and failure details, source head, command lines, exit codes, environment, executor/lock state, tidy diff and root-check output if those legs ran. Preserve timestamps and record checksums. Do not rerun Gradle, modify source, delete files or relabel new output as the original run. The 300-second timeout and old report do not prove the executor stopped: check actual processes/locks and coordinate with the original owner; avoid disrupting or duplicating active work. Publish available files to a separate task-owned fork evidence branch, read back the remote ref and paths, and link immutable commit plus SHA-256 in records/report/solrj-route-retry-probes-evidence-linux-20261217.json. Specifically report whether both intended SolrJ probe methods actually ran, skip counts and their successfulAttempts/failedAttempts, and for each core mode state attempted/completed/timed-out/skipped counts. Account for every original gate command as ran/not run/unknown. If any file was never retained, overwritten or cannot be found, say which and why if known; do not substitute a fresh run. This is an evidence-recovery assignment, not a new patch gate or fix recommendation.",
+  "origin": "solrj-route-retry-probes-linux-r1-20261217",
+  "phase": "recover existing gate evidence",
+  "source": {
+    "branch": "solrj-route-retry-probes",
+    "head": "48a2dc4c3fd7e1fb259290fe7e1319accd31d171",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Recover required logs for cloud retry probe gate",
+  "tags": [
+    "linux-evidence",
+    "solrj",
+    "follow-up"
+  ],
+  "type": "assignment"
+}
