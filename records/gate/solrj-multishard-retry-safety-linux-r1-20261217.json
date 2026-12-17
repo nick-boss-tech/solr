@@ -1,0 +1,36 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = d6e7e3b469f430ad5fd77e976af0893ab2360606 && test -z \"$(git status --porcelain)\"",
+    "test ! -e ../solrj-multishard-retry-baseline-20261217 && git worktree add --detach ../solrj-multishard-retry-baseline-20261217 58394005b2cb595be3d4df1e22855ba4ccf7d476",
+    "git show d6e7e3b469f430ad5fd77e976af0893ab2360606:solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java > ../solrj-multishard-retry-baseline-20261217/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java",
+    "git -C ../solrj-multishard-retry-baseline-20261217 rev-parse HEAD && git -C ../solrj-multishard-retry-baseline-20261217 status --short",
+    "(cd ../solrj-multishard-retry-baseline-20261217 && ./gradlew :solr:core:test --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialRoutedUpdateDoesNotReplayCompletedShard' --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelRoutedUpdateDoesNotReplayCompletedShard' --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testCommitFailureDoesNotReplayCompletedUpdate' -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=10)",
+    "./gradlew :solr:core:test --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest' -Ptests.seed=AC04756118EE9E42",
+    "./gradlew :solr:solrj:test --tests 'org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest' --tests 'org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest' -Ptests.seed=AC04756118EE9E42",
+    "./gradlew tidy",
+    "git diff --exit-code",
+    "./gradlew check -x test -Pvalidation.errorprone=true",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-17T17:17:00Z",
+  "environment": "Linux, JDK 21, clean isolated source checkout with real loopback networking and embedded ZooKeeper. Confirm any previous executor has stopped and required host locks are free; heartbeat per v3. Do not silently alter source, disable assertions/security checks, or weaken required checks. Preserve fresh full logs and JUnit XML after each test leg before later runs overwrite them. A formatter or other repair requires a newly pushed head and superseding gate. The fail-before worktree below is disposable and deliberately contains only the added test; never use it for fixed-head proof.",
+  "id": "solrj-multishard-retry-safety-linux-r1-20261217",
+  "job": "solrj-multishard-retry-safety-linux-r1-20261217",
+  "origin": "solrj-multishard-retry-safety-windows-r1-20261217",
+  "phase": "implementation verification r1",
+  "requirements": [
+    "Report every leg's exact command, exit, test counts, skips and fresh logs/XML; archive and SHA-256 them on a task-owned fork evidence branch, verify remote full commit and paths, and cite them in the receipt. Preserve the exact base and head. The baseline worktree must be at the named base with only the new test file copied from the pushed head; check the file hash against the head blob and record git status.",
+    "The fail-before leg is intentionally expected to fail from duplicate persisted increments, not compile/setup failure. Require the sequential and parallel tests to reach their assertions and record successful shard value, failed shard value, original exception and attempts; the commit-after-route case also should demonstrate replay. If a leg instead fails in configuration, compilation, networking, timeout, setup, a different assertion or before observing the persisted values, classify it INCONCLUSIVE and preserve logs, not as a successful negative proof. If behavior differs from the hypothesis, report observations without modifying the test to fit.",
+    "At the pushed head the full CloudRoutedUpdateRetryTest must execute all eight methods with no skips: sequential and parallel unsent, INVALID_STATE, and 503 cases; single-route known-unsent retry control; and failure in a non-routable commit after a routed update. Verify each completed-shard value is 1 and other shard 0, the original public exception shape survives, and attempt counts are 1. The failed route is injected at the LB boundary; this is real two-shard persisted-value coverage but is not proof of a particular real Jetty network failure or one-shot-body safety.",
+    "The SolrJ control tests must run without skips and preserve the existing single-request retry and stale-state tests; report every test count and any unrelated failure. The change intentionally does not claim a general safe retry for a single routed batch or for a non-direct update sent to one node, and it does not fix the original closed-channel flake.",
+    "Run tidy and root check with Error Prone enabled. If tidy changes any tracked file, archive the diff and stop treating the original head as formatted; do not silently absorb or push the repair. Request a new pushed source head and superseding gate. A failed or skipped leg, missing archive, baseline setup failure, source drift or unavailable process-stop evidence cannot be called green. Publish partial evidence and report blockers, including all not-run legs."
+  ],
+  "source": {
+    "branch": "solrj-multishard-retry-safety",
+    "head": "d6e7e3b469f430ad5fd77e976af0893ab2360606",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
