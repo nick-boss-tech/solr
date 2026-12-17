@@ -1,0 +1,42 @@
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+> Task :build-infra:compileJava FROM-CACHE
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava FROM-CACHE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:api:resolve FROM-CACHE
+> Task :solr:solrj:openApiGenerate FROM-CACHE
+> Task :solr:solrj:generatedSpotlessHelper FROM-CACHE
+> Task :solr:solrj:generatedSpotless
+
+> Task :solr:solrj:compileJava
+/home/hatch/workspace/solr-worktrees/multishard-gate/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java:914: error: unreported exception Exception; must be caught or declared to be thrown
+          throw exc;
+          ^
+1 error
+
+> Task :solr:solrj:compileJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:solrj:compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/hatch/workspace/solr-worktrees/multishard-gate/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java:914: error: unreported exception Exception; must be caught or declared to be thrown
+            throw exc;
+            ^
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+
+BUILD FAILED in 24s
+12 actionable tasks: 7 executed, 5 from cache
