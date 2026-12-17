@@ -127,7 +127,9 @@ public class SnapshotToolsTest extends SolrCloudTestCase {
       args.addAll(List.of("--snapshot-name", "missing"));
     }
     assertEquals(
-        name, 1, runTool(args.toArray(new String[0]), new CLITestHelper.TestingRuntime(true), tool));
+        name,
+        1,
+        runTool(args.toArray(new String[0]), new CLITestHelper.TestingRuntime(true), tool));
   }
 
   @Test
