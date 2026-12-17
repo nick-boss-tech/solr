@@ -1,0 +1,17 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-17T16:49:00Z",
+  "evidence": [
+    "Source branch https://github.com/nick-boss-tech/solr/tree/12cbf087dd8007ed384c3a017fafc54f060a473e ; upstream base 58394005b2cb595be3d4df1e22855ba4ccf7d476.",
+    "Gate assignment records/assignment/cli-snapshot-exit-status-linux-r1-20261217.json ; gate records/gate/cli-snapshot-exit-status-linux-r1-20261217.json ; claim records/claim/cli-snapshot-exit-status-linux-r1-20261217.json ; expected receipt records/receipt/cli-snapshot-exit-status-linux-r1-20261217-receipt.json.",
+    "At the base, SnapshotCreateTool, SnapshotDescribeTool and SnapshotListTool catch request failures, print messages and return normally; ToolBase then returns zero. This change wraps and propagates those errors to the established ToolBase error handler. Both parser paths and packaged command coverage are prepared. Snapshot delete already propagates genuine failures while treating confirmed absence as success.",
+    "ExportTool MultiThreadedRunner catches producer exceptions without setting failed, and its failed flag can delete output in finally without propagating a failure; callTool then returns 0. This is a static trace, not an executed reproduction. Investigate worker failure, cleanup and partial-output behavior separately.",
+    "PackageInstall picocli maps PackageTool.install's boolean to exit 0 or 1. The commons-cli PackageTool.handleCommand ignores that boolean. Other package actions and contract still need examination; do not generalize to all package commands."
+  ],
+  "id": "cli-exit-codes-audit-20261217",
+  "job": "cli-exit-codes-audit-20261217",
+  "limits": "No Gradle, test or CATS execution on Windows. git diff --check passed; Linux gate and human review pending. No PR opened; assignment requires Nick's go-ahead and sponsor ask to Christos. No source change for export or package. The auth-defaults assignment remains separate.",
+  "summary": "Prepared a narrow snapshot request failure exit-status fix; exact-head Linux proof is pending. Export and package paths require separate follow-up, not a completed audit.",
+  "type": "report",
+  "verdict": "proof-pending"
+}
