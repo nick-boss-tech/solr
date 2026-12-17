@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 48a2dc4c3fd7e1fb259290fe7e1319accd31d171 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:solrj:test --tests 'org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testProbe*' -Ptests.seed=AC04756118EE9E42",
+    "./gradlew :solr:core:test --tests 'org.apache.solr.cloud.RecoveryAfterSoftCommitTest.testProbe*' -Ptests.seed=AC04756118EE9E42 -Ptests.iters=5 -Ptests.maxfailures=100",
+    "./gradlew tidy",
+    "git diff --exit-code",
+    "./gradlew check -x test",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-17T16:32:00Z",
+  "environment": "Linux, JDK 21, clean isolated checkout; follow host executor/lock rules. The original r2 report is not evidence its process stopped. Confirm no overlapping work before starting; heartbeat per v3. Copy fresh per-leg logs and XML before the next Gradle command overwrites them. No Gradle exclusions other than -x test for root check. Do not silently edit probe source or retry failing legs; classify and preserve evidence. A source or formatting change requires a new pushed head and superseding gate.",
+  "id": "solrj-route-retry-probes-linux-r1-20261217",
+  "job": "solrj-route-retry-probes-linux-r1-20261217",
+  "origin": "solrj-closed-channel-reproduction-linux-r2-20261217",
+  "phase": "prepared diagnostic probes r1",
+  "requirements": [
+    "Run the already-written methods; no harness implementation or fix recommendation is requested. Archive commands, exit codes, per-leg console output and fresh full JUnit XML, including XML-embedded logs, before running the next leg. Record Linux/JDK, full source head, clean-tree status, process-stop/lock evidence, test counts, skips and archive SHA-256. Publish the archive to a task-owned fork evidence branch and verify its paths and full head.",
+    "SolrJ leg selects two deterministic synthetic LB-boundary probes: sequential and parallel. Each constructs two distinct routed atomic increments, simulates a successful route and a second route whose endpoint attempts were exhausted with RequestNotSentException, and prints attempt counts. The probes deliberately assert that the successful route is replayed on the unmodified product code: a pass is evidence of client dispatch in this mock setup, NOT a real-node persisted duplicate, green fix, or safe-retry policy. Check exactly two methods ran, no skips, report successfulAttempts and failedAttempts plus full exception chain. Assertion, compile, setup and timeout failures have different meanings; do not infer duplicate on any failure.",
+    "Core leg selects eight named RecoveryAfterSoftCommitTest probes: any-replica versus leader-only, warmed/reused versus fresh client, cut versus uncut, with identical configured timeouts and parallel=false. Five iterations each are requested. Archive mode, test/iteration seed, count, skips, client flags, target, proxy/endpoint logs and complete failure chains. The cut variants can reproduce an expected intermittent indexing failure; preserve it and continue remaining independent legs if safe. An expected failure is an observation, not a successful recovery or evidence of fix. Uncut failures or failures in setup/assertions are separate. A mode that never targets the cut replica and a 0-failure sample do not disprove the timing race. Available normal logs do not prove which socket belonged to the warmed client or show Jetty commit callbacks: explicitly state missing instrumentation.",
+    "The provided methods control client age and routing; they do not implement a real-server apply-then-drop-response experiment, a real two-shard persisted-value probe, a one-shot body test, or a verified Jetty callback-order test. Mark all these NOT RUN. Do not treat the synthetic LB marker as proof the Jetty transport correctly classified a real attempt. Report raw findings and limits; Windows/design owner will interpret them.",
+    "Tidy and root check report their own exit codes. If tidy modifies tracked files, preserve its diff, do not absorb it into this proof or push a repair, and mark current-head formatting incomplete; any repair needs a new source head and gate. A skipped probe, unavailable XML, source drift, compilation failure or missing archive is incomplete, not green proof. Record every commanded leg in the receipt even when execution could not continue."
+  ],
+  "source": {
+    "branch": "solrj-route-retry-probes",
+    "head": "48a2dc4c3fd7e1fb259290fe7e1319accd31d171",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
