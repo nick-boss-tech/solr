@@ -128,13 +128,14 @@ public class SnapshotCreateTool extends ToolBase {
               + collectionName);
 
     } catch (Exception e) {
-      echo(
+      throw new IllegalStateException(
           "Failed to create a snapshot with name "
               + snapshotName
               + " for collection "
               + collectionName
               + " due to following error : "
-              + e.getLocalizedMessage());
+              + e.getLocalizedMessage(),
+          e);
     }
   }
 

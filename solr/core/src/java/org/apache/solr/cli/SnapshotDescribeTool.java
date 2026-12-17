@@ -147,7 +147,8 @@ public class SnapshotDescribeTool extends ToolBase {
         }
       }
     } catch (Exception e) {
-      echo("Failed to fetch snapshot details due to following error : " + e.getLocalizedMessage());
+      throw new IllegalStateException(
+          "Failed to fetch snapshot details due to following error : " + e.getLocalizedMessage(), e);
     }
   }
 

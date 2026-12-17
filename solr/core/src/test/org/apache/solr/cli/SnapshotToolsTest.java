@@ -110,7 +110,26 @@ public class SnapshotToolsTest extends SolrCloudTestCase {
     assertFalse(runtime.getOutput(), runtime.getOutput().contains("nothing to delete"));
   }
 
-  // snapshot-list reports a failed request in its output and still exits 0, so check the output.
+  @Test
+  public void testSnapshotRequestsForMissingCollectionFail() throws Exception {
+    String url = cluster.getJettySolrRunner(0).getBaseUrl().toString();
+    assertMissingCollectionFails(SnapshotCreateTool.class, "snapshot-create", url, true);
+    assertMissingCollectionFails(SnapshotDescribeTool.class, "snapshot-describe", url, true);
+    assertMissingCollectionFails(SnapshotListTool.class, "snapshot-list", url, false);
+  }
+
+  private void assertMissingCollectionFails(
+      Class<? extends ToolBase> tool, String name, String url, boolean needsSnapshot)
+      throws Exception {
+    List<String> args =
+        new ArrayList<>(List.of(name, "-c", "missing_collection", "--solr-url", url));
+    if (needsSnapshot) {
+      args.addAll(List.of("--snapshot-name", "missing"));
+    }
+    assertEquals(
+        name, 1, runTool(args.toArray(new String[0]), new CLITestHelper.TestingRuntime(true), tool));
+  }
+
   @Test
   public void testConnectionFallsBackToTheZkHostProperty() throws Exception {
     run(SnapshotCreateTool.class, "snapshot-create", "--snapshot-name", "snapViaProperty");

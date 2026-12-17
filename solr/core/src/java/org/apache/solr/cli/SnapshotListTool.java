@@ -99,11 +99,12 @@ public class SnapshotListTool extends ToolBase {
       var response = new CollectionSnapshotsApi.ListSnapshots(collectionName).process(solrClient);
       response.snapshots.keySet().forEach(this::echo);
     } catch (Exception e) {
-      echo(
+      throw new IllegalStateException(
           "Failed to list snapshots for collection "
               + collectionName
               + " due to following error : "
-              + e.getLocalizedMessage());
+              + e.getLocalizedMessage(),
+          e);
     }
   }
 
