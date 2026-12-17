@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "./gradlew tidy",
+    "git diff --exit-code HEAD",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC172026 -Pvalidation.errorprone=true --tests org.apache.solr.cli.SnapshotToolsTest --tests org.apache.solr.cli.SnapshotToolsPicocliTest",
+    "./gradlew :solr:packaging:catsTestsPicocli --rerun --no-build-cache -Ptests.seed=DEC172026 --tests org.apache.solr.shell.SnapshotsTest",
+    "./gradlew :solr:packaging:catsTestsCommonsCli --rerun --no-build-cache -Ptests.seed=DEC172026 --tests org.apache.solr.shell.SnapshotsTest",
+    "./gradlew check -x test -Pvalidation.errorprone=true",
+    "Fail-before in a separate disposable checkout at 13f949a9b904badae87da24c784c901311e26bab: git restore --source=58394005b2cb595be3d4df1e22855ba4ccf7d476 --worktree -- solr/core/src/java/org/apache/solr/cli/SnapshotCreateTool.java solr/core/src/java/org/apache/solr/cli/SnapshotDescribeTool.java solr/core/src/java/org/apache/solr/cli/SnapshotListTool.java; then ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=DEC172026 --tests org.apache.solr.cli.SnapshotToolsTest.testSnapshotRequestsForMissingCollectionFail --tests org.apache.solr.cli.SnapshotToolsPicocliTest.testSnapshotRequestsForMissingCollectionFail"
+  ],
+  "created_utc": "2026-12-17T17:10:00Z",
+  "environment": "Linux gate host with supported JDK and Python, clean checkout, serialized Gradle. CATS uses an isolated local SolrCloud node.",
+  "id": "cli-snapshot-exit-status-linux-r2-20261217",
+  "job": "cli-snapshot-exit-status-linux-r2-20261217",
+  "origin": "Supersedes records/gate/cli-snapshot-exit-status-linux-r1-20261217.json after tidy changed two files. Prior report records/report/cli-snapshot-exit-status-linux-r1-20261217.json; prior CATS and root check did not run.",
+  "phase": "round 2; tidy-repaired snapshot request failures",
+  "requirements": [
+    "Before running, verify fork branch and clean checkout match the full source head; claim this separate job. Tidy must leave the tree clean. Any repair requires a new pushed head and superseding gate.",
+    "Both core suites and both CATS variants must pass, including the new missing-collection checks and existing successful lifecycle coverage. Record counts, skips, seeds, command exits and fresh XML and logs. The CATS legs exercise the shell on Linux only; do not claim Windows shell proof.",
+    "Fail-before must execute the new regression against restored base production files while retaining head tests. Require an assertion showing expected 1 but observed 0 after the actual snapshot request; setup, compilation, skip or unrelated failures do not satisfy it. The loop stops at its first failure; do not claim this proves all three base cases independently.",
+    "Run root check and report all failures and exclusions; do not silently weaken the checks. Publish fresh logs, JUnit XML, commands, environment and checksummed evidence on an evidence branch. Post the receipt with per-command legs and exact tested head.",
+    "Do not treat the round 1 partial report as complete proof. Preserve and publish any available round 1 logs and XML separately, label their actual source state, and report unavailable evidence honestly. Repeat all named legs at this round 2 head."
+  ],
+  "source": {
+    "branch": "cli-exit-status-audit",
+    "head": "13f949a9b904badae87da24c784c901311e26bab",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
