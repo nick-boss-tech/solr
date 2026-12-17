@@ -47,11 +47,13 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.client.solrj.RequestNotSentException;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.jetty.LBJettySolrClient;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrException;
+import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
 import org.apache.solr.common.params.ModifiableSolrParams;
@@ -138,6 +140,101 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
       // Race: sometimes async completes fast enough for 2 fetches, sometimes only 1.
       int fetchCount = refs.get(collName).getCount();
       assertTrue("Expected 1 or 2 fetches, got " + fetchCount, fetchCount >= 1 && fetchCount <= 2);
+    }
+  }
+
+  public void testProbeSequentialMultiShardRetryAfterUnsentRoute() throws Exception {
+    probeMultiShardRetryAfterUnsentRoute(false);
+  }
+
+  public void testProbeParallelMultiShardRetryAfterUnsentRoute() throws Exception {
+    probeMultiShardRetryAfterUnsentRoute(true);
+  }
+
+  private void probeMultiShardRetryAfterUnsentRoute(boolean parallel) throws Exception {
+    String collectionName = "gettingstarted";
+    DocCollection collection = loadCollection(collectionName, 1);
+    Map<String, String> idsByShard = new HashMap<>();
+    for (int i = 0; i < 100 && idsByShard.size() < 2; i++) {
+      String id = "retry-probe-" + i;
+      String shard =
+          collection.getRouter().getTargetSlice(id, null, null, null, collection).getName();
+      idsByShard.putIfAbsent(shard, id);
+    }
+    assertEquals("The probe needs two distinct shard routes", 2, idsByShard.size());
+
+    AtomicReference<String> successfulId = new AtomicReference<>();
+    AtomicInteger successfulAttempts = new AtomicInteger();
+    AtomicInteger failedAttempts = new AtomicInteger();
+    CountDownLatch firstSuccess = new CountDownLatch(1);
+    LBJettySolrClient mockLbClient = mock(LBJettySolrClient.class);
+    when(mockLbClient.request(any(LBSolrClient.Req.class)))
+        .thenAnswer(
+            invocation -> {
+              LBSolrClient.Req route = invocation.getArgument(0);
+              UpdateRequest routedUpdate = (UpdateRequest) route.getRequest();
+              assertEquals(1, routedUpdate.getDocuments().size());
+              String id = routedUpdate.getDocuments().get(0).getFieldValue("id").toString();
+              successfulId.compareAndSet(null, id);
+              if (id.equals(successfulId.get())) {
+                successfulAttempts.incrementAndGet();
+                firstSuccess.countDown();
+                LBSolrClient.Rsp response = new LBSolrClient.Rsp();
+                response.rsp = new NamedList<>();
+                response.server = route.getEndpoints().get(0).toString();
+                return response;
+              }
+              if (!firstSuccess.await(30, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("The other shard did not complete");
+              }
+              failedAttempts.incrementAndGet();
+              throw new SolrServerException(
+                  "Simulated endpoint exhaustion",
+                  new RequestNotSentException("Route was not sent", new IOException("probe")));
+            });
+
+    Set<String> liveNodes = Set.of("192.168.1.108:7574_solr", "192.168.1.108:8983_solr");
+    Map<String, ClusterState.CollectionRef> refs =
+        Map.of(collectionName, new ClusterState.CollectionRef(collection));
+    try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
+        CloudSolrClient client =
+            new CloudSolrClient.Builder(provider) {
+              @Override
+              protected LBSolrClient createOrGetLbClient(HttpSolrClient httpClient) {
+                return mockLbClient;
+              }
+            }.sendUpdatesOnlyToShardLeaders()
+                .sendDirectUpdatesToShardLeadersOnly()
+                .withParallelUpdates(parallel)
+                .build()) {
+      UpdateRequest update = new UpdateRequest();
+      for (String id : idsByShard.values()) {
+        SolrInputDocument doc = new SolrInputDocument("id", id);
+        doc.addField("count", Map.of("inc", 1));
+        update.add(doc);
+      }
+
+      Exception failure =
+          expectThrows(Exception.class, () -> client.request(update, collectionName));
+      System.out.println(
+          "multi-shard retry probe: parallel="
+              + parallel
+              + " successfulId="
+              + successfulId.get()
+              + " successfulAttempts="
+              + successfulAttempts.get()
+              + " failedAttempts="
+              + failedAttempts.get());
+      assertTrue(
+          "The failed route must report the unsent marker",
+          SolrException.hasCause(failure, RequestNotSentException.class));
+      assertTrue("The failing shard must have been attempted", failedAttempts.get() >= 1);
+      assertTrue(
+          "Diagnostic probe: the successful shard was not replayed; count="
+              + successfulAttempts.get()
+              + ", parallel="
+              + parallel,
+          successfulAttempts.get() > 1);
     }
   }
 

@@ -19,8 +19,10 @@ package org.apache.solr.cloud;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import org.apache.solr.SolrTestCaseJ4;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
+import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
 import org.apache.solr.client.solrj.request.AbstractUpdateRequest;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrInputDocument;
@@ -130,5 +132,105 @@ public class RecoveryAfterSoftCommitTest extends AbstractFullDistribZkTestBase {
     proxy.reopen();
 
     List<Replica> notLeaders = ensureAllReplicasAreActive(DEFAULT_COLLECTION, "shard1", 1, 2, 30);
+  }
+
+  @Test
+  public void testProbeAnyReplicaReusedClient() throws Exception {
+    probeRoutingAndClientReuse(false, false, true);
+  }
+
+  @Test
+  public void testProbeAnyReplicaFreshClient() throws Exception {
+    probeRoutingAndClientReuse(false, true, true);
+  }
+
+  @Test
+  public void testProbeLeaderOnlyReusedClient() throws Exception {
+    probeRoutingAndClientReuse(true, false, true);
+  }
+
+  @Test
+  public void testProbeLeaderOnlyFreshClient() throws Exception {
+    probeRoutingAndClientReuse(true, true, true);
+  }
+
+  @Test
+  public void testProbeAnyReplicaUncut() throws Exception {
+    probeRoutingAndClientReuse(false, false, false);
+  }
+
+  @Test
+  public void testProbeLeaderOnlyUncut() throws Exception {
+    probeRoutingAndClientReuse(true, false, false);
+  }
+
+  private CloudSolrClient newProbeClient(boolean leaderOnly) {
+    CloudSolrClient.Builder builder =
+        new CloudSolrClient.Builder(List.of(zkServer.getZkAddress()), Optional.empty())
+            .withDefaultCollection(DEFAULT_COLLECTION)
+            .withParallelUpdates(false)
+            .withHttpClientBuilder(
+                new HttpJettySolrClient.Builder()
+                    .withConnectionTimeout(30000, TimeUnit.MILLISECONDS)
+                    .withIdleTimeout(120000, TimeUnit.MILLISECONDS));
+    if (leaderOnly) {
+      builder.sendUpdatesOnlyToShardLeaders().sendDirectUpdatesToShardLeadersOnly();
+    } else {
+      builder.sendUpdatesToAnyReplica().sendDirectUpdatesToAnyShardReplica();
+    }
+    return builder.build();
+  }
+
+  private void probeRoutingAndClientReuse(boolean leaderOnly, boolean freshClient, boolean cut)
+      throws Exception {
+    waitForRecoveriesToFinish(DEFAULT_COLLECTION, true);
+    try (CloudSolrClient warmed = newProbeClient(leaderOnly)) {
+      assertEquals(leaderOnly, warmed.isUpdatesToLeaders());
+      assertEquals(leaderOnly, warmed.isDirectUpdatesToLeadersOnly());
+      assertFalse(warmed.isParallelUpdates());
+      for (int i = 0; i < MAX_BUFFERED_DOCS + 1; i++) {
+        SolrInputDocument document = new SolrInputDocument("id", String.valueOf(i));
+        document.addField("a_t", "text_" + i);
+        warmed.add(document);
+      }
+      warmed.request(
+          new UpdateRequest().setAction(AbstractUpdateRequest.ACTION.COMMIT, true, true, true));
+      Replica notLeader = ensureAllReplicasAreActive(DEFAULT_COLLECTION, "shard1", 1, 2, 30).get(0);
+      SocketProxy proxy = getProxyForReplica(notLeader);
+      System.out.println(
+          "recovery routing probe: leaderOnly="
+              + leaderOnly
+              + " freshClient="
+              + freshClient
+              + " cut="
+              + cut
+              + " target="
+              + notLeader.getCoreUrl());
+      if (cut) {
+        proxy.close();
+      }
+      CloudSolrClient writer = null;
+      try {
+        writer = freshClient ? newProbeClient(leaderOnly) : warmed;
+        for (int i = MAX_BUFFERED_DOCS + 1;
+            i < 2 + MAX_BUFFERED_DOCS + ULOG_NUM_RECORDS_TO_KEEP;
+            i++) {
+          SolrInputDocument document = new SolrInputDocument("id", String.valueOf(i));
+          document.addField("a_t", "text_" + i);
+          writer.add(document);
+        }
+        if (cut) {
+          Thread.sleep(2000L);
+        }
+      } finally {
+        if (freshClient && writer != null) {
+          writer.close();
+        }
+        if (cut) {
+          proxy.reopen();
+        }
+      }
+      ensureAllReplicasAreActive(DEFAULT_COLLECTION, "shard1", 1, 2, 30);
+    }
   }
 }
