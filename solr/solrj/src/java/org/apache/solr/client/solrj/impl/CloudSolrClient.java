@@ -908,10 +908,12 @@ public abstract class CloudSolrClient extends SolrClient {
                   /*waitedForRefresh*/ waitedForRefresh);
         }
       } else {
-        if (exc instanceof SolrException
-            || exc instanceof SolrServerException
-            || exc instanceof IOException) {
-          throw exc;
+        if (exc instanceof SolrException solrException) {
+          throw solrException;
+        } else if (exc instanceof SolrServerException solrServerException) {
+          throw solrServerException;
+        } else if (exc instanceof IOException ioException) {
+          throw ioException;
         } else {
           throw new SolrServerException(rootCause);
         }
