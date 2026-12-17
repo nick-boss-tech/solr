@@ -160,8 +160,18 @@ public class RecoveryAfterSoftCommitTest extends AbstractFullDistribZkTestBase {
   }
 
   @Test
+  public void testProbeAnyReplicaFreshUncut() throws Exception {
+    probeRoutingAndClientReuse(false, true, false);
+  }
+
+  @Test
   public void testProbeLeaderOnlyUncut() throws Exception {
     probeRoutingAndClientReuse(true, false, false);
+  }
+
+  @Test
+  public void testProbeLeaderOnlyFreshUncut() throws Exception {
+    probeRoutingAndClientReuse(true, true, false);
   }
 
   private CloudSolrClient newProbeClient(boolean leaderOnly) {
