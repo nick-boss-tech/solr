@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "4ddf60e1cf75c8c5b655dd2683ffbaaec546a619",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientRetryTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest --tests org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest --tests org.apache.solr.client.solrj.impl.LBSolrClientTest --tests org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T23:15:11Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated new worktree at full source SHA, writable per-job scratch and real loopback. For resident execution verify iebdev22, tools and mounts first. No dbmaint11 or shared maintenance tree. Allow embedded ZooKeeper, loopback HTTP and local Solr nodes.",
+  "id": "solrj-cloud-solrj-suites-linux-r3-20261218",
+  "job": "solrj-cloud-solrj-suites-linux-r3-20261218",
+  "origin": "solrj-cloud-boundary-linux-r2-20261218",
+  "phase": "SolrJ regressions",
+  "requirements": [
+    "Run the SolrJ leg omitted by the earlier partial report. No core rerun here. Expect all six named suites to execute without failures. Report individual results for testTransientSecondRouteFailureReturnsPartialFailure, testAllParallelRoutesUnsentCanRecover, testLastEndpointUnsentCannotClearEarlierAttempts, testInterruptDoesNotReplayOutstandingRoutes, testParallelStaleRouteRefreshesRegardlessOfPrimaryCause and testFirstRoute503StopsSplitUpdateButSingleRouteRecovers. Distinguish skipped assumptions from passing controls. Preserve unexpected failures and stop for diagnosis.",
+    "These controls distinguish a targeted fix from disabling retries. Verify recoverable all-unsent routes, the split versus single-route 503 behavior, earlier endpoint ambiguity, cause order and live work after interruption. The cache tests use test doubles, so limit claims accordingly.",
+    "Check overlapping processes and build locks. Serialize with other Linux work. Claim this job first. Use only the specified full SHA in a clean isolated checkout. Record host, JDK, time, working directory, exact command and status. Heartbeat each leg and every five minutes. Stop on a failed preflight. No edits, upstream writes or Windows Gradle.",
+    "Use separate command arguments and capture separate stdout, stderr, elapsed time and actual exit per command in new scratch paths outside the worktree. Do not reuse the failed batch runner. Record unrun legs as unrun with the reason. Keep no credentials or real request data in artifacts.",
+    "Before any other run, archive fresh module build/test-results/test XML and outputs/OUTPUT-*.txt including passing methods, plus stdout and stderr. Account for each named case, skip, failure and missing signal. Missing per-case artifacts mean incomplete proof even when Gradle succeeds.",
+    "Publish a fresh evidence branch evidence-solrj-cloud-solrj-suites-linux-r3-20261218 on nick-boss-tech/solr. Verify the immutable artifact paths, full commit SHA and SHA-256 manifest excluding the manifest itself. Post records/receipt/solrj-cloud-solrj-suites-linux-r3-20261218-receipt.json with head and legs for every command including setup and failures, then records/report/solrj-cloud-solrj-suites-linux-r3-20261218.json. A report alone does not complete the gate."
+  ],
+  "source": {
+    "branch": "solrj-cloud-replay-boundary-r2",
+    "head": "5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
