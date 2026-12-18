@@ -1,0 +1,14 @@
+`IndexFetcher.makeTmpConfDirFileList`:
+```java
+private List<Path> makeTmpConfDirFileList(Path dir) {
+  try {
+    return Files.walk(dir).filter(Files::isRegularFile).collect(Collectors.toList());
+  } catch (IOException e) {
+    log.warn("Could not walk file tree", e);
+    return List.of();
+  }
+}
+```
+`Files.walk(dir)` returns a `Stream<Path>` backed by open native directory handle(s); its Javadoc requires closing it (try-with-resources). Here the stream is consumed by `.filter(...).collect(...)` and discarded — never closed. `makeTmpConfDirFileList` is invoked during replication/config-fetch (per conf directory), so each call leaks a directory file descriptor; under repeated replication these accumulate toward `Too many open files`.
+
+Fix: wrap the stream in try-with-resources.
