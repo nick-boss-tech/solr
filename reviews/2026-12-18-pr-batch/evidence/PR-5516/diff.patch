@@ -1,0 +1,216 @@
+diff --git a/changelog/unreleased/SOLR-18742-default-response-writer.yml b/changelog/unreleased/SOLR-18742-default-response-writer.yml
+new file mode 100644
+index 000000000000..7be8af1999ad
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18742-default-response-writer.yml
+@@ -0,0 +1,10 @@
++title: >
++  SolrCore.getQueryResponseWriter(SolrQueryRequest) now falls back to the default JSON response
++  writer when the wt parameter is omitted, fixing [geo] NPE and skipped [json] document
++  transformers.
++type: fixed
++authors:
++  - name: Pavan Solanki
++links:
++  - name: SOLR-18742
++    url: https://issues.apache.org/jira/browse/SOLR-18742
+diff --git a/solr/core/src/java/org/apache/solr/client/solrj/embedded/EmbeddedSolrServer.java b/solr/core/src/java/org/apache/solr/client/solrj/embedded/EmbeddedSolrServer.java
+index 032816f72052..e40defd1c6dc 100644
+--- a/solr/core/src/java/org/apache/solr/client/solrj/embedded/EmbeddedSolrServer.java
++++ b/solr/core/src/java/org/apache/solr/client/solrj/embedded/EmbeddedSolrServer.java
+@@ -245,9 +245,13 @@ private static SolrParams getParams(SolrRequest<?> request) {
+     if (responseParser == null) {
+       responseParser = new JavaBinResponseParser();
+     }
+-    var addParams = SolrParams.of(CommonParams.WT, responseParser.getWriterType());
+-    addParams = SolrParams.wrapDefaults(addParams, responseParser.getAdditionalRequestParams());
+-    return SolrParams.wrapDefaults(addParams, params);
++    var addParams = responseParser.getAdditionalRequestParams();
++    var writerType = responseParser.getWriterType();
++    if (writerType != null) {
++      addParams = SolrParams.wrapDefaults(SolrParams.of(CommonParams.WT, writerType), addParams);
++    }
++    var merged = SolrParams.wrapDefaults(addParams, params);
++    return merged != null ? merged : SolrParams.of();
+   }
+ 
+   private NamedList<Object> writeResponse(
+diff --git a/solr/core/src/java/org/apache/solr/core/SolrCore.java b/solr/core/src/java/org/apache/solr/core/SolrCore.java
+index 9acf640fa4f5..52f1390ce245 100644
+--- a/solr/core/src/java/org/apache/solr/core/SolrCore.java
++++ b/solr/core/src/java/org/apache/solr/core/SolrCore.java
+@@ -3071,7 +3071,7 @@ public final QueryResponseWriter getQueryResponseWriter(String writerName) {
+    * parameter, attempts to find that one; otherwise return the default writer.
+    */
+   public final QueryResponseWriter getQueryResponseWriter(SolrQueryRequest request) {
+-    return getQueryResponseWriter(request.getParams().get(CommonParams.WT));
++    return ResponseWritersRegistry.getWriter(request.getParams().get(CommonParams.WT), this);
+   }
+ 
+   private final PluginBag<QParserPlugin> qParserPlugins =
+diff --git a/solr/core/src/java/org/apache/solr/response/ResponseWritersRegistry.java b/solr/core/src/java/org/apache/solr/response/ResponseWritersRegistry.java
+index 230b8caf99c6..5d53ec6d418f 100644
+--- a/solr/core/src/java/org/apache/solr/response/ResponseWritersRegistry.java
++++ b/solr/core/src/java/org/apache/solr/response/ResponseWritersRegistry.java
+@@ -96,6 +96,10 @@ public static QueryResponseWriter getWriter(String writerName) {
+    * @throws SolrException if an explicitly requested writer type is not found
+    */
+   public static QueryResponseWriter getWriter(String writerName, SolrCore core) {
++    if (writerName == null || writerName.isEmpty()) {
++      writerName = CommonParams.JSON;
++    }
++
+     QueryResponseWriter writer = null;
+ 
+     // Try core registry first if available
+diff --git a/solr/core/src/java/org/apache/solr/response/transform/RawValueTransformerFactory.java b/solr/core/src/java/org/apache/solr/response/transform/RawValueTransformerFactory.java
+index 2c6b540e6ceb..2f44edb3cb2b 100644
+--- a/solr/core/src/java/org/apache/solr/response/transform/RawValueTransformerFactory.java
++++ b/solr/core/src/java/org/apache/solr/response/transform/RawValueTransformerFactory.java
+@@ -84,7 +84,7 @@ public DocTransformer create(
+     boolean apply = true;
+     if (applyToWT != null) {
+       String qwt = req.getParams().get(CommonParams.WT);
+-      if (qwt == null) {
++      if (StrUtils.isNullOrEmpty(qwt)) {
+         QueryResponseWriter qw = req.getCore().getQueryResponseWriter(req);
+         QueryResponseWriter dw = req.getCore().getQueryResponseWriter(applyToWT);
+         if (qw != dw) {
+diff --git a/solr/core/src/test/org/apache/solr/response/TestGeoJSONResponseWriter.java b/solr/core/src/test/org/apache/solr/response/TestGeoJSONResponseWriter.java
+index ff390ffb64f2..9bc7739b422b 100644
+--- a/solr/core/src/test/org/apache/solr/response/TestGeoJSONResponseWriter.java
++++ b/solr/core/src/test/org/apache/solr/response/TestGeoJSONResponseWriter.java
+@@ -22,6 +22,7 @@
+ import java.util.Map;
+ import org.apache.solr.SolrTestCaseJ4;
+ import org.apache.solr.common.SolrException;
++import org.apache.solr.request.SolrQueryRequestBase;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+ import org.locationtech.spatial4j.context.SpatialContext;
+@@ -270,4 +271,38 @@ public void testTransformToAllFormats() throws Exception {
+       }
+     }
+   }
++
++  @Test
++  public void testGeoTransformerWithoutWtParam() throws Exception {
++    try (var req =
++        new SolrQueryRequestBase(
++            h.getCore(), params("q", "id:R.A", "fl", "id,loc:[geo f=srptgeom]"))) {
++      assertSame(
++          h.getCore().getQueryResponseWriter("json"), h.getCore().getQueryResponseWriter(req));
++      String json = h.query(req);
++      Map<String, Object> doc = readFirstDoc(json);
++      assertEquals("R.A", doc.get("id"));
++      assertTrue("Expected GeoJSON Map, got " + doc.get("loc"), doc.get("loc") instanceof Map);
++      assertEquals("{type=Point,coordinates=[1,2]}", normalizeMapToJSON(doc.get("loc").toString()));
++    }
++
++    try (var req =
++        new SolrQueryRequestBase(
++            h.getCore(), params("q", "id:R.A", "wt", "", "fl", "id,loc:[geo f=srptgeom]"))) {
++      assertSame(
++          h.getCore().getQueryResponseWriter("json"), h.getCore().getQueryResponseWriter(req));
++      String json = h.query(req);
++      Map<String, Object> doc = readFirstDoc(json);
++      assertEquals("R.A", doc.get("id"));
++      assertTrue("Expected GeoJSON Map, got " + doc.get("loc"), doc.get("loc") instanceof Map);
++      assertEquals("{type=Point,coordinates=[1,2]}", normalizeMapToJSON(doc.get("loc").toString()));
++    }
++
++    try (var req =
++        new SolrQueryRequestBase(h.getCore(), params("q", "id:R.A", "wt", "nonexistent"))) {
++      SolrException ex =
++          expectThrows(SolrException.class, () -> h.getCore().getQueryResponseWriter(req));
++      assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, ex.code());
++    }
++  }
+ }
+diff --git a/solr/core/src/test/org/apache/solr/response/TestRawTransformer.java b/solr/core/src/test/org/apache/solr/response/TestRawTransformer.java
+index 1fff683d95ae..44d661c89e98 100644
+--- a/solr/core/src/test/org/apache/solr/response/TestRawTransformer.java
++++ b/solr/core/src/test/org/apache/solr/response/TestRawTransformer.java
+@@ -300,8 +300,82 @@ public void testJsonTransformer() throws Exception {
+         strResponse.contains("\"links\":[\""));
+   }
+ 
++  @Test
++  public void testJsonTransformerWithoutWtParam() throws Exception {
++    QueryRequest selectReq =
++        new QueryRequest(
++            new ModifiableSolrParams(
++                Map.of(
++                    "q",
++                    new String[] {"*:*"},
++                    "fl",
++                    new String[] {"subject:[json],links:[json]"},
++                    "indent",
++                    new String[] {"false"})));
++    selectReq.setResponseParser(DEFAULT_WT_STREAM_RESPONSE_PARSER);
++    NamedList<Object> rsp = CLIENT.request(selectReq, "collection1");
++    String strResponse = InputStreamResponseParser.consumeResponseToString(rsp);
++
++    assertTrue(
++        "response does not contain right JSON encoding: " + strResponse,
++        strResponse.contains("\"subject\":{poffL:[{offL:[{oGUID:\"7"));
++    assertTrue(
++        "response (multiValued) does not contain right JSON encoding: " + strResponse,
++        Pattern.compile("\"links\":\\[\\{an_array:\\[1,2,3]},\\s*\\{an_array:\\[4,5,6]}]")
++            .matcher(strResponse)
++            .find());
++
++    QueryRequest rtgReq =
++        new QueryRequest(
++            new ModifiableSolrParams(
++                Map.of(
++                    "id",
++                    new String[] {"0"},
++                    "fl",
++                    new String[] {"subject:[json],links:[json]"},
++                    "indent",
++                    new String[] {"false"})));
++    rtgReq.setPath("/get");
++    rtgReq.setResponseParser(DEFAULT_WT_STREAM_RESPONSE_PARSER);
++    rsp = CLIENT.request(rtgReq, "collection1");
++    strResponse = InputStreamResponseParser.consumeResponseToString(rsp);
++
++    assertTrue(
++        "RTG response does not contain right JSON encoding: " + strResponse,
++        strResponse.contains("\"subject\":{poffL:[{offL:[{oGUID:\"7"));
++    assertTrue(
++        "RTG response (multiValued) does not contain right JSON encoding: " + strResponse,
++        Pattern.compile("\"links\":\\[\\{an_array:\\[1,2,3]},\\s*\\{an_array:\\[4,5,6]}]")
++            .matcher(strResponse)
++            .find());
++
++    QueryRequest emptyWtReq =
++        new QueryRequest(
++            new ModifiableSolrParams(
++                Map.of(
++                    "q",
++                    new String[] {"*:*"},
++                    "wt",
++                    new String[] {""},
++                    "fl",
++                    new String[] {"subject:[json],links:[json]"},
++                    "indent",
++                    new String[] {"false"})));
++    emptyWtReq.setResponseParser(EMPTY_WT_STREAM_RESPONSE_PARSER);
++    rsp = CLIENT.request(emptyWtReq, "collection1");
++    strResponse = InputStreamResponseParser.consumeResponseToString(rsp);
++
++    assertTrue(
++        "empty wt response does not contain right JSON encoding: " + strResponse,
++        strResponse.contains("\"subject\":{poffL:[{offL:[{oGUID:\"7"));
++  }
++
+   private static final InputStreamResponseParser XML_STREAM_RESPONSE_PARSER =
+       new InputStreamResponseParser("xml");
+   private static final InputStreamResponseParser JSON_STREAM_RESPONSE_PARSER =
+       new InputStreamResponseParser("json");
++  private static final InputStreamResponseParser DEFAULT_WT_STREAM_RESPONSE_PARSER =
++      new InputStreamResponseParser(null);
++  private static final InputStreamResponseParser EMPTY_WT_STREAM_RESPONSE_PARSER =
++      new InputStreamResponseParser("");
+ }

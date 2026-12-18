@@ -1,0 +1,19 @@
+https://issues.apache.org/jira/browse/SOLR-18742
+
+# Description
+
+Since SOLR-18085, `SolrCore.getQueryResponseWriter(SolrQueryRequest)` returned `null` when the `wt` request parameter was omitted, breaking document transformers that resolve the effective response writer (`[geo]` threw an NPE in `GeoTransformerFactory.create`, and `[json]` was silently skipped in `RawValueTransformerFactory.create`). Additionally, empty `wt=""` was skipped by `RawValueTransformerFactory`, and `EmbeddedSolrServer.getParams()` converted a `null` `ResponseParser.getWriterType()` into `wt=""`.
+
+# Solution
+
+- Delegate `SolrCore.getQueryResponseWriter(SolrQueryRequest)` to `ResponseWritersRegistry.getWriter(request.getParams().get(CommonParams.WT), this)`, matching `SolrQueryRequest.getResponseWriter()`.
+- Normalize `null`/empty `writerName` to `CommonParams.JSON` before querying `core.getQueryResponseWriter(writerName)` in `ResponseWritersRegistry.getWriter(String, SolrCore)` so core-level `"json"` overrides remain consistent with `RawValueTransformerFactory` identity checks.
+- Use `StrUtils.isNullOrEmpty(qwt)` in `RawValueTransformerFactory.create()` so `wt=""` uses the default writer check just like omitted `wt`.
+- Update `EmbeddedSolrServer.getParams()` not to inject `wt=""` when `responseParser.getWriterType()` is `null`, matching `HttpSolrClient.initializeSolrParams()`.
+- Add changelog fragment `changelog/unreleased/SOLR-18742-default-response-writer.yml`.
+
+# Tests
+
+- Added `TestGeoJSONResponseWriter.testGeoTransformerWithoutWtParam` covering `[geo]` with omitted `wt` and `wt=""` (verifying GeoJSON `Map` serialization) and `BAD_REQUEST` for unknown `wt`.
+- Added `TestRawTransformer.testJsonTransformerWithoutWtParam` covering `[json]` with omitted `wt` on both `/select` and `/get`, plus `wt=""`.
+- Executed `./gradlew :solr:core:tidy :solr:core:check -x test`, 6 iterations of `TestRawTransformer` (`18/18` passed), and `TestGeoJSONResponseWriter`, `TestRawTransformer`, `TestResponseWritersRegistry`, `TestImplicitPlugins`, and `EmbeddedSolrServerTest`.
