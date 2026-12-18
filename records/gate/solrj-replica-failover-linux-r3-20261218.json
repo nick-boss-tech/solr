@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = a9153570d1f7351a566b6bbf3f0626274f65a673 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=10 --no-build-cache",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T23:31:08Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated new worktree at full source SHA, writable per-job scratch and real loopback. For a resident lane verify iebdev22, tools and mounts first. Keep off dbmaint11 and the shared maintenance tree. Serialize Gradle invocations.",
+  "id": "solrj-replica-failover-linux-r3-20261218",
+  "job": "solrj-replica-failover-linux-r3-20261218",
+  "origin": "solrj-replica-failover-dev-r3-20261218",
+  "phase": "Replica failover Linux diagnostic",
+  "requirements": [
+    "Claim this exact assignment before running. Confirm no duplicate executor, correct full SHA and clean worktree. Check tools, JDK, mounts and resource availability first. Capture command, source, JDK, host, times, working directory, stdout, stderr and actual exit separately in scratch outside the checkout. Heartbeat each leg and every five minutes. Preserve setup failures and skips; do not infer target behavior from them.",
+    "Archive fresh per-test XML and outputs/OUTPUT-*.txt and raw command output before any other run. Preserve all FAILOVER_REFUSAL, FAILOVER_LOSS, FAILOVER_RANDOMIZED, FAILOVER_503 and FAILOVER_503_ROUTE lines, exceptions, endpoint order, commit callbacks and direct leader counters. Do not treat missing traces as zero or green.",
+    "Publish a fresh evidence branch and verify full commit and SHA-256 manifest. Post the specified receipt with each command and status, followed by a report. A report alone is not a receipt. No Windows execution or upstream writes.",
+    "Run the five named methods. For the first refusal require two distinct ordered endpoints, fresh-listener refusal or typed unsent with zero first-attempt commit, caller success and leader counter 1. The one-attempt control must fail visibly with counter 0. For lost response require the warm connection, direct leader counter 1 before the cut, caller error, no unsent marker, one endpoint and counter 1 before any manual retry. Unpreferred selection logs actual ports and allows either live replica; it does not require both ports in ten random choices.",
+    "The first-route 503 is injected as a SolrException at the Cloud/LB boundary before any actual send. Candidate assertion expects one wrapper attempt, a 503 surfaced to the caller and both direct counters zero. It is not proof of real HTTP 503 handling or graceful shutdown. Any failure or missing expected case is diagnostic; record exact cause and don't call the development verified.",
+    "This is a focused diagnostic test head, not the complete production gate. Production submission needs applicable core, SolrJ, formatting and repository checks on its final exact head."
+  ],
+  "source": {
+    "branch": "solrj-replica-failover-tests-r3",
+    "head": "a9153570d1f7351a566b6bbf3f0626274f65a673",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
