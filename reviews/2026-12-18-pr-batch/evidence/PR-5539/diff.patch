@@ -1,0 +1,538 @@
+diff --git a/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java b/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
+index cda13d3a943..0feb85744a3 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
++++ b/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
+@@ -43,6 +43,11 @@
+ @Path(INDEX_PATH_PREFIX + "/schema")
+ public interface GetSchemaApi {
+ 
++  String INCLUDE_METADATA_DESCRIPTION = "Whether to include metadata. Defaults to false.";
++  String SHOW_SOLR_METADATA_DESCRIPTION =
++      "With includeMetadata, whether to include the solr: metadata keys that Solr derives for the"
++          + " schema and for the fields it uses itself. Defaults to false.";
++
+   @Path(INDEX_PATH_PREFIX + "/schema")
+   interface Fields {
+ 
+@@ -52,7 +57,11 @@ interface Fields {
+     @Operation(
+         summary = "List all non-dynamic fields in the schema of the specified core or collection",
+         tags = {"schema"})
+-    SchemaListFieldsResponse listSchemaFields();
++    SchemaListFieldsResponse listSchemaFields(
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+ 
+     @GET
+     @Path("/fields/{fieldName}")
+@@ -60,7 +69,12 @@ interface Fields {
+     @Operation(
+         summary = "Get detailed info about a single non-dynamic field",
+         tags = {"schema"})
+-    SchemaGetFieldInfoResponse getFieldInfo(@PathParam("fieldName") String fieldName);
++    SchemaGetFieldInfoResponse getFieldInfo(
++        @PathParam("fieldName") String fieldName,
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+ 
+     @GET
+     @Path("/copyfields")
+@@ -85,7 +99,11 @@ SchemaListCopyFieldsResponse listCopyFieldsBySource(
+     @Operation(
+         summary = "List all dynamic-fields in the schema of the specified core or collection",
+         tags = {"schema"})
+-    SchemaListDynamicFieldsResponse listDynamicFields();
++    SchemaListDynamicFieldsResponse listDynamicFields(
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+ 
+     @GET
+     @Path("/dynamicfields/{dynamicFieldName}")
+@@ -94,7 +112,11 @@ SchemaListCopyFieldsResponse listCopyFieldsBySource(
+         summary = "Get detailed info about a single dynamic field",
+         tags = {"schema"})
+     SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(
+-        @PathParam("dynamicFieldName") String dynamicFieldName);
++        @PathParam("dynamicFieldName") String dynamicFieldName,
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+ 
+     @GET
+     @Path("/fieldtypes")
+@@ -102,7 +124,11 @@ SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(
+     @Operation(
+         summary = "List all field types in the schema used by the specified core or collection",
+         tags = {"schema"})
+-    SchemaListFieldTypesResponse listSchemaFieldTypes();
++    SchemaListFieldTypesResponse listSchemaFieldTypes(
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+ 
+     @GET
+     @Path("/fieldtypes/{fieldTypeName}")
+@@ -111,7 +137,11 @@ SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(
+         summary = "Get detailed info about a single field type",
+         tags = {"schema"})
+     SchemaGetFieldTypeInfoResponse getFieldTypeInfo(
+-        @PathParam("fieldTypeName") String fieldTypeName);
++        @PathParam("fieldTypeName") String fieldTypeName,
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+   }
+ 
+   @GET
+@@ -120,15 +150,9 @@ SchemaGetFieldTypeInfoResponse getFieldTypeInfo(
+       summary = "Fetch the entire schema of the specified core or collection",
+       tags = {"schema"})
+   SchemaInfoResponse getSchemaInfo(
+-      @Parameter(description = "Whether to include metadata. Defaults to false.")
+-          @QueryParam("includeMetadata")
++      @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
+           Boolean includeMetadata,
+-      @Parameter(
+-              description =
+-                  "With includeMetadata, whether to include the solr: metadata keys that Solr"
+-                      + " derives for the schema and for the fields it uses itself. Defaults to"
+-                      + " false.")
+-          @QueryParam("showSolrMetadata")
++      @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
+           Boolean showSolrMetadata);
+ 
+   @GET
+diff --git a/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java b/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java
+index a6a33ad4af0..7586d12ae2b 100644
+--- a/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java
++++ b/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java
+@@ -224,11 +224,12 @@ private void handleGET(SolrQueryRequest req, SolrQueryResponse rsp) {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+                           new GetSchemaField(req.getSchema(), req.getParams())
+-                              .getFieldInfo(parts.get(2)));
++                              .getFieldInfo(parts.get(2), null, null));
+                     } else {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+-                          new GetSchemaField(req.getSchema(), req.getParams()).listSchemaFields());
++                          new GetSchemaField(req.getSchema(), req.getParams())
++                              .listSchemaFields(null, null));
+                     }
+                     return;
+                   }
+@@ -244,11 +245,12 @@ private void handleGET(SolrQueryRequest req, SolrQueryResponse rsp) {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+                           new GetSchemaField(req.getSchema(), req.getParams())
+-                              .getDynamicFieldInfo(parts.get(2)));
++                              .getDynamicFieldInfo(parts.get(2), null, null));
+                     } else {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+-                          new GetSchemaField(req.getSchema(), req.getParams()).listDynamicFields());
++                          new GetSchemaField(req.getSchema(), req.getParams())
++                              .listDynamicFields(null, null));
+                     }
+                     return;
+                   }
+@@ -258,12 +260,12 @@ private void handleGET(SolrQueryRequest req, SolrQueryResponse rsp) {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+                           new GetSchemaField(req.getSchema(), req.getParams())
+-                              .getFieldTypeInfo(parts.get(2)));
++                              .getFieldTypeInfo(parts.get(2), null, null));
+                     } else {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+                           new GetSchemaField(req.getSchema(), req.getParams())
+-                              .listSchemaFieldTypes());
++                              .listSchemaFieldTypes(null, null));
+                     }
+                     return;
+                   }
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java b/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java
+index e77db173b8b..34afe4c37d6 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java
+@@ -33,6 +33,7 @@
+ import org.apache.solr.common.MapWriter;
+ import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.cloud.SolrClassLoader;
++import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.NamedList;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+@@ -72,18 +73,21 @@ public GetSchemaField(IndexSchema indexSchema, SolrParams params) {
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaListFieldsResponse listSchemaFields() {
++  public SchemaListFieldsResponse listSchemaFields(
++      Boolean includeMetadata, Boolean showSolrMetadata) {
+     SchemaListFieldsResponse response = instantiateJerseyResponse(SchemaListFieldsResponse.class);
+     final String realName = "fields";
+ 
+-    response.fields = listAllFieldsOfType(realName, params);
++    response.fields =
++        listAllFieldsOfType(realName, withMetadataArgs(includeMetadata, showSolrMetadata));
+ 
+     return response;
+   }
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaGetFieldInfoResponse getFieldInfo(String fieldName) {
++  public SchemaGetFieldInfoResponse getFieldInfo(
++      String fieldName, Boolean includeMetadata, Boolean showSolrMetadata) {
+     if (fieldName == null) {
+       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Field name must not be null");
+     }
+@@ -91,7 +95,9 @@ public SchemaGetFieldInfoResponse getFieldInfo(String fieldName) {
+         instantiateJerseyResponse(SchemaGetFieldInfoResponse.class);
+     final String realName = "fields";
+ 
+-    SimpleOrderedMap<Object> fieldInfo = retrieveFieldInfoOfType(realName, fieldName, params);
++    SimpleOrderedMap<Object> fieldInfo =
++        retrieveFieldInfoOfType(
++            realName, fieldName, withMetadataArgs(includeMetadata, showSolrMetadata));
+     if (fieldInfo != null) {
+       response.fieldInfo = fieldInfo;
+       return response;
+@@ -125,19 +131,22 @@ public SchemaListCopyFieldsResponse listCopyFieldsBySource(String sourceField) {
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaListDynamicFieldsResponse listDynamicFields() {
++  public SchemaListDynamicFieldsResponse listDynamicFields(
++      Boolean includeMetadata, Boolean showSolrMetadata) {
+     SchemaListDynamicFieldsResponse response =
+         instantiateJerseyResponse(SchemaListDynamicFieldsResponse.class);
+     final String realName = "dynamicfields";
+ 
+-    response.dynamicFields = listAllFieldsOfType(realName, params);
++    response.dynamicFields =
++        listAllFieldsOfType(realName, withMetadataArgs(includeMetadata, showSolrMetadata));
+ 
+     return response;
+   }
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(String dynamicFieldName) {
++  public SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(
++      String dynamicFieldName, Boolean includeMetadata, Boolean showSolrMetadata) {
+     if (dynamicFieldName == null) {
+       throw new SolrException(
+           SolrException.ErrorCode.BAD_REQUEST, "Dynamic field name must not be null");
+@@ -147,7 +156,8 @@ public SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(String dynamicField
+     final String realName = "dynamicfields";
+ 
+     SimpleOrderedMap<Object> dynamicFieldInfo =
+-        retrieveFieldInfoOfType(realName, dynamicFieldName, params);
++        retrieveFieldInfoOfType(
++            realName, dynamicFieldName, withMetadataArgs(includeMetadata, showSolrMetadata));
+     if (dynamicFieldInfo != null) {
+       response.dynamicFieldInfo = dynamicFieldInfo;
+       return response;
+@@ -158,19 +168,22 @@ public SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(String dynamicField
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaListFieldTypesResponse listSchemaFieldTypes() {
++  public SchemaListFieldTypesResponse listSchemaFieldTypes(
++      Boolean includeMetadata, Boolean showSolrMetadata) {
+     SchemaListFieldTypesResponse response =
+         instantiateJerseyResponse(SchemaListFieldTypesResponse.class);
+     final String realName = "fieldtypes";
+ 
+-    response.fieldTypes = listAllFieldsOfType(realName, params);
++    response.fieldTypes =
++        listAllFieldsOfType(realName, withMetadataArgs(includeMetadata, showSolrMetadata));
+ 
+     return response;
+   }
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaGetFieldTypeInfoResponse getFieldTypeInfo(String fieldTypeName) {
++  public SchemaGetFieldTypeInfoResponse getFieldTypeInfo(
++      String fieldTypeName, Boolean includeMetadata, Boolean showSolrMetadata) {
+     if (fieldTypeName == null) {
+       throw new SolrException(
+           SolrException.ErrorCode.BAD_REQUEST, "Field type name must not be null");
+@@ -181,7 +194,8 @@ public SchemaGetFieldTypeInfoResponse getFieldTypeInfo(String fieldTypeName) {
+     final String realName = "fieldtypes";
+ 
+     SimpleOrderedMap<Object> fieldTypeInfo =
+-        retrieveFieldInfoOfType(realName, fieldTypeName, params);
++        retrieveFieldInfoOfType(
++            realName, fieldTypeName, withMetadataArgs(includeMetadata, showSolrMetadata));
+     if (fieldTypeInfo != null) {
+       response.fieldTypeInfo = fieldTypeInfo;
+       return response;
+@@ -190,6 +204,24 @@ public SchemaGetFieldTypeInfoResponse getFieldTypeInfo(String fieldTypeName) {
+         SolrException.ErrorCode.NOT_FOUND, "No such field type [" + fieldTypeName + "]");
+   }
+ 
++  /**
++   * Returns {@link #params} with the given metadata arguments, when non-null, taking precedence
++   * over the same-named request parameters.
++   */
++  private SolrParams withMetadataArgs(Boolean includeMetadata, Boolean showSolrMetadata) {
++    if (includeMetadata == null && showSolrMetadata == null) {
++      return params;
++    }
++    final var overrides = new ModifiableSolrParams();
++    if (includeMetadata != null) {
++      overrides.set(SchemaMetadata.INCLUDE_METADATA, includeMetadata);
++    }
++    if (showSolrMetadata != null) {
++      overrides.set(SchemaMetadata.SHOW_SOLR_METADATA, showSolrMetadata);
++    }
++    return SolrParams.wrapDefaults(overrides, params);
++  }
++
+   private List<Object> listAllFieldsOfType(String realName, SolrParams params) {
+     String camelCaseRealName = IndexSchema.nameMapping.get(realName);
+     Map<String, Object> propertyValues = indexSchema.getNamedPropertyValues(realName, params);
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java
+index 3c5a9f0a0de..cebc0383bf2 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java
+@@ -17,6 +17,8 @@
+ 
+ package org.apache.solr.handler.admin.api;
+ 
++import static org.mockito.ArgumentMatchers.argThat;
++import static org.mockito.ArgumentMatchers.eq;
+ import static org.mockito.Mockito.mock;
+ import static org.mockito.Mockito.when;
+ 
+@@ -24,9 +26,11 @@
+ import java.util.List;
+ import java.util.Map;
+ import org.apache.solr.SolrTestCaseJ4;
++import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+ import org.apache.solr.schema.IndexSchema;
++import org.apache.solr.schema.SchemaMetadata;
+ import org.junit.Before;
+ import org.junit.Test;
+ 
+@@ -62,7 +66,7 @@ public void testReliesOnIndexSchemaWhenFetchingAllFields() {
+     when(mockSchema.getNamedPropertyValues("fields", mockParams))
+         .thenReturn(Map.of("fields", mockFieldList));
+ 
+-    final var response = api.listSchemaFields();
++    final var response = api.listSchemaFields(null, null);
+ 
+     assertNotNull(response);
+     assertCorrectListFields(response.fields);
+@@ -73,7 +77,7 @@ public void testReliesOnIndexSchemaWhenFetchingSpecificField() {
+     when(mockSchema.getNamedPropertyValues("fields", mockParams))
+         .thenReturn(Map.of("fields", mockFieldList));
+ 
+-    final var response = api.getFieldInfo("id");
++    final var response = api.getFieldInfo("id", null, null);
+ 
+     assertNotNull(response);
+     assertCorrectField((SimpleOrderedMap<?>) response.fieldInfo);
+@@ -95,7 +99,7 @@ public void testReliesOnIndexSchemaWhenFetchingDynamicFields() {
+     when(mockSchema.getNamedPropertyValues("dynamicfields", mockParams))
+         .thenReturn(Map.of("dynamicFields", mockFieldList));
+ 
+-    final var response = api.listDynamicFields();
++    final var response = api.listDynamicFields(null, null);
+ 
+     assertNotNull(response);
+     assertCorrectListFields(response.dynamicFields);
+@@ -106,7 +110,7 @@ public void testReliesOnIndexSchemaWhenFetchingSpecificDynamicField() {
+     when(mockSchema.getNamedPropertyValues("dynamicfields", mockParams))
+         .thenReturn(Map.of("dynamicFields", mockFieldList));
+ 
+-    final var response = api.getDynamicFieldInfo("id");
++    final var response = api.getDynamicFieldInfo("id", null, null);
+ 
+     assertNotNull(response);
+     assertCorrectField((SimpleOrderedMap<?>) response.dynamicFieldInfo);
+@@ -117,7 +121,7 @@ public void testReliesOnIndexSchemaWhenFetchingFieldTypes() {
+     when(mockSchema.getNamedPropertyValues("fieldtypes", mockParams))
+         .thenReturn(Map.of("fieldTypes", mockFieldList));
+ 
+-    final var response = api.listSchemaFieldTypes();
++    final var response = api.listSchemaFieldTypes(null, null);
+ 
+     assertNotNull(response);
+     assertCorrectListFields(response.fieldTypes);
+@@ -128,12 +132,42 @@ public void testReliesOnIndexSchemaWhenFetchingSpecificFieldType() {
+     when(mockSchema.getNamedPropertyValues("fieldtypes", mockParams))
+         .thenReturn(Map.of("fieldTypes", mockFieldList));
+ 
+-    final var response = api.getFieldTypeInfo("id");
++    final var response = api.getFieldTypeInfo("id", null, null);
+ 
+     assertNotNull(response);
+     assertCorrectField((SimpleOrderedMap) response.fieldTypeInfo);
+   }
+ 
++  @Test
++  public void testMetadataArgumentsOverrideRequestParams() {
++    final var requestParams = new ModifiableSolrParams();
++    requestParams.set(SchemaMetadata.INCLUDE_METADATA, false);
++    final var apiWithRealParams = new GetSchemaField(mockSchema, requestParams);
++    when(mockSchema.getNamedPropertyValues(
++            eq("fields"),
++            argThat(
++                p ->
++                    p.getBool(SchemaMetadata.INCLUDE_METADATA, false)
++                        && p.getBool(SchemaMetadata.SHOW_SOLR_METADATA, false))))
++        .thenReturn(Map.of("fields", mockFieldList));
++
++    assertCorrectListFields(apiWithRealParams.listSchemaFields(true, true).fields);
++    assertCorrectField(
++        (SimpleOrderedMap<?>) apiWithRealParams.getFieldInfo("id", true, true).fieldInfo);
++  }
++
++  @Test
++  public void testMetadataArgumentsFallBackToRequestParams() {
++    final var requestParams = new ModifiableSolrParams();
++    requestParams.set(SchemaMetadata.INCLUDE_METADATA, true);
++    final var apiWithRealParams = new GetSchemaField(mockSchema, requestParams);
++    when(mockSchema.getNamedPropertyValues(
++            eq("fieldtypes"), argThat(p -> p.getBool(SchemaMetadata.INCLUDE_METADATA, false))))
++        .thenReturn(Map.of("fieldTypes", mockFieldList));
++
++    assertCorrectListFields(apiWithRealParams.listSchemaFieldTypes(null, null).fieldTypes);
++  }
++
+   private void assertCorrectListFields(List<Object> responseFields) {
+     assertNotNull(responseFields);
+ 
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/V2SchemaFieldMetadataApiTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/V2SchemaFieldMetadataApiTest.java
+new file mode 100644
+index 00000000000..9f47856b68d
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/V2SchemaFieldMetadataApiTest.java
+@@ -0,0 +1,111 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.handler.admin.api;
++
++import static org.apache.solr.core.CoreContainer.ALLOW_PATHS_SYSPROP;
++
++import java.util.List;
++import java.util.Map;
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.client.api.model.IndexType;
++import org.apache.solr.client.solrj.SolrClient;
++import org.apache.solr.client.solrj.request.SchemaApi;
++import org.apache.solr.common.util.EnvUtils;
++import org.apache.solr.util.ExternalPaths;
++import org.apache.solr.util.SolrJettyTestRule;
++import org.junit.BeforeClass;
++import org.junit.ClassRule;
++import org.junit.Test;
++
++/**
++ * Tests the metadata parameters of the v2 field, dynamic field and field type reads, through the
++ * SolrJ request classes generated from their OpenAPI spec.
++ */
++public class V2SchemaFieldMetadataApiTest extends SolrTestCase {
++
++  private static final String COLLECTION = "v2SchemaFieldMetadata";
++
++  @ClassRule public static SolrJettyTestRule solrTestRule = new SolrJettyTestRule();
++
++  @BeforeClass
++  public static void setupSolr() throws Exception {
++    EnvUtils.setProperty(
++        ALLOW_PATHS_SYSPROP, ExternalPaths.SERVER_HOME.toAbsolutePath().toString());
++    solrTestRule.startSolr();
++    solrTestRule.newCollection(COLLECTION).withConfigSet(ExternalPaths.DEFAULT_CONFIGSET).create();
++  }
++
++  private static SolrClient client() {
++    return solrTestRule.getSolrClient();
++  }
++
++  private static Map<?, ?> meta(Object item) {
++    return (Map<?, ?>) ((Map<?, ?>) item).get("meta");
++  }
++
++  private static Object named(List<Object> items, String name) {
++    return items.stream()
++        .filter(item -> name.equals(((Map<?, ?>) item).get("name")))
++        .findFirst()
++        .orElseThrow();
++  }
++
++  @Test
++  public void testFieldReads() throws Exception {
++    var request = new SchemaApi.GetFieldInfo(IndexType.CORE, COLLECTION, "id");
++    assertNull("no metadata by default", meta(request.process(client()).fieldInfo));
++
++    request.setIncludeMetadata(true);
++    Map<?, ?> meta = meta(request.process(client()).fieldInfo);
++    assertNotNull(meta.get("dc:description"));
++    assertNull("solr: keys need showSolrMetadata", meta.get("solr:role"));
++
++    request.setShowSolrMetadata(true);
++    assertNotNull(meta(request.process(client()).fieldInfo).get("solr:role"));
++
++    var list = new SchemaApi.ListSchemaFields(IndexType.CORE, COLLECTION);
++    assertNull(meta(named(list.process(client()).fields, "id")));
++    list.setIncludeMetadata(true);
++    assertNotNull(meta(named(list.process(client()).fields, "id")).get("dc:description"));
++  }
++
++  @Test
++  public void testDynamicFieldReads() throws Exception {
++    var request = new SchemaApi.GetDynamicFieldInfo(IndexType.CORE, COLLECTION, "*_s");
++    assertNull(meta(request.process(client()).dynamicFieldInfo));
++    request.setIncludeMetadata(true);
++    assertNotNull(meta(request.process(client()).dynamicFieldInfo).get("dc:description"));
++
++    var list = new SchemaApi.ListDynamicFields(IndexType.CORE, COLLECTION);
++    assertNull(meta(named(list.process(client()).dynamicFields, "*_s")));
++    list.setIncludeMetadata(true);
++    assertNotNull(meta(named(list.process(client()).dynamicFields, "*_s")).get("dc:description"));
++  }
++
++  @Test
++  public void testFieldTypeReads() throws Exception {
++    var request = new SchemaApi.GetFieldTypeInfo(IndexType.CORE, COLLECTION, "string");
++    assertNull(meta(request.process(client()).fieldTypeInfo));
++    request.setIncludeMetadata(true);
++    assertNotNull(meta(request.process(client()).fieldTypeInfo).get("dc:description"));
++
++    var list = new SchemaApi.ListSchemaFieldTypes(IndexType.CORE, COLLECTION);
++    assertNull(meta(named(list.process(client()).fieldTypes, "string")));
++    list.setIncludeMetadata(true);
++    assertNotNull(meta(named(list.process(client()).fieldTypes, "string")).get("dc:description"));
++  }
++}
