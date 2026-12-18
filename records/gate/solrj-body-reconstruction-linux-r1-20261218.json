@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 106879d20323d38d9f74262fbd372d82169a72b2 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:solrj:test --tests 'org.apache.solr.client.solrj.request.UpdateBodyReconstructionTest' -Ptests.seed=AC04756118EE9E42",
+    "./gradlew :solr:solrj:test --tests 'org.apache.solr.client.solrj.request.UpdateBodyReconstructionTest' -Ptests.seed=BB0CB6C97FF4741 -Ptests.iters=5",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T19:29:35Z",
+  "environment": "Linux, JDK 21, clean isolated checkout, real loopback networking; Cloud cases require embedded ZooKeeper and multiple local nodes.",
+  "id": "solrj-body-reconstruction-linux-r1-20261218",
+  "job": "solrj-body-reconstruction-linux-r1-20261218",
+  "origin": "solrj-request-replay-contract-dev-r1-20261218",
+  "phase": "independent diagnostic batch",
+  "requirements": [
+    "Run all four methods once and five times under the specified seeds. Report each method, skips, full stack, byte lengths and IDs. Distinguish compilation/setup failures from observed differences in serialization.",
+    "Compare built-in writers on a materialized mixed update, a consumed iterator, wrapped string versus one-shot streaming writer, and a custom writer with materialized documents. These are body-reconstruction controls, not evidence of safe execution after possible server application.",
+    "The requested policy matrix, version semantics, intervening-writer cases and transport/Cloud integration are not established by this head; report them as out of scope for this diagnostic job.",
+    "Before starting, verify exact git head and a clean isolated checkout, JDK 21, loopback capability, prior executors stopped and host build locks free. Serialize builds; claim and heartbeat at each leg. Record preflight, host, versions, exact commands, working directory, timestamps, exits, source status and head.",
+    "After every invocation and before the next, preserve fresh full stdout/stderr, per-test OUTPUT files and JUnit XML in a unique per-leg directory. Archive partial evidence even on failure, produce SHA-256 manifest, push to a task-owned fork evidence branch, verify the full remote commit and paths, and cite it in a per-command receipt and report. Explicitly list missing artifacts and unrun cases.",
+    "Never change source or assertions during a gate. A required source or formatter repair needs a newly pushed head and replacement gate. Report unexpected behavior rather than treating an infrastructure failure as a successful negative proof."
+  ],
+  "source": {
+    "branch": "solrj-request-replay-contract-probes-r1",
+    "head": "106879d20323d38d9f74262fbd372d82169a72b2",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
