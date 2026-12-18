@@ -1,0 +1,36 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 14abad327ca489e571be808cda74cee8b1e0fb7f && test -z \"$(git status --porcelain)\"",
+    "git diff --stat 58394005b2cb595be3d4df1e22855ba4ccf7d476 HEAD && git diff --name-only 58394005b2cb595be3d4df1e22855ba4ccf7d476 HEAD",
+    "java -version",
+    "./gradlew :solr:core:test --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest' -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=100",
+    "git fetch origin solrj-request-replay-policy",
+    "test \"$(git rev-parse FETCH_HEAD)\" = f2aa3d0e82dfb569999ecfe010cc371f521f9a83",
+    "test ! -e ../solrj-observation-candidate-20261218 && git worktree add --detach ../solrj-observation-candidate-20261218 f2aa3d0e82dfb569999ecfe010cc371f521f9a83",
+    "git -C ../solrj-observation-candidate-20261218 rev-parse HEAD && git -C ../solrj-observation-candidate-20261218 status --porcelain",
+    "git show 14abad327ca489e571be808cda74cee8b1e0fb7f:solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java > ../solrj-observation-candidate-20261218/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java",
+    "cmp <(git show 14abad327ca489e571be808cda74cee8b1e0fb7f:solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java) ../solrj-observation-candidate-20261218/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java && sha256sum ../solrj-observation-candidate-20261218/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java && git -C ../solrj-observation-candidate-20261218 diff --stat && git -C ../solrj-observation-candidate-20261218 status --short",
+    "(cd ../solrj-observation-candidate-20261218 && ./gradlew :solr:core:test --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest' -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=100)",
+    "git -C ../solrj-observation-candidate-20261218 diff -- solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java && git -C ../solrj-observation-candidate-20261218 status --short && git status --porcelain"
+  ],
+  "created_utc": "2026-12-18T17:20:00Z",
+  "environment": "Linux, JDK 21, embedded ZooKeeper and real loopback SolrCloud servers. Check other executors and host locks; serialize with existing jobs. Do not assume a report, lease expiry, or release proves a previous process stopped. Each test run must finish before starting the next. Do not repair or modify production sources.",
+  "id": "solrj-multishard-observation-linux-r2-20261218",
+  "job": "solrj-multishard-observation-linux-r2-20261218",
+  "phase": "two-shard observation r2",
+  "requirements": [
+    "This is an observation job, not a production gate. A baseline test assertion failure may be the expected evidence; preserve it and continue to the candidate leg. A compile, setup, timeout, missing test, wrong value shape, or assertion before ROUTE_OBSERVATION, SINGLE_OBSERVATION or COMMIT_OBSERVATION is inconclusive for that cell. Do not alter fixed-head source to make tests pass.",
+    "The first checkout is the exact test-only branch: confirm its only change from the listed base is the named CloudRoutedUpdateRetryTest. Run all eight methods, including sequential and parallel UNSENT, INVALID_STATE and 503 route failures, single-route unsent control, and post-route commit failure. Report per method whether observation was reached; capture routed IDs and shard mapping, initial counters (zero in test setup), final counters, successful and failed route attempts, exception chain, test result, and skipped/unrun cells. A real two-shard SolrCloud applies writes; failures are deterministically injected at the LB boundary, not actual network cuts.",
+    "Copy only the diagnostic test from the exact test-only source commit onto the exact candidate production head in a separate disposable worktree. Verify byte-for-byte comparison and show status/diff; only that test file may differ from the candidate head. Run the identical eight tests and preserve the test replacement diff. Report candidate production SHA AND copied diagnostic test SHA; this is a mixed-head diagnostic and cannot stand in for an exact-head production gate.",
+    "Capture fresh full stdout/stderr and JUnit XML with embedded output, exact commands, working directories, start/end timestamps, exit codes, test counts and skips independently for both runs before outputs can be overwritten. Preserve failures and partial output even if a setup step fails. Publish to a uniquely named fork evidence branch, record the full remote commit, exact paths and SHA-256 manifest, and post the canonical receipt with a leg for each command and a report summarizing each observation. Heartbeat at each leg.",
+    "Interpret each failure according to the actual persisted value and attempts. Test output proves behavior under injected route failures, not the frequency of real network failures, the delivery of the original CI request, or a universal exactly-once guarantee. Do not infer a candidate fix for the HTTP/2 closed-channel race. No tidy or full build is requested for this diagnostic."
+  ],
+  "source": {
+    "branch": "solrj-multishard-observation",
+    "head": "14abad327ca489e571be808cda74cee8b1e0fb7f",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
