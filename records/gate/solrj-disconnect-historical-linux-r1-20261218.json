@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "cba5ce4c22eea69b2452387b108a73e5a7edebf3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 68db8ae6336e7926b160da34440ca5b79ac5a283 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:solrj-jetty:test --tests 'org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testUncutIncrementControl' --tests 'org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testAppliedIncrementThenResponseLost' --tests 'org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testFreshConnectionRefusedBeforeSend' -Ptests.seed=AC04756118EE9E42",
+    "./gradlew :solr:solrj-jetty:test --tests 'org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testAbruptProxyCloseSampling' -Ptests.seed=AC04756118EE9E42",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T19:31:37Z",
+  "environment": "Linux, JDK 21, clean isolated checkout, real loopback networking; Cloud cases require embedded ZooKeeper and multiple local nodes.",
+  "id": "solrj-disconnect-historical-linux-r1-20261218",
+  "job": "solrj-disconnect-historical-linux-r1-20261218",
+  "origin": "solrj-disconnect-delivery-dev-r1-20261218",
+  "phase": "independent diagnostic batch",
+  "requirements": [
+    "Compare with solrj-disconnect-sampling-linux-r1-20261218. The test blob is 2294a620f549ab8d8a22378abd59539781985326 on both heads; verify it and record hashes. Bases differ. Record the runtime and instrumentation differences and do not infer identical environment.",
+    "Run three controls and the 200 immediate, 200 delayed and 30 uncut rounds; preserve per-ID callback events, HTTP version, exception stacks, attempts, pre-replay RTG and exact actual counts. An early abort, timeout, compilation or setup failure is inconclusive, not a historical reproduction.",
+    "This sample alone does not establish a real interleaving with a pending commit callback after application. Report whether the reported closed-channel outcome occurs without treating absence as impossibility.",
+    "Before starting, verify exact git head and a clean isolated checkout, JDK 21, loopback capability, prior executors stopped and host build locks free. Serialize builds; claim and heartbeat at each leg. Record preflight, host, versions, exact commands, working directory, timestamps, exits, source status and head.",
+    "After every invocation and before the next, preserve fresh full stdout/stderr, per-test OUTPUT files and JUnit XML in a unique per-leg directory. Archive partial evidence even on failure, produce SHA-256 manifest, push to a task-owned fork evidence branch, verify the full remote commit and paths, and cite it in a per-command receipt and report. Explicitly list missing artifacts and unrun cases.",
+    "Never change source or assertions during a gate. A required source or formatter repair needs a newly pushed head and replacement gate. Report unexpected behavior rather than treating an infrastructure failure as a successful negative proof."
+  ],
+  "source": {
+    "branch": "solrj-disconnect-delivery-historical-r1",
+    "head": "68db8ae6336e7926b160da34440ca5b79ac5a283",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
