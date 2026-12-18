@@ -1,0 +1,37 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 0bc0f16823acf220ad8880c9a692f06c6c41c212 && test -z \"$(git status --porcelain)\"",
+    "java -version",
+    "./gradlew :solr:solrj-jetty:test --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testProbeExistenceVersionIncrementReplay' --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testProbeNoConstraintIncrementReplay' --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testProbeCreateIfAbsentVersionReplay' --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testProbeExactVersionWithSuppressedConflict' -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=100",
+    "git fetch origin solr-18341-submit",
+    "test \"$(git rev-parse FETCH_HEAD)\" = 458b098719d7ac988c47942eee05dbc2a83e7707",
+    "test ! -e ../solrj-version-policy-old-20261218 && git worktree add --detach ../solrj-version-policy-old-20261218 458b098719d7ac988c47942eee05dbc2a83e7707",
+    "git show 0bc0f16823acf220ad8880c9a692f06c6c41c212:solr/solrj/src/test/org/apache/solr/client/solrj/request/SolrRequestVersionClassificationEvidenceTest.java > ../solrj-version-policy-old-20261218/solr/solrj/src/test/org/apache/solr/client/solrj/request/SolrRequestVersionClassificationEvidenceTest.java",
+    "git -C ../solrj-version-policy-old-20261218 rev-parse HEAD && git -C ../solrj-version-policy-old-20261218 status --short && sha256sum ../solrj-version-policy-old-20261218/solr/solrj/src/test/org/apache/solr/client/solrj/request/SolrRequestVersionClassificationEvidenceTest.java",
+    "(cd ../solrj-version-policy-old-20261218 && ./gradlew :solr:solrj:test --tests 'org.apache.solr.client.solrj.request.SolrRequestVersionClassificationEvidenceTest' -Ptests.seed=AC04756118EE9E42)"
+  ],
+  "created_utc": "2026-12-18T16:36:00Z",
+  "environment": "Linux, JDK 21, isolated source and build outputs. Separate exact historical checkout for the classifier only.",
+  "id": "solrj-map-version-conditions-linux-r3-20261218",
+  "job": "solrj-map-version-conditions-linux-r3-20261218",
+  "origin": "solrj-map-update-semantics-linux-r2-20261218",
+  "phase": "version conditions evidence r3",
+  "requirements": [
+    "Evidence gathering only; the Windows/design owner decides policy and fixes. Do not alter production source or assertions, repair tests, stop other workers, or publish upstream. Report compile/setup/assertion failures and unrun cells.",
+    "Use Linux and JDK 21, clean isolated build outputs, and check host locks and active executors before running. Serialize with existing work on a shared host. A claim, release, report or expired lease is not evidence a process stopped. Heartbeat each leg.",
+    "Preserve exact commands, working directories, timestamps, environment, seed, exits, complete stdout and stderr for all legs; for each test leg additionally preserve fresh full JUnit XML with embedded output, method counts and skips. JUnit is not applicable to preflight, git, version or copy commands. Publish raw files and SHA-256 manifest on a unique fork evidence branch, verify remote commit and paths, and post the canonical receipt. Preserve partial evidence on any failure.",
+    "Run all four standalone-server tests together. Report initial/final counter, response or exception and status for each version 1 increment, version 0 increment, version -1 create-only add, and exact-version increment with failOnVersionConflicts=false. Report all four methods and any unrun or skipped cell. These deliberately repeated operations contain no transport fault or SolrCloud failover.",
+    "The historical classifier leg uses a separate disposable detached checkout at the exact historical full head. Copy only the one named diagnostic test from the stated diagnostic commit, confirm its hash and old checkout status, and run only that test. It prints the legacy classifier result for atomic increments at -1, 0, 1 and 2. This does not test or characterize the current candidate. Do not copy test code into the fixed checkout.",
+    "Distinguish observed classifier output from observed server effects and from policy conclusions. If a command, method, response, count or assertion differs, publish what happened; do not infer a negative or positive result from an unrun test.",
+    "The r2 counter reader accepts the scalar or collection response form but requires exactly one numeric value and the unchanged expected counter. This avoids assuming the response shape reported in a different failing core test; inspect raw values and do not hide multiple values.",
+    "The sibling HTTP2 diagnostic previously failed compileTestJava on numeric SolrInputDocument varargs; this r3 uses addField for numeric counter values. Compile and run as-is, and report any remaining compile failure or unrun cells without repair."
+  ],
+  "source": {
+    "branch": "solrj-version-condition-evidence-r3",
+    "head": "0bc0f16823acf220ad8880c9a692f06c6c41c212",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
