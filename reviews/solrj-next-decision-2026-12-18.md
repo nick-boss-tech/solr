@@ -1,0 +1,139 @@
+# SolrJ retry investigation: next decision and discriminating evidence
+
+Status: design investigation, not a validated production fix. Source review uses
+base `58394005b2cb595be3d4df1e22855ba4ccf7d476`, experimental candidate
+`f2aa3d0e82dfb569999ecfe010cc371f521f9a83`, and the live transport PR head
+`84ebe75e482516bfda9ef4a39fa09340e79086fe` as read on 2026-12-18. The
+[evidence assessment](solrj-gate-evidence-assessment-2026-12-18.md) records
+previous gate limits and links to the raw logs. This note supersedes the old
+internals map's statement that version-condition jobs had not yet run.
+
+## The concrete risk
+
+SolrJ's Cloud client can split one update into shard requests and then do a
+separate non-routable operation, such as a commit. A failure reported for one
+route is not a delivery result for all the other routes. In the pinned base,
+`directUpdate` collects parallel futures, or stops sequential processing on an
+exception; its caller can retry the original request on a communication
+failure or 503. Separately it may retry on an invalid-state or 404 result.
+Source reading establishes that the replay path exists, subject to actual
+exception shape, routing and state. It does not by itself establish a duplicate
+in a live execution or how frequently users encounter it.
+
+The consequence can be a repeated atomic increment on a shard that already
+completed. A failure of a later commit can create the same *scope mismatch* even
+with one update route: the commit's failed endpoint attempt is not proof that
+the earlier update was unsent. An ordinary full-document replacement has a
+different tradeoff: the Solr consistency guide permits retry under a
+last-write-wins model while acknowledging a concurrent write may be overwritten.
+Neither case is a transaction across shards.
+
+Separately, Isaric's [proxy experiment](https://github.com/apache/solr/pull/5098#issuecomment-7833242264)
+observed an HTTP/2 closed-channel error with the second document absent in
+33 of 200 rounds. The request-commit callback is a client-side signal, not a
+server application acknowledgment. A known-uncommitted attempt and an
+ambiguous committed attempt must be distinguished; an exception's stack alone
+does not establish which side of server application it occurred on. The
+recovery log we received reproduces the same exception shape on a routed
+request, but did not check the original failed update with real-time get.
+
+## Current code and coordination
+
+The open [transport classification PR](https://github.com/apache/solr/pull/4829)
+at the head above has `mayReplay = non-update || wasRequestUnsent(exc)` in
+the outer Cloud retry. Its cause-chain predicate can describe one failed route
+without proving another route did not apply. The PR leaves the INVALID_STATE /
+404 retry separately in place. Our [existing public follow-up](https://github.com/apache/solr/pull/4829#issuecomment-5920255594)
+already raised the multi-route issue and said we would hold overlapping policy
+work. No additional public communication has been authorized here.
+
+The `f2aa...` candidate is an experiment, not a recommended upstream patch. It
+guards known multi-route and post-route failures against whole-request replay,
+adds an opt-in ambiguous retry, and preserves some single-route unsent retries.
+Its integration run failed in the test counter reader before 10 important
+assertions; it has no complete green gate. It also infers a replayable body
+for an `UpdateRequest` without a document iterator, which is not proof that a
+custom request writer can recreate bytes or side effects. Its INVALID_STATE /
+404 handling and parallel error aggregation deserve independent review. Do
+not merge this branch into the other contributor's PR or present it as proven.
+
+The historical [SOLR-18341](https://issues.apache.org/jira/browse/SOLR-18341)
+classifier considered `_version_ > 0` guarded. Code treats version 1 as
+existence-only, so repeating an atomic increment can pass twice. The worker
+reported four server-version probes and one old-classifier probe green; their
+console summaries and checksums were recovered, but the canonical receipt,
+per-case output, fresh XML and full preflight are still missing. If the named
+tests ran as reported, they support the version-1 counterexample; they do not
+show that the current candidate uses that classifier.
+
+## Recommendation to develop, not yet a final design
+
+1. Preserve transport classification as an endpoint-local fact. Use a
+   genuinely unsent indication to fail over a reconstructible individual
+   route at the load-balancer boundary. Do not turn one route's exception
+   into proof that an entire split update was unsent.
+2. Audit every outer whole-request retry branch, including communication,
+   503, INVALID_STATE, 404, sequential and parallel aggregation, and the
+   post-route phase. A conservative first safety option is to return partial
+   failure rather than automatically replay an update when another route may
+   have completed. This changes existing availability behavior and needs a
+   maintainer decision and compatibility discussion; it is not a claim that
+   the old implementation always duplicates.
+3. A more available option is retrying only a specifically identified failed
+   route when non-delivery and body reconstruction are proven. That requires
+   retaining route outcomes, handling concurrent in-flight routes, preserving
+   error semantics and considering post-route operations. It is development
+   work, not just a flag or an exception-type switch.
+4. Keep ambiguous replay policy separate. Automatic replay of documented
+   last-write-wins updates, explicit opt-in/opt-out, and conservative failure
+   each have usability and compatibility costs. Examine document content,
+   `overwrite=false`, delete-by-query, custom processors, intervening writers,
+   mixed requests and streaming writers before proposing a default. Exact
+   versions greater than one can reject replay but may produce a conflict;
+   suppressed conflicts can conceal a rejected operation. Version 1 alone is
+   not an exact-match guard. No client-only policy supplies exactly-once
+   semantics for arbitrary updates.
+5. Investigate whether Jetty offers a documented per-stream refusal signal
+   for this exact race. Do not treat GOAWAY, EOF, or every closed channel as
+   proof of non-delivery. Even a sound signal only applies to its own stream.
+
+## Next measurement and what it can decide
+
+The diagnostic branch `solrj-multishard-observation` head
+`7d3e421ad37d6a10421d4212091d405c1d6b3058` adds one test file to the pinned
+base. It uses two real SolrCloud shards and injects route or post-route
+failures at the LB boundary after an actual successful write. The counter
+reader accepts a one-element collection and asserts it contains one number;
+it prints IDs, shard mapping, values, attempts and exception before the route
+safety assertions. This addresses the known gate failure and makes unexpected
+results observable. It has not been compiled or run on Windows.
+
+The [Linux assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-multishard-observation-linux-r1-20261218.json)
+runs the same eight tests on that base and on the experimental production head
+with the diagnostic file copied in, recording the mixed-head status. It
+includes parallel and sequential route failures, INVALID_STATE and 503,
+single-route unsent control, and failed commit after update. Baseline failures
+are possible observations, not an automatic gate failure. If the base repeats
+the increment, record exact attempts and final values and identify the retry
+branch responsible. If it does not, inspect the exception and path before
+claiming the risk is absent. If the candidate differs, verify that it still
+preserves the control, then review the implementation and compatibility; this
+comparison is not the candidate's exact-head production gate. Independent
+fresh logs, XML and hashes are required.
+
+The current real-network response-loss task did not select a test, and the
+earlier HTTP/2 diagnostic did not compile. A second deliberately controlled
+transport experiment still needs development: (a) a definitely unsent
+control and (b) a server-applied update followed by response loss, each with
+client callback timeline, exception chain, actual attempt count, RTG before
+any replay, and protocol. Compare them with Isaric's loop; do not assign a
+worker a stack-only classification question. Add a repeatable one-shot body
+control and route/commit ordering checks where they can discriminate a design.
+These are separate from the two-shard injected-failure measurement.
+
+Once the transport PR settles, reconcile its actual head and scope, then build
+the smallest compatible follow-up rather than a second competing retry stack.
+Before offering any production patch, run explicit negative proof on the base,
+positive proof at the exact candidate head, and a test or mutation that shows
+the protection would fail if removed. A maintainer should decide the default
+ambiguous-update contract and acceptable retry/availability tradeoff.
