@@ -1,0 +1,22 @@
+https://issues.apache.org/jira/browse/SOLR-18561
+
+# Description
+
+🤖 Follow-up to #5190. Removing the experimental notice from the CLI page generator left an extra blank line under the title of every committed page in `pages/cli/`. `checkCliDocsUpToDate` collapses runs of blank lines before comparing, so it never flagged this. As a result, any PR that runs `generateCliDocs` (e.g. #5522) rewrites all ~42 pages, and merging `main` back into a branch brings the line back.
+
+# Solution
+
+🤖 Regenerate the pages, which removes the extra blank line. Stop collapsing blank lines in `normalizeCliDoc`, so `checkCliDocsUpToDate` now fails on drift like this instead of hiding it. The task's error message already says to regenerate after a picocli upgrade, which covers the case the collapsing was meant to handle.
+
+# Tests
+
+🤖 With only the `normalizeCliDoc` change, `checkCliDocsUpToDate` failed on `main` (all pages OUT OF DATE). After running `generateCliDocs` it passes, and `:solr:solr-ref-guide:check` passes. The page diff is blank-line removals only.
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_018RwsEiU2Qp9kPzoyRoXSkh

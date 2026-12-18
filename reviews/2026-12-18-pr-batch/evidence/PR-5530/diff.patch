@@ -1,0 +1,527 @@
+diff --git a/solr/solr-ref-guide/build.gradle b/solr/solr-ref-guide/build.gradle
+index e7d13cb1075a..2f5c2c0f0a81 100644
+--- a/solr/solr-ref-guide/build.gradle
++++ b/solr/solr-ref-guide/build.gradle
+@@ -672,15 +672,14 @@ Set<String> extractRequiredTokens(String synopsis, java.util.regex.Pattern patte
+ // truth instead of reaching into the CommandSpec.
+ // See https://github.com/remkop/picocli/issues/2519.
+ // Normalize a generated CLI page before comparing committed vs freshly generated content.
+-// Absorbs cosmetic churn (line endings, trailing whitespace, blank-line runs and the
+-// generator's tag comments) so that a picocli upgrade does not fail `check` repo-wide
+-// for a purely presentational difference.
++// Absorbs line endings, trailing whitespace and the generator's tag comments. Blank lines
++// are compared exactly, so a hand-edit that leaves an extra one fails `check` instead of
++// being silently rewritten by the next `generateCliDocs` run.
+ String normalizeCliDoc(String content) {
+   return content
+     .replace('\r\n', '\n')
+     .replaceAll(/(?m)^\/\/ (tag|end)::picocli-generated-[^\n]*$/, '')
+     .replaceAll(/(?m)[ \t]+$/, '')
+-    .replaceAll(/\n{3,}/, '\n\n')
+     .trim()
+ }
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-api.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-api.adoc
+index 7b133ca1275d..0150470816b6 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-api.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-api.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr api
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-assert.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-assert.adoc
+index 6261be663d1b..6686bd6ac2ad 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-assert.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-assert.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr assert
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-auth.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-auth.adoc
+index bb246e623398..d3a7a0cc79cb 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-auth.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-auth.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr auth
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-cluster.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-cluster.adoc
+index 7cf7e7ffe0f1..9499f26d86c4 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-cluster.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-cluster.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr cluster
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-config.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-config.adoc
+index dd74fe1c5e8d..413e3301a6f5 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-config.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-config.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr config
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-create.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-create.adoc
+index 90d2cad04fac..ac9526e2863d 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-create.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-create.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr create
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-delete.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-delete.adoc
+index ec5d9640ce70..e9ae4d0fb848 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-delete.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-delete.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr delete
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-export.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-export.adoc
+index d57131afdcf5..0928d0701918 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-export.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-export.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr export
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-healthcheck.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-healthcheck.adoc
+index a2c886e9822b..52b43177c740 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-healthcheck.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-healthcheck.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr healthcheck
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-add-key.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-add-key.adoc
+index ef84b52e28d8..f210a7574bd2 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-add-key.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-add-key.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr package add-key
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-add-repo.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-add-repo.adoc
+index a5a15d844115..2cd52a7fdd89 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-add-repo.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-add-repo.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr package add-repo
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-deploy.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-deploy.adoc
+index 31e6ba15a03f..1a4fb6bd5d0a 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-deploy.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-deploy.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr package deploy
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-install.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-install.adoc
+index 597a690c1f09..58fb270df00d 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-install.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-install.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr package install
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-available.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-available.adoc
+index 6b69d9ce4023..09fcb0e9ea1a 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-available.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-available.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr package list-available
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-deployed.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-deployed.adoc
+index 88fa0bc4dd8a..c2ded5d279cc 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-deployed.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-deployed.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr package list-deployed
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-installed.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-installed.adoc
+index 71370549dcda..ae966f7fe7e1 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-installed.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-list-installed.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr package list-installed
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-undeploy.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-undeploy.adoc
+index a45d356e5737..b8b2f5780bcd 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-undeploy.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-undeploy.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr package undeploy
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-uninstall.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-uninstall.adoc
+index 79ba6db6e1ae..b0bbfa94bb5b 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-uninstall.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package-uninstall.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr package uninstall
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package.adoc
+index 3c2b87fb8158..82e24206d73b 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-package.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr package
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-post.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-post.adoc
+index 3c978d4054fb..7f70c78d8d9b 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-post.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-post.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr post
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-postlogs.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-postlogs.adoc
+index d32280315f93..72541c621a65 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-postlogs.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-postlogs.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr postlogs
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-restart.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-restart.adoc
+index c0f7edc33ca0..1435bc82c962 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-restart.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-restart.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr restart
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-create.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-create.adoc
+index ab4d5946bfcc..84956497a31a 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-create.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-create.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr snapshot create
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-delete.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-delete.adoc
+index 614e3670ca51..da40b63ca01d 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-delete.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-delete.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr snapshot delete
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-describe.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-describe.adoc
+index 5e132595a394..5174211ec870 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-describe.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-describe.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr snapshot describe
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-export.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-export.adoc
+index e623818dd394..2f7764aeca11 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-export.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-export.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr snapshot export
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-list.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-list.adoc
+index a40e5e098929..67ed012c1b83 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-list.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot-list.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr snapshot list
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot.adoc
+index 32dd76de3132..2153ffcb1c7a 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-snapshot.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr snapshot
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-start.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-start.adoc
+index 0edd47577e09..7f06a6452200 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-start.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-start.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr start
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-status.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-status.adoc
+index c463c593b730..731dff1d6079 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-status.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-status.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr status
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-stop.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-stop.adoc
+index 19451d2e291b..d9eca83b6110 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-stop.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-stop.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr stop
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-stream.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-stream.adoc
+index 290ea3d73847..a38e272777b9 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-stream.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-stream.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr stream
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-version.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-version.adoc
+index 396a50752fe6..edc0e3bea04f 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-version.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-version.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr version
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-cp.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-cp.adoc
+index 8466e00aa4d7..b5494da03e73 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-cp.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-cp.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr zk cp
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-downconfig.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-downconfig.adoc
+index 1dee81d2b053..876d0d50d152 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-downconfig.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-downconfig.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr zk downconfig
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-ls.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-ls.adoc
+index 152ed0d28f3f..6f315c061e97 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-ls.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-ls.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr zk ls
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-mkroot.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-mkroot.adoc
+index 9e43bee4949a..bc4f45fa1f09 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-mkroot.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-mkroot.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr zk mkroot
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-mv.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-mv.adoc
+index 4f9d5acc42f6..9f3159ef0504 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-mv.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-mv.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr zk mv
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-rm.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-rm.adoc
+index 4b317479e353..8e31bf32cafc 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-rm.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-rm.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr zk rm
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-upconfig.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-upconfig.adoc
+index 1f862fbbeea8..7e874d3502b5 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-upconfig.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-upconfig.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr zk upconfig
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-updateacls.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-updateacls.adoc
+index 97dffc798b30..cdd2f43128f4 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-updateacls.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk-updateacls.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr zk updateacls
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk.adoc
+index 87d595782408..a2edb50729bd 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-zk.adoc
+@@ -22,7 +22,6 @@
+ = bin/solr zk
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
