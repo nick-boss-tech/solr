@@ -1,0 +1,37 @@
+https://issues.apache.org/jira/browse/SOLR-18094
+
+🤖 Split out of #2391 to make that PR smaller. These are test-harness fixes only; they also address Windows CATS failures seen on other PRs (e.g. the SslTest suite timeout).
+
+# Description
+
+Three sources of flaky CATS runs, mostly on Windows:
+
+1. **The pre-flight leak check killed another class's nodes.** Before a class starts, the harness kills leftover harness processes on its port block. It matched processes by listening port, so it treated `-e cloud`'s second and third nodes (at +100/+200, outside their class's block) as leftovers and killed them while `ExampleTest` was still using them.
+2. **Gradle retries could never pass.** A test's work directory (`cats-test-output/work/<Class>/<test>`) was never cleaned, so on a retry `keytool -genkeypair` found the first attempt's keystore and failed with "alias already exists".
+3. **SslTest timed out on Windows.** Its tests together take about 270–330s on the Windows runner against `SolrTestCase`'s 300s suite timeout; `testKeystoreReload` alone takes 110–208s. It failed about half the time across recent runs, on several branches.
+
+Also, a failure in a class's setup produced no failure snapshot, which made the above harder to diagnose.
+
+# Solution
+
+1. Each process's command-line marker already names the port block of the class that started it. `CatsSessionRule` now reads the block from the marker (`RunningProcess` gains a `marker` field, filled in by `SolrProgram`) and falls back to the listening ports only when the command line can't be read.
+2. `CliSession.child()` empties the test's work directory before the test starts.
+3. `testKeystoreReload` moves to its own suite, `SslKeystoreReloadTest`, so each suite gets its own 300s. `SslTest.createKeystore` gets a static overload both suites share.
+4. A `@ClassRule` in `SolrCatsTestCase` writes a `<Class>-classMethod` snapshot when class setup fails.
+
+# Tests
+
+- New: `CatsSessionRuleMarkerTest` (marker parsing) and `CliSessionTest.childStartsWithAnEmptyWorkDir`.
+- `./gradlew -p solr/test-framework test --tests "org.apache.solr.cats.*"` passes.
+- `catsTests` for `SslTest`, `SslKeystoreReloadTest` and `ExampleTest` pass locally (macOS).
+- On #2391's branch, Windows CATS has passed with these changes; `SslTest` took about 90s and `SslKeystoreReloadTest` about 175s.
+- `./gradlew check -x test -Pvalidation.errorprone=true` passes.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_018RwsEiU2Qp9kPzoyRoXSkh
