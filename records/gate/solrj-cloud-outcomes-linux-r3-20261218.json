@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "4ddf60e1cf75c8c5b655dd2683ffbaaec546a619",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelTransientFailureDoesNotReplayCompletedShard --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSingleShardUnsentRetryStillSucceeds --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaReusedCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaFreshCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstReusedCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstFreshCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaReusedUncut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaFreshUncut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstReusedUncut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstFreshUncut -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=16 --no-build-cache",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T23:15:26Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated new worktree at full source SHA, writable per-job scratch and real loopback. For resident execution verify iebdev22, tools and mounts first. No dbmaint11 or shared maintenance tree. Allow embedded ZooKeeper, loopback HTTP and local Solr nodes.",
+  "id": "solrj-cloud-outcomes-linux-r3-20261218",
+  "job": "solrj-cloud-outcomes-linux-r3-20261218",
+  "origin": "solrj-cloud-boundary-linux-r2-20261218",
+  "phase": "Cloud outcomes and routing",
+  "requirements": [
+    "The previous 25-test summary cannot distinguish a partial failure from successful selective recovery. Run the 12 named cases once. Retain ROUTE_ATTEMPT, ROUTE_OBSERVATION, ROUTE_THROWABLES where available, stack traces and RECOVERY_OBSERVATION per method. Check caller errors, cause chains, actual endpoint sequence, direct reads and attempt counts. The two transient faults should surface an error with A=1 B=0, one attempt each. A=1 B=1 after only B retries is a separate outcome requiring explanation. A=2 with success is a regression. First-unsent and single-shard controls must recover.",
+    "Record all eight routing combinations separately. The leaderFirst=true arm sets both leader flags. Any-replica tests prefer the follower. Report cut, uncut, fresh and warmed client results and actual targets. A green cut test with caller error does not establish recovery. Do not infer connection reuse solely from client reuse. These are controlled choices, not randomized chaos coverage.",
+    "Check overlapping processes and build locks. Serialize with other Linux work. Claim this job first. Use only the specified full SHA in a clean isolated checkout. Record host, JDK, time, working directory, exact command and status. Heartbeat each leg and every five minutes. Stop on a failed preflight. No edits, upstream writes or Windows Gradle.",
+    "Use separate command arguments and capture separate stdout, stderr, elapsed time and actual exit per command in new scratch paths outside the worktree. Do not reuse the failed batch runner. Record unrun legs as unrun with the reason. Keep no credentials or real request data in artifacts.",
+    "Before any other run, archive fresh module build/test-results/test XML and outputs/OUTPUT-*.txt including passing methods, plus stdout and stderr. Account for each named case, skip, failure and missing signal. Missing per-case artifacts mean incomplete proof even when Gradle succeeds.",
+    "Publish a fresh evidence branch evidence-solrj-cloud-outcomes-linux-r3-20261218 on nick-boss-tech/solr. Verify the immutable artifact paths, full commit SHA and SHA-256 manifest excluding the manifest itself. Post records/receipt/solrj-cloud-outcomes-linux-r3-20261218-receipt.json with head and legs for every command including setup and failures, then records/report/solrj-cloud-outcomes-linux-r3-20261218.json. A report alone does not complete the gate."
+  ],
+  "source": {
+    "branch": "solrj-cloud-replay-boundary-r2",
+    "head": "5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
