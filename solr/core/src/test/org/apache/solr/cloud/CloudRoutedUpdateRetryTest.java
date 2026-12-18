@@ -93,7 +93,8 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
     DocCollection collection = getCollectionState(COLLECTION);
     Map<String, String> idsByShard = new HashMap<>();
     for (int i = 0; i < 100 && idsByShard.size() < 2; i++) {
-      String id = "routed-retry-" + i;
+      // The collection1 test schema copies id to numeric fields.
+      String id = Integer.toString(1000 + i);
       String shard =
           collection.getRouter().getTargetSlice(id, null, null, null, collection).getName();
       idsByShard.putIfAbsent(shard, id);
@@ -147,7 +148,7 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
   @Test
   public void testSingleShardUnsentRetryStillSucceeds() throws Exception {
     CloudSolrClient ordinaryClient = cluster.getSolrClient();
-    String id = "single-route-unsent";
+    String id = "2001";
     SolrInputDocument initial = new SolrInputDocument("id", id);
     initial.addField("counter_i", 0);
     ordinaryClient.add(COLLECTION, initial);
@@ -168,7 +169,7 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
   @Test
   public void testCommitFailureDoesNotReplayCompletedUpdate() throws Exception {
     CloudSolrClient ordinaryClient = cluster.getSolrClient();
-    String id = "commit-after-routed-update";
+    String id = "2002";
     SolrInputDocument initial = new SolrInputDocument("id", id);
     initial.addField("counter_i", 0);
     ordinaryClient.add(COLLECTION, initial);
