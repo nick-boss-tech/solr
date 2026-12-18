@@ -1,0 +1,1069 @@
+diff --git a/solr/benchmark/README.md b/solr/benchmark/README.md
+index 9b1b8cdf623d..7a8065605bdc 100644
+--- a/solr/benchmark/README.md
++++ b/solr/benchmark/README.md
+@@ -406,6 +406,31 @@ JMH is highly configurable, and users are encouraged to look through the samples
+ for exposure around what options are available. A good tutorial for learning JMH basics is
+ found [here](http://tutorials.jenkov.com/java-performance/jmh.html#return-value-from-benchmark-method)
+ 
++### Search query concurrent-load benchmark
++
++`KnnConcurrentLoad.searchQuery` compares KNN, KNN with term/range pre-filters, selective term,
++range, and match-all query latency on the same fixed corpus. It logs the actual segment count, a
++hash of the results, and shared search-pool task counts per iteration. Set `queryShape` to `knn`,
++`knnTermFilter`, `knnRangeFilter`, `term`, `range`, or `matchAll`, then run with `-t 1`, `-t 2`, or
++`-t 4` to vary concurrent clients.
++
++Compare these settings:
++
++| Search pool | `multiThreaded` | JMH parameter |
++|---:|---:|---|
++| 0 | `false` | `-p searchThreads=0 -p multiThreaded=false` |
++| 4 | `false` | `-p searchThreads=4 -p multiThreaded=false` |
++| 4 | `true` | `-p searchThreads=4 -p multiThreaded=true` |
++
++For example, this runs the pool-enabled, single-threaded term-query case with four clients:
++
++```zsh
++./jmh.sh KnnConcurrentLoad.searchQuery -p queryShape=term -p numDocs=500000 -p searchThreads=4 -p multiThreaded=false -t 4
++```
++
++Repeat with `-t 1` and `-t 2`. Keep the document count, JMH settings, and client count the same
++when comparing pool configurations.
++
+ ## Additional Documentation
+ 
+ ### 📚 Profilers
+diff --git a/solr/benchmark/src/java/org/apache/solr/bench/SolrBenchState.java b/solr/benchmark/src/java/org/apache/solr/bench/SolrBenchState.java
+index 3caf03a2f539..f0e39566a2b0 100755
+--- a/solr/benchmark/src/java/org/apache/solr/bench/SolrBenchState.java
++++ b/solr/benchmark/src/java/org/apache/solr/bench/SolrBenchState.java
+@@ -32,9 +32,11 @@
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.SplittableRandom;
++import java.util.concurrent.Executor;
+ import java.util.concurrent.ExecutorService;
+ import java.util.concurrent.Executors;
+ import java.util.concurrent.ScheduledExecutorService;
++import java.util.concurrent.ThreadPoolExecutor;
+ import java.util.concurrent.TimeUnit;
+ import java.util.concurrent.atomic.AtomicLong;
+ import org.apache.solr.client.solrj.SolrServerException;
+@@ -259,6 +261,19 @@ public void metricsEnabled(boolean metricsEnabled) {
+    * @param nodeCount the node count
+    */
+   public void startSolr(int nodeCount) {
++    startSolr(nodeCount, 0);
++  }
++
++  /** Starts the benchmark nodes with an explicit search worker count. */
++  public void startSolr(int nodeCount, int searchThreads) {
++    startSolr(nodeCount, searchThreads, "src/resources/configs/cloud-minimal/conf");
++  }
++
++  /** Starts benchmark nodes with an explicit search worker count and config directory. */
++  public void startSolr(int nodeCount, int searchThreads, String configDir) {
++    if (searchThreads < 0) {
++      throw new IllegalArgumentException("searchThreads must be non-negative");
++    }
+     log("starting mini cluster at base directory: " + miniClusterBaseDir.toAbsolutePath());
+ 
+     if (!allowClusterReuse && Files.exists(miniClusterBaseDir)) {
+@@ -277,8 +292,14 @@ public void startSolr(int nodeCount) {
+     try {
+       cluster =
+           new MiniSolrCloudCluster.Builder(nodeCount, miniClusterBaseDir)
++              .withSolrXml(
++                  MiniSolrCloudCluster.DEFAULT_CLOUD_SOLR_XML.replace(
++                      "<solr>",
++                      "<solr><int name=\"indexSearcherExecutorThreads\">"
++                          + searchThreads
++                          + "</int>"))
+               .formatZkServer(false)
+-              .addConfig("conf", getFile("src/resources/configs/cloud-minimal/conf"))
++              .addConfig("conf", getFile(configDir))
+               .configure();
+     } catch (Exception e) {
+       if (Files.exists(miniClusterBaseDir)) {
+@@ -341,6 +362,21 @@ public void createCollection(String collection, int numShards, int numReplicas)
+     }
+   }
+ 
++  /** Returns completed search-pool tasks; direct execution without a pool contributes zero. */
++  public long completedSearchTasks() {
++    long completed = 0;
++    for (JettySolrRunner jetty : cluster.getJettySolrRunners()) {
++      Executor executor = jetty.getCoreContainer().getIndexSearcherExecutor();
++      if (executor != null) {
++        if (!(executor instanceof ThreadPoolExecutor pool)) {
++          throw new IllegalStateException("Unsupported search executor: " + executor.getClass());
++        }
++        completed += pool.getCompletedTaskCount();
++      }
++    }
++    return completed;
++  }
++
+   /** Setting useHttp1 to true will make the {@link #client} use http1 */
+   public void setUseHttp1(boolean useHttp1) {
+     if (client != null) {
+diff --git a/solr/benchmark/src/java/org/apache/solr/bench/search/ExitableDirectoryReaderSearch.java b/solr/benchmark/src/java/org/apache/solr/bench/search/ExitableDirectoryReaderSearch.java
+index 0365fe004105..4055939ab9c4 100644
+--- a/solr/benchmark/src/java/org/apache/solr/bench/search/ExitableDirectoryReaderSearch.java
++++ b/solr/benchmark/src/java/org/apache/solr/bench/search/ExitableDirectoryReaderSearch.java
+@@ -63,46 +63,61 @@ public static class BenchState {
+ 
+     Docs queryFields;
+ 
+-    int NUM_DOCS = 500_000;
+-    int WORDS = NUM_DOCS / 100;
++    @Param({"500000"})
++    int numDocs;
++
++    @Param({"0"})
++    int searchThreads;
++
++    @Param({"false"})
++    boolean multiThreaded;
++
++    @Param({"1000"})
++    int timeAllowed;
++
++    int words;
++    long tasksBeforeIteration;
+ 
+     @Setup(Level.Trial)
+     public void setupTrial(SolrBenchState solrBenchState) throws Exception {
++      if (numDocs < 1) {
++        throw new IllegalArgumentException("numDocs must be positive");
++      }
++      words = Math.max(1, numDocs / 100);
+       solrBenchState.setUseHttp1(true);
+       System.setProperty("documentCache.enabled", "false");
+       System.setProperty("queryResultCache.enabled", "false");
+       System.setProperty("filterCache.enabled", "false");
+-      System.setProperty("miniClusterBaseDir", "build/work/mini-cluster");
+       // create a lot of small segments
+       System.setProperty("segmentsPerTier", "200");
+       System.setProperty("maxBufferedDocs", "100");
+ 
+-      solrBenchState.startSolr(1);
++      solrBenchState.startSolr(1, searchThreads);
+       log("######### Creating index ...");
+       solrBenchState.createCollection(COLLECTION, 1, 1);
+       // create a lot of large-ish fields to scan positions
+       Docs docs =
+           Docs.docs(1234567890L)
+               .field("id", integers().incrementing())
+-              .field("f1_ts", strings().alpha().maxCardinality(WORDS).ofLengthBetween(3, 10))
++              .field("f1_ts", strings().alpha().maxCardinality(words).ofLengthBetween(3, 10))
+               .field(
+-                  "f2_ts", strings().alpha().maxCardinality(WORDS).multi(50).ofLengthBetween(3, 10))
++                  "f2_ts", strings().alpha().maxCardinality(words).multi(50).ofLengthBetween(3, 10))
+               .field(
+-                  "f3_ts", strings().alpha().maxCardinality(WORDS).multi(50).ofLengthBetween(3, 10))
++                  "f3_ts", strings().alpha().maxCardinality(words).multi(50).ofLengthBetween(3, 10))
+               .field(
+-                  "f4_ts", strings().alpha().maxCardinality(WORDS).multi(50).ofLengthBetween(3, 10))
++                  "f4_ts", strings().alpha().maxCardinality(words).multi(50).ofLengthBetween(3, 10))
+               .field(
+-                  "f5_ts", strings().alpha().maxCardinality(WORDS).multi(50).ofLengthBetween(3, 10))
++                  "f5_ts", strings().alpha().maxCardinality(words).multi(50).ofLengthBetween(3, 10))
+               .field(
+-                  "f6_ts", strings().alpha().maxCardinality(WORDS).multi(50).ofLengthBetween(3, 10))
++                  "f6_ts", strings().alpha().maxCardinality(words).multi(50).ofLengthBetween(3, 10))
+               .field(
+-                  "f7_ts", strings().alpha().maxCardinality(WORDS).multi(50).ofLengthBetween(3, 10))
++                  "f7_ts", strings().alpha().maxCardinality(words).multi(50).ofLengthBetween(3, 10))
+               .field(
+-                  "f8_ts", strings().alpha().maxCardinality(WORDS).multi(50).ofLengthBetween(3, 10))
++                  "f8_ts", strings().alpha().maxCardinality(words).multi(50).ofLengthBetween(3, 10))
+               .field(
+                   "f9_ts",
+-                  strings().alpha().maxCardinality(WORDS).multi(50).ofLengthBetween(3, 10));
+-      solrBenchState.index(COLLECTION, docs, NUM_DOCS, true);
++                  strings().alpha().maxCardinality(words).multi(50).ofLengthBetween(3, 10));
++      solrBenchState.index(COLLECTION, docs, numDocs, false);
+       solrBenchState.forceMerge(COLLECTION, 200);
+       solrBenchState.dumpCoreInfo();
+     }
+@@ -123,16 +138,21 @@ public void setupQueries(SolrBenchState solrBenchState) throws Exception {
+       CollectionAdminRequest.Reload reload = CollectionAdminRequest.reloadCollection(COLLECTION);
+       solrBenchState.client.request(reload);
+ 
++      tasksBeforeIteration = solrBenchState.completedSearchTasks();
++
+       queryFields =
+           Docs.docs(1234567890L)
+               .field("id", integers().incrementing())
+-              .field("f1_ts", strings().alpha().maxCardinality(WORDS).ofLengthBetween(3, 10))
++              .field("f1_ts", strings().alpha().maxCardinality(words).ofLengthBetween(3, 10))
+               .field(
+-                  "f2_ts", strings().alpha().maxCardinality(WORDS).multi(5).ofLengthBetween(3, 10));
++                  "f2_ts", strings().alpha().maxCardinality(words).multi(5).ofLengthBetween(3, 10));
+     }
+ 
+     @TearDown(Level.Iteration)
+-    public void tearDownTrial() throws Exception {
++    public void tearDownTrial(SolrBenchState solrBenchState) throws Exception {
++      log(
++          "Completed search-pool tasks in iteration: "
++              + (solrBenchState.completedSearchTasks() - tasksBeforeIteration));
+       if (verifyEDRInUse) {
+         CallerSpecificQueryLimit queryLimit = (CallerSpecificQueryLimit) TestInjection.queryTimeout;
+         if (queryLimit == null) {
+@@ -151,9 +171,12 @@ public void tearDownTrial() throws Exception {
+     }
+   }
+ 
+-  private static ModifiableSolrParams createInitialParams() {
+-    ModifiableSolrParams params =
+-        SolrBenchState.params("rows", "100", "timeAllowed", "1000", "fl", "*");
++  private static ModifiableSolrParams createInitialParams(BenchState state) {
++    ModifiableSolrParams params = SolrBenchState.params("rows", "100", "fl", "*");
++    params.set("multiThreaded", state.multiThreaded);
++    if (state.timeAllowed > 0) {
++      params.set("timeAllowed", state.timeAllowed);
++    }
+     return params;
+   }
+ 
+@@ -161,7 +184,7 @@ private static ModifiableSolrParams createInitialParams() {
+   public void testShortQuery(SolrBenchState solrBenchState, Blackhole bh, BenchState state)
+       throws Exception {
+     SolrInputDocument queryDoc = state.queryFields.inputDocument();
+-    ModifiableSolrParams params = createInitialParams();
++    ModifiableSolrParams params = createInitialParams(state);
+     params.set("q", "f1_ts:" + queryDoc.getFieldValue("f1_ts").toString());
+     QueryRequest queryRequest = new QueryRequest(params);
+     QueryResponse rsp = queryRequest.process(solrBenchState.client, COLLECTION);
+@@ -172,7 +195,7 @@ public void testShortQuery(SolrBenchState solrBenchState, Blackhole bh, BenchSta
+   public void testLongQuery(SolrBenchState solrBenchState, Blackhole bh, BenchState state)
+       throws Exception {
+     SolrInputDocument queryDoc = state.queryFields.inputDocument();
+-    ModifiableSolrParams params = createInitialParams();
++    ModifiableSolrParams params = createInitialParams(state);
+     StringBuilder query = new StringBuilder();
+     for (int i = 2; i < 10; i++) {
+       if (query.length() > 0) {
+diff --git a/solr/benchmark/src/java/org/apache/solr/bench/search/KnnConcurrentLoad.java b/solr/benchmark/src/java/org/apache/solr/bench/search/KnnConcurrentLoad.java
+new file mode 100644
+index 000000000000..a0088446f81a
+--- /dev/null
++++ b/solr/benchmark/src/java/org/apache/solr/bench/search/KnnConcurrentLoad.java
+@@ -0,0 +1,321 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.bench.search;
++
++import static org.apache.solr.bench.BaseBenchState.log;
++
++import java.nio.charset.StandardCharsets;
++import java.security.MessageDigest;
++import java.util.ArrayList;
++import java.util.HexFormat;
++import java.util.List;
++import java.util.Map;
++import java.util.concurrent.TimeUnit;
++import org.apache.solr.bench.SolrBenchState;
++import org.apache.solr.client.solrj.SolrRequest;
++import org.apache.solr.client.solrj.request.GenericSolrRequest;
++import org.apache.solr.client.solrj.request.QueryRequest;
++import org.apache.solr.client.solrj.request.UpdateRequest;
++import org.apache.solr.client.solrj.response.QueryResponse;
++import org.apache.solr.common.SolrDocument;
++import org.apache.solr.common.SolrInputDocument;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.util.NamedList;
++import org.openjdk.jmh.annotations.Benchmark;
++import org.openjdk.jmh.annotations.BenchmarkMode;
++import org.openjdk.jmh.annotations.Fork;
++import org.openjdk.jmh.annotations.Level;
++import org.openjdk.jmh.annotations.Measurement;
++import org.openjdk.jmh.annotations.Mode;
++import org.openjdk.jmh.annotations.OutputTimeUnit;
++import org.openjdk.jmh.annotations.Param;
++import org.openjdk.jmh.annotations.Scope;
++import org.openjdk.jmh.annotations.Setup;
++import org.openjdk.jmh.annotations.State;
++import org.openjdk.jmh.annotations.TearDown;
++import org.openjdk.jmh.annotations.Threads;
++import org.openjdk.jmh.annotations.Warmup;
++import org.openjdk.jmh.infra.Blackhole;
++
++/** Measures query latency with different shared search-pool settings and client loads. */
++@Fork(1)
++@BenchmarkMode(Mode.SampleTime)
++@OutputTimeUnit(TimeUnit.MILLISECONDS)
++@Warmup(iterations = 1, time = 10)
++@Measurement(iterations = 3, time = 20)
++@Threads(1)
++public class KnnConcurrentLoad {
++  private static final String COLLECTION = "knn";
++  private static final String VECTOR_FIELD = "vector";
++  private static final String CONFIG_DIR = "src/resources/configs/knn-cloud-minimal/conf";
++  private static final int BATCH_SIZE = 2_500;
++  private static final int QUERY_COUNT = 32;
++  private static final int TOP_K = 10;
++  private static final long CORPUS_SEED = 1_234_567_890L;
++
++  @State(Scope.Benchmark)
++  public static class SearchState {
++    @Param({"500000"})
++    int numDocs;
++
++    @Param({"0", "4"})
++    int searchThreads;
++
++    @Param({"false", "true"})
++    boolean multiThreaded;
++
++    @Param({"knn", "knnTermFilter", "knnRangeFilter", "term", "range", "matchAll"})
++    String queryShape;
++
++    private List<String> queries;
++    private String resultSha256;
++    private int segmentCount;
++    private long tasksBeforeIteration;
++
++    @Setup(Level.Trial)
++    public void setupTrial(SolrBenchState solrBenchState) throws Exception {
++      if (numDocs < TOP_K || numDocs % BATCH_SIZE != 0) {
++        throw new IllegalArgumentException(
++            "numDocs must be at least topK and divisible by " + BATCH_SIZE);
++      }
++
++      System.setProperty("mergePolicyFactory", "org.apache.solr.index.NoMergePolicyFactory");
++      System.setProperty("maxBufferedDocs", Integer.toString(BATCH_SIZE));
++      System.setProperty("segmentsPerTier", "200");
++      System.setProperty("autoCommit.maxTime", "-1");
++      System.setProperty("documentCache.enabled", "false");
++      System.setProperty("queryResultCache.enabled", "false");
++      System.setProperty("filterCache.enabled", "false");
++      System.setProperty("myPerSegmentCache.enabled", "false");
++
++      solrBenchState.setUseHttp1(true);
++      solrBenchState.startSolr(1, searchThreads, CONFIG_DIR);
++      solrBenchState.createCollection(COLLECTION, 1, 1);
++      index(solrBenchState);
++      queries = createQueries(numDocs, queryShape);
++      validateQueries(solrBenchState);
++      segmentCount = readSegmentCount(solrBenchState);
++      int expectedSegments = numDocs / BATCH_SIZE;
++      if (segmentCount != expectedSegments) {
++        throw new IllegalStateException(
++            "Expected " + expectedSegments + " segments, got " + segmentCount);
++      }
++
++      log(
++          "Search benchmark setup: docs="
++              + numDocs
++              + ", batchSize="
++              + BATCH_SIZE
++              + ", queryShape="
++              + queryShape
++              + ", searchThreads="
++              + searchThreads
++              + ", multiThreaded="
++              + multiThreaded
++              + ", segmentCount="
++              + segmentCount
++              + ", resultSha256="
++              + resultSha256);
++      solrBenchState.dumpCoreInfo();
++    }
++
++    @Setup(Level.Iteration)
++    public void setupIteration(SolrBenchState solrBenchState) {
++      tasksBeforeIteration = solrBenchState.completedSearchTasks();
++    }
++
++    @TearDown(Level.Iteration)
++    public void tearDownIteration(SolrBenchState solrBenchState) {
++      long completedTasks = solrBenchState.completedSearchTasks() - tasksBeforeIteration;
++      log("Completed shared search-pool tasks in iteration: " + completedTasks);
++    }
++
++    private void index(SolrBenchState solrBenchState) throws Exception {
++      List<SolrInputDocument> batch = new ArrayList<>(BATCH_SIZE);
++      for (int docId = 0; docId < numDocs; docId++) {
++        SolrInputDocument document = new SolrInputDocument();
++        document.addField("id", Integer.toString(docId));
++        document.addField(VECTOR_FIELD, vectorFor(docId));
++        document.addField("term_s", "bucket" + (docId % 32));
++        document.addField("rank_i", docId % 1_000);
++        batch.add(document);
++        if (batch.size() == BATCH_SIZE) {
++          addBatch(solrBenchState, batch);
++          batch.clear();
++        }
++      }
++      if (!batch.isEmpty()) {
++        addBatch(solrBenchState, batch);
++      }
++
++      UpdateRequest commit = new UpdateRequest();
++      commit.setAction(UpdateRequest.ACTION.COMMIT, false, true);
++      solrBenchState.client.requestWithBaseUrl(solrBenchState.nodes.get(0), commit, COLLECTION);
++    }
++
++    private static void addBatch(SolrBenchState solrBenchState, List<SolrInputDocument> documents)
++        throws Exception {
++      UpdateRequest update = new UpdateRequest();
++      update.add(documents);
++      solrBenchState.client.requestWithBaseUrl(solrBenchState.nodes.get(0), update, COLLECTION);
++    }
++
++    private List<String> createQueries(int numDocs, String queryShape) {
++      List<String> queries = new ArrayList<>(QUERY_COUNT);
++      for (int queryId = 0; queryId < QUERY_COUNT; queryId++) {
++        queries.add(queryFor(queryShape, numDocs + queryId, queryId));
++      }
++      return List.copyOf(queries);
++    }
++
++    private void validateQueries(SolrBenchState solrBenchState) throws Exception {
++      MessageDigest digest = MessageDigest.getInstance("SHA-256");
++      for (String query : queries) {
++        digest.update(query.getBytes(StandardCharsets.UTF_8));
++        digest.update((byte) '\n');
++        QueryResponse response = runQuery(solrBenchState, query, multiThreaded);
++        if (response.getResults().size() != TOP_K) {
++          throw new IllegalStateException(
++              "Expected " + TOP_K + " results, got " + response.getResults().size());
++        }
++        for (SolrDocument document : response.getResults()) {
++          digest.update(document.getFieldValue("id").toString().getBytes(StandardCharsets.UTF_8));
++          digest.update((byte) '|');
++          digest.update(
++              document.getFieldValue("score").toString().getBytes(StandardCharsets.UTF_8));
++          digest.update((byte) '\n');
++        }
++      }
++      resultSha256 = HexFormat.of().formatHex(digest.digest());
++    }
++
++    private static int readSegmentCount(SolrBenchState solrBenchState) throws Exception {
++      ModifiableSolrParams params =
++          SolrBenchState.params("action", "STATUS", "indexInfo", "true", "wt", "json");
++      GenericSolrRequest request =
++          new GenericSolrRequest(SolrRequest.METHOD.GET, "/admin/cores", params);
++      NamedList<Object> response =
++          solrBenchState.client.requestWithBaseUrl(solrBenchState.nodes.get(0), request, null);
++      Object statusValue = response.get("status");
++      if (!(statusValue instanceof Map<?, ?> status) || status.size() != 1) {
++        throw new IllegalStateException("Expected one core in the benchmark cluster status");
++      }
++      Object coreStatusValue = status.values().iterator().next();
++      if (!(coreStatusValue instanceof Map<?, ?> coreStatus)) {
++        throw new IllegalStateException("Core status did not have the expected response shape");
++      }
++      Object indexValue = coreStatus.get("index");
++      if (!(indexValue instanceof Map<?, ?> index)) {
++        throw new IllegalStateException("Core status did not report index information");
++      }
++      if (index == null || !(index.get("segmentCount") instanceof Number count)) {
++        throw new IllegalStateException("Core status did not report the segment count");
++      }
++      return count.intValue();
++    }
++  }
++
++  @State(Scope.Thread)
++  public static class ClientState {
++    private int queryIndex;
++
++    private String nextQuery(SearchState searchState) {
++      String query = searchState.queries.get(queryIndex);
++      queryIndex = (queryIndex + 1) % searchState.queries.size();
++      return query;
++    }
++  }
++
++  @Benchmark
++  public void searchQuery(
++      SolrBenchState solrBenchState,
++      SearchState searchState,
++      ClientState clientState,
++      Blackhole blackhole)
++      throws Exception {
++    QueryResponse response =
++        runQuery(solrBenchState, clientState.nextQuery(searchState), searchState.multiThreaded);
++    blackhole.consume(response);
++  }
++
++  private static String queryFor(String queryShape, int vectorId, int queryId) {
++    return switch (queryShape) {
++      case "knn" -> knnQuery(vectorId);
++      case "knnTermFilter" ->
++          knnQuery(vectorId, " preFilter='term_s:bucket" + (queryId % 32) + "'");
++      case "knnRangeFilter" -> {
++        int lower = (queryId % 4) * 250;
++        yield knnQuery(vectorId, " preFilter='rank_i:[" + lower + " TO " + (lower + 249) + "]'");
++      }
++      case "term" -> "{!term f=term_s}bucket" + (queryId % 32);
++      case "range" -> {
++        int lower = (queryId % 4) * 250;
++        yield "rank_i:[" + lower + " TO " + (lower + 249) + "]";
++      }
++      case "matchAll" -> "*:*";
++      default -> throw new IllegalArgumentException("Unknown query shape: " + queryShape);
++    };
++  }
++
++  private static QueryResponse runQuery(
++      SolrBenchState solrBenchState, String query, boolean multiThreaded) throws Exception {
++    ModifiableSolrParams params =
++        SolrBenchState.params(
++            "q",
++            query,
++            "rows",
++            Integer.toString(TOP_K),
++            "fl",
++            "id,score",
++            "multiThreaded",
++            Boolean.toString(multiThreaded));
++    return new QueryRequest(params).process(solrBenchState.client, COLLECTION);
++  }
++
++  private static String knnQuery(int queryId) {
++    return knnQuery(queryId, "");
++  }
++
++  private static String knnQuery(int queryId, String localParams) {
++    StringBuilder query =
++        new StringBuilder("{!knn f=")
++            .append(VECTOR_FIELD)
++            .append(" topK=")
++            .append(TOP_K)
++            .append(localParams)
++            .append("}[");
++    for (int dimension = 0; dimension < 8; dimension++) {
++      if (dimension > 0) {
++        query.append(',');
++      }
++      query.append(Float.toString(vectorComponent(queryId, dimension)));
++    }
++    return query.append(']').toString();
++  }
++
++  private static List<Float> vectorFor(int docId) {
++    List<Float> vector = new ArrayList<>(8);
++    for (int dimension = 0; dimension < 8; dimension++) {
++      vector.add(vectorComponent(docId, dimension));
++    }
++    return vector;
++  }
++
++  private static float vectorComponent(int id, int dimension) {
++    return (float) Math.sin((id + 1.0 + CORPUS_SEED) * (dimension + 3.0) * 0.013);
++  }
++}
+diff --git a/solr/benchmark/src/resources/configs/knn-cloud-minimal/conf/schema.xml b/solr/benchmark/src/resources/configs/knn-cloud-minimal/conf/schema.xml
+new file mode 100644
+index 000000000000..d6e33620e752
+--- /dev/null
++++ b/solr/benchmark/src/resources/configs/knn-cloud-minimal/conf/schema.xml
+@@ -0,0 +1,71 @@
++<?xml version="1.0" encoding="UTF-8" ?>
++<!--
++ Licensed to the Apache Software Foundation (ASF) under one or more
++ contributor license agreements.  See the NOTICE file distributed with
++ this work for additional information regarding copyright ownership.
++ The ASF licenses this file to You under the Apache License, Version 2.0
++ (the "License"); you may not use this file except in compliance with
++ the License.  You may obtain a copy of the License at
++
++     http://www.apache.org/licenses/LICENSE-2.0
++
++ Unless required by applicable law or agreed to in writing, software
++ distributed under the License is distributed on an "AS IS" BASIS,
++ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ See the License for the specific language governing permissions and
++ limitations under the License.
++-->
++<schema name="minimal" version="1.7">
++    <fieldType name="boolean" class="solr.BoolField" sortMissingLast="true"/>
++    <fieldType name="string" class="solr.StrField"/>
++    <fieldType name="int" class="org.apache.solr.schema.IntPointField" docValues="false" omitNorms="true"
++               positionIncrementGap="0"/>
++    <fieldType name="long" class="org.apache.solr.schema.LongPointField" docValues="false" omitNorms="true"
++               positionIncrementGap="0"/>
++    <fieldType name="float" class="org.apache.solr.schema.FloatPointField" docValues="false" omitNorms="true"
++               positionIncrementGap="0"/>
++    <fieldType name="double" class="org.apache.solr.schema.DoublePointField" docValues="false" omitNorms="true"
++               positionIncrementGap="0"/>
++    <fieldType name="date" class="org.apache.solr.schema.DatePointField" docValues="false" omitNorms="true"
++               positionIncrementGap="0"/>
++    <fieldType name="intrange" class="solr.IntRangeField" numDimensions="1"/>
++    <fieldType name="text" class="solr.TextField">
++        <analyzer>
++            <tokenizer class="solr.StandardTokenizerFactory"/>
++            <filter class="solr.LowerCaseFilterFactory"/>
++        </analyzer>
++    </fieldType>
++    <fieldType name="knn_vector8" class="solr.DenseVectorField" vectorDimension="8" similarityFunction="cosine"/>
++
++    <!-- for versioning -->
++    <field name="_version_" type="long" indexed="true" stored="true" docValues="true"/>
++    <field name="_root_" type="string" indexed="true" stored="true" multiValued="false" required="false"/>
++    <field name="id" type="string" indexed="true" stored="true"/>
++    <field name="text" type="text" indexed="true" stored="false"/>
++    <field name="vector" type="knn_vector8" indexed="true" stored="true"/>
++
++    <dynamicField name="*_b" type="boolean" indexed="true" stored="true"/>
++    <dynamicField name="*_s" type="string" indexed="true" stored="false"/>
++    <dynamicField name="*_t" type="text" indexed="true" stored="false"/>
++    <dynamicField name="*_ts" type="text" indexed="true" stored="true"/>
++    <dynamicField name="*_i" type="int" indexed="true" stored="false"/>
++    <dynamicField name="*_i_dv" type="int" indexed="true" docValues="true" stored="false"/>
++    <dynamicField name="*_is" type="int" indexed="false" stored="true"/>
++    <dynamicField name="*_l" type="long" indexed="true" stored="false"/>
++    <dynamicField name="*_l_dv" type="long" indexed="true" docValues="true" stored="false"/>
++    <dynamicField name="*_f" type="float" indexed="true" stored="false"/>
++    <dynamicField name="*_f_dv" type="float" indexed="true" docValues="true" stored="false"/>
++    <dynamicField name="*_d" type="double" indexed="true" stored="false"/>
++    <dynamicField name="*_d_dv" type="double" indexed="true" docValues="true" stored="false"/>
++    <dynamicField name="*_dt" type="date" indexed="true" stored="false"/>
++    <dynamicField name="*_dt_dv" type="date" indexed="true" docValues="true" stored="false"/>
++    <dynamicField name="*_s_dv" type="string" indexed="true" docValues="true" stored="false"/>
++
++    <!-- Range fields: *_ir is indexed-only (BKD); *_ir_dv adds docValues (IndexOrDocValuesQuery). -->
++    <dynamicField name="*_ir" type="intrange" indexed="true" stored="false"/>
++    <dynamicField name="*_ir_dv" type="intrange" indexed="true" docValues="true" stored="false"/>
++    <dynamicField name="*_mv_ir" type="intrange" indexed="true" multiValued="true" stored="false"/>
++    <dynamicField name="*_mv_ir_dv" type="intrange" indexed="true" multiValued="true" docValues="true" stored="false"/>
++
++  <uniqueKey>id</uniqueKey>
++</schema>
+diff --git a/solr/benchmark/src/resources/configs/knn-cloud-minimal/conf/solrconfig.xml b/solr/benchmark/src/resources/configs/knn-cloud-minimal/conf/solrconfig.xml
+new file mode 100644
+index 000000000000..75ca540c77a8
+--- /dev/null
++++ b/solr/benchmark/src/resources/configs/knn-cloud-minimal/conf/solrconfig.xml
+@@ -0,0 +1,111 @@
++<?xml version="1.0" ?>
++
++<!--
++ Licensed to the Apache Software Foundation (ASF) under one or more
++ contributor license agreements.  See the NOTICE file distributed with
++ this work for additional information regarding copyright ownership.
++ The ASF licenses this file to You under the Apache License, Version 2.0
++ (the "License"); you may not use this file except in compliance with
++ the License.  You may obtain a copy of the License at
++
++     http://www.apache.org/licenses/LICENSE-2.0
++
++ Unless required by applicable law or agreed to in writing, software
++ distributed under the License is distributed on an "AS IS" BASIS,
++ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ See the License for the specific language governing permissions and
++ limitations under the License.
++-->
++
++<!-- Minimal solrconfig.xml with /select, /admin and /update only -->
++
++<config>
++
++  <dataDir>${solr.data.dir:}</dataDir>
++
++  <directoryFactory name="DirectoryFactory"
++                    class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <schemaFactory class="ClassicIndexSchemaFactory"/>
++
++  <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
++
++  <indexConfig>
++    <mergePolicyFactory class="${mergePolicyFactory:org.apache.solr.index.TieredMergePolicyFactory}">
++      <int name="maxMergeAtOnce">${maxMergeAtOnce:10}</int>
++      <int name="segmentsPerTier">${segmentsPerTier:10}</int>
++      <double name="noCFSRatio">${noCFSRatio:.1}</double>
++    </mergePolicyFactory>
++
++    <useCompoundFile>${useCompoundFile:true}</useCompoundFile>
++
++    <ramBufferSizeMB>${ramBufferSizeMB:160}</ramBufferSizeMB>
++    <maxBufferedDocs>${maxBufferedDocs:250000}</maxBufferedDocs>     <!-- Force the common case to flush by doc count  -->
++    <!-- <ramPerThreadHardLimitMB>60</ramPerThreadHardLimitMB> -->
++
++    <!-- <mergeScheduler class="org.apache.lucene.index.ConcurrentMergeScheduler">
++      <int name="maxThreadCount">6</int>
++      <int name="maxMergeCount">8</int>
++      <bool name="ioThrottle">false</bool>
++    </mergeScheduler> -->
++
++    <writeLockTimeout>1000</writeLockTimeout>
++    <commitLockTimeout>10000</commitLockTimeout>
++
++    <!-- this sys property is not set by SolrTestCaseJ4 because almost all tests should
++         use the single process lockType for speed - but tests that explicitly need
++         to vary the lockType canset it as needed.
++    -->
++    <lockType>${lockType:single}</lockType>
++
++    <infoStream>${infostream:false}</infoStream>
++
++  </indexConfig>
++
++  <updateHandler class="solr.DirectUpdateHandler2">
++    <commitWithin>
++      <softCommit>${commitwithin.softcommit:true}</softCommit>
++    </commitWithin>
++    <autoCommit>
++      <maxTime>${autoCommit.maxTime:60000}</maxTime>
++    </autoCommit>
++    <updateLog class="${ulog:solr.UpdateLog}" enable="${solr.index.updatelog.enabled:true}"/>
++  </updateHandler>
++
++  <requestHandler name="/select" class="solr.SearchHandler">
++    <lst name="defaults">
++      <str name="echoParams">explicit</str>
++      <str name="indent">true</str>
++      <str name="df">text</str>
++    </lst>
++
++  </requestHandler>
++
++  <query>
++    <queryResultCache
++            enabled="${queryResultCache.enabled:false}"
++            class="${queryResultCache.class:solr.CaffeineCache}"
++            size="${queryResultCache.size:0}"
++            initialSize="${queryResultCache.initialSize:0}"
++            autowarmCount="${queryResultCache.autowarmCount:0}"/>
++      <documentCache
++              enabled="${documentCache.enabled:false}"
++              class="${documentCache.class:solr.CaffeineCache}"
++              size="${documentCache.size:0}"
++              initialSize="${documentCache.initialSize:0}"
++              autowarmCount="${documentCache.autowarmCount:0}"/>
++      <filterCache
++              enabled ="${filterCache.enabled:false}"
++              class="${filterCache.class:solr.CaffeineCache}"
++              size="${filterCache.size:1}"
++              initialSize="${filterCache.initialSize:1}"
++              autowarmCount="${filterCache.autowarmCount:0}"
++              async="${filterCache.async:false}"/>
++    <cache name="myPerSegmentCache"
++           enabled="${myPerSegmentCache.enabled:false}"
++           class="${myPerSegmentCache.class:solr.CaffeineCache}"
++           size="${myPerSegmentCache.size:0}"
++           initialSize="${myPerSegmentCache.initialSize:0}"
++           autowarmCount="${myPerSegmentCache.autowarmCount:0}"/>
++  </query>
++
++</config>
+diff --git a/solr/core/src/java/org/apache/solr/search/SolrIndexSearcher.java b/solr/core/src/java/org/apache/solr/search/SolrIndexSearcher.java
+index de4e7c601c59..fc1fb05eb5c8 100644
+--- a/solr/core/src/java/org/apache/solr/search/SolrIndexSearcher.java
++++ b/solr/core/src/java/org/apache/solr/search/SolrIndexSearcher.java
+@@ -30,9 +30,12 @@
+ import java.util.Map;
+ import java.util.Objects;
+ import java.util.concurrent.Callable;
++import java.util.concurrent.Executor;
+ import java.util.concurrent.ExecutorService;
+ import java.util.concurrent.LinkedBlockingQueue;
++import java.util.concurrent.RejectedExecutionException;
+ import java.util.concurrent.TimeUnit;
++import java.util.concurrent.atomic.AtomicInteger;
+ import java.util.concurrent.atomic.AtomicLong;
+ import java.util.concurrent.atomic.LongAdder;
+ import java.util.function.Function;
+@@ -70,6 +73,7 @@
+ import org.apache.lucene.search.Sort;
+ import org.apache.lucene.search.SortField;
+ import org.apache.lucene.search.SortField.Type;
++import org.apache.lucene.search.TaskExecutor;
+ import org.apache.lucene.search.TermQuery;
+ import org.apache.lucene.search.TermStatistics;
+ import org.apache.lucene.search.TopDocs;
+@@ -131,6 +135,85 @@
+  * @since solr 0.9
+  */
+ public class SolrIndexSearcher extends IndexSearcher implements Closeable, SolrInfoBean {
++  private static final TaskExecutor INLINE_TASK_EXECUTOR = new TaskExecutor(Runnable::run);
++  private static final int MAX_SHARED_TASKS_PER_REQUEST = 1;
++  private static final ThreadLocal<RequestExecutionContext> REQUEST_EXECUTION_CONTEXT =
++      new ThreadLocal<>();
++
++  private static Executor requestAwareExecutor(Executor executor) {
++    return executor == null ? null : new RequestAwareExecutor(executor);
++  }
++
++  private static final class RequestExecutionContext {
++    private final boolean multiThreaded;
++    private final AtomicInteger sharedTasksInFlight = new AtomicInteger();
++
++    private RequestExecutionContext(boolean multiThreaded) {
++      this.multiThreaded = multiThreaded;
++    }
++
++    private boolean tryAcquireSharedTask() {
++      int inFlight = sharedTasksInFlight.incrementAndGet();
++      if (inFlight <= MAX_SHARED_TASKS_PER_REQUEST) {
++        return true;
++      }
++      sharedTasksInFlight.decrementAndGet();
++      return false;
++    }
++
++    private void releaseSharedTask() {
++      sharedTasksInFlight.decrementAndGet();
++    }
++
++    private void runWithContext(Runnable task) {
++      RequestExecutionContext previous = REQUEST_EXECUTION_CONTEXT.get();
++      REQUEST_EXECUTION_CONTEXT.set(this);
++      try {
++        task.run();
++      } finally {
++        if (previous == null) {
++          REQUEST_EXECUTION_CONTEXT.remove();
++        } else {
++          REQUEST_EXECUTION_CONTEXT.set(previous);
++        }
++      }
++    }
++  }
++
++  private static final class RequestAwareExecutor implements Executor {
++    private final Executor delegate;
++
++    private RequestAwareExecutor(Executor delegate) {
++      this.delegate = delegate;
++    }
++
++    @Override
++    public void execute(Runnable task) {
++      RequestExecutionContext context = REQUEST_EXECUTION_CONTEXT.get();
++      if (context == null) {
++        delegate.execute(task);
++      } else if (!context.multiThreaded || !context.tryAcquireSharedTask()) {
++        context.runWithContext(task);
++      } else {
++        try {
++          delegate.execute(
++              () -> {
++                try {
++                  context.runWithContext(task);
++                } finally {
++                  context.releaseSharedTask();
++                }
++              });
++        } catch (RejectedExecutionException e) {
++          context.releaseSharedTask();
++          context.runWithContext(task);
++        } catch (RuntimeException e) {
++          context.releaseSharedTask();
++          throw e;
++        }
++      }
++    }
++  }
+ 
+   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+ 
+@@ -391,7 +474,9 @@ public SolrIndexSearcher(
+       boolean reserveDirectory,
+       DirectoryFactory directoryFactory)
+       throws IOException {
+-    super(wrapReader(core, r), core.getCoreContainer().getIndexSearcherExecutor());
++    super(
++        wrapReader(core, r),
++        requestAwareExecutor(core.getCoreContainer().getIndexSearcherExecutor()));
+ 
+     this.path = path;
+     this.directoryFactory = directoryFactory;
+@@ -780,7 +865,7 @@ public <K, V> boolean regenerateItem(
+                   .setSupersetMaxDoc(nDocs)
+                   .setFlags(flags);
+               // called for its cache side effect; the returned QueryResult is unused
+-              newSearcher.getDocListC(qc);
++              newSearcher.search(qc);
+               return true;
+             }
+           });
+@@ -789,7 +874,25 @@ public <K, V> boolean regenerateItem(
+ 
+   /** Primary entrypoint for searching, using a {@link QueryCommand}. */
+   public QueryResult search(QueryCommand cmd) throws IOException {
+-    return getDocListC(cmd);
++    RequestExecutionContext previous = REQUEST_EXECUTION_CONTEXT.get();
++    REQUEST_EXECUTION_CONTEXT.set(new RequestExecutionContext(cmd.getMultiThreaded()));
++    try {
++      return getDocListC(cmd);
++    } finally {
++      if (previous == null) {
++        REQUEST_EXECUTION_CONTEXT.remove();
++      } else {
++        REQUEST_EXECUTION_CONTEXT.set(previous);
++      }
++    }
++  }
++
++  @Override
++  public TaskExecutor getTaskExecutor() {
++    RequestExecutionContext context = REQUEST_EXECUTION_CONTEXT.get();
++    return context != null && !context.multiThreaded
++        ? INLINE_TASK_EXECUTOR
++        : super.getTaskExecutor();
+   }
+ 
+   // make sure that searchLeaf searches with QueryLimits never call the
+diff --git a/solr/core/src/test/org/apache/solr/search/TestMultiThreadedSearcher.java b/solr/core/src/test/org/apache/solr/search/TestMultiThreadedSearcher.java
+index 54325a8730a9..07e50d78eac2 100644
+--- a/solr/core/src/test/org/apache/solr/search/TestMultiThreadedSearcher.java
++++ b/solr/core/src/test/org/apache/solr/search/TestMultiThreadedSearcher.java
+@@ -17,6 +17,11 @@
+ package org.apache.solr.search;
+ 
+ import java.io.IOException;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.ExecutionException;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Future;
++import java.util.concurrent.atomic.AtomicReference;
+ import org.apache.lucene.index.Term;
+ import org.apache.lucene.search.Explanation;
+ import org.apache.lucene.search.IndexSearcher;
+@@ -27,11 +32,14 @@
+ import org.apache.lucene.search.ScoreMode;
+ import org.apache.lucene.search.Sort;
+ import org.apache.lucene.search.SortField;
++import org.apache.lucene.search.TaskExecutor;
+ import org.apache.lucene.search.TermQuery;
+ import org.apache.lucene.search.TopDocs;
+ import org.apache.lucene.search.TopDocsCollector;
+ import org.apache.lucene.search.Weight;
+ import org.apache.solr.SolrTestCaseJ4;
++import org.apache.solr.common.util.ExecutorUtil;
++import org.apache.solr.common.util.SolrNamedThreadFactory;
+ import org.apache.solr.core.NodeConfig;
+ import org.apache.solr.handler.component.MergeStrategy;
+ import org.apache.solr.index.NoMergePolicyFactory;
+@@ -154,6 +162,109 @@ public void testMultiThreadedDocSetMatchesSingleThreaded() throws Exception {
+             });
+   }
+ 
++  public void testTaskExecutorFollowsMultiThreadedCommandPerRequest() throws Exception {
++    h.getCore()
++        .withSearcher(
++            searcher -> {
++              TaskExecutorProbeQuery singleQuery = new TaskExecutorProbeQuery();
++              TaskExecutorProbeQuery multiQuery = new TaskExecutorProbeQuery();
++              QueryCommand singleCommand = command(singleQuery, false);
++              QueryCommand multiCommand = command(multiQuery, true);
++              CountDownLatch start = new CountDownLatch(1);
++              ExecutorService requestThreads =
++                  ExecutorUtil.newMDCAwareFixedThreadPool(
++                      2, new SolrNamedThreadFactory("TestMultiThreadedSearcher"));
++              try {
++                Future<QueryResult> singleResult =
++                    requestThreads.submit(
++                        () -> {
++                          start.await();
++                          return searcher.search(singleCommand);
++                        });
++                Future<QueryResult> multiResult =
++                    requestThreads.submit(
++                        () -> {
++                          start.await();
++                          return searcher.search(multiCommand);
++                        });
++                start.countDown();
++
++                assertEquals(
++                    getResult(singleResult).getDocList().matches(),
++                    getResult(multiResult).getDocList().matches());
++                TaskExecutor sharedExecutor = searcher.getTaskExecutor();
++                assertNotNull(singleQuery.selectedExecutor.get());
++                assertNotNull(multiQuery.selectedExecutor.get());
++                assertNotSame(sharedExecutor, singleQuery.selectedExecutor.get());
++                assertSame(sharedExecutor, multiQuery.selectedExecutor.get());
++              } finally {
++                ExecutorUtil.shutdownAndAwaitTermination(requestThreads);
++              }
++              return null;
++            });
++  }
++
++  private static QueryCommand command(Query query, boolean multiThreaded) {
++    QueryCommand command = new QueryCommand();
++    command.setFlags(
++        SolrIndexSearcher.GET_SCORES
++            | SolrIndexSearcher.NO_CHECK_QCACHE
++            | SolrIndexSearcher.NO_SET_QCACHE
++            | SolrIndexSearcher.NO_CHECK_FILTERCACHE);
++    command.setQuery(query);
++    command.setLen(10);
++    command.setMultiThreaded(multiThreaded);
++    return command;
++  }
++
++  private static QueryResult getResult(Future<QueryResult> result) {
++    try {
++      return result.get();
++    } catch (InterruptedException e) {
++      Thread.currentThread().interrupt();
++      throw new RuntimeException(e);
++    } catch (ExecutionException e) {
++      throw new RuntimeException(e.getCause());
++    }
++  }
++
++  private static final class TaskExecutorProbeQuery extends Query {
++    private final AtomicReference<TaskExecutor> selectedExecutor = new AtomicReference<>();
++
++    @Override
++    public Query rewrite(IndexSearcher searcher) throws IOException {
++      selectedExecutor.compareAndSet(null, searcher.getTaskExecutor());
++      return new TermQuery(new Term("field1_s", "xyzrareterm"));
++    }
++
++    @Override
++    public Weight createWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
++        throws IOException {
++      return new TermQuery(new Term("field1_s", "xyzrareterm"))
++          .createWeight(searcher, scoreMode, boost);
++    }
++
++    @Override
++    public void visit(QueryVisitor visitor) {
++      new TermQuery(new Term("field1_s", "xyzrareterm")).visit(visitor);
++    }
++
++    @Override
++    public boolean equals(Object other) {
++      return sameClassAs(other);
++    }
++
++    @Override
++    public int hashCode() {
++      return classHash();
++    }
++
++    @Override
++    public String toString(String field) {
++      return "TaskExecutorProbeQuery";
++    }
++  }
++
+   private static final class SimpleReRankQuery extends RankQuery {
+ 
+     private Query q;

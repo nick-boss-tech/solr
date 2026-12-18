@@ -1,0 +1,24 @@
+Issue: [SOLR-17665](https://issues.apache.org/jira/browse/SOLR-17665)
+
+## Description
+
+Solr gives Lucene a shared search executor, so parallel work from one query can compete with other requests. 
+
+The primary goal of this work is to limit each request’s fan out while retaining parallel search. 
+
+During the investigation, KNN checks uncovered that the `multiThreaded` flag did not fully control executor use. That executor-control fix is in [PR #5273](https://github.com/apache/solr/pull/5273) and provides the foundation for this optimization.
+
+## Changes
+
+- Limit each `QueryCommand` request to one in-flight task submitted to the shared search executor.
+- Run additional work inline while that request has a shared task in flight.
+- Keep executor use disabled when multi-threaded search is off.
+
+## Validation
+
+- Core formatting and compilation passed: `./gradlew :solr:core:tidy :solr:core:compileJava`.
+- Regression tests for the per-request cap are still needed.
+
+## AI assistance
+
+Code and PR description generated with OpenAI Codex and personally reviewed by me.
