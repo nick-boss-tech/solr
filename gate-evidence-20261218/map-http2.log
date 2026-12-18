@@ -1,0 +1,95 @@
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava UP-TO-DATE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:api:resolve UP-TO-DATE
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper UP-TO-DATE
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava FROM-CACHE
+> Task :solr:solrj-jetty:compileJava UP-TO-DATE
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-jetty:classes UP-TO-DATE
+> Task :solr:solrj-jetty:jar UP-TO-DATE
+> Task :solr:api:jar UP-TO-DATE
+> Task :solr:solrj-streaming:compileJava UP-TO-DATE
+> Task :solr:solrj-zookeeper:compileJava UP-TO-DATE
+> Task :solr:core:compileJava UP-TO-DATE
+> Task :solr:core:processResources UP-TO-DATE
+> Task :solr:core:classes UP-TO-DATE
+> Task :solr:core:jar UP-TO-DATE
+> Task :solr:solrj:processResources UP-TO-DATE
+> Task :solr:solrj:classes UP-TO-DATE
+> Task :solr:solrj:jar UP-TO-DATE
+> Task :solr:test-framework:compileJava UP-TO-DATE
+> Task :solr:solrj:compileTestJava FROM-CACHE
+> Task :solr:solrj:processTestResources UP-TO-DATE
+> Task :solr:solrj:testClasses UP-TO-DATE
+> Task :solr:solrj:testJar
+
+> Task :solr:solrj-jetty:compileTestJava FAILED
+/home/hatch/workspace/solr-worktrees/evidence-map/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java:180: error: constructor SolrInputDocument in class SolrInputDocument cannot be applied to given types;
+      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+                                               ^
+  required: String[]
+  found:    String,String,String,int
+  reason: varargs mismatch; int cannot be converted to String
+/home/hatch/workspace/solr-worktrees/evidence-map/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java:195: error: constructor SolrInputDocument in class SolrInputDocument cannot be applied to given types;
+      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 9));
+                                               ^
+  required: String[]
+  found:    String,String,String,int
+  reason: varargs mismatch; int cannot be converted to String
+/home/hatch/workspace/solr-worktrees/evidence-map/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java:214: error: constructor SolrInputDocument in class SolrInputDocument cannot be applied to given types;
+      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+                                               ^
+  required: String[]
+  found:    String,String,String,int
+  reason: varargs mismatch; int cannot be converted to String
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+3 errors
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:solrj-jetty:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/hatch/workspace/solr-worktrees/evidence-map/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java:180: error: constructor SolrInputDocument in class SolrInputDocument cannot be applied to given types;
+        client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+                                                 ^
+    required: String[]
+    found:    String,String,String,int
+    reason: varargs mismatch; int cannot be converted to String
+  /home/hatch/workspace/solr-worktrees/evidence-map/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java:195: error: constructor SolrInputDocument in class SolrInputDocument cannot be applied to given types;
+        client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 9));
+                                                 ^
+    required: String[]
+    found:    String,String,String,int
+    reason: varargs mismatch; int cannot be converted to String
+  /home/hatch/workspace/solr-worktrees/evidence-map/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java:214: error: constructor SolrInputDocument in class SolrInputDocument cannot be applied to given types;
+        client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+                                                 ^
+    required: String[]
+    found:    String,String,String,int
+    reason: varargs mismatch; int cannot be converted to String
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  3 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+
+BUILD FAILED in 26s
+27 actionable tasks: 6 executed, 2 from cache, 19 up-to-date
