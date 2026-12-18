@@ -1,0 +1,45 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = f2aa3d0e82dfb569999ecfe010cc371f521f9a83 && test -z \"$(git status --porcelain)\"",
+    "test ! -e ../solrj-replay-base-20261218 && git worktree add --detach ../solrj-replay-base-20261218 58394005b2cb595be3d4df1e22855ba4ccf7d476",
+    "git show 0605f59583647f44e3507afc8641d726d7f678c2:solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java > ../solrj-replay-base-20261218/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java",
+    "git -C ../solrj-replay-base-20261218 rev-parse HEAD && git -C ../solrj-replay-base-20261218 status --short && sha256sum ../solrj-replay-base-20261218/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java",
+    "(cd ../solrj-replay-base-20261218 && ./gradlew :solr:core:test --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialRoutedUpdateDoesNotReplayCompletedShard' --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelRoutedUpdateDoesNotReplayCompletedShard' --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testCommitFailureDoesNotReplayCompletedUpdate' -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=10)",
+    "test ! -e ../solrj-replay-mutant-20261218 && git worktree add --detach ../solrj-replay-mutant-20261218 f2aa3d0e82dfb569999ecfe010cc371f521f9a83",
+    "python3 -c 'from pathlib import Path; p=Path(\"../solrj-replay-mutant-20261218/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java\"); t=p.read_text(); old=\"if (retryCount < MAX_STALE_RETRIES && safeToReplay) {\"; new=\"if (retryCount < MAX_STALE_RETRIES) {\"; assert t.count(old)==1; p.write_text(t.replace(old,new))'",
+    "git -C ../solrj-replay-mutant-20261218 diff -- solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java",
+    "(cd ../solrj-replay-mutant-20261218 && ./gradlew :solr:solrj:test --tests 'org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testAmbiguousSocketFailureDoesNotReplayDefaultUpdate' -Ptests.seed=AC04756118EE9E42)",
+    "(cd ../solrj-replay-mutant-20261218 && ./gradlew :solr:core:test --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testAppliedIncrementIsNotReplayedAfterAmbiguousSocketFailure' -Ptests.seed=AC04756118EE9E42)",
+    "./gradlew :solr:solrj:test --tests 'org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest' --tests 'org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest' --tests 'org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest' --tests 'org.apache.solr.client.solrj.WrappedSolrRequestTest' -Ptests.seed=AC04756118EE9E42",
+    "./gradlew :solr:core:test --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest' -Ptests.seed=AC04756118EE9E42",
+    "./gradlew :solr:solrj-jetty:test --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testOptedInUpdateFailsOverAfterProxyCut' -Ptests.seed=AC04756118EE9E42",
+    "./gradlew :solr:solrj-jetty:test --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testOptedInUpdateFailsOverAfterProxyCut' -Ptests.seed=AC04756118EE9E42 -Ptests.iters=20",
+    "./gradlew tidy",
+    "git diff --exit-code",
+    "./gradlew check -x test -Pvalidation.errorprone=true",
+    "test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-18T15:14:50Z",
+  "environment": "Linux, JDK 21, clean exact-head checkout, embedded ZooKeeper and real loopback sockets. Supersedes solrj-multishard-retry-safety-linux-r3-20261218; confirm earlier executors stopped and host locks are free before any leg. Heartbeat each leg. Do not alter fixed-head source, weaken checks or repair code. Use separate disposable base and mutant worktrees. Preserve fresh logs and XML after each leg before subsequent tests overwrite them; a source or formatter change requires a new head and gate.",
+  "id": "solrj-integrated-retry-policy-linux-r1-20261218",
+  "job": "solrj-integrated-retry-policy-linux-r1-20261218",
+  "origin": "solrj-integrated-retry-safety-windows-20261218",
+  "phase": "integrated retry policy verification r1",
+  "requirements": [
+    "Record exact commands, working directories, exit codes, test counts, skips, environment, seed, full logs and JUnit XML for each leg; publish on a task-owned fork evidence branch and verify its remote full SHA, paths and SHA-256 in a receipt. Preserve partial evidence on failure. Do not call the gate green if any required leg, fresh evidence, process-stop verification or exact-head check is missing.",
+    "The original-base negative leg must use base 58394005b2cb595be3d4df1e22855ba4ccf7d476 with only the test copied from 0605f59583647f44e3507afc8641d726d7f678c2. Verify the copied file SHA-256 against that commit blob, base status and exact base head. It should demonstrate the sequential and parallel duplicate-increment behavior and post-route commit replay. A compile/setup/timeout failure or a test that never reaches persisted values is INCONCLUSIVE, not negative proof. Record individual assertions, values and attempts; archive even if the expectation is wrong.",
+    "The mutant leg is a separate candidate-head checkout. Apply only the exact one-line guard removal in the command list and archive its diff. Both named tests must reach the intended assertion and fail due to the introduced retry, including the real shard counter/attempts where available. Compile errors, setup failures, test selection failures or a different assertion are inconclusive. Restore nothing into the fixed checkout.",
+    "On the exact fixed head run all 11 CloudRoutedUpdateRetryTest methods and all four named SolrJ classes without skips. Verify two-shard atomic increments, stale and 503 cases, single-route known-unsent control, commit-after-route control, default no-replay after applied ambiguous socket failure, explicit opt-in and propagation, and one-shot iterator controls in synchronous and asynchronous LB. Record test counts and actual failures. Note failures injected at the LB boundary even where real shard data is used.",
+    "Run the real HTTP/2 SocketProxy failover test and its 20-iteration repeat; preserve full logs and counts. Identify actual first-attempt exception classes and stacks when observable. A run with only connection-refused failures demonstrates that control but does not establish the particular closed-channel race; mark the race unobserved if not captured. Do not infer RequestNotSentException or server delivery from the stack alone.",
+    "Run tidy and root check with Error Prone enabled. If tidy changes tracked files, archive the diff and require a new pushed head and superseding gate; no silent repair. Recover previous r1 compile and r2 core log/XML if available, verify r2 reported log SHA-256 4dc396e6b648d4e9b32ecae5a53f161b742828f012ae57b1edd7953cdd27d0c9 and XML SHA-256 a1bc02f2a7fd95c5a298fc44fbb927417b6755bbf5d2e6982d5f500dc921866e; explicitly report unavailable artifacts.",
+    "The candidate provides opt-in replay for an ambiguous closed-channel failure, not automatic proof that the request was unsent. Do not claim a default fix for Isaric\u2019s observed race, proof of no duplicates for arbitrary opt-in operations, repeatability of custom request writers, or universal exactly-once semantics."
+  ],
+  "source": {
+    "branch": "solrj-request-replay-policy",
+    "head": "f2aa3d0e82dfb569999ecfe010cc371f521f9a83",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
