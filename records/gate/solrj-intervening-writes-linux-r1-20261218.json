@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 0bc0f16823acf220ad8880c9a692f06c6c41c212 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:solrj-jetty:test --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testProbeReplaySemanticsWithInterveningWrites' --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testProbeVersionedIncrementReplay' -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=100",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T19:33:57Z",
+  "environment": "Linux, JDK 21, clean isolated checkout, real loopback networking; Cloud cases require embedded ZooKeeper and multiple local nodes.",
+  "id": "solrj-intervening-writes-linux-r1-20261218",
+  "job": "solrj-intervening-writes-linux-r1-20261218",
+  "origin": "solrj-map-update-semantics-linux-r2-20261218",
+  "phase": "independent diagnostic batch",
+  "requirements": [
+    "Execute both named tests, count and report all methods and skips, full exception stacks and exact response statuses. Capture before/after direct RTG and SOLRJ_REPLAY_PROBE events for atomic increment, atomic set with intervening set, delete/recreate/delete and exact-version replay.",
+    "The earlier solrj-map-update-semantics-linux-r2-20261218 report recorded other tests and left these named methods unrun. This is new execution at a different explicitly pinned diagnostic head, not a reconstruction or a replacement receipt for that old run.",
+    "These are deliberately sequenced operations on one standalone server, not proof of a real transport retry or distributed failover. Capture failures and unrun cases, and never infer results from missing artifacts.",
+    "Before starting, verify exact git head and a clean isolated checkout, JDK 21, loopback capability, prior executors stopped and host build locks free. Serialize builds; claim and heartbeat at each leg. Record preflight, host, versions, exact commands, working directory, timestamps, exits, source status and head.",
+    "After every invocation and before the next, preserve fresh full stdout/stderr, per-test OUTPUT files and JUnit XML in a unique per-leg directory. Archive partial evidence even on failure, produce SHA-256 manifest, push to a task-owned fork evidence branch, verify the full remote commit and paths, and cite it in a per-command receipt and report. Explicitly list missing artifacts and unrun cases.",
+    "Never change source or assertions during a gate. A required source or formatter repair needs a newly pushed head and replacement gate. Report unexpected behavior rather than treating an infrastructure failure as a successful negative proof."
+  ],
+  "source": {
+    "branch": "solrj-version-condition-evidence-r3",
+    "head": "0bc0f16823acf220ad8880c9a692f06c6c41c212",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
