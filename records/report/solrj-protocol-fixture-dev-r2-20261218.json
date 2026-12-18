@@ -1,0 +1,19 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-18T22:46:28Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/2048998511118efe150b2f139ebcd1acd4c193e5",
+    "https://github.com/nick-boss-tech/solr/blob/2048998511118efe150b2f139ebcd1acd4c193e5/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettyProtocolOutcomeTest.java#L45-L55",
+    "https://github.com/nick-boss-tech/solr/blob/2048998511118efe150b2f139ebcd1acd4c193e5/solr/solrj/src/java/org/apache/solr/client/solrj/request/SolrQuery.java#L17-L69",
+    "https://github.com/nick-boss-tech/solr/blob/1cd423e12aa76d22d06ae6e682f4710c1b40524d/recovery-20261218/protocol2.log#L63-L74",
+    "https://github.com/nick-boss-tech/solr/blob/6b11063ba9ef4beeeef46f4d9e8ac260dd0d9e5c/records/assignment/solrj-protocol-diagnostics-linux-r3-20261218.json",
+    "https://github.com/nick-boss-tech/solr/blob/6b11063ba9ef4beeeef46f4d9e8ac260dd0d9e5c/records/gate/solrj-protocol-diagnostics-linux-r3-20261218.json"
+  ],
+  "id": "solrj-protocol-fixture-dev-r2-20261218",
+  "job": "solrj-protocol-fixture-dev-r2-20261218",
+  "limits": "No Windows build or test execution. The first run stopped at compilation and supplied no test results. The replacement requires a fresh Linux receipt. This diagnostic does not verify production behavior.",
+  "notes": "## Protocol fixture repair\n\nThe archived compile log matched its SHA-256 manifest (edf3d9aad20ab07eef8b240b062d1ff0f10056ca35478ebb50ed5afcf1fd57fe). Both diagnostics refer to the same missing SolrQuery symbol. The source at ace4659bbbb17451d4e4dca10d08b94a1030e754 declares it under org.apache.solr.client.solrj.request. Only the import in solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettyProtocolOutcomeTest.java changed. The fork blob 5906189bfccb3b4b39b4bae2fb2c168a77eddc2b matches the local file.\n\nStandalone Google Java Format 1.35.0 and git diff --check passed. A source comparison verified all nine cases and the rest of the file stayed identical after excluding that import. All 14 Solr imports resolved to source declarations and the warm-up constructors match. The new gate retains the original Gradle task, class and seed AC04756118EE9E42.\n\n## Linux handoff\n\nBoard snapshot 6b11063ba9ef4beeeef46f4d9e8ac260dd0d9e5c. Phase HTTP/2 protocol diagnostics, first seed after SolrQuery import repair.\n\n```text\nGate handoff: solrj-protocol-diagnostics-linux-r3-20261218\r\n  assignment: records/assignment/solrj-protocol-diagnostics-linux-r3-20261218.json\r\n  gate record: records/gate/solrj-protocol-diagnostics-linux-r3-20261218.json\r\n  claim path: records/claim/solrj-protocol-diagnostics-linux-r3-20261218.json\r\n  source: nick-boss-tech/solr branch solrj-protocol-fixture-r2\r\n  head: 2048998511118efe150b2f139ebcd1acd4c193e5\r\n  base: 58394005b2cb595be3d4df1e22855ba4ccf7d476\r\n  receipt path: records/receipt/solrj-protocol-diagnostics-linux-r3-20261218-receipt.json\n```",
+  "summary": "Corrected the protocol fixture's SolrQuery import. Verified remote head 2048998511118efe150b2f139ebcd1acd4c193e5 and posted a replacement Linux diagnostic with the original nine tests and seed.",
+  "type": "report",
+  "verdict": "import-corrected-linux-pending"
+}
