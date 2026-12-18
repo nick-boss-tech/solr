@@ -138,3 +138,47 @@ Before offering any production patch, run explicit negative proof on the base,
 positive proof at the exact candidate head, and a test or mutation that shows
 the protection would fail if removed. A maintainer should decide the default
 ambiguous-update contract and acceptable retry/availability tradeoff.
+
+## Update: measured partial updates and new transport controls
+
+The worker's [two-shard report](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/report/solrj-multishard-observation-linux-r2-20261218.json)
+points to raw evidence at `7fe1280a5c1194b6e973504256dbc07760bc9356`. The
+SHA-256 hashes of both [baseline](https://github.com/nick-boss-tech/solr/blob/7fe1280a5c1194b6e973504256dbc07760bc9356/gate-evidence-20261218/obs-baseline.log)
+and [candidate](https://github.com/nick-boss-tech/solr/blob/7fe1280a5c1194b6e973504256dbc07760bc9356/gate-evidence-20261218/obs-candidate.log)
+logs match the archive manifest. On the reported baseline, each of the six
+sequential/parallel route-failure cells recorded applied counter 6, failed
+counter 0, six attempts for each route, and the reported exception. The
+post-route commit failure likewise recorded counter 6, six applied attempts and
+six failed commit attempts. The single-route unsent control recorded counter 1,
+one failed attempt and one applied attempt. Seven of eight tests failed their
+no-replay assertions, as expected for this injected scenario. This is direct
+evidence that the test's real servers applied duplicate increments under those
+controlled failures, not a measurement of production frequency or proof of
+network delivery in the original CI failure.
+
+The candidate console log reports eight tests successful, and the worker says
+the diagnostic test was copied onto production head `f2aa...`. That is
+encouraging comparison evidence. The current archive does not contain the
+individual passing test output, JUnit XML, copied-file comparison, preflight
+logs or a canonical receipt, so it does not independently establish all gate
+requirements or a green production gate. The candidate comparison is mixed
+head even if the copy is later verified.
+
+For the next transport question, test-only branch `solrj-transport-outcomes`
+at `79e7efff58e7980e177c7471971c55153f965b99` contains three standalone
+Jetty tests. An uncut HTTP/2 increment establishes the setup; a TCP gate then
+holds response bytes while a direct real-time-get observes the target
+increment, checks the future is pending, and cuts the connection. It records
+Jetty request callbacks, the exception chain and the server value before a
+deliberate manual replay. The refused-connection control closes the listening
+socket and uses a fresh client before observing callbacks and server state.
+The proxy covers new as well as existing connections; the applied cell requires
+the target to reuse the single warmed connection. The test registers Jetty
+listeners through the existing factory and does not change product code.
+
+The [transport assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-transport-outcomes-linux-r1-20261218.json)
+requests exact-head Linux tests, a five-iteration repeat, raw event timelines,
+fresh XML and output files. These tests have not yet been compiled or run.
+They use a standalone Solr server and an injected TCP gate; they do not on their
+own reproduce the original immediate-close race or prove a general HTTP/2
+delivery rule. The assignment calls for serialization with the earlier job.
