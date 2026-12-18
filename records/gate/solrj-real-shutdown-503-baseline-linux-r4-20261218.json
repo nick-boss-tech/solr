@@ -1,0 +1,28 @@
+{
+  "author_host": "windows-codex",
+  "base": "f5895a617c9ee130a95e18ebf681edeb5606b933",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = eae7ad5b9ef6266a9edc62dd67445252b4ba70e8 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.GracefulShutdown503ObservationTest.testSplitUpdateDuringActualGracefulStop -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false --no-build-cache",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T23:43:58Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated new checkout, writable per-job scratch, available CPU and network resources, and loopback sockets. Tests start an embedded ZooKeeper and a two-node SolrCloud cluster for each method. The stop operation applies only to an isolated test node.",
+  "id": "solrj-real-shutdown-503-baseline-linux-r4-20261218",
+  "job": "solrj-real-shutdown-503-baseline-linux-r4-20261218",
+  "origin": "solrj-shutdown-503-comparator-dev-r4-20261218",
+  "phase": "Actual graceful-shutdown 503 baseline",
+  "requirements": [
+    "Claim this exact job before execution. Confirm no duplicate executor, a clean isolated checkout at the exact full SHA, JDK 21, loopback and available CPU/memory. Serialize this invocation with other Linux gate work. For a resident lane, verify iebdev22, its tools and scratch mounts first. Never use dbmaint11 or the shared Solr maintenance tree.",
+    "Capture each command's actual exit, stdout, stderr, time, host, source and working directory in scratch outside the checkout. Heartbeat each leg and every five minutes. Archive the fresh XML and outputs/OUTPUT-*.txt before another Gradle invocation. Preserve every SHUTDOWN_503 event, exception, endpoint, protocol, response status, lifecycle flag, counter, skipped test and setup failure.",
+    "Publish a unique evidence branch with SHA-256 manifest and verify all immutable paths and full commit. Post the specified canonical receipt with each command and result, then a separate report. Record missing output, timeout and skipped/setup cases explicitly. A report alone is not a receipt. No upstream writes.",
+    "Run only after the candidate gate established a real HTTP 503 and the shutdown lifecycle evidence. The test blob is identical on both heads and its assertions encode candidate behavior. The baseline is a diagnostic comparison; a test failure is expected only if its trace actually shows a different client outcome after the same real shutdown response. Record the true Gradle exit and assertion, all route attempts, caller result and both direct survivor counters.",
+    "Do not assume baseline will succeed: the stopping node may be the leader of the other shard, leader election or forwarding may affect the second route, and the 15-second shutdown window can close. Record original replica and endpoint lists and the real response. A setup or transport failure is not the intended comparison and missing artifacts leave it incomplete. The candidate gate must establish the same scenario before drawing conclusions."
+  ],
+  "source": {
+    "branch": "solrj-shutdown-503-baseline-r4",
+    "head": "eae7ad5b9ef6266a9edc62dd67445252b4ba70e8",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
