@@ -40,6 +40,8 @@ import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
+import org.apache.solr.common.util.TimeSource;
+import org.apache.solr.util.TimeOut;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -65,6 +67,16 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
   @Test
   public void testParallelRoutedUpdateDoesNotReplayCompletedShard() throws Exception {
     assertCompletedShardIsNotRetried(true, Failure.UNSENT);
+  }
+
+  @Test
+  public void testSequentialTransientFailureDoesNotReplayCompletedShard() throws Exception {
+    assertCompletedShardIsNotRetried(false, Failure.UNSENT_ONCE);
+  }
+
+  @Test
+  public void testParallelTransientFailureDoesNotReplayCompletedShard() throws Exception {
+    assertCompletedShardIsNotRetried(true, Failure.UNSENT_ONCE);
   }
 
   @Test
@@ -201,13 +213,22 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       if (failure != null) {
         failure.printStackTrace(System.out);
       }
+      if (failureType == Failure.UNSENT_ONCE && failure == null) {
+        // A successful recovery must complete B without incrementing A again.
+        assertEquals("A completed shard must be incremented only once", 1, counter(success));
+        assertEquals(1, wrapper.successfulAttempts.get());
+        assertEquals(1, counter(failed));
+        assertEquals("One unsent attempt and one retry", 2, wrapper.failedAttempts.get());
+        return;
+      }
       assertNotNull("Expected the injected route failure", failure);
-      if (failureType == Failure.UNSENT) {
+      boolean unsent = failureType == Failure.UNSENT || failureType == Failure.UNSENT_ONCE;
+      if (unsent) {
         assertTrue(SolrException.hasCause(failure, RequestNotSentException.class));
       }
       if (parallel) {
         assertTrue(failure instanceof CloudSolrClient.RouteException);
-      } else if (failureType == Failure.UNSENT) {
+      } else if (unsent) {
         assertTrue(failure instanceof SolrServerException);
       } else {
         assertTrue(failure instanceof SolrException);
@@ -226,17 +247,17 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
         assertTrue(
             List.of(first, second).stream()
                 .anyMatch(error -> SolrException.hasCause(error, RequestNotSentException.class)));
-        System.out.println("ROUTE_THROWABLES " + routeError.getThrowables());
+        // The order in which the futures are collected can differ from completion order.
+        System.out.printf(
+            "ROUTE_THROWABLES primary=%s secondary=%s%n",
+            first.getClass().getName(), second.getClass().getName());
       }
 
       if (failureType == Failure.INVALID_STATE || failureType == Failure.NOT_FOUND) {
-        assertBusy(
-            () ->
-                assertTrue(
-                    "State lookup after the first fault",
-                    wrapper.provider.reads.get() > wrapper.readsAtFirstFault.get()),
-            30,
-            TimeUnit.SECONDS);
+        new TimeOut(30, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+            .waitFor(
+                "State lookup after the first fault",
+                () -> wrapper.provider.reads.get() > wrapper.readsAtFirstFault.get());
         System.out.printf(
             "ROUTE_STATE_READS fault=%s atFirstFault=%d afterFailure=%d%n",
             failureType, wrapper.readsAtFirstFault.get(), wrapper.provider.reads.get());
@@ -388,6 +409,7 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
 
   private enum Failure {
     UNSENT,
+    UNSENT_ONCE,
     INVALID_STATE,
     NOT_FOUND,
     UNAVAILABLE,
@@ -469,12 +491,20 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       }
       failedId.set(id);
       readsAtFirstFault.compareAndSet(-1, provider.reads.get());
-      record(route, failureType.name(), failedAttempts.incrementAndGet());
+      int attempt = failedAttempts.incrementAndGet();
+      if (failureType == Failure.UNSENT_ONCE && attempt > 1) {
+        record(route, "retry-write", attempt);
+        Rsp response = delegate.request(route);
+        record(route, "retry-applied", attempt);
+        return response;
+      }
+      record(route, failureType.name(), attempt);
       if (failureType == Failure.UNSENT
+          || failureType == Failure.UNSENT_ONCE
           || failureType == Failure.APPLIED_LOSS_FIRST
           || failureType == Failure.UNSENT_FIRST) {
         firstUnsentFailure.countDown();
-        throw unsent("Simulated exhausted route");
+        throw unsent("Simulated unsent attempt on the second route");
       }
       throw new SolrException(
           switch (failureType) {
