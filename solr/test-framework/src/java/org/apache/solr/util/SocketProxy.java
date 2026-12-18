@@ -240,6 +240,16 @@ public class SocketProxy {
     }
   }
 
+  /** Diagnostic only: keep request traffic flowing while holding existing responses. */
+  public int pauseResponsesForEvidence() {
+    synchronized (connections) {
+      for (Bridge con : connections) {
+        con.responseThread.pause();
+      }
+      return connections.size();
+    }
+  }
+
   /*
    * continue after pause
    */
@@ -337,8 +347,14 @@ public class SocketProxy {
       synchronized (connections) {
         connections.remove(this);
       }
-      receiveSocket.close();
-      sendSocket.close();
+      try {
+        receiveSocket.close();
+        sendSocket.close();
+      } finally {
+        // Release any pump paused by the diagnostic after closing the sockets.
+        responseThread.goOn();
+        requestThread.goOn();
+      }
     }
 
     public void halfClose() throws Exception {

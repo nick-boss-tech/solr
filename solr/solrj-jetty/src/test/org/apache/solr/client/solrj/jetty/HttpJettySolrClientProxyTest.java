@@ -23,6 +23,9 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import org.apache.solr.SolrTestCaseJ4;
@@ -35,9 +38,13 @@ import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.util.EnvUtils;
+import org.apache.solr.common.util.ExecutorUtil;
+import org.apache.solr.common.util.SolrNamedThreadFactory;
+import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.util.ExternalPaths;
 import org.apache.solr.util.SocketProxy;
 import org.apache.solr.util.SolrJettyTestRule;
+import org.apache.solr.util.TimeOut;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -230,6 +237,70 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
               + conflict.code()
               + " finalCounter="
               + finalCounter);
+    }
+  }
+
+  @Test
+  public void testProbeAppliedBeforeResponseLoss() throws Exception {
+    String id = "retry-map-applied-before-response-loss";
+    ExecutorService executor =
+        ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("response-loss"));
+    boolean proxyClosed = false;
+    Future<?> updateFuture = null;
+    try (HttpJettySolrClient reader =
+            new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build();
+        HttpJettySolrClient client =
+            new HttpJettySolrClient.Builder(proxy.getUrl().toString())
+                .useHttp1_1(false)
+                .withIdleTimeout(30, TimeUnit.SECONDS)
+                .build()) {
+      try {
+        reader.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+        UpdateRequest warm = new UpdateRequest().add("id", id + "-warm");
+        warm.addHeader("X-Solr-Probe-Id", id + "-warm");
+        client.request(warm, DEFAULT_TEST_COLLECTION_NAME);
+        int pausedConnections = proxy.pauseResponsesForEvidence();
+        assertTrue("No established proxy connection was paused", pausedConnections > 0);
+        UpdateRequest increment = new UpdateRequest().add(atomic(id, "inc", 1));
+        increment.addHeader("X-Solr-Probe-Id", id);
+        updateFuture =
+            executor.submit(() -> client.request(increment, DEFAULT_TEST_COLLECTION_NAME));
+        new TimeOut(15, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+            .waitFor(
+                "server did not apply increment before response cut",
+                () -> {
+                  try {
+                    return counter(reader, id) == 1;
+                  } catch (Exception e) {
+                    throw new RuntimeException(e);
+                  }
+                });
+        assertFalse("response was not held by proxy", updateFuture.isDone());
+        System.out.println(
+            "SOLRJ_RESPONSE_PROBE event=applied id=" + id + " counter=1 ns=" + System.nanoTime());
+        proxy.close();
+        proxyClosed = true;
+        Future<?> request = updateFuture;
+        ExecutionException failure =
+            expectThrows(ExecutionException.class, () -> request.get(10, TimeUnit.SECONDS));
+        System.out.println(
+            "SOLRJ_RESPONSE_PROBE event=client_failure id=" + id + " cause=" + failure.getCause());
+        failure.printStackTrace(System.out);
+        int observed = counter(reader, id);
+        System.out.println(
+            "SOLRJ_RESPONSE_PROBE event=after_failure id=" + id + " counter=" + observed);
+        assertEquals(1, observed);
+      } finally {
+        if (!proxyClosed) {
+          proxy.close();
+          proxyClosed = true;
+        }
+      }
+    } finally {
+      if (!proxyClosed) proxy.close();
+      proxy.reopen();
+      if (updateFuture != null) updateFuture.cancel(true);
+      ExecutorUtil.shutdownAndAwaitTermination(executor);
     }
   }
 
