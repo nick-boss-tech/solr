@@ -1,0 +1,20 @@
+🤖 Minor test-only fix; no JIRA.
+
+# Description
+
+`CloudSolrClientCacheTest.testCaching` fails occasionally with `Expected 1 or 2 fetches, got 3` (e.g. [Solr-Test-9.x #12810](https://ci-builds.apache.org/job/Solr/job/Solr-Test-9.x/12810/testReport/junit/org.apache.solr.client.solrj.impl/CloudSolrClientCacheTest/testCaching/)). fucit shows a ~0.2–0.9% weekly failure rate since at least mid-2026, mostly on branch_9x, but also 10.x, 10.1, 9.11 and main (macOS).
+
+# Solution
+
+The mock LB client throws 3 communication errors before succeeding. Each one marks the cached state stale, and the retry may start its own async refresh if the previous one already finished. So the valid range is the initial fetch plus up to 3 refreshes: 1–4. The assertion's upper bound was 2.
+
+# Tests
+
+Ran `CloudSolrClientCacheTest` with `-Ptests.iters=20`; `gradlew :solr:solrj:check -x test` passes.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
