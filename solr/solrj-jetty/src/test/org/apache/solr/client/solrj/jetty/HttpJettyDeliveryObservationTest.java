@@ -28,16 +28,21 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.net.URI;
+import java.nio.channels.ClosedChannelException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.apache.solr.SolrTestCaseJ4;
@@ -51,6 +56,7 @@ import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
 import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.util.ExternalPaths;
+import org.apache.solr.util.SocketProxy;
 import org.apache.solr.util.SolrJettyTestRule;
 import org.apache.solr.util.TimeOut;
 import org.eclipse.jetty.client.Request;
@@ -205,6 +211,134 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
     }
   }
 
+  @Test
+  public void testAbruptProxyCloseSampling() throws Exception {
+    sampleProxyClosures("immediate", 200, true, 0);
+    sampleProxyClosures("delay-1ms", 200, true, 1);
+    sampleProxyClosures("uncut", 30, false, 0);
+  }
+
+  private static void sampleProxyClosures(String mode, int rounds, boolean cut, long delayMillis)
+      throws Exception {
+    String prefix =
+        "delivery-sample-" + mode + "-" + Long.toUnsignedString(random().nextLong(), 16);
+    TimeOut samplingDeadline = new TimeOut(3, TimeUnit.MINUTES, TimeSource.NANO_TIME);
+    SocketProxy proxy = new SocketProxy();
+    proxy.open(URI.create(solr.getBaseUrl()));
+    Map<String, Trace> traces = new ConcurrentHashMap<>();
+    Map<String, Integer> outcomes = new TreeMap<>();
+    try (HttpJettySolrClient reader = directClient();
+        HttpJettySolrClient client = observedClient(proxy.getUrl().toString(), traces)) {
+      for (int round = 0; round < rounds; round++) {
+        assertFalse(mode + " sampling deadline at round " + round, samplingDeadline.hasTimedOut());
+        String id = prefix + "-" + round;
+        Trace warm = new Trace(id + "-warm", true);
+        Trace target = new Trace(id, true);
+        traces.put(warm.id, warm);
+        traces.put(target.id, target);
+        try {
+          client.request(tagged(addDocument(warm.id), warm), DEFAULT_TEST_COLLECTION_NAME);
+          assertTrue("warm request did not complete", warm.completed.await(10, TimeUnit.SECONDS));
+          assertEquals(
+              "warm request must negotiate HTTP/2", HttpVersion.HTTP_2, warm.responseVersion.get());
+
+          UpdateRequest update = tagged(addDocument(id), target);
+          Exception failure = null;
+          if (cut) {
+            target.event("cut_proxy");
+            proxy.close();
+          }
+          long closedAt = System.nanoTime();
+          long invokedAt = closedAt;
+          long returnedAt;
+          try {
+            // The one-millisecond pause is the intentional difference in Saric's second arm.
+            if (delayMillis > 0) Thread.sleep(delayMillis);
+            invokedAt = System.nanoTime();
+            client.request(update, DEFAULT_TEST_COLLECTION_NAME);
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw e;
+          } catch (Exception e) {
+            failure = e;
+          } finally {
+            returnedAt = System.nanoTime();
+            if (cut) proxy.reopen();
+          }
+          target.event(
+              "timing invoke_ns="
+                  + invokedAt
+                  + " close_to_invoke_ns="
+                  + (invokedAt - closedAt)
+                  + " return_ns="
+                  + returnedAt);
+          boolean present = reader.getById(DEFAULT_TEST_COLLECTION_NAME, id) != null;
+          target.event("direct_rtg present=" + present);
+          boolean completed = target.completed.await(10, TimeUnit.SECONDS);
+          String outcome = sampleOutcome(failure, present, completed);
+          outcomes.merge(outcome, 1, Integer::sum);
+          target.event("sample_outcome " + outcome);
+          if (failure != null) failure.printStackTrace(System.out);
+          if (!cut) {
+            assertNull("uncut update failed", failure);
+            assertTrue("uncut update missing on direct RTG", present);
+            assertTrue("missing completion callback in uncut control", completed);
+          }
+        } finally {
+          warm.dump();
+          target.dump();
+          traces.remove(warm.id);
+          traces.remove(target.id);
+        }
+      }
+    } finally {
+      proxy.close();
+      System.out.println(
+          "DELIVERY_SAMPLE_SUMMARY mode="
+              + mode
+              + " planned="
+              + rounds
+              + " observed="
+              + outcomes.values().stream().mapToInt(Integer::intValue).sum()
+              + " outcomes="
+              + outcomes);
+    }
+  }
+
+  private static UpdateRequest addDocument(String id) {
+    SolrInputDocument doc = new SolrInputDocument();
+    doc.addField("id", id);
+    return new UpdateRequest().add(doc);
+  }
+
+  private static String sampleOutcome(Exception failure, boolean present, boolean completed) {
+    boolean onShutdown = false;
+    for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+      for (StackTraceElement frame : cause.getStackTrace()) {
+        onShutdown |=
+            frame.getClassName().equals("org.eclipse.jetty.http2.HTTP2Session$StreamsState")
+                && frame.getMethodName().equals("onShutdown");
+      }
+    }
+    return "result="
+        + (failure == null ? "success" : failure.getClass().getSimpleName())
+        + " unsent="
+        + SolrException.hasCause(failure, RequestNotSentException.class)
+        + " refused="
+        + SolrException.hasCause(failure, ConnectException.class)
+        + " closedChannel="
+        + SolrException.hasCause(failure, ClosedChannelException.class)
+        + " onShutdown="
+        + onShutdown
+        + " timeout="
+        + (SolrException.hasCause(failure, TimeoutException.class)
+            || SolrException.hasCause(failure, SocketTimeoutException.class))
+        + " callbackComplete="
+        + completed
+        + " rtgPresent="
+        + present;
+  }
+
   private static HttpJettySolrClient directClient() {
     return new HttpJettySolrClient.Builder(solr.getBaseUrl()).build();
   }
@@ -249,6 +383,7 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
 
   private static final class Trace {
     final String id;
+    final boolean bufferEvents;
     final List<String> events = Collections.synchronizedList(new ArrayList<>());
     final AtomicInteger queues = new AtomicInteger();
     final AtomicInteger begins = new AtomicInteger();
@@ -258,13 +393,18 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
     final CountDownLatch completed = new CountDownLatch(1);
 
     Trace(String id) {
+      this(id, false);
+    }
+
+    Trace(String id, boolean bufferEvents) {
       this.id = id;
+      this.bufferEvents = bufferEvents;
     }
 
     void event(String event) {
       String line = "DELIVERY_EVENT id=" + id + " ns=" + System.nanoTime() + " " + event;
       events.add(line);
-      System.out.println(line);
+      if (!bufferEvents) System.out.println(line);
     }
 
     void dump() {
@@ -279,6 +419,11 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
               + responseBegins.get()
               + " responseVersion="
               + responseVersion.get());
+      if (bufferEvents) {
+        synchronized (events) {
+          events.forEach(System.out::println);
+        }
+      }
     }
   }
 
