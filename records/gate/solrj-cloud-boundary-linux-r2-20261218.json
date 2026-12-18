@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "4ddf60e1cf75c8c5b655dd2683ffbaaec546a619",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest --tests org.apache.solr.cloud.RecoveryRoutingObservationTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientRetryTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest --tests org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest --tests org.apache.solr.client.solrj.impl.LBSolrClientTest --tests org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T21:46:28Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated new worktree at full source SHA, writable per-job scratch and real loopback. For resident execution verify iebdev22, tools and mounts first. No dbmaint11 or shared maintenance tree. Allow embedded ZooKeeper, loopback HTTP and local Solr nodes.",
+  "id": "solrj-cloud-boundary-linux-r2-20261218",
+  "job": "solrj-cloud-boundary-linux-r2-20261218",
+  "origin": "solrj-cloud-replay-boundary-dev-r2-20261218",
+  "phase": "Cloud candidate behavior and regression suites",
+  "requirements": [
+    "Core uses the unchanged baseline command. Check 16 declared CloudRoutedUpdateRetryTest methods, eight declared RecoveryRoutingObservationTest methods and inherited tests separately. For both transient failures require caller error with original cause, A=1, B=0 and one attempt each. Log primary and secondary causes, refresh, RTG and endpoint selection. Distinguish injected LB events from proxy cuts. First-unsent and single-shard controls must recover, and later commit or delete-by-query failures must not replay writes.",
+    "Run the six SolrJ suites and report all six newly added CloudSolrClientCacheTest methods individually. Confirm the split 503 stops after one call and single-shard 503 recovers. Account for the all-unsent parallel retry, multiple endpoints, interruption with live routes and stale errors in both cause orders. Preserve test XML including skips, Mockito assumptions, route output and caller errors. A missing control leaves that claim open.",
+    "Run the second module independently if the first fails and the host is healthy. Compare with the diagnostic baseline and isolated mutation by reference if available. Do not assume those jobs ran.",
+    "Check related executors and build locks before starting. Serialize runs. Use the full 40-character SHA for checkout. Record host, versions, cwd, time and Git status. A failed preflight stops the run. Heartbeat at each leg and every five minutes while active.",
+    "Run each listed command directly with its separate arguments. Do not use the failed batch runner. Open distinct stdout and stderr files outside the checkout before each invocation. Record each command verbatim, actual exit and elapsed time, including setup failures. Never pass a Gradle command as a single argument.",
+    "Before another run, archive the fresh module build/test-results/test tree including TEST-*.xml and outputs/OUTPUT-*.txt. Preserve missing or partial output explicitly. Include per-method runs, skips, failures, exceptions and observations. A compile, fixture, timeout, skip or missing artifact cannot establish the corresponding behavior.",
+    "Use a new fork evidence branch named evidence-solrj-cloud-boundary-linux-r2-20261218. Verify the remote commit and SHA-256 manifest and link immutable paths in the canonical receipt and report. List unrun commands with the reason separately. No test edits, formatting or source repair. A changed head needs a new gate. Limit the verdict to this exact head and completed legs."
+  ],
+  "source": {
+    "branch": "solrj-cloud-replay-boundary-r2",
+    "head": "5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
