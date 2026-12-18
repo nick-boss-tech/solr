@@ -135,7 +135,7 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
       assertEquals("response headers were not held", 0, target.responseBegins.get());
 
       target.event("cut_proxy");
-      proxy.close();
+      proxy.cutNetwork();
       Future<?> request = result;
       ExecutionException failure =
           expectThrows(ExecutionException.class, () -> request.get(15, TimeUnit.SECONDS));
@@ -179,7 +179,7 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
         assertEquals(
             "warm request must negotiate HTTP/2", HttpVersion.HTTP_2, warm.responseVersion.get());
       }
-      proxy.close();
+      proxy.cutNetwork();
       // A new client has no pooled connection, and the proxy's listening socket is closed.
       try (HttpJettySolrClient fresh = observedClient(proxyUrl, traces)) {
         target.event("invoke_after_listener_closed");
@@ -420,6 +420,11 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
 
     @Override
     public void close() throws IOException {
+      cutNetwork();
+    }
+
+    /** Stop listening and sever established connections while the test is still running. */
+    void cutNetwork() throws IOException {
       if (closed) return;
       closed = true;
       server.close();
