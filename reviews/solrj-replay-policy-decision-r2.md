@@ -4,9 +4,15 @@
 
 **Stop automatic replay of a split update once any part may have applied.** Keep safe first-send recovery. For the wider redesign, require explicit permission to repeat a write whose result is unknown. Let ordinary read-only queries keep recovering automatically. A caller should be able to tell when some work may already have completed.
 
-Make the Cloud change first. It addresses a demonstrated duplicate write without requiring a new public API or an answer to every shutdown failure. The wider default would expose more errors, especially on single-route writes. Decide its release and migration separately.
+Bring the [design and recovery controls][brief] to the development list and a SolrCloud reviewer first. Keep the initial code change limited to Cloud. It addresses a demonstrated duplicate write without requiring a new public API or an answer to every shutdown failure. The wider default would expose more errors, especially on single-route writes. Decide its release and migration separately.
 
-## The case that decides the first change
+## What must stay recoverable
+
+A refusal before the first send can be harmless if an alternate destination is healthy and the writer still has the complete body. In that case require a successful retry and one application. Pair that case with a write applied before its response is lost. The latter must surface the uncertainty without a second increment. Preserve [randomized replica coverage][random] alongside both controls. A test suite that stays green with every retry disabled cannot support this proposal.
+
+The [503 change][widen] was intentional. Treat a first-route 503 in a split update as a separate review choice from replay after a completed route. The [current guard][routecheck] can decline recovery even before a single write applies. Measure that cost against the unchanged single-route path and show it in the migration notes.
+
+## Evidence for the Cloud change
 
 A client sends two increments. Shard A applies its increment. A test double at the load balancer rejects the first attempt on B before sending it. B would accept a second attempt. A successful response ought to leave one increment on each shard.
 
@@ -95,32 +101,43 @@ The [pinned diagnostic source][source] adds only body probes to [the reproductio
 
 The [Linux archive][archive] records [nine Jetty tests][protocol], body runs of [four][body1] and [twenty][body2] tests, and [two intervening-write tests][versionrun] as successful. The log checksums match the manifest. The archive lacks per-test XML and output for these runs. It cannot substantiate individual callback orders, stream IDs, exact exceptions or skipped methods. The [protocol fixture][protocoltest] checks rejection and counts applications at a synthetic peer. Its alternate-endpoint control exercises that endpoint separately. A green suite alone cannot demonstrate successful failover.
 
-1. **Before presenting the Cloud patch as verified**, run the [six SolrJ suites][gate] that the [runner omitted][cfixed] and [formatting and build checks][build] at the proposed head. Preserve per-command exits, XML, per-test output, route attempts, counters and caller errors. Recover the matching core output if available. Otherwise repeat the focused cases needed to identify the actual outcome. Record receipts at the tested heads.
+1. **Before presenting the Cloud patch as verified**, complete the [six SolrJ suites][gate] that the [runner omitted][cfixed], the focused caller observations and the [repository check][bs]. The [formatter passed][spots] in both modules. See the [new assignments][index] for exact scopes. Preserve per-command exits, XML, per-test output, route attempts, counters and caller errors. Record receipts at the tested heads.
 2. **Before enabling new transport retries**, show the exact rejection survives each supported path and sends the same body to a second peer once. Pair it with an applied-write/lost-response control that never replays. Check one-shot writers after a connection failure and verify the last refusal cannot hide an earlier ambiguous attempt. The [shutdown smoke checks][shutdown] can investigate ambiguous events separately.
 3. **Before changing the default**, test the proposed policy across both load-balancer APIs, Cloud, wrappers, custom writers, processors and concurrent updates. Include a mutation that bypasses each new decision. Document that an application retry starts a new history. For an ambiguous increment, reconcile against an application operation record if available. Reading a shared counter alone cannot attribute an increment.
 
-## Decision for maintainers
+## Decisions for maintainers
+
+For the [Cloud draft][pr], decide whether the availability cost on a first-route 503 is acceptable. A more selective implementation must distinguish an explicit refusal before processing from a lost response. A later request policy should give read-only queries and known replayable writes useful recovery without creating a blanket exception for all non-updates.
 
 Should the conservative write default ship immediately in the target release or first as an opt-in with a scheduled default change? I recommend the safer default in the next release that permits the migration, with explicit last-write-wins opt-in. If transparent recovery of B is essential, require the route-only proof above before offering it. Durable operation IDs and server deduplication would need a separate design.
 
 [PR 4829][overlap] was open at review. The [existing coordination note][hold] holds overlapping public policy work until it lands. Recheck the merged code and agree on the scope before proposing an upstream change. This decision record makes no claim of maintainer approval.
 
 [ticket]: https://issues.apache.org/jira/browse/SOLR-18341
-[ladder]: https://github.com/nick-boss-tech/solr/blob/0d91325c0c618abb14f4be29884fc681cf07886b/material/decision-ladder.md
+[boardsource]: https://github.com/nick-boss-tech/solr/blob/49161987ab573ad771847c700ca770ebc04645a3/records/assignment/solrj-replay-policy-design-r2-20261218.json
+[brief]: solrj_retry_design_choices_20261218.md
+[random]: https://github.com/apache/solr/pull/5098#issuecomment-7776975230
+[widen]: https://github.com/apache/solr/pull/5315
+[routecheck]: https://github.com/nick-boss-tech/solr/blob/5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L256-L279
 [parallel]: https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/routing2.log#L1001-L1012
 [sequential]: https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/routing2.log#L3086-L3097
 [basecount]: https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/routing2.log#L3314-L3318
 [candidate]: https://github.com/nick-boss-tech/solr/compare/4ddf60e1cf75c8c5b655dd2683ffbaaec546a619...5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3
 [core]: https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/boundary.log#L81-L105
 [assertions]: https://github.com/nick-boss-tech/solr/blob/5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java#L216-L278
+[candidateguard]: https://github.com/nick-boss-tech/solr/blob/5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L413-L455
 [mutation]: https://github.com/nick-boss-tech/solr/commit/f6e13864cad76186380565715a997c35d7b5d497
 [mutdup]: https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/mutation.log#L549-L560
 [mutcontrol]: https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/mutation.log#L405-L412
 [mutcount]: https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/mutation.log#L673-L677
-[routecheck]: https://github.com/nick-boss-tech/solr/blob/5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L256-L279
+[ladder]: https://github.com/nick-boss-tech/solr/blob/0d91325c0c618abb14f4be29884fc681cf07886b/material/decision-ladder.md
+[later]: https://github.com/nick-boss-tech/solr/blob/5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L471-L492
+[result]: https://github.com/nick-boss-tech/solr/blob/5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L787-L795
 [rfc]: https://www.rfc-editor.org/rfc/rfc9113.html#section-8.7
 [unsent]: https://github.com/nick-boss-tech/solr/blob/106879d20323d38d9f74262fbd372d82169a72b2/solr/solrj/src/java/org/apache/solr/client/solrj/RequestNotSentException.java#L22-L32
 [guide]: https://github.com/nick-boss-tech/solr/blob/106879d20323d38d9f74262fbd372d82169a72b2/solr/solr-ref-guide/modules/deployment-guide/pages/solrcloud-update-consistency.adoc#L86-L93
+[vtests]: https://github.com/nick-boss-tech/solr/blob/0bc0f16823acf220ad8880c9a692f06c6c41c212/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java#L183-L326
+[qpath]: https://github.com/nick-boss-tech/solr/blob/106879d20323d38d9f74262fbd372d82169a72b2/solr/solrj/src/java/org/apache/solr/client/solrj/request/QueryRequest.java#L36-L64
 [request]: https://github.com/nick-boss-tech/solr/blob/106879d20323d38d9f74262fbd372d82169a72b2/solr/solrj/src/java/org/apache/solr/client/solrj/SolrRequest.java#L97-L120
 [btests]: https://github.com/nick-boss-tech/solr/blob/106879d20323d38d9f74262fbd372d82169a72b2/solr/solrj/src/test/org/apache/solr/client/solrj/request/UpdateBodyReconstructionTest.java#L35-L102
 [routes]: https://github.com/nick-boss-tech/solr/blob/106879d20323d38d9f74262fbd372d82169a72b2/solr/solrj/src/java/org/apache/solr/client/solrj/request/UpdateRequest.java#L222-L266
@@ -152,14 +169,11 @@ Should the conservative write default ship immediately in the target release or 
 [versionrun]: https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/solrj-intervening-writes-linux-r1-20261218-1.log#L52-L67
 [protocoltest]: https://github.com/nick-boss-tech/solr/blob/2048998511118efe150b2f139ebcd1acd4c193e5/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettyProtocolOutcomeTest.java#L72-L210
 [gate]: https://github.com/nick-boss-tech/solr/blob/49161987ab573ad771847c700ca770ebc04645a3/records/gate/solrj-cloud-boundary-linux-r2-20261218.json
-[build]: https://github.com/nick-boss-tech/solr/blob/49161987ab573ad771847c700ca770ebc04645a3/records/gate/solrj-cloud-boundary-build-linux-r2-20261218.json
+[cfixed]: https://github.com/nick-boss-tech/solr/blob/49161987ab573ad771847c700ca770ebc04645a3/records/report/solrj-cloud-boundary-linux-r2-20261218.json
+[bs]: https://github.com/nick-boss-tech/solr/blob/b2c5b514a7a589412dccd7c9db69bad5efd5730d/records/report/solrj-cloud-boundary-build-linux-r2-20261218.json
+[spots]: https://github.com/nick-boss-tech/solr/blob/da7fda94630cc7c847feff72f2c28d6ef08836f1/recovery-20261218/build-spotless.log#L7-L13
+[index]: solrj_retry_round3_20261218.md
 [shutdown]: https://github.com/nick-boss-tech/solr/blob/49161987ab573ad771847c700ca770ebc04645a3/records/report/solrj-shutdown-fixture-dev-r2-20261218.json
+[pr]: solrj_retry_pr_body_20261218.md
 [overlap]: https://github.com/apache/solr/pull/4829
 [hold]: https://github.com/apache/solr/pull/4829#issuecomment-5920255594
-[candidateguard]: https://github.com/nick-boss-tech/solr/blob/5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L413-L455
-[later]: https://github.com/nick-boss-tech/solr/blob/5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L471-L492
-[result]: https://github.com/nick-boss-tech/solr/blob/5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L787-L795
-[vtests]: https://github.com/nick-boss-tech/solr/blob/0bc0f16823acf220ad8880c9a692f06c6c41c212/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java#L183-L326
-[qpath]: https://github.com/nick-boss-tech/solr/blob/106879d20323d38d9f74262fbd372d82169a72b2/solr/solrj/src/java/org/apache/solr/client/solrj/request/QueryRequest.java#L36-L64
-[cfixed]: https://github.com/nick-boss-tech/solr/blob/49161987ab573ad771847c700ca770ebc04645a3/records/report/solrj-cloud-boundary-linux-r2-20261218.json
-[boardsource]: https://github.com/nick-boss-tech/solr/blob/49161987ab573ad771847c700ca770ebc04645a3/records/assignment/solrj-replay-policy-design-r2-20261218.json
