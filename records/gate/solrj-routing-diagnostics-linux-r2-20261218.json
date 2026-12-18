@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 4ddf60e1cf75c8c5b655dd2683ffbaaec546a619 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest --tests org.apache.solr.cloud.RecoveryRoutingObservationTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T21:08:56Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated new worktree at full source SHA, writable per-job scratch and real loopback. For resident execution verify iebdev22, tools and mounts first. No dbmaint11 or shared maintenance tree. Allow embedded ZooKeeper and a two-node cluster.",
+  "id": "solrj-routing-diagnostics-linux-r2-20261218",
+  "job": "solrj-routing-diagnostics-linux-r2-20261218",
+  "origin": "solrj-routing-diagnostics-linux-r1-20261218",
+  "phase": "Cloud diagnostic baseline with transient second route control",
+  "requirements": [
+    "Use one test invocation. Production matches 58394005b2cb595be3d4df1e22855ba4ccf7d476 including widened 503 recovery. The new test source is 4ddf60e1cf75c8c5b655dd2683ffbaaec546a619. Record the 16 declared Cloud and eight declared recovery methods individually, separate inherited cases, failures or skips. A nonzero exit may reflect an expected safety assertion. Identify the actual assertion and observed data per method.",
+    "Prioritize both TransientFailure cases. A completes before B fails unsent once. For sequential and parallel, capture ROUTE_ATTEMPT, ROUTE_OBSERVATION and stacks, final values and caller outcome. A=2 with B=1 and caller success is the suspected silent duplicate. Safe options are A=1 B=0 with explicit failure or A=1 B=1 after retry of B alone. Do not treat these predictions as observations.",
+    "Report first-unsent, single-shard, 503, mixed cause order, stale lookup, commit and delete-by-query separately. Record actual primary exception types from ROUTE_THROWABLES. Completion timing does not fix exception ordering. Check ROUTE_STATE_READS and follow-up. For proxy cases show actual endpoint selection, cut, direct RTG, caller and control outcomes. The injected failure and the proxy experiment answer different questions.",
+    "Check related executors and build locks before starting. Serialize runs. Use the full 40-character SHA for checkout. Record host, versions, cwd, time and Git status. A failed preflight stops the run. Heartbeat at each leg and every five minutes while active.",
+    "Run each listed command directly with its separate arguments. Do not use the failed batch runner. Open distinct stdout and stderr files outside the checkout before each invocation. Record each command verbatim, actual exit and elapsed time, including setup failures. Never pass a Gradle command as a single argument.",
+    "Before another run, archive the fresh module build/test-results/test tree including TEST-*.xml and outputs/OUTPUT-*.txt. Preserve missing or partial output explicitly. Include per-method runs, skips, failures, exceptions and observations. A compile, fixture, timeout, skip or missing artifact cannot establish the corresponding behavior.",
+    "Use a new fork evidence branch named evidence-solrj-routing-diagnostics-linux-r2-20261218. Verify the remote commit and SHA-256 manifest and link immutable paths in the canonical receipt and report. List unrun commands with the reason separately. No test edits, formatting or source repair. A changed head needs a new gate. This diagnostic cannot certify a production change."
+  ],
+  "source": {
+    "branch": "solrj-cloud-replay-controls-r2",
+    "head": "4ddf60e1cf75c8c5b655dd2683ffbaaec546a619",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
