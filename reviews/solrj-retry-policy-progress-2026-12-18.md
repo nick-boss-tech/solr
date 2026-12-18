@@ -52,6 +52,7 @@ transport batch and a Cloud/policy batch, serializing builds on a shared host:
 | Cloud | `solrj-routing-diagnostics-linux-r1-20261218` | `5922875c51906e964ef14fd1b4234292ce5a2489` |
 | Cloud comparison | `solrj-routing-comparison-linux-r1-20261218` | `1a8f3cdcd2afbc2ab7d019d0e89832838b69c09d` |
 | Policy | `solrj-body-reconstruction-linux-r1-20261218` | `106879d20323d38d9f74262fbd372d82169a72b2` |
+| Policy | `solrj-intervening-writes-linux-r1-20261218` | `0bc0f16823acf220ad8880c9a692f06c6c41c212` |
 
 Each job has its own assignment, gate, claim and receipt paths under
 `records/` on `coordination-v3`. The two shutdown test files have identical
@@ -66,8 +67,9 @@ before another executor takes over; do not reconstruct its missing receipt.
 The body test does not cover the full policy table, and the sampled close does
 not prove whether failure can occur after server application while commit
 notification remains pending. The old update-semantics job did not run its
-named server probes despite a partial report. These are outstanding work, not
-positive results.
+named server probes despite a partial report; the new intervening-writes job
+requests those cases on a separately pinned diagnostic head. These are
+outstanding work, not positive results.
 
 ## Decision after the receipts
 
