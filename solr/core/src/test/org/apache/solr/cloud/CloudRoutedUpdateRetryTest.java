@@ -137,6 +137,9 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
               + " failedCounter=" + counter(failed) + " appliedAttempts="
               + wrapper.successfulAttempts.get() + " failedAttempts=" + wrapper.failedAttempts.get()
               + " exception=" + (failure == null ? "none" : failure.getClass().getName()));
+      if (failure != null) {
+        failure.printStackTrace(System.out);
+      }
       assertNotNull("Expected the injected route failure", failure);
       if (failureType == Failure.UNSENT) {
         assertTrue(SolrException.hasCause(failure, RequestNotSentException.class));
@@ -172,6 +175,10 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       client.add(COLLECTION, increment);
       SolrDocument doc = ordinaryClient.getById(COLLECTION, id);
       assertNotNull(doc);
+      System.out.println(
+          "SINGLE_OBSERVATION id=" + id + " counter=" + counter(doc)
+              + " appliedAttempts=" + lbClient.get().successfulAttempts.get()
+              + " failedAttempts=" + lbClient.get().failedAttempts.get());
       assertEquals(1, counter(doc));
       assertEquals(1, lbClient.get().failedAttempts.get());
       assertEquals(1, lbClient.get().successfulAttempts.get());
@@ -202,6 +209,7 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
               + " appliedAttempts=" + lbClient.get().successfulAttempts.get()
               + " commitAttempts=" + lbClient.get().failedAttempts.get()
               + " exception=" + failure.getClass().getName());
+      failure.printStackTrace(System.out);
       assertEquals(1, counter(doc));
       assertEquals(1, lbClient.get().failedAttempts.get());
       assertEquals(1, lbClient.get().successfulAttempts.get());
