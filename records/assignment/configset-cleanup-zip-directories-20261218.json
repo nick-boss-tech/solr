@@ -1,0 +1,14 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-18T21:05:26Z",
+  "id": "configset-cleanup-zip-directories-20261218",
+  "notes": "In an isolated Solr 9.10.1 SolrCloud fixture, an existing untrusted configset containing lang/contractions_it.txt was replaced through the Configsets API using overwrite=true&cleanup=true. Both replacement ZIPs contained that nested file and the same configset contents; one included an explicit lang/ ZIP directory entry and the other did not. With the directory entry, the resource remained and collection reload succeeded. Without it, the lang ZooKeeper node and included file disappeared and the reload failed because the resource was missing. Both uploads returned HTTP 200 and responseHeader.status=0. The failed RELOAD response also had top-level status 0 but contained a per-node failure; the core kept its old loaded configuration. Reproduce on a current supported version, inspect the cleanup and ZIP handling implementation, check for existing reports, and determine whether the behavior is a defect. If confirmed, develop a regression test and fix that preserves included nested files while deleting genuinely omitted files. Consider reload response handling separately; do not assume its status contract is a defect. Assess security implications before any upstream disclosure; no security vulnerability has been established. Do not open an upstream issue or PR without the owner's separate instruction. The original paired test receipts are retained privately; reconstruct a minimal portable reproducer for independent verification.",
+  "phase": "reproduction and investigation",
+  "summary": "Investigate configset ZIP cleanup deleting included nested resources when directory entries are absent",
+  "tags": [
+    "linux-investigation",
+    "configsets",
+    "regression"
+  ],
+  "type": "assignment"
+}
