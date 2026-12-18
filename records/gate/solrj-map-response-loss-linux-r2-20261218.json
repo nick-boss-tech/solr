@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 53ff24bbf70db59fc76de17839cc03cf81dbcebd && test -z \"$(git status --porcelain)\"",
+    "java -version",
+    "./gradlew :solr:solrj-jetty:test --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testProbeUncutControl' -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false",
+    "./gradlew :solr:solrj-jetty:test --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testProbeAppliedBeforeResponseLoss' -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.iters=5 -Ptests.maxfailures=100"
+  ],
+  "created_utc": "2026-12-18T15:46:01Z",
+  "environment": "Linux, JDK 21, loopback networking, clean isolated checkout, no production-source fixes. Verify all earlier executors have stopped and host locks are free; run sibling jobs in parallel only on separate capable hosts. Heartbeat each leg. Supersedes solrj-map-response-loss-linux-20261218 before claim; no change to source head or test scope.",
+  "id": "solrj-map-response-loss-linux-r2-20261218",
+  "job": "solrj-map-response-loss-linux-r2-20261218",
+  "origin": "solrj-map-response-loss-linux-20261218",
+  "phase": "retry evidence mapping r2",
+  "requirements": [
+    "This evidence branch contains header-activated Jetty stdout instrumentation plus a diagnostic SocketProxy change to pause response pumps and release them after socket closure. It is not a production fix and the instrumentation may affect timing. Do not edit or repair source, alter assertions, or make a production recommendation. No public writes.",
+    "The first leg is an uncut 30-request control; record all result and RTG counts. For each of five response-loss iterations, verify that the warmed proxy had at least one paused response connection, the separate direct reader observed the atomic counter at 1, the update future was still incomplete, the proxy was then closed, and the future produced its actual exception; preserve SOLRJ_RESPONSE_PROBE and SOLRJ_PROBE timestamps, complete cause chain, final counter and every setup/cleanup result.",
+    "If the request finishes before the barrier, the reader never sees the update, the class fails to compile, a timeout fires, response loss is not observed, or the test aborts early, classify the affected cell as inconclusive; do not call that a demonstrated applied-then-lost response. A successful test demonstrates this controlled case, not that the specific CI stack was applied or not applied, nor that CloudSolrClient retried. It exercises a standalone real server, not follower-to-leader or multi-shard routing.",
+    "Preserve full stdout/stderr for every command and fresh complete JUnit XML for each test command before later runs overwrite it. Preflight and java-version commands produce no JUnit XML: record those as not applicable. Record per-iteration outcomes, counts, skips, commands, working directories, full source head, timing, Linux/JDK, seeds and host lock/process evidence. Publish raw readable logs and XML plus SHA-256 manifest on a task-owned fork evidence branch; verify remote full commit, paths and hashes, and link them in the canonical receipt. Publish partial evidence and label missing artifacts if any leg fails or cannot run.",
+    "Coordinate with the seven other mapping gates and the existing candidate gate. On a single host serialize Gradle and use independent checkouts/build outputs; on separate hosts they can run independently. An expired lease or report is not proof of process termination."
+  ],
+  "source": {
+    "branch": "solrj-response-loss-evidence",
+    "head": "53ff24bbf70db59fc76de17839cc03cf81dbcebd",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
