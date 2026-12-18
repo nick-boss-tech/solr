@@ -100,15 +100,16 @@ show that the current candidate uses that classifier.
 ## Next measurement and what it can decide
 
 The diagnostic branch `solrj-multishard-observation` head
-`7d3e421ad37d6a10421d4212091d405c1d6b3058` adds one test file to the pinned
+`14abad327ca489e571be808cda74cee8b1e0fb7f` adds one test file to the pinned
 base. It uses two real SolrCloud shards and injects route or post-route
 failures at the LB boundary after an actual successful write. The counter
 reader accepts a one-element collection and asserts it contains one number;
 it prints IDs, shard mapping, values, attempts and exception before the route
-safety assertions. This addresses the known gate failure and makes unexpected
+safety assertions, and records the exception chain and single-route control.
+This addresses the known gate failure and makes unexpected
 results observable. It has not been compiled or run on Windows.
 
-The [Linux assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-multishard-observation-linux-r1-20261218.json)
+The [Linux assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-multishard-observation-linux-r2-20261218.json)
 runs the same eight tests on that base and on the experimental production head
 with the diagnostic file copied in, recording the mixed-head status. It
 includes parallel and sequential route failures, INVALID_STATE and 503,
