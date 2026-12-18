@@ -1,0 +1,2449 @@
+diff --git a/solr/benchmark/src/resources/configs/cloud-minimal/conf/solrconfig.xml b/solr/benchmark/src/resources/configs/cloud-minimal/conf/solrconfig.xml
+index 75ca540c77a8..495c50059c54 100644
+--- a/solr/benchmark/src/resources/configs/cloud-minimal/conf/solrconfig.xml
++++ b/solr/benchmark/src/resources/configs/cloud-minimal/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/benchmark/src/resources/configs/minimal/conf/solrconfig.xml b/solr/benchmark/src/resources/configs/minimal/conf/solrconfig.xml
+index 346b0448318c..28b163190480 100644
+--- a/solr/benchmark/src/resources/configs/minimal/conf/solrconfig.xml
++++ b/solr/benchmark/src/resources/configs/minimal/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/bad-error-solrconfig.xml b/solr/core/src/test-files/solr/collection1/conf/bad-error-solrconfig.xml
+index af4edbddcaf6..f06f77fd8d43 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/bad-error-solrconfig.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/bad-error-solrconfig.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/bad-mpf-solrconfig.xml b/solr/core/src/test-files/solr/collection1/conf/bad-mpf-solrconfig.xml
+index bfaf24a0cfae..bb40cc486370 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/bad-mpf-solrconfig.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/bad-mpf-solrconfig.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-multiple-dirfactory.xml b/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-multiple-dirfactory.xml
+index 89b9451ca5de..61bb8f9e1db0 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-multiple-dirfactory.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-multiple-dirfactory.xml
+@@ -23,10 +23,10 @@
+ 
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+ 
+-  <directoryFactory name="DirectoryFactory" class="solr.RAMDirectoryFactory"/>
++  <directoryFactory class="solr.RAMDirectoryFactory"/>
+ 
+   <!-- BEGIN: BAD -->
+-  <directoryFactory name="DirectoryFactory" class="NRTCachingDirectoryFactory"/>
++  <directoryFactory class="NRTCachingDirectoryFactory"/>
+   <!-- END: BAD -->
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-no-autocommit-tag.xml b/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-no-autocommit-tag.xml
+index 1040db646713..0dd81f8256f3 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-no-autocommit-tag.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-no-autocommit-tag.xml
+@@ -24,8 +24,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-nrtmode.xml b/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-nrtmode.xml
+index 02f53e3a9d78..5910440f7a8e 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-nrtmode.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/bad-solrconfig-nrtmode.xml
+@@ -23,7 +23,7 @@
+ 
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+ 
+-  <directoryFactory name="DirectoryFactory" class="NRTCachingDirectoryFactory"/>
++  <directoryFactory class="NRTCachingDirectoryFactory"/>
+ 
+   <!-- BEGIN: BAD -->
+   <indexConfig>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/bad_solrconfig.xml b/solr/core/src/test-files/solr/collection1/conf/bad_solrconfig.xml
+index 70edc2d47234..030258b80e7e 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/bad_solrconfig.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/bad_solrconfig.xml
+@@ -20,7 +20,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <indexConfig>
+     <useCompoundFile>${unset.sys.property}</useCompoundFile>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-SOLR-749.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-SOLR-749.xml
+index 502146d9591f..b98867051856 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-SOLR-749.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-SOLR-749.xml
+@@ -20,7 +20,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <queryParser name="foo" class="FooQParserPlugin"/>
+   <!-- override the default "lucene" qparser -->
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-add-schema-fields-update-processor-chains.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-add-schema-fields-update-processor-chains.xml
+index d95c8a740c34..f2a5e48b0575 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-add-schema-fields-update-processor-chains.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-add-schema-fields-update-processor-chains.xml
+@@ -24,7 +24,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+ 
+   <schemaFactory class="ManagedIndexSchemaFactory">
+     <bool name="mutable">true</bool>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-altdirectory.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-altdirectory.xml
+index 0c62584957c1..2ea2dd07bc8a 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-altdirectory.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-altdirectory.xml
+@@ -21,7 +21,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+-  <directoryFactory name="DirectoryFactory" class="org.apache.solr.core.AlternateDirectoryTest$TestFSDirectoryFactory"></directoryFactory>
++  <directoryFactory class="org.apache.solr.core.AlternateDirectoryTest$TestFSDirectoryFactory"></directoryFactory>
+   <indexReaderFactory name="IndexReaderFactory" class="org.apache.solr.core.AlternateDirectoryTest$TestIndexReaderFactory"></indexReaderFactory >
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ </config>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-analytics-query.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-analytics-query.xml
+index df769ec03f43..fe57c2e043ec 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-analytics-query.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-analytics-query.xml
+@@ -38,7 +38,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}">
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}">
+   </directoryFactory>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-basic.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-basic.xml
+index d28e6a6d052a..dce05dece2f0 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-basic.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-basic.xml
+@@ -23,7 +23,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler" />
+ </config>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-bpreorderingmergepolicyfactory.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-bpreorderingmergepolicyfactory.xml
+index c9144c24fbfd..7b57c830f3b7 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-bpreorderingmergepolicyfactory.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-bpreorderingmergepolicyfactory.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <indexConfig>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-cache-enable-disable.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-cache-enable-disable.xml
+index 96e0b6d754ce..d47665f06714 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-cache-enable-disable.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-cache-enable-disable.xml
+@@ -21,7 +21,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler" />
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-classification.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-classification.xml
+index 89013486aaae..06e3e8279bff 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-classification.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-classification.xml
+@@ -24,7 +24,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="solrconfig.snippet.randomindexconfig.xml"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-collapseqparser.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-collapseqparser.xml
+index de5721946bf1..433b4c727d60 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-collapseqparser.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-collapseqparser.xml
+@@ -38,7 +38,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}">
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}">
+   </directoryFactory>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-components-name.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-components-name.xml
+index 0ca0e186db66..de81673289cc 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-components-name.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-components-name.xml
+@@ -29,7 +29,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-concurrentmergescheduler.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-concurrentmergescheduler.xml
+index 5ea753f41f2a..60317a9eae8d 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-concurrentmergescheduler.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-concurrentmergescheduler.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <indexConfig>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-contenthashversion.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-contenthashversion.xml
+index 1308c63a9727..b0b1a415a300 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-contenthashversion.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-contenthashversion.xml
+@@ -21,7 +21,7 @@
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-coreproperties.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-coreproperties.xml
+index 13bada25dd7a..e8a0a14b6968 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-coreproperties.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-coreproperties.xml
+@@ -21,7 +21,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-dedup-overwrites.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-dedup-overwrites.xml
+index 74b19f46a3fa..f6d83a74e346 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-dedup-overwrites.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-dedup-overwrites.xml
+@@ -55,8 +55,7 @@
+   
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-deeppaging.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-deeppaging.xml
+index 981b02f2b312..4fedd2cbd796 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-deeppaging.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-deeppaging.xml
+@@ -21,8 +21,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-delaying-component.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-delaying-component.xml
+index 7cabbd19c6fa..66bbf310ae03 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-delaying-component.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-delaying-component.xml
+@@ -21,7 +21,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-delpolicy1.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-delpolicy1.xml
+index 2bd4d26b150c..9d52fa130e5e 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-delpolicy1.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-delpolicy1.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-delpolicy2.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-delpolicy2.xml
+index 8a57b7fb8e1b..445640d916fa 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-delpolicy2.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-delpolicy2.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <indexConfig>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-distrib-update-processor-chains.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-distrib-update-processor-chains.xml
+index aa008353763d..e117e0c21d0a 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-distrib-update-processor-chains.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-distrib-update-processor-chains.xml
+@@ -20,7 +20,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-doc-expire-update-processor.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-doc-expire-update-processor.xml
+index 18d16a36d175..93bb6ccfb821 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-doc-expire-update-processor.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-doc-expire-update-processor.xml
+@@ -25,8 +25,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-doctransformers.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-doctransformers.xml
+index 72393f82f981..cf8b8ae39995 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-doctransformers.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-doctransformers.xml
+@@ -26,7 +26,7 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-elevate.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-elevate.xml
+index 7e71e3c76aeb..0a4410aff406 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-elevate.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-elevate.xml
+@@ -28,7 +28,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-export-usefilter.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-export-usefilter.xml
+index e29ec1b06400..9fabe3a51265 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-export-usefilter.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-export-usefilter.xml
+@@ -26,7 +26,7 @@
+   <indexConfig>
+     <mergePolicyFactory class="${solr.tests.mergePolicyFactory:org.apache.solr.index.LogDocMergePolicyFactory}" />
+   </indexConfig>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler" />
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-expressions-vs.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-expressions-vs.xml
+index e16bed5438fe..aa5be06c89d6 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-expressions-vs.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-expressions-vs.xml
+@@ -20,7 +20,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LUCENE_CURRENT}</luceneMatchVersion>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.RAMDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.RAMDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-externalversionconstraint.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-externalversionconstraint.xml
+index c9df64266933..cf170f0ba3e0 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-externalversionconstraint.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-externalversionconstraint.xml
+@@ -21,7 +21,7 @@
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower-auth.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower-auth.xml
+index 236a0997b5a0..b3dd68c52f3c 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower-auth.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower-auth.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+     <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-    <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++    <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+     <schemaFactory class="ClassicIndexSchemaFactory"/>
+     <dataDir>${solr.data.dir:}</dataDir>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower.xml
+index f009ac9e59cd..9679b90890e7 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower1.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower1.xml
+index 9ae3600b2005..44c9a4043162 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower1.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-follower1.xml
+@@ -20,7 +20,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-functionquery.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-functionquery.xml
+index 5262a8ca6506..2366776c18ad 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-functionquery.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-functionquery.xml
+@@ -25,7 +25,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <requestHandler name="/select" class="solr.SearchHandler"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-hash.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-hash.xml
+index 44173b84cbac..df917571bc64 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-hash.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-hash.xml
+@@ -26,7 +26,7 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-headers.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-headers.xml
+index 695cd36e2a4c..075f9c15c21a 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-headers.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-headers.xml
+@@ -21,7 +21,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <searchComponent name="componentThatAddsHeader" class="org.apache.solr.servlet.ResponseHeaderTest$ComponentThatAddsHeader"/>
+   <requestHandler name="/withHeaders" class="solr.SearchHandler">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-highlight.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-highlight.xml
+index 7688b3e0a7e3..294c41272a09 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-highlight.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-highlight.xml
+@@ -25,7 +25,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-implicitproperties.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-implicitproperties.xml
+index 75be3374cabc..b88a3e5a7e3f 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-implicitproperties.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-implicitproperties.xml
+@@ -25,8 +25,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <xi:include href="./solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-indexmetrics.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-indexmetrics.xml
+index ec5c9406fee4..612d33aad432 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-indexmetrics.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-indexmetrics.xml
+@@ -21,8 +21,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-infixsuggesters.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-infixsuggesters.xml
+index a30186d9eed5..f8b97f8e51e9 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-infixsuggesters.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-infixsuggesters.xml
+@@ -20,7 +20,7 @@
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="solr.NRTCachingDirectoryFactory"/>
++  <directoryFactory class="solr.NRTCachingDirectoryFactory"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader-throttled.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader-throttled.xml
+index edfa045e1846..bd9ff5e2f3b1 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader-throttled.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader-throttled.xml
+@@ -20,7 +20,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader.xml
+index ea2e8e332daf..18f5458e23b9 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader1-keepOneBackup.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader1-keepOneBackup.xml
+index 40e93b8e5c57..0dad18b5e231 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader1-keepOneBackup.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader1-keepOneBackup.xml
+@@ -19,7 +19,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader1.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader1.xml
+index e4afd9b9f8f7..fff039c5cda0 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader1.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader1.xml
+@@ -20,7 +20,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader2.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader2.xml
+index 933337f0a8c4..c49b6b6ee6a4 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader2.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader2.xml
+@@ -20,7 +20,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader3.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader3.xml
+index b46fb393cf3b..67fb293e6340 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader3.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-leader3.xml
+@@ -20,7 +20,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-logmergepolicyfactory.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-logmergepolicyfactory.xml
+index 528ea8795684..0d0649327a62 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-logmergepolicyfactory.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-logmergepolicyfactory.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <indexConfig>
+     <!-- set some values to -1 to force the use of internal lucene defaults -->
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-lucene-codec.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-lucene-codec.xml
+index 9c1312638500..96273c8cea8d 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-lucene-codec.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-lucene-codec.xml
+@@ -29,7 +29,7 @@
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+   <codecFactory class="LuceneDefaultCodecFactory"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler" />
+ </config>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-managed-schema-test.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-managed-schema-test.xml
+index e3f4612e7e15..4fbd0b39a805 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-managed-schema-test.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-managed-schema-test.xml
+@@ -22,6 +22,6 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <requestHandler name="/select" class="solr.SearchHandler" />
+ </config>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-matched-queries.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-matched-queries.xml
+index 95cca5d940f0..88b5a2059cd7 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-matched-queries.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-matched-queries.xml
+@@ -21,8 +21,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergeonflushmergepolicyfactory.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergeonflushmergepolicyfactory.xml
+index a798d7155d9c..5a8f64269ef3 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergeonflushmergepolicyfactory.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergeonflushmergepolicyfactory.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <indexConfig>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicy-defaults.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicy-defaults.xml
+index 76684eaebe8f..f69b1c3000fa 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicy-defaults.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicy-defaults.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <indexConfig>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicy-legacy.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicy-legacy.xml
+index d02b9b018276..459cdf7960ec 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicy-legacy.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicy-legacy.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <indexConfig>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicyfactory-nocfs.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicyfactory-nocfs.xml
+index f9276ba9298c..7bb23bdbdd4f 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicyfactory-nocfs.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-mergepolicyfactory-nocfs.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <indexConfig>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-minhash.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-minhash.xml
+index 92cc381d60cd..da955205cc0b 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-minhash.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-minhash.xml
+@@ -38,7 +38,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}">
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}">
+   </directoryFactory>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-minimal.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-minimal.xml
+index aedb68305ab2..01772ec86836 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-minimal.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-minimal.xml
+@@ -32,8 +32,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-nested-update-processor.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-nested-update-processor.xml
+index 56d73d2c251a..9623879fc8f0 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-nested-update-processor.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-nested-update-processor.xml
+@@ -25,8 +25,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-nocache.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-nocache.xml
+index f4ffe8a8502d..7b14176c0ad2 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-nocache.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-nocache.xml
+@@ -24,7 +24,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-nomergepolicyfactory.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-nomergepolicyfactory.xml
+index 6e5545be7c41..cbcdce8ebadb 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-nomergepolicyfactory.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-nomergepolicyfactory.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <indexConfig>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-noopregen.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-noopregen.xml
+index 1799508b1150..887b5382e1c5 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-noopregen.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-noopregen.xml
+@@ -22,7 +22,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler" />
+   <query>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-parallel-commit.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-parallel-commit.xml
+index 4c5c76a42472..d772c0a298f5 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-parallel-commit.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-parallel-commit.xml
+@@ -24,7 +24,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="solrconfig.snippet.randomindexconfig.xml"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-paramset.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-paramset.xml
+index 1b41d2b949a3..f63f03a340bd 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-paramset.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-paramset.xml
+@@ -23,7 +23,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler"/>
+   <initParams name="a" path="/dump3,/dump6,/root/*,/root1/**">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-parsing-update-processor-chains.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-parsing-update-processor-chains.xml
+index 0416d3e796e5..d386f926ce48 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-parsing-update-processor-chains.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-parsing-update-processor-chains.xml
+@@ -24,7 +24,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateRequestProcessorChain name="parse-date">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-phrasesuggest.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-phrasesuggest.xml
+index 65f1e9f3a4ab..151aba153db5 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-phrasesuggest.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-phrasesuggest.xml
+@@ -22,7 +22,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+   
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-plugcollector.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-plugcollector.xml
+index e3afeae98e55..b8d6f20fcd58 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-plugcollector.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-plugcollector.xml
+@@ -38,7 +38,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}">
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}">
+   </directoryFactory>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-pluggable-circuitbreaker.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-pluggable-circuitbreaker.xml
+index 4c8d441b2d30..def8f6614f33 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-pluggable-circuitbreaker.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-pluggable-circuitbreaker.xml
+@@ -21,7 +21,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler" />
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-query-parser-init.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-query-parser-init.xml
+index 0dd520baca9d..ee0911df29e5 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-query-parser-init.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-query-parser-init.xml
+@@ -24,7 +24,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <!-- query parser without final NAME field lead to NPE during query parser initialization-->
+   <queryParser name="fail" class="solr.search.LuceneQParserPlugin"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-querysender-noquery.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-querysender-noquery.xml
+index e6e94a2aa67f..cab72f9f4513 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-querysender-noquery.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-querysender-noquery.xml
+@@ -23,7 +23,7 @@
+     <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-querysender.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-querysender.xml
+index f8bc376ad29e..0488fab237ff 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-querysender.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-querysender.xml
+@@ -23,7 +23,7 @@
+     <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-repeater.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-repeater.xml
+index b426ac82f930..a014b9e3702b 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-repeater.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-repeater.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-response-log-component.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-response-log-component.xml
+index f3bb105bd25d..d1eb6a205f2c 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-response-log-component.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-response-log-component.xml
+@@ -31,7 +31,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <searchComponent name="responselog" class="org.apache.solr.handler.component.ResponseLogComponent" />
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-searcher-listeners1.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-searcher-listeners1.xml
+index ebceb1485790..5b9d269227ed 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-searcher-listeners1.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-searcher-listeners1.xml
+@@ -30,7 +30,7 @@
+ 
+ <config>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-sortingmergepolicyfactory.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-sortingmergepolicyfactory.xml
+index 5d1e7242e70c..b5770c47d030 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-sortingmergepolicyfactory.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-sortingmergepolicyfactory.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <indexConfig>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-sortingresponse.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-sortingresponse.xml
+index ee27bec61444..207d8ed8ddfc 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-sortingresponse.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-sortingresponse.xml
+@@ -23,7 +23,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler" />
+ 
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-spatial.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-spatial.xml
+index 53cd9fa6c2d8..603ba7034680 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-spatial.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-spatial.xml
+@@ -22,7 +22,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler" />
+   <query>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-spellcheckcomponent.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-spellcheckcomponent.xml
+index 1b3815ff2d5b..f4a836dc81a5 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-spellcheckcomponent.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-spellcheckcomponent.xml
+@@ -57,7 +57,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <searchComponent name="spellcheck" class="org.apache.solr.handler.component.SpellCheckComponent">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-spellchecker.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-spellchecker.xml
+index fe557440bc18..2973fa52479b 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-spellchecker.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-spellchecker.xml
+@@ -21,7 +21,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-sql.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-sql.xml
+index d36eb39cc3bf..3adddc069826 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-sql.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-sql.xml
+@@ -26,7 +26,7 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-suggestercomponent-context-filter-query.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-suggestercomponent-context-filter-query.xml
+index 36b6755bd235..10acdea64ea7 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-suggestercomponent-context-filter-query.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-suggestercomponent-context-filter-query.xml
+@@ -22,7 +22,7 @@
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="solr.NRTCachingDirectoryFactory"/>
++  <directoryFactory class="solr.NRTCachingDirectoryFactory"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-suggestercomponent.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-suggestercomponent.xml
+index c9ca5821e9df..316fb82439da 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-suggestercomponent.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-suggestercomponent.xml
+@@ -23,7 +23,7 @@
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="solr.NRTCachingDirectoryFactory"/>
++  <directoryFactory class="solr.NRTCachingDirectoryFactory"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-tagger.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-tagger.xml
+index de0b35692709..6e2807e82203 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-tagger.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-tagger.xml
+@@ -26,7 +26,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+ 
+   <!-- for postingsFormat="..." -->
+   <codecFactory name="CodecFactory" class="solr.SchemaCodecFactory" />
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-test-misc.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-test-misc.xml
+index f26744ad1771..2fa894138110 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-test-misc.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-test-misc.xml
+@@ -25,7 +25,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <!-- see TestConfig.testDisableRequetsHandler -->
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-test-properties.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-test-properties.xml
+index 7fea20f90b39..ead30681e812 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-test-properties.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-test-properties.xml
+@@ -26,7 +26,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   
+   <!-- This element is specifically for testing property substitution -->
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-testxmlparser.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-testxmlparser.xml
+index f9f8427707b4..67d4ed647f20 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-testxmlparser.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-testxmlparser.xml
+@@ -22,7 +22,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler" />
+   <queryParser name="testxmlparser" class="XmlQParserPlugin">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-tieredmergepolicyfactory.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-tieredmergepolicyfactory.xml
+index 8f66b4a55498..9f91cc34b5e7 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-tieredmergepolicyfactory.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-tieredmergepolicyfactory.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <indexConfig>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-tlog.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-tlog.xml
+index 8c29b8411ca4..2ac7d3b36c74 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-tlog.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-tlog.xml
+@@ -21,7 +21,7 @@
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestDispatcher>
+     <requestParsers />
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-tolerant-search.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-tolerant-search.xml
+index 9c4601e3d709..aa44b1f61603 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-tolerant-search.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-tolerant-search.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}" />
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}" />
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-transformers.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-transformers.xml
+index b4e4846426d5..c441ff31efc1 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-transformers.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-transformers.xml
+@@ -23,7 +23,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+ <updateRequestProcessorChain name="standard">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-update-processor-chains.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-update-processor-chains.xml
+index d9f96b3bcca8..45b4ac52cb4c 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-update-processor-chains.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-update-processor-chains.xml
+@@ -27,7 +27,7 @@
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+   <requestHandler name="/update" class="solr.UpdateRequestHandler"  />
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateRequestProcessorChain name="comprehensive">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-warmer-randommergepolicyfactory.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-warmer-randommergepolicyfactory.xml
+index 3c6056a3fc12..4dcf2e2b185c 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-warmer-randommergepolicyfactory.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-warmer-randommergepolicyfactory.xml
+@@ -22,7 +22,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+   
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-withgethandler.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-withgethandler.xml
+index 59879ce6ca34..fcec09d00437 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-withgethandler.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-withgethandler.xml
+@@ -25,8 +25,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-xinclude.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-xinclude.xml
+index 48f6676645f4..4a906b013130 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-xinclude.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-xinclude.xml
+@@ -21,7 +21,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <xi:include href="foobar-missing.xml" xmlns:xi="http://www.w3.org/2001/XInclude">
+     <xi:fallback>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig.xml
+index d7865f2a73aa..9844d9e5f13e 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig.xml
+@@ -38,7 +38,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}">
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}">
+   </directoryFactory>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig_SimpleTextCodec.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig_SimpleTextCodec.xml
+index a971665edee0..efc5fad7ceab 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig_SimpleTextCodec.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig_SimpleTextCodec.xml
+@@ -19,7 +19,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler"/>
+   <codecFactory class="solr.SimpleTextCodecFactory"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig_codec.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig_codec.xml
+index 991d2a50f612..0ae20f3425cd 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig_codec.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig_codec.xml
+@@ -19,7 +19,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+   <codecFactory class="solr.SchemaCodecFactory">
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig_codec2.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig_codec2.xml
+index 94f934dbcbef..d1016f314ed6 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig_codec2.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig_codec2.xml
+@@ -19,7 +19,7 @@
+ <config>
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+   <codecFactory class="solr.SchemaCodecFactory"/>
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig_perf.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig_perf.xml
+index 0c6b57c4e77c..e239124e31e4 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig_perf.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig_perf.xml
+@@ -28,7 +28,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2"/>
+diff --git a/solr/core/src/test-files/solr/configsets/_default/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/_default/conf/solrconfig.xml
+index 115fea2368b7..5f63a60eb90c 100644
+--- a/solr/core/src/test-files/solr/configsets/_default/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/_default/conf/solrconfig.xml
+@@ -21,8 +21,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <codecFactory class="solr.SchemaCodecFactory"/>
+ 
+diff --git a/solr/core/src/test-files/solr/configsets/backcompat/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/backcompat/conf/solrconfig.xml
+index f82d5f4801c7..8fdfb1fcc9db 100644
+--- a/solr/core/src/test-files/solr/configsets/backcompat/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/backcompat/conf/solrconfig.xml
+@@ -22,7 +22,7 @@
+ <config>
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory" class="solr.StandardDirectoryFactory"/>
++  <directoryFactory class="solr.StandardDirectoryFactory"/>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+diff --git a/solr/core/src/test-files/solr/configsets/bad-mergepolicy/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/bad-mergepolicy/conf/solrconfig.xml
+index c286b018cef4..5036e434aae9 100644
+--- a/solr/core/src/test-files/solr/configsets/bad-mergepolicy/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/bad-mergepolicy/conf/solrconfig.xml
+@@ -19,7 +19,7 @@
+ 
+ <config>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+diff --git a/solr/core/src/test-files/solr/configsets/cache-control/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cache-control/conf/solrconfig.xml
+index 6fb9ca42086e..598beac02ac0 100644
+--- a/solr/core/src/test-files/solr/configsets/cache-control/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cache-control/conf/solrconfig.xml
+@@ -21,8 +21,7 @@
+ 
+     <dataDir>${solr.data.dir:}</dataDir>
+ 
+-    <directoryFactory name="DirectoryFactory"
+-                      class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++    <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+     <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+     <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/cloud-aggregate-node-metrics/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cloud-aggregate-node-metrics/conf/solrconfig.xml
+index 2b1586ae2535..1967950a4808 100644
+--- a/solr/core/src/test-files/solr/configsets/cloud-aggregate-node-metrics/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cloud-aggregate-node-metrics/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/cloud-dynamic/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cloud-dynamic/conf/solrconfig.xml
+index 0cdb6acb33e3..c2ff468675e7 100644
+--- a/solr/core/src/test-files/solr/configsets/cloud-dynamic/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cloud-dynamic/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/cloud-managed-autocommit/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cloud-managed-autocommit/conf/solrconfig.xml
+index 18b06a2e8f04..806bc5a3cff7 100644
+--- a/solr/core/src/test-files/solr/configsets/cloud-managed-autocommit/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cloud-managed-autocommit/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <schemaFactory class="ManagedIndexSchemaFactory">
+     <bool name="mutable">${managed.schema.mutable}</bool>
+diff --git a/solr/core/src/test-files/solr/configsets/cloud-managed-upgrade/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cloud-managed-upgrade/conf/solrconfig.xml
+index fc4db3b0f35d..b33f062c4319 100644
+--- a/solr/core/src/test-files/solr/configsets/cloud-managed-upgrade/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cloud-managed-upgrade/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <schemaFactory class="ManagedIndexSchemaFactory">
+     <str name="managedSchemaResourceName">managed-schema</str>
+diff --git a/solr/core/src/test-files/solr/configsets/cloud-managed/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cloud-managed/conf/solrconfig.xml
+index fd91ee6178a6..b4ecd1cb5da0 100644
+--- a/solr/core/src/test-files/solr/configsets/cloud-managed/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cloud-managed/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <schemaFactory class="ManagedIndexSchemaFactory">
+     <bool name="mutable">${managed.schema.mutable}</bool>
+diff --git a/solr/core/src/test-files/solr/configsets/cloud-minimal-field-limiting/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cloud-minimal-field-limiting/conf/solrconfig.xml
+index 38c4491c154f..0ba1a2092ffc 100644
+--- a/solr/core/src/test-files/solr/configsets/cloud-minimal-field-limiting/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cloud-minimal-field-limiting/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/cloud-minimal-inplace-updates/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cloud-minimal-inplace-updates/conf/solrconfig.xml
+index 8da7d2847e9b..c5ad2011c8f1 100644
+--- a/solr/core/src/test-files/solr/configsets/cloud-minimal-inplace-updates/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cloud-minimal-inplace-updates/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/cloud-minimal-userproperties/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cloud-minimal-userproperties/conf/solrconfig.xml
+index 4cec0dcb752d..702a0e830e8a 100644
+--- a/solr/core/src/test-files/solr/configsets/cloud-minimal-userproperties/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cloud-minimal-userproperties/conf/solrconfig.xml
+@@ -21,8 +21,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/cloud-minimal/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cloud-minimal/conf/solrconfig.xml
+index baef69fde907..7a06862911fa 100644
+--- a/solr/core/src/test-files/solr/configsets/cloud-minimal/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cloud-minimal/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/cloud-minimal_override-shardHandler/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cloud-minimal_override-shardHandler/conf/solrconfig.xml
+index 380da3ef4fa0..8252fd00bc86 100644
+--- a/solr/core/src/test-files/solr/configsets/cloud-minimal_override-shardHandler/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cloud-minimal_override-shardHandler/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/cloud-subdirs/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/cloud-subdirs/conf/solrconfig.xml
+index 059e58f447c2..66714f1fe1d3 100644
+--- a/solr/core/src/test-files/solr/configsets/cloud-subdirs/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/cloud-subdirs/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/conf-using-mypkg-version-1/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/conf-using-mypkg-version-1/conf/solrconfig.xml
+index 1c999fdc8a6b..b90211093d0c 100644
+--- a/solr/core/src/test-files/solr/configsets/conf-using-mypkg-version-1/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/conf-using-mypkg-version-1/conf/solrconfig.xml
+@@ -20,8 +20,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+diff --git a/solr/core/src/test-files/solr/configsets/conf2/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/conf2/conf/solrconfig.xml
+index 0b3ec4d24ce1..d71e2d034880 100644
+--- a/solr/core/src/test-files/solr/configsets/conf2/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/conf2/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/conf3/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/conf3/conf/solrconfig.xml
+index e69d16ff17f0..71d60b7364eb 100644
+--- a/solr/core/src/test-files/solr/configsets/conf3/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/conf3/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/configset-2/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/configset-2/conf/solrconfig.xml
+index bfd5648f9e4a..15b42b713d4c 100644
+--- a/solr/core/src/test-files/solr/configsets/configset-2/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/configset-2/conf/solrconfig.xml
+@@ -25,8 +25,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/dedup/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/dedup/conf/solrconfig.xml
+index 5639a479a055..50473cca2e2c 100644
+--- a/solr/core/src/test-files/solr/configsets/dedup/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/dedup/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/different-stopwords/collectionA/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/different-stopwords/collectionA/conf/solrconfig.xml
+index f190e0d9a7cf..872db6300f89 100644
+--- a/solr/core/src/test-files/solr/configsets/different-stopwords/collectionA/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/different-stopwords/collectionA/conf/solrconfig.xml
+@@ -32,8 +32,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/different-stopwords/collectionB/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/different-stopwords/collectionB/conf/solrconfig.xml
+index f190e0d9a7cf..872db6300f89 100644
+--- a/solr/core/src/test-files/solr/configsets/different-stopwords/collectionB/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/different-stopwords/collectionB/conf/solrconfig.xml
+@@ -32,8 +32,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/doc-expiry/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/doc-expiry/conf/solrconfig.xml
+index 2599744b696b..940f15c34efd 100644
+--- a/solr/core/src/test-files/solr/configsets/doc-expiry/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/doc-expiry/conf/solrconfig.xml
+@@ -38,8 +38,7 @@
+     <lockType>${solr.tests.lockType:single}</lockType>
+   </indexConfig>
+   
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/exitable-directory/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/exitable-directory/conf/solrconfig.xml
+index 79e7578d186c..8eecf4d41bbf 100644
+--- a/solr/core/src/test-files/solr/configsets/exitable-directory/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/exitable-directory/conf/solrconfig.xml
+@@ -22,7 +22,7 @@
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <indexReaderFactory name="IndexReaderFactory"
+diff --git a/solr/core/src/test-files/solr/configsets/minimal/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/minimal/conf/solrconfig.xml
+index 4e90243daf6a..0f5135ab6d2a 100644
+--- a/solr/core/src/test-files/solr/configsets/minimal/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/minimal/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/schema-package/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/schema-package/conf/solrconfig.xml
+index 853ba6562416..6e1901f87682 100644
+--- a/solr/core/src/test-files/solr/configsets/schema-package/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/schema-package/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/core/src/test-files/solr/configsets/upload/legacy-managed-schema/solrconfig.xml b/solr/core/src/test-files/solr/configsets/upload/legacy-managed-schema/solrconfig.xml
+index 827b5bd72537..07722f493699 100644
+--- a/solr/core/src/test-files/solr/configsets/upload/legacy-managed-schema/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/upload/legacy-managed-schema/solrconfig.xml
+@@ -32,8 +32,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+diff --git a/solr/core/src/test-files/solr/configsets/upload/regular/solrconfig.xml b/solr/core/src/test-files/solr/configsets/upload/regular/solrconfig.xml
+index 82d0cc95f923..62ed6b69b7ec 100644
+--- a/solr/core/src/test-files/solr/configsets/upload/regular/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/upload/regular/solrconfig.xml
+@@ -32,8 +32,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+diff --git a/solr/core/src/test-files/solr/configsets/upload/with-script-processor/solrconfig.xml b/solr/core/src/test-files/solr/configsets/upload/with-script-processor/solrconfig.xml
+index 2f5baf20ee3a..f9de5e80554a 100644
+--- a/solr/core/src/test-files/solr/configsets/upload/with-script-processor/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/upload/with-script-processor/solrconfig.xml
+@@ -32,8 +32,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+ 
+diff --git a/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig-producerdisabled.xml b/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig-producerdisabled.xml
+index 6ada20a5271e..28313d499308 100644
+--- a/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig-producerdisabled.xml
++++ b/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig-producerdisabled.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml b/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
+index 76a587137431..d3a657e968c7 100644
+--- a/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
++++ b/solr/cross-dc-manager/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/cross-dc-manager/src/test-files/configs/cloud-minimal/conf/solrconfig-producerdisabled.xml b/solr/cross-dc-manager/src/test-files/configs/cloud-minimal/conf/solrconfig-producerdisabled.xml
+index edc03b2a0c94..a80e7185b672 100644
+--- a/solr/cross-dc-manager/src/test-files/configs/cloud-minimal/conf/solrconfig-producerdisabled.xml
++++ b/solr/cross-dc-manager/src/test-files/configs/cloud-minimal/conf/solrconfig-producerdisabled.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/cross-dc-manager/src/test-files/configs/cloud-minimal/conf/solrconfig.xml b/solr/cross-dc-manager/src/test-files/configs/cloud-minimal/conf/solrconfig.xml
+index 6d6b7fb4e7cf..24d9bd2f3584 100644
+--- a/solr/cross-dc-manager/src/test-files/configs/cloud-minimal/conf/solrconfig.xml
++++ b/solr/cross-dc-manager/src/test-files/configs/cloud-minimal/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-document-categorizer.xml b/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-document-categorizer.xml
+index c40f3e17f3cb..95fd6c5a50be 100644
+--- a/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-document-categorizer.xml
++++ b/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-document-categorizer.xml
+@@ -22,7 +22,7 @@
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+   <requestHandler name="/update" class="solr.UpdateRequestHandler"  />
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateRequestProcessorChain name="categorize-single">
+diff --git a/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-icucollate.xml b/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-icucollate.xml
+index 44ef65307526..472b0aec3b90 100644
+--- a/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-icucollate.xml
++++ b/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-icucollate.xml
+@@ -23,5 +23,5 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+ </config>
+diff --git a/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-opennlp-extract.xml b/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-opennlp-extract.xml
+index 1bf101f0db16..3b859ddca89c 100644
+--- a/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-opennlp-extract.xml
++++ b/solr/modules/analysis-extras/src/test-files/analysis-extras/solr/collection1/conf/solrconfig-opennlp-extract.xml
+@@ -22,7 +22,7 @@
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+   <requestHandler name="/update" class="solr.UpdateRequestHandler"  />
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateRequestProcessorChain name="extract-single">
+diff --git a/solr/modules/clustering/src/test-files/clustering/solr/collection1/conf/solrconfig.xml b/solr/modules/clustering/src/test-files/clustering/solr/collection1/conf/solrconfig.xml
+index 7376c7a07d19..6262fda42c78 100644
+--- a/solr/modules/clustering/src/test-files/clustering/solr/collection1/conf/solrconfig.xml
++++ b/solr/modules/clustering/src/test-files/clustering/solr/collection1/conf/solrconfig.xml
+@@ -25,7 +25,7 @@
+        If replication is in use, this should match the replication configuration. -->
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <indexConfig>
+diff --git a/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig-producerdisabled.xml b/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig-producerdisabled.xml
+index 6ada20a5271e..28313d499308 100644
+--- a/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig-producerdisabled.xml
++++ b/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig-producerdisabled.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml b/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
+index 76a587137431..d3a657e968c7 100644
+--- a/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
++++ b/solr/modules/cross-dc/src/test-files/configs/cloud-minimal-no-dbq/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/modules/cross-dc/src/test-files/configs/cloud-minimal/conf/solrconfig-producerdisabled.xml b/solr/modules/cross-dc/src/test-files/configs/cloud-minimal/conf/solrconfig-producerdisabled.xml
+index edc03b2a0c94..a80e7185b672 100644
+--- a/solr/modules/cross-dc/src/test-files/configs/cloud-minimal/conf/solrconfig-producerdisabled.xml
++++ b/solr/modules/cross-dc/src/test-files/configs/cloud-minimal/conf/solrconfig-producerdisabled.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/modules/cross-dc/src/test-files/configs/cloud-minimal/conf/solrconfig.xml b/solr/modules/cross-dc/src/test-files/configs/cloud-minimal/conf/solrconfig.xml
+index 0dba7f59a10d..7c0b2fdd0474 100644
+--- a/solr/modules/cross-dc/src/test-files/configs/cloud-minimal/conf/solrconfig.xml
++++ b/solr/modules/cross-dc/src/test-files/configs/cloud-minimal/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/modules/cuvs/src/test-files/solr/collection1/conf/solrconfig.xml b/solr/modules/cuvs/src/test-files/solr/collection1/conf/solrconfig.xml
+index 38117a9e7a61..f3761f0590a1 100644
+--- a/solr/modules/cuvs/src/test-files/solr/collection1/conf/solrconfig.xml
++++ b/solr/modules/cuvs/src/test-files/solr/collection1/conf/solrconfig.xml
+@@ -26,7 +26,7 @@
+ <config>
+     <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+     <dataDir>${solr.data.dir:}</dataDir>
+-    <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++    <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+ 
+     <codecFactory name="CuVSCodecFactory" class="org.apache.solr.cuvs.CuVSCodecFactory"/>
+ 
+diff --git a/solr/modules/extraction/src/test-files/extraction/solr/collection1/conf/solrconfig.xml b/solr/modules/extraction/src/test-files/extraction/solr/collection1/conf/solrconfig.xml
+index 4ed11e82fe61..0d1a92c53519 100644
+--- a/solr/modules/extraction/src/test-files/extraction/solr/collection1/conf/solrconfig.xml
++++ b/solr/modules/extraction/src/test-files/extraction/solr/collection1/conf/solrconfig.xml
+@@ -27,7 +27,7 @@
+        It defaults to "index" if not present, and should probably
+        not be changed if replication is in use. -->
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/modules/gcs-repository/src/test-files/conf/solrconfig.xml b/solr/modules/gcs-repository/src/test-files/conf/solrconfig.xml
+index 853ba6562416..6e1901f87682 100644
+--- a/solr/modules/gcs-repository/src/test-files/conf/solrconfig.xml
++++ b/solr/modules/gcs-repository/src/test-files/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/modules/jwt-auth/src/test-files/solr/configsets/cloud-minimal/conf/solrconfig.xml b/solr/modules/jwt-auth/src/test-files/solr/configsets/cloud-minimal/conf/solrconfig.xml
+index 853ba6562416..6e1901f87682 100644
+--- a/solr/modules/jwt-auth/src/test-files/solr/configsets/cloud-minimal/conf/solrconfig.xml
++++ b/solr/modules/jwt-auth/src/test-files/solr/configsets/cloud-minimal/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/modules/langid/src/test-files/langid/solr/collection1/conf/solrconfig-languageidentifier.xml b/solr/modules/langid/src/test-files/langid/solr/collection1/conf/solrconfig-languageidentifier.xml
+index 8edfa41cbdf9..a1aaadadc135 100644
+--- a/solr/modules/langid/src/test-files/langid/solr/collection1/conf/solrconfig-languageidentifier.xml
++++ b/solr/modules/langid/src/test-files/langid/solr/collection1/conf/solrconfig-languageidentifier.xml
+@@ -31,7 +31,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-document-enrichment.xml b/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-document-enrichment.xml
+index f8d0df950094..2a4833db88f9 100644
+--- a/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-document-enrichment.xml
++++ b/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-document-enrichment.xml
+@@ -13,8 +13,7 @@
+ <config>
+     <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+  <dataDir>${solr.data.dir:}</dataDir>
+- <directoryFactory name="DirectoryFactory"
+-                   class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
++ <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
+  <schemaFactory class="ClassicIndexSchemaFactory" />
+ 
+  <requestDispatcher>
+diff --git a/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-no-components.xml b/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-no-components.xml
+index 582af45aa100..d41c15990b76 100644
+--- a/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-no-components.xml
++++ b/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-no-components.xml
+@@ -13,8 +13,7 @@
+ <config>
+     <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+  <dataDir>${solr.data.dir:}</dataDir>
+- <directoryFactory name="DirectoryFactory"
+-                   class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
++ <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
+  <schemaFactory class="ClassicIndexSchemaFactory" />
+ 
+  <requestDispatcher>
+diff --git a/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-query-parser-only.xml b/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-query-parser-only.xml
+index 5da6c14c04e8..8212adb1e14f 100644
+--- a/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-query-parser-only.xml
++++ b/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-query-parser-only.xml
+@@ -13,8 +13,7 @@
+ <config>
+     <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+  <dataDir>${solr.data.dir:}</dataDir>
+- <directoryFactory name="DirectoryFactory"
+-                   class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
++ <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
+  <schemaFactory class="ClassicIndexSchemaFactory" />
+ 
+  <requestDispatcher>
+diff --git a/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-update-request-processor-only.xml b/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-update-request-processor-only.xml
+index 1673199a1d28..107a5e9c36a9 100644
+--- a/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-update-request-processor-only.xml
++++ b/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models-update-request-processor-only.xml
+@@ -13,8 +13,7 @@
+ <config>
+     <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+  <dataDir>${solr.data.dir:}</dataDir>
+- <directoryFactory name="DirectoryFactory"
+-                   class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
++ <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
+  <schemaFactory class="ClassicIndexSchemaFactory" />
+ 
+  <requestDispatcher>
+diff --git a/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models.xml b/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models.xml
+index 3910f769a697..1e2bc6af6673 100644
+--- a/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models.xml
++++ b/solr/modules/language-models/src/test-files/solr/collection1/conf/solrconfig-language-models.xml
+@@ -13,8 +13,7 @@
+ <config>
+     <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+  <dataDir>${solr.data.dir:}</dataDir>
+- <directoryFactory name="DirectoryFactory"
+-                   class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
++ <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
+  <schemaFactory class="ClassicIndexSchemaFactory" />
+ 
+  <requestDispatcher>
+diff --git a/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr-featurevectorcache.xml b/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr-featurevectorcache.xml
+index f78d5996d3db..05b7aac884c0 100644
+--- a/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr-featurevectorcache.xml
++++ b/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr-featurevectorcache.xml
+@@ -13,8 +13,7 @@
+ <config>
+     <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+     <dataDir>${solr.data.dir:}</dataDir>
+-    <directoryFactory name="DirectoryFactory"
+-                      class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
++    <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
+ 
+     <schemaFactory class="ClassicIndexSchemaFactory" />
+ 
+diff --git a/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr.xml b/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr.xml
+index 528922684d3c..e9823e32f302 100644
+--- a/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr.xml
++++ b/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr.xml
+@@ -13,8 +13,7 @@
+ <config>
+     <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+  <dataDir>${solr.data.dir:}</dataDir>
+- <directoryFactory name="DirectoryFactory"
+-  class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
++ <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
+ 
+  <schemaFactory class="ClassicIndexSchemaFactory" />
+ 
+diff --git a/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr_Th10_10.xml b/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr_Th10_10.xml
+index b46fa3141c09..d6a2658165b8 100644
+--- a/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr_Th10_10.xml
++++ b/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-ltr_Th10_10.xml
+@@ -13,8 +13,7 @@
+ <config>
+     <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+  <dataDir>${solr.data.dir:}</dataDir>
+- <directoryFactory name="DirectoryFactory"
+-  class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
++ <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
+ 
+  <schemaFactory class="ClassicIndexSchemaFactory" />
+ 
+diff --git a/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-multiseg.xml b/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-multiseg.xml
+index 61d261d418b7..686022188853 100644
+--- a/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-multiseg.xml
++++ b/solr/modules/ltr/src/test-files/solr/collection1/conf/solrconfig-multiseg.xml
+@@ -13,8 +13,7 @@
+ <config>
+  <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+  <dataDir>${solr.data.dir:}</dataDir>
+- <directoryFactory name="DirectoryFactory"
+-  class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
++ <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}" />
+ 
+  <schemaFactory class="ClassicIndexSchemaFactory" />
+ 
+diff --git a/solr/modules/opentelemetry/src/test-files/solr/collection1/conf/solrconfig.xml b/solr/modules/opentelemetry/src/test-files/solr/collection1/conf/solrconfig.xml
+index 853ba6562416..6e1901f87682 100644
+--- a/solr/modules/opentelemetry/src/test-files/solr/collection1/conf/solrconfig.xml
++++ b/solr/modules/opentelemetry/src/test-files/solr/collection1/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/modules/s3-repository/src/test-files/conf/solrconfig.xml b/solr/modules/s3-repository/src/test-files/conf/solrconfig.xml
+index 853ba6562416..6e1901f87682 100644
+--- a/solr/modules/s3-repository/src/test-files/conf/solrconfig.xml
++++ b/solr/modules/s3-repository/src/test-files/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/solrconfig-script-updateprocessor.xml b/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/solrconfig-script-updateprocessor.xml
+index 82ce0331eda2..19e4514b8da8 100644
+--- a/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/solrconfig-script-updateprocessor.xml
++++ b/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/solrconfig-script-updateprocessor.xml
+@@ -25,7 +25,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateRequestProcessorChain name="force-script-engine" default="true">
+diff --git a/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/solrconfig.xml b/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/solrconfig.xml
+index d47530453093..bdc8a26a3b18 100644
+--- a/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/solrconfig.xml
++++ b/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/solrconfig.xml
+@@ -32,8 +32,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/stateless-solrconfig-script-updateprocessor.xml b/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/stateless-solrconfig-script-updateprocessor.xml
+index d8c6fd2bdbb1..e8e357e92c03 100644
+--- a/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/stateless-solrconfig-script-updateprocessor.xml
++++ b/solr/modules/scripting/src/test-files/scripting/solr/collection1/conf/stateless-solrconfig-script-updateprocessor.xml
+@@ -25,7 +25,7 @@
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+   <xi:include href="solrconfig.snippet.randomindexconfig.xml" xmlns:xi="http://www.w3.org/2001/XInclude"/>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateRequestProcessorChain name="force-script-engine" default="true">
+diff --git a/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml b/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml
+index 059e58f447c2..66714f1fe1d3 100644
+--- a/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml
++++ b/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/packaging/src/test-files/org/apache/solr/shell/analysis_extras_config/conf/solrconfig.xml b/solr/packaging/src/test-files/org/apache/solr/shell/analysis_extras_config/conf/solrconfig.xml
+index 19de28ee1a67..39b38a13cb9a 100644
+--- a/solr/packaging/src/test-files/org/apache/solr/shell/analysis_extras_config/conf/solrconfig.xml
++++ b/solr/packaging/src/test-files/org/apache/solr/shell/analysis_extras_config/conf/solrconfig.xml
+@@ -24,5 +24,5 @@
+     <lockType>single</lockType>
+   </indexConfig>
+   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.RAMDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.RAMDirectoryFactory}"/>
+ </config>
+diff --git a/solr/server/solr/configsets/_default/conf/solrconfig.xml b/solr/server/solr/configsets/_default/conf/solrconfig.xml
+index 8df82270bd17..2f5d33ea7f63 100644
+--- a/solr/server/solr/configsets/_default/conf/solrconfig.xml
++++ b/solr/server/solr/configsets/_default/conf/solrconfig.xml
+@@ -60,8 +60,7 @@
+ 
+        solr.RAMDirectoryFactory is memory based and not persistent.
+     -->
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <!-- The CodecFactory for defining the format of the inverted index.
+        The default implementation is SchemaCodecFactory, which is the official Lucene
+diff --git a/solr/server/solr/configsets/_multilingual/conf/solrconfig.xml b/solr/server/solr/configsets/_multilingual/conf/solrconfig.xml
+index 8df82270bd17..2f5d33ea7f63 100644
+--- a/solr/server/solr/configsets/_multilingual/conf/solrconfig.xml
++++ b/solr/server/solr/configsets/_multilingual/conf/solrconfig.xml
+@@ -60,8 +60,7 @@
+ 
+        solr.RAMDirectoryFactory is memory based and not persistent.
+     -->
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <!-- The CodecFactory for defining the format of the inverted index.
+        The default implementation is SchemaCodecFactory, which is the official Lucene
+diff --git a/solr/server/solr/configsets/sample_techproducts_configs/conf/solrconfig.xml b/solr/server/solr/configsets/sample_techproducts_configs/conf/solrconfig.xml
+index c6e347a82642..a155abf1acce 100644
+--- a/solr/server/solr/configsets/sample_techproducts_configs/conf/solrconfig.xml
++++ b/solr/server/solr/configsets/sample_techproducts_configs/conf/solrconfig.xml
+@@ -60,8 +60,7 @@
+ 
+        solr.RAMDirectoryFactory is memory based and not persistent.
+     -->
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <!-- The CodecFactory for defining the format of the inverted index.
+        The default implementation is SchemaCodecFactory, which is the official Lucene
+diff --git a/solr/solr-ref-guide/modules/configuration-guide/pages/index-location-format.adoc b/solr/solr-ref-guide/modules/configuration-guide/pages/index-location-format.adoc
+index 167a419353dc..a01de82683e7 100644
+--- a/solr/solr-ref-guide/modules/configuration-guide/pages/index-location-format.adoc
++++ b/solr/solr-ref-guide/modules/configuration-guide/pages/index-location-format.adoc
+@@ -44,8 +44,7 @@ You can force a particular implementation and/or configuration options by specif
+ 
+ [source,xml]
+ ----
+-<directoryFactory name="DirectoryFactory"
+-                  class="solr.MMapDirectoryFactory">
++<directoryFactory class="solr.MMapDirectoryFactory">
+   <bool name="preload">true</bool>
+   <bool name="adviseByContext">true</bool>
+ </directoryFactory>
+diff --git a/solr/solr-ref-guide/modules/query-guide/pages/dense-vector-search.adoc b/solr/solr-ref-guide/modules/query-guide/pages/dense-vector-search.adoc
+index c77686be4158..2954c8e9f231 100644
+--- a/solr/solr-ref-guide/modules/query-guide/pages/dense-vector-search.adoc
++++ b/solr/solr-ref-guide/modules/query-guide/pages/dense-vector-search.adoc
+@@ -1299,7 +1299,7 @@ cat > cuvs_configset/conf/solrconfig.xml << 'EOF'
+ <config>
+     <luceneMatchVersion>10.0.0</luceneMatchVersion>
+     <dataDir>${solr.data.dir:}</dataDir>
+-    <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++    <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+     <updateHandler class="solr.DirectUpdateHandler2">
+         <updateLog>
+diff --git a/solr/solrj-streaming/src/test-files/solrj/solr/configsets/ml/conf/solrconfig.xml b/solr/solrj-streaming/src/test-files/solrj/solr/configsets/ml/conf/solrconfig.xml
+index 78fb661213d6..2ce95f33209a 100644
+--- a/solr/solrj-streaming/src/test-files/solrj/solr/configsets/ml/conf/solrconfig.xml
++++ b/solr/solrj-streaming/src/test-files/solrj/solr/configsets/ml/conf/solrconfig.xml
+@@ -26,7 +26,7 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/solrj-streaming/src/test-files/solrj/solr/configsets/streaming/conf/solrconfig.xml b/solr/solrj-streaming/src/test-files/solrj/solr/configsets/streaming/conf/solrconfig.xml
+index 1ed5e84819c4..60bdea1dc955 100644
+--- a/solr/solrj-streaming/src/test-files/solrj/solr/configsets/streaming/conf/solrconfig.xml
++++ b/solr/solrj-streaming/src/test-files/solrj/solr/configsets/streaming/conf/solrconfig.xml
+@@ -26,7 +26,7 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig-follower1.xml b/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig-follower1.xml
+index 43ff0410a8ca..fdff8e083f4f 100644
+--- a/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig-follower1.xml
++++ b/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig-follower1.xml
+@@ -23,7 +23,7 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig-sql.xml b/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig-sql.xml
+index cad80102cf44..c833f0bb762e 100644
+--- a/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig-sql.xml
++++ b/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig-sql.xml
+@@ -26,7 +26,7 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig.xml b/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig.xml
+index 40b0b626b0ec..ba1bc787a803 100644
+--- a/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig.xml
++++ b/solr/solrj/src/test-files/solrj/solr/collection1/conf/solrconfig.xml
+@@ -26,7 +26,7 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+    <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/solrj/src/test-files/solrj/solr/configsets/configset-1/conf/solrconfig-minimal.xml b/solr/solrj/src/test-files/solrj/solr/configsets/configset-1/conf/solrconfig-minimal.xml
+index 45c8613c1ae3..6eced2b1ca93 100644
+--- a/solr/solrj/src/test-files/solrj/solr/configsets/configset-1/conf/solrconfig-minimal.xml
++++ b/solr/solrj/src/test-files/solrj/solr/configsets/configset-1/conf/solrconfig-minimal.xml
+@@ -32,8 +32,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+diff --git a/solr/solrj/src/test-files/solrj/solr/configsets/configset-2/conf/solrconfig.xml b/solr/solrj/src/test-files/solrj/solr/configsets/configset-2/conf/solrconfig.xml
+index e7bbb992f758..8bb73c01a053 100644
+--- a/solr/solrj/src/test-files/solrj/solr/configsets/configset-2/conf/solrconfig.xml
++++ b/solr/solrj/src/test-files/solrj/solr/configsets/configset-2/conf/solrconfig.xml
+@@ -25,8 +25,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+diff --git a/solr/solrj/src/test-files/solrj/solr/configsets/ml/conf/solrconfig.xml b/solr/solrj/src/test-files/solrj/solr/configsets/ml/conf/solrconfig.xml
+index 78fb661213d6..2ce95f33209a 100644
+--- a/solr/solrj/src/test-files/solrj/solr/configsets/ml/conf/solrconfig.xml
++++ b/solr/solrj/src/test-files/solrj/solr/configsets/ml/conf/solrconfig.xml
+@@ -26,7 +26,7 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/solrj/src/test-files/solrj/solr/configsets/shared/conf/solrconfig.xml b/solr/solrj/src/test-files/solrj/solr/configsets/shared/conf/solrconfig.xml
+index fb89854b08c5..30369e27abd3 100644
+--- a/solr/solrj/src/test-files/solrj/solr/configsets/shared/conf/solrconfig.xml
++++ b/solr/solrj/src/test-files/solrj/solr/configsets/shared/conf/solrconfig.xml
+@@ -26,7 +26,7 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+   <dataDir>${tempDir}/data/${l10n:}-${version:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/solrj/src/test-files/solrj/solr/configsets/spatial/conf/solrconfig.xml b/solr/solrj/src/test-files/solrj/solr/configsets/spatial/conf/solrconfig.xml
+index 45c8613c1ae3..6eced2b1ca93 100644
+--- a/solr/solrj/src/test-files/solrj/solr/configsets/spatial/conf/solrconfig.xml
++++ b/solr/solrj/src/test-files/solrj/solr/configsets/spatial/conf/solrconfig.xml
+@@ -32,8 +32,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+diff --git a/solr/solrj/src/test-files/solrj/solr/configsets/streaming/conf/solrconfig.xml b/solr/solrj/src/test-files/solrj/solr/configsets/streaming/conf/solrconfig.xml
+index 1ed5e84819c4..60bdea1dc955 100644
+--- a/solr/solrj/src/test-files/solrj/solr/configsets/streaming/conf/solrconfig.xml
++++ b/solr/solrj/src/test-files/solrj/solr/configsets/streaming/conf/solrconfig.xml
+@@ -26,7 +26,7 @@
+     <useCompoundFile>${useCompoundFile:false}</useCompoundFile>
+   </indexConfig>
+   <dataDir>${solr.data.dir:}</dataDir>
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <updateHandler class="solr.DirectUpdateHandler2">
+diff --git a/solr/solrj/src/test-files/solrj/solr/configsets/tracking-updates/conf/solrconfig.xml b/solr/solrj/src/test-files/solrj/solr/configsets/tracking-updates/conf/solrconfig.xml
+index d6df57ba1348..cd60f41466a3 100644
+--- a/solr/solrj/src/test-files/solrj/solr/configsets/tracking-updates/conf/solrconfig.xml
++++ b/solr/solrj/src/test-files/solrj/solr/configsets/tracking-updates/conf/solrconfig.xml
+@@ -35,8 +35,7 @@
+   
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>
+diff --git a/solr/solrj/src/test-files/solrj/solr/multicore/core0/conf/solrconfig.xml b/solr/solrj/src/test-files/solrj/solr/multicore/core0/conf/solrconfig.xml
+index 15b73df7a871..7033f9c61825 100644
+--- a/solr/solrj/src/test-files/solrj/solr/multicore/core0/conf/solrconfig.xml
++++ b/solr/solrj/src/test-files/solrj/solr/multicore/core0/conf/solrconfig.xml
+@@ -25,7 +25,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based, not persistent, and doesn't work with replication. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
+ 
+   <dataDir>${solr.core0.data.dir:}</dataDir>
+ 
+diff --git a/solr/solrj/src/test-files/solrj/solr/multicore/core1/conf/solrconfig.xml b/solr/solrj/src/test-files/solrj/solr/multicore/core1/conf/solrconfig.xml
+index 53dab46b7c95..aa3f46c658c3 100644
+--- a/solr/solrj/src/test-files/solrj/solr/multicore/core1/conf/solrconfig.xml
++++ b/solr/solrj/src/test-files/solrj/solr/multicore/core1/conf/solrconfig.xml
+@@ -25,7 +25,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based, not persistent, and doesn't work with replication. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.StandardDirectoryFactory}"/>
+ 
+   <dataDir>${solr.core1.data.dir:}</dataDir>
+ 
+diff --git a/solr/test-framework/src/test-files/solr/collection1/conf/solrconfig.xml b/solr/test-framework/src/test-files/solr/collection1/conf/solrconfig.xml
+index 4884c5905e54..75807c988fbc 100644
+--- a/solr/test-framework/src/test-files/solr/collection1/conf/solrconfig.xml
++++ b/solr/test-framework/src/test-files/solr/collection1/conf/solrconfig.xml
+@@ -38,7 +38,7 @@
+   <!--  The DirectoryFactory to use for indexes.
+         solr.StandardDirectoryFactory, the default, is filesystem based.
+         solr.RAMDirectoryFactory is memory based and not persistent. -->
+-  <directoryFactory name="DirectoryFactory" class="${solr.directoryFactory:solr.MockDirectoryFactory}">
++  <directoryFactory class="${solr.directoryFactory:solr.MockDirectoryFactory}">
+   </directoryFactory>
+ 
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+diff --git a/solr/test-framework/src/test-files/solr/configsets/minimal/conf/solrconfig.xml b/solr/test-framework/src/test-files/solr/configsets/minimal/conf/solrconfig.xml
+index 346b0448318c..28b163190480 100644
+--- a/solr/test-framework/src/test-files/solr/configsets/minimal/conf/solrconfig.xml
++++ b/solr/test-framework/src/test-files/solr/configsets/minimal/conf/solrconfig.xml
+@@ -23,8 +23,7 @@
+ 
+   <dataDir>${solr.data.dir:}</dataDir>
+ 
+-  <directoryFactory name="DirectoryFactory"
+-                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
++  <directoryFactory class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+   <schemaFactory class="ClassicIndexSchemaFactory"/>
+ 
+   <luceneMatchVersion>${tests.luceneMatchVersion:LATEST}</luceneMatchVersion>

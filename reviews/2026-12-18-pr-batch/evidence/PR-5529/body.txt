@@ -1,0 +1,24 @@
+No JIRA (minor cleanup).
+
+# Description
+
+`<directoryFactory name="DirectoryFactory" ...>` appears in nearly every solrconfig.xml, but the `name` attribute does nothing. Solr allows only one directoryFactory, looks it up by type (`SolrConfig.getPluginInfo(DirectoryFactory.class.getName())`), and only reads `class` and init args. Copying it into new configs just spreads confusion.
+
+My guess at its origin: SOLR-465 (2008) first loaded the directoryFactory with `NamedListPluginLoader`, which registers named plugins in a map and so required a `name`. When loading moved to `PluginInfo` by type, the name became vestigial, but the example configs kept it and it got copied everywhere.
+
+# Solution
+
+Removed the attribute from all configs (server configsets, test configs across modules, benchmark configs) and from two ref-guide examples. No code changes.
+
+# Tests
+
+`gradlew check -x test`; ran TestConfig, TestBadConfig, TestSolrConfigHandler, AlternateDirectoryTest, and TestConfigSetsAPI.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 This PR description was AI-generated.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
