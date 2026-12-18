@@ -1,0 +1,23 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-18T22:56:34Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/blob/428a587f2c5572f139ada92e76563bee0fb19903/reviews/solrj-replay-policy-decision-r2.md",
+    "https://github.com/nick-boss-tech/solr/blob/428a587f2c5572f139ada92e76563bee0fb19903/reviews/solrj-replay-policy-decision-r2.md#three-defaults-on-the-same-requests",
+    "https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/routing2.log#L3086-L3097",
+    "https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/routing2.log#L1001-L1012",
+    "https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/boundary.log#L81-L105",
+    "https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/mutation.log#L549-L560",
+    "https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/protocol3.log#L76-L91",
+    "https://github.com/nick-boss-tech/solr/blob/0bc0f16823acf220ad8880c9a692f06c6c41c212/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java#L183-L326",
+    "https://github.com/nick-boss-tech/solr/blob/49161987ab573ad771847c700ca770ebc04645a3/records/report/solrj-cloud-boundary-linux-r2-20261218.json",
+    "https://github.com/apache/solr/pull/4829#issuecomment-5920255594"
+  ],
+  "id": "solrj-replay-policy-design-r2-20261218",
+  "job": "solrj-replay-policy-design-r2-20261218",
+  "limits": "Design recommendation only. No Linux execution or source changes. Per-test output, XML, canonical receipts, six omitted SolrJ suites and build checks remain outstanding for the relevant verification claims. No upstream approval or exactly-once guarantee.",
+  "notes": "Published 428a587f2c5572f139ada92e76563bee0fb19903 on code-review. The design compares the same failures under three policies and gives a minimal request method, a route-only alternative, migration choice and concrete proof plan. Verified the fork commit and blob, reference targets, log checksums, shared core test source and isolated mutation. The baseline shows A=2 B=1 with caller success in both modes. The sequential mutation reproduces it. The candidate core log reports 25 tests successful but its test accepts two safe outcomes. The repaired protocol log reports nine tests successful. Keep the first Cloud guard internal. Respect the existing public coordination on PR 4829.",
+  "summary": "Recommend stopping whole-batch replay after possible partial success. For ambiguous writes, require explicit permission to repeat effects. Check body reconstruction and all prior attempts independently.",
+  "type": "report",
+  "verdict": "decision-record-published"
+}
