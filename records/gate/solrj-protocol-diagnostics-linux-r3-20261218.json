@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 2048998511118efe150b2f139ebcd1acd4c193e5 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:solrj-jetty:test --tests org.apache.solr.client.solrj.jetty.HttpJettyProtocolOutcomeTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=12 --no-build-cache",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T22:45:49Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated new worktree at full source SHA, writable per-job scratch and real loopback. For resident execution verify iebdev22, tools and mounts first. No dbmaint11 or shared maintenance tree.",
+  "id": "solrj-protocol-diagnostics-linux-r3-20261218",
+  "job": "solrj-protocol-diagnostics-linux-r3-20261218",
+  "origin": "solrj-protocol-diagnostics-linux-r2-20261218",
+  "phase": "HTTP/2 protocol diagnostics, first seed after SolrQuery import repair",
+  "requirements": [
+    "This supersedes solrj-protocol-diagnostics-linux-r2-20261218 for the corrected test head. The prior compileTestJava task could not resolve SolrQuery. Only its import changed. Verify the full new head before running the same class and seed once. If compilation fails, preserve the diagnostics and report that the nine cases did not run. No retries on the previous head.",
+    "Account for all nine declared cases. Compare GOAWAY above last stream ID versus in-range, REFUSED_STREAM, applied EOF, direct, async and LB paths. Include PROTOCOL_EVENT, negotiated protocol, stream IDs, callbacks, exception chains, writes and both peer counters where emitted. Report unavailable signals explicitly.",
+    "The alternate control alone cannot establish failover. Synthetic peer counters show the fixture's actions. A peer rejection and a failure before writing any bytes have different meanings. Infer neither from an absent callback alone.",
+    "Check related executors and build locks before starting. Serialize runs. Use the full 40-character SHA for checkout. Record host, versions, cwd, time and Git status. A failed preflight stops the run. Heartbeat at each leg and every five minutes while active.",
+    "Run each listed command directly with its separate arguments. Do not use the failed batch runner. Open distinct stdout and stderr files outside the checkout before each invocation. Record each command verbatim, actual exit and elapsed time, including setup failures. Never pass a Gradle command as a single argument.",
+    "Before another run, archive the fresh module build/test-results/test tree including TEST-*.xml and outputs/OUTPUT-*.txt. Preserve missing or partial output explicitly. Include per-method runs, skips, failures, exceptions and observations. A compile, fixture, timeout, skip or missing artifact cannot establish the corresponding behavior.",
+    "Use a new fork evidence branch named evidence-solrj-protocol-diagnostics-linux-r3-20261218. Verify the remote commit and SHA-256 manifest and link immutable paths in the canonical receipt and report. List unrun commands with the reason separately. No test edits, formatting or source repair. A changed head needs a new gate. This diagnostic cannot certify a production change.",
+    "Post records/receipt/solrj-protocol-diagnostics-linux-r3-20261218-receipt.json with head 2048998511118efe150b2f139ebcd1acd4c193e5 and a leg per command, then records/report/solrj-protocol-diagnostics-linux-r3-20261218.json even if the build fails. For a failed preflight list skipped legs explicitly. Provide full evidence SHA and links for the log, manifest, XML and per-test output where available. Preserve assertion failures and distinguish them from setup or compilation errors."
+  ],
+  "source": {
+    "branch": "solrj-protocol-fixture-r2",
+    "head": "2048998511118efe150b2f139ebcd1acd4c193e5",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
