@@ -1,0 +1,17 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-18T15:16:00Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/f2aa3d0e82dfb569999ecfe010cc371f521f9a83",
+    "https://github.com/nick-boss-tech/solr/commit/0605f59583647f44e3507afc8641d726d7f678c2",
+    "https://github.com/apache/solr/pull/5098#issuecomment-7833242264",
+    "https://github.com/apache/solr/pull/4829",
+    "https://github.com/jetty/jetty.project/blob/jetty-12.1.14/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/HTTP2Session.java"
+  ],
+  "id": "solrj-integrated-retry-safety-windows-20261218",
+  "job": "solrj-integrated-retry-safety-windows-20261218",
+  "limits": "No Gradle, compilation, or tests executed on Windows. Standalone cached Java formatter was run; unrelated pre-existing string reflows were restored and git diff --check passed. Exact-head Linux gate solrj-integrated-retry-policy-linux-r1-20261218 is pending. The HTTP2 proxy-cut test can pass with connection-refused, so capture actual exception shapes. Unknown-outcome replay requires explicit caller opt-in and may duplicate or reorder writes; the default protects ambiguous updates at the cost of availability. The opt-in is a design candidate, not the automatic UpdateRequest content inspection proposed in SOLR-18341. Known-unsent retry of custom UpdateRequest writers is not fully proven repeatable. No overlap resolution with the open upstream classification PR, human review, changelog, or current-main integration has been completed.",
+  "summary": "Pushed a request-level opt-in replay candidate and regression tests. The candidate does not prove ambiguous HTTP2 failures unsent and is not a default fix for the observed proxy-cut race; Linux proof is pending.",
+  "type": "report",
+  "verdict": "candidate-pushed-proof-pending"
+}
