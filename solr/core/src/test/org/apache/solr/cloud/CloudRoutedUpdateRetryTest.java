@@ -17,6 +17,7 @@
 package org.apache.solr.cloud;
 
 import java.io.IOException;
+import java.nio.channels.ClosedChannelException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,12 +31,14 @@ import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.apache.solr.client.solrj.impl.LBSolrClient;
+import org.apache.solr.client.solrj.impl.ZkClientClusterStateProvider;
 import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrInputDocument;
+import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -84,8 +87,43 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
     assertCompletedShardIsNotRetried(true, Failure.UNAVAILABLE);
   }
 
-  private void assertCompletedShardIsNotRetried(boolean parallel, Failure failureType)
-      throws Exception {
+  @Test
+  public void testSequentialNotFoundDoesNotReplayCompletedShard() throws Exception {
+    assertCompletedShardIsNotRetried(false, Failure.NOT_FOUND);
+  }
+
+  @Test
+  public void testParallelNotFoundDoesNotReplayCompletedShard() throws Exception {
+    assertCompletedShardIsNotRetried(true, Failure.NOT_FOUND);
+  }
+
+  @Test
+  public void testParallelAppliedResponseLostBeforeUnsentFailure() throws Exception {
+    assertCompletedShardIsNotRetried(true, Failure.APPLIED_LOSS_FIRST);
+  }
+
+  @Test
+  public void testParallelUnsentFailureBeforeAppliedResponseLoss() throws Exception {
+    assertCompletedShardIsNotRetried(true, Failure.UNSENT_FIRST);
+  }
+
+  @Test
+  public void testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied() throws Exception {
+    Map<String, String> idsByShard = resetTwoShardCounters();
+    AtomicReference<FailOneRouteClient> lbClient = new AtomicReference<>();
+    try (CloudSolrClient client = newClient(lbClient, Failure.SINGLE_UNSENT, false)) {
+      client.request(incrementRequest(idsByShard), COLLECTION);
+      for (String id : idsByShard.values()) {
+        SolrDocument doc = cluster.getSolrClient().getById(COLLECTION, id);
+        assertNotNull(doc);
+        assertEquals(1, counter(doc));
+      }
+      assertEquals(1, lbClient.get().failedAttempts.get());
+      assertEquals(2, lbClient.get().successfulAttempts.get());
+    }
+  }
+
+  private Map<String, String> resetTwoShardCounters() throws Exception {
     CloudSolrClient ordinaryClient = cluster.getSolrClient();
     ordinaryClient.deleteByQuery(COLLECTION, "*:*");
     ordinaryClient.commit(COLLECTION);
@@ -105,19 +143,28 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       ordinaryClient.add(COLLECTION, initial);
     }
     ordinaryClient.commit(COLLECTION);
+    return idsByShard;
+  }
 
+  private static UpdateRequest incrementRequest(Map<String, String> idsByShard) {
+    UpdateRequest update = new UpdateRequest();
+    for (String id : idsByShard.values()) {
+      SolrInputDocument doc = new SolrInputDocument("id", id);
+      doc.addField("counter_i", Map.of("inc", 1));
+      update.add(doc);
+    }
+    return update;
+  }
+
+  private void assertCompletedShardIsNotRetried(boolean parallel, Failure failureType)
+      throws Exception {
+    Map<String, String> idsByShard = resetTwoShardCounters();
+    CloudSolrClient ordinaryClient = cluster.getSolrClient();
     AtomicReference<FailOneRouteClient> lbClient = new AtomicReference<>();
     try (CloudSolrClient client = newClient(lbClient, failureType, parallel)) {
-      UpdateRequest update = new UpdateRequest();
-      for (String id : idsByShard.values()) {
-        SolrInputDocument doc = new SolrInputDocument("id", id);
-        doc.addField("counter_i", Map.of("inc", 1));
-        update.add(doc);
-      }
-
       Exception failure = null;
       try {
-        client.request(update, COLLECTION);
+        client.request(incrementRequest(idsByShard), COLLECTION);
       } catch (Exception e) {
         failure = e;
       }
@@ -131,12 +178,26 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       assertNotNull(success);
       assertNotNull(failed);
       System.out.println(
-          "ROUTE_OBSERVATION parallel=" + parallel + " failure=" + failureType
-              + " shards=" + idsByShard + " appliedId=" + wrapper.successfulId.get()
-              + " failedId=" + wrapper.failedId.get() + " appliedCounter=" + counter(success)
-              + " failedCounter=" + counter(failed) + " appliedAttempts="
-              + wrapper.successfulAttempts.get() + " failedAttempts=" + wrapper.failedAttempts.get()
-              + " exception=" + (failure == null ? "none" : failure.getClass().getName()));
+          "ROUTE_OBSERVATION parallel="
+              + parallel
+              + " failure="
+              + failureType
+              + " shards="
+              + idsByShard
+              + " appliedId="
+              + wrapper.successfulId.get()
+              + " failedId="
+              + wrapper.failedId.get()
+              + " appliedCounter="
+              + counter(success)
+              + " failedCounter="
+              + counter(failed)
+              + " appliedAttempts="
+              + wrapper.successfulAttempts.get()
+              + " failedAttempts="
+              + wrapper.failedAttempts.get()
+              + " exception="
+              + (failure == null ? "none" : failure.getClass().getName()));
       if (failure != null) {
         failure.printStackTrace(System.out);
       }
@@ -151,6 +212,43 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       } else {
         assertTrue(failure instanceof SolrException);
       }
+      if (failureType == Failure.APPLIED_LOSS_FIRST || failureType == Failure.UNSENT_FIRST) {
+        CloudSolrClient.RouteException routeError = (CloudSolrClient.RouteException) failure;
+        assertEquals(
+            "Both route failures should be available to the caller",
+            2,
+            routeError.getThrowables().size());
+        Throwable first = routeError.getThrowables().getVal(0);
+        Throwable second = routeError.getThrowables().getVal(1);
+        assertTrue(
+            List.of(first, second).stream()
+                .anyMatch(error -> SolrException.hasCause(error, ClosedChannelException.class)));
+        assertTrue(
+            List.of(first, second).stream()
+                .anyMatch(error -> SolrException.hasCause(error, RequestNotSentException.class)));
+        System.out.println("ROUTE_THROWABLES " + routeError.getThrowables());
+      }
+
+      if (failureType == Failure.INVALID_STATE || failureType == Failure.NOT_FOUND) {
+        assertBusy(
+            () ->
+                assertTrue(
+                    "State lookup after the first fault",
+                    wrapper.provider.reads.get() > wrapper.readsAtFirstFault.get()),
+            30,
+            TimeUnit.SECONDS);
+        System.out.printf(
+            "ROUTE_STATE_READS fault=%s atFirstFault=%d afterFailure=%d%n",
+            failureType, wrapper.readsAtFirstFault.get(), wrapper.provider.reads.get());
+      }
+
+      // A fresh request on this same client must remain usable after the state error.
+      SolrDocument followUp = client.getById(COLLECTION, wrapper.successfulId.get());
+      assertNotNull(followUp);
+      assertEquals(counter(success), counter(followUp));
+      System.out.println(
+          "ROUTE_FOLLOW_UP id=" + wrapper.successfulId.get() + " counter=" + counter(followUp));
+
       assertEquals(1, counter(success));
       assertEquals(0, counter(failed));
       assertEquals(
@@ -176,9 +274,14 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       SolrDocument doc = ordinaryClient.getById(COLLECTION, id);
       assertNotNull(doc);
       System.out.println(
-          "SINGLE_OBSERVATION id=" + id + " counter=" + counter(doc)
-              + " appliedAttempts=" + lbClient.get().successfulAttempts.get()
-              + " failedAttempts=" + lbClient.get().failedAttempts.get());
+          "SINGLE_OBSERVATION id="
+              + id
+              + " counter="
+              + counter(doc)
+              + " appliedAttempts="
+              + lbClient.get().successfulAttempts.get()
+              + " failedAttempts="
+              + lbClient.get().failedAttempts.get());
       assertEquals(1, counter(doc));
       assertEquals(1, lbClient.get().failedAttempts.get());
       assertEquals(1, lbClient.get().successfulAttempts.get());
@@ -187,6 +290,16 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
 
   @Test
   public void testCommitFailureDoesNotReplayCompletedUpdate() throws Exception {
+    assertNonRoutableFailureDoesNotReplayCompletedUpdate(Failure.AFTER_ROUTED);
+  }
+
+  @Test
+  public void testDeleteByQueryFailureDoesNotReplayCompletedUpdate() throws Exception {
+    assertNonRoutableFailureDoesNotReplayCompletedUpdate(Failure.AFTER_ROUTED_DBQ);
+  }
+
+  private void assertNonRoutableFailureDoesNotReplayCompletedUpdate(Failure failureType)
+      throws Exception {
     CloudSolrClient ordinaryClient = cluster.getSolrClient();
     String id = "2002";
     SolrInputDocument initial = new SolrInputDocument("id", id);
@@ -194,21 +307,33 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
     ordinaryClient.add(COLLECTION, initial);
     ordinaryClient.commit(COLLECTION);
     AtomicReference<FailOneRouteClient> lbClient = new AtomicReference<>();
-    try (CloudSolrClient client = newClient(lbClient, Failure.AFTER_ROUTED, false)) {
+    try (CloudSolrClient client = newClient(lbClient, failureType, false)) {
       SolrInputDocument increment = new SolrInputDocument("id", id);
       increment.addField("counter_i", Map.of("inc", 1));
       UpdateRequest update = new UpdateRequest();
       update.add(increment);
-      update.setAction(UpdateRequest.ACTION.COMMIT, true, true);
+      if (failureType == Failure.AFTER_ROUTED_DBQ) {
+        update.deleteByQuery("id:" + id);
+      } else {
+        update.setAction(UpdateRequest.ACTION.COMMIT, true, true);
+      }
       Exception failure = expectThrows(Exception.class, () -> client.request(update, COLLECTION));
       assertTrue(SolrException.hasCause(failure, RequestNotSentException.class));
       SolrDocument doc = ordinaryClient.getById(COLLECTION, id);
       assertNotNull(doc);
       System.out.println(
-          "COMMIT_OBSERVATION id=" + id + " counter=" + counter(doc)
-              + " appliedAttempts=" + lbClient.get().successfulAttempts.get()
-              + " commitAttempts=" + lbClient.get().failedAttempts.get()
-              + " exception=" + failure.getClass().getName());
+          "NON_ROUTABLE_OBSERVATION phase="
+              + failureType
+              + " id="
+              + id
+              + " counter="
+              + counter(doc)
+              + " appliedAttempts="
+              + lbClient.get().successfulAttempts.get()
+              + " phaseAttempts="
+              + lbClient.get().failedAttempts.get()
+              + " exception="
+              + failure.getClass().getName());
       failure.printStackTrace(System.out);
       assertEquals(1, counter(doc));
       assertEquals(1, lbClient.get().failedAttempts.get());
@@ -227,11 +352,13 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
 
   private CloudSolrClient newClient(
       AtomicReference<FailOneRouteClient> lbClient, Failure failureType, boolean parallel) {
-    return new CloudSolrClient.Builder(cluster.getZkServer().getZkAddress()) {
+    CountingStateProvider provider =
+        new CountingStateProvider(cluster.getZkServer().getZkAddress());
+    return new CloudSolrClient.Builder(provider) {
       @Override
       protected LBSolrClient createOrGetLbClient(HttpSolrClient httpClient) {
         FailOneRouteClient wrapper =
-            new FailOneRouteClient(super.createOrGetLbClient(httpClient), failureType);
+            new FailOneRouteClient(super.createOrGetLbClient(httpClient), failureType, provider);
         lbClient.set(wrapper);
         return wrapper;
       }
@@ -243,82 +370,146 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
         .build();
   }
 
+  private static class CountingStateProvider extends ZkClientClusterStateProvider {
+    private final AtomicInteger reads = new AtomicInteger();
+
+    private CountingStateProvider(String zkHost) {
+      super(zkHost);
+    }
+
+    @Override
+    public ClusterState.CollectionRef getState(String collection) {
+      if (COLLECTION.equals(collection)) {
+        reads.incrementAndGet();
+      }
+      return super.getState(collection);
+    }
+  }
+
   private enum Failure {
     UNSENT,
     INVALID_STATE,
+    NOT_FOUND,
     UNAVAILABLE,
     SINGLE_UNSENT,
-    AFTER_ROUTED
+    APPLIED_LOSS_FIRST,
+    UNSENT_FIRST,
+    AFTER_ROUTED,
+    AFTER_ROUTED_DBQ
   }
 
   private static class FailOneRouteClient extends LBSolrClient {
     private final LBSolrClient delegate;
     private final Failure failureType;
+    private final CountingStateProvider provider;
     private final AtomicReference<String> successfulId = new AtomicReference<>();
     private final AtomicReference<String> failedId = new AtomicReference<>();
     private final AtomicInteger successfulAttempts = new AtomicInteger();
     private final AtomicInteger failedAttempts = new AtomicInteger();
+    private final AtomicInteger readsAtFirstFault = new AtomicInteger(-1);
     private final CountDownLatch firstSuccess = new CountDownLatch(1);
+    private final CountDownLatch firstUnsentFailure = new CountDownLatch(1);
 
-    private FailOneRouteClient(LBSolrClient delegate, Failure failureType) {
+    private FailOneRouteClient(
+        LBSolrClient delegate, Failure failureType, CountingStateProvider provider) {
       super(List.of());
       this.delegate = delegate;
       this.failureType = failureType;
+      this.provider = provider;
     }
 
     @Override
     public Rsp request(Req route) throws SolrServerException, IOException {
+      if (!(route.getRequest() instanceof UpdateRequest)) {
+        return delegate.request(route);
+      }
       UpdateRequest update = (UpdateRequest) route.getRequest();
-      if (failureType == Failure.AFTER_ROUTED && update.getDocuments() == null) {
-        failedAttempts.incrementAndGet();
-        throw new SolrServerException(
-            "Simulated unsent commit",
-            new RequestNotSentException("Request was not sent", new IOException("test failure")));
+      boolean nonRoutableFailure =
+          failureType == Failure.AFTER_ROUTED || failureType == Failure.AFTER_ROUTED_DBQ;
+      if (nonRoutableFailure && update.getDocuments() == null) {
+        assertEquals(failureType == Failure.AFTER_ROUTED_DBQ, update.getDeleteQuery() != null);
+        record(route, "non-routable-unsent", failedAttempts.incrementAndGet());
+        throw unsent("Simulated unsent non-routable phase: " + failureType);
       }
       if (update.getDocuments() == null || update.getDocuments().size() != 1) {
         throw new IllegalStateException("Expected one document per shard");
       }
       String id = update.getDocuments().get(0).getFieldValue("id").toString();
-      if (failureType == Failure.AFTER_ROUTED) {
-        successfulAttempts.incrementAndGet();
+      if (nonRoutableFailure) {
+        record(route, "write", successfulAttempts.incrementAndGet());
         return delegate.request(route);
       }
       if (failureType == Failure.SINGLE_UNSENT) {
         if (failedAttempts.compareAndSet(0, 1)) {
-          throw new SolrServerException(
-              "Simulated unsent route",
-              new RequestNotSentException("Request was not sent", new IOException("test failure")));
+          record(route, "unsent", 1);
+          throw unsent("Simulated unsent route");
         }
-        successfulAttempts.incrementAndGet();
+        record(route, "write", successfulAttempts.incrementAndGet());
         return delegate.request(route);
       }
       successfulId.compareAndSet(null, id);
       if (id.equals(successfulId.get())) {
-        successfulAttempts.incrementAndGet();
+        if (failureType == Failure.UNSENT_FIRST) {
+          awaitPhase(firstUnsentFailure, "The other shard did not report its unsent failure");
+        }
+        int attempt = successfulAttempts.incrementAndGet();
+        record(route, "write", attempt);
         Rsp response = delegate.request(route);
+        boolean loseResponse =
+            failureType == Failure.APPLIED_LOSS_FIRST || failureType == Failure.UNSENT_FIRST;
+        record(route, loseResponse ? "applied-response-discarded" : "applied", attempt);
         firstSuccess.countDown();
+        if (loseResponse) {
+          throw new ClosedChannelException();
+        }
         return response;
       }
+      if (failureType != Failure.UNSENT_FIRST) {
+        awaitPhase(firstSuccess, "The other shard did not complete");
+      }
+      failedId.set(id);
+      readsAtFirstFault.compareAndSet(-1, provider.reads.get());
+      record(route, failureType.name(), failedAttempts.incrementAndGet());
+      if (failureType == Failure.UNSENT
+          || failureType == Failure.APPLIED_LOSS_FIRST
+          || failureType == Failure.UNSENT_FIRST) {
+        firstUnsentFailure.countDown();
+        throw unsent("Simulated exhausted route");
+      }
+      throw new SolrException(
+          switch (failureType) {
+            case INVALID_STATE -> SolrException.ErrorCode.INVALID_STATE;
+            case NOT_FOUND -> SolrException.ErrorCode.NOT_FOUND;
+            default -> SolrException.ErrorCode.SERVICE_UNAVAILABLE;
+          },
+          "Simulated failed route");
+    }
+
+    private static void awaitPhase(CountDownLatch phase, String message)
+        throws SolrServerException {
       try {
-        if (!firstSuccess.await(30, TimeUnit.SECONDS)) {
-          throw new IllegalStateException("The other shard did not complete");
+        if (!phase.await(30, TimeUnit.SECONDS)) {
+          throw new IllegalStateException(message);
         }
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         throw new SolrServerException(e);
       }
-      failedId.set(id);
-      failedAttempts.incrementAndGet();
-      if (failureType == Failure.UNSENT) {
-        throw new SolrServerException(
-            "Simulated exhausted route",
-            new RequestNotSentException("Request was not sent", new IOException("test failure")));
-      }
-      throw new SolrException(
-          failureType == Failure.INVALID_STATE
-              ? SolrException.ErrorCode.INVALID_STATE
-              : SolrException.ErrorCode.SERVICE_UNAVAILABLE,
-          "Simulated failed route");
+    }
+
+    private static SolrServerException unsent(String message) {
+      return new SolrServerException(
+          message,
+          new RequestNotSentException("Request was not sent", new IOException("test failure")));
+    }
+
+    private void record(Req route, String outcome, int attempt) {
+      UpdateRequest update = (UpdateRequest) route.getRequest();
+      Object id =
+          update.getDocuments() == null ? "-" : update.getDocuments().get(0).getFieldValue("id");
+      System.out.printf(
+          "ROUTE_ATTEMPT timeNs=%d fault=%s id=%s endpoints=%s attempt=%d outcome=%s%n",
+          System.nanoTime(), failureType, id, route.getEndpoints(), attempt, outcome);
     }
 
     @Override
