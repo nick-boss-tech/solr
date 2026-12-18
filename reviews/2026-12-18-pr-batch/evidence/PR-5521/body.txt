@@ -1,0 +1,28 @@
+🤖 AI Assisted
+
+https://issues.apache.org/jira/browse/SOLR-18767
+
+# Description
+
+`/sql` has no v2 endpoint. Follow-up to #5520 (v1 body support).
+
+# Solution
+
+- `POST /api/{collections|cores}/{name}/sql`:
+  - `application/json`: body `SqlQueryRequestBody`, e.g. `{"stmt": "SELECT id FROM books LIMIT 10", "aggregationMode": "facet", "numWorkers": 1, "includeMetadata": false}`. Only `stmt` is required. It's in the OpenAPI spec and generates SolrJ `SqlApi.QuerySql`.
+  - `application/sql` or `text/plain`: the body is the statement, options as query params. Hidden from the spec (one operation per path and method).
+- Response: same tuple stream as v1, streamed via `StreamingOutput` (raw output).
+- `SqlAPI` lives in core and delegates to the `/sql` handler, like `RealTimeGetAPI` does for `/get`. The implicit `/sql` is lazy and loads from the sql module after the core's Jersey app is built, so `SQLHandler` can't register it. `SqlAPI` is registered in `SolrCoreApp` instead.
+- 400 for missing `stmt` or non-cloud mode (v1 returns 200 with an EXCEPTION tuple). Errors while running the query still come as an EXCEPTION tuple, as in v1.
+- Permission: `read`. Ref guide: V1/V2 tabs, plus a note that `/sql` auth rules don't cover the v2 path.
+
+# Tests
+
+- `TestSQLHandler.testV2Api`: JSON, `application/sql` and `text/plain` bodies, generated SolrJ client, 400 cases.
+- `TestSQLHandlerNonCloud.testV2ApiRequiresCloud`.
+- `:solr:modules:sql:test`, `V2ApiIntegrationTest`, `PluginBagTest`, `RealTimeGetAPITest`, `tidy`, `check -x test`: pass.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)

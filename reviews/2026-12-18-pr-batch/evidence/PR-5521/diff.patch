@@ -1,0 +1,694 @@
+diff --git a/changelog/unreleased/SOLR-18767-sql-v2.yml b/changelog/unreleased/SOLR-18767-sql-v2.yml
+new file mode 100644
+index 000000000000..5cede54b7ac8
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18767-sql-v2.yml
+@@ -0,0 +1,8 @@
++title: Add a v2 API for SQL queries, POST /api/collections/<collection>/sql, taking a JSON or application/sql request body
++type: added
++authors:
++  - name: Jan Høydahl
++    nick: janhoy
++links:
++  - name: SOLR-18767
++    url: https://issues.apache.org/jira/browse/SOLR-18767
+diff --git a/solr/api/src/java/org/apache/solr/client/api/endpoint/SqlApi.java b/solr/api/src/java/org/apache/solr/client/api/endpoint/SqlApi.java
+new file mode 100644
+index 000000000000..2849b9f91d11
+--- /dev/null
++++ b/solr/api/src/java/org/apache/solr/client/api/endpoint/SqlApi.java
+@@ -0,0 +1,75 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.api.endpoint;
++
++import static org.apache.solr.client.api.util.Constants.INDEX_PATH_PREFIX;
++import static org.apache.solr.client.api.util.Constants.RAW_OUTPUT_PROPERTY;
++
++import io.swagger.v3.oas.annotations.Operation;
++import io.swagger.v3.oas.annotations.extensions.Extension;
++import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
++import io.swagger.v3.oas.annotations.parameters.RequestBody;
++import jakarta.ws.rs.Consumes;
++import jakarta.ws.rs.HeaderParam;
++import jakarta.ws.rs.POST;
++import jakarta.ws.rs.Path;
++import jakarta.ws.rs.Produces;
++import jakarta.ws.rs.QueryParam;
++import jakarta.ws.rs.core.HttpHeaders;
++import jakarta.ws.rs.core.MediaType;
++import jakarta.ws.rs.core.StreamingOutput;
++import java.io.InputStream;
++import org.apache.solr.client.api.model.SqlQueryRequestBody;
++import org.apache.solr.client.api.util.StoreApiParameters;
++
++/**
++ * V2 API definition for running SQL queries. Needs the {@code sql} module.
++ *
++ * <p>Analogous to the v1 {@code /solr/indexName/sql} API. The response is the same tuple stream.
++ */
++@Path(INDEX_PATH_PREFIX + "/sql")
++public interface SqlApi {
++
++  @POST
++  @StoreApiParameters
++  @Consumes(MediaType.APPLICATION_JSON)
++  @Produces(MediaType.APPLICATION_JSON)
++  @Operation(
++      summary = "Run a SQL query and stream the resulting tuples.",
++      tags = {"sql"},
++      extensions = {
++        @Extension(properties = {@ExtensionProperty(name = RAW_OUTPUT_PROPERTY, value = "true")})
++      })
++  StreamingOutput querySql(@RequestBody(required = true) SqlQueryRequestBody requestBody)
++      throws Exception;
++
++  /**
++   * Same as {@link #querySql}, with the statement as a plain-text body. Hidden from the OpenAPI
++   * spec, which allows only one operation per path and method.
++   */
++  @POST
++  @Consumes({"application/sql", MediaType.TEXT_PLAIN})
++  @Produces(MediaType.APPLICATION_JSON)
++  @Operation(hidden = true)
++  StreamingOutput querySqlStatement(
++      InputStream body,
++      @HeaderParam(HttpHeaders.CONTENT_TYPE) String contentType,
++      @QueryParam("aggregationMode") String aggregationMode,
++      @QueryParam("numWorkers") Integer numWorkers,
++      @QueryParam("includeMetadata") Boolean includeMetadata)
++      throws Exception;
++}
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/SqlQueryRequestBody.java b/solr/api/src/java/org/apache/solr/client/api/model/SqlQueryRequestBody.java
+new file mode 100644
+index 000000000000..fc85c4e76434
+--- /dev/null
++++ b/solr/api/src/java/org/apache/solr/client/api/model/SqlQueryRequestBody.java
+@@ -0,0 +1,40 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.api.model;
++
++import com.fasterxml.jackson.annotation.JsonProperty;
++import io.swagger.v3.oas.annotations.media.Schema;
++
++/** Request body for running a SQL query against a collection or core. */
++public class SqlQueryRequestBody {
++
++  @Schema(description = "The SQL statement to run.")
++  @JsonProperty(required = true)
++  public String stmt;
++
++  @Schema(description = "How aggregations are run: 'facet' (default) or 'map_reduce'.")
++  @JsonProperty
++  public String aggregationMode;
++
++  @Schema(description = "Number of workers for 'map_reduce' aggregations. Defaults to 1.")
++  @JsonProperty
++  public Integer numWorkers;
++
++  @Schema(description = "Return a first tuple with field and alias metadata. Defaults to false.")
++  @JsonProperty
++  public Boolean includeMetadata;
++}
+diff --git a/solr/core/src/java/org/apache/solr/api/V2HttpCall.java b/solr/core/src/java/org/apache/solr/api/V2HttpCall.java
+index 7643955e79e2..ff34da58b3d8 100644
+--- a/solr/core/src/java/org/apache/solr/api/V2HttpCall.java
++++ b/solr/core/src/java/org/apache/solr/api/V2HttpCall.java
+@@ -165,7 +165,7 @@ public void call(SolrQueryRequest req, SolrQueryResponse rsp) {
+             if (action == REMOTEPROXY) {
+               action = ADMIN_OR_REMOTEPROXY;
+               coreUrl = coreUrl.replace("/solr/", "/solr/____v2/c/");
+-              normalizeAndSetPath(path.substring(prefix.length() + collectionName.length() + 2));
++              normalizeAndSetPath(path.substring(prefix.length() + origCorename.length() + 2));
+               path = this.path;
+               return;
+             }
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/SqlAPI.java b/solr/core/src/java/org/apache/solr/handler/admin/api/SqlAPI.java
+new file mode 100644
+index 000000000000..fcb2148b67f9
+--- /dev/null
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/SqlAPI.java
+@@ -0,0 +1,156 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.handler.admin.api;
++
++import jakarta.inject.Inject;
++import jakarta.ws.rs.core.StreamingOutput;
++import java.io.IOException;
++import java.io.InputStream;
++import java.nio.charset.StandardCharsets;
++import org.apache.solr.api.JerseyResource;
++import org.apache.solr.client.api.endpoint.SqlApi;
++import org.apache.solr.client.api.model.SqlQueryRequestBody;
++import org.apache.solr.common.SolrException;
++import org.apache.solr.common.SolrException.ErrorCode;
++import org.apache.solr.common.params.CommonParams;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.util.IOUtils;
++import org.apache.solr.core.SolrCore;
++import org.apache.solr.handler.RequestHandlerBase;
++import org.apache.solr.jersey.PermissionName;
++import org.apache.solr.request.SolrQueryRequest;
++import org.apache.solr.request.SolrQueryRequestBase;
++import org.apache.solr.request.SolrRequestHandler;
++import org.apache.solr.response.QueryResponseWriter;
++import org.apache.solr.response.SolrQueryResponse;
++import org.apache.solr.security.PermissionNameProvider;
++import org.apache.solr.util.ContentStreamBase;
++
++/**
++ * V2 APIs for running SQL queries.
++ *
++ * <p>Delegates to the core's handler at {@code /sql}, which lives in the {@code sql} module and is
++ * loaded lazily, so this resource is registered for every core rather than by the handler. The
++ * response is written by the v1 {@code json} writer, so it matches v1 {@code /sql}.
++ *
++ * <p>Solr SQL is read-only, so this requires only {@code READ_PERM}: there is no DDL parser ({@code
++ * calcite-server} is not shipped), and Solr's tables are not modifiable, so INSERT, UPDATE, DELETE
++ * and MERGE fail to plan.
++ */
++public class SqlAPI extends JerseyResource implements SqlApi {
++
++  private static final String SQL_HANDLER_PATH = "/sql";
++
++  private final SolrCore solrCore;
++  private final SolrQueryRequest solrQueryRequest;
++  private final SolrQueryResponse solrQueryResponse;
++
++  @Inject
++  public SqlAPI(
++      SolrCore solrCore, SolrQueryRequest solrQueryRequest, SolrQueryResponse solrQueryResponse) {
++    this.solrCore = solrCore;
++    this.solrQueryRequest = solrQueryRequest;
++    this.solrQueryResponse = solrQueryResponse;
++  }
++
++  @Override
++  @PermissionName(PermissionNameProvider.Name.READ_PERM)
++  public StreamingOutput querySql(SqlQueryRequestBody requestBody) throws Exception {
++    if (requestBody == null) {
++      throw new SolrException(ErrorCode.BAD_REQUEST, "Missing required request body");
++    }
++    return query(
++        requestBody.stmt,
++        requestBody.aggregationMode,
++        requestBody.numWorkers,
++        requestBody.includeMetadata);
++  }
++
++  @Override
++  @PermissionName(PermissionNameProvider.Name.READ_PERM)
++  public StreamingOutput querySqlStatement(
++      InputStream body,
++      String contentType,
++      String aggregationMode,
++      Integer numWorkers,
++      Boolean includeMetadata)
++      throws Exception {
++    return query(readStatement(body, contentType), aggregationMode, numWorkers, includeMetadata);
++  }
++
++  /** Reads the statement, up to {@code formdataUploadLimitInKB}. */
++  private String readStatement(InputStream body, String contentType) throws IOException {
++    int limitKB = solrCore.getSolrConfig().getFormUploadLimitKB();
++    int limit = (int) Math.min(limitKB * 1024L, Integer.MAX_VALUE - 8);
++    byte[] bytes = body.readNBytes(limit + 1);
++    if (bytes.length > limit) {
++      throw new SolrException(
++          ErrorCode.BAD_REQUEST,
++          "SQL statement body exceeds formdataUploadLimitInKB (" + limitKB + ")");
++    }
++    String charset = ContentStreamBase.getCharsetFromContentType(contentType);
++    return new String(
++        bytes, charset == null ? StandardCharsets.UTF_8 : IOUtils.charsetForName(charset));
++  }
++
++  private StreamingOutput query(
++      String stmt, String aggregationMode, Integer numWorkers, Boolean includeMetadata)
++      throws Exception {
++    if (!solrCore.getCoreContainer().isZooKeeperAware()) {
++      throw new SolrException(ErrorCode.BAD_REQUEST, "SQL queries are only supported in SolrCloud");
++    }
++    if (stmt == null || stmt.isBlank()) {
++      throw new SolrException(ErrorCode.BAD_REQUEST, "Missing required parameter: stmt");
++    }
++    final var params = new ModifiableSolrParams(solrQueryRequest.getParams());
++    params.set("stmt", stmt);
++    setIfNotNull(params, "aggregationMode", aggregationMode);
++    setIfNotNull(params, "numWorkers", numWorkers);
++    setIfNotNull(params, "includeMetadata", includeMetadata);
++    params.set(CommonParams.WT, CommonParams.JSON);
++    solrQueryRequest.setParams(params);
++    // The body was read into the arguments above; don't let the handler read it again
++    if (solrQueryRequest instanceof SolrQueryRequestBase requestBase) {
++      requestBase.setContentStreams(null);
++    }
++
++    final SolrRequestHandler handler = solrCore.getRequestHandler(SQL_HANDLER_PATH);
++    if (handler == null) {
++      throw new SolrException(
++          ErrorCode.NOT_FOUND,
++          "No SQL handler registered at '" + SQL_HANDLER_PATH + "' for core " + solrCore.getName());
++    }
++    if (handler instanceof RequestHandlerBase handlerBase) {
++      handlerBase.applyConfiguredParams(solrQueryRequest);
++      handlerBase.handleRequestBody(solrQueryRequest, solrQueryResponse);
++    } else {
++      handler.handleRequest(solrQueryRequest, solrQueryResponse);
++    }
++    if (solrQueryResponse.getException() != null) {
++      throw solrQueryResponse.getException();
++    }
++
++    final QueryResponseWriter writer = solrCore.getQueryResponseWriter(CommonParams.JSON);
++    return out -> writer.write(out, solrQueryRequest, solrQueryResponse);
++  }
++
++  private static void setIfNotNull(ModifiableSolrParams params, String name, Object value) {
++    if (value != null) {
++      params.set(name, value.toString());
++    }
++  }
++}
+diff --git a/solr/core/src/java/org/apache/solr/jersey/JerseyApplications.java b/solr/core/src/java/org/apache/solr/jersey/JerseyApplications.java
+index 399117afd33e..8b4cb1642bb5 100644
+--- a/solr/core/src/java/org/apache/solr/jersey/JerseyApplications.java
++++ b/solr/core/src/java/org/apache/solr/jersey/JerseyApplications.java
+@@ -22,6 +22,7 @@
+ import java.util.Map;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.core.SolrCore;
++import org.apache.solr.handler.admin.api.SqlAPI;
+ import org.apache.solr.request.SolrQueryRequest;
+ import org.apache.solr.response.SolrQueryResponse;
+ import org.apache.solr.schema.IndexSchema;
+@@ -116,6 +117,9 @@ public static class SolrCoreApp extends CoreContainerApp {
+     public SolrCoreApp() {
+       super();
+ 
++      // The /sql handler is loaded lazily from a module, too late to register its own resources
++      register(SqlAPI.class);
++
+       // Dependency Injection for Jersey resources
+       register(
+           new AbstractBinder() {
+diff --git a/solr/core/src/java/org/apache/solr/util/ContentStreamBase.java b/solr/core/src/java/org/apache/solr/util/ContentStreamBase.java
+index 72e4bdb0caf3..cf2047a23aa8 100644
+--- a/solr/core/src/java/org/apache/solr/util/ContentStreamBase.java
++++ b/solr/core/src/java/org/apache/solr/util/ContentStreamBase.java
+@@ -68,7 +68,13 @@ public static String getCharsetFromContentType(String contentType) {
+     if (contentType != null) {
+       int idx = contentType.toLowerCase(Locale.ROOT).indexOf("charset=");
+       if (idx > 0) {
+-        return contentType.substring(idx + "charset=".length()).trim();
++        String charset = contentType.substring(idx + "charset=".length());
++        int end = charset.indexOf(';');
++        charset = (end < 0 ? charset : charset.substring(0, end)).trim();
++        if (charset.length() > 1 && charset.startsWith("\"") && charset.endsWith("\"")) {
++          charset = charset.substring(1, charset.length() - 1);
++        }
++        return charset;
+       }
+     }
+     return null;
+diff --git a/solr/core/src/test/org/apache/solr/util/ContentStreamTest.java b/solr/core/src/test/org/apache/solr/util/ContentStreamTest.java
+index 8aab92cc2da8..a9f52b85841f 100644
+--- a/solr/core/src/test/org/apache/solr/util/ContentStreamTest.java
++++ b/solr/core/src/test/org/apache/solr/util/ContentStreamTest.java
+@@ -42,6 +42,17 @@ public void testStringStream() throws IOException {
+     assertEquals(input, StrUtils.stringFromReader(stream.getReader()));
+   }
+ 
++  public void testCharsetFromContentType() {
++    assertNull(ContentStreamBase.getCharsetFromContentType(null));
++    assertNull(ContentStreamBase.getCharsetFromContentType("text/plain"));
++    assertEquals("UTF-8", ContentStreamBase.getCharsetFromContentType("text/plain; charset=UTF-8"));
++    assertEquals(
++        "ISO-8859-1",
++        ContentStreamBase.getCharsetFromContentType("text/plain;charset=\"ISO-8859-1\""));
++    assertEquals(
++        "utf-8", ContentStreamBase.getCharsetFromContentType("text/plain; charset=utf-8; foo=bar"));
++  }
++
+   public void testFileStream() throws IOException {
+     Path file = createTempDir().resolve("README");
+     try (SolrResourceLoader srl = new SolrResourceLoader(Path.of("").toAbsolutePath());
+diff --git a/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml b/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml
+index 059e58f447c2..fc297c8ec468 100644
+--- a/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml
++++ b/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml
+@@ -36,6 +36,10 @@
+     <updateLog></updateLog>
+   </updateHandler>
+ 
++  <requestDispatcher>
++    <requestParsers formdataUploadLimitInKB="64"/>
++  </requestDispatcher>
++
+   <requestHandler name="/select" class="solr.SearchHandler">
+     <lst name="defaults">
+       <str name="echoParams">explicit</str>
+diff --git a/solr/modules/sql/src/test/org/apache/solr/handler/sql/SQLWithAuthzEnabledTest.java b/solr/modules/sql/src/test/org/apache/solr/handler/sql/SQLWithAuthzEnabledTest.java
+index 1101926ed94c..8f8f753c346b 100644
+--- a/solr/modules/sql/src/test/org/apache/solr/handler/sql/SQLWithAuthzEnabledTest.java
++++ b/solr/modules/sql/src/test/org/apache/solr/handler/sql/SQLWithAuthzEnabledTest.java
+@@ -20,8 +20,15 @@
+ import static org.apache.solr.security.Sha256AuthenticationProvider.getSaltedHashedValue;
+ 
+ import java.io.IOException;
++import java.net.URI;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
++import java.nio.charset.StandardCharsets;
+ import java.util.Arrays;
++import java.util.Base64;
+ import java.util.Map;
++import org.apache.solr.SolrTestCaseJ4;
+ import org.apache.solr.client.solrj.SolrRequest;
+ import org.apache.solr.client.solrj.SolrResponse;
+ import org.apache.solr.client.solrj.io.Tuple;
+@@ -32,16 +39,19 @@
+ import org.apache.solr.cloud.SolrCloudTestCase;
+ import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.util.Utils;
++import org.apache.solr.embedded.JettySolrRunner;
+ import org.apache.solr.security.BasicAuthPlugin;
+ import org.apache.solr.security.RuleBasedAuthorizationPlugin;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+ 
++@SolrTestCaseJ4.SuppressSSL
+ public class SQLWithAuthzEnabledTest extends SolrCloudTestCase {
+ 
+   private static final String ADMIN_USER = "solr";
+   private static final String SQL_USER = "sql";
+   private static final String SAD_USER = "sad";
++  private static final String READ_USER = "reader";
+   private static final String PASS = "SolrRocks!!";
+   private static final String collectionName = "testSQLWithAuthz";
+ 
+@@ -55,12 +65,14 @@ public static void setupClusterWithSecurityEnabled() throws Exception {
+                     "class",
+                     RuleBasedAuthorizationPlugin.class.getName(),
+                     "user-role",
+-                    Map.of(SQL_USER, "sql", ADMIN_USER, "admin", SAD_USER, "sad"),
++                    Map.of(
++                        SQL_USER, "sql", ADMIN_USER, "admin", SAD_USER, "sad", READ_USER, "reader"),
+                     "permissions",
+                     Arrays.asList(
+                         Map.of("name", "sql", "role", "sql", "path", "/sql", "collection", "*"),
+                         Map.of(
+                             "name", "export", "role", "sql", "path", "/export", "collection", "*"),
++                        Map.of("name", "read", "role", "reader"),
+                         Map.of("name", "all", "role", "admin"))),
+                 "authentication",
+                 Map.of(
+@@ -72,6 +84,7 @@ public static void setupClusterWithSecurityEnabled() throws Exception {
+                     Map.of(
+                         SAD_USER, getSaltedHashedValue(PASS),
+                         SQL_USER, getSaltedHashedValue(PASS),
++                        READ_USER, getSaltedHashedValue(PASS),
+                         ADMIN_USER, getSaltedHashedValue(PASS)))));
+ 
+     configureCluster(2)
+@@ -119,6 +132,29 @@ public void testSqlAuthz() throws Exception {
+     SolrStream solrStream2 = new SolrStream(baseUrl, collectionName, "/sql", params);
+     solrStream2.setCredentials(SQL_USER, PASS);
+     assertEquals(8, countTuples(solrStream2));
++
++    // Rules for /sql also guard v2, so the read permission does not bypass them.
++    // Users with the sql role are denied too, until SOLR-18599 is fixed.
++    for (String user : new String[] {SAD_USER, READ_USER}) {
++      for (var jetty : cluster.getJettySolrRunners()) {
++        assertEquals(user, 403, postV2(jetty, user).statusCode());
++      }
++    }
++  }
++
++  private HttpResponse<String> postV2(JettySolrRunner jetty, String user) throws Exception {
++    String url = jetty.getBaseURLV2() + "/collections/" + collectionName + "/sql";
++    String auth =
++        Base64.getEncoder().encodeToString((user + ":" + PASS).getBytes(StandardCharsets.UTF_8));
++    HttpRequest request =
++        HttpRequest.newBuilder(URI.create(url))
++            .header("Content-Type", "application/sql")
++            .header("Authorization", "Basic " + auth)
++            .POST(HttpRequest.BodyPublishers.ofString("select id from " + collectionName))
++            .build();
++    try (HttpClient client = HttpClient.newHttpClient()) {
++      return client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
++    }
+   }
+ 
+   private int countTuples(TupleStream tupleStream) throws IOException {
+diff --git a/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandler.java b/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandler.java
+index e130403d566e..6a53f0bf087c 100644
+--- a/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandler.java
++++ b/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandler.java
+@@ -17,6 +17,12 @@
+ package org.apache.solr.handler.sql;
+ 
+ import java.io.IOException;
++import java.io.InputStream;
++import java.net.URI;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
++import java.nio.charset.StandardCharsets;
+ import java.text.DecimalFormat;
+ import java.text.DecimalFormatSymbols;
+ import java.text.NumberFormat;
+@@ -27,18 +33,23 @@
+ import java.util.Date;
+ import java.util.List;
+ import java.util.Locale;
++import java.util.Map;
+ import java.util.stream.Collectors;
+ import org.apache.lucene.tests.util.LuceneTestCase;
+ import org.apache.solr.SolrTestCaseJ4;
++import org.apache.solr.client.api.model.IndexType;
+ import org.apache.solr.client.solrj.io.Tuple;
+ import org.apache.solr.client.solrj.io.stream.ExceptionStream;
+ import org.apache.solr.client.solrj.io.stream.SolrStream;
+ import org.apache.solr.client.solrj.io.stream.TupleStream;
+ import org.apache.solr.client.solrj.request.CollectionAdminRequest;
++import org.apache.solr.client.solrj.request.SqlApi;
+ import org.apache.solr.client.solrj.request.UpdateRequest;
+ import org.apache.solr.cloud.SolrCloudTestCase;
+ import org.apache.solr.common.SolrInputDocument;
+ import org.apache.solr.common.params.SolrParams;
++import org.apache.solr.common.util.Utils;
++import org.apache.solr.embedded.JettySolrRunner;
+ import org.junit.Before;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+@@ -2282,6 +2293,84 @@ public void testIn() throws Exception {
+     assertEquals(3, tuples.size());
+   }
+ 
++  @Test
++  public void testV2Api() throws Exception {
++    new UpdateRequest()
++        .add("id", "1", "str_s", "a", "field_i", "7")
++        .add("id", "2", "str_s", "b", "field_i", "8")
++        .commit(cluster.getSolrClient(), COLLECTIONORALIAS);
++
++    String sql = "select id, field_i from collection1 where str_s = 'a'";
++    String json = Utils.toJSONString(Map.of("stmt", sql, "includeMetadata", true));
++    assertV2Docs(postV2Sql(json, "application/json"), true);
++    assertV2Docs(postV2Sql(sql, "application/sql"), false);
++    assertV2Docs(postV2Sql(sql, "text/plain; charset=UTF-8"), false);
++    assertV2Docs(postV2Sql(sql, "text/plain; charset=\"UTF-8\""), false);
++    // Query params apply to a raw SQL body
++    var first = cluster.getJettySolrRunners().getFirst();
++    assertV2Docs(
++        postV2Sql(first, COLLECTIONORALIAS, "?includeMetadata=true", sql, "application/sql"), true);
++
++    var request = new SqlApi.QuerySql(IndexType.COLLECTION, COLLECTIONORALIAS);
++    request.setStmt(sql);
++    var response = request.process(cluster.getSolrClient());
++    try (InputStream stream = response.getResponseStreamIfSuccessful()) {
++      String body = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
++      assertV2Docs(body, 200, false);
++    }
++
++    assertEquals(400, postV2Sql("{}", "application/json").statusCode());
++    assertEquals(400, postV2Sql("", "application/sql").statusCode());
++    HttpResponse<String> tooLarge = postV2Sql(sql + " ".repeat(65 * 1024), "application/sql");
++    assertEquals(tooLarge.body(), 400, tooLarge.statusCode());
++    assertTrue(tooLarge.body(), tooLarge.body().contains("formdataUploadLimitInKB"));
++
++    // Via an alias, on every node: some have no local replica and proxy the request
++    String collection = useAlias ? COLLECTIONORALIAS + "_collection" : COLLECTIONORALIAS;
++    CollectionAdminRequest.createAlias("sqlV2Alias", collection).process(cluster.getSolrClient());
++    for (JettySolrRunner jetty : cluster.getJettySolrRunners()) {
++      assertV2Docs(postV2Sql(jetty, "sqlV2Alias", "", sql, "application/sql"), false);
++    }
++  }
++
++  private static void assertV2Docs(HttpResponse<String> rsp, boolean withMetadata) {
++    assertV2Docs(rsp.body(), rsp.statusCode(), withMetadata);
++  }
++
++  @SuppressWarnings("unchecked")
++  private static void assertV2Docs(String body, int status, boolean withMetadata) {
++    assertEquals(body, 200, status);
++    List<Map<String, Object>> docs =
++        (List<Map<String, Object>>)
++            Utils.getObjectByPath(Utils.fromJSONString(body), false, "result-set/docs");
++    int first = withMetadata ? 1 : 0;
++    assertEquals(body, first + 2, docs.size());
++    if (withMetadata) {
++      assertEquals(Boolean.TRUE, docs.getFirst().get("isMetadata"));
++    }
++    assertEquals("1", docs.get(first).get("id"));
++    assertEquals(Boolean.TRUE, docs.getLast().get("EOF"));
++  }
++
++  private HttpResponse<String> postV2Sql(String body, String contentType) throws Exception {
++    return postV2Sql(
++        cluster.getJettySolrRunners().getFirst(), COLLECTIONORALIAS, "", body, contentType);
++  }
++
++  private HttpResponse<String> postV2Sql(
++      JettySolrRunner jetty, String collection, String query, String body, String contentType)
++      throws Exception {
++    URI uri = URI.create(jetty.getBaseURLV2() + "/collections/" + collection + "/sql" + query);
++    HttpRequest request =
++        HttpRequest.newBuilder(uri)
++            .header("Content-Type", contentType)
++            .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
++            .build();
++    try (HttpClient client = HttpClient.newHttpClient()) {
++      return client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
++    }
++  }
++
+   private String sqlUrl() {
+     return cluster.getJettySolrRunners().getFirst().getBaseUrl().toString();
+   }
+diff --git a/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandlerNonCloud.java b/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandlerNonCloud.java
+index 46072041b77b..814097ede28b 100644
+--- a/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandlerNonCloud.java
++++ b/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandlerNonCloud.java
+@@ -17,6 +17,10 @@
+ package org.apache.solr.handler.sql;
+ 
+ import java.io.IOException;
++import java.net.URI;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
+ import java.nio.file.Path;
+ import java.util.ArrayList;
+ import java.util.List;
+@@ -60,6 +64,20 @@ public void testSQLHandler() {
+     assertTrue(ex.getMessage().contains(SQLHandler.sqlNonCloudErrorMsg));
+   }
+ 
++  @Test
++  public void testV2ApiRequiresCloud() throws Exception {
++    String v2Url = solrTestRule.getBaseUrl().replaceFirst("/solr$", "/api");
++    URI uri = URI.create(v2Url + "/cores/" + DEFAULT_TEST_COLLECTION_NAME + "/sql");
++    HttpRequest request =
++        HttpRequest.newBuilder(uri)
++            .header("Content-Type", "application/sql")
++            .POST(HttpRequest.BodyPublishers.ofString("select id from collection1"))
++            .build();
++    try (HttpClient client = HttpClient.newHttpClient()) {
++      assertEquals(400, client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode());
++    }
++  }
++
+   private List<Tuple> getTuples(TupleStream tupleStream) throws IOException {
+     List<Tuple> tuples = new ArrayList<>();
+     try {
+diff --git a/solr/solr-ref-guide/modules/query-guide/pages/sql-query.adoc b/solr/solr-ref-guide/modules/query-guide/pages/sql-query.adoc
+index fc34a359d22a..eda9d0ae67ae 100644
+--- a/solr/solr-ref-guide/modules/query-guide/pages/sql-query.adoc
++++ b/solr/solr-ref-guide/modules/query-guide/pages/sql-query.adoc
+@@ -366,6 +366,9 @@ If you're using a worker collection for the `/sql` handler, then you only need t
+ Behind the scenes, the SQL handler also sends requests using the internal Solr server identity to the `/admin/luke` endpoint to get schema metadata for a collection.
+ Consequently, you do not need to grant explicit permission to the `/admin/luke` endpoint for users to execute SQL queries.
+ 
++V2 requests to `/api/collections/<collection>/sql` must pass both the rules for the `/sql` path and the `read` permission.
++Due to https://issues.apache.org/jira/browse/SOLR-18599[SOLR-18599], an `all` permission currently denies them for users it doesn't cover.
++
+ [IMPORTANT]
+ ====
+ As described below in the section <<Best Practices>>, you may want to set up a separate collection for parallelized SQL queries.
+@@ -422,10 +425,29 @@ Solr accepts SQL queries through the `/sql` handler.
+ 
+ Below is a sample curl command performing a SQL aggregate query in facet mode:
+ 
++[tabs#sql-http]
++======
++V1 API::
+++
++====
+ [source,bash]
+ ----
+ curl --data-urlencode 'stmt=SELECT to, count(*) FROM collection4 GROUP BY to ORDER BY count(*) desc LIMIT 10' 'http://localhost:8983/solr/collection4/sql?aggregationMode=facet'
+ ----
++====
++
++V2 API::
+++
++====
++[source,bash]
++----
++curl -H 'Content-Type: application/json' -d '{"stmt": "SELECT to, count(*) FROM collection4 GROUP BY to ORDER BY count(*) desc LIMIT 10", "aggregationMode": "facet"}' 'http://localhost:8983/api/collections/collection4/sql'
++----
++
++The V2 API takes a JSON body with `stmt`, `aggregationMode`, `numWorkers` and `includeMetadata`.
++It also accepts the statement alone as an `application/sql` or `text/plain` body, with the other parameters in the query string.
++====
++======
+ 
+ Below is sample result set:
+ 
