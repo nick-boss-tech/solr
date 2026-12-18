@@ -1,0 +1,36 @@
+{
+  "author_host": "windows-codex",
+  "base": "cba5ce4c22eea69b2452387b108a73e5a7edebf3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = a06580c9a1da7f0dbcbbb153fd5346c3a64b50e6 && test -z \"$(git status --porcelain)\"",
+    "java -version",
+    "test ! -e ../solrj-isaric-transport-base-20261218 && git worktree add --detach ../solrj-isaric-transport-base-20261218 cba5ce4c22eea69b2452387b108a73e5a7edebf3",
+    "git show a06580c9a1da7f0dbcbbb153fd5346c3a64b50e6:solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java > ../solrj-isaric-transport-base-20261218/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java",
+    "git show a06580c9a1da7f0dbcbbb153fd5346c3a64b50e6:solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java > ../solrj-isaric-transport-base-20261218/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java",
+    "git -C ../solrj-isaric-transport-base-20261218 rev-parse HEAD && git -C ../solrj-isaric-transport-base-20261218 status --short && sha256sum ../solrj-isaric-transport-base-20261218/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java ../solrj-isaric-transport-base-20261218/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettySolrClientProxyTest.java",
+    "(cd ../solrj-isaric-transport-base-20261218 && ./gradlew :solr:solrj-jetty:test --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testProbeImmediateProxyCut' --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testProbeDelayedProxyCut' --tests 'org.apache.solr.client.solrj.jetty.HttpJettySolrClientProxyTest.testProbeUncutControl' -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=100)"
+  ],
+  "created_utc": "2026-12-18T15:46:01Z",
+  "environment": "Linux, JDK 21, clean isolated checkout. Use per-host build output and verify earlier executors stopped. No source repair or public writes. Record and archive observations even when setup or a test fails. Supersedes solrj-map-http2-original-base-linux-20261218 before claim; no change to source head or test scope.",
+  "id": "solrj-map-http2-original-base-linux-r2-20261218",
+  "job": "solrj-map-http2-original-base-linux-r2-20261218",
+  "origin": "solrj-map-http2-original-base-linux-20261218",
+  "phase": "retry evidence mapping r2",
+  "requirements": [
+    "This is evidence gathering, not approval of the candidate or a request for a production fix recommendation. Do not change or repair source, change assertions, hide failures, stop other workers, or perform public writes. If instrumentation or a harness does not compile or run, publish the exact failure and incomplete cells. The Windows/design owner evaluates fix options.",
+    "Check the full source SHA and clean tree. Verify Linux/JDK 21, real loopback and embedded ZooKeeper where needed. Before running, identify prior active executors and obey host locks; a report, expired lease or release does not prove process termination. Use a separate clean checkout and build outputs per host. Parallel jobs may run only on independent capable hosts; otherwise serialize them. Heartbeat each leg.",
+    "Archive the exact command, working directory, timestamps, seed, environment, process/lock evidence, exit code and full stdout/stderr for every leg. For each test leg, preserve fresh complete JUnit XML including embedded output, method counts and skips before later tests overwrite them. JUnit XML and test counts are not applicable to preflight, java-version, git and file-copy commands. Include a readable per-cell table with unrun cells, complete stacks and telemetry; zero sampled events is not proof they cannot happen.",
+    "Publish raw text logs and XML as directly accessible files, plus a SHA-256 manifest, on a unique task-owned fork evidence branch. Read back the remote full commit and every artifact path and verify hashes. Post the canonical receipt with each listed command accounted for and an immutable evidence link. Preserve partial artifacts after setup, compile, timeout or assertion failures; distinguish failed observation, not-run and unavailable. Do not rely on a summary or local-only file.",
+    "The prepared branch is DIAGNOSTIC ONLY: it includes existing test probes and header-activated stdout in HttpJettySolrClient. The logging and probe header can perturb timing. Separate transport callback, exception, RTG observation and inferred server delivery. Do not describe one successful or absent document as proof of a general exactly-once or unsent guarantee.",
+    "Run the three prepared methods in one selected batch: 100 immediate cuts, 100 cuts with a 1 ms delay, and 30 uncut controls. Report attempted/completed/error/success counts separately for each mode, all skips/timeouts, and per-request SOLRJ_PROBE cut/commit/execution_failure/send_failure/illegal_state/finish/result/rtg events with monotonic timestamps and full stacks. Identify RequestNotSentException, root exception and HTTP2Session shutdown stacks when present. Compare result counts to RTG presence by request ID, including any success-but-absent or error-but-present case.",
+    "HTTP/2 is forced by the diagnostic builder; SSL is disabled only because this proxy harness explicitly does not support it. RTG queries the direct server after reopening; an absent document is a sampled observation, not wire-level proof. The probe creates a fresh client each round and warms it before the cut; it is not the full CloudSolrClient retry path. Report timeouts separately. If a mode never reaches its requested sample size, preserve the actual counts and classify incomplete.",
+    "The start/commit/failure events are test instrumentation and may change race frequency; compare callback and catch ordering per ID but do not assume the events prove server application or bytes received. If no HTTP2 onShutdown example occurs, say not observed; do not relabel ConnectException as that case.",
+    "This is a disposable checkout at the reported cba5ce4c22eea69b2452387b108a73e5a7edebf3 base with ONLY the two named diagnostic files copied from a06580c9a1da7f0dbcbbb153fd5346c3a64b50e6; verify their byte hashes against the source blobs and record the complete diff. It is not an uninstrumented checkout and is not Isaric\u2019s original unpublished probe. Do not copy the core diagnostic or candidate patch. Compare results against the separate transport job only after matching modes and sample sizes."
+  ],
+  "source": {
+    "branch": "solrj-retry-evidence-map",
+    "head": "a06580c9a1da7f0dbcbbb153fd5346c3a64b50e6",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
