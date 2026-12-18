@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "2ccf8f0ad61534c2026d257a6cfb1756e3440e27",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 0f67bb3416dfe00478931d7a5022bd61dfe8390d && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:solrj-jetty:test --tests org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testRefusedWarmupIsNotATarget --tests org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testPersistentWarmupRefusalStopsBeforeTarget --tests org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testProxyCloseSmoke --tests org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testUncutIncrementControl --tests org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testAppliedIncrementThenResponseLost --tests org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testFreshConnectionRefusedBeforeSend -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=8 --no-build-cache",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T23:16:13Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated new worktree at full source SHA, writable per-job scratch and real loopback. For resident execution verify iebdev22, tools and mounts first. No dbmaint11 or shared maintenance tree. Allow embedded ZooKeeper, loopback HTTP and local Solr nodes.",
+  "id": "solrj-jetty-shutdown-smoke-linux-r3-20261218",
+  "job": "solrj-jetty-shutdown-smoke-linux-r3-20261218",
+  "origin": "solrj-shutdown-fixture-dev-r2-20261218",
+  "phase": "Jetty shutdown controls",
+  "requirements": [
+    "Run these six methods once, with SSL disabled. Exclude the long sampler and historical comparison. Preserve DELIVERY_EVENT and DELIVERY_SAMPLE_SUMMARY lines by request ID, negotiated protocol, callback order, exception chains, connection reuse, proxy state, timestamps and direct reads. One forced refusal should give two setup attempts and one measured target. Persistent refusal must stop after three setup failures with zero targets. Smoke requires 4 immediate, 4 delayed, 2 uncut targets with complete observations. Report every outlier and missing marker.",
+    "Require one application for the uncut increment and one before the forced response loss, no unsent classification for an applied write, and two only after explicit manual replay. Fresh refused connection should give zero commits and zero effects. Do not generalize from a missing document, callback or a close exception. No requirement to reproduce a specific race rate.",
+    "Check overlapping processes and build locks. Serialize with other Linux work. Claim this job first. Use only the specified full SHA in a clean isolated checkout. Record host, JDK, time, working directory, exact command and status. Heartbeat each leg and every five minutes. Stop on a failed preflight. No edits, upstream writes or Windows Gradle.",
+    "Use separate command arguments and capture separate stdout, stderr, elapsed time and actual exit per command in new scratch paths outside the worktree. Do not reuse the failed batch runner. Record unrun legs as unrun with the reason. Keep no credentials or real request data in artifacts.",
+    "Before any other run, archive fresh module build/test-results/test XML and outputs/OUTPUT-*.txt including passing methods, plus stdout and stderr. Account for each named case, skip, failure and missing signal. Missing per-case artifacts mean incomplete proof even when Gradle succeeds.",
+    "Publish a fresh evidence branch evidence-solrj-jetty-shutdown-smoke-linux-r3-20261218 on nick-boss-tech/solr. Verify the immutable artifact paths, full commit SHA and SHA-256 manifest excluding the manifest itself. Post records/receipt/solrj-jetty-shutdown-smoke-linux-r3-20261218-receipt.json with head and legs for every command including setup and failures, then records/report/solrj-jetty-shutdown-smoke-linux-r3-20261218.json. A report alone does not complete the gate."
+  ],
+  "source": {
+    "branch": "solrj-shutdown-fixture-r2",
+    "head": "0f67bb3416dfe00478931d7a5022bd61dfe8390d",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
