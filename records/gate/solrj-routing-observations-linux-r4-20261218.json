@@ -1,0 +1,27 @@
+{
+  "author_host": "windows-codex",
+  "base": "4ddf60e1cf75c8c5b655dd2683ffbaaec546a619",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaReusedCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaFreshCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstReusedCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstFreshCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaReusedUncut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaFreshUncut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstReusedUncut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstFreshUncut -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=16 --no-build-cache",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T23:50:22Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated checkout at the full pinned source SHA, writable per-job scratch, available CPU/memory and real loopback. Verify iebdev22 and scratch tools and mounts before resident execution. Keep off dbmaint11 and the shared maintenance tree. Serialize with all other Gradle gate jobs.",
+  "id": "solrj-routing-observations-linux-r4-20261218",
+  "job": "solrj-routing-observations-linux-r4-20261218",
+  "origin": "solrj-cloud-outcomes-linux-r3-20261218",
+  "phase": "Run omitted routing observations",
+  "requirements": [
+    "Claim the assignment and check for active duplicate work before execution. Run exactly the eight previously omitted RecoveryRoutingObservationTest methods in one Gradle invocation. Do not rerun the four CloudRoutedUpdateRetryTest methods or change the pinned source. SSL is disabled because the fixture suppresses SSL. Preserve the random seed and exact command.",
+    "Record each of the eight fresh/warmed-client, cut/uncut and leader-first/any-replica combinations separately. Preserve every RECOVERY_ATTEMPT, RECOVERY_COMPLETION and RECOVERY_OBSERVATION, exception stack, actual endpoint, caller result and direct leader RTG. Record each skipped test or absent trace. A warmed client alone does not establish reuse of a physical connection, and a passing cut test with a caller error does not establish automatic recovery.",
+    "Record host, JDK, working directory, full source HEAD and clean preflight, exact command, timestamps, stdout, stderr, actual exit and any setup or failure. Capture per-test XML and outputs/OUTPUT-*.txt immediately before another invocation. Do not rely on a green aggregate summary for per-case proof.",
+    "Publish a fresh evidence-solrj-routing-observations-linux-r4-20261218 branch and verify all artifact paths and full evidence commit. Generate a SHA-256 manifest excluding the manifest itself. Post records/receipt/solrj-routing-observations-linux-r4-20261218-receipt.json with every command and actual exit, then records/report/solrj-routing-observations-linux-r4-20261218.json even on failure. No upstream writes or Windows Gradle."
+  ],
+  "source": {
+    "branch": "solrj-cloud-replay-boundary-r2",
+    "head": "5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
