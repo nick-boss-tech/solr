@@ -1,0 +1,37 @@
+{
+  "author_host": "windows-codex",
+  "base": "5ba0785b606f02e552604c069c76b8de327e175a",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = b7ba6d0bc3d970b650f33471c357c424db32d4e4 && test -z \"$(git status --porcelain)\"",
+    "docker info --format '{{.ServerVersion}}'",
+    "docker pull zookeeper:3.9",
+    "docker pull zookeeper:3.8",
+    "docker image inspect zookeeper:3.9 zookeeper:3.8 --format '{{.RepoTags}} {{.Id}} {{.RepoDigests}}'",
+    "env SOLR_ZK_IMAGE=zookeeper:3.9 ./gradlew -p solr/docker dockerExternalZkEnsembleTest --no-build-cache -Ptests.seed=DEC182026 --dry-run",
+    "env SOLR_ZK_IMAGE=zookeeper:3.9 ./gradlew -p solr/docker dockerExternalZkEnsembleTest --no-build-cache -Ptests.seed=DEC182026 --info",
+    "env SOLR_ZK_IMAGE=zookeeper:3.8 ./gradlew -p solr/docker dockerExternalZkEnsembleTest --no-build-cache -Ptests.seed=DEC182026 --info",
+    "env SOLR_ZK_IMAGE=zookeeper:3.8 ./gradlew -p solr/docker dockerExternalZkEnsembleTest --rerun --no-build-cache -Ptests.seed=DEC182026 --info",
+    "git diff --exit-code HEAD --"
+  ],
+  "created_utc": "2026-12-18T23:34:00Z",
+  "environment": "A Docker-capable Linux host with JDK 21, registry access and a dedicated clean checkout. Use only test-created containers, networks and files. Record Docker version, architecture, JDK and image digests. No Windows Gradle. Claim separately and heartbeat according to board policy. Verify fork branch, checkout and live PR head. If the live PR head moved, stop and report the changed head instead of asserting current-PR proof. Do not run unrelated Gradle tasks or modify source. Inspect the task graph before executing, and stop if it contains Antora or reference-guide site, link or CLI documentation tasks. Archive sanitized fresh logs and test XML outside the checkout. Do not post upstream.",
+  "id": "review-ensemble-image-cache-linux-r1-20261218",
+  "job": "review-ensemble-image-cache-linux-r1-20261218",
+  "origin": "Verification of the unposted Gradle input question in https://github.com/nick-boss-tech/solr/blob/f71d556a6a4c77d3c43c1957345a9d17ded3f696/reviews/2026-12-18-pr-batch/three-inline-comment-drafts.md",
+  "phase": "round 1, source review verification",
+  "requirements": [
+    "Record the exact fork ref, live PR head and clean checkout SHA before the first run. The base is the PR base at assignment time, not a new proof target. If the source branch or live PR head moved, stop and report before using this gate.",
+    "Pull both specified tags and record resolved image IDs and digests. If either is unavailable, the Docker daemon is unavailable, or setup is interrupted, record the relevant leg as blocked or inconclusive rather than choosing an image silently.",
+    "After dry-run graph review, run the first actual Gradle invocation and require the ensemble test to execute and pass without skips. Preserve its fresh log, exit status and JUnit XML before the next invocation. Verify the built Solr image identity from the build output and actual ZooKeeper image from container diagnostics or logs.",
+    "Run the second invocation in the same checkout with only SOLR_ZK_IMAGE changed. Keep seed, flags, source, inputs, daemon configuration and local outputs unchanged. Do not clean or use rerun options. Preserve fresh output and state whether the target task EXECUTED, UP-TO-DATE, FROM-CACHE, SKIPPED or failed. --no-build-cache disables build-cache reuse but not normal up-to-date checks.",
+    "Run the third forced task with the second image and preserve distinct fresh log, exit and JUnit XML. Confirm the second image was actually used and that its ensemble test passed without skips. The forced run is a validity control and runs whether the second task executed or skipped. If it fails or uses another image, do not conclude that the ordinary second run validated the second image.",
+    "An UP-TO-DATE second invocation following a passing first and a passing forced second-image control supports the stale-result concern. If the second invocation executes, report the evidence and any observable reason; do not present it as a confirmed issue. Distinguish UP-TO-DATE from FROM-CACHE and SKIPPED, and record any unknown reason. This probe is not evidence of released production failures or a fix.",
+    "Archive per-leg exact commands, exits, separate logs, task graph, fresh XML and counts/skips, source and image identities, environment and cleanup outcome on the fork evidence branch review-ensemble-image-cache-evidence. Use safe descriptive commit messages without PR or issue identifiers or contributor commit SHA; link exact evidence commit and SHA-256 in the receipt. Post records/receipt/review-ensemble-image-cache-linux-r1-20261218-receipt.json using the board writer. Do not publish secrets or use, alter or remove other users' Docker resources."
+  ],
+  "source": {
+    "branch": "review-ensemble-image-cache",
+    "head": "b7ba6d0bc3d970b650f33471c357c424db32d4e4",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
