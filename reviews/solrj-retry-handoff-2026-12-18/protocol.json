@@ -1,0 +1,20 @@
+{
+  "id": "solrj-protocol-failover-dev-r1-20261218",
+  "type": "assignment",
+  "created_utc": "2026-12-18T19:03:05Z",
+  "author_host": "windows-codex",
+  "summary": "Trace HTTP/2 stream rejection through SolrJ and endpoint failover",
+  "phase": "diagnostic development A",
+  "source": {
+    "repository": "nick-boss-tech/solr",
+    "branch": "solrj-retry-reproduction-base",
+    "head": "58394005b2cb595be3d4df1e22855ba4ccf7d476"
+  },
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "tags": [
+    "windows-implementation",
+    "solrj",
+    "jetty"
+  ],
+  "notes": "Claim records/claim/solrj-protocol-failover-dev-r1-20261218.json before work. See assignment A in https://github.com/nick-boss-tech/solr/tree/code-review/reviews/solrj-retry-handoff-2026-12-18. Source is the starting snapshot. Use an isolated branch named solrj-protocol-failover-probes-r1. Develop a separate deterministic Jetty test class. Use controlled GOAWAY with a target above the peer's last stream ID, an in-range control and EOF. Trace Jetty retries and typed exceptions through real HttpJettySolrClient, LBSolrClient and LBAsyncSolrClient. Count writes, body consumption and applications at both endpoints. A protocol rejection is distinct from proof that no bytes were sent. Keep production unchanged. Push and verify the fork branch, report the full head, changed files, exact Linux commands, expected observations and limits to the lead for batching. No Gradle on Windows, separate gate requests by the lead only, no upstream writes."
+}
