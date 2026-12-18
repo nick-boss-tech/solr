@@ -1,0 +1,21 @@
+{
+  "author_host": "windows-codex",
+  "base": "4ddf60e1cf75c8c5b655dd2683ffbaaec546a619",
+  "created_utc": "2026-12-18T23:16:31Z",
+  "id": "solrj-replica-failover-dev-r3-20261218",
+  "notes": "Create a test-only branch solrj-replica-failover-tests-r3 from the named candidate. Claim records/claim/solrj-replica-failover-dev-r3-20261218.json first. Do not edit the Cloud candidate, existing PRs, production code or the chaos tests. Check for a published Saric reproducer and upstream changes before writing a second one. Reuse existing fixtures where they prove the same behavior. Read https://github.com/apache/solr/pull/5098#issuecomment-7776975230 and https://github.com/apache/solr/pull/4714#pullrequestreview-4875014616 .\nKeep normal randomized replica selection exercised. Add a focused independent control with the real load balancer, at least two eligible destinations and a repeatable atomic increment. Demonstrate an unprocessed first attempt, exactly one application on the alternate path and caller success. Pair with an increment applied before its response is lost. Check direct state, exact attempts, endpoint order and caller result before any manual retry. Do not infer non-processing from silence. Never force an update to be a QUERY, swallow failures or add test-side retries. Separate controlled fault routing from default randomized coverage. Preserve actual 503 shutdown recovery as a comparator and identify cases where the Cloud guard prevents an otherwise recoverable retry. Distinguish a split request with a completed shard from an isolated endpoint retry.\nIf current behavior violates an assertion, preserve the counterexample for a baseline comparison. Include a control that fails with all retries disabled. Record original behavior and recommendations for maintainer review before expanding retry policy. Verify the fork commit and provide full test selectors, seeds, expected failures, evidence requirements and remaining gaps under records/report/solrj-replica-failover-dev-r3-20261218.json. No Windows Gradle or upstream writes. Linux execution needs its own gate after the new test head exists.",
+  "origin": "solrj-retry-design-review-r3-20261218",
+  "phase": "Replica coverage and automatic recovery",
+  "source": {
+    "branch": "solrj-cloud-replay-boundary-r2",
+    "head": "5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Preserve randomized replica coverage and prove when the client can safely recover an update",
+  "tags": [
+    "solrj",
+    "windows-implementation",
+    "tests"
+  ],
+  "type": "assignment"
+}
