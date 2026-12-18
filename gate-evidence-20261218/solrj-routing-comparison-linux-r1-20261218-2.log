@@ -1,0 +1,79 @@
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+
+> Configure project :
+The com.github.ben-manes.versions plugin id is deprecated; apply io.github.ben-manes.versions instead.
+
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava UP-TO-DATE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:api:resolve UP-TO-DATE
+
+> Task :solr:solrj:openApiGenerate
+Cleaned up output directory /home/hatch/workspace/solr-worktrees/gate-solrj-routing-comparison-linux-r1-20261218/solr/solrj/build/generated before code generation.
+[openApiGenerate] Worker isolation: classloader (fast startup, but generator classes accumulate in Gradle daemon Metaspace - consider workerIsolation = "process" if you hit metaspace pressure)
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donating to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/hatch/workspace/solr-worktrees/gate-solrj-routing-comparison-linux-r1-20261218/solr/solrj/build/generated
+
+> Task :solr:solrj:generatedSpotlessHelper
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava FROM-CACHE
+> Task :solr:solrj-jetty:compileJava UP-TO-DATE
+> Task :solr:solrj-streaming:compileJava UP-TO-DATE
+> Task :solr:solrj-zookeeper:compileJava UP-TO-DATE
+> Task :solr:core:compileJava UP-TO-DATE
+> Task :solr:core:processResources UP-TO-DATE
+> Task :solr:core:classes UP-TO-DATE
+> Task :solr:core:jar UP-TO-DATE
+
+> Task :randomizationInfo
+Running tests with randomization seed: tests.seed=AC04756118EE9E42
+
+> Task :solr:api:jar UP-TO-DATE
+> Task :solr:test-framework:compileJava UP-TO-DATE
+
+> Task :solr:core:compileTestJava
+/home/hatch/workspace/solr-worktrees/gate-solrj-routing-comparison-linux-r1-20261218/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java:233: error: cannot find symbol
+        assertBusy(
+        ^
+  symbol:   method assertBusy(()->assert[...]et()),int,TimeUnit)
+  location: class CloudRoutedUpdateRetryTest
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error
+
+> Task :solr:core:compileTestJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:core:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  Note: Recompile with -Xlint:deprecation for details.
+  Note: Some input files use or override a deprecated API.
+  /home/hatch/workspace/solr-worktrees/gate-solrj-routing-comparison-linux-r1-20261218/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java:233: error: cannot find symbol
+          assertBusy(
+          ^
+    symbol:   method assertBusy(()->assert[...]et()),int,TimeUnit)
+    location: class CloudRoutedUpdateRetryTest
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+
+BUILD FAILED in 43s
+22 actionable tasks: 7 executed, 1 from cache, 14 up-to-date
