@@ -1,0 +1,27 @@
+https://issues.apache.org/jira/browse/SOLR-18770
+
+# Description
+
+The [Performance Statistics Reference page](https://solr.apache.org/guide/solr/latest/deployment-guide/performance-statistics-reference.html) contains descriptions for two Update Log metrics that are slightly misleading: 
+
+- `solr_core_update_log_replay_logs_remaining`: _"The current number of tlogs remaining to be replayed"_
+- `solr_core_update_log_size_remaining`: _"The total size in bytes of all tlogs remaining to be replayed"_
+
+These metrics report the number and size of the old transaction logs kept on disk and don't include the transaction log that is currently being written.
+
+The second metric is also listed under an incorrect name. Prometheus exports it as `solr_core_update_log_size_remaining_bytes` (and not `solr_core_update_log_size_remaining`).
+
+# Solution
+
+- Updates OTEL help log messages for `solr_core_update_log_size_remaining_bytes` and `solr_core_update_log_replay_logs_remaining` to clarify that the current transaction log isn't included
+- Updates Performance Statistics Reference ref page
+    - Rename `solr_core_update_log_size_remaining` to `solr_core_update_log_size_remaining_bytes`
+    - Updated metric descriptions to match OTEL help log messages
+
+# Tests
+
+N/A
+
+# Checklist
+
+- [X] A human has reviewed and understands all changes in this PR.
