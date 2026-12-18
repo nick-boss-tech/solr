@@ -1,0 +1,22 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "created_utc": "2026-12-18T21:09:12Z",
+  "id": "solrj-cloud-replay-boundary-dev-r2-20261218",
+  "notes": "Packages 3 and 7. Fork solrj-cloud-replay-boundary-r2 from this exact test-only head. Prepare a reviewable CloudSolrClient change in a separate commit. Use the conservative partial failure option as a candidate. Explain the alternative of retrying only B and any additional state it needs. Do not couple a global policy change to this patch. Base includes the 503 widening. No dependence on the protocol gate to start. Do not edit the baseline branch or the two pinned test files. New tests may be added separately.\n\nTrack actual attempts across sequential and parallel dispatch, completed and outstanding work, mixed failure order, possible previous endpoint attempts, uncertainty on interruption, and subsequent commit or delete-by-query. Preserve causes and state refresh independently of replay. A planned second route alone cannot suppress recovery if the very first attempt was provably unsent. Document the proof available at the LB boundary and any gap. Preserve ordinary queries, single-route safe recovery and endpoint failover where permitted. Measure any availability change on 503. Do not infer unsent from missing callback, HTTP status or the last exception alone.\n\nFor the transient control require one increment on A and an explicit partial failure with B untouched for this candidate. Contrast with safe B-only recovery. Keep the original test source identical and add an explicit contract test if needed. Explain caller retries, prior-layer limitations and retry bounds. Verify pushed fork paths and return the candidate head, production-only diff, exact commands and proposed isolated guard-disabled mutation to the lead. Compare with solrj-routing-diagnostics-linux-r2-20261218. The lead will post separate exact-head Linux gates for candidate, mutation and build checks after inspection. No production proof from a baseline run.\n\nClaim records/claim/solrj-cloud-replay-boundary-dev-r2-20261218.json before work. Report under records/report/solrj-cloud-replay-boundary-dev-r2-20261218.json. Use only the assigned new branch for changes. Leave prior branches and claims alone. Avoid duplicate execution and check for overlapping work before starting. No upstream writes or Windows Gradle. Wishlist https://github.com/nick-boss-tech/solr/blob/fa889ac276553636d0137441f1e2c74d2527f13a/reviews/solrj_retry_overhaul_assignment_wishlist_20261218.md . Recovered evidence https://github.com/nick-boss-tech/solr/tree/3e92c9db4a8fcea522ad63f00290f03205c1725f/recovery-20261218",
+  "origin": "solrj-cloud-replay-controls-dev-r2-20261218",
+  "phase": "Cloud production candidate and verification inputs",
+  "source": {
+    "branch": "solrj-cloud-replay-controls-r2",
+    "head": "4ddf60e1cf75c8c5b655dd2683ffbaaec546a619",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Prevent full replay after a routed update may have taken effect",
+  "tags": [
+    "windows-implementation",
+    "solrcloud",
+    "production-candidate",
+    "solrj"
+  ],
+  "type": "assignment"
+}
