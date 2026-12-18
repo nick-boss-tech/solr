@@ -115,6 +115,7 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
         String id = "retry-map-" + cut + "-" + delayMillis + "-" + i;
         try (HttpJettySolrClient client =
             new HttpJettySolrClient.Builder(proxy.getUrl().toString())
+                .useHttp1_1(false)
                 .withConnectionTimeout(3, TimeUnit.SECONDS)
                 .withIdleTimeout(10, TimeUnit.SECONDS)
                 .build()) {
