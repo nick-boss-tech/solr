@@ -1,0 +1,88 @@
+https://issues.apache.org/jira/browse/SOLR-18699
+
+**🤪 FAIR WARNING: THIS PR IS FULLY VIBE-CODED! 🤪**
+I have no idea how the Admin UI works, everything here was produced by Claude and I only verified that the UI changes look good enough and metadata presentation and editing works. Someone else needs to review the code whether it makes sense.
+
+Collection overview:
+<img width="1383" height="735" alt="image" src="https://github.com/user-attachments/assets/76e0f62e-8d53-47ff-bb12-83d09571a970" />
+
+Viewing schema details:
+<img width="1383" height="735" alt="image" src="https://github.com/user-attachments/assets/516e8e82-8478-4e32-97f7-35c1d790ce19" />
+
+Editing schema metadata:
+<img width="1383" height="735" alt="image" src="https://github.com/user-attachments/assets/99e378f9-c6c1-4217-96f9-0b3d2dc569ae" />
+
+Editing field metadata:
+<img width="1383" height="735" alt="image" src="https://github.com/user-attachments/assets/78db27fc-b345-4265-99c8-aa5fe9c16152" />
+
+
+# Description
+
+The legacy Admin UI can now show and edit schema metadata, such as the descriptions of fields and field types.
+
+- **The Schema Browser shows metadata** for the selected field, dynamic field or field type, and for the schema itself, as key/value tables. Keys that Solr adds on its own, such as `solr:role`, are grey and read-only.
+- **Metadata can be edited** on the Schema Browser for a field, dynamic field, field type or the schema, and set when adding a field or dynamic field. After a save that needs no reindexing, the page says so.
+- **The collection Overview page shows the schema's metadata** below the collection details.
+- **Descriptions show as tooltips** on fields, dynamic fields and types in the left column and in the field picker.
+
+# Solution
+
+- **Another user's edit to the same item can be lost on save.** To save, the page reads the item's current definition and sends it back with the new metadata. A change someone else makes to that item in between is overwritten; the ref guide says so.
+- **A field that only matches a dynamic field rule** (for example `color_s`, matched by `*_s`) shows that rule's metadata with a link to the rule. Its metadata is edited on the rule.
+- **Schema Browser pages opened directly by URL in SolrCloud now show the editing buttons.** Before this change, the page's v2 requests went to `/api/cores/...` and failed with 404, so the Add Field and delete buttons were missing.
+
+# Tests
+
+1. Build Solr, start it and create a collection with one document whose field comes from a dynamic field rule:
+   ```
+   ./gradlew dev
+   cd solr/packaging/build/dev
+   bin/solr start -p 8987
+   bin/solr create -c metaui -p 8987
+   curl -X POST -H 'Content-Type: application/json' 'http://localhost:8987/solr/metaui/update?commit=true' -d '[{"id":"1","color_s":"red"}]'
+   ```
+2. **Field and schema metadata show as tables.** Open http://localhost:8987/solr/#/metaui/schema?field=id. Below the Flags table, a Metadata table lists `dc:description` first and a grey `solr:role`. In the left column, a Schema Metadata table lists the schema's title and description, and `solr:prefix` (the namespace prefixes) as a nested table.
+3. **A field from a dynamic field rule shows the rule's metadata.** Open http://localhost:8987/solr/#/metaui/schema?field=color_s. The table shows the description of `*_s`, with "From dynamic field *_s" and "Edit on dynamic field *_s" in place of an Edit metadata button.
+4. **The editor opens with the current metadata.** On the `id` page, click Edit metadata. `solr:role` is a read-only row and the JSON box holds only `dc:description`. Click Cancel, then Edit metadata again: the box shows the same JSON.
+5. **The Overview page shows the schema's metadata.** Open http://localhost:8987/solr/#/metaui/collection-overview. A Schema Metadata table sits below a separator line under the collection details.
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+<details>
+<summary>For Claude reviewers</summary>
+
+**Intent and root cause:** SOLR-18674 added `meta` maps to the schema, fields, dynamic fields and field types, readable with `includeMetadata` (and the derived `solr:` keys with `showSolrMetadata`). The legacy UI had no way to see or edit them, and the v2 single-element and list reads under `GetSchemaApi.Fields` did not declare those query params, so the generated clients could not send them.
+
+**Approach specifics:**
+- The Schema Browser keeps Luke as the source of fields, flags and analysis. Metadata comes from one `SchemaV2.getSchemaInfo(..., {includeMetadata: true, showSolrMetadata: true})` call per page load, indexed by name in `SchemaMeta.lookup` and joined to Luke's names in the controller (`fieldMeta`, `updateMetaView`). A field matching a dynamic rule falls back to the rule's meta via Luke's `dynamicBase`.
+- `SchemaMeta` (services.js) holds the parsing and formatting; the `metaTable` directive (`partials/meta_table.html`) renders every table, including the editor's derived rows. A map value gets one nested row per key; deeper values are formatted as text.
+- Edit: re-GET the element with `getFieldInfo` / `getDynamicFieldInfo` / `getFieldTypeInfo` (no metadata params), then a bulk `replace-field` / `replace-dynamic-field` / `replace-field-type` with that definition plus the new `meta`. The schema uses `set-schema-meta`. `{}` clears. Read-before-write is the only option without a server operation that sets one element's metadata; the overwrite window is documented in `schema-browser-screen.adoc`.
+- The editor's JSON excludes `solr:` keys. Before sending, the client rejects invalid JSON, non-objects, `solr:` keys, and two spellings of one key (prefixes case-insensitive, an unprefixed key equal to `dc:` + key). Server errors are shown in the editor.
+- "No reindex needed" comes from `responseHeader.reindexRequired === false`. After a save only the metadata is reloaded, not Luke.
+- The Overview hides the block when every key is a `solr:` key, because the schema always has a derived `solr:prefix`.
+- `whenModeKnown` lives on MainController's scope; the schema page runs both v2 calls (metadata and the existing `ConfigV2.getConfig`) through it. `isCloudEnabled` is set asynchronously by `resetMenu`, so on a direct load it was still undefined and the calls used `cores`.
+- `GetSchemaApi` declares `includeMetadata` and `showSolrMetadata` as optional query params on the six field, dynamic field and field type reads of `Fields`, not the copy-field ones (additive; the generated JS client and SolrJ `SchemaApi` requests gain setters). `GetSchemaField.withMetadataParams` adds the bound `Boolean` params only when the request params lack them. On the v2 path they are the same query string, and Jersey binds anything but `true` as false, while `SolrParams.getBool` accepts `on`/`yes` and rejects junk.
+
+**Invariants relied on:** the v2 GET output of a field, dynamic field or field type is valid input for the matching `replace-*` operation; Luke's field, dynamic field and type names match the v2 schema's; a metadata-only `replace-*` returns `reindexRequired: false`.
+
+**Scrutinize here:**
+- The client check is stricter than the server: `SchemaMetadata` accepts `solr:` keys whose values equal the derived ones; the editor strips them, but a user typing one in gets a client error.
+- `SchemaMeta`'s key normalisation treats every unprefixed key as `dc:` + key. The server does this only for DCMI terms and rejects other unprefixed keys, so `{"foo":1,"dc:foo":2}` gets "same key" instead of the server's clearer message.
+- The `optionTitles` directive strips AngularJS's `string:` prefix from option values to match picker titles.
+
+**Test coverage:**
+- `AdminUiSchemaScreenTest` (Selenium): field metadata and derived keys, tooltips, Cancel and reopen; unprefixed `description`; schema block with nested `solr:prefix`; dynamic field instance; add field with metadata; client-side rejections on the Add Field form (the editor's save uses the same `SchemaMeta.parseJson`; no network check, but the asserted messages exist only on the client); edit keeps other field properties and `{}` clears; field type edit keeps the analyzer; schema edit; server validation error shown in the editor. Fields and types added by tests are deleted afterwards; both Selenium suites passed with `-Ptests.iters=2`, before the Cancel-and-reopen check was added (that check passed in a single run, and fails without the fix).
+- `AdminUiCollectionScreensTest` (Selenium): Overview shows title and description; hides the block when only derived keys remain (waits for the metadata response; fails when the filter is removed).
+- `GetSchemaFieldsAPITest`: metadata params reach `IndexSchema`; a lenient value already in the request is kept.
+- `V2SchemaFieldMetadataApiTest`: the six v2 reads through the generated SolrJ requests, with and without `includeMetadata`; `showSolrMetadata` only on the single-field read of `id`.
+- `gradlew check -x test` passes.
+- Gaps: the Selenium suites run in SolrCloud only, so standalone mode (`/api/cores`) was not exercised for metadata. The concurrent-overwrite window has no test.
+
+**Scope:** [SOLR-18699](https://issues.apache.org/jira/browse/SOLR-18699), part 5 of SOLR-18674. Out of scope: Schema Designer and the new Kotlin UI. Also in this PR: the ref-guide Schema Browser and Admin UI pages, and a changelog entry. Follow-ups: a server operation that sets one element's metadata (removes the overwrite window); the Schema Browser re-downloads the whole schema on every selection, because its route reloads; a narrower endpoint for the Overview, which fetches the whole schema to show schema-level metadata; Cancel on the existing Manipulate Field Type form has the same form-reset problem fixed here for the metadata editor.
+
+</details>
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

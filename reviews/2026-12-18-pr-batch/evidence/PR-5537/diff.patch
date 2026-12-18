@@ -1,0 +1,2117 @@
+diff --git a/changelog/unreleased/SOLR-18699-admin-ui-schema-metadata.yml b/changelog/unreleased/SOLR-18699-admin-ui-schema-metadata.yml
+new file mode 100644
+index 000000000000..e3323ec0df3a
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18699-admin-ui-schema-metadata.yml
+@@ -0,0 +1,10 @@
++title: >
++  Admin UI: the Schema Browser shows and supports editing the metadata of the schema, its fields, dynamic fields
++  and field types, and shows descriptions as tooltips. The v2 field, dynamic field and field type
++  reads now declare their includeMetadata and showSolrMetadata parameters in the OpenAPI spec.
++type: added
++authors:
++  - name: Andrzej Białecki
++links:
++  - name: SOLR-18699
++    url: https://issues.apache.org/jira/browse/SOLR-18699
+diff --git a/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java b/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
+index cda13d3a943d..0feb85744a35 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
++++ b/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
+@@ -43,6 +43,11 @@
+ @Path(INDEX_PATH_PREFIX + "/schema")
+ public interface GetSchemaApi {
+ 
++  String INCLUDE_METADATA_DESCRIPTION = "Whether to include metadata. Defaults to false.";
++  String SHOW_SOLR_METADATA_DESCRIPTION =
++      "With includeMetadata, whether to include the solr: metadata keys that Solr derives for the"
++          + " schema and for the fields it uses itself. Defaults to false.";
++
+   @Path(INDEX_PATH_PREFIX + "/schema")
+   interface Fields {
+ 
+@@ -52,7 +57,11 @@ interface Fields {
+     @Operation(
+         summary = "List all non-dynamic fields in the schema of the specified core or collection",
+         tags = {"schema"})
+-    SchemaListFieldsResponse listSchemaFields();
++    SchemaListFieldsResponse listSchemaFields(
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+ 
+     @GET
+     @Path("/fields/{fieldName}")
+@@ -60,7 +69,12 @@ interface Fields {
+     @Operation(
+         summary = "Get detailed info about a single non-dynamic field",
+         tags = {"schema"})
+-    SchemaGetFieldInfoResponse getFieldInfo(@PathParam("fieldName") String fieldName);
++    SchemaGetFieldInfoResponse getFieldInfo(
++        @PathParam("fieldName") String fieldName,
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+ 
+     @GET
+     @Path("/copyfields")
+@@ -85,7 +99,11 @@ SchemaListCopyFieldsResponse listCopyFieldsBySource(
+     @Operation(
+         summary = "List all dynamic-fields in the schema of the specified core or collection",
+         tags = {"schema"})
+-    SchemaListDynamicFieldsResponse listDynamicFields();
++    SchemaListDynamicFieldsResponse listDynamicFields(
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+ 
+     @GET
+     @Path("/dynamicfields/{dynamicFieldName}")
+@@ -94,7 +112,11 @@ SchemaListCopyFieldsResponse listCopyFieldsBySource(
+         summary = "Get detailed info about a single dynamic field",
+         tags = {"schema"})
+     SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(
+-        @PathParam("dynamicFieldName") String dynamicFieldName);
++        @PathParam("dynamicFieldName") String dynamicFieldName,
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+ 
+     @GET
+     @Path("/fieldtypes")
+@@ -102,7 +124,11 @@ SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(
+     @Operation(
+         summary = "List all field types in the schema used by the specified core or collection",
+         tags = {"schema"})
+-    SchemaListFieldTypesResponse listSchemaFieldTypes();
++    SchemaListFieldTypesResponse listSchemaFieldTypes(
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+ 
+     @GET
+     @Path("/fieldtypes/{fieldTypeName}")
+@@ -111,7 +137,11 @@ SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(
+         summary = "Get detailed info about a single field type",
+         tags = {"schema"})
+     SchemaGetFieldTypeInfoResponse getFieldTypeInfo(
+-        @PathParam("fieldTypeName") String fieldTypeName);
++        @PathParam("fieldTypeName") String fieldTypeName,
++        @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
++            Boolean includeMetadata,
++        @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
++            Boolean showSolrMetadata);
+   }
+ 
+   @GET
+@@ -120,15 +150,9 @@ SchemaGetFieldTypeInfoResponse getFieldTypeInfo(
+       summary = "Fetch the entire schema of the specified core or collection",
+       tags = {"schema"})
+   SchemaInfoResponse getSchemaInfo(
+-      @Parameter(description = "Whether to include metadata. Defaults to false.")
+-          @QueryParam("includeMetadata")
++      @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
+           Boolean includeMetadata,
+-      @Parameter(
+-              description =
+-                  "With includeMetadata, whether to include the solr: metadata keys that Solr"
+-                      + " derives for the schema and for the fields it uses itself. Defaults to"
+-                      + " false.")
+-          @QueryParam("showSolrMetadata")
++      @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
+           Boolean showSolrMetadata);
+ 
+   @GET
+diff --git a/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java b/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java
+index a6a33ad4af06..7586d12ae2b5 100644
+--- a/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java
++++ b/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java
+@@ -224,11 +224,12 @@ private void handleGET(SolrQueryRequest req, SolrQueryResponse rsp) {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+                           new GetSchemaField(req.getSchema(), req.getParams())
+-                              .getFieldInfo(parts.get(2)));
++                              .getFieldInfo(parts.get(2), null, null));
+                     } else {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+-                          new GetSchemaField(req.getSchema(), req.getParams()).listSchemaFields());
++                          new GetSchemaField(req.getSchema(), req.getParams())
++                              .listSchemaFields(null, null));
+                     }
+                     return;
+                   }
+@@ -244,11 +245,12 @@ private void handleGET(SolrQueryRequest req, SolrQueryResponse rsp) {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+                           new GetSchemaField(req.getSchema(), req.getParams())
+-                              .getDynamicFieldInfo(parts.get(2)));
++                              .getDynamicFieldInfo(parts.get(2), null, null));
+                     } else {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+-                          new GetSchemaField(req.getSchema(), req.getParams()).listDynamicFields());
++                          new GetSchemaField(req.getSchema(), req.getParams())
++                              .listDynamicFields(null, null));
+                     }
+                     return;
+                   }
+@@ -258,12 +260,12 @@ private void handleGET(SolrQueryRequest req, SolrQueryResponse rsp) {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+                           new GetSchemaField(req.getSchema(), req.getParams())
+-                              .getFieldTypeInfo(parts.get(2)));
++                              .getFieldTypeInfo(parts.get(2), null, null));
+                     } else {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+                           new GetSchemaField(req.getSchema(), req.getParams())
+-                              .listSchemaFieldTypes());
++                              .listSchemaFieldTypes(null, null));
+                     }
+                     return;
+                   }
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java b/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java
+index e77db173b8b2..44b94d391093 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java
+@@ -33,6 +33,7 @@
+ import org.apache.solr.common.MapWriter;
+ import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.cloud.SolrClassLoader;
++import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.NamedList;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+@@ -72,18 +73,21 @@ public GetSchemaField(IndexSchema indexSchema, SolrParams params) {
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaListFieldsResponse listSchemaFields() {
++  public SchemaListFieldsResponse listSchemaFields(
++      Boolean includeMetadata, Boolean showSolrMetadata) {
+     SchemaListFieldsResponse response = instantiateJerseyResponse(SchemaListFieldsResponse.class);
+     final String realName = "fields";
+ 
+-    response.fields = listAllFieldsOfType(realName, params);
++    response.fields =
++        listAllFieldsOfType(realName, withMetadataParams(includeMetadata, showSolrMetadata));
+ 
+     return response;
+   }
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaGetFieldInfoResponse getFieldInfo(String fieldName) {
++  public SchemaGetFieldInfoResponse getFieldInfo(
++      String fieldName, Boolean includeMetadata, Boolean showSolrMetadata) {
+     if (fieldName == null) {
+       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Field name must not be null");
+     }
+@@ -91,7 +95,9 @@ public SchemaGetFieldInfoResponse getFieldInfo(String fieldName) {
+         instantiateJerseyResponse(SchemaGetFieldInfoResponse.class);
+     final String realName = "fields";
+ 
+-    SimpleOrderedMap<Object> fieldInfo = retrieveFieldInfoOfType(realName, fieldName, params);
++    SimpleOrderedMap<Object> fieldInfo =
++        retrieveFieldInfoOfType(
++            realName, fieldName, withMetadataParams(includeMetadata, showSolrMetadata));
+     if (fieldInfo != null) {
+       response.fieldInfo = fieldInfo;
+       return response;
+@@ -125,19 +131,22 @@ public SchemaListCopyFieldsResponse listCopyFieldsBySource(String sourceField) {
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaListDynamicFieldsResponse listDynamicFields() {
++  public SchemaListDynamicFieldsResponse listDynamicFields(
++      Boolean includeMetadata, Boolean showSolrMetadata) {
+     SchemaListDynamicFieldsResponse response =
+         instantiateJerseyResponse(SchemaListDynamicFieldsResponse.class);
+     final String realName = "dynamicfields";
+ 
+-    response.dynamicFields = listAllFieldsOfType(realName, params);
++    response.dynamicFields =
++        listAllFieldsOfType(realName, withMetadataParams(includeMetadata, showSolrMetadata));
+ 
+     return response;
+   }
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(String dynamicFieldName) {
++  public SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(
++      String dynamicFieldName, Boolean includeMetadata, Boolean showSolrMetadata) {
+     if (dynamicFieldName == null) {
+       throw new SolrException(
+           SolrException.ErrorCode.BAD_REQUEST, "Dynamic field name must not be null");
+@@ -147,7 +156,8 @@ public SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(String dynamicField
+     final String realName = "dynamicfields";
+ 
+     SimpleOrderedMap<Object> dynamicFieldInfo =
+-        retrieveFieldInfoOfType(realName, dynamicFieldName, params);
++        retrieveFieldInfoOfType(
++            realName, dynamicFieldName, withMetadataParams(includeMetadata, showSolrMetadata));
+     if (dynamicFieldInfo != null) {
+       response.dynamicFieldInfo = dynamicFieldInfo;
+       return response;
+@@ -158,19 +168,22 @@ public SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(String dynamicField
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaListFieldTypesResponse listSchemaFieldTypes() {
++  public SchemaListFieldTypesResponse listSchemaFieldTypes(
++      Boolean includeMetadata, Boolean showSolrMetadata) {
+     SchemaListFieldTypesResponse response =
+         instantiateJerseyResponse(SchemaListFieldTypesResponse.class);
+     final String realName = "fieldtypes";
+ 
+-    response.fieldTypes = listAllFieldsOfType(realName, params);
++    response.fieldTypes =
++        listAllFieldsOfType(realName, withMetadataParams(includeMetadata, showSolrMetadata));
+ 
+     return response;
+   }
+ 
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+-  public SchemaGetFieldTypeInfoResponse getFieldTypeInfo(String fieldTypeName) {
++  public SchemaGetFieldTypeInfoResponse getFieldTypeInfo(
++      String fieldTypeName, Boolean includeMetadata, Boolean showSolrMetadata) {
+     if (fieldTypeName == null) {
+       throw new SolrException(
+           SolrException.ErrorCode.BAD_REQUEST, "Field type name must not be null");
+@@ -181,7 +194,8 @@ public SchemaGetFieldTypeInfoResponse getFieldTypeInfo(String fieldTypeName) {
+     final String realName = "fieldtypes";
+ 
+     SimpleOrderedMap<Object> fieldTypeInfo =
+-        retrieveFieldInfoOfType(realName, fieldTypeName, params);
++        retrieveFieldInfoOfType(
++            realName, fieldTypeName, withMetadataParams(includeMetadata, showSolrMetadata));
+     if (fieldTypeInfo != null) {
+       response.fieldTypeInfo = fieldTypeInfo;
+       return response;
+@@ -190,6 +204,30 @@ public SchemaGetFieldTypeInfoResponse getFieldTypeInfo(String fieldTypeName) {
+         SolrException.ErrorCode.NOT_FOUND, "No such field type [" + fieldTypeName + "]");
+   }
+ 
++  /**
++   * Returns the request params with the given metadata options added. A value already in the
++   * request params wins: on the v2 path it is the same query parameter, read leniently by {@link
++   * SolrParams#getBool} (e.g. {@code on}), where the bound {@code Boolean} is false for anything
++   * but {@code true}.
++   */
++  private SolrParams withMetadataParams(Boolean includeMetadata, Boolean showSolrMetadata) {
++    if (includeMetadata == null && showSolrMetadata == null) {
++      return params;
++    }
++    final var withMetadata = new ModifiableSolrParams(params);
++    boolean changed = setIfAbsent(withMetadata, SchemaMetadata.INCLUDE_METADATA, includeMetadata);
++    changed |= setIfAbsent(withMetadata, SchemaMetadata.SHOW_SOLR_METADATA, showSolrMetadata);
++    return changed ? withMetadata : params;
++  }
++
++  private static boolean setIfAbsent(ModifiableSolrParams params, String name, Boolean value) {
++    if (value == null || params.get(name) != null) {
++      return false;
++    }
++    params.set(name, value);
++    return true;
++  }
++
+   private List<Object> listAllFieldsOfType(String realName, SolrParams params) {
+     String camelCaseRealName = IndexSchema.nameMapping.get(realName);
+     Map<String, Object> propertyValues = indexSchema.getNamedPropertyValues(realName, params);
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java
+index 3c5a9f0a0dee..2303fd1e9746 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java
+@@ -17,6 +17,7 @@
+ 
+ package org.apache.solr.handler.admin.api;
+ 
++import static org.mockito.ArgumentMatchers.eq;
+ import static org.mockito.Mockito.mock;
+ import static org.mockito.Mockito.when;
+ 
+@@ -24,11 +25,14 @@
+ import java.util.List;
+ import java.util.Map;
+ import org.apache.solr.SolrTestCaseJ4;
++import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+ import org.apache.solr.schema.IndexSchema;
++import org.apache.solr.schema.SchemaMetadata;
+ import org.junit.Before;
+ import org.junit.Test;
++import org.mockito.ArgumentCaptor;
+ 
+ /** Unit tests for {@link GetSchemaField} */
+ @SuppressWarnings("unchecked")
+@@ -62,7 +66,7 @@ public void testReliesOnIndexSchemaWhenFetchingAllFields() {
+     when(mockSchema.getNamedPropertyValues("fields", mockParams))
+         .thenReturn(Map.of("fields", mockFieldList));
+ 
+-    final var response = api.listSchemaFields();
++    final var response = api.listSchemaFields(null, null);
+ 
+     assertNotNull(response);
+     assertCorrectListFields(response.fields);
+@@ -73,7 +77,7 @@ public void testReliesOnIndexSchemaWhenFetchingSpecificField() {
+     when(mockSchema.getNamedPropertyValues("fields", mockParams))
+         .thenReturn(Map.of("fields", mockFieldList));
+ 
+-    final var response = api.getFieldInfo("id");
++    final var response = api.getFieldInfo("id", null, null);
+ 
+     assertNotNull(response);
+     assertCorrectField((SimpleOrderedMap<?>) response.fieldInfo);
+@@ -95,7 +99,7 @@ public void testReliesOnIndexSchemaWhenFetchingDynamicFields() {
+     when(mockSchema.getNamedPropertyValues("dynamicfields", mockParams))
+         .thenReturn(Map.of("dynamicFields", mockFieldList));
+ 
+-    final var response = api.listDynamicFields();
++    final var response = api.listDynamicFields(null, null);
+ 
+     assertNotNull(response);
+     assertCorrectListFields(response.dynamicFields);
+@@ -106,7 +110,7 @@ public void testReliesOnIndexSchemaWhenFetchingSpecificDynamicField() {
+     when(mockSchema.getNamedPropertyValues("dynamicfields", mockParams))
+         .thenReturn(Map.of("dynamicFields", mockFieldList));
+ 
+-    final var response = api.getDynamicFieldInfo("id");
++    final var response = api.getDynamicFieldInfo("id", null, null);
+ 
+     assertNotNull(response);
+     assertCorrectField((SimpleOrderedMap<?>) response.dynamicFieldInfo);
+@@ -117,7 +121,7 @@ public void testReliesOnIndexSchemaWhenFetchingFieldTypes() {
+     when(mockSchema.getNamedPropertyValues("fieldtypes", mockParams))
+         .thenReturn(Map.of("fieldTypes", mockFieldList));
+ 
+-    final var response = api.listSchemaFieldTypes();
++    final var response = api.listSchemaFieldTypes(null, null);
+ 
+     assertNotNull(response);
+     assertCorrectListFields(response.fieldTypes);
+@@ -128,12 +132,39 @@ public void testReliesOnIndexSchemaWhenFetchingSpecificFieldType() {
+     when(mockSchema.getNamedPropertyValues("fieldtypes", mockParams))
+         .thenReturn(Map.of("fieldTypes", mockFieldList));
+ 
+-    final var response = api.getFieldTypeInfo("id");
++    final var response = api.getFieldTypeInfo("id", null, null);
+ 
+     assertNotNull(response);
+     assertCorrectField((SimpleOrderedMap) response.fieldTypeInfo);
+   }
+ 
++  @Test
++  public void testPassesMetadataParametersToIndexSchema() {
++    final var requestParams = new ModifiableSolrParams();
++    requestParams.set("fl", "id");
++    // a lenient boolean the request already has, which Jersey would bind as false
++    requestParams.set(SchemaMetadata.SHOW_SOLR_METADATA, "on");
++    api = new GetSchemaField(mockSchema, requestParams);
++    final var passedParams = ArgumentCaptor.forClass(SolrParams.class);
++    when(mockSchema.getNamedPropertyValues(eq("fields"), passedParams.capture()))
++        .thenReturn(Map.of("fields", mockFieldList));
++
++    api.getFieldInfo("id", null, null);
++    api.getFieldInfo("id", true, null);
++    api.getFieldInfo("id", false, false);
++
++    final var all = passedParams.getAllValues();
++    assertEquals(3, all.size());
++    // no explicit option: the request params are used as they are
++    assertSame(requestParams, all.get(0));
++    // an option missing from the request params is added; one already there is kept
++    assertEquals("true", all.get(1).get(SchemaMetadata.INCLUDE_METADATA));
++    assertEquals("on", all.get(1).get(SchemaMetadata.SHOW_SOLR_METADATA));
++    assertEquals("id", all.get(1).get("fl"));
++    assertEquals("false", all.get(2).get(SchemaMetadata.INCLUDE_METADATA));
++    assertEquals("on", all.get(2).get(SchemaMetadata.SHOW_SOLR_METADATA));
++  }
++
+   private void assertCorrectListFields(List<Object> responseFields) {
+     assertNotNull(responseFields);
+ 
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/V2SchemaFieldMetadataApiTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/V2SchemaFieldMetadataApiTest.java
+new file mode 100644
+index 000000000000..9f47856b68d8
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/V2SchemaFieldMetadataApiTest.java
+@@ -0,0 +1,111 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.handler.admin.api;
++
++import static org.apache.solr.core.CoreContainer.ALLOW_PATHS_SYSPROP;
++
++import java.util.List;
++import java.util.Map;
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.client.api.model.IndexType;
++import org.apache.solr.client.solrj.SolrClient;
++import org.apache.solr.client.solrj.request.SchemaApi;
++import org.apache.solr.common.util.EnvUtils;
++import org.apache.solr.util.ExternalPaths;
++import org.apache.solr.util.SolrJettyTestRule;
++import org.junit.BeforeClass;
++import org.junit.ClassRule;
++import org.junit.Test;
++
++/**
++ * Tests the metadata parameters of the v2 field, dynamic field and field type reads, through the
++ * SolrJ request classes generated from their OpenAPI spec.
++ */
++public class V2SchemaFieldMetadataApiTest extends SolrTestCase {
++
++  private static final String COLLECTION = "v2SchemaFieldMetadata";
++
++  @ClassRule public static SolrJettyTestRule solrTestRule = new SolrJettyTestRule();
++
++  @BeforeClass
++  public static void setupSolr() throws Exception {
++    EnvUtils.setProperty(
++        ALLOW_PATHS_SYSPROP, ExternalPaths.SERVER_HOME.toAbsolutePath().toString());
++    solrTestRule.startSolr();
++    solrTestRule.newCollection(COLLECTION).withConfigSet(ExternalPaths.DEFAULT_CONFIGSET).create();
++  }
++
++  private static SolrClient client() {
++    return solrTestRule.getSolrClient();
++  }
++
++  private static Map<?, ?> meta(Object item) {
++    return (Map<?, ?>) ((Map<?, ?>) item).get("meta");
++  }
++
++  private static Object named(List<Object> items, String name) {
++    return items.stream()
++        .filter(item -> name.equals(((Map<?, ?>) item).get("name")))
++        .findFirst()
++        .orElseThrow();
++  }
++
++  @Test
++  public void testFieldReads() throws Exception {
++    var request = new SchemaApi.GetFieldInfo(IndexType.CORE, COLLECTION, "id");
++    assertNull("no metadata by default", meta(request.process(client()).fieldInfo));
++
++    request.setIncludeMetadata(true);
++    Map<?, ?> meta = meta(request.process(client()).fieldInfo);
++    assertNotNull(meta.get("dc:description"));
++    assertNull("solr: keys need showSolrMetadata", meta.get("solr:role"));
++
++    request.setShowSolrMetadata(true);
++    assertNotNull(meta(request.process(client()).fieldInfo).get("solr:role"));
++
++    var list = new SchemaApi.ListSchemaFields(IndexType.CORE, COLLECTION);
++    assertNull(meta(named(list.process(client()).fields, "id")));
++    list.setIncludeMetadata(true);
++    assertNotNull(meta(named(list.process(client()).fields, "id")).get("dc:description"));
++  }
++
++  @Test
++  public void testDynamicFieldReads() throws Exception {
++    var request = new SchemaApi.GetDynamicFieldInfo(IndexType.CORE, COLLECTION, "*_s");
++    assertNull(meta(request.process(client()).dynamicFieldInfo));
++    request.setIncludeMetadata(true);
++    assertNotNull(meta(request.process(client()).dynamicFieldInfo).get("dc:description"));
++
++    var list = new SchemaApi.ListDynamicFields(IndexType.CORE, COLLECTION);
++    assertNull(meta(named(list.process(client()).dynamicFields, "*_s")));
++    list.setIncludeMetadata(true);
++    assertNotNull(meta(named(list.process(client()).dynamicFields, "*_s")).get("dc:description"));
++  }
++
++  @Test
++  public void testFieldTypeReads() throws Exception {
++    var request = new SchemaApi.GetFieldTypeInfo(IndexType.CORE, COLLECTION, "string");
++    assertNull(meta(request.process(client()).fieldTypeInfo));
++    request.setIncludeMetadata(true);
++    assertNotNull(meta(request.process(client()).fieldTypeInfo).get("dc:description"));
++
++    var list = new SchemaApi.ListSchemaFieldTypes(IndexType.CORE, COLLECTION);
++    assertNull(meta(named(list.process(client()).fieldTypes, "string")));
++    list.setIncludeMetadata(true);
++    assertNotNull(meta(named(list.process(client()).fieldTypes, "string")).get("dc:description"));
++  }
++}
+diff --git a/solr/solr-ref-guide/modules/getting-started/pages/solr-admin-ui.adoc b/solr/solr-ref-guide/modules/getting-started/pages/solr-admin-ui.adoc
+index 459cd5b064fc..f8a88cfb3912 100644
+--- a/solr/solr-ref-guide/modules/getting-started/pages/solr-admin-ui.adoc
++++ b/solr/solr-ref-guide/modules/getting-started/pages/solr-admin-ui.adoc
+@@ -117,6 +117,7 @@ User-managed clusters or standalone installations will not display this menu, in
+ 
+ Clicking on the Collection Selector pull-down menu will show a list of the collections in your Solr cluster, with a search box that can be used to find a specific collection by name.
+ When a collection is selected, the main body of the page will display some  metadata about the collection.
++If the collection's schema has xref:indexing-guide:fields.adoc#field-metadata[metadata], such as a title or description, it is shown in a *Schema Metadata* table below the collection details.
+ A secondary menu will appear in the left nav with links to additional collection specific administration screens.
+ 
+ image::solr-admin-ui/collection_dashboard.png[image,width=482,height=250]
+diff --git a/solr/solr-ref-guide/modules/indexing-guide/pages/schema-browser-screen.adoc b/solr/solr-ref-guide/modules/indexing-guide/pages/schema-browser-screen.adoc
+index 1502eb176b6e..b0adfed24447 100644
+--- a/solr/solr-ref-guide/modules/indexing-guide/pages/schema-browser-screen.adoc
++++ b/solr/solr-ref-guide/modules/indexing-guide/pages/schema-browser-screen.adoc
+@@ -46,4 +46,27 @@ Term Information is loaded from single arbitrarily selected core from the collec
+ Full xref:query-guide:faceting.adoc[Field Facet] query results are needed to see precise term counts across the entire collection.
+ ====
+ 
+-For programmatic access to the underlying information in this screen please reference the xref:luke-request-handler.adoc[].
++== Metadata
++
++The screen also shows the xref:fields.adoc#field-metadata[metadata] of the schema and of the selected field, dynamic field or field type.
++
++* The metadata of the selected item is shown in a *Metadata* table, below the flags, with one row per key; the title and description come first.
++A value that is a map is shown as a nested table.
++* A field that matches a dynamic field rule, such as `price_d` for `*_d`, shows the metadata of that dynamic field, with a link to it.
++* The schema's metadata is shown in a *Schema Metadata* table in the left column, above the unique key field.
++* Keys that Solr derives, such as `solr:role`, are shown in grey.
++They can't be edited; see xref:fields.adoc#keys-derived-by-solr[Keys Derived by Solr].
++* Hovering over a field, dynamic field or field type in the left column or in the pull-down menu shows its description.
++
++With a managed schema, you can also edit metadata:
++
++* *Add Field* and *Add Dynamic Field* have a *Show metadata* section with a description input and a box for other keys as a JSON object.
++* *Edit metadata*, under the *Metadata* or *Schema Metadata* table, opens the metadata as a JSON object.
++`{}` removes all of it.
++For a field that matches a dynamic field rule, edit the dynamic field instead.
++
++To save, the screen reads the current definition and sends it back with the edited metadata.
++A change that someone else makes to the same definition between those two steps is overwritten.
++After saving, the screen says when the change needs no reindexing.
++
++For programmatic access to the underlying information in this screen please reference the xref:luke-request-handler.adoc[] and the xref:schema-api.adoc[].
+diff --git a/solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionScreensTest.java b/solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionScreensTest.java
+index 274288f5879f..f58f5b6005fa 100644
+--- a/solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionScreensTest.java
++++ b/solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionScreensTest.java
+@@ -16,7 +16,11 @@
+  */
+ package org.apache.solr.webapp;
+ 
++import java.util.LinkedHashMap;
++import java.util.Locale;
++import java.util.Map;
+ import org.apache.solr.client.solrj.SolrClient;
++import org.apache.solr.client.solrj.request.schema.SchemaRequest;
+ import org.apache.solr.common.SolrInputDocument;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+@@ -95,6 +99,41 @@ public void testCollectionOverviewShowsShard() {
+     assertNoSevereConsoleErrors();
+   }
+ 
++  @Test
++  public void testCollectionOverviewShowsSchemaMetadata() throws Exception {
++    Map<?, ?> meta = schemaMeta(COLLECTION, params());
++    String title = (String) meta.get("dc:title");
++    String description = (String) meta.get("dc:description");
++    assertNotNull("_default has a schema title", title);
++
++    openPage(COLLECTION + "/collection-overview", By.id("dashboard"));
++    String rows = "#collection .schema-meta .meta-table > tbody > tr:nth-child(%d) > td";
++    waitForTextContains(By.cssSelector(String.format(Locale.ROOT, rows, 1)), title);
++    waitForTextContains(By.cssSelector(String.format(Locale.ROOT, rows, 2)), description);
++    assertNoSevereConsoleErrors();
++  }
++
++  @Test
++  public void testCollectionOverviewHidesEmptySchemaMetadata() throws Exception {
++    @SuppressWarnings("unchecked")
++    Map<String, Object> original =
++        new LinkedHashMap<>((Map<String, Object>) schemaMeta(COLLECTION, params()));
++    try {
++      new SchemaRequest.SetSchemaMeta(Map.of()).process(cluster.getSolrClient(), COLLECTION);
++      assertTrue(schemaMeta(COLLECTION, params()).isEmpty());
++
++      openPage(COLLECTION + "/collection-overview", By.id("dashboard"));
++      // wait for the metadata response, which arrives separately from the collection details
++      waitUntil(
++          "the schema metadata should be loaded",
++          () -> !driver.findElements(By.cssSelector("#collection .schema-meta.loaded")).isEmpty());
++      assertFalse(driver.findElement(By.cssSelector("#collection .schema-meta")).isDisplayed());
++      assertNoSevereConsoleErrors();
++    } finally {
++      new SchemaRequest.SetSchemaMeta(original).process(cluster.getSolrClient(), COLLECTION);
++    }
++  }
++
+   @Test
+   public void testCoreOverviewShowsStats() {
+     String coreName = coreNameOnNode0(COLLECTION);
+diff --git a/solr/webapp/src/test/org/apache/solr/webapp/AdminUiSchemaScreenTest.java b/solr/webapp/src/test/org/apache/solr/webapp/AdminUiSchemaScreenTest.java
+index 7d07abe00191..1ed63f2331a1 100644
+--- a/solr/webapp/src/test/org/apache/solr/webapp/AdminUiSchemaScreenTest.java
++++ b/solr/webapp/src/test/org/apache/solr/webapp/AdminUiSchemaScreenTest.java
+@@ -16,11 +16,16 @@
+  */
+ package org.apache.solr.webapp;
+ 
++import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
+ import org.apache.solr.client.solrj.SolrClient;
++import org.apache.solr.client.solrj.request.schema.AnalyzerDefinition;
++import org.apache.solr.client.solrj.request.schema.FieldTypeDefinition;
+ import org.apache.solr.client.solrj.request.schema.SchemaRequest;
+ import org.apache.solr.common.SolrInputDocument;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.NamedList;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+@@ -29,8 +34,9 @@
+ import org.openqa.selenium.WebElement;
+ 
+ /**
+- * Tests the Schema Browser screen: browsing fields and their flags, term info, and adding/deleting
+- * fields and copy-field rules through the UI dialogs (the fixture uses a mutable managed schema).
++ * Tests the Schema Browser screen: browsing fields and their flags, term info, adding/deleting
++ * fields and copy-field rules through the UI dialogs, and showing and editing schema metadata (the
++ * fixture uses a mutable managed schema).
+  */
+ public class AdminUiSchemaScreenTest extends AdminUiTestBase {
+ 
+@@ -39,6 +45,18 @@ public class AdminUiSchemaScreenTest extends AdminUiTestBase {
+   private static final String COPY_DEST_ONE = "ui_copy_dest_one";
+   private static final String COPY_DEST_TWO = "ui_copy_dest_two";
+ 
++  /** A field that exists only as an instance of the {@code *_s} dynamic field. */
++  private static final String DYNAMIC_INSTANCE = "ui_meta_s";
++
++  /** The value in the first row of the selected item's metadata table: its description. */
++  private static final String META_DESCRIPTION =
++      "#schema .meta .meta-table > tbody > tr:first-child > td";
++
++  /** The value in the given row of the schema's metadata table. */
++  private static String schemaMetaRow(int row) {
++    return "#related .schema-meta .meta-table > tbody > tr:nth-child(" + row + ") > td";
++  }
++
+   @BeforeClass
+   public static void setupCollection() throws Exception {
+     createFixtureCollection(COLLECTION, 1, 1);
+@@ -46,6 +64,7 @@ public static void setupCollection() throws Exception {
+     for (int i = 1; i <= 3; i++) {
+       SolrInputDocument doc = new SolrInputDocument();
+       doc.addField("id", "doc" + i);
++      doc.addField(DYNAMIC_INSTANCE, "value" + i);
+       client.add(doc);
+     }
+     client.commit();
+@@ -281,6 +300,320 @@ public void testCopyFieldRequiresDestination() throws Exception {
+     assertNoSevereConsoleErrors();
+   }
+ 
++  @Test
++  public void testFieldShowsDescriptionAndDerivedMetadata() throws Exception {
++    Map<?, ?> meta =
++        (Map<?, ?>)
++            schemaItem("fields/id", "field", params("showSolrMetadata", "true")).get("meta");
++    String description = (String) meta.get("dc:description");
++    assertNotNull("_default describes the id field", description);
++    assertNotNull("id is the uniqueKey, so Solr derives a role for it", meta.get("solr:role"));
++
++    openPage(COLLECTION + "/schema?field=id", By.id("schema"));
++    waitForTextContains(By.cssSelector(META_DESCRIPTION), description);
++    waitForTextContains(
++        By.cssSelector("#schema .meta .meta-table > tbody > tr.derived > th"), "solr:role");
++
++    // the description is the tooltip of the left-bar link and of the picker option
++    waitUntil(
++        "the left-bar link of id has the description as its title",
++        () ->
++            description.equals(
++                driver.findElement(By.cssSelector("#f-df-t dd.field a")).getAttribute("title")));
++    waitUntil(
++        "the picker option of id has the description as its title",
++        () ->
++            description.equals(
++                driver
++                    .findElement(By.cssSelector("#type_or_name option[value='string:field=id']"))
++                    .getAttribute("title")));
++
++    // the derived keys are read-only rows in the editor, and not part of the JSON
++    click(By.cssSelector("#schema .meta button.meta-edit"));
++    waitForTextContains(By.cssSelector(".meta-editor tr.derived > th"), "solr:role");
++    String json = waitFor(By.id("meta_editor_json")).getAttribute("value");
++    assertTrue(json, json.contains("dc:description"));
++    assertFalse(json, json.contains("solr:"));
++    click(By.cssSelector(".meta-editor button.reset"));
++
++    // after Cancel, the editor opens again with the current metadata, not an empty box
++    click(By.cssSelector("#schema .meta button.meta-edit"));
++    assertEquals(json, waitFor(By.id("meta_editor_json")).getAttribute("value"));
++    click(By.cssSelector(".meta-editor button.reset"));
++    assertNoSevereConsoleErrors();
++  }
++
++  @Test
++  public void testUnprefixedDescriptionIsShown() throws Exception {
++    String fieldName = "ui_meta_unprefixed";
++    new SchemaRequest.AddField(
++            Map.of(
++                "name",
++                fieldName,
++                "type",
++                "string",
++                "meta",
++                Map.of("description", "described without a prefix")))
++        .process(cluster.getSolrClient(), COLLECTION);
++
++    try {
++      openPage(COLLECTION + "/schema?field=" + fieldName, By.id("schema"));
++      waitForTextContains(By.cssSelector(META_DESCRIPTION), "described without a prefix");
++      assertNoSevereConsoleErrors();
++    } finally {
++      deleteFieldIfExists(fieldName);
++    }
++  }
++
++  @Test
++  public void testSchemaBlockShowsSchemaMetadata() throws Exception {
++    Map<?, ?> meta = schemaMeta(COLLECTION, params());
++    String title = (String) meta.get("dc:title");
++    String description = (String) meta.get("dc:description");
++    assertNotNull("_default has a schema title", title);
++
++    openPage(COLLECTION + "/schema", By.id("schema"));
++    waitForTextContains(By.cssSelector(schemaMetaRow(1)), title);
++    waitForTextContains(By.cssSelector(schemaMetaRow(2)), description);
++
++    // a map value, such as the derived solr:prefix, is a nested table with a row per key
++    Map<?, ?> prefixes =
++        (Map<?, ?>) schemaMeta(COLLECTION, params("showSolrMetadata", "true")).get("solr:prefix");
++    assertFalse("Solr derives solr:prefix for the schema", prefixes.isEmpty());
++    int row = 1;
++    for (Map.Entry<?, ?> prefix : prefixes.entrySet()) {
++      String cell = "#related .schema-meta .meta-subtable tr:nth-child(" + row++ + ") > ";
++      waitForTextContains(By.cssSelector(cell + "th"), (String) prefix.getKey());
++      waitForTextContains(By.cssSelector(cell + "td"), (String) prefix.getValue());
++    }
++    assertNoSevereConsoleErrors();
++  }
++
++  @Test
++  public void testDynamicFieldInstanceShowsInheritedMetadata() throws Exception {
++    Map<?, ?> meta = (Map<?, ?>) schemaItem("dynamicfields/*_s", "dynamicField").get("meta");
++    String description = (String) meta.get("dc:description");
++
++    openPage(COLLECTION + "/schema?field=" + DYNAMIC_INSTANCE, By.id("schema"));
++    waitForTextContains(By.cssSelector("#schema .meta .meta-inherited"), "*_s");
++    waitForTextContains(By.cssSelector(META_DESCRIPTION), description);
++    waitForTextContains(By.cssSelector("#schema .meta .meta-edit-hint"), "*_s");
++    assertFalse(driver.findElement(By.cssSelector("#schema .meta button.meta-edit")).isDisplayed());
++    assertNoSevereConsoleErrors();
++  }
++
++  @Test
++  public void testAddFieldWithMetadata() throws Exception {
++    String fieldName = "ui_meta_added";
++    try {
++      openPage(COLLECTION + "/schema", By.id("schema"));
++      click(By.id("addField"));
++      setText(By.id("add_name"), fieldName);
++      chosenSelect("add_type", "string");
++      click(By.xpath("//a[@ng-click='showMeta=!showMeta']"));
++      setText(By.id("add_meta_description"), "added from the UI");
++      setText(By.id("add_meta_json"), "{\"dc:source\": \"ui test\"}");
++      click(By.xpath("//button[@ng-click='addField()']"));
++
++      waitUntil("field " + fieldName + " should exist in schema", () -> fieldExists(fieldName));
++      Map<?, ?> meta = (Map<?, ?>) schemaItem("fields/" + fieldName, "field").get("meta");
++      assertEquals("added from the UI", meta.get("dc:description"));
++      assertEquals("ui test", meta.get("dc:source"));
++      assertNoSevereConsoleErrors();
++    } finally {
++      deleteFieldIfExists(fieldName);
++    }
++  }
++
++  @Test
++  public void testAddFieldRejectsBadMetadata() throws Exception {
++    String fieldName = "ui_meta_rejected";
++    Map<String, String> jsonToError =
++        Map.of(
++            "{not json", "not valid JSON",
++            "[1, 2]", "must be a JSON object",
++            "{\"solr:role\": \"x\"}", "set by Solr",
++            "{\"title\": \"a\", \"DC:title\": \"b\"}", "are the same key",
++            "{\"description\": \"in the JSON\"}", "Description set twice");
++    openPage(COLLECTION + "/schema", By.id("schema"));
++    click(By.id("addField"));
++    setText(By.id("add_name"), fieldName);
++    chosenSelect("add_type", "string");
++    click(By.xpath("//a[@ng-click='showMeta=!showMeta']"));
++    setText(By.id("add_meta_description"), "in the input");
++    for (Map.Entry<String, String> entry : jsonToError.entrySet()) {
++      setText(By.id("add_meta_json"), entry.getKey());
++      click(By.xpath("//button[@ng-click='addField()']"));
++      waitForTextContains(By.cssSelector("div[ng-repeat='error in addErrors']"), entry.getValue());
++    }
++    assertFalse("no request was sent", fieldExists(fieldName));
++    assertNoSevereConsoleErrors();
++  }
++
++  @Test
++  public void testEditFieldMetadataKeepsOtherProperties() throws Exception {
++    String fieldName = "ui_meta_edited";
++    new SchemaRequest.AddField(
++            Map.of(
++                "name",
++                fieldName,
++                "type",
++                "string",
++                "stored",
++                false,
++                "default",
++                "fallback",
++                "meta",
++                Map.of("dc:description", "before")))
++        .process(cluster.getSolrClient(), COLLECTION);
++    try {
++      Map<String, Object> before = withoutMeta(schemaItem("fields/" + fieldName, "field"));
++
++      openPage(COLLECTION + "/schema?field=" + fieldName, By.id("schema"));
++      waitForTextContains(By.cssSelector(META_DESCRIPTION), "before");
++      saveMetaInEditor(
++          By.cssSelector("#schema .meta button.meta-edit"),
++          "{\"dc:description\": \"after\", \"ext:rank\": 1}");
++      waitForTextContains(By.cssSelector(".meta-editor .note.saved"), "No reindex needed");
++
++      waitUntil(
++          "the metadata of " + fieldName + " should change",
++          () -> "after".equals(fieldMetaValue(fieldName, "dc:description")));
++      Map<?, ?> field = schemaItem("fields/" + fieldName, "field");
++      assertEquals(1L, ((Number) ((Map<?, ?>) field.get("meta")).get("ext:rank")).longValue());
++      assertEquals(before, withoutMeta(field));
++
++      // an empty object removes the metadata
++      openPage(COLLECTION + "/schema?field=" + fieldName, By.id("schema"));
++      waitForTextContains(By.cssSelector(META_DESCRIPTION), "after");
++      saveMetaInEditor(By.cssSelector("#schema .meta button.meta-edit"), "{}");
++      waitUntil(
++          "the metadata of " + fieldName + " should be removed",
++          () -> schemaItemUnchecked("fields/" + fieldName, "field").get("meta") == null);
++      assertNoSevereConsoleErrors();
++    } finally {
++      deleteFieldIfExists(fieldName);
++    }
++  }
++
++  @Test
++  public void testEditFieldTypeMetadataKeepsAnalyzer() throws Exception {
++    String typeName = "ui_meta_text";
++    FieldTypeDefinition definition = new FieldTypeDefinition();
++    definition.setAttributes(Map.of("name", typeName, "class", "solr.TextField"));
++    AnalyzerDefinition analyzer = new AnalyzerDefinition();
++    analyzer.setTokenizer(Map.of("class", "solr.StandardTokenizerFactory"));
++    analyzer.setFilters(List.of(Map.of("class", "solr.LowerCaseFilterFactory")));
++    definition.setAnalyzer(analyzer);
++    new SchemaRequest.AddFieldType(definition).process(cluster.getSolrClient(), COLLECTION);
++    try {
++      Map<String, Object> before = withoutMeta(schemaItem("fieldtypes/" + typeName, "fieldType"));
++
++      openPage(COLLECTION + "/schema?type=" + typeName, By.id("schema"));
++      waitForTextContains(By.cssSelector("#schema .meta .meta-none"), "No metadata");
++      saveMetaInEditor(
++          By.cssSelector("#schema .meta button.meta-edit"),
++          "{\"dc:description\": \"lowercased words\"}");
++
++      waitUntil(
++          "the metadata of " + typeName + " should change",
++          () -> {
++            Object meta = schemaItemUnchecked("fieldtypes/" + typeName, "fieldType").get("meta");
++            return meta != null
++                && "lowercased words".equals(((Map<?, ?>) meta).get("dc:description"));
++          });
++      assertEquals(before, withoutMeta(schemaItem("fieldtypes/" + typeName, "fieldType")));
++      assertNoSevereConsoleErrors();
++    } finally {
++      new SchemaRequest.DeleteFieldType(typeName).process(cluster.getSolrClient(), COLLECTION);
++    }
++  }
++
++  @Test
++  public void testEditSchemaMetadata() throws Exception {
++    @SuppressWarnings("unchecked")
++    Map<String, Object> original =
++        new LinkedHashMap<>((Map<String, Object>) schemaMeta(COLLECTION, params()));
++    try {
++      openPage(COLLECTION + "/schema", By.id("schema"));
++      waitFor(By.cssSelector("#related .schema-meta"));
++      saveMetaInEditor(
++          By.id("schema_meta_edit"), "{\"dc:title\": \"Edited title\", \"dc:creator\": \"ui\"}");
++      waitUntil(
++          "the schema metadata should change",
++          () -> {
++            try {
++              return "Edited title".equals(schemaMeta(COLLECTION, params()).get("dc:title"));
++            } catch (Exception e) {
++              throw new RuntimeException(e);
++            }
++          });
++      assertEquals("ui", schemaMeta(COLLECTION, params()).get("dc:creator"));
++      waitForTextContains(By.cssSelector(schemaMetaRow(1)), "Edited title");
++    } finally {
++      new SchemaRequest.SetSchemaMeta(original).process(cluster.getSolrClient(), COLLECTION);
++    }
++    assertNoSevereConsoleErrors();
++  }
++
++  @Test
++  public void testServerValidationErrorIsShownInEditor() throws Exception {
++    String fieldName = "ui_meta_invalid";
++    new SchemaRequest.AddField(Map.of("name", fieldName, "type", "string"))
++        .process(cluster.getSolrClient(), COLLECTION);
++
++    try {
++      openPage(COLLECTION + "/schema?field=" + fieldName, By.id("schema"));
++      waitForTextContains(By.cssSelector("#schema .meta .meta-none"), "No metadata");
++      saveMetaInEditor(
++          By.cssSelector("#schema .meta button.meta-edit"), "{\"dc:notATerm\": \"x\"}");
++      waitForTextContains(
++          By.cssSelector("div[ng-repeat='error in metaEditor.errors']"), "dc:notATerm");
++      assertNull(schemaItem("fields/" + fieldName, "field").get("meta"));
++      assertNoSevereConsoleErrors("400");
++    } finally {
++      deleteFieldIfExists(fieldName);
++    }
++  }
++
++  private void saveMetaInEditor(By editButton, String json) {
++    click(editButton);
++    setText(By.id("meta_editor_json"), json);
++    click(By.id("meta_editor_save"));
++  }
++
++  /** One schema item read through the v1 Schema API with metadata, e.g. {@code fields/id}. */
++  private static Map<?, ?> schemaItem(String path, String key, SolrParams extra) throws Exception {
++    ModifiableSolrParams params = new ModifiableSolrParams(extra);
++    params.set("includeMetadata", true);
++    NamedList<Object> response = adminApi("/" + COLLECTION + "/schema/" + path, params);
++    return (Map<?, ?>) response.get(key);
++  }
++
++  private static Map<?, ?> schemaItem(String path, String key) throws Exception {
++    return schemaItem(path, key, params());
++  }
++
++  private static Map<?, ?> schemaItemUnchecked(String path, String key) {
++    try {
++      return schemaItem(path, key);
++    } catch (Exception e) {
++      throw new RuntimeException(e);
++    }
++  }
++
++  private static Object fieldMetaValue(String fieldName, String key) {
++    Object meta = schemaItemUnchecked("fields/" + fieldName, "field").get("meta");
++    return meta == null ? null : ((Map<?, ?>) meta).get(key);
++  }
++
++  private static Map<String, Object> withoutMeta(Map<?, ?> item) {
++    Map<String, Object> copy = new LinkedHashMap<>();
++    item.forEach((k, v) -> copy.put((String) k, v));
++    copy.remove("meta");
++    return copy;
++  }
++
+   private void openAddCopyFieldDialog() throws InterruptedException {
+     click(By.id("addCopyField"));
+     WebElement source = waitFor(By.id("add_source"));
+@@ -305,6 +638,12 @@ private List<String> copyFieldDestinations(String source) {
+     }
+   }
+ 
++  private void deleteFieldIfExists(String fieldName) throws Exception {
++    if (fieldExists(fieldName)) {
++      new SchemaRequest.DeleteField(fieldName).process(cluster.getSolrClient(), COLLECTION);
++    }
++  }
++
+   @SuppressWarnings("unchecked")
+   private boolean fieldExists(String fieldName) {
+     try {
+diff --git a/solr/webapp/src/test/org/apache/solr/webapp/AdminUiTestBase.java b/solr/webapp/src/test/org/apache/solr/webapp/AdminUiTestBase.java
+index f9e5d542d350..71461d5b62b4 100644
+--- a/solr/webapp/src/test/org/apache/solr/webapp/AdminUiTestBase.java
++++ b/solr/webapp/src/test/org/apache/solr/webapp/AdminUiTestBase.java
+@@ -31,6 +31,7 @@
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.List;
++import java.util.Map;
+ import java.util.function.BooleanSupplier;
+ import java.util.function.Function;
+ import java.util.logging.Level;
+@@ -43,6 +44,7 @@
+ import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+ import org.apache.solr.client.solrj.request.GenericSolrRequest;
+ import org.apache.solr.cloud.SolrCloudTestCase;
++import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.EnvUtils;
+ import org.apache.solr.common.util.NamedList;
+@@ -432,6 +434,19 @@ protected static NamedList<Object> adminApi(String path, SolrParams params)
+         .request(new GenericSolrRequest(SolrRequest.METHOD.GET, path, params));
+   }
+ 
++  /**
++   * The schema's metadata, read with {@code includeMetadata} and any extra params; empty when the
++   * schema has none.
++   */
++  protected static Map<?, ?> schemaMeta(String collection, SolrParams extra)
++      throws IOException, SolrServerException {
++    ModifiableSolrParams params = new ModifiableSolrParams(extra);
++    params.set("includeMetadata", true);
++    Map<?, ?> schema = (Map<?, ?>) adminApi("/" + collection + "/schema", params).get("schema");
++    Object meta = schema.get("meta");
++    return meta == null ? Map.of() : (Map<?, ?>) meta;
++  }
++
+   /**
+    * Uploads the default configset under the collection's name and creates the collection. A
+    * single-replica collection is pinned to the node the browser talks to, so core-level screens
+diff --git a/solr/webapp/web/css/angular/common.css b/solr/webapp/web/css/angular/common.css
+index a97ccb572673..cd4029c093dd 100644
+--- a/solr/webapp/web/css/angular/common.css
++++ b/solr/webapp/web/css/angular/common.css
+@@ -803,3 +803,92 @@ pre.syntax .tex .formula
+ .other-ui-link a.ul {
+   text-decoration: underline;
+ }
++
++#content .meta > h3,
++#content .schema-meta > h3,
++#content .schema-meta > h3 a
++{
++  color: #4D4D4D;
++  font-weight: bold;
++  margin-bottom: 5px;
++}
++
++#content .meta-table
++{
++  border-spacing: 0;
++  margin-bottom: 5px;
++}
++
++#content .meta-table th,
++#content .meta-table td
++{
++  font-weight: normal;
++  padding: 2px 5px;
++  text-align: left;
++  vertical-align: top;
++}
++
++#content .meta-table > thead > tr > th
++{
++  color: #4D4D4D;
++}
++
++#content .meta-table > thead > tr > th + th,
++#content .meta-table > tbody > tr > td
++{
++  border-left: 1px solid #f0f0f0;
++}
++
++#content .meta-table > tbody > tr > th,
++#content .meta-table > tbody > tr > td
++{
++  border-top: 1px solid #f0f0f0;
++}
++
++#content .meta-table > thead > tr > th:first-child,
++#content .meta-table > tbody > tr > th
++{
++  padding-left: 0;
++}
++
++#content .meta-table th
++{
++  white-space: nowrap;
++}
++
++#content .meta-table td
++{
++  overflow-wrap: anywhere;
++}
++
++#content .meta-table td.nested
++{
++  padding: 0;
++}
++
++#content .meta-table .meta-value
++{
++  white-space: pre-line;
++}
++
++#content .meta-table .meta-subtable
++{
++  border-collapse: collapse;
++}
++
++#content .meta-table .meta-subtable tr + tr > th,
++#content .meta-table .meta-subtable tr + tr > td
++{
++  border-top: 1px dotted #e0e0e0;
++}
++
++#content .meta-table .meta-subtable td
++{
++  border-left: 1px dotted #e0e0e0;
++}
++
++#content .meta-table tr.derived th,
++#content .meta-table tr.derived td
++{
++  color: #999;
++}
+diff --git a/solr/webapp/web/css/angular/dashboard.css b/solr/webapp/web/css/angular/dashboard.css
+index a3e247c5ae5d..ce3ae8836388 100644
+--- a/solr/webapp/web/css/angular/dashboard.css
++++ b/solr/webapp/web/css/angular/dashboard.css
+@@ -159,3 +159,16 @@ limitations under the License.
+ #dashboard #shards .shard .replica.odd {
+     background-color: #fff;
+ }
++
++#content #dashboard #collection .schema-meta
++{
++  border-top: 1px solid #f0f0f0;
++  clear: both;
++  margin-top: 10px;
++  padding-top: 10px;
++}
++
++#content #dashboard #collection .schema-meta .meta-table
++{
++  width: 100%;
++}
+diff --git a/solr/webapp/web/css/angular/schema.css b/solr/webapp/web/css/angular/schema.css
+index cd5942ce55a0..75dec0e504e0 100644
+--- a/solr/webapp/web/css/angular/schema.css
++++ b/solr/webapp/web/css/angular/schema.css
+@@ -621,7 +621,8 @@ limitations under the License.
+ #content #schema .actions input,
+ #content #schema .actions select,
+ #content #schema .actions .buttons,
+-#content #schema .actions .note span
++#content #schema .actions .note span,
++#content #schema .actions textarea#add_meta_json
+ {
+   float: right;
+   width: 71%;
+@@ -759,3 +760,72 @@ limitations under the License.
+   text-decoration-line: underline;
+   text-decoration-color: #003eff;
+ }
++
++#content #schema #data #field .field-options .meta
++{
++  margin-bottom: 20px;
++}
++
++#content #schema .meta-none,
++#content #schema .meta-inherited,
++#content #schema .meta-edit-hint,
++#content #schema .meta-editor .hint
++{
++  color: #999;
++}
++
++#content #schema .meta-inherited
++{
++  margin-bottom: 5px;
++}
++
++#content #schema .meta-actions
++{
++  clear: left;
++  padding-top: 5px;
++}
++
++#content #schema .meta-edit span
++{
++  background-image: url( ../../img/ico/pencil.png );
++}
++
++#content #schema #related .schema-meta
++{
++  border-bottom: 1px solid #f0f0f0;
++  margin-top: 15px;
++  padding-bottom: 15px;
++}
++
++#content #schema .actions div.action.meta-editor
++{
++  width: 450px;
++}
++
++#content #schema .actions .meta-editor label.meta-editor-title
++{
++  cursor: default;
++  float: none;
++  margin-top: 0;
++  padding: 0;
++  text-align: left;
++  width: auto;
++}
++
++#content #schema .actions .meta-editor .meta-table
++{
++  margin-bottom: 8px;
++}
++
++#content #schema .actions textarea.meta-json
++{
++  font-family: monospace;
++  width: 100%;
++  box-sizing: border-box;
++}
++
++#content #schema .actions .note.saved
++{
++  color: #080;
++  font-weight: bold;
++}
+diff --git a/solr/webapp/web/js/angular/app.js b/solr/webapp/web/js/angular/app.js
+index a0511af567e9..4d6997532eaf 100644
+--- a/solr/webapp/web/js/angular/app.js
++++ b/solr/webapp/web/js/angular/app.js
+@@ -231,6 +231,38 @@ solrAdminApp.config([
+         });
+     };
+ })
++// A metadata view (SchemaMeta.view) as a key/value table.
++.directive('metaTable', function() {
++  return {
++    restrict: 'E',
++    scope: {view: '<'},
++    templateUrl: 'partials/meta_table.html'
++  };
++})
++// Sets the title of each <option> of an ng-options select from a map of option value to title.
++// Chosen copies an option's title to its list item, so the title shows as a tooltip there too.
++.directive('optionTitles', function($timeout) {
++  return {
++    link: function(scope, element, attrs) {
++      scope.$watch(attrs.optionTitles, function(titles) {
++        $timeout(function() {
++          var changed = false;
++          element.find('option').each(function() {
++            var value = (this.value || '').replace(/^string:/, '');
++            var title = titles?.[value] || '';
++            if (this.title !== title) {
++              this.title = title;
++              changed = true;
++            }
++          });
++          if (changed) {
++            element.trigger('chosen:updated');
++          }
++        }, 0, false);
++      });
++    }
++  };
++})
+ .directive('focusWhen', function($timeout) {
+   return {
+     link: function(scope, element, attrs) {
+@@ -569,6 +601,22 @@ solrAdminApp.controller('MainController', function($scope, $route, $rootScope, $
+   };
+ 
+   $scope.refresh();
++
++  // Runs callback once isCloudEnabled is known. v2 paths depend on it (/api/collections or
++  // /api/cores), and resetMenu sets it asynchronously, so a page opened directly may not know it
++  // yet. Call it on a page's scope, so the watch ends with that page.
++  $scope.whenModeKnown = function(callback) {
++    if (this.isCloudEnabled !== undefined) {
++      callback();
++      return;
++    }
++    var unwatch = this.$watch('isCloudEnabled', function(value) {
++      if (value === undefined) return;
++      unwatch();
++      callback();
++    });
++  };
++
+   $scope.resetMenu = function(page, pageType) {
+     var generation = ++menuGeneration;
+     var currentCoreName = $route.current.params.core;
+diff --git a/solr/webapp/web/js/angular/controllers/collection-overview.js b/solr/webapp/web/js/angular/controllers/collection-overview.js
+index 569c7375cd6a..337ddd5fea2e 100644
+--- a/solr/webapp/web/js/angular/controllers/collection-overview.js
++++ b/solr/webapp/web/js/angular/controllers/collection-overview.js
+@@ -16,10 +16,29 @@
+ */
+ 
+ solrAdminApp.controller('CollectionOverviewController',
+-function($scope, $routeParams, $timeout, CollectionsV2, Constants, ApiErrorHandler) {
++function($scope, $routeParams, $timeout, CollectionsV2, SchemaMeta, Constants, ApiErrorHandler) {
+   $scope.resetMenu("collection-overview", Constants.IS_COLLECTION_PAGE);
++  $scope.collectionName = $routeParams.core;
++
++  // The schema metadata, shown when it has keys other than those derived by Solr.
++  var loadSchemaMeta = function() {
++    SchemaMeta.load("collections", $routeParams.core, function(error, schema) {
++      $timeout(function() {
++        $scope.schemaMetaLoaded = true;
++        if (error) {
++          console.warn("Could not load schema metadata", error);
++          $scope.schemaMetaView = null;
++          return;
++        }
++        var view = SchemaMeta.view(schema.meta);
++        var declared = view.entries.some(function(entry) { return !entry.derived; });
++        $scope.schemaMetaView = declared ? view : null;
++      });
++    });
++  };
+ 
+   $scope.refresh = function() {
++    loadSchemaMeta();
+     CollectionsV2.listCollections({detailed: true, collection: $routeParams.core}, function(error, data, response) {
+       $timeout(function() {
+         if (error) { ApiErrorHandler.handle(response); return; }
+diff --git a/solr/webapp/web/js/angular/controllers/schema.js b/solr/webapp/web/js/angular/controllers/schema.js
+index 292f2c357895..24c4b3c1fe30 100644
+--- a/solr/webapp/web/js/angular/controllers/schema.js
++++ b/solr/webapp/web/js/angular/controllers/schema.js
+@@ -48,10 +48,18 @@ function schemaApiErrorMessage(data, response) {
+     return (response && response.statusText) || "Unknown error";
+ }
+ 
++function isAuthError(response) {
++    return response?.status === 401 || response?.status === 403;
++}
++
+ solrAdminApp.controller('SchemaController',
+-    function($scope, $routeParams, $location, $cookies, $timeout, Luke, Constants, SchemaV2, ConfigV2, ApiErrorHandler) {
++    function($scope, $routeParams, $location, $cookies, $timeout, Luke, Constants, SchemaV2, ConfigV2, ApiErrorHandler, SchemaMeta) {
+         $scope.resetMenu("schema", Constants.IS_COLLECTION_PAGE);
+ 
++        var schemaIndexType = function() {
++            return $scope.isCloudEnabled ? "collections" : "cores";
++        };
++
+         $scope.refresh = function () {
+             Luke.schema({core: $routeParams.core}, function (schema) {
+                 Luke.raw({core: $routeParams.core}, function (index) {
+@@ -117,10 +125,42 @@ solrAdminApp.controller('SchemaController',
+                     }
+ 
+                     $scope.types = Object.keys(schema.schema.types);
++
++                    $scope.dynamicBases = Object.create(null);
++                    for (var fieldName in data.fields) {
++                        if (data.fields[fieldName].dynamicBase) {
++                            $scope.dynamicBases[fieldName] = data.fields[fieldName].dynamicBase;
++                        }
++                    }
++                    updateMetaView();
+                 });
+             });
+-            var configIndexType = $scope.isCloudEnabled ? "collections" : "cores";
+-            ConfigV2.getConfig(configIndexType, $routeParams.core, {}, function(error, data, response) {
++            $scope.whenModeKnown(function() {
++                loadMetadata();
++                loadConfig();
++            });
++        };
++
++        var loadMetadata = function() {
++            SchemaMeta.load(schemaIndexType(), $routeParams.core, function(error, schema, response) {
++                $timeout(function() {
++                    if (error) {
++                        if (isAuthError(response)) {
++                            ApiErrorHandler.handle(response);
++                        } else {
++                            console.warn("Could not load schema metadata", error);
++                        }
++                        $scope.meta = null;
++                    } else {
++                        $scope.meta = SchemaMeta.lookup(schema);
++                    }
++                    updateMetaView();
++                });
++            });
++        };
++
++        var loadConfig = function() {
++            ConfigV2.getConfig(schemaIndexType(), $routeParams.core, {}, function(error, data, response) {
+                 $timeout(function() {
+                     if (error || (data && data.error)) {
+                         ApiErrorHandler.handle(response);
+@@ -133,6 +173,165 @@ solrAdminApp.controller('SchemaController',
+         };
+         $scope.refresh();
+ 
++        // What each kind of schema item needs for showing and editing its metadata.
++        var META_KINDS = {
++            field: {map: "fields", label: "field", get: "getFieldInfo",
++                op: "replace-field", key: "field"},
++            dynamicField: {map: "dynamicFields", label: "dynamic field", get: "getDynamicFieldInfo",
++                op: "replace-dynamic-field", key: "dynamicField"},
++            type: {map: "types", label: "field type", get: "getFieldTypeInfo",
++                op: "replace-field-type", key: "fieldType"}
++        };
++
++        var selectedKind = function() {
++            var is = $scope.is || {};
++            if (is.field) return META_KINDS.field;
++            if (is.dynamicField) return META_KINDS.dynamicField;
++            if (is.type) return META_KINDS.type;
++            return null;
++        };
++
++        // Metadata of a declared field, or of the dynamic field that a field name matches.
++        var fieldMeta = function(name) {
++            if (!$scope.meta) return undefined;
++            if ($scope.meta.fields[name] !== undefined) return $scope.meta.fields[name];
++            var base = $scope.dynamicBases?.[name];
++            return base ? $scope.meta.dynamicFields[base] : undefined;
++        };
++
++        var updateMetaView = function() {
++            var meta = $scope.meta;
++            $scope.schemaMetaView = meta ? SchemaMeta.view(meta.schema) : null;
++            $scope.selectedMeta = null;
++            $scope.pickerTitles = {};
++            if (!meta) return;
++
++            var kind = $scope.showing ? selectedKind() : null;
++            var selected;
++            if (kind === META_KINDS.field) {
++                selected = fieldMeta($scope.name);
++            } else if (kind) {
++                selected = meta[kind.map][$scope.name];
++            }
++            if (selected !== undefined) {
++                $scope.selectedMeta = SchemaMeta.view(selected);
++                if (kind === META_KINDS.field && meta.fields[$scope.name] === undefined) {
++                    $scope.selectedMeta.inheritedFrom = $scope.dynamicBases[$scope.name];
++                }
++            }
++
++            // Descriptions by picker value (field=, dynamic-field=, type=), also used as tooltips.
++            var titles = {};
++            ($scope.fieldsAndTypes || []).forEach(function(entry) {
++                var eq = entry.value.indexOf("=");
++                var prefix = entry.value.substring(0, eq);
++                var name = entry.value.substring(eq + 1);
++                var itemMeta;
++                if (prefix === "field") {
++                    itemMeta = fieldMeta(name);
++                } else {
++                    itemMeta = meta[prefix === "dynamic-field" ? "dynamicFields" : "types"][name];
++                }
++                var description = SchemaMeta.description(itemMeta);
++                if (description) titles[entry.value] = description;
++            });
++            $scope.pickerTitles = titles;
++        };
++
++        $scope.editMeta = function(target) {
++            var kind = target === "schema" ? null : selectedKind();
++            if (target !== "schema" && !kind) return;
++            $scope.hideAll();
++            var current = kind ? $scope.meta[kind.map][$scope.name] : $scope.meta.schema;
++            $scope.metaEditor = {
++                kind: kind,
++                name: $scope.name,
++                label: kind ? kind.label + " " + $scope.name : "the schema",
++                derived: {entries: SchemaMeta.view(current).entries.filter(function(e) { return e.derived; })},
++                json: JSON.stringify(SchemaMeta.withoutSolrKeys(current), null, 2)
++            };
++            $scope.showMetaEditor = true;
++        };
++
++        $scope.saveMeta = function() {
++            var editor = $scope.metaEditor;
++            delete editor.errors;
++            var parsed = SchemaMeta.parseJson(editor.json);
++            if (parsed.errors) {
++                editor.errors = parsed.errors;
++                return;
++            }
++            var indexType = schemaIndexType();
++            var core = $routeParams.core;
++
++            // A response callback that runs onSuccess(response), or shows the error in the editor.
++            var handled = function(onSuccess) {
++                return function(error, data, response) {
++                    $timeout(function() {
++                        if (!error && !data?.error) {
++                            onSuccess(response);
++                        } else if (isAuthError(response)) {
++                            ApiErrorHandler.handle(response);
++                        } else {
++                            editor.errors = [schemaApiErrorMessage(data, response)];
++                        }
++                    });
++                };
++            };
++            var change = function(operation) {
++                SchemaV2.bulkSchemaModification(indexType, core, {schemaChange: [operation]},
++                    handled(function(response) {
++                        var header = response?.body?.responseHeader;
++                        editor.noReindex = !!header && header.reindexRequired === false;
++                        editor.saved = true;
++                        $timeout(function() {
++                            if ($scope.metaEditor === editor) $scope.hideAll();
++                            loadMetadata();
++                        }, 1500);
++                    }));
++            };
++
++            var kind = editor.kind;
++            if (!kind) {
++                change({operationType: "set-schema-meta", meta: parsed.meta});
++                return;
++            }
++            // Re-read the definition right before replacing it, so the properties sent are current.
++            SchemaV2[kind.get](indexType, core, editor.name, {}, handled(function(response) {
++                var definition = response?.body?.[kind.key];
++                if (!definition) {
++                    editor.errors = ["Could not read the current definition of " + editor.label + "."];
++                    return;
++                }
++                change(angular.extend({}, definition, {operationType: kind.op, meta: parsed.meta}));
++            }));
++        };
++
++        // Builds the meta of a new field from the Add form; returns {meta} or {errors}.
++        var newFieldMeta = function() {
++            var parsed = SchemaMeta.parseJson($scope.newMeta.json);
++            if (parsed.errors) return parsed;
++            var description = ($scope.newMeta.description || "").trim();
++            if (!description) return parsed;
++            if (SchemaMeta.termKey(parsed.meta, "description") !== undefined) {
++                return {errors: ["Description set twice: in the description input and in the JSON."]};
++            }
++            return {meta: angular.extend({"dc:description": description}, parsed.meta)};
++        };
++
++        var newFieldOperation = function() {
++            var built = newFieldMeta();
++            if (built.errors) {
++                $scope.addErrors = built.errors;
++                return null;
++            }
++            var operation = angular.extend({}, $scope.newField);
++            if (Object.keys(built.meta).length > 0) {
++                operation.meta = built.meta;
++            }
++            return operation;
++        };
++
+         $scope.selectFieldTypeManipulationOption = function() {
+             $scope.fieldTypeObj = $scope.fieldTypeManipulationOption.template;
+         }
+@@ -192,8 +391,15 @@ solrAdminApp.controller('SchemaController',
+             $scope.showAddDynamicField = false;
+             $scope.showAddCopyField = false;
+             $scope.showManipulateFieldType = false;
++            $scope.showMetaEditor = false;
++            $scope.metaEditor = null;
+         }
+ 
++        var resetNewMeta = function() {
++            $scope.newMeta = {description: "", json: ""};
++            $scope.showMeta = false;
++        };
++
+         $scope.toggleAddField = function() {
+             if ($scope.showAddField && $scope.adding == "field") {
+                 $scope.hideAll();
+@@ -207,15 +413,18 @@ solrAdminApp.controller('SchemaController',
+                     indexed: "true",
+                     uninvertible: "true"
+                 }
++                resetNewMeta();
+                 delete $scope.addErrors;
+             }
+         }
+ 
+         $scope.addField = function() {
+             delete $scope.addErrors;
+-            var indexType = $scope.isCloudEnabled ? "collections" : "cores";
++            var operation = newFieldOperation();
++            if (!operation) return;
++            var indexType = schemaIndexType();
+             SchemaV2.addField(indexType, $routeParams.core, $scope.newField.name,
+-                {upsertFieldOperation: $scope.newField}, function(error, data, response) {
++                {upsertFieldOperation: operation}, function(error, data, response) {
+                 $timeout(function() {
+                     if (error || (data && data.error)) {
+                         if (response && (response.status === 401 || response.status === 403)) {
+@@ -247,15 +456,18 @@ solrAdminApp.controller('SchemaController',
+                     stored: "true",
+                     indexed: "true"
+                 }
++                resetNewMeta();
+                 delete $scope.addErrors;
+             }
+         }
+ 
+         $scope.addDynamicField = function() {
+             delete $scope.addErrors;
+-            var indexType = $scope.isCloudEnabled ? "collections" : "cores";
++            var operation = newFieldOperation();
++            if (!operation) return;
++            var indexType = schemaIndexType();
+             SchemaV2.addDynamicField(indexType, $routeParams.core, $scope.newField.name,
+-                {upsertDynamicFieldOperation: $scope.newField}, function(error, data, response) {
++                {upsertDynamicFieldOperation: operation}, function(error, data, response) {
+                 $timeout(function() {
+                     if (error || (data && data.error)) {
+                         if (response && (response.status === 401 || response.status === 403)) {
+@@ -292,7 +504,7 @@ solrAdminApp.controller('SchemaController',
+                 $scope.addCopyFieldErrors = ["Both source and destination fields are required."];
+                 return;
+             }
+-            var indexType = $scope.isCloudEnabled ? "collections" : "cores";
++            var indexType = schemaIndexType();
+             var rule = {dest: $scope.copyField.dest};
+             if ($scope.copyField.maxChars != null) {
+                 rule.maxChars = $scope.copyField.maxChars;
+@@ -319,7 +531,7 @@ solrAdminApp.controller('SchemaController',
+         }
+ 
+         $scope.delete = function() {
+-            var indexType = $scope.isCloudEnabled ? "collections" : "cores";
++            var indexType = schemaIndexType();
+             function callback(error, data, response) {
+                 $timeout(function() {
+                     if (error || (data && data.error)) {
+@@ -349,7 +561,7 @@ solrAdminApp.controller('SchemaController',
+             delete field.errors;
+         }
+         $scope.deleteCopyField = function(field, source, dest) {
+-            var indexType = $scope.isCloudEnabled ? "collections" : "cores";
++            var indexType = schemaIndexType();
+             SchemaV2.deleteCopyFieldsByDestination(indexType, $routeParams.core, source, dest,
+                 function(error, data, response) {
+                 $timeout(function() {
+@@ -385,7 +597,7 @@ solrAdminApp.controller('SchemaController',
+ 
+         $scope.manipulateFieldType = function() {
+             delete $scope.manipulateFieldTypeErrors;
+-            var indexType = $scope.isCloudEnabled ? "collections" : "cores";
++            var indexType = schemaIndexType();
+             var parsed = JSON.parse($scope.fieldTypeObj);
+             function callback(error, data, response) {
+                 $timeout(function() {
+@@ -741,6 +953,9 @@ var getFieldTypeManipulationOptions = function() {
+                 "    \"name\": \"myNewTxtField\",\n" +
+                 "    \"class\": \"solr.TextField\",\n" +
+                 "    \"positionIncrementGap\": \"100\",\n" +
++                "    \"meta\": {\n" +
++                "      \"dc:description\": \"Text split on whitespace\"\n" +
++                "    },\n" +
+                 "    \"analyzer\": {\n" +
+                 "      \"charFilters\": [\n" +
+                 "        {\n" +
+@@ -773,6 +988,9 @@ var getFieldTypeManipulationOptions = function() {
+                 "    \"name\": \"myNewTxtField\",\n" +
+                 "    \"class\": \"solr.TextField\",\n" +
+                 "    \"positionIncrementGap\": \"100\",\n" +
++                "    \"meta\": {\n" +
++                "      \"dc:description\": \"Text split with the standard tokenizer\"\n" +
++                "    },\n" +
+                 "    \"analyzer\": {\n" +
+                 "      \"tokenizer\": {\n" +
+                 "        \"class\": \"solr.StandardTokenizerFactory\"\n" +
+diff --git a/solr/webapp/web/js/angular/services.js b/solr/webapp/web/js/angular/services.js
+index 4e43e49d0002..a2494a6eaa80 100644
+--- a/solr/webapp/web/js/angular/services.js
++++ b/solr/webapp/web/js/angular/services.js
+@@ -629,3 +629,158 @@ solrAdminServices.factory('Metrics',
+ 
+         return service;
+       }]);
++
++// Schema metadata: the "meta" maps of the schema, its fields, dynamic fields and field types.
++(function() {
++  var SOLR_PREFIX = "solr:";
++  var DC_PREFIX = "dc:";
++
++  var schemaInfoOf = function(data, response) {
++    return data?.schema || response?.body?.schema || {};
++  };
++
++  var byName = function(list) {
++    var map = Object.create(null);
++    (list || []).forEach(function(item) {
++      map[item.name] = item.meta || {};
++    });
++    return map;
++  };
++
++  // Looks up metadata by name; a declared item without metadata maps to an empty object.
++  var lookup = function(schema) {
++    return {
++      schema: schema.meta || {},
++      fields: byName(schema.fields),
++      dynamicFields: byName(schema.dynamicFields),
++      types: byName(schema.fieldTypes)
++    };
++  };
++
++  // Prefixes are case-insensitive, and an unprefixed key is taken as "dc:" + key. The server does
++  // the same for DCMI terms (SchemaMetadataVocabulary.qualifiedKey), the only unprefixed keys it
++  // accepts; it rejects other unprefixed keys itself.
++  var qualifiedKey = function(key) {
++    var colon = key.indexOf(":");
++    if (colon < 0) return DC_PREFIX + key;
++    return key.substring(0, colon).toLowerCase() + key.substring(colon);
++  };
++
++  // The key under which meta holds a DCMI term: the unprefixed key, else the "dc:" one in any case.
++  var termKey = function(meta, term) {
++    if (!meta) return undefined;
++    // Metadata keys come from users, so they may shadow Object.prototype members.
++    if (Object.hasOwn(meta, term)) return term;
++    var qualified = DC_PREFIX + term;
++    return Object.keys(meta).find(function(key) {
++      return qualifiedKey(key) === qualified;
++    });
++  };
++
++  var isSolrKey = function(key) {
++    return key.toLowerCase().indexOf(SOLR_PREFIX) === 0;
++  };
++
++  var isScalar = function(value) {
++    return value === null || typeof value !== "object";
++  };
++
++  var formatValue = function(value) {
++    if (isScalar(value)) return String(value);
++    if (Array.isArray(value)) {
++      return value.every(isScalar) ? value.map(String).join(", ") : JSON.stringify(value);
++    }
++    var keys = Object.keys(value);
++    if (keys.every(function(k) { return isScalar(value[k]); })) {
++      return keys.map(function(k) { return k + ": " + value[k]; }).join(", ");
++    }
++    return JSON.stringify(value);
++  };
++
++  var description = function(meta) {
++    var key = termKey(meta, "description");
++    return key === undefined || meta[key] == null ? undefined : formatValue(meta[key]);
++  };
++
++  // The rows of a metadata table: the title and description first, then the other keys in their
++  // order. "solr:" entries are marked as derived by Solr. A map value also has its own rows, for
++  // a nested table.
++  var view = function(meta) {
++    meta = meta || {};
++    var leading = ["title", "description"].map(function(term) {
++      return termKey(meta, term);
++    }).filter(function(key) { return key !== undefined; });
++    var keys = leading.concat(Object.keys(meta).filter(function(key) {
++      return !leading.includes(key);
++    }));
++    return {
++      entries: keys.map(function(key) {
++        var value = meta[key];
++        var entry = {key: key, value: formatValue(value), derived: isSolrKey(key)};
++        if (!isScalar(value) && !Array.isArray(value) && Object.keys(value).length > 0) {
++          entry.rows = Object.keys(value).map(function(subKey) {
++            return {key: subKey, value: formatValue(value[subKey])};
++          });
++        }
++        return entry;
++      })
++    };
++  };
++
++  var withoutSolrKeys = function(meta) {
++    var result = {};
++    Object.keys(meta || {}).forEach(function(key) {
++      if (!isSolrKey(key)) result[key] = meta[key];
++    });
++    return result;
++  };
++
++  // Parses metadata typed as JSON and checks its keys; returns {meta} or {errors}.
++  var parseJson = function(text) {
++    var meta;
++    if (!text || !text.trim()) {
++      meta = {};
++    } else {
++      try {
++        meta = JSON.parse(text);
++      } catch (e) {
++        return {errors: ["Metadata is not valid JSON: " + e.message]};
++      }
++    }
++    if (meta === null || typeof meta !== "object" || Array.isArray(meta)) {
++      return {errors: ["Metadata must be a JSON object."]};
++    }
++    var errors = [];
++    var seen = Object.create(null);
++    Object.keys(meta).forEach(function(key) {
++      var qualified = qualifiedKey(key);
++      if (isSolrKey(key)) {
++        errors.push("\"" + key + "\": solr: keys are set by Solr.");
++      } else if (Object.hasOwn(seen, qualified)) {
++        errors.push("\"" + seen[qualified] + "\" and \"" + key + "\" are the same key.");
++      } else {
++        seen[qualified] = key;
++      }
++    });
++    return errors.length > 0 ? {errors: errors} : {meta: meta};
++  };
++
++  solrAdminServices.factory('SchemaMeta', ['SchemaV2', function(SchemaV2) {
++    return {
++      // Gets the schema with its metadata, including the keys derived by Solr, and calls
++      // callback(error, schema, response).
++      load: function(indexType, core, callback) {
++        SchemaV2.getSchemaInfo(indexType, core, {includeMetadata: true, showSolrMetadata: true},
++            function(error, data, response) {
++          callback(error, error ? null : schemaInfoOf(data, response), response);
++        });
++      },
++      lookup: lookup,
++      termKey: termKey,
++      description: description,
++      view: view,
++      withoutSolrKeys: withoutSolrKeys,
++      parseJson: parseJson
++    };
++  }]);
++})();
+diff --git a/solr/webapp/web/partials/collection_overview.html b/solr/webapp/web/partials/collection_overview.html
+index d6c70bb44611..f483d264ca76 100644
+--- a/solr/webapp/web/partials/collection_overview.html
++++ b/solr/webapp/web/partials/collection_overview.html
+@@ -38,6 +38,14 @@ <h2><span>Collection: {{selectedCollection.name}}</span></h2>
+         </dl>
+ 
+       </div>
++
++      <div class="schema-meta" ng-show="schemaMetaView" ng-class="{loaded: schemaMetaLoaded}">
++
++        <h3><a href="#/{{collectionName}}/schema">Schema Metadata</a></h3>
++
++        <meta-table view="schemaMetaView"></meta-table>
++
++      </div>
+     </div>
+ 
+     <div id="shards" class="block fieldlist">
+diff --git a/solr/webapp/web/partials/meta_table.html b/solr/webapp/web/partials/meta_table.html
+new file mode 100644
+index 000000000000..11708da29c15
+--- /dev/null
++++ b/solr/webapp/web/partials/meta_table.html
+@@ -0,0 +1,34 @@
++<!--
++Licensed to the Apache Software Foundation (ASF) under one or more
++contributor license agreements.  See the NOTICE file distributed with
++this work for additional information regarding copyright ownership.
++The ASF licenses this file to You under the Apache License, Version 2.0
++(the "License"); you may not use this file except in compliance with
++the License.  You may obtain a copy of the License at
++
++http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++-->
++<table class="meta-table" border="0" ng-show="view.entries.length">
++  <thead>
++    <tr><th>Key</th><th>Value</th></tr>
++  </thead>
++  <tbody>
++    <tr ng-repeat="entry in view.entries" ng-class="{derived: entry.derived}" title="{{ entry.derived ? 'Derived by Solr' : '' }}">
++      <th>{{entry.key}}</th>
++      <td ng-class="{nested: entry.rows}">
++        <span class="meta-value" ng-if="!entry.rows">{{entry.value}}</span>
++        <table class="meta-subtable" border="0" ng-if="entry.rows">
++          <tbody>
++            <tr ng-repeat="row in entry.rows"><th>{{row.key}}</th><td class="meta-value">{{row.value}}</td></tr>
++          </tbody>
++        </table>
++      </td>
++    </tr>
++  </tbody>
++</table>
+diff --git a/solr/webapp/web/partials/schema.html b/solr/webapp/web/partials/schema.html
+index 9134787d7bc6..f821be5b7ce4 100644
+--- a/solr/webapp/web/partials/schema.html
++++ b/solr/webapp/web/partials/schema.html
+@@ -171,6 +171,20 @@
+ 
+           </div>
+ 
++          <p class="clearfix">
++            <a ng-click="showMeta=!showMeta">
++              <span class="add_showhide" ng-hide="showMeta">Show metadata</span>
++              <span class="add_showhide open" ng-show="showMeta">Hide metadata</span>
++            </a>
++          </p>
++          <div ng-show="showMeta">
++            <p class="clearfix"><label for="add_meta_description">description:</label>
++            <input type="text" id="add_meta_description" ng-model="newMeta.description" placeholder="what the field holds"></p>
++
++            <p class="clearfix"><label for="add_meta_json">more (JSON):</label>
++            <textarea id="add_meta_json" class="meta-json" rows="4" ng-model="newMeta.json" placeholder='{"dc:source": "catalog"}'></textarea></p>
++          </div>
++
+           <div ng-repeat="error in addErrors" ng-show="addErrors" class="clearfix note error">
+             <span>{{error}}</span></div>
+ 
+@@ -241,6 +255,27 @@
+ 
+             </form>
+         </div>
++        <div class="action add meta-editor" ng-show="showMetaEditor" escape-pressed="hideAll()">
++            <form>
++                <p class="clearfix"><label for="meta_editor_json" class="meta-editor-title"><em>Metadata of {{metaEditor.label}}</em></label></p>
++
++                <meta-table view="metaEditor.derived"></meta-table>
++
++                <p class="clearfix">
++                    <textarea id="meta_editor_json" class="meta-json" rows="12" ng-model="metaEditor.json" focus-when="showMetaEditor" placeholder="{}"></textarea>
++                </p>
++                <p class="clearfix hint">A JSON object. <code>{}</code> removes all metadata.</p>
++
++                <div ng-repeat="error in metaEditor.errors" ng-show="metaEditor.errors" class="clearfix note error">
++                    <span>{{error}}</span></div>
++                <p class="clearfix note saved" ng-show="metaEditor.saved">Saved.<span ng-show="metaEditor.noReindex"> No reindex needed.</span></p>
++
++                <p class="clearfix buttons">
++                    <button type="submit" id="meta_editor_save" class="submit" ng-class="{success: metaEditor.saved}" ng-click="saveMeta()"><span>Save</span></button>
++                    <button type="button" class="reset" ng-click="hideAll()"><span>Cancel</span></button>
++                </p>
++            </form>
++        </div>
+     </div>
+ 
+     <div id="data">
+@@ -307,6 +342,23 @@ <h2>
+ 
+           </table>
+ 
++          <div class="meta" ng-show="selectedMeta">
++
++            <h3>Metadata</h3>
++
++            <p class="meta-inherited" ng-show="selectedMeta.inheritedFrom">From dynamic field <a href="#/{{core}}/schema?dynamic-field={{selectedMeta.inheritedFrom}}">{{selectedMeta.inheritedFrom}}</a></p>
++
++            <meta-table view="selectedMeta"></meta-table>
++
++            <p class="meta-none" ng-hide="selectedMeta.entries.length">No metadata.</p>
++
++            <p class="meta-actions" ng-show="isSchemaUpdatable">
++              <button class="meta-edit" ng-hide="selectedMeta.inheritedFrom" ng-click="editMeta()"><span>Edit metadata</span></button>
++              <span class="meta-edit-hint" ng-show="selectedMeta.inheritedFrom">Edit on dynamic field <a href="#/{{core}}/schema?dynamic-field={{selectedMeta.inheritedFrom}}">{{selectedMeta.inheritedFrom}}</a></span>
++            </p>
++
++          </div>
++
+           <ul class="analyzer">
+             <li class="clearfix {{analyzer.key}}" ng-class="{open: analyzer.show}" ng-repeat="analyzer in analysis.analyzers">
+ 
+@@ -395,20 +447,21 @@ <h2>
+              data-placeholder="Please select ..."
+              search-contains="true"
+              ng-change="selectFieldOrType()"
++             option-titles="pickerTitles"
+              ng-options="f.value as f.label group by f.group for f in fieldsAndTypes"></select>
+ 
+       <dl id="f-df-t">
+ 
+         <dt class="field" ng-class="{active: selectedType=='Field'}" ng-show="leftbar.fields">Field</dt>
+-        <dd class="field" ng-class="{active: selectedType=='Field'}" ng-repeat="field in leftbar.fields"><a href="#/{{core}}/schema?field={{field}}">{{field}}</a></dd>
++        <dd class="field" ng-class="{active: selectedType=='Field'}" ng-repeat="field in leftbar.fields"><a href="#/{{core}}/schema?field={{field}}" title="{{pickerTitles['field=' + field]}}">{{field}}</a></dd>
+ 
+         <dt class="copyfield" ng-show="leftbar.copyFieldSources">Copied from</dt>
+         <dd class="copyfield" ng-repeat="field in leftbar.copyFieldSources">
+             <div class="clearfix" ng-hide="isSchemaUpdatable">
+-              <a href="#/{{core}}/schema?field={{field.name}}">{{field.name}}</a>
++              <a href="#/{{core}}/schema?field={{field.name}}" title="{{pickerTitles['field=' + field.name]}}">{{field.name}}</a>
+             </div>
+             <div class="clearfix updatable" ng-show="isSchemaUpdatable">
+-              <a style="float:left;width:80%" href="#/{{core}}/schema?field={{field.name}}">{{field.name}}</a>
++              <a style="float:left;width:80%" href="#/{{core}}/schema?field={{field.name}}" title="{{pickerTitles['field=' + field.name]}}">{{field.name}}</a>
+               <span ng-if="field.deletable" ng-click="toggleDeleteCopyField(field)" class="rem">&nbsp;</span>
+             </div>
+             <div ng-if="!field.deletable">Wildcard match</div>
+@@ -430,10 +483,10 @@ <h2>
+         <dt class="copyfield" ng-show="leftbar.copyFieldDests">Copied to</dt>
+         <dd class="copyfield" ng-repeat="field in leftbar.copyFieldDests">
+             <div class="clearfix" ng-hide="isSchemaUpdatable">
+-              <a href="#/{{core}}/schema?field={{field.name}}">{{field.name}}</a>
++              <a href="#/{{core}}/schema?field={{field.name}}" title="{{pickerTitles['field=' + field.name]}}">{{field.name}}</a>
+             </div>
+             <div class="clearfix updatable" ng-show="isSchemaUpdatable">
+-              <a href="#/{{core}}/schema?field={{field.name}}">{{field.name}}</a>
++              <a href="#/{{core}}/schema?field={{field.name}}" title="{{pickerTitles['field=' + field.name]}}">{{field.name}}</a>
+               <span ng-if="field.deletable" ng-click="toggleDeleteCopyField(field)" class="rem">&nbsp;</span>
+             </div>
+             <div ng-if="!field.deletable">Wildcard match</div>
+@@ -453,10 +506,10 @@ <h2>
+         </dd>
+ 
+         <dt class="dynamic-field" ng-class="{active: selectedType=='Dynamic Field'}" ng-show="leftbar.dynamicFields">Dynamic Field</dt>
+-        <dd class="dynamic-field" ng-class="{active: selectedType=='Dynamic Field'}" ng-repeat="field in leftbar.dynamicFields"><a href="#/{{core}}/schema?dynamic-field={{field}}">{{field}}</a></dd>
++        <dd class="dynamic-field" ng-class="{active: selectedType=='Dynamic Field'}" ng-repeat="field in leftbar.dynamicFields"><a href="#/{{core}}/schema?dynamic-field={{field}}" title="{{pickerTitles['dynamic-field=' + field]}}">{{field}}</a></dd>
+ 
+         <dt class="type" ng-class="{active: selectedType=='Type'}" ng-show="leftbar.types">Type</dt>
+-        <dd class="type" ng-class="{active: selectedType=='Type'}" ng-repeat="type in leftbar.types"><a href="#/{{core}}/schema?type={{type}}">{{type}}</a></dd>
++        <dd class="type" ng-class="{active: selectedType=='Type'}" ng-repeat="type in leftbar.types"><a href="#/{{core}}/schema?type={{type}}" title="{{pickerTitles['type=' + type]}}">{{type}}</a></dd>
+ 
+         <dt></dt>
+         <dd class="active delete-field" ng-show="isSchemaUpdatable && is.field && !showDelete"><button ng-click="toggleDelete()"><span>delete field</span></button></dd>
+@@ -478,6 +531,15 @@ <h2>
+         </div>
+       </dl>
+ 
++      <div class="schema-meta" ng-show="schemaMetaView">
++        <h3>Schema Metadata</h3>
++        <meta-table view="schemaMetaView"></meta-table>
++        <p class="meta-none" ng-hide="schemaMetaView.entries.length">No metadata.</p>
++        <p class="meta-actions" ng-show="isSchemaUpdatable">
++          <button class="meta-edit" id="schema_meta_edit" ng-click="editMeta('schema')"><span>Edit metadata</span></button>
++        </p>
++      </div>
++
+       <dl class="ukf-dsf">
+ 
+         <dt class="unique-key-field" ng-class="{active: isUniqueKeyField}" ng-show="uniqueKeyField">Unique Key Field</dt>
