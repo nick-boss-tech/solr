@@ -1,0 +1,20 @@
+🤖 No JIRA: minor build fix.
+
+# Description
+
+`./gradlew tidy check` fails task-graph validation: the root `rat` task reads `gradle/libs.versions.toml`, which `:versionCatalogFormat` (a `tidy` dependency) writes, with no declared ordering between them. Running `tidy` and `check` as separate commands worked around it.
+
+# Solution
+
+The root project's `rat` task now `mustRunAfter(":versionCatalogFormat")`. This only orders the tasks when both are scheduled; `check` alone still doesn't format anything.
+
+# Tests
+
+`./gradlew tidy check -x test` now succeeds.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

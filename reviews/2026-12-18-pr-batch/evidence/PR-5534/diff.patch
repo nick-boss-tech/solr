@@ -1,0 +1,16 @@
+diff --git a/gradle/validation/rat-sources.gradle b/gradle/validation/rat-sources.gradle
+index b3c989aa0a74..4ef94e4a32cd 100644
+--- a/gradle/validation/rat-sources.gradle
++++ b/gradle/validation/rat-sources.gradle
+@@ -107,6 +107,11 @@ allprojects {
+     group = 'Verification'
+     description = 'Runs Apache Rat checks.'
+ 
++    if (project == rootProject) {
++      // scans gradle/libs.versions.toml, which tidy reformats
++      mustRunAfter(":versionCatalogFormat")
++    }
++
+     ratClasspath.from(rootProject.configurations.ratDeps)
+     ratConfig.set(rootProject.layout.projectDirectory.file("gradle/validation/rat-config.xml"))
+ 
