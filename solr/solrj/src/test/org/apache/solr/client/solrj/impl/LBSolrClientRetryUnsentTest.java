@@ -27,6 +27,7 @@ import org.apache.solr.client.solrj.SolrRequest.SolrRequestType;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.UpdateRequest;
+import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.util.NamedList;
 import org.junit.Test;
 
@@ -109,6 +110,40 @@ public class LBSolrClientRetryUnsentTest extends SolrTestCase {
         new LBSolrClient.Req(new UpdateRequest().add("id", "1"), List.of(DEAD_HOST_1, DEAD_HOST_2));
     try (FailFirstEndpoint client = new FailFirstEndpoint(maybeSentException())) {
       expectThrows(SolrServerException.class, () -> client.request(req));
+      assertEquals(List.of(DEAD_HOST_1.getBaseUrl()), client.attempted);
+    }
+  }
+
+  @Test
+  public void testExplicitlyReplayableUpdateFailsOverAfterAmbiguousFailure() throws Exception {
+    UpdateRequest update = new UpdateRequest().add("id", "1");
+    update.setRetryOnAmbiguousFailure(true);
+    assertEquals(
+        List.of(DEAD_HOST_1.getBaseUrl(), DEAD_HOST_2.getBaseUrl()),
+        requestReturningAttemptedUrls(maybeSentException(), update));
+  }
+
+  @Test
+  public void testIteratorCannotOptIntoAmbiguousReplay() {
+    UpdateRequest update = new UpdateRequest().setRetryOnAmbiguousFailure(true);
+    update.setDocIterator(List.<SolrInputDocument>of().iterator());
+    assertFalse(update.isRetriable());
+    try (FailFirstEndpoint client = new FailFirstEndpoint(maybeSentException())) {
+      expectThrows(
+          SolrServerException.class,
+          () -> client.request(new LBSolrClient.Req(update, List.of(DEAD_HOST_1, DEAD_HOST_2))));
+      assertEquals(List.of(DEAD_HOST_1.getBaseUrl()), client.attempted);
+    }
+  }
+
+  @Test
+  public void testUnsentIteratorIsNotReplayed() {
+    UpdateRequest update = new UpdateRequest();
+    update.setDocIterator(List.of(new SolrInputDocument("id", "1")).iterator());
+    try (FailFirstEndpoint client = new FailFirstEndpoint(unsentException())) {
+      expectThrows(
+          SolrServerException.class,
+          () -> client.request(new LBSolrClient.Req(update, List.of(DEAD_HOST_1, DEAD_HOST_2))));
       assertEquals(List.of(DEAD_HOST_1.getBaseUrl()), client.attempted);
     }
   }

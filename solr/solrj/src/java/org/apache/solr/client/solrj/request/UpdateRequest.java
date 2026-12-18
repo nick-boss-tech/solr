@@ -57,6 +57,8 @@ public class UpdateRequest extends AbstractUpdateRequest {
   private List<String> deleteQuery = null;
   private boolean sendToLeaders = true;
 
+  private boolean retryOnAmbiguousFailure;
+
   private boolean isLastDocInBatch = false;
 
   public UpdateRequest() {
@@ -251,6 +253,7 @@ public class UpdateRequest extends AbstractUpdateRequest {
         LBSolrClient.Req request = routes.get(leaderUrl);
         if (request == null) {
           UpdateRequest updateRequest = new UpdateRequest(getPath());
+          updateRequest.setRetryOnAmbiguousFailure(isRetriable());
           updateRequest.setMethod(getMethod());
           updateRequest.setCommitWithin(getCommitWithin());
           updateRequest.setParams(params);
@@ -311,6 +314,7 @@ public class UpdateRequest extends AbstractUpdateRequest {
           urequest.deleteById(deleteId, route, version);
         } else {
           UpdateRequest urequest = new UpdateRequest();
+          urequest.setRetryOnAmbiguousFailure(isRetriable());
           urequest.setParams(params);
           urequest.deleteById(deleteId, route, version);
           urequest.setCommitWithin(getCommitWithin());
@@ -348,6 +352,22 @@ public class UpdateRequest extends AbstractUpdateRequest {
 
   public void setDocIterator(Iterator<SolrInputDocument> docIterator) {
     this.docIterator = docIterator;
+  }
+
+  /**
+   * Opt in to retrying this update even when a previous attempt may have been applied. The caller
+   * must ensure the operation is safe to replay, including with concurrent writes and update
+   * processors, and that its content can be serialized more than once. Document iterators cannot be
+   * retried this way.
+   */
+  public UpdateRequest setRetryOnAmbiguousFailure(boolean retry) {
+    this.retryOnAmbiguousFailure = retry;
+    return this;
+  }
+
+  @Override
+  public boolean isRetriable() {
+    return retryOnAmbiguousFailure && docIterator == null;
   }
 
   public void setDeleteQuery(List<String> deleteQuery) {

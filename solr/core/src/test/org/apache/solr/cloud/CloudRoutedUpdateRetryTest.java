@@ -17,6 +17,8 @@
 package org.apache.solr.cloud;
 
 import java.io.IOException;
+import java.net.SocketException;
+import java.nio.channels.ClosedChannelException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -167,6 +169,67 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testExplicitRetryPolicyReachesRoutedRequest() throws Exception {
+    CloudSolrClient ordinaryClient = cluster.getSolrClient();
+    String id = "2003";
+    SolrInputDocument initial = new SolrInputDocument("id", id);
+    initial.addField("counter_i", 0);
+    ordinaryClient.add(COLLECTION, initial);
+    ordinaryClient.commit(COLLECTION);
+    AtomicReference<FailOneRouteClient> lbClient = new AtomicReference<>();
+    try (CloudSolrClient client = newClient(lbClient, Failure.SINGLE_UNSENT, false)) {
+      SolrInputDocument increment = new SolrInputDocument("id", id);
+      increment.addField("counter_i", Map.of("inc", 1));
+      UpdateRequest update = new UpdateRequest().add(increment);
+      update.setRetryOnAmbiguousFailure(true);
+      client.request(update, COLLECTION);
+      assertEquals(Boolean.TRUE, lbClient.get().routeRetriable.get());
+      assertEquals(1, lbClient.get().failedAttempts.get());
+      assertEquals(1, lbClient.get().successfulAttempts.get());
+    }
+  }
+
+  @Test
+  public void testAppliedIncrementIsNotReplayedAfterAmbiguousSocketFailure() throws Exception {
+    CloudSolrClient ordinaryClient = cluster.getSolrClient();
+    String id = "2004";
+    SolrInputDocument initial = new SolrInputDocument("id", id);
+    initial.addField("counter_i", 0);
+    ordinaryClient.add(COLLECTION, initial);
+    ordinaryClient.commit(COLLECTION);
+    AtomicReference<FailOneRouteClient> lbClient = new AtomicReference<>();
+    try (CloudSolrClient client = newClient(lbClient, Failure.AFTER_APPLIED_SOCKET, false)) {
+      SolrInputDocument increment = new SolrInputDocument("id", id);
+      increment.addField("counter_i", Map.of("inc", 1));
+      expectThrows(SolrServerException.class, () -> client.add(COLLECTION, increment));
+      SolrDocument doc = ordinaryClient.getById(COLLECTION, id);
+      assertEquals(1, ((Number) doc.getFieldValue("counter_i")).intValue());
+      assertEquals(1, lbClient.get().successfulAttempts.get());
+    }
+  }
+
+  @Test
+  public void testOptedInSetRetriesClosedChannelAfterApplication() throws Exception {
+    CloudSolrClient ordinaryClient = cluster.getSolrClient();
+    String id = "2005";
+    SolrInputDocument initial = new SolrInputDocument("id", id);
+    initial.addField("counter_i", 0);
+    ordinaryClient.add(COLLECTION, initial);
+    ordinaryClient.commit(COLLECTION);
+    AtomicReference<FailOneRouteClient> lbClient = new AtomicReference<>();
+    try (CloudSolrClient client = newClient(lbClient, Failure.AFTER_APPLIED_CLOSED_ONCE, false)) {
+      SolrInputDocument set = new SolrInputDocument("id", id);
+      set.addField("counter_i", Map.of("set", 1));
+      UpdateRequest update = new UpdateRequest().add(set).setRetryOnAmbiguousFailure(true);
+      client.request(update, COLLECTION);
+      SolrDocument doc = ordinaryClient.getById(COLLECTION, id);
+      assertEquals(1, ((Number) doc.getFieldValue("counter_i")).intValue());
+      assertEquals(2, lbClient.get().successfulAttempts.get());
+      assertEquals(1, lbClient.get().failedAttempts.get());
+    }
+  }
+
+  @Test
   public void testCommitFailureDoesNotReplayCompletedUpdate() throws Exception {
     CloudSolrClient ordinaryClient = cluster.getSolrClient();
     String id = "2002";
@@ -214,7 +277,9 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
     INVALID_STATE,
     UNAVAILABLE,
     SINGLE_UNSENT,
-    AFTER_ROUTED
+    AFTER_ROUTED,
+    AFTER_APPLIED_SOCKET,
+    AFTER_APPLIED_CLOSED_ONCE
   }
 
   private static class FailOneRouteClient extends LBSolrClient {
@@ -222,6 +287,7 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
     private final Failure failureType;
     private final AtomicReference<String> successfulId = new AtomicReference<>();
     private final AtomicReference<String> failedId = new AtomicReference<>();
+    private final AtomicReference<Boolean> routeRetriable = new AtomicReference<>();
     private final AtomicInteger successfulAttempts = new AtomicInteger();
     private final AtomicInteger failedAttempts = new AtomicInteger();
     private final CountDownLatch firstSuccess = new CountDownLatch(1);
@@ -235,6 +301,7 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
     @Override
     public Rsp request(Req route) throws SolrServerException, IOException {
       UpdateRequest update = (UpdateRequest) route.getRequest();
+      routeRetriable.set(update.isRetriable());
       if (failureType == Failure.AFTER_ROUTED && update.getDocuments() == null) {
         failedAttempts.incrementAndGet();
         throw new SolrServerException(
@@ -245,6 +312,18 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
         throw new IllegalStateException("Expected one document per shard");
       }
       String id = update.getDocuments().get(0).getFieldValue("id").toString();
+      if (failureType == Failure.AFTER_APPLIED_SOCKET
+          || failureType == Failure.AFTER_APPLIED_CLOSED_ONCE) {
+        successfulAttempts.incrementAndGet();
+        Rsp response = delegate.request(route);
+        if (failureType == Failure.AFTER_APPLIED_SOCKET) {
+          throw new SolrServerException(new SocketException("response lost after application"));
+        }
+        if (failedAttempts.compareAndSet(0, 1)) {
+          throw new SolrServerException(new ClosedChannelException());
+        }
+        return response;
+      }
       if (failureType == Failure.AFTER_ROUTED) {
         successfulAttempts.incrementAndGet();
         return delegate.request(route);

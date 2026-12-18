@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.SocketException;
+import java.nio.channels.ClosedChannelException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -47,11 +48,13 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.client.solrj.RequestNotSentException;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.jetty.LBJettySolrClient;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrException;
+import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
 import org.apache.solr.common.params.ModifiableSolrParams;
@@ -131,7 +134,10 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
             }
             return okResponse;
           });
-      UpdateRequest update = new UpdateRequest().add("id", "123", "desc", "Something 0");
+      UpdateRequest update =
+          new UpdateRequest()
+              .add("id", "123", "desc", "Something 0")
+              .setRetryOnAmbiguousFailure(true);
 
       cloudClient.request(update, collName);
       // Async refresh with deduplication means rapid retries can share the same Future.
@@ -155,6 +161,78 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
       refs.put(collection, new ClusterState.CollectionRef(loadCollection(collection, 1)));
       assertNotNull(client.request(new DummyRequest(collection), collection));
       verify(provider, times(2)).getState(collection);
+    }
+  }
+
+  public void testAmbiguousUpdateRetryRequiresExplicitOptIn() throws Exception {
+    String collName = "gettingstarted";
+    for (boolean optIn : new boolean[] {false, true}) {
+      AtomicReference<DocCollection> state = new AtomicReference<>(loadCollection(collName, 1));
+      Map<String, ClusterState.CollectionRef> refs =
+          Map.of(collName, new TestCollectionRef(state::get, new AtomicInteger(), null, null, -1));
+      Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
+      try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
+          RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 2)) {
+        client.enqueue(
+            (req, cols) -> {
+              throw new SolrServerException("connection closed", new ClosedChannelException());
+            });
+        UpdateRequest update = new UpdateRequest().add("id", "1");
+        update.setRetryOnAmbiguousFailure(optIn);
+        if (optIn) {
+          assertNotNull(client.request(update, collName));
+          assertEquals(2, client.getStateVersionHistory().size());
+        } else {
+          expectThrows(SolrServerException.class, () -> client.request(update, collName));
+          assertEquals(1, client.getStateVersionHistory().size());
+        }
+      }
+    }
+  }
+
+  public void testAmbiguousSocketFailureDoesNotReplayDefaultUpdate() throws Exception {
+    String collName = "gettingstarted";
+    AtomicReference<DocCollection> state = new AtomicReference<>(loadCollection(collName, 1));
+    Map<String, ClusterState.CollectionRef> refs =
+        Map.of(collName, new TestCollectionRef(state::get, new AtomicInteger(), null, null, -1));
+    Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
+    try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
+        RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 2)) {
+      client.enqueue(
+          (req, cols) -> {
+            throw new SocketException("connection reset after possible application");
+          });
+      UpdateRequest update = new UpdateRequest().add("id", "1");
+      expectThrows(SocketException.class, () -> client.request(update, collName));
+      assertEquals(1, client.getStateVersionHistory().size());
+    }
+  }
+
+  public void testKnownUnsentUpdateRequiresRepeatableBody() throws Exception {
+    String collName = "gettingstarted";
+    for (boolean iterator : new boolean[] {false, true}) {
+      AtomicReference<DocCollection> state = new AtomicReference<>(loadCollection(collName, 1));
+      Map<String, ClusterState.CollectionRef> refs =
+          Map.of(collName, new TestCollectionRef(state::get, new AtomicInteger(), null, null, -1));
+      Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
+      try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
+          RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 2)) {
+        client.enqueue(
+            (req, cols) -> {
+              throw new SolrServerException(
+                  "unsent", new RequestNotSentException("unsent", new IOException("closed")));
+            });
+        UpdateRequest update = new UpdateRequest();
+        if (iterator) {
+          update.setDocIterator(List.of(new SolrInputDocument("id", "1")).iterator());
+          expectThrows(SolrServerException.class, () -> client.request(update, collName));
+          assertEquals(1, client.getStateVersionHistory().size());
+        } else {
+          update.add("id", "1");
+          assertNotNull(client.request(update, collName));
+          assertEquals(2, client.getStateVersionHistory().size());
+        }
+      }
     }
   }
 
@@ -221,7 +299,7 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
           });
       client.enqueue((req, cols) -> null);
 
-      DummyUpdateRequest request = new DummyUpdateRequest(collName);
+      UpdateRequest request = new UpdateRequest().add("id", "123");
       NamedList<Object> resp = client.request(request, collName);
       assertNotNull(resp);
 
@@ -513,17 +591,6 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     @Override
     public SolrRequestType getRequestType() {
       return SolrRequestType.UNSPECIFIED;
-    }
-  }
-
-  private static class DummyUpdateRequest extends DummyRequest {
-    DummyUpdateRequest(String collection) {
-      super(collection);
-    }
-
-    @Override
-    public SolrRequestType getRequestType() {
-      return SolrRequestType.UPDATE;
     }
   }
 

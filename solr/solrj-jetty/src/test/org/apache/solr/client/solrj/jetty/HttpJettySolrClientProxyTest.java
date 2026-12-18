@@ -20,13 +20,16 @@ import static org.apache.solr.core.CoreContainer.ALLOW_PATHS_SYSPROP;
 
 import com.carrotsearch.randomizedtesting.RandomizedTest;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.apache.solr.SolrTestCaseJ4;
 import org.apache.solr.client.solrj.impl.HttpJdkSolrClient;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
+import org.apache.solr.client.solrj.impl.LBSolrClient;
 import org.apache.solr.client.solrj.request.SolrQuery;
+import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.util.EnvUtils;
 import org.apache.solr.util.ExternalPaths;
@@ -81,6 +84,30 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
 
     try (HttpJettySolrClient client = builder.build()) {
       testProxy(client);
+    }
+  }
+
+  @Test
+  public void testOptedInUpdateFailsOverAfterProxyCut() throws Exception {
+    LBSolrClient.Endpoint proxied =
+        new LBSolrClient.Endpoint(proxy.getUrl().toString(), DEFAULT_TEST_COLLECTION_NAME);
+    LBSolrClient.Endpoint direct =
+        new LBSolrClient.Endpoint(solrTestRule.getBaseUrl(), DEFAULT_TEST_COLLECTION_NAME);
+    try (HttpJettySolrClient transport = new HttpJettySolrClient.Builder(null).build();
+        LBJettySolrClient lb = new LBJettySolrClient.Builder(transport, proxied, direct).build();
+        HttpJettySolrClient reader =
+            new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
+      UpdateRequest warm = new UpdateRequest().add("id", "800001");
+      lb.request(new LBSolrClient.Req(warm, List.of(proxied)));
+      proxy.close();
+      UpdateRequest update = new UpdateRequest().add("id", "800002");
+      update.setRetryOnAmbiguousFailure(true);
+      LBSolrClient.Rsp response =
+          lb.request(new LBSolrClient.Req(update, List.of(proxied, direct)));
+      assertEquals(direct.getUrl(), response.getServer());
+      assertNotNull(reader.getById(DEFAULT_TEST_COLLECTION_NAME, "800002"));
+    } finally {
+      proxy.reopen();
     }
   }
 

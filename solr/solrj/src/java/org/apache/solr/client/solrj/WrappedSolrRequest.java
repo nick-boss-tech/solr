@@ -44,6 +44,11 @@ public class WrappedSolrRequest<T> extends SolrRequest<T> {
   }
 
   @Override
+  public boolean isRetriable() {
+    return wrapped.isRetriable();
+  }
+
+  @Override
   protected T createResponse(NamedList<Object> namedList) {
     return wrapped.createResponse(namedList);
   }

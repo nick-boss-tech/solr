@@ -25,18 +25,65 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import org.apache.solr.SolrTestCase;
+import org.apache.solr.client.solrj.RequestNotSentException;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
 import org.apache.solr.client.solrj.jetty.LBJettySolrClient;
 import org.apache.solr.client.solrj.request.QueryRequest;
+import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrException;
+import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.params.MapSolrParams;
 import org.apache.solr.common.util.NamedList;
 import org.junit.Test;
 
 /** Test the LBAsyncSolrClient. */
 public class LBAsyncSolrClientTest extends SolrTestCase {
+
+  @Test
+  public void testAsyncUpdateFailoverRequiresOptIn() throws Exception {
+    LBSolrClient.Endpoint ep1 = new LBSolrClient.Endpoint("http://endpoint.one");
+    LBSolrClient.Endpoint ep2 = new LBSolrClient.Endpoint("http://endpoint.two");
+    for (boolean optIn : new boolean[] {false, true}) {
+      var builder = new HttpJettySolrClient.Builder("http://base.url");
+      try (MockHttpSolrClient client = new MockHttpSolrClient("http://base.url", builder);
+          var lb = new LBJettySolrClient.Builder(client, ep1, ep2).build()) {
+        client.basePathToFail = ep1.getBaseUrl();
+        UpdateRequest update = new UpdateRequest().add("id", "1");
+        update.setParam("q", "response");
+        update.setRetryOnAmbiguousFailure(optIn);
+        LBSolrClient.Req req = new LBSolrClient.Req(update, List.of(ep1, ep2));
+        if (optIn) {
+          assertNotNull(lb.requestAsync(req).get(1, TimeUnit.MINUTES));
+          assertEquals(List.of(ep1.getBaseUrl(), ep2.getBaseUrl()), client.lastBasePaths);
+        } else {
+          expectThrows(
+              ExecutionException.class, () -> lb.requestAsync(req).get(1, TimeUnit.MINUTES));
+          assertEquals(List.of(ep1.getBaseUrl()), client.lastBasePaths);
+        }
+      }
+    }
+  }
+
+  @Test
+  public void testAsyncUnsentIteratorIsNotReplayed() throws Exception {
+    LBSolrClient.Endpoint ep1 = new LBSolrClient.Endpoint("http://endpoint.one");
+    LBSolrClient.Endpoint ep2 = new LBSolrClient.Endpoint("http://endpoint.two");
+    var builder = new HttpJettySolrClient.Builder("http://base.url");
+    try (MockHttpSolrClient client = new MockHttpSolrClient("http://base.url", builder);
+        var lb = new LBJettySolrClient.Builder(client, ep1, ep2).build()) {
+      client.basePathToFail = ep1.getBaseUrl();
+      client.failureOverride =
+          new SolrServerException(
+              "unsent", new RequestNotSentException("unsent", new IOException("closed")));
+      UpdateRequest update = new UpdateRequest();
+      update.setDocIterator(List.of(new SolrInputDocument("id", "1")).iterator());
+      LBSolrClient.Req req = new LBSolrClient.Req(update, List.of(ep1, ep2));
+      expectThrows(ExecutionException.class, () -> lb.requestAsync(req).get(1, TimeUnit.MINUTES));
+      assertEquals(List.of(ep1.getBaseUrl()), client.lastBasePaths);
+    }
+  }
 
   @Test
   public void testSynchronous() throws Exception {
@@ -266,6 +313,8 @@ public class LBAsyncSolrClientTest extends SolrTestCase {
 
     public String basePathToFail = null;
 
+    public Throwable failureOverride = null;
+
     public String tmpBaseUrl = null;
 
     protected MockHttpSolrClient(String serverBaseUrl, Builder builder) {
@@ -310,7 +359,9 @@ public class LBAsyncSolrClientTest extends SolrTestCase {
       lastCollections.add(collection);
       if (tmpBaseUrl != null && tmpBaseUrl.equals(basePathToFail)) {
         cf.completeExceptionally(
-            new SolrException(SolrException.ErrorCode.SERVER_ERROR, "We should retry this."));
+            failureOverride != null
+                ? failureOverride
+                : new SolrException(SolrException.ErrorCode.SERVER_ERROR, "We should retry this."));
       } else {
         cf.complete(generateResponse(solrRequest));
       }

@@ -122,6 +122,13 @@ public class WrappedSolrRequestTest extends SolrTestCase {
   }
 
   @Test
+  public void testRetriableDelegatesToWrappedRequest() {
+    assertFalse(wrapper.isRetriable());
+    inner.setRequestType(SolrRequest.SolrRequestType.QUERY);
+    assertTrue(wrapper.isRetriable());
+  }
+
+  @Test
   public void testSetRequestType() {
     wrapper.setRequestType(SolrRequest.SolrRequestType.QUERY);
     assertEquals(inner.getRequestType(), wrapper.getRequestType());

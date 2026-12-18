@@ -51,6 +51,7 @@ import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.RequestWriter;
 import org.apache.solr.client.solrj.request.SolrQuery;
+import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.client.solrj.response.ResponseParser;
 import org.apache.solr.client.solrj.util.ClientUtils;
@@ -573,7 +574,9 @@ public abstract class LBSolrClient extends SolrClient {
     Exception ex = null;
     boolean isAdmin =
         req.request.getRequestType() == SolrRequestType.ADMIN && !req.request.requiresCollection();
-    boolean isNonRetryable = req.request.getRequestType() == SolrRequestType.UPDATE || isAdmin;
+    boolean isNonRetryable =
+        (req.request.getRequestType() == SolrRequestType.UPDATE && !req.request.isRetriable())
+            || isAdmin;
     EndpointIterator endpointIterator = new EndpointIterator(req, zombieServers);
     Endpoint serverStr;
     while ((serverStr = endpointIterator.nextOrError(ex)) != null) {
@@ -646,7 +649,7 @@ public abstract class LBSolrClient extends SolrClient {
       }
       // we retry on 404 or 403 or 503 or 500
       // unless it's an update - then we only retry on connect exception
-      if (!isNonRetryable && RETRY_CODES.contains(e.code())) {
+      if (!isNonRetryable && mayReplayUpdateBody(req.request) && RETRY_CODES.contains(e.code())) {
         ex = (!isZombie) ? makeServerAZombie(baseUrl, e) : e;
       } else {
         // Server is alive but the request was likely malformed or invalid
@@ -656,23 +659,25 @@ public abstract class LBSolrClient extends SolrClient {
         throw e;
       }
     } catch (SocketException e) {
-      if (!isNonRetryable || e instanceof ConnectException) {
+      if (mayReplayUpdateBody(req.request) && (!isNonRetryable || e instanceof ConnectException)) {
         ex = (!isZombie) ? makeServerAZombie(baseUrl, e) : e;
       } else {
         throw e;
       }
     } catch (SocketTimeoutException e) {
-      if (!isNonRetryable) {
+      if (!isNonRetryable && mayReplayUpdateBody(req.request)) {
         ex = (!isZombie) ? makeServerAZombie(baseUrl, e) : e;
       } else {
         throw e;
       }
     } catch (SolrServerException e) {
       Throwable rootCause = e.getRootCause();
-      if (!isNonRetryable
+      if (mayReplayUpdateBody(req.request)
+          && !isNonRetryable
           && (rootCause instanceof IOException || rootCause instanceof TimeoutException)) {
         ex = (!isZombie) ? makeServerAZombie(baseUrl, e) : e;
-      } else if (isNonRetryable
+      } else if (mayReplayUpdateBody(req.request)
+          && isNonRetryable
           && (isConnectException(rootCause)
               || SolrException.hasCause(e, RequestNotSentException.class))) {
         // Nothing of the request reached the server, so replaying it elsewhere is safe even though
@@ -695,6 +700,13 @@ public abstract class LBSolrClient extends SolrClient {
     // Check for common connection timeout exceptions by name to avoid hard dependencies on
     // specific HTTP client libraries (e.g., Jetty or Apache HttpClient).
     return t != null && t.getClass().getName().endsWith("ConnectTimeoutException");
+  }
+
+  // An unsent attempt can still consume a request body on the client side.
+  static boolean mayReplayUpdateBody(SolrRequest<?> request) {
+    return request.getRequestType() != SolrRequestType.UPDATE
+        || request.isRetriable()
+        || (request instanceof UpdateRequest update && update.getDocIterator() == null);
   }
 
   protected abstract SolrClient getClient(Endpoint endpoint);

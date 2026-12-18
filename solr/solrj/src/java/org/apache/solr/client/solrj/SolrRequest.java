@@ -240,6 +240,18 @@ public abstract class SolrRequest<T> implements Serializable {
   }
 
   /**
+   * Whether this request may be sent again when the previous attempt may have been applied.
+   * Implementations returning {@code true} must also be able to reproduce the request body. This
+   * decision includes the effects of intervening operations and any server-side processing.
+   *
+   * <p>A transport proving an individual attempt was not sent is a separate question. An unsent
+   * route does not prove that other routes in the same request were not applied.
+   */
+  public boolean isRetriable() {
+    return getRequestType() == SolrRequestType.QUERY;
+  }
+
+  /**
    * The parameters for this request; never null. The runtime type may be mutable but modifications
    * <b>may</b> not affect this {@link SolrRequest} instance, as it may return a new instance here
    * every time. If the subclass specifies the response type as {@link

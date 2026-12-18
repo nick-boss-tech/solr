@@ -65,7 +65,9 @@ public abstract class LBAsyncSolrClient extends LBSolrClient {
     Rsp rsp = new Rsp();
     boolean isAdmin =
         req.request.getRequestType() == SolrRequestType.ADMIN && !req.request.requiresCollection();
-    boolean isNonRetryable = req.request.getRequestType() == SolrRequestType.UPDATE || isAdmin;
+    boolean isNonRetryable =
+        (req.request.getRequestType() == SolrRequestType.UPDATE && !req.request.isRetriable())
+            || isAdmin;
     EndpointIterator it = new EndpointIterator(req, zombieServers);
     AtomicReference<CompletableFuture<NamedList<Object>>> currentFuture = new AtomicReference<>();
     RetryListener retryListener =
@@ -149,7 +151,7 @@ public abstract class LBAsyncSolrClient extends LBSolrClient {
             if (!future.isCompletedExceptionally()) {
               onSuccessfulRequest(result, endpoint, rsp, isZombie, listener);
             } else if (!future.isCancelled()) {
-              onFailedRequest(throwable, endpoint, isNonRetryable, isZombie, listener);
+              onFailedRequest(throwable, endpoint, req.request, isNonRetryable, isZombie, listener);
             }
           });
       return future;
@@ -179,6 +181,7 @@ public abstract class LBAsyncSolrClient extends LBSolrClient {
   private void onFailedRequest(
       Throwable oe,
       Endpoint endpoint,
+      SolrRequest<?> request,
       boolean isNonRetryable,
       boolean isZombie,
       RetryListener listener) {
@@ -193,7 +196,7 @@ public abstract class LBAsyncSolrClient extends LBSolrClient {
       }
       // we retry on 404 or 403 or 503 or 500
       // unless it's an update - then we only retry on connect exception
-      if (!isNonRetryable && RETRY_CODES.contains(e.code())) {
+      if (!isNonRetryable && mayReplayUpdateBody(request) && RETRY_CODES.contains(e.code())) {
         listener.onFailure((!isZombie) ? makeServerAZombie(endpoint, e) : e, true);
       } else {
         // Server is alive but the request was likely malformed or invalid
@@ -203,23 +206,25 @@ public abstract class LBAsyncSolrClient extends LBSolrClient {
         listener.onFailure(e, false);
       }
     } catch (SocketException e) {
-      if (!isNonRetryable || e instanceof ConnectException) {
+      if (mayReplayUpdateBody(request) && (!isNonRetryable || e instanceof ConnectException)) {
         listener.onFailure((!isZombie) ? makeServerAZombie(endpoint, e) : e, true);
       } else {
         listener.onFailure(e, false);
       }
     } catch (SocketTimeoutException e) {
-      if (!isNonRetryable) {
+      if (!isNonRetryable && mayReplayUpdateBody(request)) {
         listener.onFailure((!isZombie) ? makeServerAZombie(endpoint, e) : e, true);
       } else {
         listener.onFailure(e, false);
       }
     } catch (SolrServerException e) {
       Throwable rootCause = e.getRootCause();
-      if (!isNonRetryable
+      if (mayReplayUpdateBody(request)
+          && !isNonRetryable
           && (rootCause instanceof IOException || rootCause instanceof TimeoutException)) {
         listener.onFailure((!isZombie) ? makeServerAZombie(endpoint, e) : e, true);
-      } else if (isNonRetryable
+      } else if (mayReplayUpdateBody(request)
+          && isNonRetryable
           && (isConnectException(rootCause)
               || SolrException.hasCause(e, RequestNotSentException.class))) {
         // Nothing of the request reached the server, so replaying it elsewhere is safe even though
@@ -229,7 +234,8 @@ public abstract class LBAsyncSolrClient extends LBSolrClient {
         listener.onFailure(e, false);
       }
     } catch (IOException e) {
-      if (!isNonRetryable || isConnectException(e) || e instanceof RequestNotSentException) {
+      if (mayReplayUpdateBody(request)
+          && (!isNonRetryable || isConnectException(e) || e instanceof RequestNotSentException)) {
         listener.onFailure((!isZombie) ? makeServerAZombie(endpoint, e) : e, true);
       } else {
         listener.onFailure(e, false);

@@ -21,8 +21,11 @@ import static org.apache.solr.common.params.CommonParams.ID;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
+import java.net.ConnectException;
 import java.net.SocketException;
 import java.net.UnknownHostException;
+import java.net.http.HttpConnectTimeoutException;
+import java.nio.channels.ClosedChannelException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -413,6 +416,7 @@ public abstract class CloudSolrClient extends SolrClient {
       if (nonRoutableRequest == null) {
         nonRoutableRequest = new UpdateRequest();
       }
+      nonRoutableRequest.setRetryOnAmbiguousFailure(request.isRetriable());
       nonRoutableRequest.setParams(nonRoutableParams);
       nonRoutableRequest.setBasicAuthCredentials(
           request.getBasicAuthUser(), request.getBasicAuthPassword());
@@ -755,7 +759,21 @@ public abstract class CloudSolrClient extends SolrClient {
               ? ((SolrException) rootCause).code()
               : SolrException.ErrorCode.UNKNOWN.code;
 
-      final boolean wasCommError = wasCommError(exc);
+      final boolean wasCommError =
+          wasCommError(exc)
+              || rootCause instanceof HttpConnectTimeoutException
+              || (request.isRetriable()
+                  && SolrException.hasCause(exc, ClosedChannelException.class));
+      // An unsent failure from one route cannot establish that the other routes were unsent.
+      // Even a known-unsent attempt needs a repeatable body.
+      boolean safeToReplay =
+          request.getRequestType() != SolrRequestType.UPDATE
+              || request.isRetriable()
+              || (!mayHaveCompletedRoutedUpdates
+                  && LBSolrClient.mayReplayUpdateBody(request)
+                  && (SolrException.hasCause(exc, RequestNotSentException.class)
+                      || rootCause instanceof ConnectException
+                      || rootCause instanceof HttpConnectTimeoutException));
 
       // 503 emitted on node shutdown and by shard-handler when no replicas available
       if (wasCommError || errorCode == 503) {
@@ -783,7 +801,7 @@ public abstract class CloudSolrClient extends SolrClient {
             }
           }
         }
-        if (retryCount < MAX_STALE_RETRIES && !mayHaveCompletedRoutedUpdates) {
+        if (retryCount < MAX_STALE_RETRIES && safeToReplay) {
           // may be, we have a stale version of the collection state,
           // and we could not get any information from the server
           // it is probably not worth trying again and again because
@@ -827,7 +845,9 @@ public abstract class CloudSolrClient extends SolrClient {
               || errorCode == 404)) {
         // cached state for one or more external collections was stale
         // re-issue request using updated state
-        stateWasStale = !mayHaveCompletedRoutedUpdates;
+        stateWasStale =
+            LBSolrClient.mayReplayUpdateBody(request)
+                && (!mayHaveCompletedRoutedUpdates || request.isRetriable());
 
         // just re-read state for all of them, which is a little heavy-handed but hopefully a rare
         // occurrence
@@ -840,7 +860,7 @@ public abstract class CloudSolrClient extends SolrClient {
       // with ZK just to make sure the node we're trying to hit is still part of the collection
       if (retryCount < MAX_STALE_RETRIES
           && !stateWasStale
-          && !mayHaveCompletedRoutedUpdates
+          && safeToReplay
           && requestedCollections != null
           && !requestedCollections.isEmpty()
           && wasCommError) {
