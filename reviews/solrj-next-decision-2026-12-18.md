@@ -201,5 +201,50 @@ Test-only repair `06dba5fd9e191f476f6e5078d21ef096d83d8d15` uses a named
 automatic `close()` calls that same operation for cleanup. The replacement
 [r2 assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-transport-outcomes-linux-r2-20261218.json)
 pins the new head and requires the r1 executor and host locks to be checked
-before running. The repair has not yet compiled or run on Linux. No conclusions
-about delivery or the production candidate follow from the compiler result.
+before running. The repair was not yet verified when that assignment was
+posted. No conclusions about delivery or the production candidate follow from
+the earlier compiler result.
+
+### Transport r2 result and evidence gap
+
+The [r2 report](https://github.com/nick-boss-tech/solr/blob/3c99597ffe152191c20899e30181216b89db10de/records/report/solrj-transport-outcomes-linux-r2-20261218.json)
+states that the repaired diagnostic head ran successfully: three tests on seed
+`AC04756118EE9E42` and 15 with `tests.iters=5` on `BB0CB6C97FF4741`. The
+[first](https://github.com/nick-boss-tech/solr/blob/dcde52b1f61e524a34edf8363443e70f4208f34a/gate-evidence-20261218/transport2-1.log)
+and [repeat](https://github.com/nick-boss-tech/solr/blob/dcde52b1f61e524a34edf8363443e70f4208f34a/gate-evidence-20261218/transport2-2.log)
+console logs confirm those counts and successful builds. Both logs' SHA-256
+hashes were verified against the published manifest. The branch ref still
+matched the reported test head when checked.
+
+The successful console output does not include individual test results,
+`DELIVERY_EVENT` lines, exception chains, test XML, preflight commands, or a
+canonical receipt. Thus the report's `gate-green` label is not independently
+substantiated against all the gate's evidence requirements. If the named
+methods actually ran at the reported head without skips, their source
+assertions entail that the warm connection negotiated HTTP/2, the server's
+increment was visible before the proxy cut, the pending request was not marked
+`RequestNotSentException`, and a deliberate subsequent increment raised the
+counter from one to two. The fresh-connection control accepted either a
+`ConnectException` or an unsent marker, and asserted no commit callback and
+counter zero. Those statements are conditional on the reported method/head
+identity; the console summaries alone do not show the exact exception, callback
+ordering, per-method results or attempt counts. In particular, they do not
+establish that the response-loss error was the same `ClosedChannelException`
+stack seen in Isaric's independent immediate-cut experiment.
+
+The [recovery assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-transport-event-recovery-linux-20261218.json)
+asks the Linux worker to locate and publish the original Gradle output files,
+XML, command/preflight records and source status without rerunning tests. It
+requires honest per-seed attribution and explicit disclosure if earlier output
+was overwritten. The original gate's canonical receipt is still absent at this
+snapshot.
+
+Design implication, conditional on those tests: a post-commit transport
+failure cannot be made safe for arbitrary updates merely because a similar
+failure sometimes occurs before delivery. Keep endpoint-local proven-unsent
+failover separate from whole-request retry, and keep the request-body
+repeatability and update replay policy explicit. The real two-shard baseline
+observation independently shows the risk of promoting one failed route into a
+whole-request replay. Whether ordinary last-write-wins additions should retry
+on ambiguous failures remains a compatibility and maintainer decision; these
+tests do not choose that policy or fix Isaric's scenario by default.
