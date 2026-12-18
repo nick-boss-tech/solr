@@ -20,13 +20,19 @@ import static org.apache.solr.core.CoreContainer.ALLOW_PATHS_SYSPROP;
 
 import com.carrotsearch.randomizedtesting.RandomizedTest;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.client.solrj.RequestNotSentException;
 import org.apache.solr.client.solrj.impl.HttpJdkSolrClient;
 import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.apache.solr.client.solrj.request.SolrQuery;
+import org.apache.solr.client.solrj.request.UpdateRequest;
+import org.apache.solr.common.SolrDocument;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.util.EnvUtils;
 import org.apache.solr.util.ExternalPaths;
@@ -82,6 +88,160 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
     try (HttpJettySolrClient client = builder.build()) {
       testProxy(client);
     }
+  }
+
+  @Test
+  public void testProbeImmediateProxyCut() throws Exception {
+    probeCut(0, 100, true);
+  }
+
+  @Test
+  public void testProbeDelayedProxyCut() throws Exception {
+    probeCut(1, 100, true);
+  }
+
+  @Test
+  public void testProbeUncutControl() throws Exception {
+    probeCut(0, 30, false);
+  }
+
+  private void probeCut(int delayMillis, int rounds, boolean cut) throws Exception {
+    int errors = 0;
+    int notSent = 0;
+    int found = 0;
+    try (HttpJettySolrClient reader =
+        new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
+      for (int i = 0; i < rounds; i++) {
+        String id = "retry-map-" + cut + "-" + delayMillis + "-" + i;
+        try (HttpJettySolrClient client =
+            new HttpJettySolrClient.Builder(proxy.getUrl().toString())
+                .withConnectionTimeout(3, TimeUnit.SECONDS)
+                .withIdleTimeout(10, TimeUnit.SECONDS)
+                .build()) {
+          UpdateRequest warm = new UpdateRequest().add("id", id + "-warm");
+          warm.addHeader("X-Solr-Probe-Id", id + "-warm");
+          client.request(warm, DEFAULT_TEST_COLLECTION_NAME);
+          if (cut) {
+            System.out.println("SOLRJ_PROBE event=cut id=" + id + " ns=" + System.nanoTime());
+            proxy.close();
+            if (delayMillis != 0) {
+              Thread.sleep(delayMillis);
+            }
+          }
+          UpdateRequest update = new UpdateRequest().add("id", id);
+          update.addHeader("X-Solr-Probe-Id", id);
+          try {
+            client.request(update, DEFAULT_TEST_COLLECTION_NAME);
+            System.out.println("SOLRJ_PROBE event=result id=" + id + " outcome=success");
+          } catch (Exception e) {
+            errors++;
+            boolean unsent = SolrException.hasCause(e, RequestNotSentException.class);
+            if (unsent) notSent++;
+            System.out.println(
+                "SOLRJ_PROBE event=result id="
+                    + id
+                    + " outcome=error unsent="
+                    + unsent
+                    + " exception="
+                    + e
+                    + " ns="
+                    + System.nanoTime());
+            e.printStackTrace(System.out);
+          } finally {
+            if (cut) proxy.reopen();
+          }
+          boolean present = reader.getById(DEFAULT_TEST_COLLECTION_NAME, id) != null;
+          if (present) found++;
+          System.out.println("SOLRJ_PROBE event=rtg id=" + id + " present=" + present);
+        }
+      }
+    }
+    System.out.println(
+        "SOLRJ_PROBE event=summary cut="
+            + cut
+            + " delayMillis="
+            + delayMillis
+            + " rounds="
+            + rounds
+            + " errors="
+            + errors
+            + " notSent="
+            + notSent
+            + " found="
+            + found);
+  }
+
+  @Test
+  public void testProbeReplaySemanticsWithInterveningWrites() throws Exception {
+    String id = "retry-map-semantics";
+    try (HttpJettySolrClient client =
+        new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
+      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+      UpdateRequest increment = new UpdateRequest().add(atomic(id, "inc", 1));
+      client.request(increment, DEFAULT_TEST_COLLECTION_NAME);
+      client.request(increment, DEFAULT_TEST_COLLECTION_NAME);
+      int afterInc = counter(client, id);
+      assertEquals(2, afterInc);
+
+      UpdateRequest setThree = new UpdateRequest().add(atomic(id, "set", 3));
+      client.request(setThree, DEFAULT_TEST_COLLECTION_NAME);
+      client.request(new UpdateRequest().add(atomic(id, "set", 7)), DEFAULT_TEST_COLLECTION_NAME);
+      client.request(setThree, DEFAULT_TEST_COLLECTION_NAME);
+      int afterSetReplay = counter(client, id);
+      assertEquals(3, afterSetReplay);
+
+      client.deleteById(DEFAULT_TEST_COLLECTION_NAME, id);
+      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 9));
+      client.deleteById(DEFAULT_TEST_COLLECTION_NAME, id);
+      boolean presentAfterDeleteReplay = client.getById(DEFAULT_TEST_COLLECTION_NAME, id) != null;
+      assertFalse(presentAfterDeleteReplay);
+      System.out.println(
+          "SOLRJ_REPLAY_PROBE increment="
+              + afterInc
+              + " setAfterInterveningWrite="
+              + afterSetReplay
+              + " recreatedDocAfterDeleteReplay="
+              + presentAfterDeleteReplay);
+    }
+  }
+
+  @Test
+  public void testProbeVersionedIncrementReplay() throws Exception {
+    String id = "retry-map-versioned";
+    try (HttpJettySolrClient client =
+        new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
+      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+      SolrDocument before = client.getById(DEFAULT_TEST_COLLECTION_NAME, id);
+      Object version = before.getFieldValue("_version_");
+      assertTrue(version instanceof Number);
+      SolrInputDocument doc = atomic(id, "inc", 1);
+      doc.setField("_version_", version);
+      UpdateRequest request = new UpdateRequest().add(doc);
+      client.request(request, DEFAULT_TEST_COLLECTION_NAME);
+      SolrException conflict =
+          expectThrows(
+              SolrException.class, () -> client.request(request, DEFAULT_TEST_COLLECTION_NAME));
+      assertEquals(409, conflict.code());
+      int finalCounter = counter(client, id);
+      assertEquals(1, finalCounter);
+      System.out.println(
+          "SOLRJ_REPLAY_PROBE versionedReplayStatus="
+              + conflict.code()
+              + " finalCounter="
+              + finalCounter);
+    }
+  }
+
+  private static SolrInputDocument atomic(String id, String operation, int value) {
+    SolrInputDocument doc = new SolrInputDocument("id", id);
+    doc.addField("counter_i", Map.of(operation, value));
+    return doc;
+  }
+
+  private static int counter(HttpJettySolrClient client, String id) throws Exception {
+    SolrDocument doc = client.getById(DEFAULT_TEST_COLLECTION_NAME, id);
+    assertNotNull(doc);
+    return ((Number) doc.getFieldValue("counter_i")).intValue();
   }
 
   @Test

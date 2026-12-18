@@ -500,13 +500,23 @@ public class HttpJettySolrClient extends HttpSolrClient {
     String url = getRequestUrl(solrRequest, collection);
     Throwable abortCause = null;
     Request req = null;
+    // Evidence-only instrumentation, activated solely by the diagnostic test's header.
+    final String probeId =
+        solrRequest.getHeaders() == null ? null : solrRequest.getHeaders().get("X-Solr-Probe-Id");
     // Jetty notifies "commit" once the request headers have been written to the network. Until then
     // nothing of the request has reached the server, so a failure is safe to retry elsewhere.
     AtomicBoolean committed = new AtomicBoolean();
     try {
       InputStreamResponseListener listener = new InputStreamReleaseTrackingResponseListener();
       MakeRequestReturnValue mrrv = makeRequest(solrRequest, url, false);
-      mrrv.request.onRequestCommit(r -> committed.set(true));
+      mrrv.request.onRequestCommit(
+          r -> {
+            committed.set(true);
+            if (probeId != null) {
+              System.out.println(
+                  "SOLRJ_PROBE event=commit id=" + probeId + " ns=" + System.nanoTime());
+            }
+          });
       try {
         req = sendRequest(mrrv, listener);
       } catch (IOException e) {
@@ -514,6 +524,17 @@ public class HttpJettySolrClient extends HttpSolrClient {
         // pooled connection was already closed.
         abortCause = e;
         req = mrrv.request;
+        if (probeId != null) {
+          System.out.println(
+              "SOLRJ_PROBE event=send_failure id="
+                  + probeId
+                  + " ns="
+                  + System.nanoTime()
+                  + " committed="
+                  + committed.get()
+                  + " cause="
+                  + e);
+        }
         throw committed.get()
             ? new SolrServerException("IOException occurred when talking to server at: " + url, e)
             : new SolrServerException(
@@ -534,6 +555,17 @@ public class HttpJettySolrClient extends HttpSolrClient {
           "Timeout occurred while waiting response from server at: " + url, e);
     } catch (ExecutionException e) {
       Throwable cause = e.getCause();
+      if (probeId != null) {
+        System.out.println(
+            "SOLRJ_PROBE event=execution_failure id="
+                + probeId
+                + " ns="
+                + System.nanoTime()
+                + " committed="
+                + committed.get()
+                + " cause="
+                + cause);
+      }
       abortCause = cause;
       if (cause instanceof ConnectException) {
         throw new SolrServerException("Server refused connection at: " + url, cause);
@@ -552,6 +584,17 @@ public class HttpJettySolrClient extends HttpSolrClient {
     } catch (IllegalStateException e) {
       // Jetty HTTP/2 throws IllegalStateException ("session closed") when the connection is lost.
       abortCause = e;
+      if (probeId != null) {
+        System.out.println(
+            "SOLRJ_PROBE event=illegal_state id="
+                + probeId
+                + " ns="
+                + System.nanoTime()
+                + " committed="
+                + committed.get()
+                + " cause="
+                + e);
+      }
       throw committed.get()
           ? new SolrServerException("Connection lost at: " + url, new IOException(e))
           : new SolrServerException(
@@ -560,6 +603,15 @@ public class HttpJettySolrClient extends HttpSolrClient {
       abortCause = sse;
       throw sse;
     } finally {
+      if (probeId != null) {
+        System.out.println(
+            "SOLRJ_PROBE event=finish id="
+                + probeId
+                + " ns="
+                + System.nanoTime()
+                + " committed="
+                + committed.get());
+      }
       if (abortCause != null && req != null) {
         req.abort(abortCause);
       }
