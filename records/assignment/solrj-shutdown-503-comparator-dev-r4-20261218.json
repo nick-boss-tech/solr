@@ -1,0 +1,21 @@
+{
+  "author_host": "windows-codex",
+  "base": "5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3",
+  "created_utc": "2026-12-18T23:31:51Z",
+  "id": "solrj-shutdown-503-comparator-dev-r4-20261218",
+  "notes": "Claim first and check current Linux receipts. The existing testFirstRouteUnavailableStopsBeforeEitherShard throws a one-shot SolrException at the Cloud/LB boundary; it does not produce HTTP 503 or initiate shutdown. Keep that distinction. Inspect merged upstream PR 5315 and existing lifecycle fixtures, then design an isolated, bounded test that observes an actual server-generated 503 during graceful shutdown, preserves request and replica order and direct per-shard counters, and compares a first split-route failure against an isolated recoverable update. Avoid relying on fixed sleeps, absent documents as proof of no delivery, test-side retry or uncontrolled leader election. Verify true shutdown and the actual HTTP response before attributing outcomes. Record whether a deterministic fixture is practical and any impact from upstream PR 4829. Develop on a separate test-only branch; no changes to the pinned candidate, no upstream writes or Windows Gradle. If this cannot be made deterministic, report the concrete obstacle rather than labeling an injected 503 as shutdown coverage. Hand off a separate exact-head Linux gate when source is ready.",
+  "origin": "solrj-replica-failover-dev-r3-20261218",
+  "phase": "Actual graceful shutdown comparator",
+  "source": {
+    "branch": "solrj-replica-failover-tests-r3",
+    "head": "a9153570d1f7351a566b6bbf3f0626274f65a673",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Build a deterministic real-shutdown HTTP 503 comparator for split and isolated updates",
+  "tags": [
+    "solrj",
+    "solrcloud",
+    "test-development"
+  ],
+  "type": "assignment"
+}
