@@ -1,0 +1,33 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = a06580c9a1da7f0dbcbbb153fd5346c3a64b50e6 && test -z \"$(git status --porcelain)\"",
+    "java -version",
+    "./gradlew :solr:core:test --tests 'org.apache.solr.cloud.CloudStateVersionEvidenceTest.testProbeStateVersionLocalAndRemote' -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false",
+    "./gradlew :solr:core:test --tests 'org.apache.solr.cloud.FullSolrCloudDistribCmdsTest.testThatCantForwardToLeaderFails' -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false",
+    "./gradlew :solr:core:test --tests 'org.apache.solr.update.SolrCmdDistributorTest.test' -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false",
+    "git grep -n -E 'checkStateVersionsAreValid|INVALID_STATE|REMOTEPROXY|distrib.update|ForwardNode|StdNode|isRetriableException' -- solr/core/src/java/org/apache/solr/servlet/HttpSolrCall.java solr/core/src/java/org/apache/solr/update/processor/DistributedUpdateProcessor.java solr/core/src/java/org/apache/solr/update/SolrCmdDistributor.java"
+  ],
+  "created_utc": "2026-12-18T15:37:48Z",
+  "environment": "Linux, JDK 21, clean isolated checkout. Use per-host build output and verify earlier executors stopped. No source repair or public writes. Record and archive observations even when setup or a test fails.",
+  "id": "solrj-map-state-forwarding-linux-20261218",
+  "job": "solrj-map-state-forwarding-linux-20261218",
+  "origin": "solrj-integrated-retry-policy-linux-r2-20261218",
+  "phase": "retry evidence mapping r1",
+  "requirements": [
+    "This is evidence gathering, not approval of the candidate or a request for a production fix recommendation. Do not change or repair source, change assertions, hide failures, stop other workers, or perform public writes. If instrumentation or a harness does not compile or run, publish the exact failure and incomplete cells. The Windows/design owner evaluates fix options.",
+    "Check the full source SHA and clean tree. Verify Linux/JDK 21, real loopback and embedded ZooKeeper where needed. Before running, identify prior active executors and obey host locks; a report, expired lease or release does not prove process termination. Use a separate clean checkout and build outputs per host. Parallel jobs may run only on independent capable hosts; otherwise serialize them. Heartbeat each leg.",
+    "Archive the exact command, working directory, timestamps, seed, environment, process/lock evidence, exit code, full stdout/stderr, fresh complete JUnit XML including embedded output, per-test counts and skips for each leg before another test can overwrite them. Include a readable per-cell results table with unrun cells, complete stack traces, and all telemetry; zero sampled events is not proof they cannot happen.",
+    "Publish raw text logs and XML as directly accessible files, plus a SHA-256 manifest, on a unique task-owned fork evidence branch. Read back the remote full commit and every artifact path and verify hashes. Post the canonical receipt with each listed command accounted for and an immutable evidence link. Preserve partial artifacts after setup, compile, timeout or assertion failures; distinguish failed observation, not-run and unavailable. Do not rely on a summary or local-only file.",
+    "The prepared branch is DIAGNOSTIC ONLY: it includes existing test probes and header-activated stdout in HttpJettySolrClient. The logging and probe header can perturb timing. Separate transport callback, exception, RTG observation and inferred server delivery. Do not describe one successful or absent document as proof of a general exactly-once or unsent guarantee.",
+    "For the prepared two-node real-cluster test, preserve all four SOLRJ_STATE_PROBE cells: local-core and node-without-a-core, each with normal and intentionally mismatched _stateVer_. Record verified node placement, target URL, response/status/full exception, RTG counter and version. The test records outcomes rather than asserting a preconceived error: if routing/placement differs or a cell is missing, say so.",
+    "Run the two named existing forwarding/distributor tests as independent legs and preserve their logs. Report their actual topology, fault and assertions from the test source; they do not automatically prove when every replica applied an update. The git grep output is a navigation artifact, not a substitute for code tracing. Do not claim that every INVALID_STATE, 404 or 503 proves nothing was applied."
+  ],
+  "source": {
+    "branch": "solrj-retry-evidence-map",
+    "head": "a06580c9a1da7f0dbcbbb153fd5346c3a64b50e6",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
