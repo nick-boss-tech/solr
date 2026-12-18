@@ -178,7 +178,28 @@ listeners through the existing factory and does not change product code.
 
 The [transport assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-transport-outcomes-linux-r1-20261218.json)
 requests exact-head Linux tests, a five-iteration repeat, raw event timelines,
-fresh XML and output files. These tests have not yet been compiled or run.
+fresh XML and output files. At assignment time, the tests had not been compiled
+or run; the compile failure and repair are recorded below.
 They use a standalone Solr server and an injected TCP gate; they do not on their
 own reproduce the original immediate-close race or prove a general HTTP/2
 delivery rule. The assignment calls for serialization with the earlier job.
+
+### Transport gate compile failure and repair
+
+The [r1 report](https://github.com/nick-boss-tech/solr/blob/d1ed3b78ff9692ee2893dac45a214c3a72bd13cc/records/report/solrj-transport-outcomes-linux-r1-20261218.json)
+records a compilation failure and says the repeat was not run. The
+[archived raw log](https://github.com/nick-boss-tech/solr/blob/8479fe71bf95aecaa19f83c26049abd7381791f8/gate-evidence-20261218/transport-1.log)
+has SHA-256 `4a10059b1ce8fb5835d605de4b807bd77ae2ce0bf5c17d325e74fd2e2022c250`,
+verified against the manifest. It shows **two** `-Xlint:try` warnings at lines
+138 and 182 for explicit `close()` on a try-with-resources variable; `-Werror`
+stopped `compileTestJava`. No delivery test ran, so there is no new evidence
+about Jetty's behavior. At the checked board snapshot, these were reports, not
+canonical receipt records.
+
+Test-only repair `06dba5fd9e191f476f6e5078d21ef096d83d8d15` uses a named
+`cutNetwork()` operation at both intentional fault sites; the proxy's
+automatic `close()` calls that same operation for cleanup. The replacement
+[r2 assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-transport-outcomes-linux-r2-20261218.json)
+pins the new head and requires the r1 executor and host locks to be checked
+before running. The repair has not yet compiled or run on Linux. No conclusions
+about delivery or the production candidate follow from the compiler result.
