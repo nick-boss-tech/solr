@@ -398,7 +398,12 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
   private static int counter(HttpJettySolrClient client, String id) throws Exception {
     SolrDocument doc = client.getById(DEFAULT_TEST_COLLECTION_NAME, id);
     assertNotNull(doc);
-    return ((Number) doc.getFieldValue("counter_i")).intValue();
+    var values = doc.getFieldValues("counter_i");
+    assertNotNull(values);
+    assertEquals("Expected exactly one counter value", 1, values.size());
+    Object value = values.iterator().next();
+    assertTrue("Expected a numeric counter: " + value, value instanceof Number);
+    return ((Number) value).intValue();
   }
 
   @Test
