@@ -1,0 +1,246 @@
+diff --git a/solr/bin/solr b/solr/bin/solr
+index 5b6874fcc08f..50167a5ff4de 100755
+--- a/solr/bin/solr
++++ b/solr/bin/solr
+@@ -513,18 +513,56 @@ function run_tool() {
+   return $?
+ } # end run_tool function
+ 
++# Writes a thread dump of the Solr process on $SOLR_PORT_LISTEN to the logs directory, showing what
++# a node that never came up is stuck on.
++function dump_solr_threads() {
++  local stuck_pid dump_file
++  stuck_pid=$(solr_pid_by_ps "$SOLR_PORT_LISTEN" | head -1)
++  dump_file="$SOLR_LOGS_DIR/solr-$SOLR_PORT_LISTEN-threaddump.log"
++  [ -n "$stuck_pid" ] || return 1
++  if [ -n "${JSTACK:-}" ] && "$JSTACK" "$stuck_pid" > "$dump_file" 2>&1; then
++    return 0
++  elif [ -n "${JATTACH:-}" ] && "$JATTACH" "$stuck_pid" threaddump > "$dump_file" 2>&1; then
++    return 0
++  fi
++  return 1
++} # end dump_solr_threads function
++
+ # Wait for the node on $SOLR_PORT_LISTEN to answer, as bin/solr.cmd does. Jetty binds its
+ # connectors before the Solr webapp starts, so a listening port is no proof of readiness.
+ function wait_for_solr_ready() {
+-  local status_output
++  local status_output dump_timer
++  # The status check can itself block on a node that is still initializing, well past the wait,
++  # so dump the node's threads when the wait runs out rather than when the check returns. The
++  # timer holds no output stream open (a caller reading ours would wait for it) and takes its
++  # sleep down with it when cancelled.
++  (
++    trap 'kill "$timer_sleep" 2>/dev/null; exit 0' TERM
++    sleep "$SOLR_START_WAIT" &
++    timer_sleep=$!
++    wait "$timer_sleep" && dump_solr_threads
++  ) >/dev/null 2>&1 &
++  dump_timer=$!
+   if status_output=$(run_tool status -p "$SOLR_PORT_LISTEN" --max-wait-secs "$SOLR_START_WAIT" 2>&1); then
++    kill "$dump_timer" 2>/dev/null
++    wait "$dump_timer" 2>/dev/null
+     return 0
+   fi
++  if kill "$dump_timer" 2>/dev/null; then
++    # Gave up before the wait ran out; dump now.
++    wait "$dump_timer" 2>/dev/null
++    dump_solr_threads
++  else
++    wait "$dump_timer" 2>/dev/null
++  fi
+   echo -e "Still not seeing Solr running on port $SOLR_PORT_LISTEN after $SOLR_START_WAIT seconds!"
+   if $verbose ; then
+     echo "$status_output"
+   fi
+   tail -30 "$SOLR_LOGS_DIR/solr.log"
++  if [ -f "$SOLR_LOGS_DIR/solr-$SOLR_PORT_LISTEN-threaddump.log" ]; then
++    echo "Thread dump of the Solr process written to $SOLR_LOGS_DIR/solr-$SOLR_PORT_LISTEN-threaddump.log"
++  fi
+   return 1
+ } # end wait_for_solr_ready function
+ 
+@@ -803,7 +841,7 @@ if [ $# -gt 0 ]; then
+               exit 1
+             fi
+             SOLR_HOST_ADVERTISE="$2"
+-            PASS_TO_RUN_EXAMPLE+=("--solr.host.advertise" "$SOLR_HOST_ADVERTISE")
++            PASS_TO_RUN_EXAMPLE+=("--host" "$SOLR_HOST_ADVERTISE")
+             shift 2
+         ;;
+         -m|--memory)
+@@ -951,7 +989,7 @@ fi
+ if $verbose ; then
+   echo "Using Solr root directory: $SOLR_TIP"
+   echo "Using Java: $JAVA"
+-  "$JAVA" -version
++  echo "$JAVA_VER"
+ fi
+ 
+ # Check for deprecated SOLR_JETTY_HOST and show warning
+diff --git a/solr/bin/solr.cmd b/solr/bin/solr.cmd
+index a0949cc7e1da..e413578c8ad8 100755
+--- a/solr/bin/solr.cmd
++++ b/solr/bin/solr.cmd
+@@ -947,17 +947,7 @@ IF "%EMPTY_ADDL_JVM_ARGS%"=="true" (
+   goto err
+ )
+ 
+-@REM determine if -server flag is supported by current JVM
+-"%JAVA%" -server -version > nul 2>&1
+-IF ERRORLEVEL 1 (
+-  set IS_JDK=false
+-  set "SERVEROPT="
+-  @echo WARNING: You are using a JRE without support for -server option. Please upgrade to latest JDK for best performance
+-  @echo.
+-) ELSE (
+-  set IS_JDK=true
+-  set "SERVEROPT=-server"
+-)
++set "SERVEROPT=-server"
+ 
+ IF NOT "%ZK_HOST%"=="" set SOLR_MODE=solrcloud
+ IF "%SOLR_MODE%"=="" set SOLR_MODE=solrcloud
+@@ -1252,8 +1242,6 @@ exit /b 1
+ REM Tests what Java we have and sets some global variables
+ :resolve_java_info
+ 
+-CALL :resolve_java_vendor
+-
+ set JAVA_MAJOR_VERSION=0
+ set JAVA_VERSION_INFO=
+ 
+@@ -1273,15 +1261,6 @@ FOR /f "usebackq tokens=3" %%a IN (`^""%JAVA%" -version 2^>^&1 ^| findstr "versi
+ )
+ GOTO :eof
+ 
+-REM Set which JVM vendor we have
+-:resolve_java_vendor
+-REM OpenJ9 was previously known as IBM J9, this will match both
+-"%JAVA%" -version 2>&1 | findstr /i /C:"IBM J9" /C:"OpenJ9" > nul
+-if %ERRORLEVEL% == 1 ( set "JAVA_VENDOR=Oracle" ) else ( set "JAVA_VENDOR=OpenJ9" )
+-
+-set JAVA_VENDOR_OUT=
+-GOTO :eof
+-
+ REM Safe echo which does not mess with () in strings
+ :safe_echo
+ set "eout=%1"
+diff --git a/solr/core/src/java/org/apache/solr/cli/StatusTool.java b/solr/core/src/java/org/apache/solr/cli/StatusTool.java
+index 155f9b172231..27d84646dcc5 100644
+--- a/solr/core/src/java/org/apache/solr/cli/StatusTool.java
++++ b/solr/core/src/java/org/apache/solr/cli/StatusTool.java
+@@ -372,6 +372,7 @@ public Map<String, Object> waitToSeeSolrUp(String pidUrl) throws Exception {
+   public Map<String, Object> waitToSeeSolrUp(
+       String pidUrl, String credentials, long maxWait, TimeUnit unit) throws Exception {
+     long timeout = System.nanoTime() + TimeUnit.NANOSECONDS.convert(maxWait, unit);
++    Exception lastFailure = null;
+     while (System.nanoTime() < timeout) {
+ 
+       try {
+@@ -380,6 +381,7 @@ public Map<String, Object> waitToSeeSolrUp(
+         if (CLIUtils.exceptionIsAuthRelated(exc)) {
+           throw exc;
+         }
++        lastFailure = exc;
+         try {
+           Thread.sleep(2000L);
+         } catch (InterruptedException interrupted) {
+@@ -387,12 +389,35 @@ public Map<String, Object> waitToSeeSolrUp(
+         }
+       }
+     }
+-    throw new TimeoutException(
+-        "Did not see Solr at "
+-            + solrUrl
+-            + " come online within "
+-            + TimeUnit.SECONDS.convert(maxWait, unit)
+-            + " seconds!");
++    TimeoutException timedOut =
++        new TimeoutException(
++            "Did not see Solr at "
++                + pidUrl
++                + " come online within "
++                + TimeUnit.SECONDS.convert(maxWait, unit)
++                + " seconds!"
++                + (lastFailure != null ? " Last error: " + describe(lastFailure) : ""));
++    timedOut.initCause(lastFailure);
++    throw timedOut;
++  }
++
++  /**
++   * An exception and its causes on one line, e.g. "IOException: ... caused by ConnectException".
++   */
++  private static String describe(Throwable failure) {
++    StringBuilder text = new StringBuilder();
++    // Bounded, in case a cause chain loops back on itself.
++    int depth = 0;
++    for (Throwable t = failure; t != null && depth < 10; t = t.getCause(), depth++) {
++      if (text.length() > 0) {
++        text.append(" caused by ");
++      }
++      text.append(t.getClass().getSimpleName());
++      if (t.getMessage() != null) {
++        text.append(": ").append(t.getMessage());
++      }
++    }
++    return text.toString();
+   }
+ 
+   public Map<String, Object> getStatus(String pidUrl) throws Exception {
+diff --git a/solr/core/src/java/org/apache/solr/cloud/ZkController.java b/solr/core/src/java/org/apache/solr/cloud/ZkController.java
+index 393d61f34297..17246dac53c9 100644
+--- a/solr/core/src/java/org/apache/solr/cloud/ZkController.java
++++ b/solr/core/src/java/org/apache/solr/cloud/ZkController.java
+@@ -1223,8 +1223,13 @@ void checkForExistingEphemeralNode() throws KeeperException, InterruptedExceptio
+     }
+ 
+     // A single overall deadline, shared by all of the znodes
+-    final long deadlineNanos =
+-        System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(zkClient.getZkSessionTimeout() * 2L);
++    final long waitMs = zkClient.getZkSessionTimeout() * 2L;
++    final long waitSeconds = TimeUnit.MILLISECONDS.toSeconds(waitMs);
++    log.info(
++        "Waiting up to {}s for the ZooKeeper session of a previous run of this node to expire: {}",
++        waitSeconds,
++        watchedPaths);
++    final long deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(waitMs);
+     for (int i = 0; i < latches.size(); i++) {
+       long remainingNanos = deadlineNanos - System.nanoTime();
+       if (!latches.get(i).await(Math.max(remainingNanos, 0), TimeUnit.NANOSECONDS)) {
+diff --git a/solr/core/src/test/org/apache/solr/cli/StatusToolTest.java b/solr/core/src/test/org/apache/solr/cli/StatusToolTest.java
+index b01973f83195..320381281de9 100644
+--- a/solr/core/src/test/org/apache/solr/cli/StatusToolTest.java
++++ b/solr/core/src/test/org/apache/solr/cli/StatusToolTest.java
+@@ -17,7 +17,10 @@
+ package org.apache.solr.cli;
+ 
+ import java.io.Reader;
++import java.net.ServerSocket;
+ import java.util.Map;
++import java.util.concurrent.TimeUnit;
++import java.util.concurrent.TimeoutException;
+ import org.apache.solr.cloud.SolrCloudTestCase;
+ import org.apache.solr.common.util.Utils;
+ import org.apache.solr.embedded.JettySolrRunner;
+@@ -53,4 +56,20 @@ public void testSolrUrlStatus() throws Exception {
+     assertTrue(obj.containsKey("uptime"));
+     assertTrue(obj.containsKey("memory"));
+   }
++
++  /** A timed-out wait names the URL it polled and why the last attempt failed. */
++  @Test
++  public void testWaitTimeoutReportsLastFailure() throws Exception {
++    String url;
++    try (ServerSocket closed = new ServerSocket(0)) {
++      url = "http://127.0.0.1:" + closed.getLocalPort() + "/solr";
++    }
++    StatusTool tool = new StatusTool(new CLITestHelper.TestingRuntime(true));
++    TimeoutException timedOut =
++        expectThrows(
++            TimeoutException.class, () -> tool.waitToSeeSolrUp(url, null, 1, TimeUnit.SECONDS));
++    assertTrue(timedOut.getMessage(), timedOut.getMessage().contains(url));
++    assertTrue(timedOut.getMessage(), timedOut.getMessage().contains("Last error: "));
++    assertNotNull(timedOut.getCause());
++  }
+ }

@@ -1,0 +1,32 @@
+https://issues.apache.org/jira/browse/SOLR-18094
+
+🤖 Split out of #2391 to make that PR smaller. These came out of debugging CI nodes that never came up.
+
+# Description
+
+When `bin/solr start` gives up on a node, there's little to go on: the timeout message doesn't say what was being polled or what went wrong, and nothing records what the node was stuck on. Along the way, two smaller script problems turned up.
+
+# Solution
+
+- **Thread dump on start timeout (`bin/solr`):** if a node isn't up within `SOLR_START_WAIT`, its threads are dumped (via `jstack` or `jattach`) to `solr-<port>-threaddump.log` in the logs directory, and the path is printed. The dump runs from a timer, because the status check itself can block on a node that's still initializing. The timer holds no output stream open, so a caller reading `bin/solr`'s output isn't kept waiting.
+- **Timeout message (`StatusTool`):** "Did not see Solr at … come online" now names the URL actually polled and appends `Last error: …` with the exception chain on one line. It also sets the exception's cause.
+- **Startup log (`ZkController`):** logs how long a restarting node will wait for its previous ZooKeeper session to expire, which otherwise looks like a hang.
+- **`-e` with `--host` (`bin/solr`):** the script passed `--solr.host.advertise` to `run_example`, which doesn't accept that option. It now passes `--host`.
+- **Fewer Java probes:**
+  - `bin\solr.cmd` ran `java -version` twice per command; one call only set `JAVA_VENDOR`, which nothing reads. `solr start` also ran `java -server -version`, although every supported JVM accepts `-server` (`bin/solr` already passes it unconditionally). Both are removed.
+  - `bin/solr --verbose` prints the version output it already captured instead of running `java -version` again.
+
+# Tests
+
+- New `StatusToolTest.testWaitTimeoutReportsLastFailure`.
+- CATS `StartSolrTest`, `ExampleTest`, `StatusTest` and `SecureExampleTest` pass locally (macOS/bash). The `solr.cmd` changes were exercised by Windows CATS on #2391's branch, which passed.
+- `./gradlew check -x test -Pvalidation.errorprone=true` passes; no new shellcheck warnings.
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_018RwsEiU2Qp9kPzoyRoXSkh
