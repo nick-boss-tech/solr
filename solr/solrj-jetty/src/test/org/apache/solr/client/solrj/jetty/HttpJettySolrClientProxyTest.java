@@ -184,7 +184,7 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
     String id = "retry-map-semantics";
     try (HttpJettySolrClient client =
         new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
-      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+      client.add(DEFAULT_TEST_COLLECTION_NAME, counterDocument(id, 0));
       UpdateRequest increment = new UpdateRequest().add(atomic(id, "inc", 1));
       client.request(increment, DEFAULT_TEST_COLLECTION_NAME);
       client.request(increment, DEFAULT_TEST_COLLECTION_NAME);
@@ -199,7 +199,7 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
       assertEquals(3, afterSetReplay);
 
       client.deleteById(DEFAULT_TEST_COLLECTION_NAME, id);
-      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 9));
+      client.add(DEFAULT_TEST_COLLECTION_NAME, counterDocument(id, 9));
       client.deleteById(DEFAULT_TEST_COLLECTION_NAME, id);
       boolean presentAfterDeleteReplay = client.getById(DEFAULT_TEST_COLLECTION_NAME, id) != null;
       assertFalse(presentAfterDeleteReplay);
@@ -218,7 +218,7 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
     String id = "retry-map-versioned";
     try (HttpJettySolrClient client =
         new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
-      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+      client.add(DEFAULT_TEST_COLLECTION_NAME, counterDocument(id, 0));
       SolrDocument before = client.getById(DEFAULT_TEST_COLLECTION_NAME, id);
       Object version = before.getFieldValue("_version_");
       assertTrue(version instanceof Number);
@@ -245,7 +245,7 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
     String id = "retry-map-version-exists";
     try (HttpJettySolrClient client =
         new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
-      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+      client.add(DEFAULT_TEST_COLLECTION_NAME, counterDocument(id, 0));
       SolrInputDocument doc = atomic(id, "inc", 1);
       doc.setField("_version_", 1L);
       UpdateRequest request = new UpdateRequest().add(doc);
@@ -263,7 +263,7 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
     String id = "retry-map-version-zero";
     try (HttpJettySolrClient client =
         new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
-      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+      client.add(DEFAULT_TEST_COLLECTION_NAME, counterDocument(id, 0));
       SolrInputDocument doc = atomic(id, "inc", 1);
       doc.setField("_version_", 0L);
       UpdateRequest request = new UpdateRequest().add(doc);
@@ -283,7 +283,7 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
     try (HttpJettySolrClient client =
         new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
       client.deleteById(DEFAULT_TEST_COLLECTION_NAME, id);
-      SolrInputDocument doc = new SolrInputDocument("id", id, "counter_i", 3);
+      SolrInputDocument doc = counterDocument(id, 3);
       doc.setField("_version_", -1L);
       UpdateRequest request = new UpdateRequest().add(doc);
       client.request(request, DEFAULT_TEST_COLLECTION_NAME);
@@ -306,7 +306,7 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
     String id = "retry-map-version-suppressed";
     try (HttpJettySolrClient client =
         new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
-      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+      client.add(DEFAULT_TEST_COLLECTION_NAME, counterDocument(id, 0));
       Object version = client.getById(DEFAULT_TEST_COLLECTION_NAME, id).getFieldValue("_version_");
       assertTrue(version instanceof Number);
       SolrInputDocument doc = atomic(id, "inc", 1);
@@ -340,7 +340,7 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
                 .withIdleTimeout(30, TimeUnit.SECONDS)
                 .build()) {
       try {
-        reader.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+        reader.add(DEFAULT_TEST_COLLECTION_NAME, counterDocument(id, 0));
         UpdateRequest warm = new UpdateRequest().add("id", id + "-warm");
         warm.addHeader("X-Solr-Probe-Id", id + "-warm");
         client.request(warm, DEFAULT_TEST_COLLECTION_NAME);
@@ -392,6 +392,12 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
   private static SolrInputDocument atomic(String id, String operation, int value) {
     SolrInputDocument doc = new SolrInputDocument("id", id);
     doc.addField("counter_i", Map.of(operation, value));
+    return doc;
+  }
+
+  private static SolrInputDocument counterDocument(String id, int value) {
+    SolrInputDocument doc = new SolrInputDocument("id", id);
+    doc.addField("counter_i", value);
     return doc;
   }
 
