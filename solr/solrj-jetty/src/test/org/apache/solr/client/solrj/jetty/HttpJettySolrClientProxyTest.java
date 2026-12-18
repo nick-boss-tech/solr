@@ -241,6 +241,91 @@ public class HttpJettySolrClientProxyTest extends SolrTestCaseJ4 {
   }
 
   @Test
+  public void testProbeExistenceVersionIncrementReplay() throws Exception {
+    String id = "retry-map-version-exists";
+    try (HttpJettySolrClient client =
+        new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
+      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+      SolrInputDocument doc = atomic(id, "inc", 1);
+      doc.setField("_version_", 1L);
+      UpdateRequest request = new UpdateRequest().add(doc);
+      client.request(request, DEFAULT_TEST_COLLECTION_NAME);
+      client.request(request, DEFAULT_TEST_COLLECTION_NAME);
+      int finalCounter = counter(client, id);
+      System.out.println(
+          "SOLRJ_VERSION_PROBE condition=exists version=1 attempts=2 counter=" + finalCounter);
+      assertEquals(2, finalCounter);
+    }
+  }
+
+  @Test
+  public void testProbeNoConstraintIncrementReplay() throws Exception {
+    String id = "retry-map-version-zero";
+    try (HttpJettySolrClient client =
+        new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
+      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+      SolrInputDocument doc = atomic(id, "inc", 1);
+      doc.setField("_version_", 0L);
+      UpdateRequest request = new UpdateRequest().add(doc);
+      client.request(request, DEFAULT_TEST_COLLECTION_NAME);
+      client.request(request, DEFAULT_TEST_COLLECTION_NAME);
+      int finalCounter = counter(client, id);
+      System.out.println(
+          "SOLRJ_VERSION_PROBE condition=unconditional version=0 attempts=2 counter="
+              + finalCounter);
+      assertEquals(2, finalCounter);
+    }
+  }
+
+  @Test
+  public void testProbeCreateIfAbsentVersionReplay() throws Exception {
+    String id = "retry-map-version-absent";
+    try (HttpJettySolrClient client =
+        new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
+      client.deleteById(DEFAULT_TEST_COLLECTION_NAME, id);
+      SolrInputDocument doc = new SolrInputDocument("id", id, "counter_i", 3);
+      doc.setField("_version_", -1L);
+      UpdateRequest request = new UpdateRequest().add(doc);
+      client.request(request, DEFAULT_TEST_COLLECTION_NAME);
+      SolrException conflict =
+          expectThrows(
+              SolrException.class, () -> client.request(request, DEFAULT_TEST_COLLECTION_NAME));
+      int finalCounter = counter(client, id);
+      System.out.println(
+          "SOLRJ_VERSION_PROBE condition=absent version=-1 attempts=2 status="
+              + conflict.code()
+              + " counter="
+              + finalCounter);
+      assertEquals(409, conflict.code());
+      assertEquals(3, finalCounter);
+    }
+  }
+
+  @Test
+  public void testProbeExactVersionWithSuppressedConflict() throws Exception {
+    String id = "retry-map-version-suppressed";
+    try (HttpJettySolrClient client =
+        new HttpJettySolrClient.Builder(solrTestRule.getBaseUrl()).build()) {
+      client.add(DEFAULT_TEST_COLLECTION_NAME, new SolrInputDocument("id", id, "counter_i", 0));
+      Object version = client.getById(DEFAULT_TEST_COLLECTION_NAME, id).getFieldValue("_version_");
+      assertTrue(version instanceof Number);
+      SolrInputDocument doc = atomic(id, "inc", 1);
+      doc.setField("_version_", version);
+      UpdateRequest request = new UpdateRequest().add(doc);
+      request.setParam("failOnVersionConflicts", "false");
+      client.request(request, DEFAULT_TEST_COLLECTION_NAME);
+      Object replayResponse = client.request(request, DEFAULT_TEST_COLLECTION_NAME);
+      int finalCounter = counter(client, id);
+      System.out.println(
+          "SOLRJ_VERSION_PROBE condition=exact suppressed=true response="
+              + replayResponse
+              + " counter="
+              + finalCounter);
+      assertEquals(1, finalCounter);
+    }
+  }
+
+  @Test
   public void testProbeAppliedBeforeResponseLoss() throws Exception {
     String id = "retry-map-applied-before-response-loss";
     ExecutorService executor =
