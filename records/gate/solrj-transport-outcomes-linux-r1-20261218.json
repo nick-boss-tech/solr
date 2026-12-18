@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 79e7efff58e7980e177c7471971c55153f965b99 && test -z \"$(git status --porcelain)\"",
+    "git diff --stat 58394005b2cb595be3d4df1e22855ba4ccf7d476 HEAD && git diff --name-only 58394005b2cb595be3d4df1e22855ba4ccf7d476 HEAD",
+    "java -version",
+    "./gradlew :solr:solrj-jetty:test --tests 'org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest' -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=100",
+    "./gradlew :solr:solrj-jetty:test --tests 'org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest' -Ptests.seed=BB0CB6C97FF4741 -Ptests.ssl=false -Ptests.iters=5 -Ptests.maxfailures=100",
+    "git status --porcelain"
+  ],
+  "created_utc": "2026-12-18T17:31:00Z",
+  "environment": "Linux, JDK 21, embedded standalone Solr server, HTTP/2 cleartext and loopback sockets, SSL disabled. Check host locks and other executors, including the two-shard observation job, before starting. Serialize all Gradle invocations. A report or lease expiry does not prove a previous process stopped. Do not edit source or add exclusions.",
+  "id": "solrj-transport-outcomes-linux-r1-20261218",
+  "job": "solrj-transport-outcomes-linux-r1-20261218",
+  "phase": "controlled transport outcomes r1",
+  "requirements": [
+    "Preserve fresh complete stdout/stderr, exact commands, working directories, start/end times, exits, environment, seed and test counts and skips for every leg. For each test invocation separately save all JUnit XML and the Gradle test output files (including solr/solrj-jetty/build/test-results/test/outputs if present) before the next invocation overwrites them. Test prints may be absent from successful Gradle console output; do not treat a console success as a substitute for the DELIVERY_EVENT timeline.",
+    "Publish raw artifacts and SHA-256 manifest to a unique task-owned fork evidence branch; verify full remote SHA and paths. Post the canonical receipt with a leg corresponding to every command and a report with observed results. Preserve partial evidence on any failure. Missing evidence or skipped cells means inconclusive, not green. Heartbeat each leg. No source repair in the exact-head checkout.",
+    "Verify that the only test-only difference from base is HttpJettyDeliveryObservationTest.java. Run all three methods once, and then with tests.iters=5 under the other fixed seed. Report actual counts and per-iteration failures/skips. If the repeat property does not yield five instances of each method, report the actual behavior rather than inferring repetition. Do not run formatter or full build in this diagnostic.",
+    "For testUncutIncrementControl report response HTTP version, client result, event ordering and real-time-get counter. HTTP/2 and counter=1 are setup controls. If HTTP/2 is not negotiated, do not interpret the other case as HTTP/2 evidence.",
+    "For testAppliedIncrementThenResponseLost report warm negotiated HTTP version, proxy connection count, initial counter, queued/begin/commit/request-success/response-begin/completion timestamps, RTG=1 before cut, whether the future and response headers were held, exception and entire cause chain, presence or absence of RequestNotSentException, RTG before any replay, and counter after the explicit manual replay through the direct client. Identify whether ClosedChannelException appears; do not expect or require the same exception as the original race. Classify any setup timeout, escaped response, missing callback, changed connection count, or pre-observation assertion separately.",
+    "For testFreshConnectionRefusedBeforeSend report that a new client was used after the proxy listener closed, warm protocol, exception chain, ConnectException and RequestNotSentException markers, callback counts including committed headers, and RTG counter. ConnectException may be returned directly without the unsent marker. Do not assert that the control negotiated a protocol on a connection which never succeeded.",
+    "These are direct HttpJettySolrClient tests against one standalone server. The proxy holds server-to-client bytes and closes only after server application is observed; it does not parse HTTP/2 frames. A marked-unsent applied update would be a serious contradictory observation. An unmarked applied response loss demonstrates ambiguity for this experiment, not that every identical exception means the update was applied. No production fix, Cloud routing result, race frequency, or universal delivery guarantee follows."
+  ],
+  "source": {
+    "branch": "solrj-transport-outcomes",
+    "head": "79e7efff58e7980e177c7471971c55153f965b99",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
