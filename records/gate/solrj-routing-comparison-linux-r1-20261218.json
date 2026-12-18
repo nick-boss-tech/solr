@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "84ebe75e482516bfda9ef4a39fa09340e79086fe",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 1a8f3cdcd2afbc2ab7d019d0e89832838b69c09d && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest' -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30",
+    "./gradlew :solr:core:test --tests 'org.apache.solr.cloud.RecoveryRoutingObservationTest' -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T19:31:37Z",
+  "environment": "Linux, JDK 21, clean isolated checkout, real loopback networking; Cloud cases require embedded ZooKeeper and multiple local nodes.",
+  "id": "solrj-routing-comparison-linux-r1-20261218",
+  "job": "solrj-routing-comparison-linux-r1-20261218",
+  "origin": "solrj-partial-route-outcomes-dev-r1-20261218",
+  "phase": "independent diagnostic batch",
+  "requirements": [
+    "Compare to solrj-routing-diagnostics-linux-r1-20261218: the routed and recovery test blobs are respectively f47a2adf628724f2808deaa6aaa62f091db48bfc and af24c1fe72760a85438fe22b43eb4bd59701aa63 on both heads; verify and record hashes. The transport candidate is an independent contributor baseline, not this task production fix.",
+    "Run all 14 routed cases and eight declared recovery probes; record inherited methods separately, skips, exact failures, all attempts, route mapping, direct RTG and persisted values. Continue the recovery leg even if a routed safety assertion fails.",
+    "Distinguish expected safety assertion failures from fixture, compilation, environment and timeout failures; only the intended assertion after the expected applied write demonstrates that case. Distinguish injected LB errors from real proxy cuts and whether the follower was actually selected.",
+    "Before starting, verify exact git head and a clean isolated checkout, JDK 21, loopback capability, prior executors stopped and host build locks free. Serialize builds; claim and heartbeat at each leg. Record preflight, host, versions, exact commands, working directory, timestamps, exits, source status and head.",
+    "After every invocation and before the next, preserve fresh full stdout/stderr, per-test OUTPUT files and JUnit XML in a unique per-leg directory. Archive partial evidence even on failure, produce SHA-256 manifest, push to a task-owned fork evidence branch, verify the full remote commit and paths, and cite it in a per-command receipt and report. Explicitly list missing artifacts and unrun cases.",
+    "Never change source or assertions during a gate. A required source or formatter repair needs a newly pushed head and replacement gate. Report unexpected behavior rather than treating an infrastructure failure as a successful negative proof."
+  ],
+  "source": {
+    "branch": "solrj-routing-transport-comparison-r1",
+    "head": "1a8f3cdcd2afbc2ab7d019d0e89832838b69c09d",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
