@@ -1,0 +1,32 @@
+https://issues.apache.org/jira/browse/SOLR-18094
+
+🤖 Split out of #2391 to make that PR smaller. #2391's `-e cloud` uses this to wait for all of its nodes before creating the collection, so this should land first.
+
+# Description
+
+A script that starts several SolrCloud nodes has no CLI way to wait until all of them have joined the cluster. `bin/solr assert --cloud` only checks that one node runs in cloud mode.
+
+# Solution
+
+New `bin/solr assert --cloud-nodes N [--solr-url URL]`. It polls the cluster's live nodes (`ClusterApi.ListClusterNodes`) through `--solr-url` until at least N are live or `--timeout` runs out. It uses the configured local Solr URL (the `solr.url` property) when `--solr-url` is omitted.
+
+- An N below 1, or not a number, is an error.
+- On timeout it reports how many nodes were live, or the last connection error.
+- Authentication errors fail immediately instead of being retried.
+
+Implemented for both the picocli and the deprecated commons-cli parsers. The `solr-assert` reference page is regenerated, and there's a changelog entry.
+
+# Tests
+
+- `AssertToolTest`: 6 new cases covering success via `--solr-url`, too few live nodes, the default URL, the `solr.url` property, an endpoint that never answers, and N < 1 (15 tests pass).
+- CATS `AssertTest`: starts a second cloud node and checks `--cloud-nodes 1` and `2` against both nodes, including the failure exit code with `--exitcode`.
+- `checkCliDocsUpToDate` and `./gradlew check -x test -Pvalidation.errorprone=true` pass.
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_018RwsEiU2Qp9kPzoyRoXSkh

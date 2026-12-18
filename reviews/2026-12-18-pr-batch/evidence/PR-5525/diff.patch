@@ -1,0 +1,403 @@
+diff --git a/changelog/unreleased/SOLR-18094-assert-cloud-nodes.yml b/changelog/unreleased/SOLR-18094-assert-cloud-nodes.yml
+new file mode 100644
+index 000000000000..1256c5da3623
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18094-assert-cloud-nodes.yml
+@@ -0,0 +1,8 @@
++# See https://github.com/apache/solr/blob/main/dev-docs/changelog.adoc
++title: "bin/solr assert --cloud <url> --cloud-nodes N waits until at least N nodes are live in that SolrCloud cluster."
++type: added # added, changed, fixed, deprecated, removed, dependency_update, security, other
++authors:
++  - name: Eric Pugh
++links:
++  - name: SOLR-18094
++    url: https://issues.apache.org/jira/browse/SOLR-18094
+diff --git a/solr/core/src/java/org/apache/solr/cli/AssertTool.java b/solr/core/src/java/org/apache/solr/cli/AssertTool.java
+index c3027b82ed76..b49e2b8856a0 100644
+--- a/solr/core/src/java/org/apache/solr/cli/AssertTool.java
++++ b/solr/core/src/java/org/apache/solr/cli/AssertTool.java
+@@ -30,8 +30,12 @@
+ import org.apache.commons.cli.Options;
+ import org.apache.solr.client.solrj.SolrClient;
+ import org.apache.solr.client.solrj.SolrServerException;
++import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
++import org.apache.solr.client.solrj.request.ClusterApi;
+ import org.apache.solr.client.solrj.request.HealthCheckRequest;
+ import org.apache.solr.common.util.NamedList;
++import org.apache.solr.common.util.TimeSource;
++import org.apache.solr.util.TimeOut;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -51,7 +55,10 @@
+       "  bin/solr assert --started http://localhost:8983 --timeout 5000",
+       "",
+       "  # Assert we are not running as root",
+-      "  bin/solr assert --not-root"
++      "  bin/solr assert --not-root",
++      "",
++      "  # Assert at least 3 SolrCloud nodes are live before continuing",
++      "  bin/solr assert --cloud http://localhost:8983 --cloud-nodes 3 --timeout 60000"
+     })
+ public class AssertTool extends ToolBase {
+   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+@@ -200,6 +207,22 @@ public class AssertTool extends ToolBase {
+   private static final OptionGroup CLOUD_OPTION =
+       new OptionGroup().addOption(IS_CLOUD_OPTION).addOption(IS_NOT_CLOUD_OPTION);
+ 
++  /**
++   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
++   *     field.
++   */
++  @Deprecated
++  private static final Option CLOUD_NODES_OPTION =
++      Option.builder()
++          .desc(
++              "With --cloud, also asserts that at least <N> Solr nodes are live in that cluster."
++                  + " Default timeout is 1000ms.")
++          .longOpt("cloud-nodes")
++          .hasArg()
++          .type(Integer.class)
++          .argName("N")
++          .get();
++
+   /**
+    * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+    *     field.
+@@ -266,6 +289,12 @@ record CloudMode(String url) implements Assertion {}
+ 
+     /** Asserts that Solr on the given URL is NOT running in cloud mode. */
+     record NotCloudMode(String url) implements Assertion {}
++
++    /**
++     * {@code --cloud url --cloud-nodes N}: asserts that at least {@code expectedNodes} nodes are
++     * live in the SolrCloud cluster at {@code url}, which implies {@link CloudMode}.
++     */
++    record CloudNodes(String url, int expectedNodes) implements Assertion {}
+   }
+ 
+   /**
+@@ -361,6 +390,14 @@ static class CloudOptions {
+   @picocli.CommandLine.ArgGroup(exclusive = true, multiplicity = "0..1")
+   private CloudOptions cloudOptions;
+ 
++  @picocli.CommandLine.Option(
++      names = "--cloud-nodes",
++      paramLabel = "N",
++      description =
++          "With --cloud, also asserts that at least <N> Solr nodes are live in that cluster."
++              + " Default timeout is 1000ms.")
++  private Integer cloudNodesOpt;
++
+   @picocli.CommandLine.Option(
+       names = "--message",
+       paramLabel = "message",
+@@ -402,6 +439,7 @@ public Options getOptions() {
+         .addOption(SAME_USER_OPTION)
+         .addOptionGroup(DIRECTORY_OPTION)
+         .addOptionGroup(CLOUD_OPTION)
++        .addOption(CLOUD_NODES_OPTION)
+         .addOption(MESSAGE_OPTION)
+         .addOption(TIMEOUT_OPTION)
+         .addOption(EXIT_CODE_OPTION)
+@@ -474,7 +512,10 @@ protected int runAssert(CommandLine cli) throws Exception {
+     if (cli.hasOption(IS_NOT_RUNNING_ON_OPTION)) {
+       assertions.add(new Assertion.SolrNotRunning(cli.getOptionValue(IS_NOT_RUNNING_ON_OPTION)));
+     }
+-    if (cli.hasOption(IS_CLOUD_OPTION)) {
++    if (cli.hasOption(CLOUD_NODES_OPTION)) {
++      int expectedNodes = cli.getParsedOptionValue(CLOUD_NODES_OPTION);
++      assertions.add(new Assertion.CloudNodes(cli.getOptionValue(IS_CLOUD_OPTION), expectedNodes));
++    } else if (cli.hasOption(IS_CLOUD_OPTION)) {
+       assertions.add(new Assertion.CloudMode(cli.getOptionValue(IS_CLOUD_OPTION)));
+     }
+     if (cli.hasOption(IS_NOT_CLOUD_OPTION)) {
+@@ -517,6 +558,8 @@ int runAssert(AssertParams params) throws Exception {
+                 assertSolrRunningInCloudMode(CLIUtils.normalizeSolrUrl(url), credentials);
+             case Assertion.NotCloudMode(String url) ->
+                 assertSolrNotRunningInCloudMode(CLIUtils.normalizeSolrUrl(url), credentials);
++            case Assertion.CloudNodes(String url, int expectedNodes) ->
++                assertCloudNodes(url, expectedNodes, credentials);
+           };
+     }
+     return ret;
+@@ -609,6 +652,68 @@ public int assertSolrNotRunningInCloudMode(String url, String credentials) throw
+     return 0;
+   }
+ 
++  /**
++   * Polls the cluster's live nodes through the given Solr URL until at least {@code expectedNodes}
++   * are live, or {@link #timeoutMs} elapses.
++   */
++  public int assertCloudNodes(String url, int expectedNodes, String credentials) throws Exception {
++    if (url == null) {
++      return exitOrException("--cloud-nodes requires --cloud <url>");
++    }
++    if (expectedNodes < 1) {
++      return exitOrException("--cloud-nodes must be a positive integer");
++    }
++    url = CLIUtils.normalizeSolrUrl(url);
++    TimeOut timeout = new TimeOut(timeoutMs, TimeUnit.MILLISECONDS, TimeSource.NANO_TIME);
++    int numLiveNodes = 0;
++    Exception lastFailure = null;
++    // One connection pool for every poll; each poll gets a lightweight client whose request
++    // timeout shrinks to what is left, so an unresponsive endpoint cannot outlast --timeout.
++    try (var baseClient = (HttpJettySolrClient) CLIUtils.getSolrClient(url, credentials)) {
++      do {
++        long requestTimeoutMs = Math.max(1, timeout.timeLeft(TimeUnit.MILLISECONDS));
++        try (SolrClient solrClient =
++            new HttpJettySolrClient.Builder(baseClient.getBaseURL())
++                .withHttpClient(baseClient)
++                .withIdleTimeout(requestTimeoutMs, TimeUnit.MILLISECONDS)
++                .withRequestTimeout(requestTimeoutMs, TimeUnit.MILLISECONDS)
++                .build()) {
++          var response = new ClusterApi.ListClusterNodes().process(solrClient);
++          numLiveNodes = response.nodes != null ? response.nodes.size() : 0;
++          lastFailure = null;
++          if (numLiveNodes >= expectedNodes) {
++            return 0;
++          }
++        } catch (Exception exc) {
++          if (CLIUtils.exceptionIsAuthRelated(exc)) {
++            throw exc;
++          }
++          lastFailure = exc;
++        }
++        try {
++          timeout.sleep(Math.clamp(timeout.timeLeft(TimeUnit.MILLISECONDS), 0, 1000));
++        } catch (InterruptedException ie) {
++          Thread.currentThread().interrupt();
++          break;
++        }
++      } while (!timeout.hasTimedOut());
++    }
++    if (lastFailure != null) {
++      return exitOrException(
++          "Failed to check live nodes via Solr " + url + " due to: " + lastFailure);
++    }
++    return exitOrException(
++        "Only "
++            + numLiveNodes
++            + " of "
++            + expectedNodes
++            + " expected Solr nodes are live in the cluster at "
++            + url
++            + " after "
++            + TimeUnit.SECONDS.convert(timeoutMs, TimeUnit.MILLISECONDS)
++            + " seconds");
++  }
++
+   public int sameUser(String directory) throws Exception {
+     Path path = Path.of(directory);
+     if (Files.exists(path)) {
+@@ -715,8 +820,11 @@ public int callTool() throws Exception {
+     if (runningOptions != null && runningOptions.notStartedUrl != null) {
+       assertions.add(new Assertion.SolrNotRunning(runningOptions.notStartedUrl));
+     }
+-    if (cloudOptions != null && cloudOptions.cloudUrl != null) {
+-      assertions.add(new Assertion.CloudMode(cloudOptions.cloudUrl));
++    String cloudUrl = cloudOptions != null ? cloudOptions.cloudUrl : null;
++    if (cloudNodesOpt != null) {
++      assertions.add(new Assertion.CloudNodes(cloudUrl, cloudNodesOpt));
++    } else if (cloudUrl != null) {
++      assertions.add(new Assertion.CloudMode(cloudUrl));
+     }
+     if (cloudOptions != null && cloudOptions.notCloudUrl != null) {
+       assertions.add(new Assertion.NotCloudMode(cloudOptions.notCloudUrl));
+diff --git a/solr/core/src/test/org/apache/solr/cli/AssertToolTest.java b/solr/core/src/test/org/apache/solr/cli/AssertToolTest.java
+index 976a7e2d512f..57e921b7f060 100644
+--- a/solr/core/src/test/org/apache/solr/cli/AssertToolTest.java
++++ b/solr/core/src/test/org/apache/solr/cli/AssertToolTest.java
+@@ -16,18 +16,26 @@
+  */
+ package org.apache.solr.cli;
+ 
++import java.net.InetAddress;
+ import java.net.ServerSocket;
++import java.net.Socket;
+ import java.nio.file.Files;
+ import java.nio.file.Path;
+ import java.util.Set;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.TimeUnit;
+ import org.apache.solr.client.solrj.impl.CloudSolrClient;
+ import org.apache.solr.cloud.SolrCloudTestCase;
+ import org.apache.solr.common.cloud.ZkStateReader;
++import org.apache.solr.common.util.ExecutorUtil;
++import org.apache.solr.common.util.SolrNamedThreadFactory;
+ import org.apache.solr.common.util.SuppressForbidden;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+ 
+ public class AssertToolTest extends SolrCloudTestCase {
++  private static final long CLOUD_NODES_TIMEOUT_MS = 500;
++  private static final long CLOUD_NODES_TEST_DEADLINE_MS = CLOUD_NODES_TIMEOUT_MS * 10;
+ 
+   /** Runs the tool. Overridden by the picocli variant of this test. */
+   protected int runTool(String[] args, Class<? extends ToolBase> clazz) throws Exception {
+@@ -156,6 +164,78 @@ public void checksForTheAbsenceOfSolrOnIncorrectUrl() throws Exception {
+         numAssertionsFailed);
+   }
+ 
++  @Test
++  public void checksForLiveCloudNodes() throws Exception {
++    final String[] args =
++        new String[] {
++          "assert", "--exitcode", "--cloud", getRealSolrBaseUrl(), "--cloud-nodes", "1"
++        };
++
++    assertEquals(0, runTool(args, AssertTool.class));
++  }
++
++  @Test
++  public void failsWhenThereAreTooFewLiveCloudNodes() throws Exception {
++    final String[] args =
++        new String[] {
++          "assert",
++          "--exitcode",
++          "--cloud",
++          getRealSolrBaseUrl(),
++          "--cloud-nodes",
++          "2",
++          "--timeout",
++          "0"
++        };
++
++    assertEquals(1, runTool(args, AssertTool.class));
++  }
++
++  @Test
++  public void cloudNodesRequiresCloud() throws Exception {
++    final String[] args = new String[] {"assert", "--exitcode", "--cloud-nodes", "1"};
++
++    assertEquals(1, runTool(args, AssertTool.class));
++  }
++
++  @Test
++  public void timesOutWhenCloudNodeEndpointDoesNotRespond() throws Exception {
++    try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress());
++        ExecutorService executor =
++            ExecutorUtil.newMDCAwareSingleThreadExecutor(
++                new SolrNamedThreadFactory("cloud-nodes-assertion"))) {
++      server.setSoTimeout(Math.toIntExact(CLOUD_NODES_TEST_DEADLINE_MS));
++      final String[] args =
++          new String[] {
++            "assert",
++            "--exitcode",
++            "--cloud",
++            "http://localhost:" + server.getLocalPort(),
++            "--cloud-nodes",
++            "1",
++            "--timeout",
++            Long.toString(CLOUD_NODES_TIMEOUT_MS)
++          };
++      var assertion = executor.submit(() -> runTool(args, AssertTool.class));
++      try (Socket connection = server.accept()) {
++        connection.setSoTimeout(Math.toIntExact(CLOUD_NODES_TEST_DEADLINE_MS));
++        assertNotEquals(-1, connection.getInputStream().read());
++        assertEquals(1, (int) assertion.get(CLOUD_NODES_TEST_DEADLINE_MS, TimeUnit.MILLISECONDS));
++      }
++    }
++  }
++
++  @Test
++  public void rejectsNonPositiveCloudNodeCounts() throws Exception {
++    final String[] args =
++        new String[] {
++          "assert", "--exitcode", "--cloud", getRealSolrBaseUrl(), "--cloud-nodes", "0"
++        };
++
++    // Reported as a failed assertion, like any other, rather than an unexpected error.
++    assertEquals(1, runTool(args, AssertTool.class));
++  }
++
+   /** A URL on a local port where nothing is listening, so connecting fails immediately. */
+   private static String closedLocalPortUrl() throws Exception {
+     try (ServerSocket socket = new ServerSocket(0)) {
+diff --git a/solr/packaging/src/test/org/apache/solr/shell/AssertTest.java b/solr/packaging/src/test/org/apache/solr/shell/AssertTest.java
+index e64b4b878b1c..e6da33e86bb9 100644
+--- a/solr/packaging/src/test/org/apache/solr/shell/AssertTest.java
++++ b/solr/packaging/src/test/org/apache/solr/shell/AssertTest.java
+@@ -22,8 +22,8 @@
+ /**
+  * Port of {@code test_assert.bats}.
+  *
+- * <p>Each test starts its own node — one user-managed, one in cloud mode — and the harness stops it
+- * when the test ends.
++ * <p>Each test starts its own nodes — one user-managed, two in cloud mode — and the harness stops
++ * them when the test ends.
+  */
+ public class AssertTest extends SolrCatsTestCase {
+ 
+@@ -41,6 +41,11 @@ public void assertForNonCloudMode() {
+         .assertContains("ERROR: Solr is not running in cloud mode");
+ 
+     runFail("solr assert --cloud http://localhost:${SOLR_PORT} --exitcode");
++
++    runFail(
++            "solr assert --cloud http://localhost:${SOLR_PORT} --cloud-nodes 1 --timeout 0"
++                + " --exitcode")
++        .assertExitCode(1);
+   }
+ 
+   @Test
+@@ -56,5 +61,16 @@ public void assertForCloudMode() {
+         .assertContains("ERROR: Solr is not running in standalone mode");
+ 
+     runFail("solr assert --not-cloud http://localhost:${SOLR_PORT} --exitcode");
++
++    run("solr assert --cloud http://localhost:${SOLR_PORT} --cloud-nodes 1")
++        .assertNotContains("ERROR");
++    runFail(
++            "solr assert --cloud http://localhost:${SOLR_PORT} --cloud-nodes 2 --timeout 0"
++                + " --exitcode")
++        .assertExitCode(1);
++
++    run("solr start -z localhost:${ZK_PORT} -p ${SOLR2_PORT}");
++    run("solr assert --cloud http://localhost:${SOLR2_PORT} --cloud-nodes 2 --timeout 5000")
++        .assertNotContains("ERROR");
+   }
+ }
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-assert.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-assert.adoc
+index 6261be663d1b..65f46145efa6 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-assert.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cli/solr-assert.adoc
+@@ -22,15 +22,14 @@
+ = bin/solr assert
+ :page-toclevels: 2
+ 
+-
+ // tag::picocli-generated-man-section-synopsis[]
+ == Synopsis
+ 
+ ....
+-bin/solr assert [-hv] [--exitcode] [--message=message] [--same-user=directory]
+-                [--timeout=ms] [-u=<credentials>] [--root | --not-root]
+-                [--started=url | --not-started=url] [--exists=directory |
+-                --not-exists=directory] [--cloud=url | --not-cloud=url]
++bin/solr assert [-hv] [--exitcode] [--cloud-nodes=N] [--message=message]
++                [--same-user=directory] [--timeout=ms] [-u=<credentials>] [--root |
++                --not-root] [--started=url | --not-started=url] [--exists=directory
++                | --not-exists=directory] [--cloud=url | --not-cloud=url]
+ ....
+ 
+ // end::picocli-generated-man-section-synopsis[]
+@@ -48,6 +47,9 @@ Asserts various conditions and exits with an error code if there are failures, e
+ *--cloud*=_url_::
+   Asserts that Solr is running in cloud mode.  Also fails if Solr not running.  URL should be for root Solr path.
+ 
++*--cloud-nodes*=_N_::
++  With --cloud, also asserts that at least <N> Solr nodes are live in that cluster. Default timeout is 1000ms.
++
+ *--exists*=_directory_::
+   Asserts that directory <directory> exists.
+ 
+@@ -102,4 +104,8 @@ Asserts various conditions and exits with an error code if there are failures, e
+   # Assert we are not running as root
+   bin/solr assert --not-root
+ 
++[%hardbreaks]
++  # Assert at least 3 SolrCloud nodes are live before continuing
++  bin/solr assert --cloud http://localhost:8983 --cloud-nodes 3 --timeout 60000
++
+ // end::picocli-generated-man-section-footer[]
