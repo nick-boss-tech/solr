@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "58394005b2cb595be3d4df1e22855ba4ccf7d476",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 5922875c51906e964ef14fd1b4234292ce5a2489 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --tests 'org.apache.solr.cloud.CloudRoutedUpdateRetryTest' -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30",
+    "./gradlew :solr:core:test --tests 'org.apache.solr.cloud.RecoveryRoutingObservationTest' -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-18T19:27:07Z",
+  "environment": "Linux, JDK 21, clean isolated checkout, real loopback networking; Cloud cases require embedded ZooKeeper and multiple local nodes.",
+  "id": "solrj-routing-diagnostics-linux-r1-20261218",
+  "job": "solrj-routing-diagnostics-linux-r1-20261218",
+  "origin": "solrj-partial-route-outcomes-dev-r1-20261218",
+  "phase": "independent diagnostic batch",
+  "requirements": [
+    "Run all 14 declared routed cases and all eight declared recovery probes; distinguish any inherited tests by name. Report individual counts, skips, failures, stacks and attempts, including state refresh and direct RTG before any manual replay.",
+    "This is an unmodified production baseline: duplicate-write safety assertions may fail by design. Record persisted values and attempts and the exact assertion for each case. A compile, setup, network or timeout failure is inconclusive, not demonstration of the bug. Continue the independent recovery leg even if the baseline assertions fail.",
+    "Distinguish injected LB-boundary failure from a real proxy cut; report the first attempted endpoint and whether the cut follower was actually selected. Separate same-client/fresh-client and any-replica/leader-first cases. Do not infer transparent retry safety from an unexercised follower.",
+    "Before starting, verify exact git head and a clean isolated checkout, JDK 21, loopback capability, prior executors stopped and host build locks free. Serialize builds; claim and heartbeat at each leg. Record preflight, host, versions, exact commands, working directory, timestamps, exits, source status and head.",
+    "After every invocation and before the next, preserve fresh full stdout/stderr, per-test OUTPUT files and JUnit XML in a unique per-leg directory. Archive partial evidence even on failure, produce SHA-256 manifest, push to a task-owned fork evidence branch, verify the full remote commit and paths, and cite it in a per-command receipt and report. Explicitly list missing artifacts and unrun cases.",
+    "Never change source or assertions during a gate. A required source or formatter repair needs a newly pushed head and replacement gate. Report unexpected behavior rather than treating an infrastructure failure as a successful negative proof."
+  ],
+  "source": {
+    "branch": "solrj-partial-route-outcomes-probes-r1",
+    "head": "5922875c51906e964ef14fd1b4234292ce5a2489",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
