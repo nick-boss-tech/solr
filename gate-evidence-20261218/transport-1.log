@@ -1,0 +1,70 @@
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+> Task :build-infra:compileJava FROM-CACHE
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava FROM-CACHE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:api:resolve FROM-CACHE
+> Task :solr:solrj:openApiGenerate FROM-CACHE
+> Task :solr:solrj:generatedSpotlessHelper FROM-CACHE
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava FROM-CACHE
+> Task :solr:solrj-jetty:compileJava FROM-CACHE
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-jetty:classes UP-TO-DATE
+> Task :solr:solrj-jetty:jar
+> Task :solr:api:jar
+> Task :solr:solrj-streaming:compileJava FROM-CACHE
+> Task :solr:solrj-zookeeper:compileJava FROM-CACHE
+> Task :solr:core:compileJava FROM-CACHE
+> Task :solr:core:processResources
+> Task :solr:core:classes
+> Task :solr:core:jar
+> Task :solr:solrj:processResources
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar
+> Task :solr:test-framework:compileJava FROM-CACHE
+> Task :solr:solrj:compileTestJava FROM-CACHE
+> Task :solr:solrj:processTestResources
+> Task :solr:solrj:testClasses
+> Task :solr:solrj:testJar
+
+> Task :solr:solrj-jetty:compileTestJava FAILED
+/home/hatch/workspace/solr-worktrees/transport-gate/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettyDeliveryObservationTest.java:138: warning: [try] explicit call to close() on an auto-closeable resource
+      proxy.close();
+           ^
+/home/hatch/workspace/solr-worktrees/transport-gate/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettyDeliveryObservationTest.java:182: warning: [try] explicit call to close() on an auto-closeable resource
+      proxy.close();
+           ^
+error: warnings found and -Werror specified
+1 error
+2 warnings
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:solrj-jetty:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/hatch/workspace/solr-worktrees/transport-gate/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettyDeliveryObservationTest.java:138: warning: [try] explicit call to close() on an auto-closeable resource
+        proxy.close();
+             ^
+  /home/hatch/workspace/solr-worktrees/transport-gate/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettyDeliveryObservationTest.java:182: warning: [try] explicit call to close() on an auto-closeable resource
+        proxy.close();
+             ^
+  error: warnings found and -Werror specified
+  1 error
+  2 warnings
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+
+BUILD FAILED in 30s
+27 actionable tasks: 15 executed, 12 from cache
