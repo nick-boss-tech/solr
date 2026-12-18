@@ -1,0 +1,35 @@
+https://issues.apache.org/jira/browse/SOLR-18769
+
+# Description
+
+An atomic update of a child document fails with `Did not find child ID <id> in parent ID <root>` when two things hold:
+- the label of the children is not declared in the schema;
+- a dynamic field that is neither stored nor has doc values takes the label, for example a catch-all `<dynamicField name="*" type="ignored"/>`.
+
+Indexing nests such children, and `[child]` returns them. The update fails only once the block is in the index; while the block is in the update log, the same update works.
+
+# Solution
+
+To merge the update, RealTime Get rebuilds the block from the index (`RealTimeGetComponent.toSolrInputDocument`). It keeps a field only when the schema field its name maps to is stored or has doc values (`shouldKeepFieldInInputDocument`), so the field holding the children was dropped. A field whose values are child documents is a relationship, not a stored value, so it is now kept whatever field its name maps to.
+
+# Tests
+
+`AtomicUpdateUndeclaredChildLabelTest` uses `schema15.xml`, whose `ignored_*` takes the label `ignored_variants`. It updates one of two children atomically:
+- once from the index, which failed before this change;
+- once from the update log.
+
+It then checks that both children stay nested under the parent and that the updated one has its new value.
+
+Other runs: the test on 5 seeds; the `NestedAtomicUpdate`, `RealTimeGet`, `AtomicUpdate`, `InPlaceUpdate`, `NestedUpdateProcessor`, `DeleteByQueryNestedDocs`, `RootField`, `ChildDocTransformer` and `PeerSync` suites; and `check -x test` with error-prone.
+
+# Checklist
+
+- [x] I have reviewed the guidelines for How to Contribute and my code conforms to the standards described there to the best of my ability.
+- [x] I have given Solr maintainers access to contribute to my PR branch.
+- [x] I have developed this patch against the `main` branch.
+- [x] I have run `./gradlew check`.
+- [x] I have added tests for my changes.
+- [ ] I have added documentation for the Reference Guide.
+- [x] I have added a changelog entry for my change.
+
+🤖 This PR was prepared with an AI assistant (Claude)
