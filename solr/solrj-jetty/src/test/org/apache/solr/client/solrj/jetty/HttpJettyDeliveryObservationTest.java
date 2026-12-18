@@ -59,6 +59,7 @@ import org.apache.solr.util.ExternalPaths;
 import org.apache.solr.util.SocketProxy;
 import org.apache.solr.util.SolrJettyTestRule;
 import org.apache.solr.util.TimeOut;
+import org.eclipse.jetty.client.Connection;
 import org.eclipse.jetty.client.Request;
 import org.eclipse.jetty.client.Result;
 import org.eclipse.jetty.http.HttpVersion;
@@ -69,6 +70,7 @@ import org.junit.Test;
 /** Controlled endpoint outcomes; this does not exercise CloudSolrClient retry routing. */
 public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
   private static final String PROBE_HEADER = "X-Solr-Delivery-Probe";
+  private static final int MAX_WARM_ATTEMPTS = 3;
   @ClassRule public static SolrJettyTestRule solr = new SolrJettyTestRule();
 
   @BeforeClass
@@ -218,32 +220,91 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
     sampleProxyClosures("uncut", 30, false, 0);
   }
 
+  @Test
+  public void testProxyCloseSmoke() throws Exception {
+    sampleProxyClosures("smoke-immediate", 4, true, 0);
+    sampleProxyClosures("smoke-delay-1ms", 4, true, 1);
+    sampleProxyClosures("smoke-uncut", 2, false, 0);
+  }
+
+  @Test
+  public void testRefusedWarmupIsNotATarget() throws Exception {
+    SocketProxy proxy = new SocketProxy();
+    proxy.open(URI.create(solr.getBaseUrl()));
+    proxy.close(); // Force the first setup request to hit a closed listener.
+    SampleCounts counts = new SampleCounts();
+    sampleProxyClosures("setup-refusal", 1, false, 0, proxy, counts);
+    assertEquals(1, counts.warmFailures);
+    assertEquals(2, counts.warmAttempts);
+    assertEquals(1, counts.attempted);
+    assertEquals(1, counts.completed);
+  }
+
+  @Test
+  public void testPersistentWarmupRefusalStopsBeforeTarget() throws Exception {
+    SocketProxy proxy =
+        new SocketProxy() {
+          @Override
+          public void reopen() {
+            // Simulate a reopen that returns without restoring the listener.
+          }
+        };
+    proxy.open(URI.create(solr.getBaseUrl()));
+    proxy.close();
+    SampleCounts counts = new SampleCounts();
+    Exception failure =
+        expectThrows(
+            Exception.class,
+            () -> sampleProxyClosures("setup-exhausted", 1, false, 0, proxy, counts));
+    assertTrue(SolrException.hasCause(failure, ConnectException.class));
+    assertEquals(MAX_WARM_ATTEMPTS, counts.warmFailures);
+    assertEquals(MAX_WARM_ATTEMPTS, counts.warmAttempts);
+    assertEquals(0, counts.attempted);
+    assertEquals(0, counts.completed);
+  }
+
+  private static final class SampleCounts {
+    int warmAttempts;
+    int warmFailures;
+    int attempted;
+    int completed;
+    int callbacks;
+    int unsentButPresent;
+  }
+
   private static void sampleProxyClosures(String mode, int rounds, boolean cut, long delayMillis)
+      throws Exception {
+    SocketProxy proxy = new SocketProxy();
+    proxy.open(URI.create(solr.getBaseUrl()));
+    sampleProxyClosures(mode, rounds, cut, delayMillis, proxy, new SampleCounts());
+  }
+
+  private static void sampleProxyClosures(
+      String mode,
+      int rounds,
+      boolean cut,
+      long delayMillis,
+      SocketProxy proxy,
+      SampleCounts counts)
       throws Exception {
     String prefix =
         "delivery-sample-" + mode + "-" + Long.toUnsignedString(random().nextLong(), 16);
     TimeOut samplingDeadline = new TimeOut(3, TimeUnit.MINUTES, TimeSource.NANO_TIME);
-    SocketProxy proxy = new SocketProxy();
-    proxy.open(URI.create(solr.getBaseUrl()));
     Map<String, Trace> traces = new ConcurrentHashMap<>();
     Map<String, Integer> outcomes = new TreeMap<>();
-    try (HttpJettySolrClient reader = directClient();
+    try (HttpJettySolrClient reader =
+            new HttpJettySolrClient.Builder(solr.getBaseUrl())
+                .withRequestTimeout(30, TimeUnit.SECONDS)
+                .build();
         HttpJettySolrClient client = observedClient(proxy.getUrl().toString(), traces)) {
       for (int round = 0; round < rounds; round++) {
-        assertFalse(mode + " sampling deadline at round " + round, samplingDeadline.hasTimedOut());
         String id = prefix + "-" + round;
-        Trace warm = new Trace(id + "-warm", true);
+        Trace warm = warmUp(id, proxy, client, traces, counts, samplingDeadline);
         Trace target = new Trace(id, true);
-        traces.put(warm.id, warm);
         traces.put(target.id, target);
+        Exception failure = null;
         try {
-          client.request(tagged(addDocument(warm.id), warm), DEFAULT_TEST_COLLECTION_NAME);
-          assertTrue("warm request did not complete", warm.completed.await(10, TimeUnit.SECONDS));
-          assertEquals(
-              "warm request must negotiate HTTP/2", HttpVersion.HTTP_2, warm.responseVersion.get());
-
           UpdateRequest update = tagged(addDocument(id), target);
-          Exception failure = null;
           if (cut) {
             target.event("cut_proxy");
             proxy.close();
@@ -265,6 +326,7 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
             returnedAt = System.nanoTime();
             if (cut) proxy.reopen();
           }
+          counts.attempted++;
           target.event(
               "timing invoke_ns="
                   + invokedAt
@@ -272,25 +334,42 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
                   + (invokedAt - closedAt)
                   + " return_ns="
                   + returnedAt);
+          if (cut) recordReopen(proxy, target);
           boolean present = reader.getById(DEFAULT_TEST_COLLECTION_NAME, id) != null;
           target.event("direct_rtg present=" + present);
+          if (present && SolrException.hasCause(failure, RequestNotSentException.class)) {
+            counts.unsentButPresent++;
+          }
           boolean completed = target.completed.await(10, TimeUnit.SECONDS);
+          if (completed) counts.callbacks++;
+          target.event(
+              "callbackComplete="
+                  + completed
+                  + " reusedWarmConnection="
+                  + target.reused(warm)
+                  + " proxyBridges="
+                  + bridgeCount(proxy));
           String outcome = sampleOutcome(failure, present, completed);
           outcomes.merge(outcome, 1, Integer::sum);
           target.event("sample_outcome " + outcome);
-          if (failure != null) failure.printStackTrace(System.out);
+          counts.completed++;
           if (!cut) {
             assertNull("uncut update failed", failure);
             assertTrue("uncut update missing on direct RTG", present);
             assertTrue("missing completion callback in uncut control", completed);
           }
         } finally {
+          if (failure != null) failure.printStackTrace(System.out);
           warm.dump();
           target.dump();
           traces.remove(warm.id);
           traces.remove(target.id);
         }
       }
+      assertEquals("A request marked unsent was visible by direct RTG", 0, counts.unsentButPresent);
+      assertEquals("Unexpected number of target submissions", rounds, counts.attempted);
+      assertEquals("Missing target observations", rounds, counts.completed);
+      assertEquals("Missing target completion callbacks", rounds, counts.callbacks);
     } finally {
       proxy.close();
       System.out.println(
@@ -298,10 +377,98 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
               + mode
               + " planned="
               + rounds
+              + " warmAttempts="
+              + counts.warmAttempts
+              + " warmFailures="
+              + counts.warmFailures
+              + " targetAttempts="
+              + counts.attempted
+              + " targetCallbacks="
+              + counts.callbacks
+              + " targetsNotStarted="
+              + (rounds - counts.attempted)
+              + " incompleteObservations="
+              + (counts.attempted - counts.completed)
+              + " unsentButPresent="
+              + counts.unsentButPresent
               + " observed="
-              + outcomes.values().stream().mapToInt(Integer::intValue).sum()
+              + counts.completed
               + " outcomes="
               + outcomes);
+    }
+  }
+
+  private static int bridgeCount(SocketProxy proxy) {
+    synchronized (proxy.connections) {
+      return proxy.connections.size();
+    }
+  }
+
+  private static void recordReopen(SocketProxy proxy, Trace trace) throws InterruptedException {
+    // SocketProxy.reopen can swallow bind failures. A reset latch is only a lifecycle signal.
+    trace.event(
+        "reopen_return port="
+            + proxy.getListenPort()
+            + " closedLatch="
+            + proxy.waitUntilClosed(0)
+            + " proxyBridges="
+            + bridgeCount(proxy));
+  }
+
+  private static Trace warmUp(
+      String id,
+      SocketProxy proxy,
+      HttpJettySolrClient client,
+      Map<String, Trace> traces,
+      SampleCounts counts,
+      TimeOut deadline)
+      throws Exception {
+    for (int attempt = 1; ; attempt++) {
+      assertFalse("Deadline before warm-up for " + id, deadline.hasTimedOut());
+      Trace warm = new Trace(id + "-warm-" + attempt, true);
+      traces.put(warm.id, warm);
+      counts.warmAttempts++;
+      boolean ready = false;
+      try {
+        warm.event(
+            "warm_invoke port=" + proxy.getListenPort() + " proxyBridges=" + bridgeCount(proxy));
+        client.request(tagged(addDocument(warm.id), warm), DEFAULT_TEST_COLLECTION_NAME);
+        assertTrue("warm request did not complete", warm.completed.await(10, TimeUnit.SECONDS));
+        assertEquals(
+            "warm request must negotiate HTTP/2", HttpVersion.HTTP_2, warm.responseVersion.get());
+        assertFalse("Deadline after warm-up for " + id, deadline.hasTimedOut());
+        warm.event("warm_ready proxyBridges=" + bridgeCount(proxy));
+        ready = true;
+        return warm;
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw e;
+      } catch (Exception e) {
+        warm.event("warm_failure targetNotStarted=true error=" + e);
+        e.printStackTrace(System.out);
+        if (Thread.currentThread().isInterrupted()
+            || !SolrException.hasCause(e, ConnectException.class)
+            || deadline.hasTimedOut()) {
+          throw e;
+        }
+        boolean finished = warm.completed.await(10, TimeUnit.SECONDS);
+        warm.event("warm_failed_callbackComplete=" + finished);
+        if (!finished
+            || warm.commits.get() != 0
+            || attempt >= MAX_WARM_ATTEMPTS
+            || deadline.hasTimedOut()) throw e;
+        // A new setup ID on the same client. Never resubmit a measured target.
+        proxy.close();
+        proxy.reopen();
+        recordReopen(proxy, warm);
+      } finally {
+        if (!ready) {
+          counts.warmFailures++;
+          warm.event("warm_aborted targetNotStarted=true");
+          warm.dump();
+          traces.remove(warm.id);
+        }
+      }
     }
   }
 
@@ -390,6 +557,7 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
     final AtomicInteger commits = new AtomicInteger();
     final AtomicInteger responseBegins = new AtomicInteger();
     final AtomicReference<HttpVersion> responseVersion = new AtomicReference<>();
+    final AtomicReference<Connection> connection = new AtomicReference<>();
     final CountDownLatch completed = new CountDownLatch(1);
 
     Trace(String id) {
@@ -399,6 +567,14 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
     Trace(String id, boolean bufferEvents) {
       this.id = id;
       this.bufferEvents = bufferEvents;
+    }
+
+    String reused(Trace warm) {
+      Connection first = warm.connection.get();
+      Connection current = connection.get();
+      return first == null || current == null || begins.get() != 1 || warm.begins.get() != 1
+          ? "unknown"
+          : Boolean.toString(first == current);
     }
 
     void event(String event) {
@@ -468,6 +644,7 @@ public class HttpJettyDeliveryObservationTest extends SolrTestCaseJ4 {
     public void onBegin(Request request) {
       if (trace != null) {
         trace.begins.incrementAndGet();
+        trace.connection.set(request.getConnection());
         trace.event("begin requestVersion=" + request.getVersion());
       }
     }
