@@ -1,0 +1,36 @@
+https://issues.apache.org/jira/browse/SOLR-18094
+
+🤖 Split out of #2391 to make that PR smaller. It tests SolrCloud against a *separate* ZooKeeper ensemble and doesn't depend on #2391's embedded quorum.
+
+# Description
+
+Nothing tests the deployment most production clusters use: Solr against an external, multi-server ZooKeeper ensemble, including losing a ZooKeeper server.
+
+# Solution
+
+New Testcontainers test `ExternalZkEnsembleTest`, run on the image built from this tree. It:
+
+1. Starts a three-server ZooKeeper ensemble and Solr nodes pointed at all three servers, in containers on one network.
+2. Creates a collection, indexes and queries.
+3. Checks the ZooKeeper status API (`/solr/admin/zookeeper/status`) reports mode `ensemble`, size 3, status `green`.
+4. Stops the ZooKeeper leader (found via `zkServer.sh status`), checks that Solr still serves requests with 2 of 3 servers, and that the status turns `yellow`.
+
+Like `RollingUpgradeTest` it needs Docker, so it is its own Gradle task, `dockerExternalZkEnsembleTest`, and isn't run by the regular `test` task. The Testcontainers plumbing that lived in `RollingUpgradeTest` (exec helpers, memory and startup limits, image override) moves to a shared `DockerHelpers`, and the two Gradle tasks share their setup in `configureDockerTest`.
+
+# Tests
+
+Locally (macOS, Docker Desktop):
+- `./gradlew -p solr/docker dockerExternalZkEnsembleTest` passes.
+- `dockerRollingUpgradeTest` passes after the refactor.
+- `./gradlew :solr:docker:check -x test -Pvalidation.errorprone=true` passes.
+
+Neither task runs in CI today.
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_018RwsEiU2Qp9kPzoyRoXSkh
