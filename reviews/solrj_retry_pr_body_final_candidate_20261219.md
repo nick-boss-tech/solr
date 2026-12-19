@@ -1,10 +1,10 @@
 # Cloud split-update PR draft
 
-Draft for candidate [93ae9643f4f062adf2bb50558c0016d252f44f38](https://github.com/nick-boss-tech/solr/commit/93ae9643f4f062adf2bb50558c0016d252f44f38). The complete Linux check failed and is under investigation. Human review is pending. The upstream changelog uses YAML; no fragment is included under this project's Markdown-only documentation rule. Resolve release-note requirements before submission.
+Draft for candidate [93ae9643f4f062adf2bb50558c0016d252f44f38](https://github.com/nick-boss-tech/solr/commit/93ae9643f4f062adf2bb50558c0016d252f44f38). A paired test exposed a stale-route availability regression. Revise or explicitly resolve that behavior before submission. Human review and the YAML release-note requirement also remain.
 
 ---
 
-🤖 **AI-assisted draft. The complete check failed; human review is pending.**
+🤖 **AI-assisted draft. The complete check failed and the candidate needs review.**
 
 ## Description
 
@@ -31,11 +31,11 @@ We previously deferred wider retry-policy work while PR 4829 progressed. The PR 
 - [Recovered routing XML](https://github.com/nick-boss-tech/solr/blob/29bf1b2e86034c208a9a468d450bc60a937d932a/recovery-r5/TEST-org.apache.solr.cloud.RecoveryRoutingObservationTest.xml) shows two single-shard writes recovering through an alternate after a deliberately selected follower refused connection. This does not prove randomized routing or final-head behavior.
 - A separate [real Jetty shutdown fixture](https://github.com/nick-boss-tech/solr/blob/03673d931876d22def75f211ef96316b0cea52c4/recovery-20261218/shutdown503r5.xml#L4-L21), using HTTP/1.1 and ordered endpoints, observed single-route recovery and a split-request 503 with both counters at zero. Its [baseline trace](https://github.com/nick-boss-tech/solr/blob/6f971fb185bab603921b390f26687ac38b1223db/recovery-20261218/shutdown503r5base.xml#L16-L25) recorded recovery, but that run timed out during teardown. These observations do not prove HTTP/2 or randomized-routing behavior.
 - The final-head [SolrJ suites](https://github.com/nick-boss-tech/solr/blob/2de597c757cd71328f595a42005f1e473f200c1d/records/receipt/solrj-cloud-pr-solrj-tests-linux-r6-20261219-receipt.json) passed 55 tests. The [non-test check](https://github.com/nick-boss-tech/solr/blob/2de597c757cd71328f595a42005f1e473f200c1d/records/receipt/solrj-cloud-pr-root-check-linux-r6-20261219-receipt.json) passed, including Antora and UI verification. Error Prone was disabled by the non-CI default.
-- The [complete check](https://github.com/nick-boss-tech/solr/blob/2de597c757cd71328f595a42005f1e473f200c1d/records/receipt/solrj-cloud-pr-complete-check-linux-r6-20261219-receipt.json) failed with 15 reported failures, including eight multi-shard update 404s. A [candidate-versus-base comparison](https://github.com/nick-boss-tech/solr/blob/2de597c757cd71328f595a42005f1e473f200c1d/records/assignment/solrj-taskmgmt-404-paired-linux-r7-20261219.json) is pending; the failures are not yet classified.
+- The [complete check](https://github.com/nick-boss-tech/solr/blob/2de597c757cd71328f595a42005f1e473f200c1d/records/receipt/solrj-cloud-pr-complete-check-linux-r6-20261219-receipt.json) failed with 15 reported failures. In a [paired test](https://github.com/nick-boss-tech/solr/blob/acf6a10799cfbb735b82eef4e9e0c7c40abb2bf2/records/receipt/solrj-taskmgmt-404-paired-linux-r7-20261219-receipt.json), five of nine cases failed on the candidate with stale-route 404s; the exact parent passed all nine. This single-class run forced TLS. The other full-check failures remain unclassified.
 
 ## Questions for maintainers
 
-Is the first-route 503 availability cost acceptable, or should the first patch have a narrower boundary? Could a future design retry only the failed shard safely across state changes? How should this work be coordinated with the overlapping [PR 4829](https://github.com/apache/solr/pull/4829) and the wider [SOLR-18341](https://issues.apache.org/jira/browse/SOLR-18341) policy discussion?
+Can we recover an entirely rejected stale batch without repeating a shard that may have applied? Is the first-route 503 availability cost acceptable? How should this work be coordinated with [PR 4829](https://github.com/apache/solr/pull/4829) and [SOLR-18341](https://issues.apache.org/jira/browse/SOLR-18341)?
 
 - [ ] A human has reviewed and understands all changes in this PR.
 

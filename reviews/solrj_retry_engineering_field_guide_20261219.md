@@ -173,11 +173,10 @@ The final-head [core](https://github.com/nick-boss-tech/solr/blob/e0b63386975b38
 and [complete check](https://github.com/nick-boss-tech/solr/blob/e0b63386975b385cb4ae36d866d1128b09d075ce/records/assignment/solrj-cloud-pr-complete-check-linux-r6-20261219.json)
 ran on the candidate head. Core passed 21 tests, SolrJ passed 55, and the
 non-test check passed. The complete check failed with 15 reported test
-failures. Eight involved a stale-looking multi-shard update route through the
-changed code. The [receipt review](solrj_r6_gate_receipt_review_20261219.md)
-maps the evidence and the [paired comparison](https://github.com/nick-boss-tech/solr/blob/2de597c757cd71328f595a42005f1e473f200c1d/records/assignment/solrj-taskmgmt-404-paired-linux-r7-20261219.json). The
-[exact-parent mutation](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-cloud-pr-mutation-linux-r6-20261219.json) remains queued. Check the live
-board for later results.
+failures. A paired test then found five stale-route 404 failures on the
+candidate and none on its exact parent. The [receipt review](solrj_r6_gate_receipt_review_20261219.md)
+and [404 decision note](solrj_stale_404_decision_20261219.md) map the evidence.
+The [exact-parent mutation](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-cloud-pr-mutation-linux-r6-20261219.json) remains queued. Check the live board for later results.
 
 ## What maintainers have said
 
