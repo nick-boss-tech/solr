@@ -1,0 +1,37 @@
+{
+  "author_host": "windows-codex",
+  "base": "17f2f896e0707e05ad1aaf12d6bdbc97d57aa6cd",
+  "commands": [
+    "test -n \"${SOLRJ_CONTROL_CHECKOUT:-}\" && test -n \"${SOLRJ_CANDIDATE_CHECKOUT:-}\" && test -d \"$SOLRJ_CONTROL_CHECKOUT\" && test -d \"$SOLRJ_CANDIDATE_CHECKOUT\" && test \"$(realpath \"$SOLRJ_CONTROL_CHECKOUT\")\" != \"$(realpath \"$SOLRJ_CANDIDATE_CHECKOUT\")\"",
+    "test \"$(git -C \"$SOLRJ_CONTROL_CHECKOUT\" rev-parse HEAD)\" = 17f2f896e0707e05ad1aaf12d6bdbc97d57aa6cd && test -z \"$(git -C \"$SOLRJ_CONTROL_CHECKOUT\" status --porcelain)\"",
+    "test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" rev-parse HEAD)\" = c2c295083fcf8db18d1af07d583de7552b0c25fb && test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" rev-parse HEAD^)\" = 17f2f896e0707e05ad1aaf12d6bdbc97d57aa6cd && test -z \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --porcelain)\"",
+    "test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --name-only 17f2f896e0707e05ad1aaf12d6bdbc97d57aa6cd c2c295083fcf8db18d1af07d583de7552b0c25fb)\" = solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --exit-code 17f2f896e0707e05ad1aaf12d6bdbc97d57aa6cd c2c295083fcf8db18d1af07d583de7552b0c25fb -- solr/solrj/src/test solr/core/src/test",
+    "cd \"$SOLRJ_CONTROL_CHECKOUT\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientRetryTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest --tests org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest --tests org.apache.solr.client.solrj.impl.LBSolrClientTest --tests org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj-zookeeper:test --tests org.apache.solr.client.solrj.impl.ZkClientClusterStateProviderTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj:spotlessJavaCheck --no-build-cache",
+    "git -C \"$SOLRJ_CONTROL_CHECKOUT\" status --short && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --short && git -C \"$SOLRJ_CONTROL_CHECKOUT\" diff --exit-code HEAD -- && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --exit-code HEAD --"
+  ],
+  "created_utc": "2026-12-19T17:53:45Z",
+  "environment": "Authorized Linux gate host with JDK 21, loopback and writable operator-owned isolated scratch. A resident iebdev22 lane requires verified exact host/path, tools and mounts. Do not run on dbmaint11 or in the shared Solr maintenance tree. Use host lock; serialize behind any active gate, including the r13 diagnostics, and avoid delaying developer gates.",
+  "id": "solrj-cloud-repeat-refresh-paired-linux-r12-20261219",
+  "job": "solrj-cloud-repeat-refresh-paired-linux-r12-20261219",
+  "origin": "solrj-cloud-repeat-refresh-dev-r12-20261219",
+  "phase": "Compare two observed replacements during one cache refresh",
+  "requirements": [
+    "Claim only after inspecting the board, host and the r13 diagnostic job for duplicate work and active Gradle processes. Prepare separate fresh clean fork checkouts: SOLRJ_CONTROL_CHECKOUT at 17f2f896e0707e05ad1aaf12d6bdbc97d57aa6cd on solrj-cloud-repeat-refresh-r12 and SOLRJ_CANDIDATE_CHECKOUT at c2c295083fcf8db18d1af07d583de7552b0c25fb on solrj-cloud-repeat-refresh-r12-check. Verify full heads, parent, clean paths, only CloudSolrClient.java differs and identical test sources using preflight commands. No source changes or promotion. Stop and report preflight or environment failure.",
+    "Execute all legs sequentially. Capture exact commands, exit codes, per-leg stdout/stderr, fresh XML and OUTPUT files before subsequent runs, host/JDK, timestamps, settings, test counts and skips. Heartbeat each leg and every five minutes with a lease at most 30 minutes. Continue independent legs after a test assertion failure; report setup errors, skips, missing traces and unrun legs separately. Do not silently retry, change source or mask exits.",
+    "Control CloudSolrClientCacheTest contains 18 tests. The new testSecondRecreationDuringRefreshDoesNotPublishKnownStaleState is predicted to fail specifically with 'Waiter received known obsolete state' after REPEATED_REFRESH selections=[A, A, B] returned=B cached=B failure=null. It pauses after selecting A and B and simulates the provider observing each replacement; no real ZooKeeper watch event is claimed. Capture the line and XML. Do not call the defect reproduced if compile/setup/timeouts or a different assertion occurs. The other 17 tests, including same-version single replacement, removal, shared refresh, the no-stale-signal provider and testCaching 1-2 fetch bound, should pass. Report every unexpected failure.",
+    "Candidate six SolrJ suites should have 59 tests including 18 cache tests, all passing with no errors or skips. Capture REPEATED_REFRESH output: selections [A, A, B], returned=none, cached=none and a 503 state-change error is expected for this specific bounded revision. The test checks immediate waiter result and raw cache before the next lookup, then recovery to C and a cache hit. Report deviations separately; a skipped case is no proof. Trace stable read counts and named controls from XML/output.",
+    "Candidate core suites expect 19 CloudRoutedUpdateRetryTest and 5 ReplicaFailoverSafetyTest cases; retain RECREATED_ROUTES and ROUTE_/FAILOVER_ observations, old/replacement endpoints, counters, errors and applied-write controls. Candidate forced-TLS TestTaskManagement expects 9/9 with its r7 seed and settings; capture 404 and stale-retry logs. Provider test expects 1/1. Scoped formatting must pass without repair. The focused suite does not prove all races, missed watches or a complete repository build.",
+    "Publish unique fork branch evidence-solrj-cloud-repeat-refresh-paired-linux-r12-20261219 with logs, fresh XML/OUTPUT, source and diff preflight and SHA-256 manifest excluding itself. Verify its full remote commit and manifest, post the canonical receipt then report with immutable evidence links and all per-command outcomes including unrun legs. No UI, Antora, root check, Windows Gradle, public messages or upstream writes. A separate exact-head final gate remains required."
+  ],
+  "source": {
+    "branch": "solrj-cloud-repeat-refresh-r12-check",
+    "head": "c2c295083fcf8db18d1af07d583de7552b0c25fb",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
