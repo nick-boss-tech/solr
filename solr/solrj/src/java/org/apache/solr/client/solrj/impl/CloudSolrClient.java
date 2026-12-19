@@ -1233,9 +1233,22 @@ public abstract class CloudSolrClient extends SolrClient {
       if (cached == null || Thread.currentThread().isInterrupted()) {
         throw e;
       }
-      // Keep routing on the last known state; retry after another TTL.
-      if (collectionStateCache.replace(
-          collection, cacheEntry, new ExpiringCachedDocCollection(cached, cacheEntry.source))) {
+      // Expiry by age permits fallback. A replacement observed during the read rules it out.
+      if (cacheEntry.source.isKnownStale()) {
+        collectionStateCache.remove(collection, cacheEntry);
+        throw e;
+      }
+      var renewed = new ExpiringCachedDocCollection(cached, cacheEntry.source);
+      boolean replaced = collectionStateCache.replace(collection, cacheEntry, renewed);
+      // Another waiter may have renewed the same state. Never return a superseded entry.
+      var current = collectionStateCache.peek(collection);
+      if (current == null
+          || current.cached != cached
+          || current.source != cacheEntry.source
+          || current.source.isKnownStale()) {
+        throw e;
+      }
+      if (replaced) {
         log.warn(
             "Failed to refresh state for collection {}. Using the last known state (znode version {})",
             collection,
