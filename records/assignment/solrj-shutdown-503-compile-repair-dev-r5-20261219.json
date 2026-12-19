@@ -1,0 +1,21 @@
+{
+  "author_host": "windows-codex",
+  "base": "b3af72f4bcf311bbcabf6aa135fd328c9d44b746",
+  "created_utc": "2026-12-19T00:27:17Z",
+  "id": "solrj-shutdown-503-compile-repair-dev-r5-20261219",
+  "notes": "Claim before work. Linux compileTestJava failed on the test fixture, so no test ran. See https://github.com/nick-boss-tech/solr/blob/41e6855962a0cda92d3ce87a9cfc2935fd71f82d/recovery-20261218/shutdown503.log#L52-L79 . Request.getConnection returns org.eclipse.jetty.client.Connection; fix the incorrect import in a new test-only branch and apply the identical fix to a baseline branch. Do not change test behavior, production code or any previously pinned branch. Verify source equivalence, push the two heads, and prepare separate exact-head Linux candidate and baseline gates. No Windows Gradle or upstream writes.",
+  "origin": "solrj-real-shutdown-503-linux-r4-20261218",
+  "phase": "Repair graceful shutdown fixture compilation",
+  "source": {
+    "branch": "solrj-shutdown-503-observation-r4",
+    "head": "b3af72f4bcf311bbcabf6aa135fd328c9d44b746",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Correct Jetty Connection type in the graceful-shutdown comparison fixture",
+  "tags": [
+    "solrj",
+    "test-development",
+    "windows-implementation"
+  ],
+  "type": "assignment"
+}
