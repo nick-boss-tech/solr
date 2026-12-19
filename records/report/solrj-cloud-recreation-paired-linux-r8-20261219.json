@@ -1,0 +1,31 @@
+{
+  "author_host": "vm2",
+  "base": "9b39c9578e2dcda1866cd3180b3aa7c88b939a55",
+  "created_utc": "2026-12-19T07:31:03Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-cloud-recreation-paired-linux-r8-20261219",
+    "https://github.com/nick-boss-tech/solr/commit/1c85a20d7ff4e6250e0e8533baac0188083d0406",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/test-results-summary.txt",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/NOTES.md",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/leg6-control-solrj-cache/stdout.log",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/leg6-control-solrj-cache/xml/TEST-org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.xml",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/leg7-candidate-solrj-six/stdout.log",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/leg8-control-core-routed-failover/observations.txt",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/leg8-control-core-routed-failover/xml/TEST-org.apache.solr.cloud.CloudRoutedUpdateRetryTest.xml",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/leg9-candidate-core-routed-failover/observations.txt",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/leg9-candidate-core-routed-failover/xml/TEST-org.apache.solr.cloud.CloudRoutedUpdateRetryTest.xml",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/leg10-control-core-taskmgmt-tls/xml/TEST-org.apache.solr.search.TestTaskManagement.xml",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/leg11-candidate-core-taskmgmt-tls/xml/TEST-org.apache.solr.search.TestTaskManagement.xml",
+    "https://github.com/nick-boss-tech/solr/blob/1c85a20d7ff4e6250e0e8533baac0188083d0406/leg14-candidate-spotless/stdout.log"
+  ],
+  "evidence_branch": "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-cloud-recreation-paired-linux-r8-20261219",
+  "evidence_commit": "1c85a20d7ff4e6250e0e8533baac0188083d0406",
+  "head": "032badad9caf8446bcbbe0101ace0372bc626275",
+  "id": "solrj-cloud-recreation-paired-linux-r8-20261219",
+  "job": "solrj-cloud-recreation-paired-linux-r8-20261219",
+  "limits": "Single paired focused run on one Linux host; control failures are expected diagnostics and do not prove all full-suite behavior. Candidate passes are single-pass and do not eliminate races. Whole repository, UI, Antora and unrelated suites excluded. No source edits, assertion weakening, changed-setting reruns, Windows build, upstream write, or public message.",
+  "notes": "Control 9b39c957: CloudSolrClientCacheTest 17 tests/2 failures (testRemovedCollectionDoesNotSendToCachedRoutes no exception thrown, testRecreationDuringRefreshWithSameVersion old state returned); other 15 pass including mixed lost/unsent primary cause and post-interrupt. Core CloudRoutedUpdateRetryTest 19 tests/2 failures on sequential and parallel recreation; RECREATED_ROUTES old routes attempted with counters shard1=0/shard2=0 and 404 caller error; ReplicaFailoverSafetyTest 5 pass. TLS TestTaskManagement 9 tests/4 setup 404 failures, 8 server 404 lines, 0 stale retry lines. Candidate 032badad: six SolrJ suites 58/58 pass; CloudRoutedUpdateRetryTest 19/19 and ReplicaFailoverSafetyTest 5/5 pass with replacement-leader dispatches counters 1/1, failure null for sequential and parallel recreation; generic 404 after both writes passes both heads with both leader counters 1 and RouteException with two 404 throwables; TLS TestTaskManagement 9/9 pass. Candidate ZkClientClusterStateProviderTest 1/1, ZkStateReaderTest 16/16, scoped spotless pass. All exact commands, exits, timing, per-invocation XML/OUTPUT/traces, ROUTE_* observations, 404/retry logs, environment and heartbeats preserved under evidence branch.",
+  "summary": "Paired r8 complete: control reproduced stale-route and cache regressions (2 CacheTest, 2 recreation core, 4 TLS TestTaskManagement setup failures); candidate passed all selected suites, recreation leaders updated once, and spotless.",
+  "type": "report",
+  "verdict": "paired-diagnostic-complete"
+}
