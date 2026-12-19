@@ -1,0 +1,514 @@
+=== Original r6 full-check XML ===
+attrs={'name': 'org.apache.solr.search.TestTaskManagement', 'tests': '9', 'skipped': '0', 'failures': '8', 'errors': '0', 'timestamp': '2026-12-19T03:44:36.595Z', 'hostname': 'localhost', 'time': '6.529'}
+PASS testCheckSpecificQueryStatus time=0.749 msg=
+FAIL testCheckSpecificQueryStatus_Active time=0.671 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:36045/solr/collection1_shard2_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+FAIL testCrossShardTaskCancellationVisibilityV2 time=0.636 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:36045/solr/collection1_shard2_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+FAIL testCheckSpecificQueryStatus_Inactive time=0.634 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:36045/solr/collection1_shard2_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+FAIL testCrossShardTaskStatusVisibility time=0.637 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:36045/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+FAIL testListCancellableQueries time=0.642 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:36045/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+FAIL testCrossShardTaskCancellationVisibility time=0.644 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:36045/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+FAIL testNonExistentQuery time=0.64 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:36045/solr/collection1_shard2_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+FAIL testCancellationQuery time=0.636 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:36045/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+=== r7 candidate leg XML ===
+xml=/workspace/logs/vm2/solrj-r7-paired/candidate/xml/TEST-org.apache.solr.search.TestTaskManagement.xml
+attrs={'name': 'org.apache.solr.search.TestTaskManagement', 'tests': '9', 'skipped': '0', 'failures': '5', 'errors': '0', 'timestamp': '2026-12-19T05:36:36.905Z', 'hostname': 'localhost', 'time': '22.464'}
+PASS testCheckSpecificQueryStatus time=8.225 msg=
+FAIL testCheckSpecificQueryStatus_Active time=0.698 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A5&wt=javabin: non ok status: 404, message:null
+  chain-lines=72
+    org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A5&wt=javabin: non ok status: 404, message:null
+    	at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:E9296A7AD69185F9]:0)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:434)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1007)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:772)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:689)
+    	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:101)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:68)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:81)
+    	at org.apache.solr.search.TestTaskManagement.setUp(TestTaskManagement.java:102)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:993)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+    	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+    	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+    	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+FAIL testCrossShardTaskCancellationVisibilityV2 time=0.706 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+  chain-lines=72
+    org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+    	at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:1305AC2F606E4B33]:0)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:434)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1007)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:772)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:689)
+    	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:101)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:68)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:81)
+    	at org.apache.solr.search.TestTaskManagement.setUp(TestTaskManagement.java:102)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:993)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+    	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+    	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+    	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+FAIL testCheckSpecificQueryStatus_Inactive time=0.682 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+  chain-lines=72
+    org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+    	at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:603FFFCE5135A3]:0)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:434)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1007)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:772)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:689)
+    	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:101)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:68)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:81)
+    	at org.apache.solr.search.TestTaskManagement.setUp(TestTaskManagement.java:102)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:993)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+    	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+    	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+    	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+FAIL testCrossShardTaskStatusVisibility time=0.686 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+  chain-lines=72
+    org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+    	at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:A813A1521465AA60]:0)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:434)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1007)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:772)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:689)
+    	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:101)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:68)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:81)
+    	at org.apache.solr.search.TestTaskManagement.setUp(TestTaskManagement.java:102)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:993)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+    	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+    	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+    	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+PASS testListCancellableQueries time=1.315 msg=
+FAIL testCrossShardTaskCancellationVisibility time=0.694 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+  chain-lines=72
+    org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+    	at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:8F5C540C6DCA483]:0)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:434)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1007)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:772)
+    	at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:689)
+    	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:101)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:68)
+    	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:81)
+    	at org.apache.solr.search.TestTaskManagement.setUp(TestTaskManagement.java:102)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:993)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+    	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+    	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+    	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+    	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+    	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+    	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+    	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+PASS testNonExistentQuery time=0.716 msg=
+PASS testCancellationQuery time=1.092 msg=
+=== r7 base leg XML ===
+xml=/workspace/logs/vm2/solrj-r7-paired/base/xml/TEST-org.apache.solr.search.TestTaskManagement.xml
+attrs={'name': 'org.apache.solr.search.TestTaskManagement', 'tests': '9', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-19T05:43:37.501Z', 'hostname': 'localhost', 'time': '24.244'}
+PASS testCheckSpecificQueryStatus time=9.2 msg=
+PASS testCheckSpecificQueryStatus_Active time=1.294 msg=
+PASS testCrossShardTaskCancellationVisibilityV2 time=0.974 msg=
+PASS testCheckSpecificQueryStatus_Inactive time=0.776 msg=
+PASS testCrossShardTaskStatusVisibility time=0.762 msg=
+PASS testListCancellableQueries time=0.867 msg=
+PASS testCrossShardTaskCancellationVisibility time=0.764 msg=
+PASS testNonExistentQuery time=0.728 msg=
+PASS testCancellationQuery time=1.037 msg=
+=== Per-method comparison (original / candidate / base) ===
+testCheckSpecificQueryStatus: orig=PASS candidate=PASS base=PASS
+testCheckSpecificQueryStatus_Active: orig=FAIL candidate=FAIL base=PASS
+testCrossShardTaskCancellationVisibilityV2: orig=FAIL candidate=FAIL base=PASS
+testCheckSpecificQueryStatus_Inactive: orig=FAIL candidate=FAIL base=PASS
+testCrossShardTaskStatusVisibility: orig=FAIL candidate=FAIL base=PASS
+testListCancellableQueries: orig=FAIL candidate=PASS base=PASS
+testCrossShardTaskCancellationVisibility: orig=FAIL candidate=FAIL base=PASS
+testNonExistentQuery: orig=FAIL candidate=PASS base=PASS
+testCancellationQuery: orig=FAIL candidate=PASS base=PASS
+=== Effective settings / protocol evidence from leg logs ===
+candidate:stdout.log:69: Running tests with randomization seed: tests.seed=9C9BD6666393E856
+candidate:stdout.log:72:     org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A5&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:73:         at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:E9296A7AD69185F9]:0)
+candidate:stdout.log:74:         at app//org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505)
+candidate:stdout.log:129:         org.apache.solr.client.solrj.RemoteSolrException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A5&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:130:             at app//org.apache.solr.client.solrj.impl.HttpSolrClient.processErrorsAndResponse(HttpSolrClient.java:247)
+candidate:stdout.log:148:     org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:149:         at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:1305AC2F606E4B33]:0)
+candidate:stdout.log:205:         org.apache.solr.client.solrj.RemoteSolrException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:224:     org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:225:         at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:603FFFCE5135A3]:0)
+candidate:stdout.log:281:         org.apache.solr.client.solrj.RemoteSolrException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:301:         at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:A813A1521465AA60]:0)
+candidate:stdout.log:377:         at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:8F5C540C6DCA483]:0)
+candidate:stdout.log:454:   2> 2615 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r7-candidate/solr/server/solr/configsets/_default/conf'
+candidate:stdout.log:455:   2> 2636 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+candidate:stdout.log:456:   2> 2657 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r7-candidate/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestTaskManagement_9C9BD6666393E856-001/data-dir-1-001
+candidate:stdout.log:457:   2> 2803 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+candidate:stdout.log:458:   2> 2850 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=true
+candidate:stdout.log:459:   2> 2980 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r7-candidate/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r7-candidate/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+candidate:stdout.log:460:   2> 2980 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (true) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+candidate:stdout.log:461:   2> 3093 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 4 servers in /workspace/gates/solrj-r7-candidate/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestTaskManagement_9C9BD6666393E856-001/tempDir-001
+candidate:stdout.log:462:   2> 3138 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+candidate:stdout.log:463:   2> 3154 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer ZkTestServer requires the 'stat' command, temporarily manipulating your whitelist
+candidate:stdout.log:467:   2> 3260 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 37907
+candidate:stdout.log:468:   2> 3664 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+candidate:stdout.log:469:   2> 3673 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+candidate:stdout.log:470:   2> 3811 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+candidate:stdout.log:471:   2> 3837 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+candidate:stdout.log:472:   2> 3852 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+candidate:stdout.log:473:   2> 3859 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+candidate:stdout.log:474:   2> 3860 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+candidate:stdout.log:475:   2> 3877 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+candidate:stdout.log:476:   2> 3877 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+candidate:stdout.log:477:   2> 3882 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+candidate:stdout.log:478:   2> 3884 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+candidate:stdout.log:479:   2> 3885 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+candidate:stdout.log:480:   2> 3885 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+candidate:stdout.log:481:   2> 3886 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+candidate:stdout.log:482:   2> 3886 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+candidate:stdout.log:483:   2> 3887 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+candidate:stdout.log:485:   2> 3888 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+candidate:stdout.log:486:   2> 3889 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+candidate:stdout.log:487:   2> 3890 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+candidate:stdout.log:591:   2> 6332 WARN  (jetty-launcher-8-thread-4) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@52c721c7[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:592:   2> 6332 WARN  (jetty-launcher-8-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@61c6afa8[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:593:   2> 6332 WARN  (jetty-launcher-8-thread-3) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@49864b07[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:594:   2> 6332 WARN  (jetty-launcher-8-thread-2) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@117fade6[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:595:   2> 6333 WARN  (jetty-launcher-8-thread-4) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@52c721c7[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:596:   2> 6333 WARN  (jetty-launcher-8-thread-3) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@49864b07[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:597:   2> 6333 WARN  (jetty-launcher-8-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@61c6afa8[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:598:   2> 6334 WARN  (jetty-launcher-8-thread-2) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@117fade6[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:599:   2> 6376 WARN  (jetty-launcher-8-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@3c835623[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:600:   2> 6376 WARN  (jetty-launcher-8-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@3c835623[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:601:   2> 6376 WARN  (jetty-launcher-8-thread-2) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@414fb220[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:602:   2> 6376 WARN  (jetty-launcher-8-thread-4) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@35241e8b[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:603:   2> 6376 WARN  (jetty-launcher-8-thread-2) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@414fb220[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:604:   2> 6376 WARN  (jetty-launcher-8-thread-3) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@64d0944f[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:605:   2> 6376 WARN  (jetty-launcher-8-thread-4) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@35241e8b[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:606:   2> 6377 WARN  (jetty-launcher-8-thread-3) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@64d0944f[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:607:   2> 6379 WARN  (jetty-launcher-8-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@73759ce9[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:608:   2> 6379 WARN  (jetty-launcher-8-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@73759ce9[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:609:   2> 6380 WARN  (jetty-launcher-8-thread-2) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@45a1b184[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:610:   2> 6380 WARN  (jetty-launcher-8-thread-2) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@45a1b184[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:611:   2> 6381 WARN  (jetty-launcher-8-thread-3) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@31d8f77f[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:612:   2> 6381 WARN  (jetty-launcher-8-thread-3) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@31d8f77f[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:613:   2> 6382 WARN  (jetty-launcher-8-thread-4) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@5253665c[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:614:   2> 6382 WARN  (jetty-launcher-8-thread-4) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@5253665c[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:615:   2> 6390 WARN  (jetty-launcher-8-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@b5eddd4[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:616:   2> 6390 WARN  (jetty-launcher-8-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@b5eddd4[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:617:   2> 6390 WARN  (jetty-launcher-8-thread-3) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@165fb18e[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:618:   2> 6390 WARN  (jetty-launcher-8-thread-4) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@4d9022f0[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:619:   2> 6390 WARN  (jetty-launcher-8-thread-3) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@165fb18e[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:620:   2> 6390 WARN  (jetty-launcher-8-thread-4) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@4d9022f0[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:622:   2> 6392 WARN  (jetty-launcher-8-thread-2) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@603ad349[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:623:   2> 6392 WARN  (jetty-launcher-8-thread-2) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@603ad349[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:679:   2> 6711 WARN  (jetty-launcher-8-thread-3) [n:127.0.0.1:35221_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+candidate:stdout.log:680:   2> 6711 WARN  (jetty-launcher-8-thread-2) [n:127.0.0.1:41141_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+candidate:stdout.log:681:   2> 6711 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:46561_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+candidate:stdout.log:682:   2> 6711 WARN  (jetty-launcher-8-thread-4) [n:127.0.0.1:42377_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+candidate:stdout.log:696:   2> 7006 WARN  (jetty-launcher-8-thread-3) [n:127.0.0.1:35221_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+candidate:stdout.log:697:   2> 7006 WARN  (jetty-launcher-8-thread-2) [n:127.0.0.1:41141_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+candidate:stdout.log:698:   2> 7006 WARN  (jetty-launcher-8-thread-4) [n:127.0.0.1:42377_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+candidate:stdout.log:706:   2> 7276 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:46561_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+candidate:stdout.log:715:   2> 9154 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41141_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@782ef42a{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:41141}
+candidate:stdout.log:716:   2> 9154 INFO  (jetty-launcher-8-thread-4) [n:127.0.0.1:42377_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@57b471ee{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:42377}
+candidate:stdout.log:717:   2> 9154 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46561_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@65ed79f8{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:46561}
+candidate:stdout.log:718:   2> 9155 INFO  (jetty-launcher-8-thread-3) [n:127.0.0.1:35221_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@3220496a{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:35221}
+candidate:stdout.log:723:   2> 9183 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@6dfe4f0b[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:724:   2> 9183 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@6dfe4f0b[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:725:   2> 9184 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=4
+candidate:stdout.log:726:   2> 9184 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:46561_solr
+candidate:stdout.log:727:   2> 9185 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+candidate:stdout.log:728:   2> 9185 WARN  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+candidate:stdout.log:729:   2> 9186 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+candidate:stdout.log:730:   2> 9187 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+candidate:stdout.log:731:   2> 9188 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+candidate:stdout.log:732:   2> 9189 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+candidate:stdout.log:734:   2> 9190 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (4)
+candidate:stdout.log:735:   2> 9191 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:37907/solr ready
+candidate:stdout.log:736:   2> 9192 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:42377_solr
+candidate:stdout.log:737:   2> 9192 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:35221_solr
+candidate:stdout.log:738:   2> 9192 INFO  (SUITE-TestTaskManagement-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:41141_solr
+candidate:stdout.log:739:   2> 9222 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCheckSpecificQueryStatus
+candidate:stdout.log:747:   2>   "base_url":"https://127.0.0.1:41141/solr",
+candidate:stdout.log:757:   2>   "base_url":"https://127.0.0.1:42377/solr",
+candidate:stdout.log:797:   2> 16144 INFO  (qtp1265502835-74-null-2) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/
+candidate:stdout.log:798:   2> 16144 INFO  (qtp1096914456-76-null-2) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-2] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/
+candidate:stdout.log:801:   2> 16151 INFO  (qtp1096914456-76-null-2) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-2] o.a.s.c.SyncStrategy https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/ has no replicas
+candidate:stdout.log:802:   2> 16151 INFO  (qtp1265502835-74-null-2) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/ has no replicas
+candidate:stdout.log:806:   2> 16168 INFO  (qtp1096914456-76-null-2) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-2] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/ shard2
+candidate:stdout.log:808:   2> 16237 INFO  (qtp1096914456-76-null-2) [n:127.0.0.1:42377_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=collection1_shard2_replica_n2&action=CREATE&numShards=2&collection=collection1&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=5647
+candidate:stdout.log:811:   2> 16281 INFO  (qtp1265502835-74-null-2) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/ shard1
+candidate:stdout.log:813:   2> 16301 INFO  (qtp1265502835-74-null-2) [n:127.0.0.1:41141_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf&newCollection=true&name=collection1_shard1_replica_n1&action=CREATE&numShards=2&collection=collection1&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=5714
+candidate:stdout.log:817:   2> 16388 INFO  (qtp1096914456-70-null-1) [n:127.0.0.1:42377_solr c:collection1 t:null-1] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=collection1&nrtReplicas=1&action=CREATE&numShards=2&wt=javabin} status=0 QTime=6806
+candidate:stdout.log:818:   2> 16389 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: collection1
+candidate:stdout.log:819:   2> 16393 WARN  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@28316c48[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:820:   2> 16393 WARN  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@28316c48[provider=null,keyStore=null,trustStore=null]
+candidate:stdout.log:821:   2> 16395 WARN  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+candidate:stdout.log:822:   2> 16395 WARN  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+candidate:stdout.log:823:   2> 16395 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+candidate:stdout.log:824:   2> 16396 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+candidate:stdout.log:825:   2> 16398 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+candidate:stdout.log:826:   2> 16398 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+candidate:stdout.log:828:   2> 16399 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (4)
+candidate:stdout.log:829:   2> 16400 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:37907/solr ready
+candidate:stdout.log:830:   2> 16400 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster Created solrClient for collection collection1 with updatesToLeaders=true and parallelUpdates=true
+candidate:stdout.log:833:   2> 16926 INFO  (qtp1096914456-71-null-3) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-3] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=collection1:5&wt=javabin}{add=[2 (1884981676714491904), 3 (1884981676983975936), 5 (1884981676985024512), 6 (1884981676986073088), 7 (1884981676986073089), 9 (1884981676987121664), 17 (18
+candidate:stdout.log:834:   2> 16926 INFO  (qtp1265502835-80-null-4) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-4] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=collection1:5&wt=javabin}{add=[0 (1884981676714491904), 1 (1884981676983975936), 4 (1884981676985024512), 8 (1884981676986073088), 10 (1884981676986073089), 11 (1884981676987121664), 12 (
+candidate:stdout.log:835:   2> 16929 WARN  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'collection1', broadcasting to all shards.
+candidate:stdout.log:838:   2> 17084 INFO  (qtp1096914456-70-null-5) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-5] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/&commit_end_point=leaders&wt=javabin&
+candidate:stdout.log:839:   2> 17086 INFO  (qtp1265502835-65-null-5) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-5] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=collection1:5&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 154
+candidate:stdout.log:842:   2> 17170 INFO  (qtp1096914456-59-null-6) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-6] o.a.s.c.S.Request path=/tasks/list params={_stateVer_=collection1:5&taskUUID=25&wt=javabin} status=0 QTime=81
+candidate:stdout.log:850:   2> 17313 INFO  (qtp1265502835-79-null-8) [n:127.0.0.1:41141_solr t:null-8] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=collection1_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=79
+candidate:stdout.log:851:   2> 17313 INFO  (qtp1096914456-70-null-8) [n:127.0.0.1:42377_solr t:null-8] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=collection1_shard2_replica_n2&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=78
+candidate:stdout.log:855:   2> 17436 INFO  (qtp1096914456-76-null-7) [n:127.0.0.1:42377_solr c:collection1 t:null-7] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=collection1&action=DELETE&wt=javabin} status=0 QTime=262
+candidate:stdout.log:856:   2> 17437 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCheckSpecificQueryStatus
+candidate:stdout.log:857:   2> 17445 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus_Active-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCheckSpecificQueryStatus_Active
+candidate:stdout.log:912:   2> 17742 INFO  (qtp1096914456-71-null-10) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node3 x:collection1_shard2_replica_n1 t:null-10] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:42377/solr/collection1_shard2_replica_n1/
+candidate:stdout.log:914:   2> 17742 INFO  (qtp1265502835-80-null-10) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n2 t:null-10] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/
+candidate:stdout.log:917:   2> 17743 INFO  (qtp1096914456-71-null-10) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node3 x:collection1_shard2_replica_n1 t:null-10] o.a.s.c.SyncStrategy https://127.0.0.1:42377/solr/collection1_shard2_replica_n1/ has no replicas
+candidate:stdout.log:918:   2> 17743 INFO  (qtp1265502835-80-null-10) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n2 t:null-10] o.a.s.c.SyncStrategy https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/ has no replicas
+candidate:stdout.log:923:   2> 17849 INFO  (qtp1265502835-80-null-10) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n2 t:null-10] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/ shard1
+candidate:stdout.log:924:   2> 17850 INFO  (qtp1096914456-71-null-10) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node3 x:collection1_shard2_replica_n1 t:null-10] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:42377/solr/collection1_shard2_replica_n1/ shard2
+candidate:stdout.log:927:   2> 17870 INFO  (qtp1265502835-80-null-10) [n:127.0.0.1:41141_solr t:null-10] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=collection1_shard1_replica_n2&action=CREATE&numShards=2&collection=collection1&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=196
+candidate:stdout.log:928:   2> 17871 INFO  (qtp1096914456-71-null-10) [n:127.0.0.1:42377_solr t:null-10] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf&newCollection=true&name=collection1_shard2_replica_n1&action=CREATE&numShards=2&collection=collection1&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=198
+candidate:stdout.log:932:   2> 17956 INFO  (qtp1096914456-66-null-9) [n:127.0.0.1:42377_solr c:collection1 t:null-9] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=collection1&nrtReplicas=1&action=CREATE&numShards=2&wt=javabin} status=0 QTime=509
+candidate:stdout.log:933:   2> 17957 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus_Active-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: collection1
+candidate:stdout.log:934:   2> 17964 INFO  (qtp1265502835-65-null-11) [n:127.0.0.1:41141_solr t:null-11] o.a.s.s.HttpSolrCall path=/collection1_shard1_replica_n1/update status=404
+candidate:stdout.log:935:   2> 17964 INFO  (qtp1096914456-73-null-12) [n:127.0.0.1:42377_solr t:null-12] o.a.s.s.HttpSolrCall path=/collection1_shard2_replica_n2/update status=404
+candidate:stdout.log:943:   2> 18016 INFO  (qtp1265502835-68-null-14) [n:127.0.0.1:41141_solr t:null-14] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=collection1_shard1_replica_n2&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=38
+candidate:stdout.log:944:   2> 18017 INFO  (qtp1096914456-70-null-14) [n:127.0.0.1:42377_solr t:null-14] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=collection1_shard2_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=38
+candidate:stdout.log:948:   2> 18133 INFO  (qtp1096914456-59-null-13) [n:127.0.0.1:42377_solr c:collection1 t:null-13] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=collection1&action=DELETE&wt=javabin} status=0 QTime=161
+candidate:stdout.log:949:   2> 18134 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus_Active-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCheckSpecificQueryStatus_Active
+candidate:stdout.log:950:    >     org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A5&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:951:    >         at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:E9296A7AD69185F9]:0)
+candidate:stdout.log:952:    >         at app//org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505)
+candidate:stdout.log:1007:    >         org.apache.solr.client.solrj.RemoteSolrException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A5&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:1008:    >             at app//org.apache.solr.client.solrj.impl.HttpSolrClient.processErrorsAndResponse(HttpSolrClient.java:247)
+candidate:stdout.log:1024:   2> NOTE: reproduce with: gradlew test --tests TestTaskManagement.testCheckSpecificQueryStatus_Active -Dtests.seed=9C9BD6666393E856 -Dtests.locale=kam -Dtests.timezone=America/Atka -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+candidate:stdout.log:1025:   2> 18145 INFO  (TEST-TestTaskManagement.testCrossShardTaskCancellationVisibilityV2-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCrossShardTaskCancellationVisibilityV2
+candidate:stdout.log:1079:   2> 18459 INFO  (qtp1265502835-74-null-16) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-16] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/
+candidate:stdout.log:1082:   2> 18459 INFO  (qtp1096914456-71-null-16) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-16] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/
+candidate:stdout.log:1085:   2> 18460 INFO  (qtp1265502835-74-null-16) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-16] o.a.s.c.SyncStrategy https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/ has no replicas
+candidate:stdout.log:1086:   2> 18460 INFO  (qtp1096914456-71-null-16) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-16] o.a.s.c.SyncStrategy https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/ has no replicas
+candidate:stdout.log:1091:   2> 18567 INFO  (qtp1096914456-71-null-16) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-16] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/ shard2
+candidate:stdout.log:1092:   2> 18567 INFO  (qtp1265502835-74-null-16) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-16] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/ shard1
+candidate:stdout.log:1095:   2> 18587 INFO  (qtp1265502835-74-null-16) [n:127.0.0.1:41141_solr t:null-16] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf&newCollection=true&name=collection1_shard1_replica_n1&action=CREATE&numShards=2&collection=collection1&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=197
+candidate:stdout.log:1096:   2> 18588 INFO  (qtp1096914456-71-null-16) [n:127.0.0.1:42377_solr t:null-16] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=collection1_shard2_replica_n2&action=CREATE&numShards=2&collection=collection1&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=196
+candidate:stdout.log:1100:   2> 18674 INFO  (qtp1096914456-76-null-15) [n:127.0.0.1:42377_solr c:collection1 t:null-15] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=collection1&nrtReplicas=1&action=CREATE&numShards=2&wt=javabin} status=0 QTime=527
+candidate:stdout.log:1101:   2> 18675 INFO  (TEST-TestTaskManagement.testCrossShardTaskCancellationVisibilityV2-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: collection1
+candidate:stdout.log:1102:   2> 18680 INFO  (qtp1096914456-66-null-17) [n:127.0.0.1:42377_solr t:null-17] o.a.s.s.HttpSolrCall path=/collection1_shard2_replica_n1/update status=404
+candidate:stdout.log:1103:   2> 18680 INFO  (qtp1265502835-77-null-18) [n:127.0.0.1:41141_solr t:null-18] o.a.s.s.HttpSolrCall path=/collection1_shard1_replica_n2/update status=404
+candidate:stdout.log:1110:   2> 18724 INFO  (qtp1265502835-79-null-20) [n:127.0.0.1:41141_solr t:null-20] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=collection1_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=36
+candidate:stdout.log:1112:   2> 18727 INFO  (qtp1096914456-70-null-20) [n:127.0.0.1:42377_solr t:null-20] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=collection1_shard2_replica_n2&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=38
+candidate:stdout.log:1116:   2> 18843 INFO  (qtp1096914456-73-null-19) [n:127.0.0.1:42377_solr c:collection1 t:null-19] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=collection1&action=DELETE&wt=javabin} status=0 QTime=160
+candidate:stdout.log:1117:   2> 18844 INFO  (TEST-TestTaskManagement.testCrossShardTaskCancellationVisibilityV2-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCrossShardTaskCancellationVisibilityV2
+candidate:stdout.log:1118:    >     org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:1119:    >         at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:1305AC2F606E4B33]:0)
+candidate:stdout.log:1175:    >         org.apache.solr.client.solrj.RemoteSolrException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:1192:   2> NOTE: reproduce with: gradlew test --tests TestTaskManagement.testCrossShardTaskCancellationVisibilityV2 -Dtests.seed=9C9BD6666393E856 -Dtests.locale=kam -Dtests.timezone=America/Atka -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+candidate:stdout.log:1193:   2> 18850 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus_Inactive-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCheckSpecificQueryStatus_Inactive
+candidate:stdout.log:1247:   2> 19143 INFO  (qtp1096914456-71-null-22) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node3 x:collection1_shard2_replica_n1 t:null-22] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:42377/solr/collection1_shard2_replica_n1/
+candidate:stdout.log:1251:   2> 19143 INFO  (qtp1265502835-80-null-22) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n2 t:null-22] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/
+candidate:stdout.log:1252:   2> 19144 INFO  (qtp1096914456-71-null-22) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node3 x:collection1_shard2_replica_n1 t:null-22] o.a.s.c.SyncStrategy https://127.0.0.1:42377/solr/collection1_shard2_replica_n1/ has no replicas
+candidate:stdout.log:1255:   2> 19144 INFO  (qtp1265502835-80-null-22) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n2 t:null-22] o.a.s.c.SyncStrategy https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/ has no replicas
+candidate:stdout.log:1259:   2> 19250 INFO  (qtp1265502835-80-null-22) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n2 t:null-22] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:41141/solr/collection1_shard1_replica_n2/ shard1
+candidate:stdout.log:1260:   2> 19251 INFO  (qtp1096914456-71-null-22) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node3 x:collection1_shard2_replica_n1 t:null-22] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:42377/solr/collection1_shard2_replica_n1/ shard2
+candidate:stdout.log:1263:   2> 19271 INFO  (qtp1265502835-80-null-22) [n:127.0.0.1:41141_solr t:null-22] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=collection1_shard1_replica_n2&action=CREATE&numShards=2&collection=collection1&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=193
+candidate:stdout.log:1264:   2> 19271 INFO  (qtp1096914456-71-null-22) [n:127.0.0.1:42377_solr t:null-22] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf&newCollection=true&name=collection1_shard2_replica_n1&action=CREATE&numShards=2&collection=collection1&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=194
+candidate:stdout.log:1268:   2> 19357 INFO  (qtp1096914456-59-null-21) [n:127.0.0.1:42377_solr c:collection1 t:null-21] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=collection1&nrtReplicas=1&action=CREATE&numShards=2&wt=javabin} status=0 QTime=504
+candidate:stdout.log:1269:   2> 19358 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus_Inactive-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: collection1
+candidate:stdout.log:1270:   2> 19363 INFO  (qtp1096914456-76-null-24) [n:127.0.0.1:42377_solr t:null-24] o.a.s.s.HttpSolrCall path=/collection1_shard2_replica_n2/update status=404
+candidate:stdout.log:1271:   2> 19363 INFO  (qtp1265502835-65-null-23) [n:127.0.0.1:41141_solr t:null-23] o.a.s.s.HttpSolrCall path=/collection1_shard1_replica_n1/update status=404
+candidate:stdout.log:1279:   2> 19408 INFO  (qtp1265502835-68-null-26) [n:127.0.0.1:41141_solr t:null-26] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=collection1_shard1_replica_n2&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=37
+candidate:stdout.log:1280:   2> 19409 INFO  (qtp1096914456-70-null-26) [n:127.0.0.1:42377_solr t:null-26] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=collection1_shard2_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=37
+candidate:stdout.log:1284:   2> 19524 INFO  (qtp1096914456-66-null-25) [n:127.0.0.1:42377_solr c:collection1 t:null-25] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=collection1&action=DELETE&wt=javabin} status=0 QTime=159
+candidate:stdout.log:1285:   2> 19525 INFO  (TEST-TestTaskManagement.testCheckSpecificQueryStatus_Inactive-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCheckSpecificQueryStatus_Inactive
+candidate:stdout.log:1286:    >     org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:1287:    >         at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:603FFFCE5135A3]:0)
+candidate:stdout.log:1343:    >         org.apache.solr.client.solrj.RemoteSolrException: Error from server at https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null
+candidate:stdout.log:1360:   2> NOTE: reproduce with: gradlew test --tests TestTaskManagement.testCheckSpecificQueryStatus_Inactive -Dtests.seed=9C9BD6666393E856 -Dtests.locale=kam -Dtests.timezone=America/Atka -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+candidate:stdout.log:1361:   2> 19532 INFO  (TEST-TestTaskManagement.testCrossShardTaskStatusVisibility-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCrossShardTaskStatusVisibility
+candidate:stdout.log:1416:   2> 19831 INFO  (qtp1096914456-71-null-28) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-28] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/
+candidate:stdout.log:1418:   2> 19831 INFO  (qtp1265502835-74-null-28) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-28] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/
+candidate:stdout.log:1421:   2> 19832 INFO  (qtp1265502835-74-null-28) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-28] o.a.s.c.SyncStrategy https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/ has no replicas
+candidate:stdout.log:1422:   2> 19832 INFO  (qtp1096914456-71-null-28) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-28] o.a.s.c.SyncStrategy https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/ has no replicas
+candidate:stdout.log:1427:   2> 19938 INFO  (qtp1096914456-71-null-28) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-28] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/ shard2
+candidate:stdout.log:1428:   2> 19938 INFO  (qtp1265502835-74-null-28) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-28] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/ shard1
+candidate:stdout.log:1431:   2> 19957 INFO  (qtp1096914456-71-null-28) [n:127.0.0.1:42377_solr t:null-28] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=collection1_shard2_replica_n2&action=CREATE&numShards=2&collection=collection1&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=195
+candidate:stdout.log:1432:   2> 19958 INFO  (qtp1265502835-74-null-28) [n:127.0.0.1:41141_solr t:null-28] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf&newCollection=true&name=collection1_shard1_replica_n1&action=CREATE&numShards=2&collection=collection1&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=196
+candidate:stdout.log:1436:   2> 20043 INFO  (qtp1096914456-73-null-27) [n:127.0.0.1:42377_solr c:collection1 t:null-27] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=collection1&nrtReplicas=1&action=CREATE&numShards=2&wt=javabin} status=0 QTime=509
+candidate:stdout.log:1437:   2> 20044 INFO  (TEST-TestTaskManagement.testCrossShardTaskStatusVisibility-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: collection1
+candidate:stdout.log:1438:   2> 20049 INFO  (qtp1096914456-59-null-29) [n:127.0.0.1:42377_solr t:null-29] o.a.s.s.HttpSolrCall path=/collection1_shard2_replica_n1/update status=404
+candidate:stdout.log:1439:   2> 20049 INFO  (qtp1265502835-77-null-30) [n:127.0.0.1:41141_solr t:null-30] o.a.s.s.HttpSolrCall path=/collection1_shard1_replica_n2/update status=404
+candidate:stdout.log:1447:   2> 20096 INFO  (qtp1096914456-70-null-32) [n:127.0.0.1:42377_solr t:null-32] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=collection1_shard2_replica_n2&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=38
+candidate:stdout.log:1448:   2> 20096 INFO  (qtp1265502835-79-null-32) [n:127.0.0.1:41141_solr t:null-32] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=collection1_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=39
+candidate:stdout.log:1452:   2> 20211 INFO  (qtp1096914456-76-null-31) [n:127.0.0.1:42377_solr c:collection1 t:null-31] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=collection1&action=DELETE&wt=javabin} status=0 QTime=159
+candidate:stdout.log:1453:   2> 20212 INFO  (TEST-TestTaskManagement.testCrossShardTaskStatusVisibility-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCrossShardTaskStatusVisibility
+candidate:stdout.log:1455:    >         at __randomizedtesting.SeedInfo.seed([9C9BD6666393E856:A813A1521465AA60]:0)
+candidate:stdout.log:1528:   2> NOTE: reproduce with: gradlew test --tests TestTaskManagement.testCrossShardTaskStatusVisibility -Dtests.seed=9C9BD6666393E856 -Dtests.locale=kam -Dtests.timezone=America/Atka -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+candidate:stdout.log:1529:   2> 20218 INFO  (TEST-TestTaskManagement.testListCancellableQueries-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testListCancellableQueries
+candidate:stdout.log:1585:   2> 20510 INFO  (qtp1265502835-80-null-34) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-34] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/
+candidate:stdout.log:1586:   2> 20510 INFO  (qtp1096914456-71-null-34) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-34] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/
+candidate:stdout.log:1589:   2> 20510 INFO  (qtp1265502835-80-null-34) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-34] o.a.s.c.SyncStrategy https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/ has no replicas
+candidate:stdout.log:1590:   2> 20510 INFO  (qtp1096914456-71-null-34) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-34] o.a.s.c.SyncStrategy https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/ has no replicas
+candidate:stdout.log:1595:   2> 20617 INFO  (qtp1096914456-71-null-34) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-34] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:42377/solr/collection1_shard2_replica_n2/ shard2
+candidate:stdout.log:1596:   2> 20617 INFO  (qtp1265502835-80-null-34) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-34] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/ shard1
+candidate:stdout.log:1599:   2> 20637 INFO  (qtp1265502835-80-null-34) [n:127.0.0.1:41141_solr t:null-34] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf&newCollection=true&name=collection1_shard1_replica_n1&action=CREATE&numShards=2&collection=collection1&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=194
+candidate:stdout.log:1600:   2> 20637 INFO  (qtp1096914456-71-null-34) [n:127.0.0.1:42377_solr t:null-34] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=collection1_shard2_replica_n2&action=CREATE&numShards=2&collection=collection1&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=194
+candidate:stdout.log:1604:   2> 20722 INFO  (qtp1096914456-66-null-33) [n:127.0.0.1:42377_solr c:collection1 t:null-33] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=collection1&nrtReplicas=1&action=CREATE&numShards=2&wt=javabin} status=0 QTime=502
+candidate:stdout.log:1605:   2> 20723 INFO  (TEST-TestTaskManagement.testListCancellableQueries-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: collection1
+candidate:stdout.log:1607:   2> 20746 INFO  (qtp1096914456-73-null-36) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-36] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=collection1:3&wt=javabin}{add=[2 (1884981681000022016), 3 (1884981681007362048), 5 (1884981681007362049), 6 (1884981681008410624), 7 (1884981681008410625), 9 (1884981681008410626), 17 (
+candidate:stdout.log:1609:   2> 20749 INFO  (qtp1265502835-65-null-35) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-35] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=collection1:3&wt=javabin}{add=[0 (1884981681000022016), 1 (1884981681007362048), 4 (1884981681008410624), 8 (1884981681008410625), 10 (1884981681008410626), 11 (1884981681008410627), 12
+candidate:stdout.log:1610:   2> 20750 WARN  (TEST-TestTaskManagement.testListCancellableQueries-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'collection1', broadcasting to all shards.
+candidate:stdout.log:1613:   2> 20762 INFO  (qtp1096914456-59-null-37) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-37] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=https://127.0.0.1:41141/solr/collection1_shard1_replica_n1/&commit_end_point=leaders&wt=javabi
+candidate:stdout.log:1614:   2> 20763 INFO  (qtp1265502835-68-null-37) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-37] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=collection1:3&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 12
+candidate:stdout.log:1618:   2> 21122 INFO  (qtp1096914456-418-null-55) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-55] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=18&queryID=18&q=*:*&omitHeader=false&NOW=1797658616118&isShard=true&wt=javabin&canCancel=true} 
+candidate:stdout.log:1619:   2> 21122 INFO  (qtp1265502835-448-null-64) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-64] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=26&queryID=26&q=*:*&omitHeader=false&NOW=1797658616128&isShard=true&wt=javabin&canCancel=true} 
+candidate:stdout.log:1620:   2> 21122 INFO  (qtp1096914456-437-null-51) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-51] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=14&queryID=14&q=*:*&omitHeader=false&NOW=1797658616115&isShard=true&wt=javabin&canCancel=true} 
+candidate:stdout.log:1621:   2> 21122 INFO  (qtp1096914456-440-null-70) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-70] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=35&queryID=35&q=*:*&omitHeader=false&NOW=1797658616133&isShard=true&wt=javabin&canCancel=true} 
+candidate:stdout.log:1622:   2> 21122 INFO  (qtp1265502835-391-null-39) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-39] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=2&queryID=2&q=*:*&omitHeader=false&NOW=1797658616107&isShard=true&wt=javabin&canCancel=true} hi
+candidate:stdout.log:1623:   2> 21122 INFO  (qtp1096914456-421-null-46) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-46] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=8&queryID=8&q=*:*&omitHeader=false&NOW=1797658616111&isShard=true&wt=javabin&canCancel=true} hi
+candidate:stdout.log:1624:   2> 21122 INFO  (qtp1096914456-401-null-66) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-66] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=29&queryID=29&q=*:*&omitHeader=false&NOW=1797658616129&isShard=true&wt=javabin&canCancel=true} 
+candidate:stdout.log:1625:   2> 21123 INFO  (qtp1265502835-362-null-74) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-74] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=34&queryID=34&q=*:*&omitHeader=false&NOW=1797658616135&isShard=true&wt=javabin&canCancel=true} 
+candidate:stdout.log:1626:   2> 21123 INFO  (qtp1265502835-414-null-75) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-75] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=37&queryID=37&q=*:*&omitHeader=false&NOW=1797658616136&isShard=true&wt=javabin&canCancel=true} 
+candidate:stdout.log:1627:   2> 21123 INFO  (qtp1096914456-402-null-61) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-61] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=24&queryID=24&q=*:*&omitHeader=false&NOW=1797658616125&isShard=true&wt=javabin&canCancel=true} 
+candidate:stdout.log:1628:   2> 21123 INFO  (qtp1096914456-364-null-40) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-40] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=3&queryID=3&q=*:*&omitHeader=false&NOW=1797658616107&isShard=true&wt=javabin&canCancel=true} hi
+candidate:stdout.log:1629:   2> 21122 INFO  (qtp1096914456-377-null-48) [n:127.0.0.1:42377_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n2 t:null-48] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=9&queryID=9&q=*:*&omitHeader=false&NOW=1797658616113&isShard=true&wt=javabin&canCancel=true} hi
+candidate:stdout.log:1630:   2> 21123 INFO  (qtp1265502835-438-null-49) [n:127.0.0.1:41141_solr c:collection1 s:shard1 r:core_node3 x:collection1_shard1_replica_n1 t:null-49] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection1:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&rows=10&queryUUID=12&queryID=12&q=*:*&omitHeader=false&NOW=1797658616113&isShard=true&wt=javabin&canCancel=true} 
+base:stdout.log:69: Running tests with randomization seed: tests.seed=9C9BD6666393E856
+base:stderr.log:1: Downloading gradle-wrapper.jar from https://raw.githubusercontent.com/gradle/gradle/v8.10.2/gradle/wrapper/gradle-wrapper.jar
+base:command.txt:1: cd "$SOLRJ_BASE_CHECKOUT" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache
+=== Trace / OUTPUT inventory ===
+candidate/xml: count=1
+  TEST-org.apache.solr.search.TestTaskManagement.xml 592866
+candidate/outputs: count=1
+  OUTPUT-org.apache.solr.search.TestTaskManagement.txt 607080
+candidate/traces: count=0
+base/xml: count=1
+  TEST-org.apache.solr.search.TestTaskManagement.xml 610038
+base/outputs: count=0
+base/traces: count=0

@@ -1,0 +1,15 @@
+# Paired TestTaskManagement 404 diagnostic r7 evidence
+
+- Job: `solrj-taskmgmt-404-paired-linux-r7-20261219`
+- Host: vm2 (Linux aarch64, JDK 21.0.12.1+1, 4 CPUs, 7.8 GiB RAM), serialized Gradle via `/workspace/tools/.gradle-vm2.lock`.
+- Candidate checkout: `/workspace/gates/solrj-r7-candidate` at `93ae9643f4f062adf2bb50558c0016d252f44f38`, clean.
+- Base checkout: `/workspace/gates/solrj-r7-base` at `9bc9b0b167a336a5090169ea623ef63502762c6c`, clean.
+- Both checkouts were created as fresh isolated clones (`git clone --shared --no-checkout /workspace/solr ...`) and checked out at the exact commits; neither reused the r6 full-check worktree.
+- Test source unchanged between base and candidate (leg4 exit 0).
+- Matching commands for both legs: `./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache`.
+- Forcing `tests.ssl=true` and selecting a single test class differ from the original randomized full-suite `check` run; this is a paired focused comparison, not an identical full-build reproduction.
+- Candidate leg `leg6-candidate-test`: exit 1, 9 tests, 5 failures, 0 errors, 0 skipped. Five setup failures at `TestTaskManagement.setUp:102` with `CloudSolrClient$RouteException` HTTP 404 on stale core routes; 4 methods passed. Candidate XML system-err has 10 `HttpSolrCall ... status=404` lines and 0 stale-state retry warning lines.
+- Base leg `leg7-base-test`: exit 0, 9 tests, 0 failures, 0 errors, 0 skipped. Base XML system-err has 8 server-side `status=404` lines and 4 `Re-trying request to collection(s) [collection1] after stale state error from server` warnings, after which the updates succeeded on refreshed routes.
+- The original r6 full-check XML (preserved as `original-TEST-org.apache.solr.search.TestTaskManagement.xml`, fetched from `https://github.com/nick-boss-tech/solr/blob/022726a2fea83dd0823d06add0063fe1769ee404/modules/core/xml/TEST-org.apache.solr.search.TestTaskManagement.xml`) had 8 setup failures with the same `directUpdate(CloudSolrClient.java:434)` -> `requestWithRetryOnStaleState` -> `TestTaskManagement.setUp:102` stack and 404 route errors.
+- Preserved outputs: both XML files, candidate `candidate/outputs/OUTPUT-org.apache.solr.search.TestTaskManagement.txt`, all leg stdout/stderr/exit/timing files, environment/checkout metadata, heartbeat log and runner log. The base leg produced no `outputs/OUTPUT-*.txt` file; its server/test log is embedded in the base XML `system-err`. No route/failover trace files existed in either fresh checkout.
+- Limits: single paired isolated run, forced SSL and single-class selection; intermittent failure, resource effects, or an effective-environment difference cannot be excluded from a single pair. No source edits, test-assertion weakening, changed-setting reruns, Windows Gradle, upstream writes, or public message were performed. No causal claim beyond the observed candidate-versus-base difference is asserted.
