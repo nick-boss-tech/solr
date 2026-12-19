@@ -1,0 +1,17 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-19T02:22:20Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/93ae9643f4f062adf2bb50558c0016d252f44f38",
+    "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-cloud-pr-core-tests-linux-r6-20261219",
+    "https://github.com/nick-boss-tech/solr/blob/0c7c09a1bb47068cccf2c15be05be1b2d40a3532/traces/ROUTE_OBSERVATION.txt",
+    "https://github.com/nick-boss-tech/solr/blob/0c7c09a1bb47068cccf2c15be05be1b2d40a3532/traces/FAILOVER.txt"
+  ],
+  "id": "solrj-cloud-pr-core-tests-linux-r6-20261219",
+  "job": "solrj-cloud-pr-core-tests-linux-r6-20261219",
+  "limits": "Fixture doubles only; results do not extrapolate to HTTP/2 or live shutdown behavior. No source edits or upstream writes. outputs/OUTPUT-*.txt absent because the test listener only writes them on failing suites; full XML system-out and trace extracts are archived.",
+  "notes": "Exact head 93ae9643f4f062adf2bb50558c0016d252f44f38 (base 9bc9b0b167a336a5090169ea623ef63502762c6c) run on vm2 Linux aarch64 with JDK 21.0.12.1+1, seed AC04756118EE9E42, ssl=false, maxfailures=30, no build cache. CloudRoutedUpdateRetryTest: 16/16 passed; route observations show applied shard counter/attempts stay at 1 and 0 for the failed route across UNSENT, UNSENT_ONCE, UNSENT_FIRST, NOT_FOUND, INVALID_STATE, UNAVAILABLE and APPLIED_LOSS_FIRST in both sequential and parallel modes; follow-up reads keep applied counter at 1; unsent-first retry reaches both shards without replaying applied work; single-shard unsent retry succeeds; commit and deleteByQuery failure tests pass. ReplicaFailoverSafetyTest: 5/5 passed; FAILOVER traces show refused first endpoint recovers at alternate when attempts allow, one-attempt refusal does not reach alternate, applied update with lost response is not replayed (leaderCounter=1), randomized replica selection without preference distributes attempts across two endpoints, and first-route 503 stops before either shard (shard1/shard2 counters 0).",
+  "summary": "All 21 focused Cloud core regression tests passed at exact head 93ae9643f4f0; all preflight, diff and status legs passed.",
+  "type": "report",
+  "verdict": "passed"
+}
