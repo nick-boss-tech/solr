@@ -18,6 +18,12 @@ The fixture applies A's update and injects a failure for B at the load balancer.
 
 **This trades availability for protection against a silent duplicate.** A split update can fail on its first HTTP 503, before any shard is known to have succeeded. A caller that receives an error must reconcile possible partial work before resubmitting. Single-route failover remains available. This change does not implement retry of only the failed shard, a general transport retry policy, or exactly-once updates.
 
+## Related work
+
+[PR 4829](https://github.com/apache/solr/pull/4829) by Chan Chan separates transport communication errors from evidence that an individual request was unsent. Our [earlier review comment](https://github.com/apache/solr/pull/4829#issuecomment-5920255221) raised the multi-shard replay concern in that context. The present candidate tracks outcomes at the Cloud batch boundary; it does not implement PR 4829's transport classification.
+
+We previously said we would defer wider retry-policy work while PR 4829 progressed. That PR remains an open draft and was last updated on 30 September 2026. We propose this focused Cloud change independently, with its relationship to PR 4829 made explicit for review. The two implementations have not yet been compared with the same tests on the same base.
+
 ## Evidence and limits
 
 - The [earlier candidate](https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/boundary.log#L81-L105) passed 25 core tests. The assertions allow either a visible partial failure or successful recovery of B alone; the aggregate result does not establish which occurred in each case.

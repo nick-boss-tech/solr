@@ -133,15 +133,23 @@ full network reproduction. Re-run gates on every new source head.
 ### “This overlaps PR 4829”
 
 Our [public comment](https://github.com/apache/solr/pull/4829#issuecomment-5920255594)
-said we would wait for that PR to land before deciding on remaining policy
-work. Re-read its current diff and discussion. Compare both candidates on the
-same upstream base with the same tests. Classify the result as already covered,
-complementary, or conflicting.
+said we would wait for that PR before deciding on remaining request-level
+policy. The user has since directed us to advance the focused Cloud change
+and reference that prior work. The open draft's last GitHub update was
+30 September 2026, as checked on 19 December. That does not establish why it
+has been inactive or whether its author has stopped working on it.
 
-Possible outcomes include contributing the regression or missing guard there,
-waiting for a merge and rebasing, or agreeing on separate non-overlapping PRs.
-Do not assume a separate PR is welcome, or that either PR has already fixed
-the other's case. The Cloud candidate has no public request-policy API.
+Credit Chan Chan's transport-classification work and link the earlier review.
+Explain that this candidate records Cloud route outcomes and does not implement
+the transport predicates. PR 4829 also changes Cloud retry decisions, so the
+scope overlaps. Re-read its current diff before submission. Compare the
+implementations on the same base with the same tests before claiming one fixes
+or fails a case in the other.
+
+Offer the focused Cloud candidate for review without making PR 4829's merge a
+prerequisite. Maintainers may prefer to integrate the regression or guard
+there, keep separate patches, or change the order. The candidate has no
+public request-policy API.
 
 ## Evidence needed for every changed design
 
@@ -165,7 +173,8 @@ Otherwise explain why the earlier one still applies and its limits.
 The current branch chooses A provisionally. It does not require maintainers to
 accept A as the final design. The main open choice is how much first-route
 503 recovery to preserve when the complete batch outcome is uncertain. The
-other open choice is the relationship to PR 4829 and the broader request policy.
+other open choice is how maintainers want to coordinate the overlapping
+Cloud changes in PR 4829 and the broader request policy.
 
 Keep the current branch, Linux results and this decision history identifiable
 when preparing an alternative. A source change needs a new commit and a new

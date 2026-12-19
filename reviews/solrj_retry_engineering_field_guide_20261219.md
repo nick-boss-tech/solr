@@ -184,10 +184,14 @@ or console summary is not a substitute for the requested exact-head receipt.
   was still open as a draft at
   `84ebe75e482516bfda9ef4a39fa09340e79086fe`. Its scope and eventual
   outcome can change.
-- Our [public coordination comment](https://github.com/apache/solr/pull/4829#issuecomment-5920255594)
-  said we would wait for that PR to land before deciding on remaining
-  request-policy work. Preparing a fork candidate does not revoke that
-  commitment. Recheck overlap and coordinate before opening competing work.
+- Our [public comment](https://github.com/apache/solr/pull/4829#issuecomment-5920255594)
+  said we would hold the related work and wait for PR 4829 before deciding
+  on remaining request-level policy. That was our stated plan, not a
+  maintainer-imposed dependency. On 19 December, the user asked to advance
+  the focused Cloud patch and credit the earlier work instead. The draft had
+  last been updated on 30 September. Our current plan is to proceed with the
+  Cloud candidate, disclose the overlap, and invite coordination. Do not claim
+  the inactive PR was abandoned or that its author agreed to this change.
 - [SOLR-18341](https://issues.apache.org/jira/browse/SOLR-18341) proposes a
   request-level retry contract. The ticket's operation table and its claim
   about all positive versions are proposals to review, not proven guarantees.
@@ -206,7 +210,7 @@ alone after partial success. It also does not establish that the current
 
 Before calling the candidate PR-ready, read the final-head Linux receipts and
 per-test artifacts, review the changed code and exception behavior with a
-human, and resolve the first-route 503 and upstream coordination questions.
+human, and address the first-route 503 tradeoff and upstream review comments.
 The PR branch has no changelog fragment because this project's documentation
 instructions require Markdown while Solr's release-note input is YAML.
 Resolve the release-note requirement before submission.
