@@ -1,5 +1,9 @@
 # SolrJ retry overhaul: assignment wishlist
 
+> Historical wishlist. See the [current audit](solrj_retry_wishlist_audit_20261219.md)
+> for the status of every package. Its update also records the later decision
+> to proceed with the focused Cloud candidate while crediting PR 4829.
+
 **Working document, 18 December 2026.** This wishlist supports assignments for a major SolrJ retry change. It is not a set of jobs or an approved design. The [premise audit](solrj_premise_audit_20261218.md) explains what the investigation establishes and what remains uncertain.
 
 The goal is to let maintainers choose how SolrJ should recover from failures without hiding duplicate writes. There are two connected problems. A shutdown can leave the client unsure whether a request ran. A Cloud batch can partly succeed before another route fails. A solution to one does not automatically solve the other.

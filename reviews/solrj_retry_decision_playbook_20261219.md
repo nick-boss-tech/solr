@@ -71,7 +71,10 @@ The merged [PR 5098](https://github.com/apache/solr/pull/5098) changed a
 recovery test to target leaders. David identified the lost
 [randomized guard](https://github.com/apache/solr/pull/5098#issuecomment-7776975230).
 Our current healthy unpreferred-routing test allows either endpoint, but it
-does not put a down replica in that path.
+does not put a down replica in that path. Two earlier controlled cases in
+[recovered XML](https://github.com/nick-boss-tech/solr/blob/29bf1b2e86034c208a9a468d450bc60a937d932a/recovery-r5/TEST-org.apache.solr.cloud.RecoveryRoutingObservationTest.xml)
+did reach an alternate after selecting a cut follower. The selection was
+forced, and the fixture used one shard and an ordinary add.
 
 Keep the recovery test's purpose separate from a new client failover test.
 Use real endpoint selection with one replica unavailable and an eligible

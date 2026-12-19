@@ -6,7 +6,8 @@ This guide tracks what the current Cloud retry candidate changes, why we chose
 it, and what remains uncertain. Use the [decision playbook](solrj_retry_decision_playbook_20261219.md)
 when a reviewer asks us to change its focus. The
 [PR draft](solrj_retry_pr_body_final_candidate_20261219.md) is the short
-version for a future submission.
+version for a future submission. The [wishlist audit](solrj_retry_wishlist_audit_20261219.md)
+tracks completed and outstanding work.
 
 The candidate is fork commit
 [`93ae9643f4f062adf2bb50558c0016d252f44f38`](https://github.com/nick-boss-tech/solr/commit/93ae9643f4f062adf2bb50558c0016d252f44f38),
@@ -157,6 +158,7 @@ randomized-routing behavior.
 | Two-shard baseline traces above | Whole-request replay duplicated a real increment under injected route failures. | One endpoint per route, controlled injection, earlier base. |
 | [Earlier candidate core log](https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/boundary.log#L81-L105) | 25 core tests reported success at an earlier head. | Aggregate output does not identify each permitted outcome. It is not a final-head gate. |
 | [Sequential mutation trace](https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/mutation.log#L549-L560) | Removing the sequential completed-shard check allowed A=2 again. One of three selected cases failed. | This is a focused negative control on an earlier head, not proof for every path. |
+| [Recovered routing XML](https://github.com/nick-boss-tech/solr/blob/29bf1b2e86034c208a9a468d450bc60a937d932a/recovery-r5/TEST-org.apache.solr.cloud.RecoveryRoutingObservationTest.xml) | Two single-shard cases selected a cut follower, then reached the leader and returned success; the write was visible on the leader. One used a fresh client and one a warmed client. The XML checksum matches its manifest. | The fixture forced preference. It does not prove random selection, reuse of a particular TCP connection, multi-shard partial-failure recovery or final-head behavior. |
 | [Replica failover report](https://github.com/nick-boss-tech/solr/blob/3682170a3062bf84d4b69c0a803f39a08989ad69/records/report/solrj-replica-failover-linux-r3-20261218.json) | The agent reported five passing cases on an earlier test branch, including refusal and lost response. | The published report summarizes XML; the final branch changes executor setup. The healthy unpreferred-routing case does not prove failover from a down randomly selected replica. |
 | [Six SolrJ suite report](https://github.com/nick-boss-tech/solr/blob/3682170a3062bf84d4b69c0a803f39a08989ad69/records/report/solrj-cloud-solrj-suites-linux-r3-20261218.json) | The earlier suite command reported success. | It does not supply per-case proof for the final head. |
 | [Saric's HTTP/2 experiment](https://github.com/apache/solr/pull/5098#issuecomment-7833242264) | He reported 33 unmarked closed-channel failures in 200 rounds; the second document was absent in those 33. | That sample does not prove all matching failures are unprocessed. This Cloud guard does not fix that transport gap. |
@@ -168,9 +170,12 @@ The final-head [core](https://github.com/nick-boss-tech/solr/blob/e0b63386975b38
 [SolrJ](https://github.com/nick-boss-tech/solr/blob/e0b63386975b385cb4ae36d866d1128b09d075ce/records/assignment/solrj-cloud-pr-solrj-tests-linux-r6-20261219.json),
 [non-test check](https://github.com/nick-boss-tech/solr/blob/e0b63386975b385cb4ae36d866d1128b09d075ce/records/assignment/solrj-cloud-pr-root-check-linux-r6-20261219.json)
 and [complete check](https://github.com/nick-boss-tech/solr/blob/e0b63386975b385cb4ae36d866d1128b09d075ce/records/assignment/solrj-cloud-pr-complete-check-linux-r6-20261219.json)
-were assigned. A board read at 02:00 UTC on 19 December showed no claim or
-report for those four jobs. That snapshot will become stale. A claim, report
-or console summary is not a substitute for the requested exact-head receipt.
+were assigned. A board read at 02:19 UTC on 19 December found all four
+claimed by vm2 and no receipts or reports. A core heartbeat reported zero
+exit and two XML files; the artifacts had not been posted. The
+[exact-parent mutation](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-cloud-pr-mutation-linux-r6-20261219.json)
+is queued after a passing core gate. These snapshots will become stale. A
+heartbeat or console summary is not a substitute for the exact-head receipt.
 
 ## What maintainers have said
 
