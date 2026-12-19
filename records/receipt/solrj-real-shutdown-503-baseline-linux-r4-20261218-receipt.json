@@ -1,0 +1,33 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-19T00:30:23Z",
+  "exclusions": [
+    "No Linux execution, no baseline observation."
+  ],
+  "head": "eae7ad5b9ef6266a9edc62dd67445252b4ba70e8",
+  "id": "solrj-real-shutdown-503-baseline-linux-r4-20261218",
+  "job": "solrj-real-shutdown-503-baseline-linux-r4-20261218",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = eae7ad5b9ef6266a9edc62dd67445252b4ba70e8 && test -z \"$(git status --porcelain)\"",
+      "exit_code": null,
+      "name": "preflight",
+      "notes": "Not run; original candidate compilation failed, and repaired exact-head gates supersede this job."
+    },
+    {
+      "command": "./gradlew :solr:core:test --tests org.apache.solr.cloud.GracefulShutdown503ObservationTest.testSplitUpdateDuringActualGracefulStop -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false --no-build-cache",
+      "exit_code": null,
+      "name": "baseline test",
+      "notes": "Not run; original candidate compilation failed, and repaired exact-head gates supersede this job."
+    },
+    {
+      "command": "git status --short",
+      "exit_code": null,
+      "name": "status",
+      "notes": "Not run; original candidate compilation failed, and repaired exact-head gates supersede this job."
+    }
+  ],
+  "notes": "Administrative retirement only. No command or test was run. The original candidate failed to compile, so this baseline gate's execution precondition was not met.",
+  "type": "receipt",
+  "verdict": "not-run-superseded"
+}
