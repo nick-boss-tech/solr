@@ -1,0 +1,21 @@
+{
+  "author_host": "windows-codex",
+  "base": "5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3",
+  "created_utc": "2026-12-19T01:40:56Z",
+  "id": "solrj-ui-artifact-integrity-linux-r6-20261219",
+  "notes": "Claim this assignment and check for duplicate or active jobs. This is a targeted setup and integrity diagnosis, not a Gradle gate or a rerun of the full build. The separate solrj-late-gate-evidence-recovery-r5-20261219 job recovers the original command, output and metadata; coordinate to avoid changing or contending for its worktree.\n\nThe previous full-check attempt at source 426c23d918257ee6d38c8d34fd44e0ff249ae7bf failed at :solr:webapp:verifyUiWasm. The build log shows downloadUiWasm ran before verification, so do not assume the file was merely a stale cache. The report also says Antora was excluded and the exact command is being recovered separately. Source 426c23d918257ee6d38c8d34fd44e0ff249ae7bf: gradle/template.gradle.properties pins solr.ui.commit=473a55ef64a9a1605e00eb6c1c386887d4cb7dac and solr.ui.wasmSha256=654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2; gradle/solr/solr-ui.gradle reads generated gradle.properties or falls back to that template and downloads https://nightlies.apache.org/solr/ui/wasm/<commit>/solr-ui-wasm.zip. The recorded mismatch is https://github.com/nick-boss-tech/solr/blob/fd09448f6fcaa70dc89f4aa60806848cc85bef04/recovery-20261218/printf-root.log#L553-L565 .\n\nOn an authorized Linux gate host, use isolated operator-owned scratch, a verified iebdev22 resident lane if using the resident bridge, and check network, tools, mounts and available space. Keep off dbmaint11 and the shared Solr maintenance tree. Record the effective values of ONLY the two solr.ui keys and their source, not the whole generated properties file. Inspect original file metadata and SHA-256 read-only if accessible. Make a fresh download of the pinned authoritative URL into a NEW scratch filename with bounded timeouts, preserving sanitized status, final URL, response content type/length, file magic, SHA-256 and bounded ZIP listing where appropriate. Do not record credentials, tokens, response bodies or private proxy details. Compare the full hash against the tracked pin and the previous observed a5e07ab304cea1cd53b9b8561b594af389d9e4e6e699cc0a9af42c54ec1116c3. If the fresh result differs, distinguish upstream bytes, proxy/error response, an override or a transfer problem only when the evidence supports it; do not assume cache corruption. Preserve the original and new evidence.\n\nDo not modify/delete shared caches, override or weaken checksum verification, edit the pinned hash, exclude tasks or silently change the checkout. If a fresh authoritative artifact matches the pinned hash, document a safe isolated-worktree setup for the subsequent full build. If it does not, document the blocker and responsible source without treating a mismatched artifact as valid. The documented source-build mode may be considered as a distinct, explicitly recorded build configuration; do not call it an identical run or skip integrity validation. Wait for the final PR head before opening its full exact-head gate; report whether this setup blocker is reproducible on the current head.\n\nPublish a unique evidence branch evidence-solrj-ui-artifact-integrity-r6-20261219 with sanitized outputs and a verified SHA-256 manifest excluding itself. Post records/report/solrj-ui-artifact-integrity-linux-r6-20261219.json with exact source, head, host, commands, exits, observed hashes, limits and recommended next gate. No upstream writes, production edits, service changes or unrecorded retries.",
+  "origin": "solrj-printf-root-check-linux-r4-20261218",
+  "phase": "Diagnose blocked root check",
+  "source": {
+    "branch": "solrj-cloud-printf-fix-r4",
+    "head": "426c23d918257ee6d38c8d34fd44e0ff249ae7bf",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Determine why the pinned UI artifact fails checksum verification before the final PR build",
+  "tags": [
+    "solrj",
+    "linux-setup",
+    "artifact-integrity"
+  ],
+  "type": "assignment"
+}
