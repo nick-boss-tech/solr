@@ -1,0 +1,77 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-19T02:42:52Z",
+  "exclusions": [
+    "-x test (sole task exclusion per assignment; no other tasks excluded or filtered)"
+  ],
+  "evidence_branch": "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-cloud-pr-root-check-linux-r6-20261219",
+  "evidence_commit": "bab3a6e58af63f4e3149d77ca421184bc785b43d",
+  "head": "93ae9643f4f062adf2bb50558c0016d252f44f38",
+  "id": "solrj-cloud-pr-root-check-linux-r6-20261219",
+  "job": "solrj-cloud-pr-root-check-linux-r6-20261219",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 93ae9643f4f062adf2bb50558c0016d252f44f38 && test -z \"$(git status --porcelain)\"",
+      "exit_code": 0,
+      "name": "head and clean checkout",
+      "notes": "Exact pinned head 93ae9643f4f062adf2bb50558c0016d252f44f38 and clean status in isolated clone /workspace/gates/solrj-r6-root-clone."
+    },
+    {
+      "command": "test ! -e gradle.properties && test \"$(sed -n 's/^solr.ui.commit=//p' gradle/template.gradle.properties)\" = 473a55ef64a9a1605e00eb6c1c386887d4cb7dac && test \"$(sed -n 's/^solr.ui.wasmSha256=//p' gradle/template.gradle.properties)\" = 654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2",
+      "exit_code": 0,
+      "name": "template pinned UI properties",
+      "notes": "No root gradle.properties; template solr.ui.commit and solr.ui.wasmSha256 match the pinned values."
+    },
+    {
+      "command": "test -n \"${SOLRJ_GATE_SCRATCH:-}\" && test -d \"$SOLRJ_GATE_SCRATCH\" && test -w \"$SOLRJ_GATE_SCRATCH\" && test ! -e solr/webapp/build",
+      "exit_code": 0,
+      "name": "scratch and no webapp build",
+      "notes": "Writable operator scratch outside checkout; solr/webapp/build absent before staging."
+    },
+    {
+      "command": "curl --fail --location --silent --show-error --connect-timeout 15 --max-time 180 --output \"$SOLRJ_GATE_SCRATCH/solr-ui-wasm-473a55ef64a9a1605e00eb6c1c386887d4cb7dac.zip\" https://nightlies.apache.org/solr/ui/wasm/473a55ef64a9a1605e00eb6c1c386887d4cb7dac/solr-ui-wasm.zip",
+      "exit_code": 0,
+      "name": "fresh pinned UI download",
+      "notes": "Fresh curl download from nightlies.apache.org succeeded."
+    },
+    {
+      "command": "printf '%s  %s\\n' 654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2 \"$SOLRJ_GATE_SCRATCH/solr-ui-wasm-473a55ef64a9a1605e00eb6c1c386887d4cb7dac.zip\" | sha256sum -c -",
+      "exit_code": 0,
+      "name": "UI checksum before staging",
+      "notes": "SHA-256 654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2 verified on fresh download."
+    },
+    {
+      "command": "install -D -m 0644 \"$SOLRJ_GATE_SCRATCH/solr-ui-wasm-473a55ef64a9a1605e00eb6c1c386887d4cb7dac.zip\" \"solr/webapp/build/ui-download/solr-ui-wasm-473a55ef64a9a1605e00eb6c1c386887d4cb7dac.zip\"",
+      "exit_code": 0,
+      "name": "stage UI artifact",
+      "notes": "Installed zip into solr/webapp/build/ui-download/solr-ui-wasm-473a55ef64a9a1605e00eb6c1c386887d4cb7dac.zip."
+    },
+    {
+      "command": "printf '%s  %s\\n' 654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2 \"solr/webapp/build/ui-download/solr-ui-wasm-473a55ef64a9a1605e00eb6c1c386887d4cb7dac.zip\" | sha256sum -c -",
+      "exit_code": 0,
+      "name": "UI checksum after staging",
+      "notes": "SHA-256 verified again after staging."
+    },
+    {
+      "command": "./gradlew check -x test --no-build-cache",
+      "exit_code": 0,
+      "name": "non-test repository check",
+      "notes": "BUILD SUCCESSFUL in 18m; 550 actionable tasks executed; verifyUiWasm ran and prepareUiResources used the downloaded artifact for the pinned commit; Antora buildLocalAntoraSite and checkSiteLinks ran; zero :test tasks executed."
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "exit_code": 0,
+      "name": "git diff check",
+      "notes": "Clean after check; no tracked modification."
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "name": "git status check",
+      "notes": "No untracked or modified files after check."
+    }
+  ],
+  "notes": "Linux aarch64 vm2, JDK 21.0.12.1+1, serialized Gradle, fresh isolated clone with real .git (Antora-compatible), no source edits or upstream writes. Fresh UI artifact downloaded with curl, SHA-256 654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2 verified before and after staging into solr/webapp/build/ui-download/. Log shows :solr:webapp:verifyUiWasm executed, :solr:webapp:prepareUiResources used downloaded artifact for commit 473a55ef64a9a1605e00eb6c1c386887d4cb7dac, and :solr:solr-ref-guide:buildLocalAntoraSite plus checkSiteLinks ran. No :test tasks ran. Upstream-configured SKIPPED tasks (javadoc/ecjLintMain on no-source modules, downloadUiWasm because staged copy valid) were not excluded by this gate.",
+  "type": "receipt",
+  "verdict": "passed"
+}
