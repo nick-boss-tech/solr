@@ -11,6 +11,15 @@ candidate. Those statements were accurate when written and are not current
 status. Check the live board and the evidence commits below. Do not treat this
 handoff, a prior review, or an AI-generated draft as proof.
 
+**Later evidence:** r14 encountered two test compilation errors, and the
+[`r16` candidate](https://github.com/nick-boss-tech/solr/commit/63fad0ff02e7ba855fefc5c3d420f10aac2ebb64)
+repairs those test constructors only. The r13 streaming run also found an old
+core route after collection recreation; see the
+[streaming investigation](solrj_streaming_stale_route_investigation_20261219.md)
+and [r16 gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-cloud-integrated-streaming-linux-r16-20261219.json).
+The original r15 review assignment still pins r14; the review should identify
+the exact head it examines and account for this newer evidence separately.
+
 ## Review target and status
 
 Review the full diagnostic candidate
@@ -169,6 +178,7 @@ Use the newest evidence above and the live board to update their status.
 - [Stale-route 404 decision](solrj_stale_404_decision_20261219.md)
 - [Related cache work and PRs 5098/5519/4176/5484](solrj_retry_cache_review_20261219.md)
 - [r6 gate receipt review](solrj_r6_gate_receipt_review_20261219.md)
+- [Streaming stale-route investigation](solrj_streaming_stale_route_investigation_20261219.md)
 - [r6 PR body draft](solrj_retry_pr_body_final_candidate_20261219.md)
 
 ### Earlier research and drafts
