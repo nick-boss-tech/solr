@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "93ae9643f4f062adf2bb50558c0016d252f44f38",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = b7546906cf36235fcd8944d69f97c93914a3b6a2 && test -z \"$(git status --porcelain)\"",
+    "git diff --exit-code 93ae9643f4f062adf2bb50558c0016d252f44f38 HEAD -- solr/core/src/test solr/solrj/src/test",
+    "git diff --stat 93ae9643f4f062adf2bb50558c0016d252f44f38 HEAD && git diff 93ae9643f4f062adf2bb50558c0016d252f44f38 HEAD -- solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelTransientFailureDoesNotReplayCompletedShard --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=30 --no-build-cache",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-19T02:19:32Z",
+  "environment": "Authorized Linux gate host, JDK 21, fresh isolated exact-head checkout, local loopback and writable operator-owned scratch outside the checkout and shared maintenance. Verify iebdev22 and needed mounts/tools for a resident lane. No dbmaint11. Serialize Gradle work.",
+  "id": "solrj-cloud-pr-mutation-linux-r6-20261219",
+  "job": "solrj-cloud-pr-mutation-linux-r6-20261219",
+  "origin": "solrj-cloud-pr-mutation-dev-r6-20261219",
+  "phase": "Final candidate sequential guard negative control",
+  "requirements": [
+    "Claim before work and check for duplicate active executors. Run only after solrj-cloud-pr-core-tests-linux-r6-20261219 passes on the exact parent. This branch deliberately breaks the guard: never merge, promote, deploy or treat it as a production candidate.",
+    "Verify the entire parent diff contains exactly one production-file one-line change, removing only shardResponses.size() > 0 from sequential dispatch. All tests and other source must be unchanged. Stop if a preflight or parent comparison fails.",
+    "The Gradle leg is expected to fail solely in testSequentialTransientFailureDoesNotReplayCompletedShard: record caller success, A=2, B=1, A and B attempt counts and the actual assertion. The parallel transient and first-unsent controls must pass. A zero exit, wrong failure, skipped method, setup failure, missing trace or timeout is inconclusive; always report the actual exit without converting it into a pass.",
+    "Capture exact command, head, host, JDK, timestamps, working directory, separate stdout/stderr, actual exits and fresh complete test XML and outputs/OUTPUT-*.txt before another invocation. Heartbeat each leg and at least every five minutes. Keep secrets out of published evidence.",
+    "Publish unique fork evidence branch evidence-solrj-cloud-pr-mutation-linux-r6-20261219 with a verified SHA-256 manifest excluding itself and immutable artifact links. Post records/receipt/solrj-cloud-pr-mutation-linux-r6-20261219-receipt.json and then records/report/solrj-cloud-pr-mutation-linux-r6-20261219.json even on setup failure or unrun legs. Compare explicitly to parent core receipt. No Windows Gradle, edits or upstream writes."
+  ],
+  "source": {
+    "branch": "solrj-cloud-pr-mutation-r6",
+    "head": "b7546906cf36235fcd8944d69f97c93914a3b6a2",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
