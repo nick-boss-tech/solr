@@ -19,6 +19,8 @@ core route after collection recreation; see the
 and [r16 gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-cloud-integrated-streaming-linux-r16-20261219.json).
 The original r15 review assignment still pins r14; the review should identify
 the exact head it examines and account for this newer evidence separately.
+The [caller contract investigation](solrj_partial_failure_caller_contract_20261219.md)
+also traces which results reach callers and an in-repository outer retry path.
 
 ## Review target and status
 
@@ -179,6 +181,7 @@ Use the newest evidence above and the live board to update their status.
 - [Related cache work and PRs 5098/5519/4176/5484](solrj_retry_cache_review_20261219.md)
 - [r6 gate receipt review](solrj_r6_gate_receipt_review_20261219.md)
 - [Streaming stale-route investigation](solrj_streaming_stale_route_investigation_20261219.md)
+- [Partial-failure caller contract](solrj_partial_failure_caller_contract_20261219.md)
 - [r6 PR body draft](solrj_retry_pr_body_final_candidate_20261219.md)
 
 ### Earlier research and drafts
