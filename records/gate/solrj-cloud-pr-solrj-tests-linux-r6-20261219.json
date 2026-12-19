@@ -1,0 +1,28 @@
+{
+  "author_host": "windows-codex",
+  "base": "9bc9b0b167a336a5090169ea623ef63502762c6c",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 93ae9643f4f062adf2bb50558c0016d252f44f38 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientRetryTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest --tests org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest --tests org.apache.solr.client.solrj.impl.LBSolrClientTest --tests org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "git diff --exit-code HEAD --",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-19T01:53:17Z",
+  "environment": "Authorized Linux gate host, JDK 21, exact-head fresh isolated checkout, writable operator-owned scratch and required dependencies. Verify iebdev22 lane and mounts if used; serialize Gradle and keep off dbmaint11/shared maintenance.",
+  "id": "solrj-cloud-pr-solrj-tests-linux-r6-20261219",
+  "job": "solrj-cloud-pr-solrj-tests-linux-r6-20261219",
+  "origin": "solrj-cloud-pr-branch-dev-r6-20261219",
+  "phase": "Final SolrJ regressions",
+  "requirements": [
+    "Claim before work, check for duplicate active executors and serialize with other Linux Gradle jobs. Use a fresh isolated clean checkout at the exact head, JDK 21, local loopback and writable operator-owned scratch outside shared maintenance. If using a resident lane verify iebdev22 and required tools/mounts; keep off dbmaint11.",
+    "Run all six complete suites. Archive fresh XML and outputs/OUTPUT-*.txt, including passing methods, and account for every named suite, skipped assumption and failure. In CloudSolrClientCacheTest explicitly report transient second route, all-parallel-unsent, earlier endpoint ambiguity, interruption, stale-cause ordering and first-route 503 versus single-route controls. These use doubles, so do not claim live shutdown coverage.",
+    "Capture exact commands, host, JDK, working directory, timestamps, separate stdout and stderr, actual exits and unrun legs. Heartbeat at each leg and at least every five minutes. A green aggregate with missing method evidence is incomplete.",
+    "Publish a unique verified fork evidence branch evidence-solrj-cloud-pr-solrj-tests-linux-r6-20261219 with artifacts and SHA-256 manifest excluding itself. Post records/receipt/solrj-cloud-pr-solrj-tests-linux-r6-20261219-receipt.json, then records/report/solrj-cloud-pr-solrj-tests-linux-r6-20261219.json, even for setup failures or unrun legs. No source edits or upstream writes."
+  ],
+  "source": {
+    "branch": "solrj-cloud-batch-retry-pr-r6",
+    "head": "93ae9643f4f062adf2bb50558c0016d252f44f38",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
