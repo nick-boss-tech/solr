@@ -1,0 +1,511 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.security.MultiAuthPluginTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:26:18.899Z" hostname="localhost" time="6.889">
+  <properties/>
+  <testcase name="testMultiAuthEditAPI" classname="org.apache.solr.security.MultiAuthPluginTest" time="1.949"/>
+  <testcase name="testMultiAuthMixedCaseScheme" classname="org.apache.solr.security.MultiAuthPluginTest" time="0.786"/>
+  <testcase name="testMultiAuthWithSinglePlugin" classname="org.apache.solr.security.MultiAuthPluginTest" time="1.78"/>
+  <testcase name="testMultiAuthXBasicLookup" classname="org.apache.solr.security.MultiAuthPluginTest" time="0.718"/>
+  <testcase name="testMultiAuthWithBasicAndXBasic" classname="org.apache.solr.security.MultiAuthPluginTest" time="0.283"/>
+  <testcase name="testMultiAuthWithBasicPluginAndAjax" classname="org.apache.solr.security.MultiAuthPluginTest" time="0.864"/>
+  <testcase name="testMultiAuthWithBasicAndMockPlugin" classname="org.apache.solr.security.MultiAuthPluginTest" time="0.467"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[5799416 INFO  (SUITE-MultiAuthPluginTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+5799416 INFO  (SUITE-MultiAuthPluginTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+5799426 INFO  (SUITE-MultiAuthPluginTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/data-dir-566-001
+5799426 INFO  (SUITE-MultiAuthPluginTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-9024 for ERROR logs matching regex: ignore_exception
+5799427 INFO  (SUITE-MultiAuthPluginTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+5799429 WARN  (SUITE-MultiAuthPluginTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+5799429 INFO  (SUITE-MultiAuthPluginTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+5799436 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiAuthEditAPI
+5799452 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+5799452 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+5799452 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+5799453 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+5799453 WARN  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@24729881{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@10ca97c5{STOPPED}}. May not be supported in future releases.
+5799453 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+5799453 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@24729881{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@10ca97c5{STARTED}}
+5799454 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=43717}
+5799454 ERROR (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+5799454 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+5799454 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+5799454 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+5799454 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+5799454 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T04:26:18.967452560Z
+5799454 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-001 (source: servlet config: solr.solr.home)
+5799456 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+5799457 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+5799469 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+5799469 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+5800682 WARN  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+5800689 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-001
+5800767 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@24729881{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@10ca97c5{STARTED}}
+5800768 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@7696870a{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:43717}
+5800768 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@3be9d3de{STARTING}[12.1.14,sto=0] @1315ms
+5800779 INFO  (qtp201928449-62972-null-58326) [ t:null-58326] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=0
+5800792 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5800795 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5801056 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5801176 INFO  (qtp201928449-62974-null-58328) [ t:null-58328] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=10
+5801179 INFO  (qtp201928449-62975-null-58329) [ t:null-58329] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=2
+5801196 INFO  (qtp201928449-62971-null-58331) [ t:null-58331] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5801198 INFO  (qtp201928449-62971-null-58331) [ t:null-58331] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5801198 INFO  (qtp201928449-62971-null-58331) [ t:null-58331] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5801199 INFO  (qtp201928449-62971-null-58331) [ t:null-58331] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=17
+5801205 INFO  (qtp201928449-62972-null-58332) [ t:null-58332] o.a.s.s.HttpSolrCall [admin] path=/admin/info/system params={} status=0 QTime=5
+5801208 ERROR (qtp201928449-62973-null-58333) [ t:null-58333] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: No authentication plugin configured for the 'harry' scheme!
+	at org.apache.solr.security.MultiAuthPlugin.edit(MultiAuthPlugin.java:310)
+	at org.apache.solr.handler.admin.SecurityConfHandler.doEdit(SecurityConfHandler.java:134)
+	at org.apache.solr.handler.admin.SecurityConfHandler.handleRequestBody(SecurityConfHandler.java:93)
+	at org.apache.solr.handler.admin.SecurityConfHandlerLocal.handleRequestBody(SecurityConfHandlerLocal.java:54)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.MultiAuthPlugin.doAuthenticate(MultiAuthPlugin.java:247)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+5801209 INFO  (qtp201928449-62973-null-58333) [ t:null-58333] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=400 QTime=2
+5801211 ERROR (qtp201928449-62974-null-58334) [ t:null-58334] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: No authentication plugin configured for the 'foo' scheme!
+	at org.apache.solr.security.MultiAuthPlugin.edit(MultiAuthPlugin.java:310)
+	at org.apache.solr.handler.admin.SecurityConfHandler.doEdit(SecurityConfHandler.java:134)
+	at org.apache.solr.handler.admin.SecurityConfHandler.handleRequestBody(SecurityConfHandler.java:93)
+	at org.apache.solr.handler.admin.SecurityConfHandlerLocal.handleRequestBody(SecurityConfHandlerLocal.java:54)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.MultiAuthPlugin.doAuthenticate(MultiAuthPlugin.java:247)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+5801212 INFO  (qtp201928449-62974-null-58334) [ t:null-58334] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=400 QTime=2
+5801228 INFO  (qtp201928449-62970-null-58336) [ t:null-58336] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5801230 INFO  (qtp201928449-62970-null-58336) [ t:null-58336] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5801230 INFO  (qtp201928449-62970-null-58336) [ t:null-58336] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5801230 INFO  (qtp201928449-62970-null-58336) [ t:null-58336] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=16
+5801233 INFO  (qtp201928449-62971-null-58337) [ t:null-58337] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=1
+5801236 ERROR (qtp201928449-62972-null-58338) [ t:null-58338] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: No authorization plugin configured for the 'harry' scheme! Did you forget to wrap the command with a scheme object?
+	at org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin.edit(MultiAuthRuleBasedAuthorizationPlugin.java:145)
+	at org.apache.solr.handler.admin.SecurityConfHandler.doEdit(SecurityConfHandler.java:134)
+	at org.apache.solr.handler.admin.SecurityConfHandler.handleRequestBody(SecurityConfHandler.java:93)
+	at org.apache.solr.handler.admin.SecurityConfHandlerLocal.handleRequestBody(SecurityConfHandlerLocal.java:54)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.MultiAuthPlugin.doAuthenticate(MultiAuthPlugin.java:247)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+5801236 INFO  (qtp201928449-62972-null-58338) [ t:null-58338] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=400 QTime=2
+5801250 INFO  (qtp201928449-62973-null-58339) [ t:null-58339] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5801253 INFO  (qtp201928449-62973-null-58339) [ t:null-58339] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5801253 INFO  (qtp201928449-62973-null-58339) [ t:null-58339] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5801254 INFO  (qtp201928449-62973-null-58339) [ t:null-58339] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=16
+5801256 INFO  (qtp201928449-62974-null-58340) [ t:null-58340] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=2
+5801259 INFO  (qtp201928449-62975-null-58341) [ t:null-58341] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=2
+5801274 INFO  (qtp201928449-62970-null-58342) [ t:null-58342] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5801277 INFO  (qtp201928449-62970-null-58342) [ t:null-58342] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5801277 INFO  (qtp201928449-62970-null-58342) [ t:null-58342] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5801277 INFO  (qtp201928449-62970-null-58342) [ t:null-58342] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=17
+5801284 INFO  (qtp201928449-62971-null-58343) [ t:null-58343] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=1
+5801299 INFO  (qtp201928449-62972-null-58344) [ t:null-58344] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5801301 INFO  (qtp201928449-62972-null-58344) [ t:null-58344] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5801301 INFO  (qtp201928449-62972-null-58344) [ t:null-58344] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5801302 INFO  (qtp201928449-62972-null-58344) [ t:null-58344] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=16
+5801304 INFO  (qtp201928449-62973-null-58345) [ t:null-58345] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=1
+5801320 INFO  (qtp201928449-62974-null-58346) [ t:null-58346] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5801322 INFO  (qtp201928449-62974-null-58346) [ t:null-58346] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5801322 INFO  (qtp201928449-62974-null-58346) [ t:null-58346] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5801322 INFO  (qtp201928449-62974-null-58346) [ t:null-58346] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=17
+5801325 INFO  (qtp201928449-62975-null-58347) [ t:null-58347] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=1
+5801339 INFO  (qtp201928449-62970-null-58348) [ t:null-58348] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5801342 INFO  (qtp201928449-62970-null-58348) [ t:null-58348] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5801342 INFO  (qtp201928449-62970-null-58348) [ t:null-58348] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5801342 INFO  (qtp201928449-62970-null-58348) [ t:null-58348] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=16
+5801345 INFO  (qtp201928449-62971-null-58349) [ t:null-58349] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=2
+5801365 INFO  (qtp201928449-62972-null-58350) [ t:null-58350] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5801367 INFO  (qtp201928449-62972-null-58350) [ t:null-58350] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5801367 INFO  (qtp201928449-62972-null-58350) [ t:null-58350] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5801367 INFO  (qtp201928449-62972-null-58350) [ t:null-58350] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=22
+5801370 INFO  (qtp201928449-62973-null-58351) [ t:null-58351] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=2
+5801371 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Stopped oejs.Server@3be9d3de{STOPPING}[12.1.14,sto=0]
+5801371 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@7696870a{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+5801371 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=947450003
+gruod. 19, 2026 1:26:20 POPIET io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+5801376 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@24729881{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@10ca97c5{STOPPED}}
+5801376 INFO  (TEST-MultiAuthPluginTest.testMultiAuthEditAPI-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiAuthEditAPI
+5801385 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiAuthMixedCaseScheme
+5801398 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+5801398 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+5801398 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+5801399 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+5801399 WARN  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@6b9b435b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@4e8206df{STOPPED}}. May not be supported in future releases.
+5801400 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+5801400 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@6b9b435b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@4e8206df{STARTED}}
+5801400 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=44633}
+5801400 ERROR (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+5801400 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+5801400 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+5801400 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+5801400 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+5801400 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T04:26:20.913856352Z
+5801401 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-002 (source: servlet config: solr.solr.home)
+5801403 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+5801403 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+5801408 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+5801978 WARN  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+5801985 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-002
+5802057 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@6b9b435b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@4e8206df{STARTED}}
+5802057 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@543619bc{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:44633}
+5802057 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@1d1e9efb{STARTING}[12.1.14,sto=0] @658ms
+5802060 INFO  (qtp2003469904-62996-null-58352) [ t:null-58352] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=0
+5802072 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5802074 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5802074 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5802090 INFO  (qtp2003469904-62997-null-58353) [ t:null-58353] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5802093 INFO  (qtp2003469904-62997-null-58353) [ t:null-58353] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5802093 INFO  (qtp2003469904-62997-null-58353) [ t:null-58353] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5802093 INFO  (qtp2003469904-62997-null-58353) [ t:null-58353] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=18
+5802096 INFO  (qtp2003469904-62998-null-58354) [ t:null-58354] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=1
+5802111 INFO  (qtp2003469904-62999-null-58355) [ t:null-58355] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5802113 INFO  (qtp2003469904-62999-null-58355) [ t:null-58355] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5802114 INFO  (qtp2003469904-62999-null-58355) [ t:null-58355] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5802114 INFO  (qtp2003469904-62999-null-58355) [ t:null-58355] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=17
+5802116 INFO  (qtp2003469904-62994-null-58356) [ t:null-58356] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=1
+5802131 INFO  (qtp2003469904-62995-null-58357) [ t:null-58357] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5802134 INFO  (qtp2003469904-62995-null-58357) [ t:null-58357] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5802134 INFO  (qtp2003469904-62995-null-58357) [ t:null-58357] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5802134 INFO  (qtp2003469904-62995-null-58357) [ t:null-58357] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=17
+5802136 INFO  (qtp2003469904-62996-null-58358) [ t:null-58358] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=1
+5802150 INFO  (qtp2003469904-62997-null-58359) [ t:null-58359] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5802152 INFO  (qtp2003469904-62997-null-58359) [ t:null-58359] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5802152 INFO  (qtp2003469904-62997-null-58359) [ t:null-58359] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5802153 INFO  (qtp2003469904-62997-null-58359) [ t:null-58359] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=15
+5802155 INFO  (qtp2003469904-62998-null-58360) [ t:null-58360] o.a.s.s.HttpSolrCall [admin] path=/admin/authorization params={} status=0 QTime=1
+5802158 INFO  (qtp2003469904-62999-null-58361) [ t:null-58361] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=1
+5802161 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Stopped oejs.Server@1d1e9efb{STOPPING}[12.1.14,sto=0]
+5802161 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@543619bc{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+5802161 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1151573357
+gruod. 19, 2026 1:26:21 POPIET io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+5802163 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@6b9b435b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@4e8206df{STOPPED}}
+5802163 INFO  (TEST-MultiAuthPluginTest.testMultiAuthMixedCaseScheme-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiAuthMixedCaseScheme
+5802171 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiAuthWithSinglePlugin
+5802179 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+5802179 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+5802179 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+5802180 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+5802180 WARN  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@650db952{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@42934873{STOPPED}}. May not be supported in future releases.
+5802180 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+5802181 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@650db952{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@42934873{STARTED}}
+5802181 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=40297}
+5802181 ERROR (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+5802181 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+5802181 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+5802181 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+5802181 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+5802181 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T04:26:21.694587565Z
+5802181 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-003 (source: servlet config: solr.solr.home)
+5802184 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+5802184 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+5802189 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+5803823 WARN  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+5803830 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-003
+5803901 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@650db952{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@42934873{STARTED}}
+5803901 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@6b92f2e9{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:40297}
+5803901 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@58fb164a{STARTING}[12.1.14,sto=0] @1722ms
+5803905 INFO  (qtp620819499-63020-null-58363) [ t:null-58363] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=0
+5803918 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5803921 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5803938 INFO  (qtp620819499-63022-null-58365) [ t:null-58365] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5803940 INFO  (qtp620819499-63022-null-58365) [ t:null-58365] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5803940 INFO  (qtp620819499-63022-null-58365) [ t:null-58365] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=16
+5803941 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Stopped oejs.Server@58fb164a{STOPPING}[12.1.14,sto=0]
+5803941 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@6b92f2e9{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+5803942 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1489705951
+gruod. 19, 2026 1:26:23 POPIET io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+5803943 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@650db952{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@42934873{STOPPED}}
+5803943 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiAuthWithSinglePlugin
+5803950 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiAuthXBasicLookup
+5803960 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+5803960 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+5803960 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+5803961 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+5803961 WARN  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@3725bfaf{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@7cb63173{STOPPED}}. May not be supported in future releases.
+5803962 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+5803962 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@3725bfaf{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@7cb63173{STARTED}}
+5803962 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=35849}
+5803962 ERROR (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+5803962 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+5803962 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+5803962 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+5803962 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+5803962 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T04:26:23.475764886Z
+5803962 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-004 (source: servlet config: solr.solr.home)
+5803965 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+5803965 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+5803970 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+5804522 WARN  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+5804528 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-004
+5804600 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@3725bfaf{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@7cb63173{STARTED}}
+5804600 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@14c1678d{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:35849}
+5804600 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@c309905{STARTING}[12.1.14,sto=0] @639ms
+5804603 INFO  (qtp156292948-63044-null-58366) [ t:null-58366] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=0
+5804615 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5804617 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5804635 INFO  (qtp156292948-63046-null-58368) [ t:null-58368] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5804637 INFO  (qtp156292948-63046-null-58368) [ t:null-58368] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5804637 INFO  (qtp156292948-63046-null-58368) [ t:null-58368] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=16
+5804653 INFO  (qtp156292948-63047-null-58369) [ t:null-58369] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5804655 INFO  (qtp156292948-63047-null-58369) [ t:null-58369] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5804656 INFO  (qtp156292948-63047-null-58369) [ t:null-58369] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=17
+5804658 INFO  (qtp156292948-63042-null-58370) [ t:null-58370] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=1
+5804659 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Stopped oejs.Server@c309905{STOPPING}[12.1.14,sto=0]
+5804659 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@14c1678d{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+5804659 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=25934581
+gruod. 19, 2026 1:26:24 POPIET io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+5804660 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@3725bfaf{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@7cb63173{STOPPED}}
+5804660 INFO  (TEST-MultiAuthPluginTest.testMultiAuthXBasicLookup-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiAuthXBasicLookup
+5804668 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiAuthWithBasicAndXBasic
+5804680 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+5804680 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+5804680 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+5804681 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+5804681 WARN  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@79a819a0{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@6275ea18{STOPPED}}. May not be supported in future releases.
+5804681 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+5804681 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@79a819a0{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@6275ea18{STARTED}}
+5804682 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=42359}
+5804682 ERROR (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+5804682 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+5804682 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+5804682 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+5804682 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+5804682 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T04:26:24.195369023Z
+5804682 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-005 (source: servlet config: solr.solr.home)
+5804684 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+5804684 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+5804690 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+5804826 WARN  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+5804832 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-005
+5804904 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@79a819a0{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@6275ea18{STARTED}}
+5804904 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@4213c7b3{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:42359}
+5804904 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@60688635{STARTING}[12.1.14,sto=0] @224ms
+5804907 INFO  (qtp2081247123-63068-null-58371) [ t:null-58371] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=0
+5804919 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5804921 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5804938 INFO  (qtp2081247123-63070-null-58373) [ t:null-58373] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5804940 INFO  (qtp2081247123-63070-null-58373) [ t:null-58373] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5804941 INFO  (qtp2081247123-63070-null-58373) [ t:null-58373] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=15
+5804942 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Stopped oejs.Server@60688635{STOPPING}[12.1.14,sto=0]
+5804943 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@4213c7b3{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+5804943 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=311231679
+gruod. 19, 2026 1:26:24 POPIET io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+5804944 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@79a819a0{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@6275ea18{STOPPED}}
+5804944 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndXBasic-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiAuthWithBasicAndXBasic
+5804952 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiAuthWithBasicPluginAndAjax
+5804966 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+5804966 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+5804966 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+5804967 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+5804967 WARN  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@1f56ed25{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@1d2a2aeb{STOPPED}}. May not be supported in future releases.
+5804967 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+5804968 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@1f56ed25{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@1d2a2aeb{STARTED}}
+5804968 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=44025}
+5804968 ERROR (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+5804968 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+5804968 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+5804968 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+5804968 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+5804968 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T04:26:24.481514418Z
+5804968 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-006 (source: servlet config: solr.solr.home)
+5804970 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+5804971 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+5804976 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+5805709 WARN  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+5805715 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-006
+5805787 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@1f56ed25{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@1d2a2aeb{STARTED}}
+5805787 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@4fd1952e{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:44025}
+5805787 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@40c76f2d{STARTING}[12.1.14,sto=0] @821ms
+5805790 INFO  (qtp1473401388-63092-null-58375) [ t:null-58375] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=0
+5805802 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5805804 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+5805804 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5805806 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Stopped oejs.Server@40c76f2d{STOPPING}[12.1.14,sto=0]
+5805806 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@4fd1952e{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+5805806 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=817095461
+gruod. 19, 2026 1:26:25 POPIET io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+5805808 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@1f56ed25{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@1d2a2aeb{STOPPED}}
+5805808 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicPluginAndAjax-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiAuthWithBasicPluginAndAjax
+5805816 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiAuthWithBasicAndMockPlugin
+5805831 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+5805831 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+5805831 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+5805832 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+5805832 WARN  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@4df0397{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@466e0c69{STOPPED}}. May not be supported in future releases.
+5805832 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+5805832 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@4df0397{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@466e0c69{STARTED}}
+5805833 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=42803}
+5805833 ERROR (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+5805833 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+5805833 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+5805833 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+5805833 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+5805833 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T04:26:25.346396413Z
+5805833 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-007 (source: servlet config: solr.solr.home)
+5805835 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+5805835 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+5805841 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+5806149 WARN  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+5806155 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_9C9BD6666393E856-001/inst-007
+5806235 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@4df0397{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@466e0c69{STARTED}}
+5806235 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@4e1e15ef{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:42803}
+5806235 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@728e0333{STARTING}[12.1.14,sto=0] @404ms
+5806238 INFO  (qtp252489704-63116-null-58377) [ t:null-58377] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=0
+5806250 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5806252 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5806269 INFO  (qtp252489704-63118-null-58379) [ t:null-58379] o.a.s.c.CoreContainer Security node changed, reloading security.json
+5806272 INFO  (qtp252489704-63118-null-58379) [ t:null-58379] o.a.s.c.CoreContainer Initializing authentication plugin: solr.MultiAuthPlugin
+5806272 INFO  (qtp252489704-63118-null-58379) [ t:null-58379] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=16
+5806273 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Stopped oejs.Server@728e0333{STOPPING}[12.1.14,sto=0]
+5806273 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@4e1e15ef{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+5806273 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=535581030
+gruod. 19, 2026 1:26:25 POPIET io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+5806274 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@4df0397{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@466e0c69{STOPPED}}
+5806275 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithBasicAndMockPlugin-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiAuthWithBasicAndMockPlugin
+5806276 INFO  (SUITE-MultiAuthPluginTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-9024 after muting 0 log messages
+]]></system-err>
+</testsuite>

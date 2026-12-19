@@ -1,0 +1,893 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.update.PeerSyncWithLeaderTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:54:57.797Z" hostname="localhost" time="35.499">
+  <properties/>
+  <testcase name="test" classname="org.apache.solr.update.PeerSyncWithLeaderTest" time="35.464"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[3904886 INFO  (SUITE-PeerSyncWithLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+3904887 INFO  (SUITE-PeerSyncWithLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+3904896 INFO  (SUITE-PeerSyncWithLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/data-dir-644-001
+3904896 WARN  (SUITE-PeerSyncWithLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=9 numCloses=9
+3904896 INFO  (SUITE-PeerSyncWithLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1109 for ERROR logs matching regex: ignore_exception
+3904896 INFO  (SUITE-PeerSyncWithLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+3904904 WARN  (SUITE-PeerSyncWithLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3904904 INFO  (SUITE-PeerSyncWithLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.SolrTestCaseJ4.SuppressSSL(bugUrl="https://issues.apache.org/jira/browse/SOLR-5776")
+3904904 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+3904911 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3904965 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3905016 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3905016 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3905658 WARN  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3905668 INFO  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3905723 INFO  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3905754 INFO  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3905754 INFO  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/data-dir-644-001/]
+3905755 INFO  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=29, maxMergedSegmentMB=106.71468257904053, floorSegmentMB=1.559051513671875, forceMergeDeletesPctAllowed=29.06944730807242, segmentsPerTier=27.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.6601577403190254, deletesPctAllowed=45.5960510071735, targetSearchConcurrency=10
+3905756 WARN  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.c.RequestHandlers INVALID paramSet a in requestHandler {type = requestHandler,name = /dump,class = DumpRequestHandler,attributes = {initParams=a, name=/dump, class=DumpRequestHandler},args = {defaults={a=A, b=B}}}
+3905790 INFO  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3905790 INFO  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3905790 INFO  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3905801 INFO  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=18, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.8387292216548311]
+3905802 WARN  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+3905802 INFO  (coreLoadExecutor-41926-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3905803 INFO  (searcherExecutor-41928-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3905844 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+3911789 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Writing core.properties file to /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/control/cores/collection1
+3911808 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3911808 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3911808 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3911809 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3911809 WARN  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@2bcdf9f2{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@6accb9e1{STOPPED}}. May not be supported in future releases.
+3911809 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3911810 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@2bcdf9f2{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@6accb9e1{STARTED}}
+3911810 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {schema=schema.xml, solrconfig=solrconfig-tlog.xml, hostPort=45269, coreRootDirectory=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/control/cores}
+3911810 ERROR (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3911810 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3911810 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3911810 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+3911810 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3911810 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:55:04.739488332Z
+3911810 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/control (source: servlet config: solr.solr.home)
+3911810 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/control/solr.xml
+3911817 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3912286 WARN  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3912297 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 1 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/control/cores
+3912297 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1]
+3912305 INFO  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3912356 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@2bcdf9f2{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@6accb9e1{STARTED}}
+3912356 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@1bc8918b{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:45269}
+3912356 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@74b79838{STARTING}[12.1.14,sto=0] @547ms
+3912379 INFO  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3912412 INFO  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3912413 INFO  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/control/cores/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/control/cores/collection1/data/]
+3912413 INFO  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=29, maxMergedSegmentMB=106.71468257904053, floorSegmentMB=1.559051513671875, forceMergeDeletesPctAllowed=29.06944730807242, segmentsPerTier=27.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.6601577403190254, deletesPctAllowed=45.5960510071735, targetSearchConcurrency=10
+3912414 WARN  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.c.RequestHandlers INVALID paramSet a in requestHandler {type = requestHandler,name = /dump,class = DumpRequestHandler,attributes = {initParams=a, name=/dump, class=DumpRequestHandler},args = {defaults={a=A, b=B}}}
+3912449 INFO  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3912449 INFO  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3912449 INFO  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3912465 INFO  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=18, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.8387292216548311]
+3912466 WARN  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+3912466 INFO  (coreLoadExecutor-41946-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3912467 INFO  (searcherExecutor-41948-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3918429 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Writing core.properties file to /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard0/cores/collection1
+3918449 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3918449 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3918449 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3918450 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3918450 WARN  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@4da91e8e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@4663ee20{STOPPED}}. May not be supported in future releases.
+3918451 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3918451 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@4da91e8e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@4663ee20{STARTED}}
+3918451 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {schema=schema.xml, solrconfig=solrconfig-tlog.xml, hostPort=41313, coreRootDirectory=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard0/cores}
+3918451 ERROR (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3918451 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3918451 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3918451 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+3918451 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3918451 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:55:11.380838763Z
+3918451 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard0 (source: servlet config: solr.solr.home)
+3918452 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard0/solr.xml
+3918457 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3920023 WARN  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3920034 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 1 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard0/cores
+3920034 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1]
+3920042 INFO  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3920080 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@4da91e8e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@4663ee20{STARTED}}
+3920080 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@223fae69{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:41313}
+3920080 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@3940a549{STARTING}[12.1.14,sto=0] @1630ms
+3920106 INFO  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3920157 INFO  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3920157 INFO  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard0/cores/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard0/cores/collection1/data/]
+3920158 INFO  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=29, maxMergedSegmentMB=106.71468257904053, floorSegmentMB=1.559051513671875, forceMergeDeletesPctAllowed=29.06944730807242, segmentsPerTier=27.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.6601577403190254, deletesPctAllowed=45.5960510071735, targetSearchConcurrency=10
+3920159 WARN  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.c.RequestHandlers INVALID paramSet a in requestHandler {type = requestHandler,name = /dump,class = DumpRequestHandler,attributes = {initParams=a, name=/dump, class=DumpRequestHandler},args = {defaults={a=A, b=B}}}
+3920192 INFO  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3920192 INFO  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3920192 INFO  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3920208 INFO  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=18, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.8387292216548311]
+3920210 WARN  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+3920210 INFO  (coreLoadExecutor-41967-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3920211 INFO  (searcherExecutor-41969-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3926130 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Writing core.properties file to /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard1/cores/collection1
+3926149 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3926149 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3926149 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3926150 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3926150 WARN  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@add99b6{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@4b9e5837{STOPPED}}. May not be supported in future releases.
+3926177 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3926177 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@add99b6{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@4b9e5837{STARTED}}
+3926177 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {schema=schema.xml, solrconfig=solrconfig-tlog.xml, hostPort=41425, coreRootDirectory=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard1/cores}
+3926177 ERROR (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3926177 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3926177 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3926177 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+3926177 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3926177 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:55:19.106977456Z
+3926178 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard1 (source: servlet config: solr.solr.home)
+3926178 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard1/solr.xml
+3926205 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3927455 WARN  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3927477 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 1 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard1/cores
+3927477 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1]
+3927486 INFO  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3927538 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@add99b6{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@4b9e5837{STARTED}}
+3927538 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@3152d545{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:41425}
+3927539 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@581a68c1{STARTING}[12.1.14,sto=0] @1389ms
+3927563 INFO  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3927599 INFO  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3927599 INFO  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard1/cores/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard1/cores/collection1/data/]
+3927600 INFO  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=29, maxMergedSegmentMB=106.71468257904053, floorSegmentMB=1.559051513671875, forceMergeDeletesPctAllowed=29.06944730807242, segmentsPerTier=27.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.6601577403190254, deletesPctAllowed=45.5960510071735, targetSearchConcurrency=10
+3927601 WARN  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.c.RequestHandlers INVALID paramSet a in requestHandler {type = requestHandler,name = /dump,class = DumpRequestHandler,attributes = {initParams=a, name=/dump, class=DumpRequestHandler},args = {defaults={a=A, b=B}}}
+3927634 INFO  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3927634 INFO  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3927634 INFO  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3927651 INFO  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=18, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.8387292216548311]
+3927651 WARN  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+3927652 INFO  (coreLoadExecutor-41988-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3927652 INFO  (searcherExecutor-41990-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3933506 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Writing core.properties file to /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard2/cores/collection1
+3933526 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3933526 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3933526 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3933526 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3933527 WARN  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@2da7bb73{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@9ee3439{STOPPED}}. May not be supported in future releases.
+3933527 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3933527 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@2da7bb73{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@9ee3439{STARTED}}
+3933527 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {schema=schema.xml, solrconfig=solrconfig-tlog.xml, hostPort=38267, coreRootDirectory=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard2/cores}
+3933527 ERROR (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3933527 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3933528 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3933528 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+3933528 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3933528 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:55:26.457122171Z
+3933528 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard2 (source: servlet config: solr.solr.home)
+3933528 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard2/solr.xml
+3933533 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3934090 WARN  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3934101 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 1 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard2/cores
+3934101 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1]
+3934110 INFO  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3934178 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@2da7bb73{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@9ee3439{STARTED}}
+3934178 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@5360f649{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:38267}
+3934178 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@92ff72f{STARTING}[12.1.14,sto=0] @652ms
+3934201 INFO  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3934234 INFO  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3934234 INFO  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard2/cores/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.PeerSyncWithLeaderTest_9C9BD6666393E856-001/tempDir-001/shard2/cores/collection1/data/]
+3934235 INFO  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=29, maxMergedSegmentMB=106.71468257904053, floorSegmentMB=1.559051513671875, forceMergeDeletesPctAllowed=29.06944730807242, segmentsPerTier=27.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.6601577403190254, deletesPctAllowed=45.5960510071735, targetSearchConcurrency=10
+3934236 WARN  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.c.RequestHandlers INVALID paramSet a in requestHandler {type = requestHandler,name = /dump,class = DumpRequestHandler,attributes = {initParams=a, name=/dump, class=DumpRequestHandler},args = {defaults={a=A, b=B}}}
+3934273 INFO  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3934273 INFO  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3934273 INFO  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3934290 INFO  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=18, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.8387292216548311]
+3934291 WARN  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+3934291 INFO  (coreLoadExecutor-42009-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3934292 INFO  (searcherExecutor-42011-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934293 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting test
+3934301 INFO  (qtp2096027728-63113-null-45384) [ x:collection1 t:null-45384] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[1 (1)]} 0 6
+3934303 WARN  (qtp112410574-63135-null-45385) [ x:collection1 t:null-45385] o.a.s.u.PeerSyncWithLeader no frame of reference to tell if we've missed updates
+3934304 INFO  (qtp112410574-63135-null-45385) [ x:collection1 t:null-45385] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=0
+3934311 INFO  (qtp112410574-63136-null-45386) [ x:collection1 t:null-45386] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[1 (1)]} 0 6
+3934315 INFO  (qtp112410574-63137-null-45387) [ x:collection1 t:null-45387] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934320 INFO  (qtp2096027728-63116-null-45387) [ x:collection1 t:null-45387] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=1, maxInHash=1, versionsHash=-5451962507482445012, numVersions=1, numDocs=1, maxDoc=1}
+3934320 INFO  (qtp2096027728-63116-null-45387) [ x:collection1 t:null-45387] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=3
+3934324 INFO  (qtp112410574-63137-null-45387) [ x:collection1 t:null-45387] o.a.s.u.IndexFingerprint IndexFingerprint millis:2.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=1, maxInHash=1, versionsHash=-5451962507482445012, numVersions=1, numDocs=1, maxDoc=1}
+3934324 INFO  (qtp112410574-63137-null-45387) [ x:collection1 t:null-45387] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3934324 INFO  (qtp112410574-63137-null-45387) [ x:collection1 t:null-45387] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=12
+3934326 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45388) [ x:collection1 t:null-45388] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934329 INFO  (qtp2096027728-63111-null-45388) [ x:collection1 t:null-45388] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934331 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45389) [ x:collection1 t:null-45389] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934334 INFO  (qtp112410574-63138-null-45389) [ x:collection1 t:null-45389] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934334 INFO  (qtp2096027728-63112-null-45390) [ x:collection1 t:null-45390] o.a.s.c.S.Request path=/select params={q=*:*&wt=javabin} hits=1 status=0 QTime=0
+3934336 INFO  (qtp112410574-63133-null-45391) [ x:collection1 t:null-45391] o.a.s.c.S.Request path=/select params={q=*:*&wt=javabin} hits=1 status=0 QTime=0
+3934343 INFO  (qtp2096027728-63113-null-45392) [ x:collection1 t:null-45392] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[2 (2)]} 0 6
+3934344 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934348 INFO  (qtp2096027728-63114-null-45393) [ x:collection1 t:null-45393] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=2, maxInHash=2, versionsHash=-1218814014108643565, numVersions=2, numDocs=2, maxDoc=1}
+3934348 INFO  (qtp2096027728-63114-null-45393) [ x:collection1 t:null-45393] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=3
+3934348 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=1, maxInHash=1, versionsHash=-5451962507482445012, numVersions=1, numDocs=1, maxDoc=1}
+3934348 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3934348 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=2, maxInHash=2, versionsHash=-1218814014108643565, numVersions=2, numDocs=2, maxDoc=1}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=1, maxInHash=1, versionsHash=-5451962507482445012, numVersions=1, numDocs=1, maxDoc=1}
+3934349 INFO  (qtp2096027728-63115-null-45393) [ x:collection1 t:null-45393] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=2, maxInHash=2, versionsHash=-1218814014108643565, numVersions=2, numDocs=2, maxDoc=1}
+3934353 INFO  (qtp2096027728-63115-null-45393) [ x:collection1 t:null-45393] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=3
+3934353 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=2, maxInHash=2, versionsHash=-1218814014108643565, numVersions=2, numDocs=2, maxDoc=1}
+3934353 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 2 versions from http://127.0.0.1:41313/solr/collection1
+3934353 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=1 versions=2...2
+3934354 INFO  (qtp2096027728-63116-null-45393) [ x:collection1 t:null-45393] o.a.s.c.S.Request path=/get params={getUpdates=2...2&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=0
+3934361 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.u.p.LogUpdateProcessorFactory {add=[2 (2)]} 0 6
+3934364 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=2, maxInHash=2, versionsHash=-1218814014108643565, numVersions=2, numDocs=2, maxDoc=1}
+3934364 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3934364 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3934364 INFO  (qtp112410574-63134-null-45393) [ x:collection1 t:null-45393] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=20
+3934366 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45394) [ x:collection1 t:null-45394] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934368 INFO  (qtp2096027728-63111-null-45394) [ x:collection1 t:null-45394] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934370 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45395) [ x:collection1 t:null-45395] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934374 INFO  (qtp112410574-63135-null-45395) [ x:collection1 t:null-45395] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934374 INFO  (qtp2096027728-63112-null-45396) [ x:collection1 t:null-45396] o.a.s.c.S.Request path=/select params={q=*:*&wt=javabin} hits=2 status=0 QTime=0
+3934375 INFO  (qtp112410574-63136-null-45397) [ x:collection1 t:null-45397] o.a.s.c.S.Request path=/select params={q=*:*&wt=javabin} hits=2 status=0 QTime=0
+3934382 INFO  (qtp2096027728-63113-null-45398) [ x:collection1 t:null-45398] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[3 (3)]} 0 6
+3934383 INFO  (qtp2096027728-63114-null-45399) [ x:collection1 t:null-45399] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4 (4)]} 0 0
+3934384 INFO  (qtp2096027728-63115-null-45400) [ x:collection1 t:null-45400] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[5 (5)]} 0 0
+3934385 INFO  (qtp2096027728-63116-null-45401) [ x:collection1 t:null-45401] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[6 (6)]} 0 0
+3934386 INFO  (qtp2096027728-63111-null-45402) [ x:collection1 t:null-45402] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[7 (7)]} 0 0
+3934387 INFO  (qtp2096027728-63112-null-45403) [ x:collection1 t:null-45403] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[8 (8)]} 0 0
+3934388 INFO  (qtp2096027728-63113-null-45404) [ x:collection1 t:null-45404] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[9 (9)]} 0 0
+3934389 INFO  (qtp2096027728-63114-null-45405) [ x:collection1 t:null-45405] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[10 (10)]} 0 0
+3934390 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934394 INFO  (qtp2096027728-63115-null-45406) [ x:collection1 t:null-45406] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=10, maxInHash=10, versionsHash=-5671163287542876028, numVersions=10, numDocs=10, maxDoc=8}
+3934394 INFO  (qtp2096027728-63115-null-45406) [ x:collection1 t:null-45406] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=3
+3934394 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=2, maxInHash=2, versionsHash=-1218814014108643565, numVersions=2, numDocs=2, maxDoc=1}
+3934395 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3934395 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=10, maxInHash=10, versionsHash=-5671163287542876028, numVersions=10, numDocs=10, maxDoc=8}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=2, maxInHash=2, versionsHash=-1218814014108643565, numVersions=2, numDocs=2, maxDoc=1}
+3934395 INFO  (qtp2096027728-63116-null-45406) [ x:collection1 t:null-45406] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=10, maxInHash=10, versionsHash=-5671163287542876028, numVersions=10, numDocs=10, maxDoc=8}
+3934399 INFO  (qtp2096027728-63116-null-45406) [ x:collection1 t:null-45406] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=3
+3934399 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=10, maxInHash=10, versionsHash=-5671163287542876028, numVersions=10, numDocs=10, maxDoc=8}
+3934399 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 10 versions from http://127.0.0.1:41313/solr/collection1
+3934399 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=8 versions=3...10
+3934400 INFO  (qtp2096027728-63111-null-45406) [ x:collection1 t:null-45406] o.a.s.c.S.Request path=/get params={getUpdates=3...10&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=0
+3934409 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.u.p.LogUpdateProcessorFactory {add=[3 (3), 4 (4), 5 (5), 6 (6), 7 (7), 8 (8), 9 (9), 10 (10)]} 0 8
+3934412 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=10, maxInHash=10, versionsHash=-5671163287542876028, numVersions=10, numDocs=10, maxDoc=8}
+3934412 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3934412 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3934412 INFO  (qtp112410574-63137-null-45406) [ x:collection1 t:null-45406] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=22
+3934414 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45407) [ x:collection1 t:null-45407] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934418 INFO  (qtp2096027728-63112-null-45407) [ x:collection1 t:null-45407] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934420 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45408) [ x:collection1 t:null-45408] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934423 INFO  (qtp112410574-63138-null-45408) [ x:collection1 t:null-45408] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934424 INFO  (qtp2096027728-63113-null-45409) [ x:collection1 t:null-45409] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=10 status=0 QTime=0
+3934425 INFO  (qtp112410574-63133-null-45410) [ x:collection1 t:null-45410] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=10 status=0 QTime=0
+3934434 INFO  (qtp2096027728-63114-null-45411) [ x:collection1 t:null-45411] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[11 (11)]} 0 6
+3934434 INFO  (qtp2096027728-63115-null-45412) [ x:collection1 t:null-45412] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[12 (12)]} 0 0
+3934435 INFO  (qtp2096027728-63116-null-45413) [ x:collection1 t:null-45413] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[13 (13)]} 0 0
+3934436 INFO  (qtp2096027728-63111-null-45414) [ x:collection1 t:null-45414] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[14 (14)]} 0 0
+3934437 INFO  (qtp2096027728-63112-null-45415) [ x:collection1 t:null-45415] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[15 (15)]} 0 0
+3934438 INFO  (qtp2096027728-63113-null-45416) [ x:collection1 t:null-45416] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[16 (16)]} 0 0
+3934438 INFO  (qtp2096027728-63114-null-45417) [ x:collection1 t:null-45417] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[17 (17)]} 0 0
+3934439 INFO  (qtp2096027728-63115-null-45418) [ x:collection1 t:null-45418] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[18 (18)]} 0 0
+3934440 INFO  (qtp2096027728-63116-null-45419) [ x:collection1 t:null-45419] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[19 (19)]} 0 0
+3934441 INFO  (qtp2096027728-63111-null-45420) [ x:collection1 t:null-45420] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[20 (20)]} 0 0
+3934442 INFO  (qtp2096027728-63112-null-45421) [ x:collection1 t:null-45421] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[21 (21)]} 0 0
+3934443 INFO  (qtp2096027728-63113-null-45422) [ x:collection1 t:null-45422] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[22 (22)]} 0 0
+3934443 INFO  (qtp2096027728-63114-null-45423) [ x:collection1 t:null-45423] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[23 (23)]} 0 0
+3934444 INFO  (qtp2096027728-63115-null-45424) [ x:collection1 t:null-45424] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[24 (24)]} 0 0
+3934445 INFO  (qtp2096027728-63116-null-45425) [ x:collection1 t:null-45425] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[25 (25)]} 0 0
+3934446 INFO  (qtp2096027728-63111-null-45426) [ x:collection1 t:null-45426] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[26 (26)]} 0 0
+3934446 INFO  (qtp2096027728-63112-null-45427) [ x:collection1 t:null-45427] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[27 (27)]} 0 0
+3934447 INFO  (qtp2096027728-63113-null-45428) [ x:collection1 t:null-45428] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[28 (28)]} 0 0
+3934448 INFO  (qtp2096027728-63114-null-45429) [ x:collection1 t:null-45429] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[29 (29)]} 0 0
+3934449 INFO  (qtp2096027728-63115-null-45430) [ x:collection1 t:null-45430] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[30 (30)]} 0 0
+3934449 INFO  (qtp2096027728-63116-null-45431) [ x:collection1 t:null-45431] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[31 (31)]} 0 0
+3934450 INFO  (qtp2096027728-63111-null-45432) [ x:collection1 t:null-45432] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[32 (32)]} 0 0
+3934451 INFO  (qtp2096027728-63112-null-45433) [ x:collection1 t:null-45433] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[33 (33)]} 0 0
+3934452 INFO  (qtp2096027728-63113-null-45434) [ x:collection1 t:null-45434] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[34 (34)]} 0 0
+3934453 INFO  (qtp2096027728-63114-null-45435) [ x:collection1 t:null-45435] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[35 (35)]} 0 0
+3934453 INFO  (qtp2096027728-63115-null-45436) [ x:collection1 t:null-45436] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[36 (36)]} 0 0
+3934454 INFO  (qtp2096027728-63116-null-45437) [ x:collection1 t:null-45437] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[37 (37)]} 0 0
+3934455 INFO  (qtp2096027728-63111-null-45438) [ x:collection1 t:null-45438] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[38 (38)]} 0 0
+3934456 INFO  (qtp2096027728-63112-null-45439) [ x:collection1 t:null-45439] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[39 (39)]} 0 0
+3934457 INFO  (qtp2096027728-63113-null-45440) [ x:collection1 t:null-45440] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[40 (40)]} 0 0
+3934457 INFO  (qtp2096027728-63114-null-45441) [ x:collection1 t:null-45441] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[41 (41)]} 0 0
+3934458 INFO  (qtp2096027728-63115-null-45442) [ x:collection1 t:null-45442] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[42 (42)]} 0 0
+3934459 INFO  (qtp2096027728-63116-null-45443) [ x:collection1 t:null-45443] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[43 (43)]} 0 0
+3934460 INFO  (qtp2096027728-63111-null-45444) [ x:collection1 t:null-45444] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[44 (44)]} 0 0
+3934461 INFO  (qtp2096027728-63112-null-45445) [ x:collection1 t:null-45445] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[45 (45)]} 0 0
+3934462 INFO  (qtp2096027728-63113-null-45446) [ x:collection1 t:null-45446] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[46 (46)]} 0 0
+3934462 INFO  (qtp2096027728-63114-null-45447) [ x:collection1 t:null-45447] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[47 (47)]} 0 0
+3934463 INFO  (qtp2096027728-63115-null-45448) [ x:collection1 t:null-45448] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[48 (48)]} 0 0
+3934464 INFO  (qtp2096027728-63116-null-45449) [ x:collection1 t:null-45449] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[49 (49)]} 0 0
+3934465 INFO  (qtp2096027728-63111-null-45450) [ x:collection1 t:null-45450] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[50 (50)]} 0 0
+3934466 INFO  (qtp2096027728-63112-null-45451) [ x:collection1 t:null-45451] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[51 (51)]} 0 0
+3934466 INFO  (qtp2096027728-63113-null-45452) [ x:collection1 t:null-45452] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[52 (52)]} 0 0
+3934467 INFO  (qtp2096027728-63114-null-45453) [ x:collection1 t:null-45453] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[53 (53)]} 0 0
+3934468 INFO  (qtp2096027728-63115-null-45454) [ x:collection1 t:null-45454] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[54 (54)]} 0 0
+3934469 INFO  (qtp2096027728-63116-null-45455) [ x:collection1 t:null-45455] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[55 (55)]} 0 0
+3934470 INFO  (qtp2096027728-63111-null-45456) [ x:collection1 t:null-45456] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[56 (56)]} 0 0
+3934470 INFO  (qtp2096027728-63112-null-45457) [ x:collection1 t:null-45457] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[57 (57)]} 0 0
+3934471 INFO  (qtp2096027728-63113-null-45458) [ x:collection1 t:null-45458] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[58 (58)]} 0 0
+3934472 INFO  (qtp2096027728-63114-null-45459) [ x:collection1 t:null-45459] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[59 (59)]} 0 0
+3934473 INFO  (qtp2096027728-63115-null-45460) [ x:collection1 t:null-45460] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[60 (60)]} 0 0
+3934473 INFO  (qtp2096027728-63116-null-45461) [ x:collection1 t:null-45461] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[61 (61)]} 0 0
+3934474 INFO  (qtp2096027728-63111-null-45462) [ x:collection1 t:null-45462] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[62 (62)]} 0 0
+3934475 INFO  (qtp2096027728-63112-null-45463) [ x:collection1 t:null-45463] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[63 (63)]} 0 0
+3934476 INFO  (qtp2096027728-63113-null-45464) [ x:collection1 t:null-45464] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[64 (64)]} 0 0
+3934477 INFO  (qtp2096027728-63114-null-45465) [ x:collection1 t:null-45465] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[65 (65)]} 0 0
+3934477 INFO  (qtp2096027728-63115-null-45466) [ x:collection1 t:null-45466] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[66 (66)]} 0 0
+3934478 INFO  (qtp2096027728-63116-null-45467) [ x:collection1 t:null-45467] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[67 (67)]} 0 0
+3934479 INFO  (qtp2096027728-63111-null-45468) [ x:collection1 t:null-45468] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[68 (68)]} 0 0
+3934480 INFO  (qtp2096027728-63112-null-45469) [ x:collection1 t:null-45469] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[69 (69)]} 0 0
+3934481 INFO  (qtp2096027728-63113-null-45470) [ x:collection1 t:null-45470] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[70 (70)]} 0 0
+3934481 INFO  (qtp2096027728-63114-null-45471) [ x:collection1 t:null-45471] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[71 (71)]} 0 0
+3934482 INFO  (qtp2096027728-63115-null-45472) [ x:collection1 t:null-45472] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[72 (72)]} 0 0
+3934483 INFO  (qtp2096027728-63116-null-45473) [ x:collection1 t:null-45473] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[73 (73)]} 0 0
+3934484 INFO  (qtp2096027728-63111-null-45474) [ x:collection1 t:null-45474] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[74 (74)]} 0 0
+3934485 INFO  (qtp2096027728-63112-null-45475) [ x:collection1 t:null-45475] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[75 (75)]} 0 0
+3934485 INFO  (qtp2096027728-63113-null-45476) [ x:collection1 t:null-45476] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[76 (76)]} 0 0
+3934486 INFO  (qtp2096027728-63114-null-45477) [ x:collection1 t:null-45477] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[77 (77)]} 0 0
+3934487 INFO  (qtp2096027728-63115-null-45478) [ x:collection1 t:null-45478] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[78 (78)]} 0 0
+3934488 INFO  (qtp2096027728-63116-null-45479) [ x:collection1 t:null-45479] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[79 (79)]} 0 0
+3934488 INFO  (qtp2096027728-63111-null-45480) [ x:collection1 t:null-45480] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[80 (80)]} 0 0
+3934489 INFO  (qtp2096027728-63112-null-45481) [ x:collection1 t:null-45481] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[81 (81)]} 0 0
+3934490 INFO  (qtp2096027728-63113-null-45482) [ x:collection1 t:null-45482] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[82 (82)]} 0 0
+3934491 INFO  (qtp2096027728-63114-null-45483) [ x:collection1 t:null-45483] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[83 (83)]} 0 0
+3934491 INFO  (qtp2096027728-63115-null-45484) [ x:collection1 t:null-45484] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[84 (84)]} 0 0
+3934492 INFO  (qtp2096027728-63116-null-45485) [ x:collection1 t:null-45485] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[85 (85)]} 0 0
+3934493 INFO  (qtp2096027728-63111-null-45486) [ x:collection1 t:null-45486] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[86 (86)]} 0 0
+3934494 INFO  (qtp2096027728-63112-null-45487) [ x:collection1 t:null-45487] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[87 (87)]} 0 0
+3934495 INFO  (qtp2096027728-63113-null-45488) [ x:collection1 t:null-45488] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[88 (88)]} 0 0
+3934495 INFO  (qtp2096027728-63114-null-45489) [ x:collection1 t:null-45489] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[89 (89)]} 0 0
+3934496 INFO  (qtp2096027728-63115-null-45490) [ x:collection1 t:null-45490] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[90 (90)]} 0 0
+3934497 INFO  (qtp2096027728-63116-null-45491) [ x:collection1 t:null-45491] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[91 (91)]} 0 0
+3934498 INFO  (qtp2096027728-63111-null-45492) [ x:collection1 t:null-45492] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[92 (92)]} 0 0
+3934499 INFO  (qtp2096027728-63112-null-45493) [ x:collection1 t:null-45493] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[93 (93)]} 0 0
+3934499 INFO  (qtp2096027728-63113-null-45494) [ x:collection1 t:null-45494] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[94 (94)]} 0 0
+3934500 INFO  (qtp2096027728-63114-null-45495) [ x:collection1 t:null-45495] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[95 (95)]} 0 0
+3934501 INFO  (qtp2096027728-63115-null-45496) [ x:collection1 t:null-45496] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[96 (96)]} 0 0
+3934502 INFO  (qtp2096027728-63116-null-45497) [ x:collection1 t:null-45497] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[97 (97)]} 0 0
+3934502 INFO  (qtp2096027728-63111-null-45498) [ x:collection1 t:null-45498] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[98 (98)]} 0 0
+3934503 INFO  (qtp2096027728-63112-null-45499) [ x:collection1 t:null-45499] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[99 (99)]} 0 0
+3934504 INFO  (qtp2096027728-63113-null-45500) [ x:collection1 t:null-45500] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[100 (100)]} 0 0
+3934505 INFO  (qtp2096027728-63114-null-45501) [ x:collection1 t:null-45501] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[101 (101)]} 0 0
+3934505 INFO  (qtp2096027728-63115-null-45502) [ x:collection1 t:null-45502] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[102 (102)]} 0 0
+3934506 INFO  (qtp2096027728-63116-null-45503) [ x:collection1 t:null-45503] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[103 (103)]} 0 0
+3934507 INFO  (qtp2096027728-63111-null-45504) [ x:collection1 t:null-45504] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[104 (104)]} 0 0
+3934508 INFO  (qtp2096027728-63112-null-45505) [ x:collection1 t:null-45505] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[105 (105)]} 0 0
+3934508 INFO  (qtp2096027728-63113-null-45506) [ x:collection1 t:null-45506] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[106 (106)]} 0 0
+3934509 INFO  (qtp2096027728-63114-null-45507) [ x:collection1 t:null-45507] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[107 (107)]} 0 0
+3934510 INFO  (qtp2096027728-63115-null-45508) [ x:collection1 t:null-45508] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[108 (108)]} 0 0
+3934511 INFO  (qtp2096027728-63116-null-45509) [ x:collection1 t:null-45509] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[109 (109)]} 0 0
+3934511 INFO  (qtp2096027728-63111-null-45510) [ x:collection1 t:null-45510] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[110 (110)]} 0 0
+3934512 INFO  (qtp112410574-63134-null-45511) [ x:collection1 t:null-45511] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934517 INFO  (qtp2096027728-63112-null-45511) [ x:collection1 t:null-45511] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=110, maxInHash=110, versionsHash=-2261425890324712346, numVersions=110, numDocs=110, maxDoc=100}
+3934517 INFO  (qtp2096027728-63112-null-45511) [ x:collection1 t:null-45511] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=4
+3934517 INFO  (qtp112410574-63134-null-45511) [ x:collection1 t:null-45511] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=10, maxInHash=10, versionsHash=-5671163287542876028, numVersions=10, numDocs=10, maxDoc=8}
+3934517 INFO  (qtp112410574-63134-null-45511) [ x:collection1 t:null-45511] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3934517 INFO  (qtp112410574-63134-null-45511) [ x:collection1 t:null-45511] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=110, maxInHash=110, versionsHash=-2261425890324712346, numVersions=110, numDocs=110, maxDoc=100}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=10, maxInHash=10, versionsHash=-5671163287542876028, numVersions=10, numDocs=10, maxDoc=8}
+3934518 INFO  (qtp2096027728-63113-null-45511) [ x:collection1 t:null-45511] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=110, maxInHash=110, versionsHash=-2261425890324712346, numVersions=110, numDocs=110, maxDoc=100}
+3934522 INFO  (qtp2096027728-63113-null-45511) [ x:collection1 t:null-45511] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=4
+3934522 INFO  (qtp112410574-63134-null-45511) [ x:collection1 t:null-45511] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=110, maxInHash=110, versionsHash=-2261425890324712346, numVersions=110, numDocs=110, maxDoc=100}
+3934522 INFO  (qtp112410574-63134-null-45511) [ x:collection1 t:null-45511] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 100 versions from http://127.0.0.1:41313/solr/collection1
+3934523 INFO  (qtp112410574-63134-null-45511) [ x:collection1 t:null-45511] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Our versions are too old comparing to leader, ourHighest=10 otherLowest=11
+3934523 INFO  (qtp112410574-63134-null-45511) [ x:collection1 t:null-45511] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync failed
+3934523 INFO  (qtp112410574-63134-null-45511) [ x:collection1 t:null-45511] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=10
+3934529 INFO  (qtp112410574-63135-null-45512) [ x:collection1 t:null-45512] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[11 (11)]} 0 6
+3934534 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934535 INFO  (qtp2096027728-63114-null-45513) [ x:collection1 t:null-45513] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=110, maxInHash=110, versionsHash=-2261425890324712346, numVersions=110, numDocs=110, maxDoc=100}
+3934535 INFO  (qtp2096027728-63114-null-45513) [ x:collection1 t:null-45513] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3934538 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=11, maxInHash=11, versionsHash=-6840200876823762104, numVersions=11, numDocs=11, maxDoc=8}
+3934538 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3934538 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=110, maxInHash=110, versionsHash=-2261425890324712346, numVersions=110, numDocs=110, maxDoc=100}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=11, maxInHash=11, versionsHash=-6840200876823762104, numVersions=11, numDocs=11, maxDoc=8}
+3934539 INFO  (qtp2096027728-63115-null-45513) [ x:collection1 t:null-45513] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=110, maxInHash=110, versionsHash=-2261425890324712346, numVersions=110, numDocs=110, maxDoc=100}
+3934539 INFO  (qtp2096027728-63115-null-45513) [ x:collection1 t:null-45513] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=0
+3934540 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=110, maxInHash=110, versionsHash=-2261425890324712346, numVersions=110, numDocs=110, maxDoc=100}
+3934540 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 100 versions from http://127.0.0.1:41313/solr/collection1
+3934540 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=99 versions=12...110
+3934542 INFO  (qtp2096027728-63116-null-45513) [ x:collection1 t:null-45513] o.a.s.c.S.Request path=/get params={getUpdates=12...110&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=2
+3934554 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.u.p.LogUpdateProcessorFactory {add=[12 (12), 13 (13), 14 (14), 15 (15), 16 (16), 17 (17), 18 (18), 19 (19), 20 (20), 21 (21), ... (99 adds)]} 0 11
+3934558 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=110, maxInHash=110, versionsHash=-2261425890324712346, numVersions=110, numDocs=110, maxDoc=99}
+3934558 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3934558 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3934559 INFO  (qtp112410574-63136-null-45513) [ x:collection1 t:null-45513] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=28
+3934561 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45514) [ x:collection1 t:null-45514] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934592 INFO  (qtp2096027728-63111-null-45514) [ x:collection1 t:null-45514] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 32
+3934594 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45515) [ x:collection1 t:null-45515] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934611 INFO  (qtp112410574-63137-null-45515) [ x:collection1 t:null-45515] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 18
+3934612 INFO  (qtp2096027728-63112-null-45516) [ x:collection1 t:null-45516] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=110 status=0 QTime=0
+3934619 INFO  (qtp112410574-63138-null-45517) [ x:collection1 t:null-45517] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=110 status=0 QTime=0
+3934631 INFO  (qtp2096027728-63113-null-45518) [ x:collection1 t:null-45518] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[1000 (1001)]} 0 6
+3934632 INFO  (qtp2096027728-63114-null-45519) [ x:collection1 t:null-45519] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[1001 (1002)]} 0 0
+3934665 INFO  (qtp2096027728-63115-null-45520) [ x:collection1 t:null-45520] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=-1003&wt=javabin}{deleteByQuery=id:1001 OR id:1002 (-1003)} 0 32
+3934666 INFO  (qtp2096027728-63116-null-45521) [ x:collection1 t:null-45521] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[1002 (1004)]} 0 0
+3934667 INFO  (qtp2096027728-63111-null-45522) [ x:collection1 t:null-45522] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=-1005&wt=javabin}{delete=[1000 (-1005)]} 0 0
+3934668 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934672 INFO  (qtp2096027728-63112-null-45523) [ x:collection1 t:null-45523] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=1004, maxInHash=1004, versionsHash=5797322891694018755, numVersions=111, numDocs=111, maxDoc=100}
+3934672 INFO  (qtp2096027728-63112-null-45523) [ x:collection1 t:null-45523] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=3
+3934672 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=110, maxInHash=110, versionsHash=-2261425890324712346, numVersions=110, numDocs=110, maxDoc=99}
+3934672 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3934672 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=1004, maxInHash=1004, versionsHash=5797322891694018755, numVersions=111, numDocs=111, maxDoc=100}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=110, maxInHash=110, versionsHash=-2261425890324712346, numVersions=110, numDocs=110, maxDoc=99}
+3934673 INFO  (qtp2096027728-63113-null-45523) [ x:collection1 t:null-45523] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=1004, maxInHash=1004, versionsHash=5797322891694018755, numVersions=111, numDocs=111, maxDoc=100}
+3934677 INFO  (qtp2096027728-63113-null-45523) [ x:collection1 t:null-45523] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=4
+3934678 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=1004, maxInHash=1004, versionsHash=5797322891694018755, numVersions=111, numDocs=111, maxDoc=100}
+3934678 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 99 versions from http://127.0.0.1:41313/solr/collection1
+3934678 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=5 versions=1001...-1005
+3934679 INFO  (qtp2096027728-63114-null-45523) [ x:collection1 t:null-45523] o.a.s.c.S.Request path=/get params={getUpdates=1001...-1005&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=0
+3934690 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.u.p.LogUpdateProcessorFactory {add=[1000 (1001), 1001 (1002), 1002 (1004)], deleteByQuery=id:1001 OR id:1002 (-1003), delete=[1000 (-1005)]} 0 11
+3934694 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=1004, maxInHash=1004, versionsHash=5797322891694018755, numVersions=111, numDocs=111, maxDoc=99}
+3934694 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3934694 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3934694 INFO  (qtp112410574-63133-null-45523) [ x:collection1 t:null-45523] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=26
+3934696 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45524) [ x:collection1 t:null-45524] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934699 INFO  (qtp2096027728-63115-null-45524) [ x:collection1 t:null-45524] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934701 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45525) [ x:collection1 t:null-45525] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934704 INFO  (qtp112410574-63134-null-45525) [ x:collection1 t:null-45525] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934705 INFO  (qtp2096027728-63116-null-45526) [ x:collection1 t:null-45526] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=111 status=0 QTime=0
+3934711 INFO  (qtp112410574-63135-null-45527) [ x:collection1 t:null-45527] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=111 status=0 QTime=0
+3934724 INFO  (qtp2096027728-63111-null-45528) [ x:collection1 t:null-45528] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[2000 (2001)]} 0 6
+3934725 INFO  (qtp2096027728-63112-null-45529) [ x:collection1 t:null-45529] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[2001 (2002)]} 0 0
+3934730 INFO  (qtp2096027728-63113-null-45530) [ x:collection1 t:null-45530] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=-2003&wt=javabin}{deleteByQuery=id:2001 OR id:2002 (-2003)} 0 4
+3934731 INFO  (qtp2096027728-63114-null-45531) [ x:collection1 t:null-45531] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[2002 (2004)]} 0 0
+3934731 INFO  (qtp2096027728-63115-null-45532) [ x:collection1 t:null-45532] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=-2005&wt=javabin}{delete=[2000 (-2005)]} 0 0
+3934739 INFO  (qtp112410574-63136-null-45533) [ x:collection1 t:null-45533] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[2000 (2001)]} 0 6
+3934743 INFO  (qtp112410574-63137-null-45534) [ x:collection1 t:null-45534] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=-2003&wt=javabin}{deleteByQuery=id:2001 OR id:2002 (-2003)} 0 3
+3934744 INFO  (qtp112410574-63138-null-45535) [ x:collection1 t:null-45535] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[2002 (2004)]} 0 0
+3934745 INFO  (qtp112410574-63133-null-45536) [ x:collection1 t:null-45536] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=-2005&wt=javabin}{delete=[2000 (-2005)]} 0 0
+3934750 INFO  (qtp112410574-63134-null-45537) [ x:collection1 t:null-45537] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934754 INFO  (qtp2096027728-63116-null-45537) [ x:collection1 t:null-45537] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=2004, maxInHash=2004, versionsHash=4366257896781409661, numVersions=112, numDocs=112, maxDoc=100}
+3934754 INFO  (qtp2096027728-63116-null-45537) [ x:collection1 t:null-45537] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=3
+3934757 INFO  (qtp112410574-63134-null-45537) [ x:collection1 t:null-45537] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=2004, maxInHash=2004, versionsHash=4366257896781409661, numVersions=112, numDocs=112, maxDoc=99}
+3934757 INFO  (qtp112410574-63134-null-45537) [ x:collection1 t:null-45537] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3934757 INFO  (qtp112410574-63134-null-45537) [ x:collection1 t:null-45537] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=11
+3934759 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45538) [ x:collection1 t:null-45538] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934762 INFO  (qtp2096027728-63111-null-45538) [ x:collection1 t:null-45538] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934764 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45539) [ x:collection1 t:null-45539] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934767 INFO  (qtp112410574-63135-null-45539) [ x:collection1 t:null-45539] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934768 INFO  (qtp2096027728-63112-null-45540) [ x:collection1 t:null-45540] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=112 status=0 QTime=0
+3934775 INFO  (qtp112410574-63136-null-45541) [ x:collection1 t:null-45541] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=112 status=0 QTime=0
+3934787 INFO  (qtp2096027728-63113-null-45542) [ x:collection1 t:null-45542] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[3000 (3001)]} 0 6
+3934795 INFO  (qtp112410574-63137-null-45543) [ x:collection1 t:null-45543] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[3000 (3001)]} 0 6
+3934795 INFO  (qtp2096027728-63114-null-45544) [ x:collection1 t:null-45544] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=3000&wt=javabin}{delete=[3000 (-3000)]} 0 0
+3934796 INFO  (qtp2096027728-63115-null-45545) [ x:collection1 t:null-45545] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[3001 (3003)]} 0 0
+3934797 INFO  (qtp2096027728-63116-null-45546) [ x:collection1 t:null-45546] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=3001&wt=javabin}{delete=[3004 (-3001)]} 0 0
+3934798 INFO  (qtp112410574-63138-null-45547) [ x:collection1 t:null-45547] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=3001&wt=javabin}{delete=[3004 (-3001)]} 0 0
+3934799 INFO  (qtp2096027728-63111-null-45548) [ x:collection1 t:null-45548] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[3002 (3004)]} 0 0
+3934800 INFO  (qtp2096027728-63112-null-45549) [ x:collection1 t:null-45549] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[3002 (3005)]} 0 0
+3934801 INFO  (qtp112410574-63133-null-45550) [ x:collection1 t:null-45550] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[3002 (3005)]} 0 0
+3934805 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934809 INFO  (qtp2096027728-63113-null-45551) [ x:collection1 t:null-45551] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=3005, maxInHash=3005, versionsHash=8620116190274870578, numVersions=115, numDocs=115, maxDoc=100}
+3934809 INFO  (qtp2096027728-63113-null-45551) [ x:collection1 t:null-45551] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=3
+3934813 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=3005, maxInHash=3005, versionsHash=-2869404266889553444, numVersions=114, numDocs=114, maxDoc=99}
+3934813 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3934813 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=3005, maxInHash=3005, versionsHash=8620116190274870578, numVersions=115, numDocs=115, maxDoc=100}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=3005, maxInHash=3005, versionsHash=-2869404266889553444, numVersions=114, numDocs=114, maxDoc=99}
+3934814 INFO  (qtp2096027728-63114-null-45551) [ x:collection1 t:null-45551] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=3005, maxInHash=3005, versionsHash=8620116190274870578, numVersions=115, numDocs=115, maxDoc=100}
+3934818 INFO  (qtp2096027728-63114-null-45551) [ x:collection1 t:null-45551] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=3
+3934818 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=3005, maxInHash=3005, versionsHash=8620116190274870578, numVersions=115, numDocs=115, maxDoc=100}
+3934818 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 97 versions from http://127.0.0.1:41313/solr/collection1
+3934818 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=3 versions=2002...2002,3003...3004
+3934819 INFO  (qtp2096027728-63115-null-45551) [ x:collection1 t:null-45551] o.a.s.c.S.Request path=/get params={getUpdates=2002...2002,3003...3004&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=0
+3934820 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.DirectUpdateHandler2 Reordered DBQs detected.  Update=add{flags=c,_version_=2002,id=2001} DBQs=[DBQ{version=2003,q=id:2001 OR id:2002}]
+3934825 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.p.LogUpdateProcessorFactory {add=[2001 (2002), 3001 (3003), 3002 (3004)], deleteByQuery=id:2001 OR id:2002 (-2003)} 0 5
+3934829 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=3005, maxInHash=3005, versionsHash=8620116190274870578, numVersions=115, numDocs=115, maxDoc=99}
+3934829 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3934829 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3934829 INFO  (qtp112410574-63134-null-45551) [ x:collection1 t:null-45551] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=27
+3934831 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45552) [ x:collection1 t:null-45552] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934834 INFO  (qtp2096027728-63116-null-45552) [ x:collection1 t:null-45552] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934836 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45553) [ x:collection1 t:null-45553] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934839 INFO  (qtp112410574-63135-null-45553) [ x:collection1 t:null-45553] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3934840 INFO  (qtp2096027728-63111-null-45554) [ x:collection1 t:null-45554] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=115 status=0 QTime=0
+3934847 INFO  (qtp112410574-63136-null-45555) [ x:collection1 t:null-45555] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=115 status=0 QTime=0
+3934860 INFO  (qtp2096027728-63112-null-45556) [ x:collection1 t:null-45556] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4000 (4000)]} 0 6
+3934876 INFO  (qtp2096027728-63113-null-45557) [ x:collection1 t:null-45557] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4001 (4001), 4002 (4002), 4003 (4003), 4004 (4004), 4005 (4005), 4006 (4006), 4007 (4007), 4008 (4008), 4009 (4009), 4010 (4010), ... (110 adds)]} 0 15
+3934900 INFO  (qtp112410574-63137-null-45558) [ x:collection1 t:null-45558] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4001 (4001), 4002 (4002), 4003 (4003), 4004 (4004), 4005 (4005), 4006 (4006), 4007 (4007), 4008 (4008), 4009 (4009), 4010 (4010), ... (110 adds)]} 0 23
+3934905 INFO  (qtp112410574-63138-null-45559) [ x:collection1 t:null-45559] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934910 INFO  (qtp2096027728-63114-null-45559) [ x:collection1 t:null-45559] o.a.s.u.IndexFingerprint IndexFingerprint millis:4.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=4347862026532714698, numVersions=226, numDocs=226, maxDoc=111}
+3934910 INFO  (qtp2096027728-63114-null-45559) [ x:collection1 t:null-45559] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=4
+3934914 INFO  (qtp112410574-63138-null-45559) [ x:collection1 t:null-45559] o.a.s.u.IndexFingerprint IndexFingerprint millis:4.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=286971860525111817, numVersions=225, numDocs=225, maxDoc=110}
+3934914 INFO  (qtp112410574-63138-null-45559) [ x:collection1 t:null-45559] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3934914 INFO  (qtp112410574-63138-null-45559) [ x:collection1 t:null-45559] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=4347862026532714698, numVersions=226, numDocs=226, maxDoc=111}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=286971860525111817, numVersions=225, numDocs=225, maxDoc=110}
+3934915 INFO  (qtp2096027728-63115-null-45559) [ x:collection1 t:null-45559] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=4347862026532714698, numVersions=226, numDocs=226, maxDoc=111}
+3934919 INFO  (qtp2096027728-63115-null-45559) [ x:collection1 t:null-45559] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=4
+3934920 INFO  (qtp112410574-63138-null-45559) [ x:collection1 t:null-45559] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=4347862026532714698, numVersions=226, numDocs=226, maxDoc=111}
+3934920 INFO  (qtp112410574-63138-null-45559) [ x:collection1 t:null-45559] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 100 versions from http://127.0.0.1:41313/solr/collection1
+3934920 INFO  (qtp112410574-63138-null-45559) [ x:collection1 t:null-45559] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  No additional versions requested
+3934920 INFO  (qtp112410574-63138-null-45559) [ x:collection1 t:null-45559] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync failed
+3934920 INFO  (qtp112410574-63138-null-45559) [ x:collection1 t:null-45559] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=19
+3934921 INFO  (qtp112410574-63133-null-45560) [ x:collection1 t:null-45560] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934922 INFO  (qtp2096027728-63116-null-45560) [ x:collection1 t:null-45560] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+3934922 INFO  (qtp112410574-63133-null-45560) [ x:collection1 t:null-45560] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 100 versions from http://127.0.0.1:41313/solr/collection1
+3934922 INFO  (qtp112410574-63133-null-45560) [ x:collection1 t:null-45560] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  No additional versions requested
+3934922 INFO  (qtp112410574-63133-null-45560) [ x:collection1 t:null-45560] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3934922 INFO  (qtp112410574-63133-null-45560) [ x:collection1 t:null-45560] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=1
+3934923 INFO  (qtp112410574-63134-null-45561) [ x:collection1 t:null-45561] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4000 (4000)]} 0 0
+3934928 INFO  (qtp112410574-63135-null-45562) [ x:collection1 t:null-45562] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934929 INFO  (qtp2096027728-63111-null-45562) [ x:collection1 t:null-45562] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=4347862026532714698, numVersions=226, numDocs=226, maxDoc=111}
+3934929 INFO  (qtp2096027728-63111-null-45562) [ x:collection1 t:null-45562] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3934932 INFO  (qtp112410574-63135-null-45562) [ x:collection1 t:null-45562] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=4347862026532714698, numVersions=226, numDocs=226, maxDoc=110}
+3934932 INFO  (qtp112410574-63135-null-45562) [ x:collection1 t:null-45562] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3934932 INFO  (qtp112410574-63135-null-45562) [ x:collection1 t:null-45562] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=8
+3934933 INFO  (qtp2096027728-63112-null-45563) [ x:collection1 t:null-45563] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4001 (4001)]} 0 0
+3934934 INFO  (qtp2096027728-63113-null-45564) [ x:collection1 t:null-45564] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4002 (4002)]} 0 0
+3934935 INFO  (qtp2096027728-63114-null-45565) [ x:collection1 t:null-45565] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4003 (4003)]} 0 0
+3934936 INFO  (qtp2096027728-63115-null-45566) [ x:collection1 t:null-45566] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4004 (4004)]} 0 0
+3934936 INFO  (qtp2096027728-63116-null-45567) [ x:collection1 t:null-45567] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4005 (4005)]} 0 0
+3934937 INFO  (qtp2096027728-63111-null-45568) [ x:collection1 t:null-45568] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4006 (4006)]} 0 0
+3934938 INFO  (qtp2096027728-63112-null-45569) [ x:collection1 t:null-45569] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4007 (4007)]} 0 0
+3934939 INFO  (qtp2096027728-63113-null-45570) [ x:collection1 t:null-45570] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4008 (4008)]} 0 0
+3934939 INFO  (qtp2096027728-63114-null-45571) [ x:collection1 t:null-45571] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4009 (4009)]} 0 0
+3934940 INFO  (qtp2096027728-63115-null-45572) [ x:collection1 t:null-45572] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[4010 (4010)]} 0 0
+3934941 INFO  (qtp112410574-63136-null-45573) [ x:collection1 t:null-45573] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3934941 INFO  (qtp2096027728-63116-null-45573) [ x:collection1 t:null-45573] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=4347862026532714698, numVersions=226, numDocs=226, maxDoc=111}
+3934942 INFO  (qtp2096027728-63116-null-45573) [ x:collection1 t:null-45573] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3934942 INFO  (qtp112410574-63136-null-45573) [ x:collection1 t:null-45573] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=4347862026532714698, numVersions=226, numDocs=226, maxDoc=110}
+3934942 INFO  (qtp112410574-63136-null-45573) [ x:collection1 t:null-45573] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3934942 INFO  (qtp112410574-63136-null-45573) [ x:collection1 t:null-45573] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=1
+3934944 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45574) [ x:collection1 t:null-45574] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934965 INFO  (qtp2096027728-63111-null-45574) [ x:collection1 t:null-45574] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 22
+3934968 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45575) [ x:collection1 t:null-45575] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3934990 INFO  (qtp112410574-63137-null-45575) [ x:collection1 t:null-45575] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 24
+3934991 INFO  (qtp2096027728-63112-null-45576) [ x:collection1 t:null-45576] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=226 status=0 QTime=0
+3935003 INFO  (qtp112410574-63138-null-45577) [ x:collection1 t:null-45577] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=226 status=0 QTime=0
+3935021 INFO  (qtp2096027728-63113-null-45578) [ x:collection1 t:null-45578] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[5000 (5000)]} 0 6
+3935022 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3935026 INFO  (qtp2096027728-63114-null-45579) [ x:collection1 t:null-45579] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5000, maxInHash=5000, versionsHash=8314311754698288988, numVersions=227, numDocs=227, maxDoc=111}
+3935026 INFO  (qtp2096027728-63114-null-45579) [ x:collection1 t:null-45579] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=3
+3935026 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=4347862026532714698, numVersions=226, numDocs=226, maxDoc=110}
+3935026 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3935026 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5000, maxInHash=5000, versionsHash=8314311754698288988, numVersions=227, numDocs=227, maxDoc=111}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=4347862026532714698, numVersions=226, numDocs=226, maxDoc=110}
+3935027 INFO  (qtp2096027728-63115-null-45579) [ x:collection1 t:null-45579] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5000, maxInHash=5000, versionsHash=8314311754698288988, numVersions=227, numDocs=227, maxDoc=111}
+3935031 INFO  (qtp2096027728-63115-null-45579) [ x:collection1 t:null-45579] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=4
+3935032 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5000, maxInHash=5000, versionsHash=8314311754698288988, numVersions=227, numDocs=227, maxDoc=111}
+3935032 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 99 versions from http://127.0.0.1:41313/solr/collection1
+3935032 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=1 versions=5000...5000
+3935032 INFO  (qtp2096027728-63116-null-45579) [ x:collection1 t:null-45579] o.a.s.c.S.Request path=/get params={getUpdates=5000...5000&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=0
+3935039 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.u.p.LogUpdateProcessorFactory {add=[5000 (5000)]} 0 6
+3935042 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.u.IndexFingerprint IndexFingerprint millis:3.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5000, maxInHash=5000, versionsHash=8314311754698288988, numVersions=227, numDocs=227, maxDoc=110}
+3935042 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3935042 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3935043 INFO  (qtp112410574-63133-null-45579) [ x:collection1 t:null-45579] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=21
+3935043 INFO  (qtp112410574-63134-null-45580) [ x:collection1 t:null-45580] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935044 INFO  (qtp2096027728-63111-null-45581) [ x:collection1 t:null-45581] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935045 INFO  (qtp112410574-63135-null-45582) [ x:collection1 t:null-45582] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935046 INFO  (qtp112410574-63136-null-45583) [ x:collection1 t:null-45583] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935047 INFO  (qtp2096027728-63112-null-45584) [ x:collection1 t:null-45584] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.inplace.prevversion=5000&wt=javabin}{add=[5000 (5001)]} 0 0
+3935052 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3935054 INFO  (qtp2096027728-63113-null-45585) [ x:collection1 t:null-45585] o.a.s.u.IndexFingerprint IndexFingerprint millis:1.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5001, maxInHash=5001, versionsHash=3497675812050585404, numVersions=227, numDocs=227, maxDoc=111}
+3935055 INFO  (qtp2096027728-63113-null-45585) [ x:collection1 t:null-45585] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=2
+3935055 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5000, maxInHash=5000, versionsHash=8314311754698288988, numVersions=227, numDocs=227, maxDoc=110}
+3935055 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3935055 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5001, maxInHash=5001, versionsHash=3497675812050585404, numVersions=227, numDocs=227, maxDoc=111}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5000, maxInHash=5000, versionsHash=8314311754698288988, numVersions=227, numDocs=227, maxDoc=110}
+3935056 INFO  (qtp2096027728-63114-null-45585) [ x:collection1 t:null-45585] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5001, maxInHash=5001, versionsHash=3497675812050585404, numVersions=227, numDocs=227, maxDoc=111}
+3935059 INFO  (qtp2096027728-63114-null-45585) [ x:collection1 t:null-45585] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=3
+3935060 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5001, maxInHash=5001, versionsHash=3497675812050585404, numVersions=227, numDocs=227, maxDoc=111}
+3935060 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 99 versions from http://127.0.0.1:41313/solr/collection1
+3935060 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=1 versions=5001...5001
+3935061 INFO  (qtp2096027728-63115-null-45585) [ x:collection1 t:null-45585] o.a.s.c.S.Request path=/get params={getUpdates=5001...5001&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=0
+3935061 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.u.p.LogUpdateProcessorFactory {add=[5000 (5001)]} 0 0
+3935064 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.u.IndexFingerprint IndexFingerprint millis:2.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5001, maxInHash=5001, versionsHash=3497675812050585404, numVersions=227, numDocs=227, maxDoc=110}
+3935064 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3935064 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3935064 INFO  (qtp112410574-63137-null-45585) [ x:collection1 t:null-45585] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=15
+3935065 INFO  (qtp112410574-63138-null-45586) [ x:collection1 t:null-45586] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935065 INFO  (qtp2096027728-63116-null-45587) [ x:collection1 t:null-45587] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935066 INFO  (qtp112410574-63133-null-45588) [ x:collection1 t:null-45588] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935067 INFO  (qtp112410574-63134-null-45589) [ x:collection1 t:null-45589] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935068 INFO  (qtp2096027728-63111-null-45590) [ x:collection1 t:null-45590] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=5002&wt=javabin}{delete=[4001 (-5002)]} 0 0
+3935070 INFO  (qtp2096027728-63112-null-45591) [ x:collection1 t:null-45591] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=5003&wt=javabin}{deleteByQuery=id:4002 (-5003)} 0 1
+3935071 INFO  (qtp2096027728-63113-null-45592) [ x:collection1 t:null-45592] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.inplace.prevversion=5001&wt=javabin}{add=[5000 (5004)]} 0 0
+3935075 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3935078 INFO  (qtp2096027728-63114-null-45593) [ x:collection1 t:null-45593] o.a.s.u.IndexFingerprint IndexFingerprint millis:2.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5004, maxInHash=5004, versionsHash=-6697488194776092006, numVersions=225, numDocs=225, maxDoc=111}
+3935078 INFO  (qtp2096027728-63114-null-45593) [ x:collection1 t:null-45593] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=2
+3935079 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5001, maxInHash=5001, versionsHash=3497675812050585404, numVersions=227, numDocs=227, maxDoc=110}
+3935079 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3935079 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5004, maxInHash=5004, versionsHash=-6697488194776092006, numVersions=225, numDocs=225, maxDoc=111}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5001, maxInHash=5001, versionsHash=3497675812050585404, numVersions=227, numDocs=227, maxDoc=110}
+3935079 INFO  (qtp2096027728-63115-null-45593) [ x:collection1 t:null-45593] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5004, maxInHash=5004, versionsHash=-6697488194776092006, numVersions=225, numDocs=225, maxDoc=111}
+3935084 INFO  (qtp2096027728-63115-null-45593) [ x:collection1 t:null-45593] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=4
+3935084 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5004, maxInHash=5004, versionsHash=-6697488194776092006, numVersions=225, numDocs=225, maxDoc=111}
+3935084 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 99 versions from http://127.0.0.1:41313/solr/collection1
+3935084 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=3 versions=-5002...5004
+3935085 INFO  (qtp2096027728-63116-null-45593) [ x:collection1 t:null-45593] o.a.s.c.S.Request path=/get params={getUpdates=-5002...5004&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=0
+3935088 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.u.p.LogUpdateProcessorFactory {delete=[4001 (-5002)], deleteByQuery=id:4002 (-5003), add=[5000 (5004)]} 0 2
+3935090 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.u.IndexFingerprint IndexFingerprint millis:2.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5004, maxInHash=5004, versionsHash=-6697488194776092006, numVersions=225, numDocs=225, maxDoc=110}
+3935090 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3935090 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3935090 INFO  (qtp112410574-63135-null-45593) [ x:collection1 t:null-45593] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=17
+3935091 INFO  (qtp112410574-63136-null-45594) [ x:collection1 t:null-45594] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935092 INFO  (qtp2096027728-63111-null-45595) [ x:collection1 t:null-45595] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935092 INFO  (qtp112410574-63137-null-45596) [ x:collection1 t:null-45596] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935093 INFO  (qtp112410574-63138-null-45597) [ x:collection1 t:null-45597] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935095 INFO  (qtp2096027728-63112-null-45598) [ x:collection1 t:null-45598] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=5005&wt=javabin}{deleteByQuery=val_i_dvo:1 (-5005)} 0 0
+3935127 INFO  (qtp112410574-63133-null-45599) [ x:collection1 t:null-45599] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3935128 INFO  (qtp2096027728-63113-null-45599) [ x:collection1 t:null-45599] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5004, maxInHash=5004, versionsHash=-6697488194776092006, numVersions=225, numDocs=225, maxDoc=111}
+3935128 INFO  (qtp2096027728-63113-null-45599) [ x:collection1 t:null-45599] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3935129 INFO  (qtp112410574-63133-null-45599) [ x:collection1 t:null-45599] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5004, maxInHash=5004, versionsHash=-6697488194776092006, numVersions=225, numDocs=225, maxDoc=110}
+3935129 INFO  (qtp112410574-63133-null-45599) [ x:collection1 t:null-45599] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3935129 INFO  (qtp112410574-63133-null-45599) [ x:collection1 t:null-45599] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=33
+3935130 INFO  (qtp2096027728-63114-null-45600) [ x:collection1 t:null-45600] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[5000 (5000)]} 0 0
+3935131 INFO  (qtp112410574-63134-null-45601) [ x:collection1 t:null-45601] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3935131 INFO  (qtp2096027728-63115-null-45601) [ x:collection1 t:null-45601] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5004, maxInHash=5004, versionsHash=-6697488194776092006, numVersions=225, numDocs=225, maxDoc=111}
+3935131 INFO  (qtp2096027728-63115-null-45601) [ x:collection1 t:null-45601] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3935132 INFO  (qtp112410574-63134-null-45601) [ x:collection1 t:null-45601] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5004, maxInHash=5004, versionsHash=-6697488194776092006, numVersions=225, numDocs=225, maxDoc=110}
+3935132 INFO  (qtp112410574-63134-null-45601) [ x:collection1 t:null-45601] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3935132 INFO  (qtp112410574-63134-null-45601) [ x:collection1 t:null-45601] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=1
+3935133 INFO  (qtp2096027728-63116-null-45602) [ x:collection1 t:null-45602] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.inplace.prevversion=5004&wt=javabin}{add=[5000 (5006)]} 0 0
+3935134 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3935136 INFO  (qtp2096027728-63111-null-45603) [ x:collection1 t:null-45603] o.a.s.u.IndexFingerprint IndexFingerprint millis:2.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5006, maxInHash=5006, versionsHash=905876727712530726, numVersions=225, numDocs=225, maxDoc=111}
+3935136 INFO  (qtp2096027728-63111-null-45603) [ x:collection1 t:null-45603] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=2
+3935137 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5004, maxInHash=5004, versionsHash=-6697488194776092006, numVersions=225, numDocs=225, maxDoc=110}
+3935137 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3935137 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5006, maxInHash=5006, versionsHash=905876727712530726, numVersions=225, numDocs=225, maxDoc=111}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5004, maxInHash=5004, versionsHash=-6697488194776092006, numVersions=225, numDocs=225, maxDoc=110}
+3935138 INFO  (qtp2096027728-63112-null-45603) [ x:collection1 t:null-45603] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5006, maxInHash=5006, versionsHash=905876727712530726, numVersions=225, numDocs=225, maxDoc=111}
+3935142 INFO  (qtp2096027728-63112-null-45603) [ x:collection1 t:null-45603] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=4
+3935142 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5006, maxInHash=5006, versionsHash=905876727712530726, numVersions=225, numDocs=225, maxDoc=111}
+3935142 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 99 versions from http://127.0.0.1:41313/solr/collection1
+3935142 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=2 versions=-5005...5006
+3935143 INFO  (qtp2096027728-63113-null-45603) [ x:collection1 t:null-45603] o.a.s.c.S.Request path=/get params={getUpdates=-5005...5006&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=0
+3935144 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=val_i_dvo:1 (-5005), add=[5000 (5006)]} 0 0
+3935147 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.u.IndexFingerprint IndexFingerprint millis:2.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5006, maxInHash=5006, versionsHash=905876727712530726, numVersions=225, numDocs=225, maxDoc=110}
+3935147 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3935147 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3935147 INFO  (qtp112410574-63135-null-45603) [ x:collection1 t:null-45603] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=13
+3935148 INFO  (qtp112410574-63136-null-45604) [ x:collection1 t:null-45604] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935148 INFO  (qtp2096027728-63114-null-45605) [ x:collection1 t:null-45605] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935149 INFO  (qtp112410574-63137-null-45606) [ x:collection1 t:null-45606] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935150 INFO  (qtp112410574-63138-null-45607) [ x:collection1 t:null-45607] o.a.s.c.S.Request path=/get params={ids=5000&wt=javabin} status=0 QTime=0
+3935152 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45608) [ x:collection1 t:null-45608] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3935156 INFO  (qtp2096027728-63115-null-45608) [ x:collection1 t:null-45608] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3935158 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45609) [ x:collection1 t:null-45609] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3935161 INFO  (qtp112410574-63133-null-45609) [ x:collection1 t:null-45609] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 5
+3935163 INFO  (qtp2096027728-63116-null-45610) [ x:collection1 t:null-45610] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=225 status=0 QTime=0
+3935174 INFO  (qtp112410574-63134-null-45611) [ x:collection1 t:null-45611] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=225 status=0 QTime=0
+3935193 INFO  (qtp2096027728-63111-null-45612) [ x:collection1 t:null-45612] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=5007&wt=javabin}{delete=[5000 (-5007)]} 0 6
+3935194 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3935196 INFO  (qtp2096027728-63112-null-45613) [ x:collection1 t:null-45613] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=-999999641224389337, numVersions=224, numDocs=224, maxDoc=111}
+3935196 INFO  (qtp2096027728-63112-null-45613) [ x:collection1 t:null-45613] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=1
+3935196 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=5006, maxInHash=5006, versionsHash=905876727712530726, numVersions=225, numDocs=225, maxDoc=110}
+3935196 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: -1
+3935196 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=-999999641224389337, numVersions=224, numDocs=224, maxDoc=111}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=5006, maxInHash=5006, versionsHash=905876727712530726, numVersions=225, numDocs=225, maxDoc=110}
+3935197 INFO  (qtp2096027728-63113-null-45613) [ x:collection1 t:null-45613] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=-999999641224389337, numVersions=224, numDocs=224, maxDoc=111}
+3935201 INFO  (qtp2096027728-63113-null-45613) [ x:collection1 t:null-45613] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=4
+3935201 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=-999999641224389337, numVersions=224, numDocs=224, maxDoc=111}
+3935201 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 98 versions from http://127.0.0.1:41313/solr/collection1
+3935201 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=1 versions=-5007...-5007
+3935202 INFO  (qtp2096027728-63114-null-45613) [ x:collection1 t:null-45613] o.a.s.c.S.Request path=/get params={getUpdates=-5007...-5007&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=0
+3935208 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.u.p.LogUpdateProcessorFactory {delete=[5000 (-5007)]} 0 6
+3935209 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=-999999641224389337, numVersions=224, numDocs=224, maxDoc=110}
+3935209 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3935209 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3935209 INFO  (qtp112410574-63135-null-45613) [ x:collection1 t:null-45613] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=15
+3935212 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45614) [ x:collection1 t:null-45614] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3935215 INFO  (qtp2096027728-63115-null-45614) [ x:collection1 t:null-45614] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3935217 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45615) [ x:collection1 t:null-45615] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3935220 INFO  (qtp112410574-63136-null-45615) [ x:collection1 t:null-45615] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3935221 INFO  (qtp2096027728-63116-null-45616) [ x:collection1 t:null-45616] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=224 status=0 QTime=0
+3935233 INFO  (qtp112410574-63137-null-45617) [ x:collection1 t:null-45617] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=224 status=0 QTime=0
+3935251 INFO  (qtp2096027728-63111-null-45618) [ x:collection1 t:null-45618] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[6000 (6000)]} 0 6
+3935256 INFO  (qtp2096027728-63112-null-45619) [ x:collection1 t:null-45619] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=6004&wt=javabin}{deleteByQuery=val_i_dvo:6 (-6004)} 0 4
+3935257 INFO  (qtp112410574-63138-null-45620) [ x:collection1 t:null-45620] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3935258 INFO  (qtp2096027728-63113-null-45620) [ x:collection1 t:null-45620] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=-999999641224389337, numVersions=224, numDocs=224, maxDoc=111}
+3935258 INFO  (qtp2096027728-63113-null-45620) [ x:collection1 t:null-45620] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3935258 INFO  (qtp112410574-63138-null-45620) [ x:collection1 t:null-45620] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=-999999641224389337, numVersions=224, numDocs=224, maxDoc=110}
+3935258 INFO  (qtp112410574-63138-null-45620) [ x:collection1 t:null-45620] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3935258 INFO  (qtp112410574-63138-null-45620) [ x:collection1 t:null-45620] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=1
+3940259 INFO  (qtp2096027728-63114-null-45621) [ x:collection1 t:null-45621] o.a.s.u.p.DistributedUpdateProcessor Missing update, on which current in-place update depends on, hasn't arrived. id=6000, looking for version=6000, last found version=0
+3940259 INFO  (qtp2096027728-63114-null-45621) [ x:collection1 t:null-45621] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.inplace.prevversion=6000&wt=javabin}{} 0 5000
+3940260 ERROR (qtp2096027728-63114-null-45621) [ x:collection1 t:null-45621] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: Can't find document with id=6000
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.fetchFullUpdateFromLeader(DistributedUpdateProcessor.java:690)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.waitForDependentUpdates(DistributedUpdateProcessor.java:602)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:337)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.JavabinLoader$1.update(JavabinLoader.java:122)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.readDocs(JavaBinUpdateRequestCodec.java:264)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.readIterator(JavaBinUpdateRequestCodec.java:217)
+	at org.apache.solr.common.util.JavaBinCodec.readObject(JavaBinCodec.java:350)
+	at org.apache.solr.common.util.JavaBinCodec.readVal(JavaBinCodec.java:295)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.readNamedList(JavaBinUpdateRequestCodec.java:203)
+	at org.apache.solr.common.util.JavaBinCodec.readObject(JavaBinCodec.java:315)
+	at org.apache.solr.common.util.JavaBinCodec.readVal(JavaBinCodec.java:295)
+	at org.apache.solr.common.util.JavaBinCodec.unmarshal(JavaBinCodec.java:204)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.unmarshal(JavaBinUpdateRequestCodec.java:185)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec.unmarshal(JavaBinUpdateRequestCodec.java:113)
+	at org.apache.solr.handler.loader.JavabinLoader.parseAndLoadDocs(JavabinLoader.java:134)
+	at org.apache.solr.handler.loader.JavabinLoader.load(JavabinLoader.java:73)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+3940260 ERROR (qtp2096027728-63114-null-45621) [ x:collection1 t:null-45621] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: Can't find document with id=6000
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.fetchFullUpdateFromLeader(DistributedUpdateProcessor.java:690)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.waitForDependentUpdates(DistributedUpdateProcessor.java:602)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:337)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.JavabinLoader$1.update(JavabinLoader.java:122)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.readDocs(JavaBinUpdateRequestCodec.java:264)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.readIterator(JavaBinUpdateRequestCodec.java:217)
+	at org.apache.solr.common.util.JavaBinCodec.readObject(JavaBinCodec.java:350)
+	at org.apache.solr.common.util.JavaBinCodec.readVal(JavaBinCodec.java:295)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.readNamedList(JavaBinUpdateRequestCodec.java:203)
+	at org.apache.solr.common.util.JavaBinCodec.readObject(JavaBinCodec.java:315)
+	at org.apache.solr.common.util.JavaBinCodec.readVal(JavaBinCodec.java:295)
+	at org.apache.solr.common.util.JavaBinCodec.unmarshal(JavaBinCodec.java:204)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.unmarshal(JavaBinUpdateRequestCodec.java:185)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec.unmarshal(JavaBinUpdateRequestCodec.java:113)
+	at org.apache.solr.handler.loader.JavabinLoader.parseAndLoadDocs(JavabinLoader.java:134)
+	at org.apache.solr.handler.loader.JavabinLoader.load(JavabinLoader.java:73)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+3940262 INFO  (qtp2096027728-63115-null-45622) [ x:collection1 t:null-45622] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[7001 (7001)]} 0 0
+3940268 INFO  (qtp2096027728-63116-null-45623) [ x:collection1 t:null-45623] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=7000&wt=javabin}{deleteByQuery=id:* (-7000)} 0 4
+3940272 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3940273 INFO  (qtp2096027728-63111-null-45624) [ x:collection1 t:null-45624] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=7001, maxInHash=7001, versionsHash=-345990954657567877, numVersions=3, numDocs=3, maxDoc=3}
+3940273 INFO  (qtp2096027728-63111-null-45624) [ x:collection1 t:null-45624] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3940274 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=-999999641224389337, numVersions=224, numDocs=224, maxDoc=110}
+3940274 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3940274 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=7001, maxInHash=7001, versionsHash=-345990954657567877, numVersions=3, numDocs=3, maxDoc=3}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=4110, maxInHash=4110, versionsHash=-999999641224389337, numVersions=224, numDocs=224, maxDoc=110}
+3940275 INFO  (qtp2096027728-63112-null-45624) [ x:collection1 t:null-45624] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=7001, maxInHash=7001, versionsHash=-345990954657567877, numVersions=3, numDocs=3, maxDoc=3}
+3940282 INFO  (qtp2096027728-63112-null-45624) [ x:collection1 t:null-45624] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=7
+3940282 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=7001, maxInHash=7001, versionsHash=-345990954657567877, numVersions=3, numDocs=3, maxDoc=3}
+3940282 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 97 versions from http://127.0.0.1:41313/solr/collection1
+3940283 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=4 versions=6000...7001
+3940283 INFO  (qtp2096027728-63113-null-45624) [ x:collection1 t:null-45624] o.a.s.c.S.Request path=/get params={getUpdates=6000...7001&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=0
+3940297 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.u.p.LogUpdateProcessorFactory {add=[6000 (6000), 7001 (7001)], deleteByQuery=val_i_dvo:6 (-6004), deleteByQuery=id:* (-7000)} 0 13
+3940300 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.u.IndexFingerprint IndexFingerprint millis:2.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=7001, maxInHash=7001, versionsHash=-345990954657567877, numVersions=3, numDocs=3, maxDoc=3}
+3940300 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3940300 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3940300 INFO  (qtp112410574-63133-null-45624) [ x:collection1 t:null-45624] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=32
+3940302 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45625) [ x:collection1 t:null-45625] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3940305 INFO  (qtp2096027728-63114-null-45625) [ x:collection1 t:null-45625] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 3
+3940307 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45626) [ x:collection1 t:null-45626] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3940310 INFO  (qtp112410574-63134-null-45626) [ x:collection1 t:null-45626] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3940311 INFO  (qtp2096027728-63115-null-45627) [ x:collection1 t:null-45627] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=3 status=0 QTime=0
+3940312 INFO  (qtp112410574-63135-null-45628) [ x:collection1 t:null-45628] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=3 status=0 QTime=0
+3940319 INFO  (qtp2096027728-63116-null-45629) [ x:collection1 t:null-45629] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[8000 (8000)]} 0 6
+3940323 INFO  (qtp2096027728-63111-null-45630) [ x:collection1 t:null-45630] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&_version_=8002&wt=javabin}{deleteByQuery=id:8500 (-8002)} 0 3
+3940324 INFO  (qtp2096027728-63112-null-45631) [ x:collection1 t:null-45631] o.a.s.u.DirectUpdateHandler2 Reordered DBQs detected.  Update=add{_version_=8001,id=8000} DBQs=[DBQ{version=8002,q=id:8500}]
+3940327 INFO  (qtp2096027728-63112-null-45631) [ x:collection1 t:null-45631] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&wt=javabin}{add=[8000 (8001)]} 0 3
+3940328 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  START leader=http://127.0.0.1:41313/solr/collection1 nUpdates=100
+3940329 INFO  (qtp2096027728-63113-null-45632) [ x:collection1 t:null-45632] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=8001, maxInHash=8001, versionsHash=1989298417171511090, numVersions=6, numDocs=6, maxDoc=3}
+3940329 INFO  (qtp2096027728-63113-null-45632) [ x:collection1 t:null-45632] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3940329 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=7001, maxInHash=7001, versionsHash=-345990954657567877, numVersions=3, numDocs=3, maxDoc=3}
+3940329 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 1
+3940329 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.u.PeerSyncWithLeader Leader fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=8001, maxInHash=8001, versionsHash=1989298417171511090, numVersions=6, numDocs=6, maxDoc=3}, Our fingerprint: {maxVersionSpecified=9223372036854775807, maxVersionEncountered=7001, maxInHash=7001, versionsHash=-345990954657567877, numVersions=3, numDocs=3, maxDoc=3}
+3940330 INFO  (qtp2096027728-63114-null-45632) [ x:collection1 t:null-45632] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=8001, maxInHash=8001, versionsHash=1989298417171511090, numVersions=6, numDocs=6, maxDoc=3}
+3940334 INFO  (qtp2096027728-63114-null-45632) [ x:collection1 t:null-45632] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=true&getVersions=100&wt=javabin} status=0 QTime=3
+3940334 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.u.PeerSyncWithLeader Leader fingerprint {maxVersionSpecified=9223372036854775807, maxVersionEncountered=8001, maxInHash=8001, versionsHash=1989298417171511090, numVersions=6, numDocs=6, maxDoc=3}
+3940334 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Received 96 versions from http://127.0.0.1:41313/solr/collection1
+3940334 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  Requesting updates from http://127.0.0.1:41313/solr/collection1 n=3 versions=8000...-8002
+3940335 INFO  (qtp2096027728-63115-null-45632) [ x:collection1 t:null-45632] o.a.s.c.S.Request path=/get params={getUpdates=8000...-8002&distrib=false&onlyIfActive=false&skipDbq=true&wt=javabin} status=0 QTime=0
+3940345 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.u.p.LogUpdateProcessorFactory {add=[8000 (8000), 8000 (8001)], deleteByQuery=id:8500 (-8002)} 0 9
+3940345 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=8001, maxInHash=8001, versionsHash=1989298417171511090, numVersions=6, numDocs=6, maxDoc=9}
+3940345 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.u.PeerSyncWithLeader Fingerprint comparison result: 0
+3940345 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.u.PeerSyncWithLeader PeerSync: core=collection1 url=  DONE. sync succeeded
+3940346 INFO  (qtp112410574-63136-null-45632) [ x:collection1 t:null-45632] o.a.s.c.S.Request path=/get params={syncWithLeader=http://127.0.0.1:41313/solr/collection1&getVersions=100&wt=javabin} status=0 QTime=17
+3940347 INFO  (searcherExecutor-41969-thread-1-processing-collection1 null-45633) [ x:collection1 t:null-45633] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3940350 INFO  (qtp2096027728-63116-null-45633) [ x:collection1 t:null-45633] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3940352 INFO  (searcherExecutor-41990-thread-1-processing-collection1 null-45634) [ x:collection1 t:null-45634] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3940355 INFO  (qtp112410574-63137-null-45634) [ x:collection1 t:null-45634] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3940356 INFO  (qtp2096027728-63111-null-45635) [ x:collection1 t:null-45635] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=6 status=0 QTime=0
+3940357 INFO  (qtp112410574-63138-null-45636) [ x:collection1 t:null-45636] o.a.s.c.S.Request path=/select params={q=*:*&sort=_version_+desc,id+desc&rows=10000&wt=javabin} hits=6 status=0 QTime=0
+3940358 INFO  (TEST-PeerSyncWithLeaderTest.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending test
+3940358 INFO  (closeThreadPool-42017-thread-2) [] o.e.j.s.Server Stopped oejs.Server@74b79838{STOPPING}[12.1.14,sto=0]
+3940359 INFO  (closeThreadPool-42017-thread-2) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@1bc8918b{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3940359 INFO  (closeThreadPool-42017-thread-2) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=26463096
+3940359 INFO  (closeThreadPool-42017-thread-6) [] o.e.j.s.Server Stopped oejs.Server@3940a549{STOPPING}[12.1.14,sto=0]
+3940359 INFO  (closeThreadPool-42017-thread-1) [] o.e.j.s.Server Stopped oejs.Server@92ff72f{STOPPING}[12.1.14,sto=0]
+3940359 INFO  (closeThreadPool-42017-thread-6) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@223fae69{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3940359 INFO  (closeThreadPool-42017-thread-6) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1869556895
+3940359 INFO  (closeThreadPool-42017-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@5360f649{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3940360 INFO  (coreCloseExecutor-42019-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@12566f5e collection1
+3940360 INFO  (coreCloseExecutor-42019-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3940360 INFO  (coreCloseExecutor-42021-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@641d3167 collection1
+3940360 INFO  (coreCloseExecutor-42021-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3940360 INFO  (closeThreadPool-42017-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=878172114
+3940360 INFO  (closeThreadPool-42017-thread-7) [] o.e.j.s.Server Stopped oejs.Server@581a68c1{STOPPING}[12.1.14,sto=0]
+3940360 INFO  (closeThreadPool-42017-thread-7) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@3152d545{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3940360 INFO  (coreCloseExecutor-42023-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@432f6940 collection1
+3940360 INFO  (closeThreadPool-42017-thread-7) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=100178579
+3940360 INFO  (coreCloseExecutor-42023-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3940361 INFO  (coreCloseExecutor-42025-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@320c1eb collection1
+3940361 INFO  (coreCloseExecutor-42025-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Ara 18, 2026 7:55:33 ÖS io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+Ara 18, 2026 7:55:33 ÖS io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3940364 INFO  (closeThreadPool-42017-thread-2) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@2bcdf9f2{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@6accb9e1{STOPPED}}
+3940365 INFO  (closeThreadPool-42017-thread-1) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@2da7bb73{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@9ee3439{STOPPED}}
+Ara 18, 2026 7:55:33 ÖS io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3940366 INFO  (closeThreadPool-42017-thread-6) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@4da91e8e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@4663ee20{STOPPED}}
+Ara 18, 2026 7:55:33 ÖS io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3940367 INFO  (closeThreadPool-42017-thread-7) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@add99b6{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@4b9e5837{STOPPED}}
+3940368 INFO  (SUITE-PeerSyncWithLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+3940368 INFO  (SUITE-PeerSyncWithLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1245906957
+3940369 INFO  (coreCloseExecutor-42027-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@307c323b collection1
+3940369 INFO  (coreCloseExecutor-42027-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Ara 18, 2026 7:55:33 ÖS io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3940371 INFO  (SUITE-PeerSyncWithLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1109 after muting 0 log messages
+]]></system-err>
+</testsuite>

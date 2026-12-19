@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.core.TestOtelResourceAttributes" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:20:48.485Z" hostname="localhost" time="0.583">
+  <properties/>
+  <testcase name="malformedAttributesAreSkipped" classname="org.apache.solr.core.TestOtelResourceAttributes" time="0.021"/>
+  <testcase name="serviceNamePropertyOutranksResourceAttribute" classname="org.apache.solr.core.TestOtelResourceAttributes" time="0.062"/>
+  <testcase name="configuredAttributesWin" classname="org.apache.solr.core.TestOtelResourceAttributes" time="0.032"/>
+  <testcase name="configuratorResourceStillGetsServiceName" classname="org.apache.solr.core.TestOtelResourceAttributes" time="0.053"/>
+  <testcase name="valuesArePercentDecoded" classname="org.apache.solr.core.TestOtelResourceAttributes" time="0.043"/>
+  <testcase name="configuredAttributesOutrankTracerConfig" classname="org.apache.solr.core.TestOtelResourceAttributes" time="0.055"/>
+  <testcase name="configuratorResourceIsAdopted" classname="org.apache.solr.core.TestOtelResourceAttributes" time="0.054"/>
+  <testcase name="tracerConfigAttributesAreHonoured" classname="org.apache.solr.core.TestOtelResourceAttributes" time="0.061"/>
+  <testcase name="emptyValuesAreSkipped" classname="org.apache.solr.core.TestOtelResourceAttributes" time="0.071"/>
+  <testcase name="solrSuppliesDefaults" classname="org.apache.solr.core.TestOtelResourceAttributes" time="0.078"/>
+  <testcase name="defaultsWithoutCloudConfig" classname="org.apache.solr.core.TestOtelResourceAttributes" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[1855567 INFO  (SUITE-TestOtelResourceAttributes-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1855588 INFO  (TEST-TestOtelResourceAttributes.malformedAttributesAreSkipped-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1855649 ERROR (TEST-TestOtelResourceAttributes.serviceNamePropertyOutranksResourceAttribute-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator Unable to auto-config OpenTelemetry with class org.apache.solr.opentelemetry.OtelTracerConfigurator. Make sure you have enabled the 'opentelemetry' module
+org.apache.solr.common.SolrException:  Error loading class 'org.apache.solr.opentelemetry.OtelTracerConfigurator'
+	at org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:555)
+	at org.apache.solr.core.SolrResourceLoader.newInstance(SolrResourceLoader.java:617)
+	at org.apache.solr.core.SolrResourceLoader.newInstance(SolrResourceLoader.java:611)
+	at org.apache.solr.core.SolrResourceLoader.newInstance(SolrResourceLoader.java:603)
+	at org.apache.solr.core.OpenTelemetryConfigurator.autoConfigOTEL(OpenTelemetryConfigurator.java:159)
+	at org.apache.solr.core.OpenTelemetryConfigurator.initializeOpenTelemetrySdk(OpenTelemetryConfigurator.java:134)
+	at org.apache.solr.core.TestOtelResourceAttributes.initialize(TestOtelResourceAttributes.java:48)
+	at org.apache.solr.core.TestOtelResourceAttributes.serviceNamePropertyOutranksResourceAttribute(TestOtelResourceAttributes.java:95)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.ClassNotFoundException: org.apache.solr.opentelemetry.OtelTracerConfigurator
+	at java.base/java.net.URLClassLoader.findClass(URLClassLoader.java:445)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:593)
+	at java.base/java.net.FactoryURLClassLoader.loadClass(URLClassLoader.java:872)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at java.base/java.lang.Class.forName0(Native Method)
+	at java.base/java.lang.Class.forName(Class.java:536)
+	at java.base/java.lang.Class.forName(Class.java:515)
+	at org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:539)
+	... 51 more
+1855649 INFO  (TEST-TestOtelResourceAttributes.serviceNamePropertyOutranksResourceAttribute-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1855681 ERROR (TEST-TestOtelResourceAttributes.configuredAttributesWin-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator Unable to auto-config OpenTelemetry with class org.apache.solr.opentelemetry.OtelTracerConfigurator. Make sure you have enabled the 'opentelemetry' module
+org.apache.solr.common.SolrException:  Error loading class 'org.apache.solr.opentelemetry.OtelTracerConfigurator'
+	at org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:555)
+	at org.apache.solr.core.SolrResourceLoader.newInstance(SolrResourceLoader.java:617)
+	at org.apache.solr.core.SolrResourceLoader.newInstance(SolrResourceLoader.java:611)
+	at org.apache.solr.core.SolrResourceLoader.newInstance(SolrResourceLoader.java:603)
+	at org.apache.solr.core.OpenTelemetryConfigurator.autoConfigOTEL(OpenTelemetryConfigurator.java:159)
+	at org.apache.solr.core.OpenTelemetryConfigurator.initializeOpenTelemetrySdk(OpenTelemetryConfigurator.java:134)
+	at org.apache.solr.core.TestOtelResourceAttributes.initialize(TestOtelResourceAttributes.java:48)
+	at org.apache.solr.core.TestOtelResourceAttributes.configuredAttributesWin(TestOtelResourceAttributes.java:82)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.ClassNotFoundException: org.apache.solr.opentelemetry.OtelTracerConfigurator
+	at java.base/java.net.URLClassLoader.findClass(URLClassLoader.java:445)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:593)
+	at java.base/java.net.FactoryURLClassLoader.loadClass(URLClassLoader.java:872)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at java.base/java.lang.Class.forName0(Native Method)
+	at java.base/java.lang.Class.forName(Class.java:536)
+	at java.base/java.lang.Class.forName(Class.java:515)
+	at org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:539)
+	... 51 more
+1855682 INFO  (TEST-TestOtelResourceAttributes.configuredAttributesWin-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1855734 INFO  (TEST-TestOtelResourceAttributes.configuratorResourceStillGetsServiceName-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded via org.apache.solr.core.TestOtelResourceAttributes$WithDefaultResource
+1855777 INFO  (TEST-TestOtelResourceAttributes.valuesArePercentDecoded-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1855833 INFO  (TEST-TestOtelResourceAttributes.configuredAttributesOutrankTracerConfig-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded via org.apache.solr.core.TestOtelResourceAttributes$NoResource
+1855886 INFO  (TEST-TestOtelResourceAttributes.configuratorResourceIsAdopted-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded via org.apache.solr.core.TestOtelResourceAttributes$WithResource
+1855948 INFO  (TEST-TestOtelResourceAttributes.tracerConfigAttributesAreHonoured-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded via org.apache.solr.core.TestOtelResourceAttributes$NoResource
+1856019 INFO  (TEST-TestOtelResourceAttributes.emptyValuesAreSkipped-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1856097 INFO  (TEST-TestOtelResourceAttributes.solrSuppliesDefaults-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1856140 INFO  (TEST-TestOtelResourceAttributes.defaultsWithoutCloudConfig-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+]]></system-err>
+</testsuite>

@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.search.join.BJQParserTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:46:29.224Z" hostname="localhost" time="2.034">
+  <properties/>
+  <testcase name="testIntersectBqBjq" classname="org.apache.solr.search.join.BJQParserTest" time="0.026"/>
+  <testcase name="testFiltersCache" classname="org.apache.solr.search.join.BJQParserTest" time="0.05"/>
+  <testcase name="testJustParentsFilter" classname="org.apache.solr.search.join.BJQParserTest" time="0.024"/>
+  <testcase name="nullInit" classname="org.apache.solr.search.join.BJQParserTest" time="0.016"/>
+  <testcase name="testScoreNoneScoringForParent" classname="org.apache.solr.search.join.BJQParserTest" time="0.017"/>
+  <testcase name="testCacheHit" classname="org.apache.solr.search.join.BJQParserTest" time="0.081"/>
+  <testcase name="testToParentFilters" classname="org.apache.solr.search.join.BJQParserTest" time="0.022"/>
+  <testcase name="testScoresForChild" classname="org.apache.solr.search.join.BJQParserTest" time="0.026"/>
+  <testcase name="testScoresForParent" classname="org.apache.solr.search.join.BJQParserTest" time="0.022"/>
+  <testcase name="testFq" classname="org.apache.solr.search.join.BJQParserTest" time="0.024"/>
+  <testcase name="testJustParentsFilterInChild" classname="org.apache.solr.search.join.BJQParserTest" time="0.021"/>
+  <testcase name="testWrongScoreExceptionForParent" classname="org.apache.solr.search.join.BJQParserTest" time="0.022"/>
+  <testcase name="testFilters" classname="org.apache.solr.search.join.BJQParserTest" time="0.027"/>
+  <testcase name="testToChildFilters" classname="org.apache.solr.search.join.BJQParserTest" time="0.024"/>
+  <testcase name="testFull" classname="org.apache.solr.search.join.BJQParserTest" time="0.023"/>
+  <testcase name="testGrandChildren" classname="org.apache.solr.search.join.BJQParserTest" time="0.027"/>
+  <testcase name="testChildrenParser" classname="org.apache.solr.search.join.BJQParserTest" time="0.024"/>
+  <testcase name="testIntersectParentBqChildBq" classname="org.apache.solr.search.join.BJQParserTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[3396311 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+3396311 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+3396320 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.join.BJQParserTest_9C9BD6666393E856-001/data-dir-549-001
+3396320 WARN  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=9 numCloses=9
+3396320 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1009 for ERROR logs matching regex: ignore_exception
+3396321 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+3396323 WARN  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3396323 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+3396323 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+3396330 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3396347 WARN  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3396399 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema test/1.6 with uniqueid field id
+3396449 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3396449 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3397200 WARN  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3397211 INFO  (coreLoadExecutor-35849-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3397230 WARN  (coreLoadExecutor-35849-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3397287 INFO  (coreLoadExecutor-35849-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.6 with uniqueid field id
+3397335 INFO  (coreLoadExecutor-35849-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3397336 INFO  (coreLoadExecutor-35849-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.join.BJQParserTest_9C9BD6666393E856-001/data-dir-549-001/]
+3397336 INFO  (coreLoadExecutor-35849-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=30, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=0.8295001983642578, noCFSRatio=0.44490003634368447]
+3397378 INFO  (coreLoadExecutor-35849-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3397378 INFO  (coreLoadExecutor-35849-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3397378 INFO  (coreLoadExecutor-35849-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3397390 INFO  (coreLoadExecutor-35849-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=20, maxMergedSegmentMB=72.10238265991211, floorSegmentMB=1.002243995666504, forceMergeDeletesPctAllowed=21.340739610435197, segmentsPerTier=17.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=43.773558308663965, targetSearchConcurrency=16
+3397727 INFO  (coreLoadExecutor-35849-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3397727 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3397731 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3397731 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3397731 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3397731 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3397736 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3397740 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3397745 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3397749 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3397753 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3397754 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3397769 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+3397778 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884974733799194624)]} 0 7
+3397782 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3397785 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+3397792 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[13 (1884974733815971840)]} 0 6
+3397796 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3397799 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+3397806 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20 (1884974733830651904)]} 0 6
+3397807 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[27 (1884974733837991936)]} 0 0
+3397811 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3397814 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+3397821 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[34 (1884974733845331968)]} 0 7
+3397822 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[41 (1884974733853720576)]} 0 0
+3397825 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3397829 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+3397829 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.S.Request path=null params={q=*:*&wt=xml} hits=42 status=0 QTime=0
+3397834 INFO  (TEST-BJQParserTest.testIntersectBqBjq-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testIntersectBqBjq
+3397842 INFO  (TEST-BJQParserTest.testIntersectBqBjq-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=%2Bparent_s:(e+b)+%2B_query_:"{!parent+which%3D$pq+v%3D$chq}"&chq=child_s:l&pq=parent_s:[*+TO+*]&wt=xml} hits=2 status=0 QTime=7
+3397843 INFO  (TEST-BJQParserTest.testIntersectBqBjq-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={fq={!parent+which%3D$pq+v%3D$chq}"&q=parent_s:(e+b)&chq=child_s:l&pq=parent_s:[*+TO+*]&wt=xml} hits=2 status=0 QTime=0
+3397844 INFO  (TEST-BJQParserTest.testIntersectBqBjq-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&fq={!parent+which%3D$pq+v%3D$chq}"&fq=parent_s:(e+b)&chq=child_s:l&pq=parent_s:[*+TO+*]&wt=xml} hits=2 status=0 QTime=0
+3397850 INFO  (TEST-BJQParserTest.testIntersectBqBjq-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974733877837824)]} 0 6
+3397853 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3397856 INFO  (TEST-BJQParserTest.testIntersectBqBjq-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+3397856 INFO  (TEST-BJQParserTest.testIntersectBqBjq-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testIntersectBqBjq
+3397859 INFO  (TEST-BJQParserTest.testFiltersCache-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFiltersCache
+3397860 INFO  (TEST-BJQParserTest.testFiltersCache-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!filters+param%3D$child.fq+v%3D$gchq}&child.fq=childparent_s:e&child.fq=child_s:l&gchq=child_s:[*+TO+*]&wt=xml} hits=1 status=0 QTime=0
+3397868 INFO  (TEST-BJQParserTest.testFiltersCache-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[12275 (1884974733894615040)]} 0 6
+3397872 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 1 ms
+3397874 INFO  (TEST-BJQParserTest.testFiltersCache-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+3397875 INFO  (TEST-BJQParserTest.testFiltersCache-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!filters+param%3D$child.fq+v%3D$gchq}&child.fq=childparent_s:e&child.fq=child_s:l&gchq=child_s:[*+TO+*]&wt=xml} hits=2 status=0 QTime=0
+3397890 INFO  (TEST-BJQParserTest.testFiltersCache-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974733918732288)]} 0 6
+3397905 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 13 ms
+3397906 INFO  (TEST-BJQParserTest.testFiltersCache-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+3397906 INFO  (TEST-BJQParserTest.testFiltersCache-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFiltersCache
+3397909 INFO  (TEST-BJQParserTest.testJustParentsFilter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testJustParentsFilter
+3397918 INFO  (TEST-BJQParserTest.testJustParentsFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3D"parent_s:[*+TO+*]"}&wt=xml} hits=6 status=0 QTime=8
+3397925 INFO  (TEST-BJQParserTest.testJustParentsFilter-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974733955432448)]} 0 6
+3397928 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 1 ms
+3397930 INFO  (TEST-BJQParserTest.testJustParentsFilter-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+3397930 INFO  (TEST-BJQParserTest.testJustParentsFilter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testJustParentsFilter
+3397934 INFO  (TEST-BJQParserTest.nullInit-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting nullInit
+3397940 INFO  (TEST-BJQParserTest.nullInit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974733971161088)]} 0 6
+3397943 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 1 ms
+3397946 INFO  (TEST-BJQParserTest.nullInit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 5
+3397946 INFO  (TEST-BJQParserTest.nullInit-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending nullInit
+3397949 INFO  (TEST-BJQParserTest.testScoreNoneScoringForParent-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testScoreNoneScoringForParent
+3397950 INFO  (TEST-BJQParserTest.testScoreNoneScoringForParent-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3D"parent_s:[*+TO+*]"+score%3Dnone}child_s:l&fl=score&wt=xml} hits=6 status=0 QTime=0
+3397958 INFO  (TEST-BJQParserTest.testScoreNoneScoringForParent-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974733988986880)]} 0 7
+3397960 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3397963 INFO  (TEST-BJQParserTest.testScoreNoneScoringForParent-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+3397963 INFO  (TEST-BJQParserTest.testScoreNoneScoringForParent-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testScoreNoneScoringForParent
+3397966 INFO  (TEST-BJQParserTest.testCacheHit-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCacheHit
+3397995 INFO  (TEST-BJQParserTest.testCacheHit-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3D"parent_s:([a+TO+c]+[d+TO+f])"}&wt=xml} hits=6 status=0 QTime=0
+3397996 INFO  (TEST-BJQParserTest.testCacheHit-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&fq={!parent+which%3D"parent_s:([a+TO+c]+[d+TO+f])"}&wt=xml} hits=6 status=0 QTime=0
+3398001 INFO  (TEST-BJQParserTest.testCacheHit-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&fq={!parent+which%3D"parent_s:([a+TO+c]+[d+TO+f])"}child_s:l&wt=xml} hits=6 status=0 QTime=0
+3398034 INFO  (TEST-BJQParserTest.testCacheHit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734068678656)]} 0 6
+3398036 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3398044 INFO  (TEST-BJQParserTest.testCacheHit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+3398044 INFO  (TEST-BJQParserTest.testCacheHit-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCacheHit
+3398047 INFO  (TEST-BJQParserTest.testToParentFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testToParentFilters
+3398048 INFO  (TEST-BJQParserTest.testToParentFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={fq={!parent+filters%3D$child.fq+which%3D$pq+v%3D$chq}"&q=parent_s:(e+b)&child.fq=%2Bchildparent_s:e+%2Bchild_s:l&chq=child_s:[*+TO+*]&pq=parent_s:[*+TO+*]&wt=xml} hits=1 status=0 QTime=1
+3398050 INFO  (TEST-BJQParserTest.testToParentFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={fq={!parent+filters%3D$child.fq+which%3D$pq+v%3D$chq}"&q=parent_s:(e+b)&child.fq=childparent_s:e&child.fq=child_s:l&chq=child_s:[*+TO+*]&pq=parent_s:[*+TO+*]&wt=xml} hits=1 status=0 QTime=0
+3398056 INFO  (TEST-BJQParserTest.testToParentFilters-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734092795904)]} 0 6
+3398059 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 1 ms
+3398066 INFO  (TEST-BJQParserTest.testToParentFilters-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+3398066 INFO  (TEST-BJQParserTest.testToParentFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testToParentFilters
+3398070 INFO  (TEST-BJQParserTest.testScoresForChild-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testScoresForChild
+3398070 INFO  (TEST-BJQParserTest.testScoresForChild-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=parent_s:a&sort=score+asc&fl=score&wt=xml} hits=1 status=0 QTime=0
+3398075 INFO  (TEST-BJQParserTest.testScoresForChild-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!child+of%3D"parent_s:[*+TO+*]"}parent_s:a&fl=score&wt=xml} hits=6 status=0 QTime=4
+3398082 INFO  (TEST-BJQParserTest.testScoresForChild-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734120058880)]} 0 6
+3398085 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 1 ms
+3398093 INFO  (TEST-BJQParserTest.testScoresForChild-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+3398093 INFO  (TEST-BJQParserTest.testScoresForChild-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testScoresForChild
+3398096 INFO  (TEST-BJQParserTest.testScoresForParent-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testScoresForParent
+3398097 INFO  (TEST-BJQParserTest.testScoresForParent-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=child_s:l&sort=score+asc&fl=score&wt=xml} hits=6 status=0 QTime=0
+3398098 INFO  (TEST-BJQParserTest.testScoresForParent-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3D"parent_s:[*+TO+*]"+score%3DTotal}child_s:l&fl=score&wt=xml} hits=6 status=0 QTime=1
+3398105 INFO  (TEST-BJQParserTest.testScoresForParent-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734144176128)]} 0 6
+3398108 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 1 ms
+3398115 INFO  (TEST-BJQParserTest.testScoresForParent-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+3398115 INFO  (TEST-BJQParserTest.testScoresForParent-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testScoresForParent
+3398119 INFO  (TEST-BJQParserTest.testFq-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFq
+3398120 INFO  (TEST-BJQParserTest.testFq-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3D$pq+v%3D$chq}&fq=parent_s:(e+b)&chq=child_s:l&pq=parent_s:[*+TO+*]&wt=xml} hits=2 status=0 QTime=0
+3398121 INFO  (TEST-BJQParserTest.testFq-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=parent_s:(a+e+b)&fq={!parent+which%3D$pq+v%3D$chq}&chq=parentchild_s:(bm+ek+cl)&pq=parent_s:[*+TO+*]&wt=xml} hits=2 status=0 QTime=0
+3398128 INFO  (TEST-BJQParserTest.testFq-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734168293376)]} 0 6
+3398131 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3398139 INFO  (TEST-BJQParserTest.testFq-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+3398139 INFO  (TEST-BJQParserTest.testFq-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFq
+3398142 INFO  (TEST-BJQParserTest.testJustParentsFilterInChild-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testJustParentsFilterInChild
+3398143 INFO  (TEST-BJQParserTest.testJustParentsFilterInChild-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!child+of%3D"parent_s:[*+TO+*]"}&fq=childparent_s:d&indent=on&wt=xml} hits=3 status=0 QTime=0
+3398150 INFO  (TEST-BJQParserTest.testJustParentsFilterInChild-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734191362048)]} 0 6
+3398152 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3398159 INFO  (TEST-BJQParserTest.testJustParentsFilterInChild-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+3398160 INFO  (TEST-BJQParserTest.testJustParentsFilterInChild-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testJustParentsFilterInChild
+3398163 INFO  (TEST-BJQParserTest.testWrongScoreExceptionForParent-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testWrongScoreExceptionForParent
+3398163 INFO  (TEST-BJQParserTest.testWrongScoreExceptionForParent-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1010 for ERROR logs matching regex: .
+3398165 INFO  (TEST-BJQParserTest.testWrongScoreExceptionForParent-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3D"parent_s:[*+TO+*]"+score%3DAVG}child_s:l&fl=score&wt=xml} status=400 QTime=1
+3398165 INFO  (TEST-BJQParserTest.testWrongScoreExceptionForParent-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1010 after muting 1 log messages
+3398172 INFO  (TEST-BJQParserTest.testWrongScoreExceptionForParent-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734213382144)]} 0 6
+3398174 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3398181 INFO  (TEST-BJQParserTest.testWrongScoreExceptionForParent-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+3398182 INFO  (TEST-BJQParserTest.testWrongScoreExceptionForParent-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testWrongScoreExceptionForParent
+3398185 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFilters
+3398186 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!filters+param%3D$child.fq+v%3D$gchq}&child.fq=childparent_s:e&child.fq=child_s:l&gchq=child_s:[*+TO+*]&wt=xml} hits=1 status=0 QTime=0
+3398187 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!filters+param%3D$child.fq+excludeTags%3DfirstTag+v%3D$gchq}&child.fq={!tag%3DzeroTag,firstTag}childparent_s:e&child.fq={!tag%3DsecondTag}child_s:l&gchq=child_s:[*+TO+*]&wt=xml} hits=6 status=0 QTime=0
+3398188 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!filters+param%3D$child.fq+excludeTags%3DsecondTag+v%3D$gchq}&child.fq={!tag%3DfirstTag}childparent_s:e&child.fq={!tag%3DsecondTag}child_s:l&gchq=child_s:[*+TO+*]&wt=xml} hits=3 status=0 QTime=0
+3398189 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!filters+param%3D$thereAreNoLikeThese+v%3D$gchq}&child.fq={!tag%3DfirstTag}childparent_s:e&child.fq={!tag%3DsecondTag}child_s:l&gchq=child_s:[*+TO+*]&wt=xml} hits=18 status=0 QTime=0
+3398190 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!filters+v%3D$gchq+param%3D}"&gchq=child_s:[*+TO+*]&wt=xml} hits=18 status=0 QTime=0
+3398190 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!filters+param%3D$child.fq}&child.fq={!tag%3DfirstTag}childparent_s:(e+f)&child.fq={!tag%3DsecondTag}child_s:l&wt=xml} hits=2 status=0 QTime=0
+3398191 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!filters+param%3D$child.fq+excludeTags%3DfirstTag,secondTag}&child.fq={!tag%3DfirstTag}childparent_s:(e+f)&child.fq={!tag%3DsecondTag}child_s:l&wt=xml} hits=42 status=0 QTime=0
+3398192 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!filters+param%3D$child.fq+excludeTags%3Dbot,top+v%3D$gchq}&child.fq={!tag%3DsecondTag}child_s:l&gchq={!tag%3Dtop}childparent_s:e&wt=xml} hits=6 status=0 QTime=0
+3398192 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!filters+excludeTags%3Dbot,secondTag,top+v%3D$gchq}&child.fq={!tag%3DsecondTag}child_s:l&gchq={!tag%3Dtop}childparent_s:e&wt=xml} hits=42 status=0 QTime=0
+3398199 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734242742272)]} 0 6
+3398202 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3398209 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+3398209 INFO  (TEST-BJQParserTest.testFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFilters
+3398212 INFO  (TEST-BJQParserTest.testToChildFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testToChildFilters
+3398213 INFO  (TEST-BJQParserTest.testToChildFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={fq={!child+of%3D$pq+filters%3D$parent.fq++v%3D$pq}"&q=child_s:(l+m)&parent.fq=%2Bparent_s:(d+c)&pq=parent_s:[*+TO+*]&wt=xml} hits=4 status=0 QTime=1
+3398215 INFO  (TEST-BJQParserTest.testToChildFilters-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={fq={!child+of%3D$pq+filters%3D$parent.fq++v%3D$pq}"&q=child_s:(l+m)&parent.fq=%2Bparent_s:(d+c)&parent.fq=%2Bparent_s:(c+a)&pq=parent_s:[*+TO+*]&wt=xml} hits=2 status=0 QTime=0
+3398222 INFO  (TEST-BJQParserTest.testToChildFilters-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734266859520)]} 0 6
+3398225 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 1 ms
+3398232 INFO  (TEST-BJQParserTest.testToChildFilters-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+3398233 INFO  (TEST-BJQParserTest.testToChildFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testToChildFilters
+3398236 INFO  (TEST-BJQParserTest.testFull-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFull
+3398237 INFO  (TEST-BJQParserTest.testFull-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3D"parent_s:[*+TO+*]"}child_s:l&wt=xml} hits=6 status=0 QTime=0
+3398244 INFO  (TEST-BJQParserTest.testFull-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734289928192)]} 0 6
+3398247 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 1 ms
+3398256 INFO  (TEST-BJQParserTest.testFull-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+3398256 INFO  (TEST-BJQParserTest.testFull-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFull
+3398259 INFO  (TEST-BJQParserTest.testGrandChildren-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testGrandChildren
+3398260 INFO  (TEST-BJQParserTest.testGrandChildren-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3D$parentfilter+v%3D$children}&children={!parent+which%3D$childrenfilter+v%3D$grandchildren}&grandchildren=grand_s:x&parentfilter=parent_s:[*+TO+*]&childrenfilter=child_s:[*+TO+*]&wt=xml} hits=6 status=0 QTime=0
+3398262 INFO  (TEST-BJQParserTest.testGrandChildren-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=%2Bparent_s:(a+e+b)+%2B_query_:"{!parent+which%3D$pq+v%3D$chq}"&chq={!parent+which%3D$childfilter+v%3D$grandchq}&grandchq=%2Bgrand_s:y+%2Bgrand_parentchild_s:(b*+e*+c*)&pq=parent_s:[*+TO+*]&childfilter=child_s:[*+TO+*]&wt=xml} hits=2 status=0 QTime=1
+3398269 INFO  (TEST-BJQParserTest.testGrandChildren-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734316142592)]} 0 6
+3398273 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 1 ms
+3398282 INFO  (TEST-BJQParserTest.testGrandChildren-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+3398283 INFO  (TEST-BJQParserTest.testGrandChildren-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testGrandChildren
+3398286 INFO  (TEST-BJQParserTest.testChildrenParser-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testChildrenParser
+3398287 INFO  (TEST-BJQParserTest.testChildrenParser-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!child+of%3D"parent_s:[*+TO+*]"}parent_s:a&fq=NOT+grand_s:[*+TO+*]&wt=xml} hits=3 status=0 QTime=0
+3398288 INFO  (TEST-BJQParserTest.testChildrenParser-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!child+of%3D"parent_s:[*+TO+*]"}parent_s:b&fq=-parentchild_s:bm&fq=-grand_s:*&wt=xml} hits=2 status=0 QTime=0
+3398295 INFO  (TEST-BJQParserTest.testChildrenParser-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734343405568)]} 0 6
+3398297 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3398306 INFO  (TEST-BJQParserTest.testChildrenParser-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+3398307 INFO  (TEST-BJQParserTest.testChildrenParser-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testChildrenParser
+3398310 INFO  (TEST-BJQParserTest.testIntersectParentBqChildBq-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testIntersectParentBqChildBq
+3398311 INFO  (TEST-BJQParserTest.testIntersectParentBqChildBq-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=%2Bparent_s:(a+e+b)+%2B_query_:"{!parent+which%3D$pq+v%3D$chq}"&chq=parentchild_s:(bm+ek+cl)&pq=parent_s:[*+TO+*]&wt=xml} hits=2 status=0 QTime=0
+3398318 INFO  (TEST-BJQParserTest.testIntersectParentBqChildBq-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[12275 (-1884974734366474240)]} 0 6
+3398321 INFO  (searcherExecutor-35851-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 1 ms
+3398328 INFO  (TEST-BJQParserTest.testIntersectParentBqChildBq-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+3398329 INFO  (TEST-BJQParserTest.testIntersectParentBqChildBq-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testIntersectParentBqChildBq
+3398329 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+3398329 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=851324852
+3398329 INFO  (coreCloseExecutor-35857-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3d3aacc3 collection1
+3398329 INFO  (coreCloseExecutor-35857-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+dek 19, 2026 3:46:31 TO io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3398340 INFO  (SUITE-BJQParserTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1009 after muting 0 log messages
+]]></system-err>
+</testsuite>

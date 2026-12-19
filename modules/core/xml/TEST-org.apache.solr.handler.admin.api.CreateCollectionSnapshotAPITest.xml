@@ -1,0 +1,916 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:33:12.540Z" hostname="localhost" time="1.191">
+  <properties/>
+  <testcase name="testCreateResponseFormats" classname="org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest" time="0.054"/>
+  <testcase name="testCreateSnapshotAsync" classname="org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest" time="0.028"/>
+  <testcase name="testMissingRequestBody" classname="org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest" time="0.012"/>
+  <testcase name="testCreateSnapshotThroughAlias" classname="org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest" time="0.024"/>
+  <testcase name="testMissingSnapshot" classname="org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest" time="0.017"/>
+  <testcase name="testV1CoreSnapshotAsyncStatusResponse" classname="org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest" time="0.017"/>
+  <testcase name="testMissingCollections" classname="org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest" time="0.026"/>
+  <testcase name="testV1SnapshotResponseFormats" classname="org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest" time="0.052"/>
+  <testcase name="testCreateListAndDeleteSnapshot" classname="org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2613060 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2613061 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2613070 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/data-dir-205-001
+2613070 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7903 for ERROR logs matching regex: ignore_exception
+2613074 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+2613076 WARN  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2613076 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2613080 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001
+2613083 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+2613083 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+2613083 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+2613106 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+2613183 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 37633
+2613184 WARN  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613184 WARN  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613184 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2613185 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2613191 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2613191 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613191 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613192 WARN  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613192 WARN  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613193 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2613194 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2613194 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2613195 WARN  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613195 WARN  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613195 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2613195 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613195 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613196 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2613197 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2613197 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613197 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613198 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2613315 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2613316 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2613316 INFO  (jetty-launcher-24147-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2613316 INFO  (jetty-launcher-24147-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2613317 WARN  (jetty-launcher-24147-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@138bc14f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@57c0dffe{STOPPED}}. May not be supported in future releases.
+2613317 INFO  (jetty-launcher-24147-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2613317 INFO  (jetty-launcher-24147-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@138bc14f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@57c0dffe{STARTED}}
+2613317 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=42247, zkHost=127.0.0.1:37633/solr}
+2613317 ERROR (jetty-launcher-24147-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2613317 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2613318 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2613318 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2613318 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2613318 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:33:12.831158551Z
+2613318 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+2613318 WARN  (jetty-launcher-24147-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613318 WARN  (jetty-launcher-24147-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613318 INFO  (jetty-launcher-24147-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2613319 INFO  (jetty-launcher-24147-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2613320 INFO  (jetty-launcher-24147-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2613321 INFO  (jetty-launcher-24147-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613321 INFO  (jetty-launcher-24147-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613321 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2613422 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+2613425 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+2613427 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2613436 INFO  (jetty-launcher-24147-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:37633/solr
+2613436 WARN  (jetty-launcher-24147-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613436 WARN  (jetty-launcher-24147-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613436 INFO  (jetty-launcher-24147-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2613437 INFO  (jetty-launcher-24147-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2613438 INFO  (jetty-launcher-24147-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2613438 INFO  (jetty-launcher-24147-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613438 INFO  (jetty-launcher-24147-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613439 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2613540 INFO  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+2613541 INFO  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2613541 INFO  (jetty-launcher-24147-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2613542 INFO  (jetty-launcher-24147-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613542 INFO  (jetty-launcher-24147-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613554 WARN  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+2613556 INFO  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+2613561 INFO  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:42247_solr
+2613562 INFO  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.a.s.c.Overseer Overseer (id=72058014358372357-127.0.0.1:42247_solr-n_0000000000) starting
+2613565 INFO  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:42247_solr
+2613565 INFO  (OverseerStateUpdate-72058014358372357-127.0.0.1:42247_solr-n_0000000000) [n:127.0.0.1:42247_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:42247_solr
+2613565 INFO  (OverseerStateUpdate-72058014358372357-127.0.0.1:42247_solr-n_0000000000) [n:127.0.0.1:42247_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2613567 WARN  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2613586 INFO  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1
+2613680 INFO  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@138bc14f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@57c0dffe{STARTED}}
+2613680 INFO  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@4af0abe1{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:42247}
+2613680 INFO  (jetty-launcher-24147-thread-1) [n:127.0.0.1:42247_solr] o.e.j.s.Server Started oejs.Server@234d061a{STARTING}[12.1.14,sto=0] @364ms
+2613682 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+2613682 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:42247_solr
+2613682 WARN  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613682 WARN  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2613682 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2613683 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2613684 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2613684 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613684 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2613685 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2613686 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:37633/solr ready
+2613697 INFO  (qtp462209740-36815-null-26204) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26204] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+2613700 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-1-processing-127.0.0.1:42247_solr null-26204 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26205] o.a.s.c.a.c.CreateCollectionCmd Create collection snapshot_api_collection
+2613700 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-1-processing-127.0.0.1:42247_solr null-26204 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26205] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2613704 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-1-processing-127.0.0.1:42247_solr null-26204 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26205] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"snapshot_api_collection_shard1_replica_n1",
+  "node_name":"127.0.0.1:42247_solr",
+  "base_url":"http://127.0.0.1:42247/solr",
+  "collection":"snapshot_api_collection",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2613707 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@49bb4be"
+2613734 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2613734 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.CoreContainer Creating SolrCore 'snapshot_api_collection_shard1_replica_n1' using configuration from configset conf
+2613734 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/]
+2613787 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2613787 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2613787 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2613805 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+2613805 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+2613806 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2613806 INFO  (searcherExecutor-24182-thread-1-processing-127.0.0.1:42247_solr snapshot_api_collection_shard1_replica_n1 null-26205 snapshot_api_collection shard1 core_node2) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2613809 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.ZkShardTerms Successful update of terms at /collections/snapshot_api_collection/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2613809 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/snapshot_api_collection/leaders/shard1
+2613813 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2613813 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2613813 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:42247/solr/snapshot_api_collection_shard1_replica_n1/
+2613814 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2613814 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.SyncStrategy http://127.0.0.1:42247/solr/snapshot_api_collection_shard1_replica_n1/ has no replicas
+2613814 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/snapshot_api_collection/leaders/shard1/leader after winning as /collections/snapshot_api_collection/leader_elect/shard1/election/72058014358372357-core_node2-n_0000000000
+2613816 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:42247/solr/snapshot_api_collection_shard1_replica_n1/ shard1
+2613817 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26205] o.a.s.c.ZkController I am the leader, no recovery necessary
+2613836 INFO  (qtp462209740-36818-null-26205) [n:127.0.0.1:42247_solr t:null-26205] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=snapshot_api_collection_shard1_replica_n1&action=CREATE&numShards=1&collection=snapshot_api_collection&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=129
+2613837 INFO  (qtp462209740-36815-null-26204) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26204] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2613837 INFO  (qtp462209740-36815-null-26204) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26204] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=snapshot_api_collection&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=141
+2613838 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: snapshot_api_collection
+2613848 INFO  (qtp462209740-36813-null-26206) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26206] o.a.s.c.ZkShardTerms Successful update of terms at /collections/snapshot_api_collection/terms/shard1 to Terms{values={core_node2=1}, version=1} for ensureHighestTermsAreNotZero
+2613848 INFO  (qtp462209740-36813-null-26206) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26206] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=snapshot_api_collection:4&wt=javabin}{add=[1 (1884973897722363904)]} 0 8
+2613848 WARN  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'snapshot_api_collection', broadcasting to all shards.
+2613852 INFO  (searcherExecutor-24182-thread-1-processing-127.0.0.1:42247_solr snapshot_api_collection_shard1_replica_n1 null-26207 snapshot_api_collection shard1 core_node2) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26207] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2613856 INFO  (qtp462209740-36814-null-26207) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26207] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=snapshot_api_collection:4&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 7
+2613857 INFO  (qtp462209740-36816-null-26208) [n:127.0.0.1:42247_solr t:null-26208] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATEALIAS asyncId=null
+2613960 INFO  (qtp462209740-36816-null-26208) [n:127.0.0.1:42247_solr t:null-26208] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collections=snapshot_api_collection&name=snapshot_api_alias&action=CREATEALIAS&wt=javabin} status=0 QTime=103
+2613968 INFO  (TEST-CreateCollectionSnapshotAPITest.testCreateResponseFormats-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCreateResponseFormats
+2613975 INFO  (qtp462209740-36815-null-26210) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26210] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATESNAPSHOT asyncId=null
+2613976 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-3-processing-127.0.0.1:42247_solr null-26210 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26211] o.a.s.c.a.c.CreateSnapshotCmd Creating a snapshot for collection=snapshot_api_collection with commitName=snapshot_xml
+2613978 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-3-processing-127.0.0.1:42247_solr null-26210 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26211] o.a.s.c.a.c.CreateSnapshotCmd Created a ZK path to store snapshot information for collection=snapshot_api_collection with commitName=snapshot_xml
+2613979 INFO  (qtp462209740-36813-null-26211) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26211] o.a.s.c.s.SolrSnapshotMetaDataManager Creating the snapshot named snapshot_xml for core snapshot_api_collection_shard1_replica_n1 associated with index commit with generation 2 in directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/
+2613979 INFO  (qtp462209740-36813-null-26211) [n:127.0.0.1:42247_solr t:null-26211] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=CREATESNAPSHOT&commitName=snapshot_xml&wt=javabin} status=0 QTime=0
+2613979 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-3-processing-127.0.0.1:42247_solr null-26210 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26211] o.a.s.c.a.c.CreateSnapshotCmd Snapshot with commitName snapshot_xml is created successfully for core snapshot_api_collection_shard1_replica_n1
+2613980 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-3-processing-127.0.0.1:42247_solr null-26210 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26211] o.a.s.c.a.c.CreateSnapshotCmd Saved following snapshot information for collection=snapshot_api_collection with commitName=snapshot_xml in Zookeeper : {name=snapshot_xml, status=Successful, creationDate=1797651193489, replicas={snapshot_api_collection_shard1_replica_n1={core=snapshot_api_collection_shard1_replica_n1, indexDirPath=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/, generation=2, shard_id=shard1, leader=true, files=[_0.kdm, _0_Lucene90_0.dvs, _0_Lucene90_0.dvp, _0.si, _0.kdi, _0.fdm, segments_2, _0_Lucene104_0.tip, _0.fdx, _0_Lucene104_0.doc, _0_Lucene104_0.tim, _0.fdt, _0_Lucene90_0.dvm, _0_Lucene90_0.dvd, _0_Lucene104_0.tmd, _0.kdd, _0_Lucene104_0.psm, _0.fnm]}}}
+2613981 INFO  (qtp462209740-36815-null-26210) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26210] o.a.s.c.S.Request method=POST path= query-params={} entity={  "followAliases":true} status=0 QTime=8
+2613984 INFO  (qtp462209740-36814-null-26212) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26212] o.a.s.c.S.Request method=GET path= query-params={} entity={} status=0 QTime=1
+2613995 INFO  (qtp462209740-36816-null-26213) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26213] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATESNAPSHOT asyncId=null
+2613996 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-4-processing-127.0.0.1:42247_solr null-26213 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26214] o.a.s.c.a.c.CreateSnapshotCmd Creating a snapshot for collection=snapshot_api_collection with commitName=snapshot_javabin
+2613997 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-4-processing-127.0.0.1:42247_solr null-26213 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26214] o.a.s.c.a.c.CreateSnapshotCmd Created a ZK path to store snapshot information for collection=snapshot_api_collection with commitName=snapshot_javabin
+2613997 INFO  (qtp462209740-36817-null-26214) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26214] o.a.s.c.s.SolrSnapshotMetaDataManager Creating the snapshot named snapshot_javabin for core snapshot_api_collection_shard1_replica_n1 associated with index commit with generation 2 in directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/
+2613998 INFO  (qtp462209740-36817-null-26214) [n:127.0.0.1:42247_solr t:null-26214] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=CREATESNAPSHOT&commitName=snapshot_javabin&wt=javabin} status=0 QTime=0
+2613998 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-4-processing-127.0.0.1:42247_solr null-26213 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26214] o.a.s.c.a.c.CreateSnapshotCmd Snapshot with commitName snapshot_javabin is created successfully for core snapshot_api_collection_shard1_replica_n1
+2613998 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-4-processing-127.0.0.1:42247_solr null-26213 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26214] o.a.s.c.a.c.CreateSnapshotCmd Saved following snapshot information for collection=snapshot_api_collection with commitName=snapshot_javabin in Zookeeper : {name=snapshot_javabin, status=Successful, creationDate=1797651193509, replicas={snapshot_api_collection_shard1_replica_n1={core=snapshot_api_collection_shard1_replica_n1, indexDirPath=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/, generation=2, shard_id=shard1, leader=true, files=[_0.kdm, _0_Lucene90_0.dvs, _0_Lucene90_0.dvp, _0.si, _0.kdi, _0.fdm, segments_2, _0_Lucene104_0.tip, _0.fdx, _0_Lucene104_0.doc, _0_Lucene104_0.tim, _0.fdt, _0_Lucene90_0.dvm, _0_Lucene90_0.dvd, _0_Lucene104_0.tmd, _0.kdd, _0_Lucene104_0.psm, _0.fnm]}}}
+2613999 INFO  (qtp462209740-36816-null-26213) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26213] o.a.s.c.S.Request method=POST path= query-params={} entity={  "followAliases":true} status=0 QTime=5
+2614001 INFO  (qtp462209740-36818-null-26215) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26215] o.a.s.c.S.Request method=GET path= query-params={} entity={} status=0 QTime=1
+2614004 INFO  (qtp462209740-36813-null-26216) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26216] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2614007 INFO  (qtp462209740-36815-null-26217) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26217] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETESNAPSHOT asyncId=null
+2614008 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26217 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26218] o.a.s.c.a.c.DeleteSnapshotCmd Deleting a snapshot for collection=snapshot_api_collection with commitName=snapshot_xml
+2614008 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26217 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26218] o.a.s.c.a.c.DeleteSnapshotCmd Existing cores with snapshot for collection=snapshot_api_collection are [snapshot_api_collection_shard1_replica_n1]
+2614008 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26217 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26218] o.a.s.c.a.c.DeleteSnapshotCmd Sending deletesnapshot request to core=snapshot_api_collection_shard1_replica_n1 with commitName=snapshot_xml
+2614008 INFO  (qtp462209740-36814-null-26218) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26218] o.a.s.c.s.SolrSnapshotMetaDataManager Deleting the snapshot named snapshot_xml for core snapshot_api_collection_shard1_replica_n1
+2614009 INFO  (qtp462209740-36814-null-26218) [n:127.0.0.1:42247_solr t:null-26218] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=DELETESNAPSHOT&commitName=snapshot_xml&wt=javabin} status=0 QTime=0
+2614009 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26217 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26218] o.a.s.c.a.c.DeleteSnapshotCmd Deleted Zookeeper snapshot metadata for collection=snapshot_api_collection with commitName=snapshot_xml
+2614009 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26217 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26218] o.a.s.c.a.c.DeleteSnapshotCmd Successfully deleted snapshot for collection=snapshot_api_collection with commitName=snapshot_xml
+2614010 INFO  (qtp462209740-36815-null-26217) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26217] o.a.s.c.S.Request method=DELETE path= query-params={wt=json} entity={} status=0 QTime=4
+2614011 INFO  (qtp462209740-36817-null-26219) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26219] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETESNAPSHOT asyncId=null
+2614012 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26219 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26220] o.a.s.c.a.c.DeleteSnapshotCmd Deleting a snapshot for collection=snapshot_api_collection with commitName=snapshot_javabin
+2614012 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26219 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26220] o.a.s.c.a.c.DeleteSnapshotCmd Existing cores with snapshot for collection=snapshot_api_collection are [snapshot_api_collection_shard1_replica_n1]
+2614013 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26219 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26220] o.a.s.c.a.c.DeleteSnapshotCmd Sending deletesnapshot request to core=snapshot_api_collection_shard1_replica_n1 with commitName=snapshot_javabin
+2614013 INFO  (qtp462209740-36816-null-26220) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26220] o.a.s.c.s.SolrSnapshotMetaDataManager Deleting the snapshot named snapshot_javabin for core snapshot_api_collection_shard1_replica_n1
+2614013 INFO  (qtp462209740-36816-null-26220) [n:127.0.0.1:42247_solr t:null-26220] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=DELETESNAPSHOT&commitName=snapshot_javabin&wt=javabin} status=0 QTime=0
+2614014 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26219 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26220] o.a.s.c.a.c.DeleteSnapshotCmd Deleted Zookeeper snapshot metadata for collection=snapshot_api_collection with commitName=snapshot_javabin
+2614014 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26219 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26220] o.a.s.c.a.c.DeleteSnapshotCmd Successfully deleted snapshot for collection=snapshot_api_collection with commitName=snapshot_javabin
+2614014 INFO  (qtp462209740-36817-null-26219) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26219] o.a.s.c.S.Request method=DELETE path= query-params={wt=json} entity={} status=0 QTime=3
+2614015 INFO  (TEST-CreateCollectionSnapshotAPITest.testCreateResponseFormats-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCreateResponseFormats
+2614023 INFO  (TEST-CreateCollectionSnapshotAPITest.testCreateSnapshotAsync-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCreateSnapshotAsync
+2614024 INFO  (qtp462209740-36818-null-26221) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26221] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATESNAPSHOT asyncId=create_snapshot_async
+2614026 INFO  (qtp462209740-36818-null-26221) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26221] o.a.s.c.S.Request method=POST path= query-params={wt=json} entity={  "followAliases":true} status=0 QTime=2
+2614027 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26221 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26222] o.a.s.c.a.c.CreateSnapshotCmd Creating a snapshot for collection=snapshot_api_collection with commitName=snapshot_api_async
+2614027 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26221 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26222] o.a.s.c.a.c.CreateSnapshotCmd Created a ZK path to store snapshot information for collection=snapshot_api_collection with commitName=snapshot_api_async
+2614028 INFO  (qtp462209740-36813-null-26222) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26222] o.a.s.c.s.SolrSnapshotMetaDataManager Creating the snapshot named snapshot_api_async for core snapshot_api_collection_shard1_replica_n1 associated with index commit with generation 2 in directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/
+2614028 INFO  (qtp462209740-36813-null-26222) [n:127.0.0.1:42247_solr t:null-26222] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=CREATESNAPSHOT&commitName=snapshot_api_async&wt=javabin} status=0 QTime=0
+2614029 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26221 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26222] o.a.s.c.a.c.CreateSnapshotCmd Snapshot with commitName snapshot_api_async is created successfully for core snapshot_api_collection_shard1_replica_n1
+2614029 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26221 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26222] o.a.s.c.a.c.CreateSnapshotCmd Saved following snapshot information for collection=snapshot_api_collection with commitName=snapshot_api_async in Zookeeper : {name=snapshot_api_async, status=Successful, creationDate=1797651193539, replicas={snapshot_api_collection_shard1_replica_n1={core=snapshot_api_collection_shard1_replica_n1, indexDirPath=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/, generation=2, shard_id=shard1, leader=true, files=[_0.kdm, _0_Lucene90_0.dvs, _0_Lucene90_0.dvp, _0.si, _0.kdi, _0.fdm, segments_2, _0_Lucene104_0.tip, _0.fdx, _0_Lucene104_0.doc, _0_Lucene104_0.tim, _0.fdt, _0_Lucene90_0.dvm, _0_Lucene90_0.dvd, _0_Lucene104_0.tmd, _0.kdd, _0_Lucene104_0.psm, _0.fnm]}}}
+2614032 INFO  (qtp462209740-36814-null-26223) [n:127.0.0.1:42247_solr t:null-26223] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=create_snapshot_async&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2614034 INFO  (qtp462209740-36815-null-26224) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26224] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2614035 INFO  (qtp462209740-36816-null-26225) [n:127.0.0.1:42247_solr t:null-26225] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=create_snapshot_async&action=DELETESTATUS&wt=javabin} status=0 QTime=0
+2614037 INFO  (qtp462209740-36817-null-26226) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26226] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2614039 INFO  (qtp462209740-36818-null-26227) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26227] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETESNAPSHOT asyncId=null
+2614040 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26227 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26228] o.a.s.c.a.c.DeleteSnapshotCmd Deleting a snapshot for collection=snapshot_api_collection with commitName=snapshot_api_async
+2614040 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26227 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26228] o.a.s.c.a.c.DeleteSnapshotCmd Existing cores with snapshot for collection=snapshot_api_collection are [snapshot_api_collection_shard1_replica_n1]
+2614040 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26227 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26228] o.a.s.c.a.c.DeleteSnapshotCmd Sending deletesnapshot request to core=snapshot_api_collection_shard1_replica_n1 with commitName=snapshot_api_async
+2614041 INFO  (qtp462209740-36813-null-26228) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26228] o.a.s.c.s.SolrSnapshotMetaDataManager Deleting the snapshot named snapshot_api_async for core snapshot_api_collection_shard1_replica_n1
+2614041 INFO  (qtp462209740-36813-null-26228) [n:127.0.0.1:42247_solr t:null-26228] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=DELETESNAPSHOT&commitName=snapshot_api_async&wt=javabin} status=0 QTime=0
+2614042 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26227 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26228] o.a.s.c.a.c.DeleteSnapshotCmd Deleted Zookeeper snapshot metadata for collection=snapshot_api_collection with commitName=snapshot_api_async
+2614042 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26227 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26228] o.a.s.c.a.c.DeleteSnapshotCmd Successfully deleted snapshot for collection=snapshot_api_collection with commitName=snapshot_api_async
+2614042 INFO  (qtp462209740-36818-null-26227) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26227] o.a.s.c.S.Request method=DELETE path= query-params={wt=json} entity={} status=0 QTime=4
+2614042 INFO  (TEST-CreateCollectionSnapshotAPITest.testCreateSnapshotAsync-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCreateSnapshotAsync
+2614051 INFO  (TEST-CreateCollectionSnapshotAPITest.testMissingRequestBody-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMissingRequestBody
+2614052 ERROR (qtp462209740-36814-null-26229) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26229] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Required request-body is missing
+	at org.apache.solr.api.JerseyResource.ensureRequiredRequestBodyProvided(JerseyResource.java:109)
+	at org.apache.solr.handler.admin.api.CreateCollectionSnapshot.createCollectionSnapshot(CreateCollectionSnapshot.java:62)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.executeCoreRequest(V2HttpCall.java:449)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2614053 INFO  (qtp462209740-36814-null-26229) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26229] o.a.s.c.S.Request method=POST path= query-params={} entity={} status=400 QTime=1
+2614055 INFO  (qtp462209740-36815-null-26230) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26230] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2614055 INFO  (TEST-CreateCollectionSnapshotAPITest.testMissingRequestBody-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMissingRequestBody
+2614063 INFO  (TEST-CreateCollectionSnapshotAPITest.testCreateSnapshotThroughAlias-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCreateSnapshotThroughAlias
+2614064 INFO  (qtp462209740-36816-null-26231) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26231] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATESNAPSHOT asyncId=null
+2614065 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26231 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26232] o.a.s.c.a.c.CreateSnapshotCmd Creating a snapshot for collection=snapshot_api_collection with commitName=snapshot_api_alias
+2614066 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26231 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26232] o.a.s.c.a.c.CreateSnapshotCmd Created a ZK path to store snapshot information for collection=snapshot_api_collection with commitName=snapshot_api_alias
+2614067 INFO  (qtp462209740-36817-null-26232) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26232] o.a.s.c.s.SolrSnapshotMetaDataManager Creating the snapshot named snapshot_api_alias for core snapshot_api_collection_shard1_replica_n1 associated with index commit with generation 2 in directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/
+2614067 INFO  (qtp462209740-36817-null-26232) [n:127.0.0.1:42247_solr t:null-26232] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=CREATESNAPSHOT&commitName=snapshot_api_alias&wt=javabin} status=0 QTime=0
+2614067 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26231 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26232] o.a.s.c.a.c.CreateSnapshotCmd Snapshot with commitName snapshot_api_alias is created successfully for core snapshot_api_collection_shard1_replica_n1
+2614068 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26231 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26232] o.a.s.c.a.c.CreateSnapshotCmd Saved following snapshot information for collection=snapshot_api_collection with commitName=snapshot_api_alias in Zookeeper : {name=snapshot_api_alias, status=Successful, creationDate=1797651193578, replicas={snapshot_api_collection_shard1_replica_n1={core=snapshot_api_collection_shard1_replica_n1, indexDirPath=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/, generation=2, shard_id=shard1, leader=true, files=[_0.kdm, _0_Lucene90_0.dvs, _0_Lucene90_0.dvp, _0.si, _0.kdi, _0.fdm, segments_2, _0_Lucene104_0.tip, _0.fdx, _0_Lucene104_0.doc, _0_Lucene104_0.tim, _0.fdt, _0_Lucene90_0.dvm, _0_Lucene90_0.dvd, _0_Lucene104_0.tmd, _0.kdd, _0_Lucene104_0.psm, _0.fnm]}}}
+2614068 INFO  (qtp462209740-36816-null-26231) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26231] o.a.s.c.S.Request method=POST path= query-params={wt=json} entity={  "followAliases":true} status=0 QTime=4
+2614070 INFO  (qtp462209740-36813-null-26233) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26233] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2614072 INFO  (qtp462209740-36818-null-26234) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26234] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETESNAPSHOT asyncId=null
+2614073 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26234 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26235] o.a.s.c.a.c.DeleteSnapshotCmd Deleting a snapshot for collection=snapshot_api_collection with commitName=snapshot_api_alias
+2614073 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26234 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26235] o.a.s.c.a.c.DeleteSnapshotCmd Existing cores with snapshot for collection=snapshot_api_collection are [snapshot_api_collection_shard1_replica_n1]
+2614073 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26234 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26235] o.a.s.c.a.c.DeleteSnapshotCmd Sending deletesnapshot request to core=snapshot_api_collection_shard1_replica_n1 with commitName=snapshot_api_alias
+2614074 INFO  (qtp462209740-36814-null-26235) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26235] o.a.s.c.s.SolrSnapshotMetaDataManager Deleting the snapshot named snapshot_api_alias for core snapshot_api_collection_shard1_replica_n1
+2614074 INFO  (qtp462209740-36814-null-26235) [n:127.0.0.1:42247_solr t:null-26235] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=DELETESNAPSHOT&commitName=snapshot_api_alias&wt=javabin} status=0 QTime=0
+2614075 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26234 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26235] o.a.s.c.a.c.DeleteSnapshotCmd Deleted Zookeeper snapshot metadata for collection=snapshot_api_collection with commitName=snapshot_api_alias
+2614075 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26234 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26235] o.a.s.c.a.c.DeleteSnapshotCmd Successfully deleted snapshot for collection=snapshot_api_collection with commitName=snapshot_api_alias
+2614075 INFO  (qtp462209740-36818-null-26234) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26234] o.a.s.c.S.Request method=DELETE path= query-params={followAliases=true&wt=json} entity={} status=0 QTime=4
+2614077 INFO  (qtp462209740-36815-null-26236) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26236] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2614079 INFO  (qtp462209740-36817-null-26237) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26237] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2614079 INFO  (TEST-CreateCollectionSnapshotAPITest.testCreateSnapshotThroughAlias-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCreateSnapshotThroughAlias
+2614087 INFO  (TEST-CreateCollectionSnapshotAPITest.testMissingSnapshot-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMissingSnapshot
+2614089 ERROR (qtp462209740-36816-null-26238) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26238] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Snapshot 'missing' does not exist for collection 'snapshot_api_collection'
+	at org.apache.solr.handler.admin.api.DeleteCollectionSnapshot.deleteCollectionSnapshot(DeleteCollectionSnapshot.java:74)
+	at org.apache.solr.handler.admin.api.DeleteCollectionSnapshot.deleteCollectionSnapshot(DeleteCollectionSnapshot.java:55)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.executeCoreRequest(V2HttpCall.java:449)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2614089 INFO  (qtp462209740-36816-null-26238) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26238] o.a.s.c.S.Request method=DELETE path= query-params={wt=json} entity={} status=404 QTime=1
+2614093 INFO  (qtp462209740-36813-null-26239) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26239] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETESNAPSHOT asyncId=null
+2614095 INFO  (qtp462209740-36813-null-26239) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26239] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=snapshot_api_collection&action=DELETESNAPSHOT&collection=snapshot_api_collection&commitName=missing&wt=javabin} status=0 QTime=2
+2614096 INFO  (qtp462209740-36814-null-26241) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26241] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2614097 INFO  (TEST-CreateCollectionSnapshotAPITest.testMissingSnapshot-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMissingSnapshot
+2614105 INFO  (TEST-CreateCollectionSnapshotAPITest.testV1CoreSnapshotAsyncStatusResponse-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testV1CoreSnapshotAsyncStatusResponse
+2614106 INFO  (qtp462209740-36818-null-26242) [n:127.0.0.1:42247_solr x:snapshot_api_collection_shard1_replica_n1 t:null-26242] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={async=snapshot_v1_core_request&core=snapshot_api_collection_shard1_replica_n1&action=CREATESNAPSHOT&commitName=snapshot_v1_core_async&wt=javabin} status=0 QTime=0
+2614106 INFO  (parallelCoreAdminAPIBaseExecutor-24172-thread-1-processing-127.0.0.1:42247_solr snapshot_api_collection_shard1_replica_n1 null-26242 snapshot_v1_core_request createsnapshot) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26242] o.a.s.c.s.SolrSnapshotMetaDataManager Creating the snapshot named snapshot_v1_core_async for core snapshot_api_collection_shard1_replica_n1 associated with index commit with generation 2 in directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/
+2614107 INFO  (qtp462209740-36815-null-26243) [n:127.0.0.1:42247_solr t:null-26243] o.a.s.h.a.CoreAdminOperation Checking request status for : snapshot_v1_core_request
+2614107 INFO  (qtp462209740-36815-null-26243) [n:127.0.0.1:42247_solr t:null-26243] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=snapshot_v1_core_request&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2614108 INFO  (qtp462209740-36817-null-26244) [n:127.0.0.1:42247_solr t:null-26244] o.a.s.h.a.CoreAdminOperation Checking request status for : snapshot_v1_core_request
+2614108 INFO  (qtp462209740-36817-null-26244) [n:127.0.0.1:42247_solr t:null-26244] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=snapshot_v1_core_request&action=REQUESTSTATUS&wt=json} status=0 QTime=0
+2614108 INFO  (qtp462209740-36816-null-26245) [n:127.0.0.1:42247_solr t:null-26245] o.a.s.h.a.CoreAdminOperation Checking request status for : snapshot_v1_core_request
+2614108 INFO  (qtp462209740-36816-null-26245) [n:127.0.0.1:42247_solr t:null-26245] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=snapshot_v1_core_request&action=REQUESTSTATUS&wt=xml} status=0 QTime=0
+2614109 INFO  (qtp462209740-36813-null-26246) [n:127.0.0.1:42247_solr t:null-26246] o.a.s.h.a.CoreAdminOperation Checking request status for : snapshot_v1_core_request
+2614109 INFO  (qtp462209740-36813-null-26246) [n:127.0.0.1:42247_solr t:null-26246] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=snapshot_v1_core_request&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2614111 INFO  (qtp462209740-36814-null-26247) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26247] o.a.s.c.s.SolrSnapshotMetaDataManager Deleting the snapshot named snapshot_v1_core_async for core snapshot_api_collection_shard1_replica_n1
+2614112 INFO  (qtp462209740-36814-null-26247) [n:127.0.0.1:42247_solr t:null-26247] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&action=DELETESNAPSHOT&indexInfo=true&commitName=snapshot_v1_core_async&wt=javabin} status=0 QTime=0
+2614113 INFO  (qtp462209740-36818-null-26248) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26248] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2614114 INFO  (TEST-CreateCollectionSnapshotAPITest.testV1CoreSnapshotAsyncStatusResponse-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testV1CoreSnapshotAsyncStatusResponse
+2614121 INFO  (TEST-CreateCollectionSnapshotAPITest.testMissingCollections-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMissingCollections
+2614124 ERROR (qtp462209740-36815-null-26249) [n:127.0.0.1:42247_solr c:missing t:null-26249] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Collection 'missing' does not exist, no action taken.
+	at org.apache.solr.handler.admin.api.AdminAPIBase.resolveCollectionName(AdminAPIBase.java:108)
+	at org.apache.solr.handler.admin.api.CreateCollectionSnapshot.createCollectionSnapshot(CreateCollectionSnapshot.java:63)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2614124 INFO  (qtp462209740-36815-null-26249) [n:127.0.0.1:42247_solr c:missing t:null-26249] o.a.s.s.HttpSolrCall method=POST path= query-params={wt=json} entity={  "followAliases":false} status=404 QTime=2
+2614126 ERROR (qtp462209740-36817-null-26250) [n:127.0.0.1:42247_solr c:missing t:null-26250] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Collection 'missing' does not exist, no action taken.
+	at org.apache.solr.handler.admin.api.AdminAPIBase.resolveCollectionName(AdminAPIBase.java:108)
+	at org.apache.solr.handler.admin.api.ListCollectionSnapshots.listSnapshots(ListCollectionSnapshots.java:57)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2614127 INFO  (qtp462209740-36817-null-26250) [n:127.0.0.1:42247_solr c:missing t:null-26250] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=404 QTime=1
+2614129 ERROR (qtp462209740-36816-null-26251) [n:127.0.0.1:42247_solr c:missing t:null-26251] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Collection 'missing' does not exist, no action taken.
+	at org.apache.solr.handler.admin.api.AdminAPIBase.resolveCollectionName(AdminAPIBase.java:108)
+	at org.apache.solr.handler.admin.api.DeleteCollectionSnapshot.deleteCollectionSnapshot(DeleteCollectionSnapshot.java:70)
+	at org.apache.solr.handler.admin.api.DeleteCollectionSnapshot.deleteCollectionSnapshot(DeleteCollectionSnapshot.java:55)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2614130 INFO  (qtp462209740-36816-null-26251) [n:127.0.0.1:42247_solr c:missing t:null-26251] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=404 QTime=1
+2614133 ERROR (qtp462209740-36813-null-26252) [n:127.0.0.1:42247_solr c:missing t:null-26252] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Collection 'missing' does not exist, no action taken.
+	at org.apache.solr.handler.admin.CollectionsHandler.callSnapshotApi(CollectionsHandler.java:485)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$37(CollectionsHandler.java:945)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.common.SolrException: Collection 'missing' does not exist, no action taken.
+	at org.apache.solr.handler.admin.api.AdminAPIBase.resolveCollectionName(AdminAPIBase.java:108)
+	at org.apache.solr.handler.admin.api.CreateCollectionSnapshot.createCollectionSnapshot(CreateCollectionSnapshot.java:63)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$36(CollectionsHandler.java:947)
+	at org.apache.solr.handler.admin.CollectionsHandler.callSnapshotApi(CollectionsHandler.java:482)
+	... 48 more
+2614133 INFO  (qtp462209740-36813-null-26252) [n:127.0.0.1:42247_solr c:missing t:null-26252] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=missing&action=CREATESNAPSHOT&collection=missing&commitName=snapshot&wt=javabin} status=400 QTime=0
+2614136 ERROR (qtp462209740-36814-null-26253) [n:127.0.0.1:42247_solr c:missing t:null-26253] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Collection 'missing' does not exist, no action taken.
+	at org.apache.solr.handler.admin.CollectionsHandler.callSnapshotApi(CollectionsHandler.java:485)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$41(CollectionsHandler.java:987)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.common.SolrException: Collection 'missing' does not exist, no action taken.
+	at org.apache.solr.handler.admin.api.AdminAPIBase.resolveCollectionName(AdminAPIBase.java:108)
+	at org.apache.solr.handler.admin.api.ListCollectionSnapshots.listSnapshots(ListCollectionSnapshots.java:57)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$40(CollectionsHandler.java:989)
+	at org.apache.solr.handler.admin.CollectionsHandler.callSnapshotApi(CollectionsHandler.java:482)
+	... 48 more
+2614136 INFO  (qtp462209740-36814-null-26253) [n:127.0.0.1:42247_solr c:missing t:null-26253] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=missing&action=LISTSNAPSHOTS&collection=missing&wt=javabin} status=400 QTime=0
+2614137 ERROR (qtp462209740-36818-null-26254) [n:127.0.0.1:42247_solr c:missing t:null-26254] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Collection 'missing' does not exist, no action taken.
+	at org.apache.solr.handler.admin.CollectionsHandler.callSnapshotApi(CollectionsHandler.java:485)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$39(CollectionsHandler.java:970)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.common.SolrException: Collection 'missing' does not exist, no action taken.
+	at org.apache.solr.handler.admin.api.AdminAPIBase.resolveCollectionName(AdminAPIBase.java:108)
+	at org.apache.solr.handler.admin.api.DeleteCollectionSnapshot.deleteCollectionSnapshot(DeleteCollectionSnapshot.java:70)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$38(CollectionsHandler.java:972)
+	at org.apache.solr.handler.admin.CollectionsHandler.callSnapshotApi(CollectionsHandler.java:482)
+	... 48 more
+2614138 INFO  (qtp462209740-36818-null-26254) [n:127.0.0.1:42247_solr c:missing t:null-26254] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=missing&action=DELETESNAPSHOT&collection=missing&commitName=snapshot&wt=javabin} status=400 QTime=0
+2614140 INFO  (qtp462209740-36815-null-26255) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26255] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2614140 INFO  (TEST-CreateCollectionSnapshotAPITest.testMissingCollections-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMissingCollections
+2614147 INFO  (TEST-CreateCollectionSnapshotAPITest.testV1SnapshotResponseFormats-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testV1SnapshotResponseFormats
+2614149 INFO  (qtp462209740-36817-null-26256) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26256] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATESNAPSHOT asyncId=null
+2614150 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26256 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26257] o.a.s.c.a.c.CreateSnapshotCmd Creating a snapshot for collection=snapshot_api_collection with commitName=snapshot_v1_json
+2614150 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26256 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26257] o.a.s.c.a.c.CreateSnapshotCmd Created a ZK path to store snapshot information for collection=snapshot_api_collection with commitName=snapshot_v1_json
+2614151 INFO  (qtp462209740-36816-null-26257) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26257] o.a.s.c.s.SolrSnapshotMetaDataManager Creating the snapshot named snapshot_v1_json for core snapshot_api_collection_shard1_replica_n1 associated with index commit with generation 2 in directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/
+2614151 INFO  (qtp462209740-36816-null-26257) [n:127.0.0.1:42247_solr t:null-26257] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=CREATESNAPSHOT&commitName=snapshot_v1_json&wt=javabin} status=0 QTime=0
+2614151 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26256 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26257] o.a.s.c.a.c.CreateSnapshotCmd Snapshot with commitName snapshot_v1_json is created successfully for core snapshot_api_collection_shard1_replica_n1
+2614152 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26256 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26257] o.a.s.c.a.c.CreateSnapshotCmd Saved following snapshot information for collection=snapshot_api_collection with commitName=snapshot_v1_json in Zookeeper : {name=snapshot_v1_json, status=Successful, creationDate=1797651193662, replicas={snapshot_api_collection_shard1_replica_n1={core=snapshot_api_collection_shard1_replica_n1, indexDirPath=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/, generation=2, shard_id=shard1, leader=true, files=[_0.kdm, _0_Lucene90_0.dvs, _0_Lucene90_0.dvp, _0.si, _0.kdi, _0.fdm, segments_2, _0_Lucene104_0.tip, _0.fdx, _0_Lucene104_0.doc, _0_Lucene104_0.tim, _0.fdt, _0_Lucene90_0.dvm, _0_Lucene90_0.dvd, _0_Lucene104_0.tmd, _0.kdd, _0_Lucene104_0.psm, _0.fnm]}}}
+2614152 INFO  (qtp462209740-36817-null-26256) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26256] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=snapshot_api_alias&action=CREATESNAPSHOT&collection=snapshot_api_alias&commitName=snapshot_v1_json&followAliases=true&wt=json} status=0 QTime=4
+2614154 INFO  (qtp462209740-36813-null-26258) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26258] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=snapshot_api_collection&action=LISTSNAPSHOTS&collection=snapshot_api_collection&wt=json} status=0 QTime=0
+2614155 INFO  (qtp462209740-36814-null-26259) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26259] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETESNAPSHOT asyncId=null
+2614156 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26259 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26260] o.a.s.c.a.c.DeleteSnapshotCmd Deleting a snapshot for collection=snapshot_api_collection with commitName=snapshot_v1_json
+2614156 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26259 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26260] o.a.s.c.a.c.DeleteSnapshotCmd Existing cores with snapshot for collection=snapshot_api_collection are [snapshot_api_collection_shard1_replica_n1]
+2614156 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26259 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26260] o.a.s.c.a.c.DeleteSnapshotCmd Sending deletesnapshot request to core=snapshot_api_collection_shard1_replica_n1 with commitName=snapshot_v1_json
+2614156 INFO  (qtp462209740-36818-null-26260) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26260] o.a.s.c.s.SolrSnapshotMetaDataManager Deleting the snapshot named snapshot_v1_json for core snapshot_api_collection_shard1_replica_n1
+2614157 INFO  (qtp462209740-36818-null-26260) [n:127.0.0.1:42247_solr t:null-26260] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=DELETESNAPSHOT&commitName=snapshot_v1_json&wt=javabin} status=0 QTime=0
+2614157 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26259 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26260] o.a.s.c.a.c.DeleteSnapshotCmd Deleted Zookeeper snapshot metadata for collection=snapshot_api_collection with commitName=snapshot_v1_json
+2614157 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26259 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26260] o.a.s.c.a.c.DeleteSnapshotCmd Successfully deleted snapshot for collection=snapshot_api_collection with commitName=snapshot_v1_json
+2614158 INFO  (qtp462209740-36814-null-26259) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26259] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=snapshot_api_collection&action=DELETESNAPSHOT&collection=snapshot_api_collection&commitName=snapshot_v1_json&wt=json} status=0 QTime=3
+2614159 INFO  (qtp462209740-36815-null-26261) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26261] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATESNAPSHOT asyncId=null
+2614160 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26261 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26262] o.a.s.c.a.c.CreateSnapshotCmd Creating a snapshot for collection=snapshot_api_collection with commitName=snapshot_v1_xml
+2614160 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26261 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26262] o.a.s.c.a.c.CreateSnapshotCmd Created a ZK path to store snapshot information for collection=snapshot_api_collection with commitName=snapshot_v1_xml
+2614161 INFO  (qtp462209740-36816-null-26262) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26262] o.a.s.c.s.SolrSnapshotMetaDataManager Creating the snapshot named snapshot_v1_xml for core snapshot_api_collection_shard1_replica_n1 associated with index commit with generation 2 in directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/
+2614161 INFO  (qtp462209740-36816-null-26262) [n:127.0.0.1:42247_solr t:null-26262] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=CREATESNAPSHOT&commitName=snapshot_v1_xml&wt=javabin} status=0 QTime=0
+2614161 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26261 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26262] o.a.s.c.a.c.CreateSnapshotCmd Snapshot with commitName snapshot_v1_xml is created successfully for core snapshot_api_collection_shard1_replica_n1
+2614162 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26261 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26262] o.a.s.c.a.c.CreateSnapshotCmd Saved following snapshot information for collection=snapshot_api_collection with commitName=snapshot_v1_xml in Zookeeper : {name=snapshot_v1_xml, status=Successful, creationDate=1797651193673, replicas={snapshot_api_collection_shard1_replica_n1={core=snapshot_api_collection_shard1_replica_n1, indexDirPath=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/, generation=2, shard_id=shard1, leader=true, files=[_0.kdm, _0_Lucene90_0.dvs, _0_Lucene90_0.dvp, _0.si, _0.kdi, _0.fdm, segments_2, _0_Lucene104_0.tip, _0.fdx, _0_Lucene104_0.doc, _0_Lucene104_0.tim, _0.fdt, _0_Lucene90_0.dvm, _0_Lucene90_0.dvd, _0_Lucene104_0.tmd, _0.kdd, _0_Lucene104_0.psm, _0.fnm]}}}
+2614162 INFO  (qtp462209740-36815-null-26261) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26261] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=snapshot_api_alias&action=CREATESNAPSHOT&collection=snapshot_api_alias&commitName=snapshot_v1_xml&followAliases=true&wt=xml} status=0 QTime=3
+2614164 INFO  (qtp462209740-36817-null-26263) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26263] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=snapshot_api_collection&action=LISTSNAPSHOTS&collection=snapshot_api_collection&wt=xml} status=0 QTime=0
+2614165 INFO  (qtp462209740-36813-null-26264) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26264] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETESNAPSHOT asyncId=null
+2614166 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26264 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26265] o.a.s.c.a.c.DeleteSnapshotCmd Deleting a snapshot for collection=snapshot_api_collection with commitName=snapshot_v1_xml
+2614166 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26264 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26265] o.a.s.c.a.c.DeleteSnapshotCmd Existing cores with snapshot for collection=snapshot_api_collection are [snapshot_api_collection_shard1_replica_n1]
+2614166 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26264 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26265] o.a.s.c.a.c.DeleteSnapshotCmd Sending deletesnapshot request to core=snapshot_api_collection_shard1_replica_n1 with commitName=snapshot_v1_xml
+2614166 INFO  (qtp462209740-36818-null-26265) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26265] o.a.s.c.s.SolrSnapshotMetaDataManager Deleting the snapshot named snapshot_v1_xml for core snapshot_api_collection_shard1_replica_n1
+2614167 INFO  (qtp462209740-36818-null-26265) [n:127.0.0.1:42247_solr t:null-26265] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=DELETESNAPSHOT&commitName=snapshot_v1_xml&wt=javabin} status=0 QTime=0
+2614167 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26264 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26265] o.a.s.c.a.c.DeleteSnapshotCmd Deleted Zookeeper snapshot metadata for collection=snapshot_api_collection with commitName=snapshot_v1_xml
+2614167 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26264 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26265] o.a.s.c.a.c.DeleteSnapshotCmd Successfully deleted snapshot for collection=snapshot_api_collection with commitName=snapshot_v1_xml
+2614168 INFO  (qtp462209740-36813-null-26264) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26264] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=snapshot_api_collection&action=DELETESNAPSHOT&collection=snapshot_api_collection&commitName=snapshot_v1_xml&wt=xml} status=0 QTime=3
+2614169 INFO  (qtp462209740-36814-null-26266) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26266] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATESNAPSHOT asyncId=null
+2614170 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26266 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26267] o.a.s.c.a.c.CreateSnapshotCmd Creating a snapshot for collection=snapshot_api_collection with commitName=snapshot_v1_javabin
+2614170 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26266 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26267] o.a.s.c.a.c.CreateSnapshotCmd Created a ZK path to store snapshot information for collection=snapshot_api_collection with commitName=snapshot_v1_javabin
+2614171 INFO  (qtp462209740-36816-null-26267) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26267] o.a.s.c.s.SolrSnapshotMetaDataManager Creating the snapshot named snapshot_v1_javabin for core snapshot_api_collection_shard1_replica_n1 associated with index commit with generation 2 in directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/
+2614171 INFO  (qtp462209740-36816-null-26267) [n:127.0.0.1:42247_solr t:null-26267] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=CREATESNAPSHOT&commitName=snapshot_v1_javabin&wt=javabin} status=0 QTime=0
+2614171 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26266 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26267] o.a.s.c.a.c.CreateSnapshotCmd Snapshot with commitName snapshot_v1_javabin is created successfully for core snapshot_api_collection_shard1_replica_n1
+2614172 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26266 snapshot_api_alias) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26267] o.a.s.c.a.c.CreateSnapshotCmd Saved following snapshot information for collection=snapshot_api_collection with commitName=snapshot_v1_javabin in Zookeeper : {name=snapshot_v1_javabin, status=Successful, creationDate=1797651193683, replicas={snapshot_api_collection_shard1_replica_n1={core=snapshot_api_collection_shard1_replica_n1, indexDirPath=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/, generation=2, shard_id=shard1, leader=true, files=[_0.kdm, _0_Lucene90_0.dvs, _0_Lucene90_0.dvp, _0.si, _0.kdi, _0.fdm, segments_2, _0_Lucene104_0.tip, _0.fdx, _0_Lucene104_0.doc, _0_Lucene104_0.tim, _0.fdt, _0_Lucene90_0.dvm, _0_Lucene90_0.dvd, _0_Lucene104_0.tmd, _0.kdd, _0_Lucene104_0.psm, _0.fnm]}}}
+2614172 INFO  (qtp462209740-36814-null-26266) [n:127.0.0.1:42247_solr c:snapshot_api_alias t:null-26266] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=snapshot_api_alias&action=CREATESNAPSHOT&collection=snapshot_api_alias&commitName=snapshot_v1_javabin&followAliases=true&wt=javabin} status=0 QTime=3
+2614174 INFO  (qtp462209740-36815-null-26268) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26268] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=snapshot_api_collection&action=LISTSNAPSHOTS&collection=snapshot_api_collection&wt=javabin} status=0 QTime=0
+2614175 INFO  (qtp462209740-36817-null-26269) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26269] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETESNAPSHOT asyncId=null
+2614187 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26269 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26270] o.a.s.c.a.c.DeleteSnapshotCmd Deleting a snapshot for collection=snapshot_api_collection with commitName=snapshot_v1_javabin
+2614187 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26269 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26270] o.a.s.c.a.c.DeleteSnapshotCmd Existing cores with snapshot for collection=snapshot_api_collection are [snapshot_api_collection_shard1_replica_n1]
+2614187 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26269 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26270] o.a.s.c.a.c.DeleteSnapshotCmd Sending deletesnapshot request to core=snapshot_api_collection_shard1_replica_n1 with commitName=snapshot_v1_javabin
+2614188 INFO  (qtp462209740-36818-null-26270) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26270] o.a.s.c.s.SolrSnapshotMetaDataManager Deleting the snapshot named snapshot_v1_javabin for core snapshot_api_collection_shard1_replica_n1
+2614188 INFO  (qtp462209740-36818-null-26270) [n:127.0.0.1:42247_solr t:null-26270] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=DELETESNAPSHOT&commitName=snapshot_v1_javabin&wt=javabin} status=0 QTime=0
+2614189 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26269 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26270] o.a.s.c.a.c.DeleteSnapshotCmd Deleted Zookeeper snapshot metadata for collection=snapshot_api_collection with commitName=snapshot_v1_javabin
+2614189 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26269 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26270] o.a.s.c.a.c.DeleteSnapshotCmd Successfully deleted snapshot for collection=snapshot_api_collection with commitName=snapshot_v1_javabin
+2614189 INFO  (qtp462209740-36817-null-26269) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26269] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=snapshot_api_collection&action=DELETESNAPSHOT&collection=snapshot_api_collection&commitName=snapshot_v1_javabin&wt=javabin} status=0 QTime=14
+2614191 INFO  (qtp462209740-36813-null-26271) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26271] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2614192 INFO  (TEST-CreateCollectionSnapshotAPITest.testV1SnapshotResponseFormats-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testV1SnapshotResponseFormats
+2614200 INFO  (TEST-CreateCollectionSnapshotAPITest.testCreateListAndDeleteSnapshot-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCreateListAndDeleteSnapshot
+2614201 INFO  (qtp462209740-36816-null-26272) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26272] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATESNAPSHOT asyncId=null
+2614202 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26272 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26273] o.a.s.c.a.c.CreateSnapshotCmd Creating a snapshot for collection=snapshot_api_collection with commitName=snapshot_api_sync
+2614203 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26272 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26273] o.a.s.c.a.c.CreateSnapshotCmd Created a ZK path to store snapshot information for collection=snapshot_api_collection with commitName=snapshot_api_sync
+2614204 INFO  (qtp462209740-36814-null-26273) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26273] o.a.s.c.s.SolrSnapshotMetaDataManager Creating the snapshot named snapshot_api_sync for core snapshot_api_collection_shard1_replica_n1 associated with index commit with generation 2 in directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/
+2614204 INFO  (qtp462209740-36814-null-26273) [n:127.0.0.1:42247_solr t:null-26273] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=CREATESNAPSHOT&commitName=snapshot_api_sync&wt=javabin} status=0 QTime=0
+2614204 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26272 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26273] o.a.s.c.a.c.CreateSnapshotCmd Snapshot with commitName snapshot_api_sync is created successfully for core snapshot_api_collection_shard1_replica_n1
+2614205 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26272 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26273] o.a.s.c.a.c.CreateSnapshotCmd Saved following snapshot information for collection=snapshot_api_collection with commitName=snapshot_api_sync in Zookeeper : {name=snapshot_api_sync, status=Successful, creationDate=1797651193715, replicas={snapshot_api_collection_shard1_replica_n1={core=snapshot_api_collection_shard1_replica_n1, indexDirPath=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CreateCollectionSnapshotAPITest_9C9BD6666393E856-001/tempDir-001/node1/snapshot_api_collection_shard1_replica_n1/data/index/, generation=2, shard_id=shard1, leader=true, files=[_0.kdm, _0_Lucene90_0.dvs, _0_Lucene90_0.dvp, _0.si, _0.kdi, _0.fdm, segments_2, _0_Lucene104_0.tip, _0.fdx, _0_Lucene104_0.doc, _0_Lucene104_0.tim, _0.fdt, _0_Lucene90_0.dvm, _0_Lucene90_0.dvd, _0_Lucene104_0.tmd, _0.kdd, _0_Lucene104_0.psm, _0.fnm]}}}
+2614205 INFO  (qtp462209740-36816-null-26272) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26272] o.a.s.c.S.Request method=POST path= query-params={wt=json} entity={  "followAliases":false} status=0 QTime=4
+2614207 INFO  (qtp462209740-36815-null-26274) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26274] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2614209 INFO  (qtp462209740-36818-null-26275) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26275] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=snapshot_api_collection&action=LISTSNAPSHOTS&collection=snapshot_api_collection&wt=javabin} status=0 QTime=0
+2614211 INFO  (qtp462209740-36817-null-26276) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26276] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2614212 INFO  (qtp462209740-36813-null-26277) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26277] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETESNAPSHOT asyncId=null
+2614213 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26277 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26278] o.a.s.c.a.c.DeleteSnapshotCmd Deleting a snapshot for collection=snapshot_api_collection with commitName=snapshot_api_sync
+2614213 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26277 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26278] o.a.s.c.a.c.DeleteSnapshotCmd Existing cores with snapshot for collection=snapshot_api_collection are [snapshot_api_collection_shard1_replica_n1]
+2614213 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26277 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26278] o.a.s.c.a.c.DeleteSnapshotCmd Sending deletesnapshot request to core=snapshot_api_collection_shard1_replica_n1 with commitName=snapshot_api_sync
+2614214 INFO  (qtp462209740-36814-null-26278) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1 t:null-26278] o.a.s.c.s.SolrSnapshotMetaDataManager Deleting the snapshot named snapshot_api_sync for core snapshot_api_collection_shard1_replica_n1
+2614214 INFO  (qtp462209740-36814-null-26278) [n:127.0.0.1:42247_solr t:null-26278] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=snapshot_api_collection_shard1_replica_n1&name=shard1&action=DELETESNAPSHOT&commitName=snapshot_api_sync&wt=javabin} status=0 QTime=0
+2614215 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26277 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26278] o.a.s.c.a.c.DeleteSnapshotCmd Deleted Zookeeper snapshot metadata for collection=snapshot_api_collection with commitName=snapshot_api_sync
+2614215 INFO  (DistributedCollectionApiCommandExecutor-24168-thread-5-processing-127.0.0.1:42247_solr null-26277 snapshot_api_collection) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26278] o.a.s.c.a.c.DeleteSnapshotCmd Successfully deleted snapshot for collection=snapshot_api_collection with commitName=snapshot_api_sync
+2614215 INFO  (qtp462209740-36813-null-26277) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26277] o.a.s.c.S.Request method=DELETE path= query-params={wt=json} entity={} status=0 QTime=3
+2614217 INFO  (qtp462209740-36816-null-26279) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26279] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2614218 INFO  (qtp462209740-36815-null-26280) [n:127.0.0.1:42247_solr c:snapshot_api_collection t:null-26280] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2614219 INFO  (TEST-CreateCollectionSnapshotAPITest.testCreateListAndDeleteSnapshot-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCreateListAndDeleteSnapshot
+2614219 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2614321 INFO  (jetty-closer-24189-thread-1) [] o.e.j.s.Server Stopped oejs.Server@234d061a{STOPPING}[12.1.14,sto=0]
+2614322 INFO  (jetty-closer-24189-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@4af0abe1{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2614322 INFO  (jetty-closer-24189-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=184007231
+2614322 INFO  (jetty-closer-24189-thread-1) [n:127.0.0.1:42247_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:42247_solr
+2614323 INFO  (zkCallback-24163-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+2614323 INFO  (jetty-closer-24189-thread-1) [n:127.0.0.1:42247_solr] o.a.s.c.ZkController Publish this node as DOWN...
+2614323 INFO  (jetty-closer-24189-thread-1) [n:127.0.0.1:42247_solr] o.a.s.c.ZkController Publish node=127.0.0.1:42247_solr as DOWN
+2614324 INFO  (zkCallback-24163-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/snapshot_api_collection/state.json zxid: -1] for collection [snapshot_api_collection] has occurred - updating... (live nodes size: [0])
+2614325 INFO  (coreCloseExecutor-24192-thread-1-processing-127.0.0.1:42247_solr) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@e63dfce snapshot_api_collection_shard1_replica_n1
+2614326 INFO  (coreCloseExecutor-24192-thread-1-processing-127.0.0.1:42247_solr) [n:127.0.0.1:42247_solr c:snapshot_api_collection s:shard1 r:core_node2 x:snapshot_api_collection_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2614327 INFO  (closeThreadPool-24193-thread-1-processing-127.0.0.1:42247_solr) [n:127.0.0.1:42247_solr] o.a.s.c.Overseer Overseer (id=72058014358372357-127.0.0.1:42247_solr-n_0000000000) closing
+2614328 INFO  (OverseerStateUpdate-72058014358372357-127.0.0.1:42247_solr-n_0000000000) [n:127.0.0.1:42247_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:42247_solr
+2614328 INFO  (closeThreadPool-24193-thread-2-processing-127.0.0.1:42247_solr) [n:127.0.0.1:42247_solr] o.a.s.c.Overseer Overseer (id=72058014358372357-127.0.0.1:42247_solr-n_0000000000) closing
+2614328 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2614429 INFO  (jetty-closer-24189-thread-1) [n:127.0.0.1:42247_solr] o.a.s.c.Overseer Overseer (id=72058014358372357-127.0.0.1:42247_solr-n_0000000000) closing
+2614429 INFO  (jetty-closer-24189-thread-1) [n:127.0.0.1:42247_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@138bc14f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@57c0dffe{STOPPED}}
+2614430 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+2614430 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2614531 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2614632 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	3	/solr/collections/snapshot_api_collection/terms/shard1
+	2	/solr/aliases.json
+	2	/solr/clusterprops.json
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	2	/solr/aliases.json
+	2	/solr/collections/snapshot_api_collection/state.json
+
+Maximum concurrent children watches above limit:
+
+	4	/solr/live_nodes
+	4	/solr/collections
+
+2614667 INFO  (SUITE-CreateCollectionSnapshotAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7903 after muting 0 log messages
+]]></system-err>
+</testsuite>

@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.ZkDistributedLockTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:19:43.889Z" hostname="localhost" time="2.414">
+  <properties/>
+  <testcase name="testParentRemovedWhileCreatingLockPath" classname="org.apache.solr.cloud.ZkDistributedLockTest" time="0.452"/>
+  <testcase name="testLockCreationGivesUpAfterMaxAttempts" classname="org.apache.solr.cloud.ZkDistributedLockTest" time="0.456"/>
+  <testcase name="testLockDirsAreContainers" classname="org.apache.solr.cloud.ZkDistributedLockTest" time="0.46"/>
+  <testcase name="testDeleteEmptyLockDirs" classname="org.apache.solr.cloud.ZkDistributedLockTest" time="0.466"/>
+  <testcase name="testSingleLocks" classname="org.apache.solr.cloud.ZkDistributedLockTest" time="0.549"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[1804391 INFO  (SUITE-ZkDistributedLockTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1804391 INFO  (SUITE-ZkDistributedLockTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+1804401 INFO  (SUITE-ZkDistributedLockTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkDistributedLockTest_9C9BD6666393E856-001/data-dir-110-001
+1804401 INFO  (SUITE-ZkDistributedLockTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7812 for ERROR logs matching regex: ignore_exception
+1804402 INFO  (SUITE-ZkDistributedLockTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+1804407 WARN  (SUITE-ZkDistributedLockTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+1804408 INFO  (SUITE-ZkDistributedLockTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (true) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+1804411 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testParentRemovedWhileCreatingLockPath
+1804415 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1804415 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1804415 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1804423 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1804515 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 44255
+1804516 WARN  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804516 WARN  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804516 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1804517 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1804523 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1804523 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804523 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804524 WARN  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804524 WARN  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804524 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1804525 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1804525 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1804526 WARN  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804526 WARN  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804526 WARN  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1804526 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1804526 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804526 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804527 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1804527 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1804528 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804528 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804534 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1804635 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1804635 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1804735 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1804836 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+1804858 INFO  (TEST-ZkDistributedLockTest.testParentRemovedWhileCreatingLockPath-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testParentRemovedWhileCreatingLockPath
+1804862 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testLockCreationGivesUpAfterMaxAttempts
+1804878 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1804878 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1804878 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1804887 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1804978 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 46241
+1804979 WARN  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804979 WARN  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804979 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1804980 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1804985 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1804985 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804985 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804987 WARN  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804987 WARN  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804987 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1804988 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1804988 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1804988 WARN  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804988 WARN  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1804988 WARN  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1804989 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1804989 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804989 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804989 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1804990 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1804990 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804990 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1804992 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1805093 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1805093 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1805193 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1805294 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+1805315 INFO  (TEST-ZkDistributedLockTest.testLockCreationGivesUpAfterMaxAttempts-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testLockCreationGivesUpAfterMaxAttempts
+1805319 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testLockDirsAreContainers
+1805327 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1805327 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1805327 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1805334 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1805427 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 34071
+1805428 WARN  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805428 WARN  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805428 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1805429 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1805434 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1805435 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805435 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805435 WARN  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805435 WARN  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805436 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1805436 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1805437 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1805437 WARN  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805437 WARN  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805437 WARN  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1805437 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1805437 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805438 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805438 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1805439 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1805439 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805439 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805448 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1805549 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1805549 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1805650 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1805750 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+1805775 INFO  (TEST-ZkDistributedLockTest.testLockDirsAreContainers-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testLockDirsAreContainers
+1805778 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDeleteEmptyLockDirs
+1805788 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1805788 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1805788 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1805796 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1805888 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 40989
+1805889 WARN  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805889 WARN  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805889 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1805890 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1805895 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1805896 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805896 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805896 WARN  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805896 WARN  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805896 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1805897 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1805898 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1805898 WARN  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805898 WARN  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1805898 WARN  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1805898 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805898 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1805898 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805899 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1805899 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1805900 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805900 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1805917 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1806017 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1806018 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1806118 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1806219 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+1806241 INFO  (TEST-ZkDistributedLockTest.testDeleteEmptyLockDirs-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDeleteEmptyLockDirs
+1806245 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSingleLocks
+1806256 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1806256 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1806256 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1806264 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1806356 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 39373
+1806357 WARN  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1806357 WARN  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1806357 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1806358 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1806363 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1806364 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1806364 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1806365 WARN  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1806365 WARN  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1806365 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1806366 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1806366 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1806366 WARN  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1806366 WARN  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1806366 WARN  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1806366 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1806366 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1806366 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1806367 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1806368 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1806368 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1806368 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1806464 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1806565 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1806565 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1806666 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1806766 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+1806791 INFO  (TEST-ZkDistributedLockTest.testSingleLocks-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSingleLocks
+1806792 INFO  (SUITE-ZkDistributedLockTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7812 after muting 0 log messages
+]]></system-err>
+</testsuite>

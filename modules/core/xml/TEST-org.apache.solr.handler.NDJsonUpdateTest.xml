@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.NDJsonUpdateTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:21:14.258Z" hostname="localhost" time="4.875">
+  <properties/>
+  <testcase name="testV1NdJsonPath" classname="org.apache.solr.handler.NDJsonUpdateTest" time="0.313"/>
+  <testcase name="testV1UpdateByContentType" classname="org.apache.solr.handler.NDJsonUpdateTest" time="0.373"/>
+  <testcase name="testNdJsonPathWinsOverContentType" classname="org.apache.solr.handler.NDJsonUpdateTest" time="0.732"/>
+  <testcase name="testMalformedLineIsRejected" classname="org.apache.solr.handler.NDJsonUpdateTest" time="0.142"/>
+  <testcase name="testV2UpdateStillDefaultsToJson" classname="org.apache.solr.handler.NDJsonUpdateTest" time="0.373"/>
+  <testcase name="testMapUniqueKeyOnly" classname="org.apache.solr.handler.NDJsonUpdateTest" time="0.43"/>
+  <testcase name="testContentTypeWithCharsetParameter" classname="org.apache.solr.handler.NDJsonUpdateTest" time="0.755"/>
+  <testcase name="testV2UpdateByContentType" classname="org.apache.solr.handler.NDJsonUpdateTest" time="0.367"/>
+  <testcase name="testNonUtf8CharsetIsRejected" classname="org.apache.solr.handler.NDJsonUpdateTest" time="0.118"/>
+  <testcase name="testV2NdJsonPath" classname="org.apache.solr.handler.NDJsonUpdateTest" time="0.276"/>
+  <testcase name="testNestedObjectIsFlattened" classname="org.apache.solr.handler.NDJsonUpdateTest" time="0.366"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[1881341 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1881352 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+1881352 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+1881353 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+1881353 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+1881353 WARN  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@7d4a274a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@13bb42fe{STOPPED}}. May not be supported in future releases.
+1881354 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+1881354 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@7d4a274a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@13bb42fe{STARTED}}
+1881354 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=39901}
+1881354 ERROR (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+1881354 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+1881354 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+1881354 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+1881354 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+1881354 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:21:14.283994950Z
+1881355 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.NDJsonUpdateTest_9C9BD6666393E856-001/solrhome-001 (source: servlet config: solr.solr.home)
+1881357 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+1881357 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+1881364 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1881654 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Allowing use of paths: [/workspace/gates/solrj-r6-complete-clone/solr/server/solr]
+1881664 WARN  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1881670 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.NDJsonUpdateTest_9C9BD6666393E856-001/solrhome-001
+1881722 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@7d4a274a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@13bb42fe{STARTED}}
+1881722 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@44028be1{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:39901}
+1881722 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Started oejs.Server@676b1246{STARTING}[12.1.14,sto=0] @369ms
+1881722 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.SolrJettyTestRule Jetty Assigned Port#39901
+1881755 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [ x:ndjson] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+1881789 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [ x:ndjson] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+1881789 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [ x:ndjson] o.a.s.c.CoreContainer Creating SolrCore 'ndjson' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+1881789 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [ x:ndjson] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.NDJsonUpdateTest_9C9BD6666393E856-001/solrhome-001/ndjson], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.NDJsonUpdateTest_9C9BD6666393E856-001/solrhome-001/ndjson/data/]
+1881916 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [ x:ndjson] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1881916 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [ x:ndjson] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+1881916 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [ x:ndjson] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+1881945 WARN  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [ x:ndjson] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+1881946 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [ x:ndjson] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1881946 INFO  (searcherExecutor-23151-thread-1-processing-ndjson) [ x:ndjson] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1881947 INFO  (searcherExecutor-23151-thread-1-processing-ndjson) [ x:ndjson] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1881974 INFO  (qtp1074558489-36395-null-24384) [ x:ndjson t:null-24384] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973144364548096)} 0 7
+1881979 INFO  (qtp1074558489-36396-null-24385) [ x:ndjson t:null-24385] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+1882266 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24386) [ x:ndjson t:null-24386] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1882269 INFO  (qtp1074558489-36397-null-24386) [ x:ndjson t:null-24386] o.a.s.u.p.LogUpdateProcessorFactory path=/update/ndjson params={commit=true&wt=javabin}{add=[1 (1884973144398102528), 2 (1884973144424316928), 3 (1884973144424316929)], commit=} 0 285
+1882271 INFO  (qtp1074558489-36398-null-24387) [ x:ndjson t:null-24387] o.a.s.c.S.Request path=/select params={q=*:*&sort=id+asc&wt=javabin} hits=3 status=0 QTime=0
+1882283 INFO  (qtp1074558489-36393-null-24388) [ x:ndjson t:null-24388] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973144688558080)} 0 6
+1882310 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24389) [ x:ndjson t:null-24389] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1882313 INFO  (qtp1074558489-36394-null-24389) [ x:ndjson t:null-24389] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 29
+1882640 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24390) [ x:ndjson t:null-24390] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1882644 INFO  (qtp1074558489-36395-null-24390) [ x:ndjson t:null-24390] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={commit=true&wt=javabin}{add=[1 (1884973144796561408), 2 (1884973144821727232), 3 (1884973144821727233)], commit=} 0 265
+1882645 INFO  (qtp1074558489-36396-null-24391) [ x:ndjson t:null-24391] o.a.s.c.S.Request path=/select params={q=*:*&sort=id+asc&wt=javabin} hits=3 status=0 QTime=0
+1882656 INFO  (qtp1074558489-36397-null-24392) [ x:ndjson t:null-24392] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973145080725504)} 0 7
+1882680 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24393) [ x:ndjson t:null-24393] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1882683 INFO  (qtp1074558489-36398-null-24393) [ x:ndjson t:null-24393] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 26
+1883017 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24394) [ x:ndjson t:null-24394] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1883020 INFO  (qtp1074558489-36393-null-24394) [ x:ndjson t:null-24394] o.a.s.u.p.LogUpdateProcessorFactory path=/update/ndjson params={commit=true&wt=javabin}{add=[1 (1884973145183485952), 2 (1884973145209700352), 3 (1884973145209700353)], commit=} 0 271
+1883021 INFO  (qtp1074558489-36394-null-24395) [ x:ndjson t:null-24395] o.a.s.c.S.Request path=/select params={q=*:*&sort=id+asc&wt=javabin} hits=3 status=0 QTime=0
+1883029 INFO  (qtp1074558489-36395-null-24396) [ x:ndjson t:null-24396] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973145470795776)} 0 7
+1883056 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24397) [ x:ndjson t:null-24397] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1883059 INFO  (qtp1074558489-36396-null-24397) [ x:ndjson t:null-24397] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 29
+1883373 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24398) [ x:ndjson t:null-24398] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1883375 INFO  (qtp1074558489-36397-null-24398) [ x:ndjson t:null-24398] o.a.s.u.p.LogUpdateProcessorFactory path=/update/ndjson params={commit=true&wt=javabin}{add=[1 (1884973145579847680), 2 (1884973145611304960), 3 (1884973145611304961)], commit=} 0 249
+1883377 INFO  (qtp1074558489-36398-null-24399) [ x:ndjson t:null-24399] o.a.s.c.S.Request path=/select params={q=*:*&sort=id+asc&wt=javabin} hits=3 status=0 QTime=0
+1883388 INFO  (qtp1074558489-36393-null-24400) [ x:ndjson t:null-24400] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973145847234560)} 0 6
+1883419 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24401) [ x:ndjson t:null-24401] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1883422 INFO  (qtp1074558489-36394-null-24401) [ x:ndjson t:null-24401] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 33
+1883519 INFO  (qtp1074558489-36395-null-24402) [ x:ndjson t:null-24402] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={commit=true&wt=javabin}{add=[1 (1884973145963626496)]} 0 27
+1883519 ERROR (qtp1074558489-36395-null-24402) [ x:ndjson t:null-24402] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Cannot parse NDJSON at line 2: Expected null: char=o,position=12 AFTER='{"id":"1"} no' BEFORE='t json '
+	at org.apache.solr.handler.loader.NDJsonLoader$SingleThreadedNDJsonLoader.load(NDJsonLoader.java:125)
+	at org.apache.solr.handler.loader.JsonLoader.load(JsonLoader.java:87)
+	at org.apache.solr.handler.loader.NDJsonLoader.load(NDJsonLoader.java:69)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1883601 INFO  (qtp1074558489-36396-null-24403) [ x:ndjson t:null-24403] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973145997180928)} 0 78
+1883628 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24404) [ x:ndjson t:null-24404] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1883631 INFO  (qtp1074558489-36397-null-24404) [ x:ndjson t:null-24404] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 29
+1883882 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24405) [ x:ndjson t:null-24405] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1883891 INFO  (qtp1074558489-36398-null-24405) [ x:ndjson t:null-24405] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={commit=true&wt=javabin}{add=[1 (1884973146111475712), 2 (1884973146137690112), 3 (1884973146137690113)], commit=} 0 258
+1883892 INFO  (qtp1074558489-36393-null-24406) [ x:ndjson t:null-24406] o.a.s.c.S.Request path=/select params={q=*:*&sort=id+asc&wt=javabin} hits=3 status=0 QTime=0
+1883904 INFO  (qtp1074558489-36394-null-24407) [ x:ndjson t:null-24407] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973146388299776)} 0 7
+1883931 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24408) [ x:ndjson t:null-24408] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1883939 INFO  (qtp1074558489-36395-null-24408) [ x:ndjson t:null-24408] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 34
+1884311 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24409) [ x:ndjson t:null-24409] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1884319 INFO  (qtp1074558489-36396-null-24409) [ x:ndjson t:null-24409] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={mapUniqueKeyOnly=true&df=_text_&commit=true&wt=javabin}{add=[1 (1884973146499448832), 2 (1884973146524614656), 3 (1884973146524614657)], commit=} 0 316
+1884320 INFO  (qtp1074558489-36397-null-24410) [ x:ndjson t:null-24410] o.a.s.c.S.Request path=/select params={q=*:*&sort=id+asc&wt=javabin} hits=3 status=0 QTime=0
+1884321 INFO  (qtp1074558489-36398-null-24411) [ x:ndjson t:null-24411] o.a.s.c.S.Request path=/select params={q=_text_:one&wt=javabin} hits=1 status=0 QTime=0
+1884332 INFO  (qtp1074558489-36393-null-24412) [ x:ndjson t:null-24412] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973146837090304)} 0 6
+1884358 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24413) [ x:ndjson t:null-24413] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1884367 INFO  (qtp1074558489-36394-null-24413) [ x:ndjson t:null-24413] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 34
+1884700 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24414) [ x:ndjson t:null-24414] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1884707 INFO  (qtp1074558489-36395-null-24414) [ x:ndjson t:null-24414] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={commit=true&wt=javabin}{add=[1 (1884973146967113728), 2 (1884973146994376704), 3 (1884973146994376705)], commit=} 0 258
+1884709 INFO  (qtp1074558489-36396-null-24415) [ x:ndjson t:null-24415] o.a.s.c.S.Request path=/select params={q=*:*&sort=id+asc&wt=javabin} hits=3 status=0 QTime=0
+1884716 INFO  (qtp1074558489-36397-null-24416) [ x:ndjson t:null-24416] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973147240792064)} 0 6
+1884741 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24417) [ x:ndjson t:null-24417] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1884749 INFO  (qtp1074558489-36398-null-24417) [ x:ndjson t:null-24417] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 31
+1885066 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24418) [ x:ndjson t:null-24418] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1885074 INFO  (qtp1074558489-36393-null-24418) [ x:ndjson t:null-24418] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={commit=true&wt=javabin}{add=[1 (1884973147349843968), 2 (1884973147375009792), 3 (1884973147375009793)], commit=} 0 260
+1885076 INFO  (qtp1074558489-36394-null-24419) [ x:ndjson t:null-24419] o.a.s.c.S.Request path=/select params={q=*:*&sort=id+asc&wt=javabin} hits=3 status=0 QTime=0
+1885087 INFO  (qtp1074558489-36395-null-24420) [ x:ndjson t:null-24420] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973147628765184)} 0 7
+1885113 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24421) [ x:ndjson t:null-24421] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1885121 INFO  (qtp1074558489-36396-null-24421) [ x:ndjson t:null-24421] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 33
+1885433 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24422) [ x:ndjson t:null-24422] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1885442 INFO  (qtp1074558489-36397-null-24422) [ x:ndjson t:null-24422] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={commit=true&wt=javabin}{add=[1 (1884973147740962816), 2 (1884973147767177216), 3 (1884973147767177217)], commit=} 0 254
+1885443 INFO  (qtp1074558489-36398-null-24423) [ x:ndjson t:null-24423] o.a.s.c.S.Request path=/select params={q=*:*&sort=id+asc&wt=javabin} hits=3 status=0 QTime=0
+1885454 INFO  (qtp1074558489-36393-null-24424) [ x:ndjson t:null-24424] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973148013592576)} 0 7
+1885483 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24425) [ x:ndjson t:null-24425] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1885492 INFO  (qtp1074558489-36394-null-24425) [ x:ndjson t:null-24425] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 37
+1885560 INFO  (qtp1074558489-36395-null-24426) [ x:ndjson t:null-24426] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={commit=true&wt=javabin}{} 0 0
+1885560 ERROR (qtp1074558489-36395-null-24426) [ x:ndjson t:null-24426] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: NDJSON must be UTF-8 encoded, but charset=iso-8859-1 was declared
+	at org.apache.solr.handler.loader.NDJsonLoader.assertUtf8(NDJsonLoader.java:85)
+	at org.apache.solr.handler.loader.NDJsonLoader.load(NDJsonLoader.java:68)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1885561 INFO  (qtp1074558489-36396-null-24427) [ x:ndjson t:null-24427] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={commit=true&wt=javabin}{} 0 0
+1885561 ERROR (qtp1074558489-36396-null-24427) [ x:ndjson t:null-24427] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: NDJSON must be UTF-8 encoded, but charset=iso-8859-1 was declared
+	at org.apache.solr.handler.loader.NDJsonLoader.assertUtf8(NDJsonLoader.java:85)
+	at org.apache.solr.handler.loader.NDJsonLoader.load(NDJsonLoader.java:68)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.handler.admin.api.UpdateAPI.update(UpdateAPI.java:51)
+	at org.apache.solr.api.AnnotatedApi$Cmd.invoke(AnnotatedApi.java:310)
+	at org.apache.solr.api.AnnotatedApi.call(AnnotatedApi.java:191)
+	at org.apache.solr.api.V2HttpCall.executeCoreRequest(V2HttpCall.java:455)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1885572 INFO  (qtp1074558489-36397-null-24428) [ x:ndjson t:null-24428] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973148137324544)} 0 6
+1885581 INFO  (qtp1074558489-36398-null-24429) [ x:ndjson t:null-24429] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 8
+1885828 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24430) [ x:ndjson t:null-24430] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1885836 INFO  (qtp1074558489-36393-null-24430) [ x:ndjson t:null-24430] o.a.s.u.p.LogUpdateProcessorFactory path=/update/ndjson params={commit=true&wt=javabin}{add=[1 (1884973148155150336), 2 (1884973148183461888), 3 (1884973148183461889)], commit=} 0 254
+1885838 INFO  (qtp1074558489-36394-null-24431) [ x:ndjson t:null-24431] o.a.s.c.S.Request path=/select params={q=*:*&sort=id+asc&wt=javabin} hits=3 status=0 QTime=0
+1885849 INFO  (qtp1074558489-36395-null-24432) [ x:ndjson t:null-24432] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884973148427780096)} 0 6
+1885874 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24433) [ x:ndjson t:null-24433] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1885882 INFO  (qtp1074558489-36396-null-24433) [ x:ndjson t:null-24433] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 33
+1886194 INFO  (searcherExecutor-23151-thread-1-processing-ndjson null-24434) [ x:ndjson t:null-24434] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1886202 INFO  (qtp1074558489-36397-null-24434) [ x:ndjson t:null-24434] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={commit=true&wt=javabin}{add=[1 (1884973148537880576)], commit=} 0 255
+1886203 INFO  (qtp1074558489-36398-null-24435) [ x:ndjson t:null-24435] o.a.s.c.S.Request path=/select params={q=*:*&sort=id+asc&wt=javabin} hits=1 status=0 QTime=0
+1886205 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Stopped oejs.Server@676b1246{STOPPING}[12.1.14,sto=0]
+1886205 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@44028be1{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+1886206 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=671865501
+1886206 INFO  (coreCloseExecutor-23158-thread-1) [ x:ndjson] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@16bbf44b ndjson
+1886206 INFO  (coreCloseExecutor-23158-thread-1) [ x:ndjson] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+дек. 19, 2026 4:21:19 PM io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1886266 INFO  (SUITE-NDJsonUpdateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@7d4a274a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@13bb42fe{STOPPED}}
+]]></system-err>
+</testsuite>

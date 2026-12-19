@@ -1,0 +1,1800 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:26:28.037Z" hostname="localhost" time="0.186">
+  <properties/>
+  <testcase name="testGetPermissionNamesForRoles" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.012"/>
+  <testcase name="testUpdateByIdWithPartialIndexes" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.007"/>
+  <testcase name="testParamsPermissions" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.011"/>
+  <testcase name="testCoreAdminPermissions" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.009"/>
+  <testcase name="testBackfilledIdsAreDeterministicAndUnique" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.007"/>
+  <testcase name="testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.008"/>
+  <testcase name="testEditRules" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.007"/>
+  <testcase name="testIdsSurviveRenumbering" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.007"/>
+  <testcase name="testCustomRules" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.007"/>
+  <testcase name="testReadModifyWriteKeepsId" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.006"/>
+  <testcase name="testAllPermissionDeniesActionsWhenUserIsNotCorrectRole" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.009"/>
+  <testcase name="testZeroBasedIndexesStillWork" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.007"/>
+  <testcase name="testClientCannotSetId" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.006"/>
+  <testcase name="testBasicPermissions" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.016"/>
+  <testcase name="testDeleteByIdTwiceRemovesOnlyThatPermission" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.007"/>
+  <testcase name="testAllPermissionAllowsActionsWhenUserHasCorrectRole" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.008"/>
+  <testcase name="testReplicationBackupAllowedWithUpdatePerm" classname="org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[5808555 INFO  (SUITE-TestExternalRoleRuleBasedAuthorizationPlugin-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+5808555 INFO  (SUITE-TestExternalRoleRuleBasedAuthorizationPlugin-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+5808565 INFO  (SUITE-TestExternalRoleRuleBasedAuthorizationPlugin-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.security.TestExternalRoleRuleBasedAuthorizationPlugin_9C9BD6666393E856-001/data-dir-570-001
+5808565 INFO  (SUITE-TestExternalRoleRuleBasedAuthorizationPlugin-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-9028 for ERROR logs matching regex: ignore_exception
+5808566 INFO  (SUITE-TestExternalRoleRuleBasedAuthorizationPlugin-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+5808568 WARN  (SUITE-TestExternalRoleRuleBasedAuthorizationPlugin-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+5808568 INFO  (SUITE-TestExternalRoleRuleBasedAuthorizationPlugin-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+5808574 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testGetPermissionNamesForRoles-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testGetPermissionNamesForRoles
+5808580 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testGetPermissionNamesForRoles-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testGetPermissionNamesForRoles
+5808587 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testUpdateByIdWithPartialIndexes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testUpdateByIdWithPartialIndexes
+5808587 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testUpdateByIdWithPartialIndexes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testUpdateByIdWithPartialIndexes
+5808594 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testParamsPermissions
+5808594 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/x] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808594 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808594 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808594 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808594 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808594 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808594 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/x], Perms: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808594 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808594 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] applies to request [/x]
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] is a custom permission
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Perm [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] matches method and params for request; permission applies
+5808595 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] to govern resource [/x]
+5808595 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] has role, but request principal cannot be identified; forbidding access
+5808595 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/x] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808595 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808595 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/x], Perms: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] applies to request [/x]
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] is a custom permission
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Perm [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] matches method and params for request; permission applies
+5808595 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] to govern resource [/x]
+5808595 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] has role, but request principal cannot be identified; forbidding access
+5808595 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/x] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808595 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808595 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808595 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/x], Perms: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] applies to request [/x]
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] is a custom permission
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Perm [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] matches method and params for request; permission applies
+5808596 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] to govern resource [/x]
+5808596 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] has role, but request principal cannot be identified; forbidding access
+5808596 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/x] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808596 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808596 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/x], Perms: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] applies to request [/x]
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] is a custom permission
+5808596 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Perm [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] matches method and params for request; permission applies
+5808596 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] to govern resource [/x]
+5808596 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}, The principal PrincipalWithUserRoles{username='joe', roles=[user]} does not have the right role 
+5808597 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/x] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808597 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808597 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/x], Perms: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] applies to request [/x]
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] is a custom permission
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request has param [key] which is incompatible with custom perm [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]; perm doesnt apply
+5808597 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase No perms configured for the resource /x . So allowed to access
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/x]
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.DumpRequestHandler@5942eb91] is associated with predefined perm [schema-edit]? false
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/x]
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.DumpRequestHandler@5942eb91] is associated with predefined perm [read]? false
+5808597 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase No perms configured for the resource /x . So allowed to access
+5808597 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/x] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808597 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808597 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808597 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808598 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808598 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/x], Perms: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808598 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}]]
+5808598 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] applies to request [/x]
+5808598 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] is a custom permission
+5808598 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Perm [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] matches method and params for request; permission applies
+5808598 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}] to govern resource [/x]
+5808598 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "name":"test-params",
+  "path":"/x",
+  "role":"admin",
+  "params":{"key":[
+      "REGEX:(?i)val1",
+      "VAL2"]}}, The principal PrincipalWithUserRoles{username='joe', roles=[user]} does not have the right role 
+5808598 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testParamsPermissions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testParamsPermissions
+5808604 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCoreAdminPermissions
+5808605 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/cores] of type: [ADMIN], associated with collections [null]
+5808605 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing an ADMIN request, checking admin permissions
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}, {
+  "role":["su"],
+  "name":"core-admin-edit"}, {
+  "role":["user"],
+  "name":"core-admin-read"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}, {
+  "role":["su"],
+  "name":"core-admin-edit"}, {
+  "role":["user"],
+  "name":"core-admin-read"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-read",
+  "role":null}] applies to request [/admin/cores]
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-read",
+  "role":null}] is a predefined perm
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@3e1fc022] is associated with predefined perm [collection-admin-read]? false
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] applies to request [/admin/cores]
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] is a predefined perm
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@3e1fc022] is associated with predefined perm [collection-admin-edit]? false
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":["su"],
+  "name":"core-admin-edit"}] applies to request [/admin/cores]
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":["su"],
+  "name":"core-admin-edit"}] is a predefined perm
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@3e1fc022] is associated with predefined perm [core-admin-edit]? true
+5808605 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":["su"],
+  "name":"core-admin-edit"}] to govern resource [/admin/cores]
+5808605 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "role":["su"],
+  "name":"core-admin-edit"}] has role, but request principal cannot be identified; forbidding access
+5808605 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/cores] of type: [ADMIN], associated with collections [null]
+5808605 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing an ADMIN request, checking admin permissions
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}, {
+  "role":["su"],
+  "name":"core-admin-edit"}, {
+  "role":["user"],
+  "name":"core-admin-read"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808605 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}, {
+  "role":["su"],
+  "name":"core-admin-edit"}, {
+  "role":["user"],
+  "name":"core-admin-read"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-read",
+  "role":null}] applies to request [/admin/cores]
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-read",
+  "role":null}] is a predefined perm
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@6e97fdb3] is associated with predefined perm [collection-admin-read]? false
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] applies to request [/admin/cores]
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] is a predefined perm
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@6e97fdb3] is associated with predefined perm [collection-admin-edit]? false
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":["su"],
+  "name":"core-admin-edit"}] applies to request [/admin/cores]
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":["su"],
+  "name":"core-admin-edit"}] is a predefined perm
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@6e97fdb3] is associated with predefined perm [core-admin-edit]? true
+5808606 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":["su"],
+  "name":"core-admin-edit"}] to govern resource [/admin/cores]
+5808606 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "role":["su"],
+  "name":"core-admin-edit"}, The principal PrincipalWithUserRoles{username='joe', roles=[user]} does not have the right role 
+5808606 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/cores] of type: [ADMIN], associated with collections [null]
+5808606 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing an ADMIN request, checking admin permissions
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}, {
+  "role":["su"],
+  "name":"core-admin-edit"}, {
+  "role":["user"],
+  "name":"core-admin-read"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}, {
+  "role":["su"],
+  "name":"core-admin-edit"}, {
+  "role":["user"],
+  "name":"core-admin-read"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-read",
+  "role":null}] applies to request [/admin/cores]
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-read",
+  "role":null}] is a predefined perm
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@64206043] is associated with predefined perm [collection-admin-read]? false
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] applies to request [/admin/cores]
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] is a predefined perm
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@64206043] is associated with predefined perm [collection-admin-edit]? false
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":["su"],
+  "name":"core-admin-edit"}] applies to request [/admin/cores]
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":["su"],
+  "name":"core-admin-edit"}] is a predefined perm
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@64206043] is associated with predefined perm [core-admin-edit]? false
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":["user"],
+  "name":"core-admin-read"}] applies to request [/admin/cores]
+5808606 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":["user"],
+  "name":"core-admin-read"}] is a predefined perm
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@64206043] is associated with predefined perm [core-admin-read]? true
+5808607 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":["user"],
+  "name":"core-admin-read"}] to govern resource [/admin/cores]
+5808607 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "role":["user"],
+  "name":"core-admin-read"}] allows access to role [user]; permitting access
+5808607 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/cores] of type: [ADMIN], associated with collections [null]
+5808607 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing an ADMIN request, checking admin permissions
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}, {
+  "role":["su"],
+  "name":"core-admin-edit"}, {
+  "role":["user"],
+  "name":"core-admin-read"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}, {
+  "role":["su"],
+  "name":"core-admin-edit"}, {
+  "role":["user"],
+  "name":"core-admin-read"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-read",
+  "role":null}] applies to request [/admin/cores]
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-read",
+  "role":null}] is a predefined perm
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@4482ec7] is associated with predefined perm [collection-admin-read]? false
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] applies to request [/admin/cores]
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] is a predefined perm
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@4482ec7] is associated with predefined perm [collection-admin-edit]? false
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":["su"],
+  "name":"core-admin-edit"}] applies to request [/admin/cores]
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":["su"],
+  "name":"core-admin-edit"}] is a predefined perm
+5808607 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CoreAdminHandler@4482ec7] is associated with predefined perm [core-admin-edit]? true
+5808607 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":["su"],
+  "name":"core-admin-edit"}] to govern resource [/admin/cores]
+5808607 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "role":["su"],
+  "name":"core-admin-edit"}] allows access to role [su]; permitting access
+5808607 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCoreAdminPermissions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCoreAdminPermissions
+5808614 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBackfilledIdsAreDeterministicAndUnique-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBackfilledIdsAreDeterministicAndUnique
+5808614 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBackfilledIdsAreDeterministicAndUnique-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBackfilledIdsAreDeterministicAndUnique
+5808621 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard
+5808621 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/update] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808621 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808621 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["*"],
+  "name":"all"}]]
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["*"],
+  "name":"all"}]]
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/update]
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.UpdateRequestHandler@679b254e] is associated with predefined perm [schema-edit]? false
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/update]
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.UpdateRequestHandler@679b254e] is associated with predefined perm [read]? false
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":["*"],
+  "name":"all"}] applies to request [/update]
+5808621 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":["*"],
+  "name":"all"}] is a predefined perm
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase 'ALL' perm applies to all requests; perm applies.
+5808622 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":["*"],
+  "name":"all"}] to govern resource [/update]
+5808622 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "role":["*"],
+  "name":"all"}] allows all roles; permitting access
+5808622 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/info/properties] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808622 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808622 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["*"],
+  "name":"all"}]]
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["*"],
+  "name":"all"}]]
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/admin/info/properties]
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.PropertiesRequestHandler@6e5bda7] is associated with predefined perm [schema-edit]? false
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/admin/info/properties]
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.PropertiesRequestHandler@6e5bda7] is associated with predefined perm [read]? false
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":["*"],
+  "name":"all"}] applies to request [/admin/info/properties]
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":["*"],
+  "name":"all"}] is a predefined perm
+5808622 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase 'ALL' perm applies to all requests; perm applies.
+5808622 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":["*"],
+  "name":"all"}] to govern resource [/admin/info/properties]
+5808622 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "role":["*"],
+  "name":"all"}] allows all roles; permitting access
+5808622 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAllPermissionAllowsActionsWhenAssociatedRoleIsWildcard
+5808629 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testEditRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testEditRules
+5808629 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testEditRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testEditRules
+5808636 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testIdsSurviveRenumbering-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testIdsSurviveRenumbering
+5808636 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testIdsSurviveRenumbering-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testIdsSurviveRenumbering
+5808643 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCustomRules
+5808643 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/update] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808643 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808643 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808643 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808643 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"update",
+  "role":[
+    "admin_role",
+    "update_role"]}, {
+  "name":"read",
+  "role":[
+    "admin_role",
+    "update_role",
+    "read_role"]}]]
+5808643 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"update",
+  "role":[
+    "admin_role",
+    "update_role"]}, {
+  "name":"read",
+  "role":[
+    "admin_role",
+    "update_role",
+    "read_role"]}]]
+5808643 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"update",
+  "role":[
+    "admin_role",
+    "update_role"]}] applies to request [/update]
+5808644 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"update",
+  "role":[
+    "admin_role",
+    "update_role"]}] is a predefined perm
+5808644 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.UpdateRequestHandler@186e9056] is associated with predefined perm [update]? true
+5808644 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"update",
+  "role":[
+    "admin_role",
+    "update_role"]}] to govern resource [/update]
+5808644 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "name":"update",
+  "role":[
+    "admin_role",
+    "update_role"]}, The principal SimplePrincipal[name=solr] does not have the right role 
+5808644 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testCustomRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCustomRules
+5808650 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReadModifyWriteKeepsId-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testReadModifyWriteKeepsId
+5808651 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReadModifyWriteKeepsId-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testReadModifyWriteKeepsId
+5808657 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAllPermissionDeniesActionsWhenUserIsNotCorrectRole
+5808658 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/update] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808658 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808658 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["admin"],
+  "name":"all"}]]
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["admin"],
+  "name":"all"}]]
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/update]
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.UpdateRequestHandler@44e5da75] is associated with predefined perm [schema-edit]? false
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/update]
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.UpdateRequestHandler@44e5da75] is associated with predefined perm [read]? false
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":["admin"],
+  "name":"all"}] applies to request [/update]
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":["admin"],
+  "name":"all"}] is a predefined perm
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase 'ALL' perm applies to all requests; perm applies.
+5808658 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":["admin"],
+  "name":"all"}] to govern resource [/update]
+5808658 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "role":["admin"],
+  "name":"all"}, The principal PrincipalWithUserRoles{username='dev', roles=[dev]} does not have the right role 
+5808658 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/info/properties] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808658 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808658 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["admin"],
+  "name":"all"}]]
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["admin"],
+  "name":"all"}]]
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/admin/info/properties]
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808658 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.PropertiesRequestHandler@11ac51b4] is associated with predefined perm [schema-edit]? false
+5808659 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/admin/info/properties]
+5808659 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808659 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.PropertiesRequestHandler@11ac51b4] is associated with predefined perm [read]? false
+5808659 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":["admin"],
+  "name":"all"}] applies to request [/admin/info/properties]
+5808659 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":["admin"],
+  "name":"all"}] is a predefined perm
+5808659 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase 'ALL' perm applies to all requests; perm applies.
+5808659 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":["admin"],
+  "name":"all"}] to govern resource [/admin/info/properties]
+5808659 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "role":["admin"],
+  "name":"all"}, The principal PrincipalWithUserRoles{username='dev', roles=[dev]} does not have the right role 
+5808659 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionDeniesActionsWhenUserIsNotCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAllPermissionDeniesActionsWhenUserIsNotCorrectRole
+5808666 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testZeroBasedIndexesStillWork-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testZeroBasedIndexesStillWork
+5808666 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testZeroBasedIndexesStillWork-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testZeroBasedIndexesStillWork
+5808673 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testClientCannotSetId-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testClientCannotSetId
+5808673 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testClientCannotSetId-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testClientCannotSetId
+5808679 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBasicPermissions
+5808680 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/update/json/docs] of type: [null], associated with collections [[CollectionRequest(freeforall)]]
+5808680 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [freeforall]
+5808680 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/update/json/docs]
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.UpdateRequestHandler@7c0c7f1d] is associated with predefined perm [schema-edit]? false
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/update/json/docs]
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.UpdateRequestHandler@7c0c7f1d] is associated with predefined perm [read]? false
+5808680 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase No perms configured for the resource /update/json/docs . So allowed to access
+5808680 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/update/json/docs] of type: [null], associated with collections [[CollectionRequest(mycoll)]]
+5808680 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [mycoll]
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/update], Perms: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}] applies to request [/update/json/docs]
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}] is a custom permission
+5808680 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Perm [{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}] matches method and params for request; permission applies
+5808680 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}] to govern resource [/update/json/docs]
+5808680 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}] allows access to role [dev]; permitting access
+5808681 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/update/json/docs] of type: [null], associated with collections [[CollectionRequest(mycoll)]]
+5808681 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [mycoll]
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/update], Perms: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}] applies to request [/update/json/docs]
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}] is a custom permission
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Perm [{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}] matches method and params for request; permission applies
+5808681 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}] to govern resource [/update/json/docs]
+5808681 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}] has role, but request principal cannot be identified; forbidding access
+5808681 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/schema] of type: [null], associated with collections [[CollectionRequest(mycoll)]]
+5808681 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [mycoll]
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/update], Perms: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808681 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/schema]
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.SchemaHandler@5bb1533b] is associated with predefined perm [schema-edit]? true
+5808681 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"schema-edit",
+  "role":"admin"}] to govern resource [/schema]
+5808681 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "name":"schema-edit",
+  "role":"admin"}, The principal SimplePrincipal[name=somebody] does not have the right role 
+5808681 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/schema] of type: [null], associated with collections [[CollectionRequest(mycoll)]]
+5808681 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [mycoll]
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808681 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/update], Perms: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808682 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/schema]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.SchemaHandler@3775180c] is associated with predefined perm [schema-edit]? false
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/schema]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.SchemaHandler@3775180c] is associated with predefined perm [read]? false
+5808682 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase No perms configured for the resource /schema . So allowed to access
+5808682 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/schema/fields] of type: [null], associated with collections [[CollectionRequest(mycoll)]]
+5808682 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [mycoll]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/update], Perms: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808682 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/schema/fields]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.SchemaHandler@7b19b94a] is associated with predefined perm [schema-edit]? false
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/schema/fields]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.SchemaHandler@7b19b94a] is associated with predefined perm [read]? false
+5808682 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase No perms configured for the resource /schema/fields . So allowed to access
+5808682 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/schema] of type: [null], associated with collections [[CollectionRequest(mycoll)]]
+5808682 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [mycoll]
+5808682 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/update], Perms: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808683 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/schema]
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.SchemaHandler@15aa3ded] is associated with predefined perm [schema-edit]? true
+5808683 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"schema-edit",
+  "role":"admin"}] to govern resource [/schema]
+5808683 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "name":"schema-edit",
+  "role":"admin"}, The principal SimplePrincipal[name=somebody] does not have the right role 
+5808683 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/collections] of type: [ADMIN], associated with collections [null]
+5808683 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing an ADMIN request, checking admin permissions
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-read",
+  "role":null}] applies to request [/admin/collections]
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-read",
+  "role":null}] is a predefined perm
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@5ff96a48] is associated with predefined perm [collection-admin-read]? true
+5808683 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"collection-admin-read",
+  "role":null}] to govern resource [/admin/collections]
+5808683 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"collection-admin-read",
+  "role":null}] has no role; permitting access
+5808683 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/collections] of type: [ADMIN], associated with collections [null]
+5808683 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing an ADMIN request, checking admin permissions
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-read",
+  "role":null}] applies to request [/admin/collections]
+5808683 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-read",
+  "role":null}] is a predefined perm
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@4cc55c46] is associated with predefined perm [collection-admin-read]? true
+5808684 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"collection-admin-read",
+  "role":null}] to govern resource [/admin/collections]
+5808684 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"collection-admin-read",
+  "role":null}] has no role; permitting access
+5808684 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/collections] of type: [ADMIN], associated with collections [null]
+5808684 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing an ADMIN request, checking admin permissions
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-read",
+  "role":null}] applies to request [/admin/collections]
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-read",
+  "role":null}] is a predefined perm
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@519f1324] is associated with predefined perm [collection-admin-read]? false
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] applies to request [/admin/collections]
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] is a predefined perm
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@519f1324] is associated with predefined perm [collection-admin-edit]? true
+5808684 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] to govern resource [/admin/collections]
+5808684 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] has role, but request principal cannot be identified; forbidding access
+5808684 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/collections] of type: [ADMIN], associated with collections [null]
+5808684 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing an ADMIN request, checking admin permissions
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-read",
+  "role":null}] applies to request [/admin/collections]
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-read",
+  "role":null}] is a predefined perm
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@55d41b80] is associated with predefined perm [collection-admin-read]? false
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] applies to request [/admin/collections]
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] is a predefined perm
+5808684 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@55d41b80] is associated with predefined perm [collection-admin-edit]? true
+5808684 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] to govern resource [/admin/collections]
+5808684 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] has role, but request principal cannot be identified; forbidding access
+5808685 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/collections] of type: [ADMIN], associated with collections [null]
+5808685 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing an ADMIN request, checking admin permissions
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-read",
+  "role":null}] applies to request [/admin/collections]
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-read",
+  "role":null}] is a predefined perm
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@30342070] is associated with predefined perm [collection-admin-read]? false
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] applies to request [/admin/collections]
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] is a predefined perm
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@30342070] is associated with predefined perm [collection-admin-edit]? true
+5808685 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] to govern resource [/admin/collections]
+5808685 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "name":"collection-admin-edit",
+  "role":"admin"}, The principal SimplePrincipal[name=somebody] does not have the right role 
+5808685 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/collections] of type: [ADMIN], associated with collections [null]
+5808685 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing an ADMIN request, checking admin permissions
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}]]
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-read",
+  "role":null}] applies to request [/admin/collections]
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-read",
+  "role":null}] is a predefined perm
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@1358ca18] is associated with predefined perm [collection-admin-read]? false
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] applies to request [/admin/collections]
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] is a predefined perm
+5808685 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@1358ca18] is associated with predefined perm [collection-admin-edit]? true
+5808685 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] to govern resource [/admin/collections]
+5808685 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] allows access to role [admin]; permitting access
+5808685 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/select] of type: [null], associated with collections [[CollectionRequest(mycoll)]]
+5808685 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [mycoll]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/update], Perms: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808686 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}]]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/select]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.component.SearchHandler@4b46b416] is associated with predefined perm [schema-edit]? false
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/select]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.component.SearchHandler@4b46b416] is associated with predefined perm [read]? true
+5808686 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"read",
+  "role":"dev"}] to govern resource [/select]
+5808686 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "name":"read",
+  "role":"dev"}, The principal PrincipalWithUserRoles{username='joe', roles=[user]} does not have the right role 
+5808686 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/replication] of type: [null], associated with collections [[CollectionRequest(mycoll)]]
+5808686 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [mycoll]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/update], Perms: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808686 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/replication]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.ReplicationHandler@692b223c] is associated with predefined perm [schema-edit]? false
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/replication]
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808686 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.ReplicationHandler@692b223c] is associated with predefined perm [read]? true
+5808686 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"read",
+  "role":"dev"}] to govern resource [/replication]
+5808686 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"read",
+  "role":"dev"}] allows access to role [dev]; permitting access
+5808686 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/replication] of type: [null], associated with collections [[CollectionRequest(mycoll)]]
+5808686 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [mycoll]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/update], Perms: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808687 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/replication]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.ReplicationHandler@a4dc98b] is associated with predefined perm [schema-edit]? false
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/replication]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.ReplicationHandler@a4dc98b] is associated with predefined perm [read]? true
+5808687 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"read",
+  "role":"dev"}] to govern resource [/replication]
+5808687 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "name":"read",
+  "role":"dev"}, The principal PrincipalWithUserRoles{username='cio', roles=[su]} does not have the right role 
+5808687 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/replication] of type: [null], associated with collections [[CollectionRequest(mycoll)]]
+5808687 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [mycoll]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/update], Perms: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808687 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/replication]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.ReplicationHandler@6d764d0e] is associated with predefined perm [schema-edit]? false
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/replication]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.ReplicationHandler@6d764d0e] is associated with predefined perm [read]? false
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":["su"],
+  "name":"all"}] applies to request [/replication]
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":["su"],
+  "name":"all"}] is a predefined perm
+5808687 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase 'ALL' perm applies to all requests; perm applies.
+5808687 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":["su"],
+  "name":"all"}] to govern resource [/replication]
+5808687 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase This resource is configured to have a permission {
+  "role":["su"],
+  "name":"all"}, The principal PrincipalWithUserRoles{username='tim', roles=[dev, admin]} does not have the right role 
+5808687 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/collections] of type: [ADMIN], associated with collections [null]
+5808688 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing an ADMIN request, checking admin permissions
+5808688 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808688 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808688 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"collection-admin-read",
+  "role":null}, {
+  "name":"collection-admin-edit",
+  "role":"admin"}, {
+  "role":["su"],
+  "name":"all"}]]
+5808688 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-read",
+  "role":null}] applies to request [/admin/collections]
+5808688 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-read",
+  "role":null}] is a predefined perm
+5808688 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@641f2e9f] is associated with predefined perm [collection-admin-read]? false
+5808688 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] applies to request [/admin/collections]
+5808688 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] is a predefined perm
+5808688 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.CollectionsHandler@641f2e9f] is associated with predefined perm [collection-admin-edit]? true
+5808688 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] to govern resource [/admin/collections]
+5808688 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "name":"collection-admin-edit",
+  "role":"admin"}] allows access to role [admin]; permitting access
+5808688 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testBasicPermissions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBasicPermissions
+5808695 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testDeleteByIdTwiceRemovesOnlyThatPermission-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDeleteByIdTwiceRemovesOnlyThatPermission
+5808695 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testDeleteByIdTwiceRemovesOnlyThatPermission-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDeleteByIdTwiceRemovesOnlyThatPermission
+5808701 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAllPermissionAllowsActionsWhenUserHasCorrectRole
+5808702 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/update] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808702 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808702 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}]]
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}]]
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/update]
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.UpdateRequestHandler@280731e8] is associated with predefined perm [schema-edit]? false
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/update]
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.UpdateRequestHandler@280731e8] is associated with predefined perm [read]? false
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}] applies to request [/update]
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}] is a predefined perm
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase 'ALL' perm applies to all requests; perm applies.
+5808702 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}] to govern resource [/update]
+5808702 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}] allows access to role [dev]; permitting access
+5808702 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/admin/info/properties] of type: [UNKNOWN], associated with collections [[CollectionRequest(go)]]
+5808702 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [go]
+5808702 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}]]
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808702 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}]]
+5808703 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/admin/info/properties]
+5808703 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808703 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.PropertiesRequestHandler@4eb79e5e] is associated with predefined perm [schema-edit]? false
+5808703 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/admin/info/properties]
+5808703 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808703 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.admin.PropertiesRequestHandler@4eb79e5e] is associated with predefined perm [read]? false
+5808703 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}] applies to request [/admin/info/properties]
+5808703 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}] is a predefined perm
+5808703 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase 'ALL' perm applies to all requests; perm applies.
+5808703 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}] to govern resource [/admin/info/properties]
+5808703 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "role":[
+    "dev",
+    "admin"],
+  "name":"all"}] allows access to role [dev]; permitting access
+5808703 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testAllPermissionAllowsActionsWhenUserHasCorrectRole-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAllPermissionAllowsActionsWhenUserHasCorrectRole
+5808710 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testReplicationBackupAllowedWithUpdatePerm
+5808710 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Attempting to authorize request to [/replication] of type: [null], associated with collections [[CollectionRequest(mycoll)]]
+5808710 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to specific collection [mycoll]
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/update], Perms: [[{
+  "name":"mycoll_update",
+  "collection":"mycoll",
+  "path":"/update/*",
+  "role":[
+    "dev",
+    "admin"]}]]
+5808710 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Authorizing collection-aware request, checking perms applicable to all (*) collections
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with collection
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [null], Perms: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["admin"],
+  "name":"update"}]]
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Path: [/foo], Perms: [[{
+  "name":"freeforall",
+  "path":"/foo",
+  "role":"*"}]]
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Following perms are associated with this collection and path: [[{
+  "name":"schema-edit",
+  "role":"admin"}, {
+  "name":"read",
+  "role":"dev"}, {
+  "role":["admin"],
+  "name":"update"}]]
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"schema-edit",
+  "role":"admin"}] applies to request [/replication]
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"schema-edit",
+  "role":"admin"}] is a predefined perm
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.ReplicationHandler@798d200a] is associated with predefined perm [schema-edit]? false
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "name":"read",
+  "role":"dev"}] applies to request [/replication]
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "name":"read",
+  "role":"dev"}] is a predefined perm
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.ReplicationHandler@798d200a] is associated with predefined perm [read]? false
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Testing whether permission [{
+  "role":["admin"],
+  "name":"update"}] applies to request [/replication]
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Permission [{
+  "role":["admin"],
+  "name":"update"}] is a predefined perm
+5808710 TRACE (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Request handler [org.apache.solr.handler.ReplicationHandler@798d200a] is associated with predefined perm [update]? true
+5808710 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Found perm [{
+  "role":["admin"],
+  "name":"update"}] to govern resource [/replication]
+5808710 DEBUG (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.s.RuleBasedAuthorizationPluginBase Governing permission [{
+  "role":["admin"],
+  "name":"update"}] allows access to role [admin]; permitting access
+5808710 INFO  (TEST-TestExternalRoleRuleBasedAuthorizationPlugin.testReplicationBackupAllowedWithUpdatePerm-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testReplicationBackupAllowedWithUpdatePerm
+5808711 INFO  (SUITE-TestExternalRoleRuleBasedAuthorizationPlugin-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-9028 after muting 0 log messages
+]]></system-err>
+</testsuite>

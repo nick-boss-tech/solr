@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:14:01.467Z" hostname="localhost" time="12.427">
+  <properties/>
+  <testcase name="testFailedDocsAreRecoverableViaErrorHandler" classname="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" time="0.403"/>
+  <testcase name="testGeneralErrorCallbackForNonDocumentError" classname="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" time="0.01"/>
+  <testcase name="testConnectionErrorIncludesUrl" classname="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" time="0.007"/>
+  <testcase name="testConcurrentCollectionUpdate" classname="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" time="5.552"/>
+  <testcase name="testThrowingErrorHandlerDoesNotStopClient" classname="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" time="0.012"/>
+  <testcase name="testConcurrentUpdate" classname="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" time="5.012"/>
+  <testcase name="testCollectionParameters" classname="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" time="0.375"/>
+  <testcase name="testSocketTimeoutOnCommit" classname="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" time="0.008"/>
+  <testcase name="testErrorHandlerWithCustomIdField" classname="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" time="0.009"/>
+  <testcase name="testNaiveLambdaSurvivesNonDocumentError" classname="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" time="0.008"/>
+  <testcase name="testConnectionErrorIsSolrServerExceptionPreservingCause" classname="org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[7291 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+7291 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+7302 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-tmp/org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest_9C9BD6666393E856-001/data-dir-2-001
+7302 WARN  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=1 numCloses=1
+7302 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-2 for ERROR logs matching regex: ignore_exception
+7303 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+7306 WARN  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+7307 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+7312 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+7312 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+7313 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+7314 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+7314 WARN  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@34d79ea1{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@75f53914{STOPPED}}. May not be supported in future releases.
+7315 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-cwd/
+7315 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@34d79ea1{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@75f53914{STARTED}}
+7315 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=38803}
+7315 ERROR (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+7315 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+7315 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0-SNAPSHOT 93ae9643f4f062adf2bb50558c0016d252f44f38 [snapshot build, details omitted]
+7315 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+7316 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+7316 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T04:14:01.525066628Z
+7316 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-tmp/org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest_9C9BD6666393E856-001/tempDir-001 (source: servlet config: solr.solr.home)
+7318 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+7318 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+7326 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+7326 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+7887 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Allowing use of paths: [/workspace/gates/solrj-r6-complete-clone/solr/server/solr]
+7898 WARN  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+7904 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-tmp/org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest_9C9BD6666393E856-001/tempDir-001
+7951 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@34d79ea1{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@75f53914{STARTED}}
+7952 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@2ed1acee{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:38803}
+7952 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Started oejs.Server@65f76937{STARTING}[12.1.14,sto=0] @639ms
+7952 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.SolrJettyTestRule Jetty Assigned Port#38803
+7975 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+8114 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.RestManager Registered ManagedResource impl org.apache.solr.rest.schema.analysis.ManagedWordSetResource for path /schema/analysis/stopwords/english
+8115 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.RestManager Registered ManagedResource impl org.apache.solr.rest.schema.analysis.ManagedSynonymGraphFilterFactory$SynonymManager for path /schema/analysis/synonyms/english
+8115 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.RestManager Added observer of type org.apache.solr.rest.schema.analysis.ManagedStopFilterFactory to existing ManagedResource /schema/analysis/stopwords/english
+8115 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.RestManager Added observer of type org.apache.solr.rest.schema.analysis.ManagedSynonymGraphFilterFactory to existing ManagedResource /schema/analysis/synonyms/english
+8123 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+8130 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/sample_techproducts_configs
+8130 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-tmp/org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest_9C9BD6666393E856-001/tempDir-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-tmp/org.apache.solr.client.solrj.jetty.ConcurrentUpdateJettySolrClientTest_9C9BD6666393E856-001/tempDir-001/collection1/data/]
+8235 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+8235 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+8235 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+8264 WARN  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/sample_techproducts_configs/conf ; switching to use InMemory storage instead.
+8264 WARN  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.ManagedResource No stored data found for /schema/analysis/stopwords/english
+8264 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.ManagedResourceStorage Saved JSON object to path _schema_analysis_stopwords_english.json using InMemoryStorage
+8264 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.s.a.ManagedWordSetResource Loaded 0 words for /schema/analysis/stopwords/english
+8264 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.ManagedResource Notified 2 observers of /schema/analysis/stopwords/english
+8264 WARN  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.ManagedResource No stored data found for /schema/analysis/synonyms/english
+8264 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.s.a.ManagedSynonymGraphFilterFactory Loaded 0 synonym mappings for /schema/analysis/synonyms/english
+8264 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.ManagedResource Notified 2 observers of /schema/analysis/synonyms/english
+8265 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.h.c.SuggestComponent Initializing SuggestComponent
+8265 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.s.s.SolrSuggester init: {name=mySuggester, lookupImpl=FuzzyLookupFactory, dictionaryImpl=DocumentDictionaryFactory, field=cat, weightField=price, suggestAnalyzerFieldType=string, buildOnStartup=false}
+8265 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.s.s.SolrSuggester Dictionary loaded with params: {name=mySuggester, lookupImpl=FuzzyLookupFactory, dictionaryImpl=DocumentDictionaryFactory, field=cat, weightField=price, suggestAnalyzerFieldType=string, buildOnStartup=false}
+8268 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+8269 INFO  (searcherExecutor-42-thread-1-processing-collection1) [ x:collection1] o.a.s.c.S.Request path=null params={q=static+firstSearcher+warming+in+solrconfig.xml&distrib=false&event=firstSearcher} hits=0 status=0 QTime=0
+8269 INFO  (searcherExecutor-42-thread-1-processing-collection1) [ x:collection1] o.a.s.c.QuerySenderListener QuerySenderListener done.
+8269 INFO  (searcherExecutor-42-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+8269 INFO  (searcherExecutor-42-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+8270 INFO  (searcherExecutor-42-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+8286 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testFailedDocsAreRecoverableViaErrorHandler-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFailedDocsAreRecoverableViaErrorHandler
+8668 INFO  (qtp1829970355-56-null-1) [ x:collection1 t:null-1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[good-1 (1884976466170478592)]} 0 98
+8678 INFO  (qtp1829970355-57-null-2) [ x:collection1 t:null-2] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{} 0 1
+8678 ERROR (qtp1829970355-57-null-2) [ x:collection1 t:null-2] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: ERROR: [doc=bad-1] Error adding field 'popularity'='not-an-int' msg=For input string: "not-an-int"
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:296)
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:100)
+	at org.apache.solr.update.AddUpdateCommand.lambda$makeLuceneDocs$0(AddUpdateCommand.java:233)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.tryAdvance(ArrayList.java:1685)
+	at java.base/java.util.stream.StreamSpliterators$WrappingSpliterator.lambda$initPartialTraversalState$0(StreamSpliterators.java:292)
+	at java.base/java.util.stream.StreamSpliterators$AbstractWrappingSpliterator.fillBuffer(StreamSpliterators.java:206)
+	at java.base/java.util.stream.StreamSpliterators$AbstractWrappingSpliterator.doAdvance(StreamSpliterators.java:161)
+	at java.base/java.util.stream.StreamSpliterators$WrappingSpliterator.tryAdvance(StreamSpliterators.java:298)
+	at java.base/java.util.Spliterators$1Adapter.hasNext(Spliterators.java:681)
+	at org.apache.lucene.index.DocumentsWriterPerThread.updateDocuments(DocumentsWriterPerThread.java:269)
+	at org.apache.lucene.index.DocumentsWriter.updateDocuments(DocumentsWriter.java:426)
+	at org.apache.lucene.index.IndexWriter.updateDocuments(IndexWriter.java:1641)
+	at org.apache.lucene.index.IndexWriter.updateDocuments(IndexWriter.java:1617)
+	at org.apache.solr.update.DirectUpdateHandler2.updateDocOrDocValues(DirectUpdateHandler2.java:1252)
+	at org.apache.solr.update.DirectUpdateHandler2.doNormalUpdate(DirectUpdateHandler2.java:557)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc0(DirectUpdateHandler2.java:512)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:441)
+	at org.apache.solr.update.processor.RunUpdateProcessorFactory$RunUpdateProcessor.processAdd(RunUpdateProcessorFactory.java:76)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.doLocalAdd(DistributedUpdateProcessor.java:274)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.doVersionAdd(DistributedUpdateProcessor.java:520)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.lambda$versionAdd$0(DistributedUpdateProcessor.java:361)
+	at org.apache.solr.update.UpdateLocks.runWithLockInternal(UpdateLocks.java:158)
+	at org.apache.solr.update.UpdateLocks.runWithLock(UpdateLocks.java:100)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:346)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.JavabinLoader$1.update(JavabinLoader.java:122)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.readDocs(JavaBinUpdateRequestCodec.java:264)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.readIterator(JavaBinUpdateRequestCodec.java:217)
+	at org.apache.solr.common.util.JavaBinCodec.readObject(JavaBinCodec.java:350)
+	at org.apache.solr.common.util.JavaBinCodec.readVal(JavaBinCodec.java:295)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.readNamedList(JavaBinUpdateRequestCodec.java:203)
+	at org.apache.solr.common.util.JavaBinCodec.readObject(JavaBinCodec.java:315)
+	at org.apache.solr.common.util.JavaBinCodec.readVal(JavaBinCodec.java:295)
+	at org.apache.solr.common.util.JavaBinCodec.unmarshal(JavaBinCodec.java:204)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec$StreamingCodec.unmarshal(JavaBinUpdateRequestCodec.java:185)
+	at org.apache.solr.client.solrj.request.JavaBinUpdateRequestCodec.unmarshal(JavaBinUpdateRequestCodec.java:113)
+	at org.apache.solr.handler.loader.JavabinLoader.parseAndLoadDocs(JavabinLoader.java:134)
+	at org.apache.solr.handler.loader.JavabinLoader.load(JavabinLoader.java:73)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.NumberFormatException: For input string: "not-an-int"
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Integer.parseInt(Integer.java:662)
+	at java.base/java.lang.Integer.parseInt(Integer.java:778)
+	at org.apache.solr.schema.IntPointField.createField(IntPointField.java:162)
+	at org.apache.solr.schema.PointField.createFields(PointField.java:269)
+	at org.apache.solr.update.DocumentBuilder.addField(DocumentBuilder.java:67)
+	at org.apache.solr.update.DocumentBuilder.addOriginalField(DocumentBuilder.java:340)
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:255)
+	... 86 more
+8684 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testFailedDocsAreRecoverableViaErrorHandler-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFailedDocsAreRecoverableViaErrorHandler
+8688 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testGeneralErrorCallbackForNonDocumentError-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testGeneralErrorCallbackForNonDocumentError
+8695 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testGeneralErrorCallbackForNonDocumentError-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testGeneralErrorCallbackForNonDocumentError
+8698 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testConnectionErrorIncludesUrl-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testConnectionErrorIncludesUrl
+8701 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testConnectionErrorIncludesUrl-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testConnectionErrorIncludesUrl
+8705 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testConcurrentCollectionUpdate-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testConcurrentCollectionUpdate
+8909 INFO  (qtp1829970355-55-null-3) [ x:collection1 t:null-3] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884976466295259136)} 0 182
+8973 INFO  (qtp1829970355-57-null-5) [ x:collection1 t:null-5] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[1_0 (1884976466490294272), 0_1 (1884976466512314368), 0_6 (1884976466512314369), 3_7 (1884976466512314370), 0_9 (1884976466512314371), 3_9 (1884976466513362944), 3_10 (1884976466513362945), 3_11 (1884976466513362946), 3_12 (1884976466513362947), 3_13 (1884976466513362948), ... (300 adds)]} 0 60
+8975 INFO  (qtp1829970355-56-null-4) [ x:collection1 t:null-4] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[0_0 (1884976466490294273), 2_0 (1884976466532237315), 3_0 (1884976466532237318), 3_1 (1884976466533285888), 0_2 (1884976466533285890), 3_2 (1884976466533285892), 0_3 (1884976466533285895), 3_3 (1884976466533285897), 0_4 (1884976466533285899), 3_4 (1884976466534334465), ... (200 adds)]} 0 62
+11802 INFO  (searcherExecutor-42-thread-1-processing-collection1) [ x:collection1] o.a.s.c.QuerySenderListener QuerySenderListener done.
+11803 INFO  (searcherExecutor-42-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 2 ms
+14212 INFO  (searcherExecutor-42-thread-1-processing-collection1 null-6) [ x:collection1 t:null-6] o.a.s.c.QuerySenderListener QuerySenderListener done.
+14212 INFO  (searcherExecutor-42-thread-1-processing-collection1 null-6) [ x:collection1 t:null-6] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+14216 INFO  (qtp1829970355-58-null-6) [ x:collection1 t:null-6] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 298
+14222 INFO  (qtp1829970355-59-null-7) [ x:collection1 t:null-7] o.a.s.c.S.Request path=/select params={q=*:*&wt=javabin} hits=500 status=0 QTime=1
+14252 INFO  (qtp1829970355-56-null-8) [ x:collection1 t:null-8] o.a.s.c.S.Request path=/select params={q=*:*&wt=javabin} hits=500 status=0 QTime=2
+14254 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testConcurrentCollectionUpdate-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testConcurrentCollectionUpdate
+14258 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testThrowingErrorHandlerDoesNotStopClient-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testThrowingErrorHandlerDoesNotStopClient
+14265 WARN  (concurrentUpdateScheduler-59-thread-1-processing-null) [] o.a.s.c.s.i.ConcurrentUpdateBaseSolrClient Failed to parse error response from http://127.0.0.1:38803/solr/cuss/foo due to: 
+java.io.EOFException
+	at org.apache.solr.common.util.FastInputStream.readByte(FastInputStream.java:217)
+	at org.apache.solr.common.util.JavaBinCodec._init(JavaBinCodec.java:220)
+	at org.apache.solr.common.util.JavaBinCodec.initRead(JavaBinCodec.java:210)
+	at org.apache.solr.common.util.JavaBinCodec.unmarshal(JavaBinCodec.java:203)
+	at org.apache.solr.client.solrj.response.JavaBinResponseParser.processResponse(JavaBinResponseParser.java:50)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.sendUpdateStream(ConcurrentUpdateBaseSolrClient.java:364)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.run(ConcurrentUpdateBaseSolrClient.java:300)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+14265 ERROR (concurrentUpdateScheduler-59-thread-1-processing-null) [] o.a.s.c.s.i.ConcurrentUpdateBaseSolrClient errorHandler threw while handling a failed update
+java.lang.RuntimeException: handler blew up
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateSolrClientTestBase.lambda$testThrowingErrorHandlerDoesNotStopClient$3(ConcurrentUpdateSolrClientTestBase.java:531)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient.handleError(ConcurrentUpdateBaseSolrClient.java:695)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient.handleError(ConcurrentUpdateBaseSolrClient.java:679)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.sendUpdateStream(ConcurrentUpdateBaseSolrClient.java:373)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.run(ConcurrentUpdateBaseSolrClient.java:300)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+14267 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testThrowingErrorHandlerDoesNotStopClient-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testThrowingErrorHandlerDoesNotStopClient
+14270 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testConcurrentUpdate-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testConcurrentUpdate
+19279 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testConcurrentUpdate-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testConcurrentUpdate
+19283 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testCollectionParameters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCollectionParameters
+19314 INFO  (qtp1829970355-55-null-9) [ x:collection1 t:null-9] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[collection (1884976477369270272)]} 0 26
+19588 INFO  (searcherExecutor-42-thread-1-processing-collection1 null-10) [ x:collection1 t:null-10] o.a.s.c.QuerySenderListener QuerySenderListener done.
+19589 INFO  (searcherExecutor-42-thread-1-processing-collection1 null-10) [ x:collection1 t:null-10] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+19591 INFO  (qtp1829970355-57-null-10) [ x:collection1 t:null-10] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 275
+19645 INFO  (qtp1829970355-56-null-11) [ x:collection1 t:null-11] o.a.s.c.S.Request path=/select params={q=id:collection&wt=javabin} hits=1 status=0 QTime=51
+19652 INFO  (qtp1829970355-55-null-12) [ x:collection1 t:null-12] o.a.s.c.S.Request path=/select params={q=id:collection&wt=javabin} hits=1 status=0 QTime=0
+19654 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testCollectionParameters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCollectionParameters
+19658 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testSocketTimeoutOnCommit-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###Starting testSocketTimeoutOnCommit
+19662 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testSocketTimeoutOnCommit-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###Ending testSocketTimeoutOnCommit
+19666 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testErrorHandlerWithCustomIdField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testErrorHandlerWithCustomIdField
+19671 WARN  (concurrentUpdateScheduler-70-thread-1-processing-null) [] o.a.s.c.s.i.ConcurrentUpdateBaseSolrClient Failed to parse error response from http://127.0.0.1:38803/solr/cuss/foo due to: 
+java.io.EOFException
+	at org.apache.solr.common.util.FastInputStream.readByte(FastInputStream.java:217)
+	at org.apache.solr.common.util.JavaBinCodec._init(JavaBinCodec.java:220)
+	at org.apache.solr.common.util.JavaBinCodec.initRead(JavaBinCodec.java:210)
+	at org.apache.solr.common.util.JavaBinCodec.unmarshal(JavaBinCodec.java:203)
+	at org.apache.solr.client.solrj.response.JavaBinResponseParser.processResponse(JavaBinResponseParser.java:50)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.sendUpdateStream(ConcurrentUpdateBaseSolrClient.java:364)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.run(ConcurrentUpdateBaseSolrClient.java:300)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+19672 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testErrorHandlerWithCustomIdField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testErrorHandlerWithCustomIdField
+19675 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testNaiveLambdaSurvivesNonDocumentError-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testNaiveLambdaSurvivesNonDocumentError
+19678 ERROR (concurrentUpdateScheduler-72-thread-1-processing-null) [] o.a.s.c.s.i.ConcurrentUpdateBaseSolrClient$UpdateErrorHandler update error
+org.apache.solr.client.solrj.SolrServerException: Error from server at http://localhost:1/solr: access denied ("java.net.SocketPermission" "127.0.0.1:1" "connect,resolve")
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.sendUpdateStream(ConcurrentUpdateBaseSolrClient.java:387)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.run(ConcurrentUpdateBaseSolrClient.java:300)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.security.AccessControlException: access denied ("java.net.SocketPermission" "127.0.0.1:1" "connect,resolve")
+	at java.base/java.security.AccessControlContext.checkPermission(AccessControlContext.java:488)
+	at java.base/java.security.AccessController.checkPermission(AccessController.java:1071)
+	at java.base/java.lang.SecurityManager.checkPermission(SecurityManager.java:411)
+	at java.base/java.lang.SecurityManager.checkConnect(SecurityManager.java:905)
+	at java.base/sun.nio.ch.SocketChannelImpl.checkRemote(SocketChannelImpl.java:846)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1216)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	... 4 more
+19679 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testNaiveLambdaSurvivesNonDocumentError-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testNaiveLambdaSurvivesNonDocumentError
+19682 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testConnectionErrorIsSolrServerExceptionPreservingCause-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testConnectionErrorIsSolrServerExceptionPreservingCause
+19685 INFO  (TEST-ConcurrentUpdateJettySolrClientTest.testConnectionErrorIsSolrServerExceptionPreservingCause-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testConnectionErrorIsSolrServerExceptionPreservingCause
+19686 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-2 after muting 0 log messages
+19686 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Stopped oejs.Server@65f76937{STOPPING}[12.1.14,sto=0]
+19687 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@2ed1acee{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+19687 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=2129836432
+19687 INFO  (coreCloseExecutor-76-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@18d30eff collection1
+19688 INFO  (coreCloseExecutor-76-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Dec 19, 2026 6:14:13 ǁGOAGAS io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+19713 INFO  (SUITE-ConcurrentUpdateJettySolrClientTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@34d79ea1{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-jetty/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@75f53914{STOPPED}}
+]]></system-err>
+</testsuite>

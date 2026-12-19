@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.update.TestUpdate" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:31:14.363Z" hostname="localhost" time="1.256">
+  <properties/>
+  <testcase name="testUpdatableDocs" classname="org.apache.solr.update.TestUpdate" time="0.287"/>
+  <testcase name="testUpdateLogThrowsForUnknownTypes" classname="org.apache.solr.update.TestUpdate" time="0.014"/>
+  <testcase name="testAddDocLargeFieldThrowsSolrExceptionWrappedIllegalArgumentException" classname="org.apache.solr.update.TestUpdate" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[6094880 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+6094880 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+6094890 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.TestUpdate_9C9BD6666393E856-001/data-dir-604-001
+6094890 WARN  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=1 numCloses=1
+6094890 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-9063 for ERROR logs matching regex: ignore_exception
+6094890 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+6094892 WARN  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+6094892 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (true) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+6094892 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+6094900 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+6094976 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema test/1.6 with uniqueid field id
+6095028 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+6095028 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+6095508 WARN  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+6095520 INFO  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+6095598 INFO  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.6 with uniqueid field id
+6095647 INFO  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+6095648 INFO  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.TestUpdate_9C9BD6666393E856-001/data-dir-604-001/]
+6095648 INFO  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=44, maxMergedSegmentMB=79.90778541564941, floorSegmentMB=1.9610233306884766, forceMergeDeletesPctAllowed=14.561256531660172, segmentsPerTier=21.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.8768930871660817, deletesPctAllowed=26.891478588434126, targetSearchConcurrency=17
+6095650 WARN  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.c.RequestHandlers INVALID paramSet a in requestHandler {type = requestHandler,name = /dump,class = DumpRequestHandler,attributes = {initParams=a, name=/dump, class=DumpRequestHandler},args = {defaults={a=A, b=B}}}
+6095707 INFO  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+6095707 INFO  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+6095707 INFO  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+6095719 INFO  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=44, maxMergedSegmentMB=30.038704872131348, floorSegmentMB=0.8012256622314453, forceMergeDeletesPctAllowed=27.02305129157526, segmentsPerTier=44.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=23.87396975369336, targetSearchConcurrency=15
+6095720 WARN  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+6095720 INFO  (coreLoadExecutor-48478-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+6095721 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095797 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+6095804 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testUpdatableDocs
+6095804 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+6095804 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+6095811 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548826247168)]} 0 6
+6095812 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548833587200)]} 0 0
+6095812 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548833587201)]} 0 0
+6095813 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,*_i,*_is,copyfield_*&wt=xml} status=0 QTime=0
+6095813 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548834635776)]} 0 0
+6095813 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,*_i,*_is&wt=xml} status=0 QTime=0
+6095821 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095821 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+6095822 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&fl=id,*_i,*_is,copyfield_*&wt=xml} hits=1 status=0 QTime=0
+6095823 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {} 0 0
+6095824 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {} 0 0
+6095825 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548846170112)]} 0 0
+6095825 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548847218688)]} 0 0
+6095825 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,*_i,*_is&wt=xml} status=0 QTime=0
+6095826 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548847218689)]} 0 0
+6095826 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,*_i,*_is&wt=xml} status=0 QTime=0
+6095826 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548848267264)]} 0 0
+6095827 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,*_i,*_is&wt=xml} status=0 QTime=0
+6095827 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {delete=[1 (-1884977548849315840)]} 0 0
+6095827 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {} 0 0
+6095828 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548849315841)]} 0 0
+6095828 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6095828 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548850364416)]} 0 0
+6095829 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548850364417)]} 0 0
+6095829 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6095829 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548851412992)]} 0 0
+6095830 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6095830 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548852461568)]} 0 0
+6095830 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6095831 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548853510144)]} 0 0
+6095831 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6095831 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-9064 for ERROR logs matching regex: Invalid update of id field
+6095832 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {} 0 0
+6095832 ERROR (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Updating unique key, version or route field is not allowed: id={set=1}
+	at org.apache.solr.update.processor.AtomicUpdateDocumentMerger.computeInPlaceUpdatableFields(AtomicUpdateDocumentMerger.java:261)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.getUpdatedDocument(DistributedUpdateProcessor.java:735)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.doVersionAdd(DistributedUpdateProcessor.java:394)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.lambda$versionAdd$0(DistributedUpdateProcessor.java:361)
+	at org.apache.solr.update.UpdateLocks.runWithLockInternal(UpdateLocks.java:158)
+	at org.apache.solr.update.UpdateLocks.runWithLock(UpdateLocks.java:100)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:346)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.JsonLoader$SingleThreadedJsonLoader.handleAdds(JsonLoader.java:561)
+	at org.apache.solr.handler.loader.JsonLoader$SingleThreadedJsonLoader.processUpdate(JsonLoader.java:188)
+	at org.apache.solr.handler.loader.JsonLoader$SingleThreadedJsonLoader.load(JsonLoader.java:156)
+	at org.apache.solr.handler.loader.JsonLoader.load(JsonLoader.java:87)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.SolrTestCaseJ4.updateJ(SolrTestCaseJ4.java:1347)
+	at org.apache.solr.SolrTestCaseJ4.addAndGetVersion(SolrTestCaseJ4.java:1556)
+	at org.apache.solr.update.TestUpdate.lambda$doUpdateTest$5(TestUpdate.java:243)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.update.TestUpdate.doUpdateTest(TestUpdate.java:240)
+	at org.apache.solr.update.TestUpdate.testUpdatableDocs(TestUpdate.java:39)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+6095833 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-9064 after muting 0 log messages
+6095833 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6095841 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095844 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+6095845 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:1&fl=id&wt=xml} hits=1 status=0 QTime=0
+6095845 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+6095845 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+6095847 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095847 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1
+6095854 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548870287360)]} 0 6
+6095857 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095860 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+6095866 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548884967424)]} 0 6
+6095871 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095874 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+6095881 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548899647488)]} 0 6
+6095886 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095889 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+6095890 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,*_i,*_is,copyfield_*&wt=xml} status=0 QTime=0
+6095897 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548915376128)]} 0 6
+6095901 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095904 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+6095904 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,*_i,*_is&wt=xml} status=0 QTime=0
+6095904 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 0
+6095905 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&fl=id,*_i,*_is,copyfield_*&wt=xml} hits=1 status=0 QTime=0
+6095905 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {} 0 0
+6095906 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {} 0 0
+6095912 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548932153344)]} 0 6
+6095917 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095919 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+6095927 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548946833408)]} 0 6
+6095931 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095933 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+6095934 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,*_i,*_is&wt=xml} status=0 QTime=0
+6095940 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548961513472)]} 0 6
+6095944 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095947 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+6095947 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,*_i,*_is&wt=xml} status=0 QTime=0
+6095954 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977548976193536)]} 0 6
+6095958 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095961 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+6095961 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,*_i,*_is&wt=xml} status=0 QTime=0
+6095967 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {delete=[1 (-1884977548989825024)]} 0 5
+6095969 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095971 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+6095972 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {} 0 0
+6095978 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977549001359360)]} 0 5
+6095981 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6095988 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+6095989 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6095995 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977549019185152)]} 0 6
+6095999 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6096006 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+6096013 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977549038059520)]} 0 6
+6096017 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6096024 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+6096024 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6096031 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977549056933888)]} 0 6
+6096035 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6096042 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+6096043 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6096050 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977549075808256)]} 0 6
+6096053 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6096061 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+6096062 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6096068 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1 (1884977549095731200)]} 0 6
+6096072 INFO  (searcherExecutor-48480-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6096080 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+6096081 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6096081 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-9065 for ERROR logs matching regex: Invalid update of id field
+6096082 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {} 0 0
+6096082 ERROR (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Updating unique key, version or route field is not allowed: id={set=1}
+	at org.apache.solr.update.processor.AtomicUpdateDocumentMerger.computeInPlaceUpdatableFields(AtomicUpdateDocumentMerger.java:261)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.getUpdatedDocument(DistributedUpdateProcessor.java:735)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.doVersionAdd(DistributedUpdateProcessor.java:394)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.lambda$versionAdd$0(DistributedUpdateProcessor.java:361)
+	at org.apache.solr.update.UpdateLocks.runWithLockInternal(UpdateLocks.java:158)
+	at org.apache.solr.update.UpdateLocks.runWithLock(UpdateLocks.java:100)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:346)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.JsonLoader$SingleThreadedJsonLoader.handleAdds(JsonLoader.java:561)
+	at org.apache.solr.handler.loader.JsonLoader$SingleThreadedJsonLoader.processUpdate(JsonLoader.java:188)
+	at org.apache.solr.handler.loader.JsonLoader$SingleThreadedJsonLoader.load(JsonLoader.java:156)
+	at org.apache.solr.handler.loader.JsonLoader.load(JsonLoader.java:87)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.SolrTestCaseJ4.updateJ(SolrTestCaseJ4.java:1347)
+	at org.apache.solr.SolrTestCaseJ4.addAndGetVersion(SolrTestCaseJ4.java:1556)
+	at org.apache.solr.update.TestUpdate.lambda$doUpdateTest$5(TestUpdate.java:243)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.update.TestUpdate.doUpdateTest(TestUpdate.java:240)
+	at org.apache.solr.update.TestUpdate.testUpdatableDocs(TestUpdate.java:42)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+6096082 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-9065 after muting 0 log messages
+6096083 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 0
+6096083 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=1&fl=id,val*&wt=xml} status=0 QTime=0
+6096083 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 0
+6096084 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:1&fl=id&wt=xml} hits=1 status=0 QTime=0
+6096084 INFO  (TEST-TestUpdate.testUpdatableDocs-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testUpdatableDocs
+6096091 INFO  (TEST-TestUpdate.testUpdateLogThrowsForUnknownTypes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testUpdateLogThrowsForUnknownTypes
+6096098 INFO  (TEST-TestUpdate.testUpdateLogThrowsForUnknownTypes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testUpdateLogThrowsForUnknownTypes
+6096105 INFO  (TEST-TestUpdate.testAddDocLargeFieldThrowsSolrExceptionWrappedIllegalArgumentException-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAddDocLargeFieldThrowsSolrExceptionWrappedIllegalArgumentException
+6096106 INFO  (TEST-TestUpdate.testAddDocLargeFieldThrowsSolrExceptionWrappedIllegalArgumentException-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAddDocLargeFieldThrowsSolrExceptionWrappedIllegalArgumentException
+6096106 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+6096106 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=742212332
+6096106 INFO  (coreCloseExecutor-48486-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@eabdd5a collection1
+6096107 INFO  (coreCloseExecutor-48486-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close() .
+ŋ12 19, 2026 4:31:15 CƐƐ́NKO io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+6096130 INFO  (SUITE-TestUpdate-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-9063 after muting 0 log messages
+]]></system-err>
+</testsuite>

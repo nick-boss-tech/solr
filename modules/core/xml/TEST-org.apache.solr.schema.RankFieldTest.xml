@@ -1,0 +1,866 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.schema.RankFieldTest" tests="13" skipped="1" failures="0" errors="0" timestamp="2026-12-19T04:01:58.705Z" hostname="localhost" time="2.375">
+  <properties/>
+  <testcase name="testSortFails" classname="org.apache.solr.schema.RankFieldTest" time="0.197"/>
+  <testcase name="testBasic" classname="org.apache.solr.schema.RankFieldTest" time="0.045"/>
+  <testcase name="testBadFormat" classname="org.apache.solr.schema.RankFieldTest" time="0.039"/>
+  <testcase name="testTermQuery" classname="org.apache.solr.schema.RankFieldTest" time="0.191"/>
+  <testcase name="testInternalFieldName" classname="org.apache.solr.schema.RankFieldTest" time="0.047"/>
+  <testcase name="testAddRandom" classname="org.apache.solr.schema.RankFieldTest" time="0.186"/>
+  <testcase name="testBasicAdd" classname="org.apache.solr.schema.RankFieldTest" time="0.21"/>
+  <testcase name="testScoreChanges" classname="org.apache.solr.schema.RankFieldTest" time="0.22"/>
+  <testcase name="testResponseQuery" classname="org.apache.solr.schema.RankFieldTest" time="0.202"/>
+  <testcase name="testSkipEmpty" classname="org.apache.solr.schema.RankFieldTest" time="0.064"/>
+  <testcase name="testMultipleRankFields" classname="org.apache.solr.schema.RankFieldTest" time="0.215"/>
+  <testcase name="testFacetFails" classname="org.apache.solr.schema.RankFieldTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="testRankQParserQuery" classname="org.apache.solr.schema.RankFieldTest" time="0.2"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[4339228 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+4339228 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+4339237 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.RankFieldTest_9C9BD6666393E856-001/data-dir-317-001
+4339237 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=5 numCloses=5
+4339237 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-8252 for ERROR logs matching regex: ignore_exception
+4339238 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=false
+4339240 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+4339240 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+4339240 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+4339249 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+4339274 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema no uniqueKey specified in schema.
+4339274 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema rank_fields/1.7 with uniqueid field null
+4339276 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+4339277 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+4339538 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@7cb9ffa8[provider=null,keyStore=null,trustStore=null]
+4339539 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@7cb9ffa8[provider=null,keyStore=null,trustStore=null]
+4339540 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@75d4f4c[provider=null,keyStore=null,trustStore=null]
+4339540 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@75d4f4c[provider=null,keyStore=null,trustStore=null]
+4339542 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@cf7c66[provider=null,keyStore=null,trustStore=null]
+4339542 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@cf7c66[provider=null,keyStore=null,trustStore=null]
+4339543 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@63ca55f9[provider=null,keyStore=null,trustStore=null]
+4339543 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@63ca55f9[provider=null,keyStore=null,trustStore=null]
+4339544 WARN  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+4339556 INFO  (coreLoadExecutor-34949-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+4339577 WARN  (coreLoadExecutor-34949-thread-1) [ x:collection1] o.a.s.s.IndexSchema no uniqueKey specified in schema.
+4339578 INFO  (coreLoadExecutor-34949-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema rank_fields/1.7 with uniqueid field null
+4339578 INFO  (coreLoadExecutor-34949-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+4339578 INFO  (coreLoadExecutor-34949-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.RankFieldTest_9C9BD6666393E856-001/data-dir-317-001/]
+4339596 INFO  (coreLoadExecutor-34949-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=28, maxMergedSegmentMB=82.2211742401123, floorSegmentMB=0.5166645050048828, forceMergeDeletesPctAllowed=20.835866966814642, segmentsPerTier=46.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5443540575734818, deletesPctAllowed=29.26625266565526, targetSearchConcurrency=9
+4339674 INFO  (coreLoadExecutor-34949-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+4339674 INFO  (coreLoadExecutor-34949-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+4339675 INFO  (coreLoadExecutor-34949-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=32, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.6632433041688872]
+4339680 WARN  (coreLoadExecutor-34949-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+4339680 INFO  (coreLoadExecutor-34949-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+4339680 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4339750 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+4339756 INFO  (TEST-RankFieldTest.testSortFails-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4339757 INFO  (TEST-RankFieldTest.testSortFails-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+4339780 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4339780 INFO  (TEST-RankFieldTest.testSortFails-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 23
+4339781 INFO  (TEST-RankFieldTest.testSortFails-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSortFails
+4339808 INFO  (TEST-RankFieldTest.testSortFails-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 26
+4339945 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4339945 INFO  (TEST-RankFieldTest.testSortFails-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 136
+4339945 INFO  (TEST-RankFieldTest.testSortFails-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-8253 for ERROR logs matching regex: .
+4339946 INFO  (TEST-RankFieldTest.testSortFails-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:testSortFails&sort=rank_1+desc&wt=xml} status=400 QTime=1
+4339947 INFO  (TEST-RankFieldTest.testSortFails-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-8253 after muting 1 log messages
+4339947 INFO  (TEST-RankFieldTest.testSortFails-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSortFails
+4339954 INFO  (TEST-RankFieldTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4339954 INFO  (TEST-RankFieldTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+4339978 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4339991 INFO  (TEST-RankFieldTest.testBasic-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 37
+4339991 INFO  (TEST-RankFieldTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBasic
+4339992 INFO  (TEST-RankFieldTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBasic
+4339998 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4339998 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+4340021 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4340021 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 22
+4340021 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBadFormat
+4340021 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [] o.a.s.u.LogListener Creating LogListener-ERROR-6 for log messages from: org.apache.solr.handler.RequestHandlerBase
+4340022 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+4340023 ERROR (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: ERROR: Error adding field 'rank_1'='foo' msg=Error while creating field 'rank_1' from value 'foo'. Expecting float.
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:284)
+	at org.apache.solr.update.AddUpdateCommand.makeLuceneDocs(AddUpdateCommand.java:213)
+	at org.apache.solr.update.DirectUpdateHandler2.allowDuplicateUpdate(DirectUpdateHandler2.java:544)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc0(DirectUpdateHandler2.java:515)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:441)
+	at org.apache.solr.update.processor.RunUpdateProcessorFactory$RunUpdateProcessor.processAdd(RunUpdateProcessorFactory.java:76)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:292)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:781)
+	at org.apache.solr.schema.RankFieldTest.testBadFormat(RankFieldTest.java:65)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.common.SolrException: Error while creating field 'rank_1' from value 'foo'. Expecting float.
+	at org.apache.solr.schema.RankField.createField(RankField.java:112)
+	at org.apache.solr.schema.FieldType.createField(FieldType.java:353)
+	at org.apache.solr.schema.FieldType.createFields(FieldType.java:380)
+	at org.apache.solr.update.DocumentBuilder.addField(DocumentBuilder.java:67)
+	at org.apache.solr.update.DocumentBuilder.addOriginalField(DocumentBuilder.java:340)
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:255)
+	... 68 more
+Caused by: java.lang.NumberFormatException: For input string: "foo"
+	at java.base/jdk.internal.math.FloatingDecimal.readJavaFormatString(FloatingDecimal.java:2054)
+	at java.base/jdk.internal.math.FloatingDecimal.parseFloat(FloatingDecimal.java:122)
+	at java.base/java.lang.Float.parseFloat(Float.java:556)
+	at org.apache.solr.schema.RankField.createField(RankField.java:110)
+	... 73 more
+4340023 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+4340023 ERROR (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: ERROR: Error adding field 'rank_1'='1.2.3' msg=Error while creating field 'rank_1' from value '1.2.3'. Expecting float.
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:284)
+	at org.apache.solr.update.AddUpdateCommand.makeLuceneDocs(AddUpdateCommand.java:213)
+	at org.apache.solr.update.DirectUpdateHandler2.allowDuplicateUpdate(DirectUpdateHandler2.java:544)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc0(DirectUpdateHandler2.java:515)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:441)
+	at org.apache.solr.update.processor.RunUpdateProcessorFactory$RunUpdateProcessor.processAdd(RunUpdateProcessorFactory.java:76)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:292)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:781)
+	at org.apache.solr.schema.RankFieldTest.testBadFormat(RankFieldTest.java:67)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.common.SolrException: Error while creating field 'rank_1' from value '1.2.3'. Expecting float.
+	at org.apache.solr.schema.RankField.createField(RankField.java:112)
+	at org.apache.solr.schema.FieldType.createField(FieldType.java:353)
+	at org.apache.solr.schema.FieldType.createFields(FieldType.java:380)
+	at org.apache.solr.update.DocumentBuilder.addField(DocumentBuilder.java:67)
+	at org.apache.solr.update.DocumentBuilder.addOriginalField(DocumentBuilder.java:340)
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:255)
+	... 68 more
+Caused by: java.lang.NumberFormatException: multiple points
+	at java.base/jdk.internal.math.FloatingDecimal.readJavaFormatString(FloatingDecimal.java:1914)
+	at java.base/jdk.internal.math.FloatingDecimal.parseFloat(FloatingDecimal.java:122)
+	at java.base/java.lang.Float.parseFloat(Float.java:556)
+	at org.apache.solr.schema.RankField.createField(RankField.java:110)
+	... 73 more
+4340024 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [] o.a.s.u.LogListener Closing LogListener-ERROR-6 after recording 2 log messages
+4340024 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [] o.a.s.u.LogListener Creating LogListener-ERROR-7 for log messages from: org.apache.solr.handler.RequestHandlerBase
+4340026 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 1
+4340026 ERROR (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: ERROR: Error adding field 'rank_1'='Infinity' msg=featureValue must be finite, got: Infinity for feature rank_1 on field _rank_
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:296)
+	at org.apache.solr.update.AddUpdateCommand.makeLuceneDocs(AddUpdateCommand.java:213)
+	at org.apache.solr.update.DirectUpdateHandler2.allowDuplicateUpdate(DirectUpdateHandler2.java:544)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc0(DirectUpdateHandler2.java:515)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:441)
+	at org.apache.solr.update.processor.RunUpdateProcessorFactory$RunUpdateProcessor.processAdd(RunUpdateProcessorFactory.java:76)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:292)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:781)
+	at org.apache.solr.schema.RankFieldTest.testBadFormat(RankFieldTest.java:74)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.IllegalArgumentException: featureValue must be finite, got: Infinity for feature rank_1 on field _rank_
+	at org.apache.lucene.document.FeatureField.setFeatureValue(FeatureField.java:154)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:148)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:133)
+	at org.apache.solr.schema.RankField.createField(RankField.java:118)
+	at org.apache.solr.schema.FieldType.createField(FieldType.java:353)
+	at org.apache.solr.schema.FieldType.createFields(FieldType.java:380)
+	at org.apache.solr.update.DocumentBuilder.addField(DocumentBuilder.java:67)
+	at org.apache.solr.update.DocumentBuilder.addOriginalField(DocumentBuilder.java:340)
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:255)
+	... 68 more
+4340027 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+4340027 ERROR (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: ERROR: Error adding field 'rank_1'='-Infinity' msg=featureValue must be finite, got: -Infinity for feature rank_1 on field _rank_
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:296)
+	at org.apache.solr.update.AddUpdateCommand.makeLuceneDocs(AddUpdateCommand.java:213)
+	at org.apache.solr.update.DirectUpdateHandler2.allowDuplicateUpdate(DirectUpdateHandler2.java:544)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc0(DirectUpdateHandler2.java:515)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:441)
+	at org.apache.solr.update.processor.RunUpdateProcessorFactory$RunUpdateProcessor.processAdd(RunUpdateProcessorFactory.java:76)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:292)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:781)
+	at org.apache.solr.schema.RankFieldTest.testBadFormat(RankFieldTest.java:76)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.IllegalArgumentException: featureValue must be finite, got: -Infinity for feature rank_1 on field _rank_
+	at org.apache.lucene.document.FeatureField.setFeatureValue(FeatureField.java:154)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:148)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:133)
+	at org.apache.solr.schema.RankField.createField(RankField.java:118)
+	at org.apache.solr.schema.FieldType.createField(FieldType.java:353)
+	at org.apache.solr.schema.FieldType.createFields(FieldType.java:380)
+	at org.apache.solr.update.DocumentBuilder.addField(DocumentBuilder.java:67)
+	at org.apache.solr.update.DocumentBuilder.addOriginalField(DocumentBuilder.java:340)
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:255)
+	... 68 more
+4340027 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+4340027 ERROR (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: ERROR: Error adding field 'rank_1'='NaN' msg=featureValue must be finite, got: NaN for feature rank_1 on field _rank_
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:296)
+	at org.apache.solr.update.AddUpdateCommand.makeLuceneDocs(AddUpdateCommand.java:213)
+	at org.apache.solr.update.DirectUpdateHandler2.allowDuplicateUpdate(DirectUpdateHandler2.java:544)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc0(DirectUpdateHandler2.java:515)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:441)
+	at org.apache.solr.update.processor.RunUpdateProcessorFactory$RunUpdateProcessor.processAdd(RunUpdateProcessorFactory.java:76)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:292)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:781)
+	at org.apache.solr.schema.RankFieldTest.testBadFormat(RankFieldTest.java:78)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.IllegalArgumentException: featureValue must be finite, got: NaN for feature rank_1 on field _rank_
+	at org.apache.lucene.document.FeatureField.setFeatureValue(FeatureField.java:154)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:148)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:133)
+	at org.apache.solr.schema.RankField.createField(RankField.java:118)
+	at org.apache.solr.schema.FieldType.createField(FieldType.java:353)
+	at org.apache.solr.schema.FieldType.createFields(FieldType.java:380)
+	at org.apache.solr.update.DocumentBuilder.addField(DocumentBuilder.java:67)
+	at org.apache.solr.update.DocumentBuilder.addOriginalField(DocumentBuilder.java:340)
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:255)
+	... 68 more
+4340028 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [] o.a.s.u.LogListener Closing LogListener-ERROR-7 after recording 3 log messages
+4340028 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [] o.a.s.u.LogListener Creating LogListener-ERROR-8 for log messages from: org.apache.solr.handler.RequestHandlerBase
+4340029 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+4340029 ERROR (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: ERROR: Error adding field 'rank_1'='-0.0' msg=featureValue must be a positive normal float, got: -0.0 for feature rank_1 on field _rank_ which is less than the minimum positive normal float: 1.1754944E-38
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:296)
+	at org.apache.solr.update.AddUpdateCommand.makeLuceneDocs(AddUpdateCommand.java:213)
+	at org.apache.solr.update.DirectUpdateHandler2.allowDuplicateUpdate(DirectUpdateHandler2.java:544)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc0(DirectUpdateHandler2.java:515)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:441)
+	at org.apache.solr.update.processor.RunUpdateProcessorFactory$RunUpdateProcessor.processAdd(RunUpdateProcessorFactory.java:76)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:292)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:781)
+	at org.apache.solr.schema.RankFieldTest.testBadFormat(RankFieldTest.java:85)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.IllegalArgumentException: featureValue must be a positive normal float, got: -0.0 for feature rank_1 on field _rank_ which is less than the minimum positive normal float: 1.1754944E-38
+	at org.apache.lucene.document.FeatureField.setFeatureValue(FeatureField.java:163)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:148)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:133)
+	at org.apache.solr.schema.RankField.createField(RankField.java:118)
+	at org.apache.solr.schema.FieldType.createField(FieldType.java:353)
+	at org.apache.solr.schema.FieldType.createFields(FieldType.java:380)
+	at org.apache.solr.update.DocumentBuilder.addField(DocumentBuilder.java:67)
+	at org.apache.solr.update.DocumentBuilder.addOriginalField(DocumentBuilder.java:340)
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:255)
+	... 68 more
+4340029 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+4340029 ERROR (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: ERROR: Error adding field 'rank_1'='-1.0' msg=featureValue must be a positive normal float, got: -1.0 for feature rank_1 on field _rank_ which is less than the minimum positive normal float: 1.1754944E-38
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:296)
+	at org.apache.solr.update.AddUpdateCommand.makeLuceneDocs(AddUpdateCommand.java:213)
+	at org.apache.solr.update.DirectUpdateHandler2.allowDuplicateUpdate(DirectUpdateHandler2.java:544)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc0(DirectUpdateHandler2.java:515)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:441)
+	at org.apache.solr.update.processor.RunUpdateProcessorFactory$RunUpdateProcessor.processAdd(RunUpdateProcessorFactory.java:76)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:292)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:781)
+	at org.apache.solr.schema.RankFieldTest.testBadFormat(RankFieldTest.java:87)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.IllegalArgumentException: featureValue must be a positive normal float, got: -1.0 for feature rank_1 on field _rank_ which is less than the minimum positive normal float: 1.1754944E-38
+	at org.apache.lucene.document.FeatureField.setFeatureValue(FeatureField.java:163)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:148)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:133)
+	at org.apache.solr.schema.RankField.createField(RankField.java:118)
+	at org.apache.solr.schema.FieldType.createField(FieldType.java:353)
+	at org.apache.solr.schema.FieldType.createFields(FieldType.java:380)
+	at org.apache.solr.update.DocumentBuilder.addField(DocumentBuilder.java:67)
+	at org.apache.solr.update.DocumentBuilder.addOriginalField(DocumentBuilder.java:340)
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:255)
+	... 68 more
+4340030 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+4340030 ERROR (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: ERROR: Error adding field 'rank_1'='0.0' msg=featureValue must be a positive normal float, got: 0.0 for feature rank_1 on field _rank_ which is less than the minimum positive normal float: 1.1754944E-38
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:296)
+	at org.apache.solr.update.AddUpdateCommand.makeLuceneDocs(AddUpdateCommand.java:213)
+	at org.apache.solr.update.DirectUpdateHandler2.allowDuplicateUpdate(DirectUpdateHandler2.java:544)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc0(DirectUpdateHandler2.java:515)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:441)
+	at org.apache.solr.update.processor.RunUpdateProcessorFactory$RunUpdateProcessor.processAdd(RunUpdateProcessorFactory.java:76)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:292)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:781)
+	at org.apache.solr.schema.RankFieldTest.testBadFormat(RankFieldTest.java:89)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.IllegalArgumentException: featureValue must be a positive normal float, got: 0.0 for feature rank_1 on field _rank_ which is less than the minimum positive normal float: 1.1754944E-38
+	at org.apache.lucene.document.FeatureField.setFeatureValue(FeatureField.java:163)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:148)
+	at org.apache.lucene.document.FeatureField.<init>(FeatureField.java:133)
+	at org.apache.solr.schema.RankField.createField(RankField.java:118)
+	at org.apache.solr.schema.FieldType.createField(FieldType.java:353)
+	at org.apache.solr.schema.FieldType.createFields(FieldType.java:380)
+	at org.apache.solr.update.DocumentBuilder.addField(DocumentBuilder.java:67)
+	at org.apache.solr.update.DocumentBuilder.addOriginalField(DocumentBuilder.java:340)
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:255)
+	... 68 more
+4340030 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [] o.a.s.u.LogListener Closing LogListener-ERROR-8 after recording 3 log messages
+4340030 INFO  (TEST-RankFieldTest.testBadFormat-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBadFormat
+4340037 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4340037 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+4340061 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4340061 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 23
+4340061 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testTermQuery
+4340080 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 18
+4340080 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 0
+4340217 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4340217 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 136
+4340218 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=rank_1:*&wt=xml} hits=2 status=0 QTime=0
+4340219 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=rank_1:[*+TO+*]&wt=xml} hits=2 status=0 QTime=0
+4340219 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=rank_2:*&wt=xml} hits=1 status=0 QTime=0
+4340220 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=rank_2:[*+TO+*]&wt=xml} hits=1 status=0 QTime=0
+4340220 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-8254 for ERROR logs matching regex: .
+4340221 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=rank_1:1&wt=xml} status=400 QTime=0
+4340221 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-8254 after muting 1 log messages
+4340221 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-8255 for ERROR logs matching regex: .
+4340222 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=rank_1:[1+TO+10]&wt=xml} status=400 QTime=0
+4340222 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-8255 after muting 1 log messages
+4340222 INFO  (TEST-RankFieldTest.testTermQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testTermQuery
+4340230 INFO  (TEST-RankFieldTest.testInternalFieldName-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4340230 INFO  (TEST-RankFieldTest.testInternalFieldName-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+4340254 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4340268 INFO  (TEST-RankFieldTest.testInternalFieldName-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 38
+4340268 INFO  (TEST-RankFieldTest.testInternalFieldName-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testInternalFieldName
+4340268 INFO  (TEST-RankFieldTest.testInternalFieldName-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testInternalFieldName
+4340276 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4340276 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+4340299 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4340299 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 23
+4340299 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAddRandom
+4340317 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 17
+4340318 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 0
+4340318 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 0
+4340318 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 0
+4340319 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 0
+4340319 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 0
+4340455 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4340455 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 135
+4340455 INFO  (TEST-RankFieldTest.testAddRandom-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAddRandom
+4340462 INFO  (TEST-RankFieldTest.testBasicAdd-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4340462 INFO  (TEST-RankFieldTest.testBasicAdd-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+4340486 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4340500 INFO  (TEST-RankFieldTest.testBasicAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 37
+4340500 INFO  (TEST-RankFieldTest.testBasicAdd-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBasicAdd
+4340518 INFO  (TEST-RankFieldTest.testBasicAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 17
+4340664 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4340664 INFO  (TEST-RankFieldTest.testBasicAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 145
+4340664 INFO  (TEST-RankFieldTest.testBasicAdd-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:testBasicAdd&wt=xml} hits=1 status=0 QTime=0
+4340665 INFO  (TEST-RankFieldTest.testBasicAdd-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBasicAdd
+4340672 INFO  (TEST-RankFieldTest.testScoreChanges-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4340672 INFO  (TEST-RankFieldTest.testScoreChanges-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+4340697 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4340710 INFO  (TEST-RankFieldTest.testScoreChanges-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 37
+4340710 INFO  (TEST-RankFieldTest.testScoreChanges-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testScoreChanges
+4340729 INFO  (TEST-RankFieldTest.testScoreChanges-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 18
+4340878 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4340879 INFO  (TEST-RankFieldTest.testScoreChanges-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 149
+4340879 INFO  (TEST-RankFieldTest.testScoreChanges-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=foo&defType=dismax&qf=str_field^10&fl=id,score&wt=xml} hits=1 status=0 QTime=0
+4340884 INFO  (TEST-RankFieldTest.testScoreChanges-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=foo&defType=dismax&qf=str_field^10&fl=id,score&wt=xml&bq={!rank+f%3D'rank_1'+function%3D'log'+scalingFactor%3D'1'}} hits=1 status=0 QTime=4
+4340885 INFO  (TEST-RankFieldTest.testScoreChanges-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testScoreChanges
+4340891 INFO  (TEST-RankFieldTest.testResponseQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4340891 INFO  (TEST-RankFieldTest.testResponseQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+4340916 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4340930 INFO  (TEST-RankFieldTest.testResponseQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 38
+4340931 INFO  (TEST-RankFieldTest.testResponseQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testResponseQuery
+4340950 INFO  (TEST-RankFieldTest.testResponseQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 19
+4341086 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4341086 INFO  (TEST-RankFieldTest.testResponseQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 135
+4341086 INFO  (TEST-RankFieldTest.testResponseQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=rank_1:*&fl=id,rank_1&wt=xml} hits=1 status=0 QTime=0
+4341087 INFO  (TEST-RankFieldTest.testResponseQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testResponseQuery
+4341093 INFO  (TEST-RankFieldTest.testSkipEmpty-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4341093 INFO  (TEST-RankFieldTest.testSkipEmpty-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+4341118 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4341132 INFO  (TEST-RankFieldTest.testSkipEmpty-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 38
+4341132 INFO  (TEST-RankFieldTest.testSkipEmpty-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSkipEmpty
+4341150 INFO  (TEST-RankFieldTest.testSkipEmpty-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 17
+4341150 INFO  (TEST-RankFieldTest.testSkipEmpty-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSkipEmpty
+4341157 INFO  (TEST-RankFieldTest.testMultipleRankFields-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4341183 INFO  (TEST-RankFieldTest.testMultipleRankFields-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 26
+4341207 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4341207 INFO  (TEST-RankFieldTest.testMultipleRankFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 23
+4341207 INFO  (TEST-RankFieldTest.testMultipleRankFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultipleRankFields
+4341226 INFO  (TEST-RankFieldTest.testMultipleRankFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 18
+4341365 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4341365 INFO  (TEST-RankFieldTest.testMultipleRankFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 138
+4341366 INFO  (TEST-RankFieldTest.testMultipleRankFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:testMultiValueAdd&wt=xml} hits=1 status=0 QTime=0
+4341366 INFO  (TEST-RankFieldTest.testMultipleRankFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultipleRankFields
+4341373 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4341373 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+4341397 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4341409 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 35
+4341409 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRankQParserQuery
+4341428 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 17
+4341428 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[(null)]} 0 0
+4341563 INFO  (searcherExecutor-34951-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4341563 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 134
+4341564 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=str_field:foo+_query_:{!rank+f%3D'rank_1'+function%3D'log'+scalingFactor%3D'1'}&wt=xml} hits=2 status=0 QTime=0
+4341564 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=str_field:foo+_query_:{!rank+f%3D'rank_2'+function%3D'log'+scalingFactor%3D'1'}&wt=xml} hits=2 status=0 QTime=0
+4341565 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=foo&defType=dismax&qf=str_field^10&bq={!rank+f%3D'rank_1'+function%3D'log'+scalingFactor%3D'1'}&wt=xml} hits=2 status=0 QTime=0
+4341566 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=foo&defType=dismax&qf=str_field^10&bq={!rank+f%3D'rank_2'+function%3D'log'+scalingFactor%3D'1'}&wt=xml} hits=2 status=0 QTime=0
+4341567 INFO  (TEST-RankFieldTest.testRankQParserQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRankQParserQuery
+4341567 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+4341567 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=325476849
+4341567 INFO  (coreCloseExecutor-34956-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1bfa7c0d collection1
+4341567 INFO  (coreCloseExecutor-34956-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+ꖨꖕꗏ 18, 2026 7:02:01 PM io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+4341583 INFO  (SUITE-RankFieldTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-8252 after muting 0 log messages
+]]></system-err>
+</testsuite>

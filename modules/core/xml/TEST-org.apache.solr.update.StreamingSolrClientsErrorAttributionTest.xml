@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.update.StreamingSolrClientsErrorAttributionTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:55:56.486Z" hostname="localhost" time="0.532">
+  <properties/>
+  <testcase name="testMergedStreamErrorIsAttributedToEveryRequestInTheStream" classname="org.apache.solr.update.StreamingSolrClientsErrorAttributionTest" time="0.012"/>
+  <testcase name="testDeleteByQueryRetryRuleIsJudgedOnItsOwnRequest" classname="org.apache.solr.update.StreamingSolrClientsErrorAttributionTest" time="0.509"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[3963568 INFO  (SUITE-StreamingSolrClientsErrorAttributionTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+3963578 ERROR (updateExecutor-42101-thread-1-processing-null) [] o.a.s.u.ErrorReportingConcurrentUpdateSolrClient Update stream failed
+org.apache.solr.client.solrj.SolrServerException: Error from server at http://127.0.0.1:35619/solr: Connection refused
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.sendUpdateStream(ConcurrentUpdateBaseSolrClient.java:387)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.run(ConcurrentUpdateBaseSolrClient.java:300)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	... 4 more
+3963578 ERROR (updateExecutor-42101-thread-1-processing-null) [] o.a.s.u.ErrorReportingConcurrentUpdateSolrClient Error when calling SolrCmdDistributor$Req: cmd=add{,id=(uninitialized)}; node=StdNode: http://127.0.0.1:35619/solr/collection1/ to http://127.0.0.1:35619/solr/collection1/
+3963579 ERROR (updateExecutor-42101-thread-1-processing-null) [] o.a.s.u.ErrorReportingConcurrentUpdateSolrClient Update stream failed
+org.apache.solr.client.solrj.SolrServerException: Error from server at http://127.0.0.1:35619/solr: Connection refused
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.sendUpdateStream(ConcurrentUpdateBaseSolrClient.java:387)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.run(ConcurrentUpdateBaseSolrClient.java:300)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	... 4 more
+3963579 ERROR (updateExecutor-42101-thread-1-processing-null) [] o.a.s.u.ErrorReportingConcurrentUpdateSolrClient Error when calling SolrCmdDistributor$Req: cmd=add{,id=(uninitialized)}; node=StdNode: http://127.0.0.1:35619/solr/collection1/ to http://127.0.0.1:35619/solr/collection1/
+3963579 INFO  (TEST-StreamingSolrClientsErrorAttributionTest.testMergedStreamErrorIsAttributedToEveryRequestInTheStream-seed#[9C9BD6666393E856]) [] o.a.s.u.SolrCmdDistributor SolrCmdDistributor found 2 errors
+3963584 INFO  (TEST-StreamingSolrClientsErrorAttributionTest.testDeleteByQueryRetryRuleIsJudgedOnItsOwnRequest-seed#[9C9BD6666393E856]) [] o.a.s.u.LogListener Creating LogListener-ERROR-3 for log messages from: org.apache.solr.update.ErrorReportingConcurrentUpdateSolrClient
+3963585 INFO  (TEST-StreamingSolrClientsErrorAttributionTest.testDeleteByQueryRetryRuleIsJudgedOnItsOwnRequest-seed#[9C9BD6666393E856]) [] o.a.s.u.LogListener Creating LogListener-ERROR-4 for log messages from: org.apache.solr.update.SolrCmdDistributor
+3963586 ERROR (updateExecutor-42105-thread-1-processing-null) [] o.a.s.u.ErrorReportingConcurrentUpdateSolrClient Update stream failed
+org.apache.solr.client.solrj.SolrServerException: Error from server at http://127.0.0.1:38155/solr: Connection refused
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.sendUpdateStream(ConcurrentUpdateBaseSolrClient.java:387)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.run(ConcurrentUpdateBaseSolrClient.java:300)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	... 4 more
+3963587 ERROR (updateExecutor-42105-thread-1-processing-null) [] o.a.s.u.ErrorReportingConcurrentUpdateSolrClient Error when calling SolrCmdDistributor$Req: cmd=delete{,query=`id:1`,commitWithin=-1}; node=StdNode: http://127.0.0.1:38155/solr/collection1/ to http://127.0.0.1:38155/solr/collection1/
+3963587 ERROR (updateExecutor-42105-thread-1-processing-null) [] o.a.s.u.ErrorReportingConcurrentUpdateSolrClient Update stream failed
+org.apache.solr.client.solrj.SolrServerException: Error from server at http://127.0.0.1:38155/solr: Connection refused
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.sendUpdateStream(ConcurrentUpdateBaseSolrClient.java:387)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.run(ConcurrentUpdateBaseSolrClient.java:300)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	... 4 more
+3963587 ERROR (updateExecutor-42105-thread-1-processing-null) [] o.a.s.u.ErrorReportingConcurrentUpdateSolrClient Error when calling SolrCmdDistributor$Req: cmd=add{,id=(uninitialized)}; node=StdNode: http://127.0.0.1:38155/solr/collection1/ to http://127.0.0.1:38155/solr/collection1/
+3963587 INFO  (TEST-StreamingSolrClientsErrorAttributionTest.testDeleteByQueryRetryRuleIsJudgedOnItsOwnRequest-seed#[9C9BD6666393E856]) [] o.a.s.u.SolrCmdDistributor SolrCmdDistributor found 2 errors
+3964087 ERROR (TEST-StreamingSolrClientsErrorAttributionTest.testDeleteByQueryRetryRuleIsJudgedOnItsOwnRequest-seed#[9C9BD6666393E856]) [] o.a.s.u.SolrCmdDistributor FROMLEADER request to http://127.0.0.1:38155/solr/collection1/ failed - retrying ... retries: 1/1. add{,id=(uninitialized)} params:  rsp: -1
+3964088 ERROR (updateExecutor-42105-thread-1-processing-null) [] o.a.s.u.ErrorReportingConcurrentUpdateSolrClient Update stream failed
+org.apache.solr.client.solrj.SolrServerException: Error from server at http://127.0.0.1:38155/solr: Connection refused
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.sendUpdateStream(ConcurrentUpdateBaseSolrClient.java:387)
+	at org.apache.solr.client.solrj.impl.ConcurrentUpdateBaseSolrClient$Runner.run(ConcurrentUpdateBaseSolrClient.java:300)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	... 4 more
+3964088 ERROR (updateExecutor-42105-thread-1-processing-null) [] o.a.s.u.ErrorReportingConcurrentUpdateSolrClient Error when calling SolrCmdDistributor$Req: cmd=add{,id=(uninitialized)}; node=StdNode: http://127.0.0.1:38155/solr/collection1/ to http://127.0.0.1:38155/solr/collection1/
+3964088 INFO  (TEST-StreamingSolrClientsErrorAttributionTest.testDeleteByQueryRetryRuleIsJudgedOnItsOwnRequest-seed#[9C9BD6666393E856]) [] o.a.s.u.SolrCmdDistributor SolrCmdDistributor found 1 errors
+3964089 INFO  (TEST-StreamingSolrClientsErrorAttributionTest.testDeleteByQueryRetryRuleIsJudgedOnItsOwnRequest-seed#[9C9BD6666393E856]) [] o.a.s.u.LogListener Closing LogListener-ERROR-4 after recording 1 log messages
+3964089 INFO  (TEST-StreamingSolrClientsErrorAttributionTest.testDeleteByQueryRetryRuleIsJudgedOnItsOwnRequest-seed#[9C9BD6666393E856]) [] o.a.s.u.LogListener Closing LogListener-ERROR-3 after recording 6 log messages
+]]></system-err>
+</testsuite>

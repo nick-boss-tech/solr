@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.api.CancelTaskAPITest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:33:04.365Z" hostname="localhost" time="0.744">
+  <properties/>
+  <testcase name="testCancelRunningTaskHttp" classname="org.apache.solr.handler.admin.api.CancelTaskAPITest" time="0.049"/>
+  <testcase name="testCancelNonExistentTaskHttpReturns404" classname="org.apache.solr.handler.admin.api.CancelTaskAPITest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2604872 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2604882 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2604882 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2604882 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2604883 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2604883 WARN  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@72b368c6{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@43255b67{STOPPED}}. May not be supported in future releases.
+2604883 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2604884 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@72b368c6{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@43255b67{STARTED}}
+2604884 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=36957}
+2604884 ERROR (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2604884 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2604884 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2604884 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+2604884 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2604884 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:33:04.397539348Z
+2604884 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CancelTaskAPITest_9C9BD6666393E856-001/tempDir-001 (source: servlet config: solr.solr.home)
+2604887 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+2604887 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+2604899 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2605201 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Allowing use of paths: [/workspace/gates/solrj-r6-complete-clone/solr/server/solr]
+2605211 WARN  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2605217 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CancelTaskAPITest_9C9BD6666393E856-001/tempDir-001
+2605305 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@72b368c6{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@43255b67{STARTED}}
+2605305 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@7d54e3dc{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:36957}
+2605305 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Started oejs.Server@2dfa8e64{STARTING}[12.1.14,sto=0] @423ms
+2605305 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.SolrJettyTestRule Jetty Assigned Port#36957
+2605328 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [ x:cancelTaskApiTestCore] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2605364 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [ x:cancelTaskApiTestCore] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2605364 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [ x:cancelTaskApiTestCore] o.a.s.c.CoreContainer Creating SolrCore 'cancelTaskApiTestCore' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2605364 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [ x:cancelTaskApiTestCore] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CancelTaskAPITest_9C9BD6666393E856-001/tempDir-001/cancelTaskApiTestCore], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.CancelTaskAPITest_9C9BD6666393E856-001/tempDir-001/cancelTaskApiTestCore/data/]
+2605497 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [ x:cancelTaskApiTestCore] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2605497 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [ x:cancelTaskApiTestCore] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2605497 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [ x:cancelTaskApiTestCore] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2605525 WARN  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [ x:cancelTaskApiTestCore] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2605526 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [ x:cancelTaskApiTestCore] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2605526 INFO  (searcherExecutor-24065-thread-1-processing-cancelTaskApiTestCore) [ x:cancelTaskApiTestCore] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2605527 INFO  (searcherExecutor-24065-thread-1-processing-cancelTaskApiTestCore) [ x:cancelTaskApiTestCore] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2605572 INFO  (qtp1455449184-36651-null-26182) [ x:cancelTaskApiTestCore t:null-26182] o.a.s.c.S.Request method=DELETE path= query-params={wt=json} entity={} status=0 QTime=15
+2605596 ERROR (qtp1455449184-36652-null-26183) [ x:cancelTaskApiTestCore t:null-26183] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Task with ID 'does-not-exist' not found
+	at org.apache.solr.handler.admin.api.CancelTask.cancelRunningTask(CancelTask.java:54)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.executeCoreRequest(V2HttpCall.java:431)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2605596 INFO  (qtp1455449184-36652-null-26183) [ x:cancelTaskApiTestCore t:null-26183] o.a.s.c.S.Request method=DELETE path= query-params={wt=json} entity={} status=404 QTime=1
+2605598 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Stopped oejs.Server@2dfa8e64{STOPPING}[12.1.14,sto=0]
+2605599 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@7d54e3dc{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2605599 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=51338744
+2605599 INFO  (coreCloseExecutor-24072-thread-1) [ x:cancelTaskApiTestCore] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5abcb416 cancelTaskApiTestCore
+2605599 INFO  (coreCloseExecutor-24072-thread-1) [ x:cancelTaskApiTestCore] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+dzm 19, 2026 8:33:05 ŊDI io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2605664 INFO  (SUITE-CancelTaskAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@72b368c6{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@43255b67{STOPPED}}
+]]></system-err>
+</testsuite>

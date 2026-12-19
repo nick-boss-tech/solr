@@ -1,0 +1,950 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.component.SpellCheckComponentTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:33:11.696Z" hostname="localhost" time="42.322">
+  <properties/>
+  <testcase name="testFirstSearcherWarming" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="4.256"/>
+  <testcase name="testInvalidDictionary" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="2.24"/>
+  <testcase name="testRebuildOnCommit" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="4.08"/>
+  <testcase name="testReloadOnStart" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="4.578"/>
+  <testcase name="test" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="2.369"/>
+  <testcase name="testCollate" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="2.688"/>
+  <testcase name="testMaximumResultsForSuggest" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="4.457"/>
+  <testcase name="testCollateExtendedResultsWithJsonNl" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="2.272"/>
+  <testcase name="testNumericQuery" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="2.325"/>
+  <testcase name="testThresholdTokenFrequency" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="2.305"/>
+  <testcase name="testExtendedResultsCount" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="2.688"/>
+  <testcase name="testRelativeIndexDirLocation" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="2.419"/>
+  <testcase name="testCorrectSpelling" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="2.368"/>
+  <testcase name="testPerDictionary" classname="org.apache.solr.handler.component.SpellCheckComponentTest" time="2.226"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2598782 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2598782 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2598793 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001
+2598793 WARN  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=11 numCloses=11
+2598793 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-318 for ERROR logs matching regex: ignore_exception
+2598793 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=true
+2598795 WARN  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2598795 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2598795 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+2598800 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2598889 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+2598926 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2598926 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+2599153 WARN  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@78e46a44[provider=null,keyStore=null,trustStore=null]
+2599153 WARN  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@78e46a44[provider=null,keyStore=null,trustStore=null]
+2599155 WARN  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@5377aeda[provider=null,keyStore=null,trustStore=null]
+2599155 WARN  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@5377aeda[provider=null,keyStore=null,trustStore=null]
+2599156 WARN  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@500ac6c0[provider=null,keyStore=null,trustStore=null]
+2599156 WARN  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@500ac6c0[provider=null,keyStore=null,trustStore=null]
+2599157 WARN  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@72e67e4[provider=null,keyStore=null,trustStore=null]
+2599157 WARN  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@72e67e4[provider=null,keyStore=null,trustStore=null]
+2599158 WARN  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2599165 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2599257 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+2599288 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+2599288 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/]
+2599289 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=37, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.0]
+2599324 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2599324 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2599324 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=38, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.13558576299303474]
+2599325 WARN  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+2599379 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: default
+2599432 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: default_teststop
+2599494 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: threshold
+2599494 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: threshold_direct
+2599546 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: multipleFields
+2599722 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: freq
+2599775 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: fqcn
+2599775 INFO  (coreLoadExecutor-29066-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2599817 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+2599821 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFirstSearcherWarming
+2599821 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2599823 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2599823 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2599824 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2599824 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2599824 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2599825 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2599825 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2599826 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2599826 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2599843 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.c.S.Request path=null params={q=documemtsss+broens&distrib=false&qt=/spellCheckCompRH&spellcheck.dictionary=direct_lowerfilt&spellcheck=true&spellcheck.maxCollations=10&spellcheck.maxCollationTries=10&event=firstSearcher&spellcheck.collate=true} hits=0 status=0 QTime=67
+2599843 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.c.QuerySenderListener QuerySenderListener done.
+2599843 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2599849 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default_teststop
+2599853 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+2599854 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct_lowerfilt
+2599854 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+2599854 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: threshold
+2599857 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: threshold_direct
+2599857 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+2599861 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+2599865 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+2599869 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+2599873 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+2599877 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+2599877 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2599878 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2600195 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2600267 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2600576 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2600576 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2600890 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2601196 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2601513 INFO  (searcherExecutor-29068-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2601513 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1687
+2601519 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2601581 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+2601626 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+2601626 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/]
+2601633 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2601633 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2601634 WARN  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+2601643 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: default
+2601647 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: default_teststop
+2601656 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: threshold
+2601656 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: threshold_direct
+2601665 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: multipleFields
+2601682 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: freq
+2601691 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.h.c.SpellCheckComponent Registering newSearcher listener for spellchecker: fqcn
+2601691 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2601692 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=47, maxMergedSegmentMB=22.91207504272461, floorSegmentMB=0.9657039642333984, forceMergeDeletesPctAllowed=11.085057033940805, segmentsPerTier=21.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.0, deletesPctAllowed=23.124163068256127, targetSearchConcurrency=20
+2601692 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+2601715 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.c.S.Request path=null params={q=documemtsss+broens&distrib=false&qt=/spellCheckCompRH&spellcheck.dictionary=direct_lowerfilt&spellcheck=true&spellcheck.maxCollations=10&spellcheck.maxCollationTries=10&event=firstSearcher&spellcheck.collate=true} hits=0 status=0 QTime=23
+2601715 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.c.QuerySenderListener QuerySenderListener done.
+2601715 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2601724 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default_teststop
+2601727 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+2601728 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct_lowerfilt
+2601728 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+2601728 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: threshold
+2601736 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: threshold_direct
+2601736 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+2601744 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+2601748 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+2601752 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+2601760 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+2601769 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+2601769 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2601770 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1505c642 collection1
+2601770 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2601771 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2601771 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2602106 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2602176 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2602505 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2602505 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2602832 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2603162 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2603502 INFO  (searcherExecutor-29073-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2603502 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2603598 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2603668 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2603774 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2603774 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2603870 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2603969 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2604072 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2604073 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2301
+2604073 INFO  (TEST-SpellCheckComponentTest.testFirstSearcherWarming-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFirstSearcherWarming
+2604077 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testInvalidDictionary
+2604077 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2604078 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2604078 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2604079 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2604079 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2604079 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2604080 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2604080 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2604080 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2604081 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2604084 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2604393 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2604462 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2604772 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2604772 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2605112 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2605436 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2605755 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2605756 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1674
+2605756 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-319 for ERROR logs matching regex: .
+2605757 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={json.nl=map&spellcheck=true&q=documemt&spellcheck.dictionary=INVALID&wt=xml} hits=0 status=404 QTime=1
+2605758 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-319 after muting 1 log messages
+2605758 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-320 for ERROR logs matching regex: .
+2605759 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={json.nl=map&spellcheck=true&q=test&spellcheck.q=documemt&spellcheck.dictionary=INVALID2&wt=xml} hits=0 status=404 QTime=0
+2605759 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-320 after muting 1 log messages
+2605759 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2605759 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2605760 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2605858 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2605932 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2606024 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2606025 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2606117 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2606213 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2606313 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2606313 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 553
+2606313 INFO  (TEST-SpellCheckComponentTest.testInvalidDictionary-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testInvalidDictionary
+2606317 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRebuildOnCommit
+2606318 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2606318 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2606319 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2606319 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2606319 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2606320 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2606320 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2606320 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2606321 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2606321 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2606324 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2606640 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2606711 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2607018 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2607018 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2607335 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2607644 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2607997 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2607997 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1675
+2607999 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={q=lowerfilt:lucenejavt&spellcheck=true&wt=xml} hits=0 status=0 QTime=1
+2607999 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[11231]} 0 0
+2608003 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2608356 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2608432 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2608778 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2608778 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2609124 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2609474 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2609819 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2609819 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1819
+2609826 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={q=lowerfilt:lucenejavt&spellcheck=true&wt=xml} hits=0 status=0 QTime=1828
+2609826 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2609826 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2609827 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2609929 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2610003 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2610104 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2610104 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2610201 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2610298 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2610392 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2610393 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 566
+2610393 INFO  (TEST-SpellCheckComponentTest.testRebuildOnCommit-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRebuildOnCommit
+2610396 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testReloadOnStart
+2610397 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2610398 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2610398 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2610398 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2610399 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2610399 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2610400 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2610400 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2610400 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2610401 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2610404 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2610724 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2610799 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2611132 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2611132 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2611468 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2611802 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2612146 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2612146 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1745
+2612148 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2612151 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2612489 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2612560 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2612909 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2612910 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2613260 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2613631 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2613978 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2613978 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1830
+2614351 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={q=*:*&spellcheck.q=ttle&spellcheck=true&spellcheck.dictionary=default&spellcheck.build=true&wt=xml} hits=10 status=0 QTime=371
+2614371 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2614371 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2614372 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2614464 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2614534 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2614640 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2614641 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2614738 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2614837 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2614971 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2614971 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 599
+2614971 INFO  (TEST-SpellCheckComponentTest.testReloadOnStart-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testReloadOnStart
+2614975 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting test
+2614975 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2614976 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2614976 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2614977 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2614977 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2614978 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2614978 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2614978 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2614979 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2614979 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2614982 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2615309 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2615381 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2615708 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2615708 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2616048 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2616391 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2616739 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2616739 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1759
+2616741 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&q=documemt&wt=xml} hits=0 status=0 QTime=1
+2616741 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2616741 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2616742 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2616843 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2616922 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2617030 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2617030 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2617128 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2617238 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2617339 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2617340 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 598
+2617340 INFO  (TEST-SpellCheckComponentTest.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending test
+2617343 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCollate
+2617344 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2617345 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2617345 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2617345 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2617346 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2617346 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2617347 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2617347 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2617347 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2617348 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2617351 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2617660 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2617735 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2618062 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2618062 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2618388 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2618716 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2619050 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2619050 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1702
+2619441 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={json.nl=map&spellcheck=true&spellcheck.build=true&q=documemt&spellcheck.collate=true&wt=xml} hits=0 status=0 QTime=390
+2619443 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={json.nl=map&spellcheck=true&q=documemt+lowerfilt:broen^4&spellcheck.collate=true&wt=xml} hits=0 status=0 QTime=1
+2619444 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={json.nl=map&spellcheck=true&q=documemtsss+broens&spellcheck.collate=true&wt=xml} hits=0 status=0 QTime=1
+2619445 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={json.nl=map&spellcheck=true&q=pixma&spellcheck.collate=true&wt=xml} hits=0 status=0 QTime=0
+2619445 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2619445 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2619446 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2619555 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2619628 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2619731 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2619731 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2619829 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2619929 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2620028 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2620028 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 582
+2620028 INFO  (TEST-SpellCheckComponentTest.testCollate-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCollate
+2620032 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMaximumResultsForSuggest
+2620032 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2620033 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2620033 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2620034 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2620034 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2620035 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2620035 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2620035 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2620036 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2620036 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2620039 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2620371 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2620450 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2620776 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2620776 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2621132 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2621467 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2621806 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2621806 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1770
+2622171 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&spellcheck.build=true&q=lowerfilt:(this+OR+brwn)&spellcheck.count=5&spellcheck.extendedResults=false&spellcheck.maxResultsForSuggest=7&wt=xml} hits=7 status=0 QTime=364
+2622527 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&spellcheck.build=true&q=lowerfilt:(this+OR+brwn)&spellcheck.count=5&spellcheck.extendedResults=false&spellcheck.maxResultsForSuggest=6&wt=xml} hits=7 status=0 QTime=354
+2622528 ERROR (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 query failed JSON validation. error=Path not found: /spellcheck/suggestions/[1]/numFound
+ expected =/spellcheck/suggestions/[1]/numFound==1
+ response = {
+  "responseHeader":{
+    "status":0,
+    "QTime":354
+  },
+  "command":"build",
+  "response":{
+    "numFound":7,
+    "start":0,
+    "numFoundExact":true,
+    "docs":[
+      {
+        "id":"4",
+        "range_facet_l":[4],
+        "id_i1":4,
+        "range_facet_l_dv":[4],
+        "range_facet_i_dv":[4],
+        "lowerfilt":["this blue"],
+        "lowerfilt1and2":["this blue"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.963Z",
+        "intDvoDefault":42
+      },{
+        "id":"5",
+        "range_facet_l":[5],
+        "id_i1":5,
+        "range_facet_l_dv":[5],
+        "range_facet_i_dv":[5],
+        "lowerfilt":["this blud"],
+        "lowerfilt1and2":["this blud"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.963Z",
+        "intDvoDefault":42
+      },{
+        "id":"6",
+        "range_facet_l":[6],
+        "id_i1":6,
+        "range_facet_l_dv":[6],
+        "range_facet_i_dv":[6],
+        "lowerfilt":["this boue"],
+        "lowerfilt1and2":["this boue"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.964Z",
+        "intDvoDefault":42
+      },{
+        "id":"7",
+        "range_facet_l":[7],
+        "id_i1":7,
+        "range_facet_l_dv":[7],
+        "range_facet_i_dv":[7],
+        "lowerfilt":["this glue"],
+        "lowerfilt1and2":["this glue"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.964Z",
+        "intDvoDefault":42
+      },{
+        "id":"8",
+        "range_facet_l":[8],
+        "id_i1":8,
+        "range_facet_l_dv":[8],
+        "range_facet_i_dv":[8],
+        "lowerfilt":["this blee"],
+        "lowerfilt1and2":["this blee"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.965Z",
+        "intDvoDefault":42
+      },{
+        "id":"0",
+        "range_facet_l":[0],
+        "id_i1":0,
+        "range_facet_l_dv":[0],
+        "range_facet_i_dv":[0],
+        "lowerfilt":["This is a title"],
+        "lowerfilt1and2":["This is a title"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.961Z",
+        "intDvoDefault":42
+      },{
+        "id":"2",
+        "range_facet_l":[2],
+        "id_i1":2,
+        "range_facet_l_dv":[2],
+        "range_facet_i_dv":[2],
+        "lowerfilt":["This is a document"],
+        "lowerfilt1and2":["This is a document"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.962Z",
+        "intDvoDefault":42
+      }]
+    },
+    "spellcheck":{
+      "suggestions":[ ]
+    }
+  }
+ request = spellcheck=true&spellcheck.build=true&q=lowerfilt:(this+OR+brwn)&spellcheck.count=5&spellcheck.extendedResults=false&spellcheck.maxResultsForSuggest=6&wt=xml
+2622873 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&spellcheck.build=true&q=lowerfilt:(this+OR+brwn)&fq=id:[0+TO+9]&fq=lowerfilt:th*&spellcheck.count=5&spellcheck.extendedResults=false&spellcheck.maxResultsForSuggest=.90&wt=xml} hits=7 status=0 QTime=344
+2623228 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&spellcheck.build=true&q=lowerfilt:(this+OR+brwn)&fq=id:[0+TO+9]&fq=lowerfilt:th*&spellcheck.count=5&spellcheck.extendedResults=false&spellcheck.maxResultsForSuggest=.80&wt=xml} hits=7 status=0 QTime=353
+2623228 ERROR (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 query failed JSON validation. error=Path not found: /spellcheck/suggestions/[1]/numFound
+ expected =/spellcheck/suggestions/[1]/numFound==1
+ response = {
+  "responseHeader":{
+    "status":0,
+    "QTime":353
+  },
+  "command":"build",
+  "response":{
+    "numFound":7,
+    "start":0,
+    "numFoundExact":true,
+    "docs":[
+      {
+        "id":"4",
+        "range_facet_l":[4],
+        "id_i1":4,
+        "range_facet_l_dv":[4],
+        "range_facet_i_dv":[4],
+        "lowerfilt":["this blue"],
+        "lowerfilt1and2":["this blue"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.963Z",
+        "intDvoDefault":42
+      },{
+        "id":"5",
+        "range_facet_l":[5],
+        "id_i1":5,
+        "range_facet_l_dv":[5],
+        "range_facet_i_dv":[5],
+        "lowerfilt":["this blud"],
+        "lowerfilt1and2":["this blud"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.963Z",
+        "intDvoDefault":42
+      },{
+        "id":"6",
+        "range_facet_l":[6],
+        "id_i1":6,
+        "range_facet_l_dv":[6],
+        "range_facet_i_dv":[6],
+        "lowerfilt":["this boue"],
+        "lowerfilt1and2":["this boue"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.964Z",
+        "intDvoDefault":42
+      },{
+        "id":"7",
+        "range_facet_l":[7],
+        "id_i1":7,
+        "range_facet_l_dv":[7],
+        "range_facet_i_dv":[7],
+        "lowerfilt":["this glue"],
+        "lowerfilt1and2":["this glue"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.964Z",
+        "intDvoDefault":42
+      },{
+        "id":"8",
+        "range_facet_l":[8],
+        "id_i1":8,
+        "range_facet_l_dv":[8],
+        "range_facet_i_dv":[8],
+        "lowerfilt":["this blee"],
+        "lowerfilt1and2":["this blee"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.965Z",
+        "intDvoDefault":42
+      },{
+        "id":"0",
+        "range_facet_l":[0],
+        "id_i1":0,
+        "range_facet_l_dv":[0],
+        "range_facet_i_dv":[0],
+        "lowerfilt":["This is a title"],
+        "lowerfilt1and2":["This is a title"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.961Z",
+        "intDvoDefault":42
+      },{
+        "id":"2",
+        "range_facet_l":[2],
+        "id_i1":2,
+        "range_facet_l_dv":[2],
+        "range_facet_i_dv":[2],
+        "lowerfilt":["This is a document"],
+        "lowerfilt1and2":["This is a document"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.962Z",
+        "intDvoDefault":42
+      }]
+    },
+    "spellcheck":{
+      "suggestions":[ ]
+    }
+  }
+ request = spellcheck=true&spellcheck.build=true&q=lowerfilt:(this+OR+brwn)&fq=id:[0+TO+9]&fq=lowerfilt:th*&spellcheck.count=5&spellcheck.extendedResults=false&spellcheck.maxResultsForSuggest=.80&wt=xml
+2623575 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&spellcheck.build=true&q=lowerfilt:(this+OR+brwn)&fq=id:[0+TO+9]&spellcheck.maxResultsForSuggest.fq=id:[0+TO+9]&spellcheck.count=5&spellcheck.extendedResults=false&spellcheck.maxResultsForSuggest=.70&wt=xml} hits=7 status=0 QTime=346
+2623919 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&spellcheck.build=true&q=lowerfilt:(this+OR+brwn)&fq=id:[0+TO+9]&spellcheck.maxResultsForSuggest.fq=lowerfilt:th*&spellcheck.count=5&spellcheck.extendedResults=false&spellcheck.maxResultsForSuggest=.64&wt=xml} hits=7 status=0 QTime=342
+2623919 ERROR (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 query failed JSON validation. error=Path not found: /spellcheck/suggestions/[1]/numFound
+ expected =/spellcheck/suggestions/[1]/numFound==1
+ response = {
+  "responseHeader":{
+    "status":0,
+    "QTime":342
+  },
+  "command":"build",
+  "response":{
+    "numFound":7,
+    "start":0,
+    "numFoundExact":true,
+    "docs":[
+      {
+        "id":"4",
+        "range_facet_l":[4],
+        "id_i1":4,
+        "range_facet_l_dv":[4],
+        "range_facet_i_dv":[4],
+        "lowerfilt":["this blue"],
+        "lowerfilt1and2":["this blue"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.963Z",
+        "intDvoDefault":42
+      },{
+        "id":"5",
+        "range_facet_l":[5],
+        "id_i1":5,
+        "range_facet_l_dv":[5],
+        "range_facet_i_dv":[5],
+        "lowerfilt":["this blud"],
+        "lowerfilt1and2":["this blud"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.963Z",
+        "intDvoDefault":42
+      },{
+        "id":"6",
+        "range_facet_l":[6],
+        "id_i1":6,
+        "range_facet_l_dv":[6],
+        "range_facet_i_dv":[6],
+        "lowerfilt":["this boue"],
+        "lowerfilt1and2":["this boue"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.964Z",
+        "intDvoDefault":42
+      },{
+        "id":"7",
+        "range_facet_l":[7],
+        "id_i1":7,
+        "range_facet_l_dv":[7],
+        "range_facet_i_dv":[7],
+        "lowerfilt":["this glue"],
+        "lowerfilt1and2":["this glue"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.964Z",
+        "intDvoDefault":42
+      },{
+        "id":"8",
+        "range_facet_l":[8],
+        "id_i1":8,
+        "range_facet_l_dv":[8],
+        "range_facet_i_dv":[8],
+        "lowerfilt":["this blee"],
+        "lowerfilt1and2":["this blee"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.965Z",
+        "intDvoDefault":42
+      },{
+        "id":"0",
+        "range_facet_l":[0],
+        "id_i1":0,
+        "range_facet_l_dv":[0],
+        "range_facet_i_dv":[0],
+        "lowerfilt":["This is a title"],
+        "lowerfilt1and2":["This is a title"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.961Z",
+        "intDvoDefault":42
+      },{
+        "id":"2",
+        "range_facet_l":[2],
+        "id_i1":2,
+        "range_facet_l_dv":[2],
+        "range_facet_i_dv":[2],
+        "lowerfilt":["This is a document"],
+        "lowerfilt1and2":["This is a document"],
+        "multiDefault":["muLti-Default"],
+        "intDefault":42,
+        "timestamp":"2026-12-19T03:33:32.962Z",
+        "intDvoDefault":42
+      }]
+    },
+    "spellcheck":{
+      "suggestions":[ ]
+    }
+  }
+ request = spellcheck=true&spellcheck.build=true&q=lowerfilt:(this+OR+brwn)&fq=id:[0+TO+9]&spellcheck.maxResultsForSuggest.fq=lowerfilt:th*&spellcheck.count=5&spellcheck.extendedResults=false&spellcheck.maxResultsForSuggest=.64&wt=xml
+2623920 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2623920 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2623921 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2624017 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2624091 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2624190 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2624190 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2624288 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2624381 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2624485 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2624485 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 564
+2624486 INFO  (TEST-SpellCheckComponentTest.testMaximumResultsForSuggest-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMaximumResultsForSuggest
+2624489 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCollateExtendedResultsWithJsonNl
+2624490 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2624490 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2624491 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2624491 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2624492 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2624492 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2624492 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2624493 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2624493 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2624494 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2624497 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2624835 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2624904 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2625223 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2625223 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2625544 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2625851 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2626186 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2626186 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1692
+2626191 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={q=documemtsss+broens&json.nl=map&spellcheck=true&spellcheck.collateExtendedResults=false&spellcheck.collate=true&wt=xml} hits=0 status=0 QTime=4
+2626191 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2626191 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2626192 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2626291 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2626363 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2626461 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2626461 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2626556 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2626656 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2626758 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2626758 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 566
+2626758 INFO  (TEST-SpellCheckComponentTest.testCollateExtendedResultsWithJsonNl-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCollateExtendedResultsWithJsonNl
+2626762 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testNumericQuery
+2626763 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2626763 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2626763 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2626764 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2626764 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2626765 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2626765 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2626765 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2626766 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2626766 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2626769 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2627092 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2627169 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2627515 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2627515 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2627844 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2628178 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2628492 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2628492 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1726
+2628494 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&q=12346&wt=xml} hits=0 status=0 QTime=0
+2628494 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2628494 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2628495 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2628592 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2628670 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2628767 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2628767 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2628881 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2628980 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2629083 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2629083 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 588
+2629084 INFO  (TEST-SpellCheckComponentTest.testNumericQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testNumericQuery
+2629087 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testThresholdTokenFrequency
+2629088 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2629088 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2629089 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2629089 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2629089 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2629090 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2629090 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2629091 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2629091 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2629091 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2629094 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2629412 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2629480 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2629801 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2629801 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2630113 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2630459 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2630796 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2630796 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1704
+2630798 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&q=documenq&spellcheck.dictionary=threshold&spellcheck.count=5&spellcheck.extendedResults=true&wt=xml} hits=0 status=0 QTime=1
+2630801 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&q=documenq&spellcheck.dictionary=threshold_direct&spellcheck.count=5&spellcheck.extendedResults=true&wt=xml} hits=0 status=0 QTime=3
+2630804 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2630804 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2630805 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2630909 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2630989 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2631085 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2631085 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2631193 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2631288 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2631387 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2631387 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 582
+2631388 INFO  (TEST-SpellCheckComponentTest.testThresholdTokenFrequency-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testThresholdTokenFrequency
+2631391 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testExtendedResultsCount
+2631392 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2631393 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2631393 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2631393 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2631394 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2631394 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2631395 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2631395 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2631395 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2631396 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2631399 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2631730 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2631811 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2632128 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2632128 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2632444 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2632779 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2633106 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2633106 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1710
+2633468 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&spellcheck.build=true&q=bluo&spellcheck.count=5&spellcheck.extendedResults=false&wt=xml} hits=0 status=0 QTime=360
+2633469 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={spellcheck=true&q=bluo&spellcheck.count=3&spellcheck.extendedResults=true&wt=xml} hits=0 status=0 QTime=0
+2633469 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2633469 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2633470 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2633576 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2633649 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2633756 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2633756 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2633872 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2633974 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2634075 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2634076 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 606
+2634076 INFO  (TEST-SpellCheckComponentTest.testExtendedResultsCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testExtendedResultsCount
+2634079 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRelativeIndexDirLocation
+2634080 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2634081 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2634081 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2634081 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2634082 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2634082 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2634083 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2634083 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2634083 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2634084 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2634087 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2634404 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2634478 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2634843 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2634843 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2635175 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2635536 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2635883 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2635884 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1799
+2635884 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2635884 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2635885 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2635987 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2636068 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2636174 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2636174 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2636287 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2636390 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2636495 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2636495 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 610
+2636495 INFO  (TEST-SpellCheckComponentTest.testRelativeIndexDirLocation-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRelativeIndexDirLocation
+2636499 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCorrectSpelling
+2636499 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2636500 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2636500 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2636501 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2636501 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2636501 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2636502 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2636502 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2636503 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2636503 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2636506 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2636845 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2636925 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2637259 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2637260 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2637592 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2637930 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2638264 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2638264 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1761
+2638266 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={json.nl=map&spellcheck=true&q=lowerfilt:lazy+lowerfilt:brown&spellcheck.extendedResults=true&wt=xml} hits=1 status=0 QTime=0
+2638267 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={json.nl=map&spellcheck=true&spellcheck.dictionary=direct_lowerfilt&q=lowerfilt:lazy+lowerfilt:brown&spellcheck.extendedResults=true&wt=xml} hits=1 status=0 QTime=0
+2638269 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={json.nl=map&spellcheck=true&spellcheck.dictionary=direct_lowerfilt&q=lakkle&spellcheck.extendedResults=true&wt=xml} hits=0 status=0 QTime=1
+2638269 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2638269 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2638270 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2638373 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2638462 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2638560 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2638560 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2638664 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2638763 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2638862 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2638862 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 592
+2638862 INFO  (TEST-SpellCheckComponentTest.testCorrectSpelling-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCorrectSpelling
+2638866 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testPerDictionary
+2638867 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+2638867 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+2638868 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+2638868 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+2638869 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+2638869 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+2638869 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+2638870 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+2638870 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+2638871 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+2638874 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2639193 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2639264 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2639570 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2639570 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2639878 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2640217 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2640528 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2640529 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 1657
+2640530 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/spellCheckCompRH params={json.nl=map&spellcheck=true&spellcheck.build=true&q=documemt&spellcheck.dictionary=perDict&spellcheck.perDict.foo=bar&spellcheck.perDict.bar=foo&wt=xml} hits=0 status=0 QTime=0
+2640530 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2640530 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:*} 0 0
+2640531 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default
+2640627 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: default_teststop
+2640699 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold
+2640798 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: threshold_direct
+2640798 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: multipleFields
+2640897 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: freq
+2640993 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Building spell index for spell checker: fqcn
+2641089 INFO  (searcherExecutor-29073-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2641089 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 558
+2641089 INFO  (TEST-SpellCheckComponentTest.testPerDictionary-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testPerDictionary
+2641090 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+2641090 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1620058569
+2641090 INFO  (coreCloseExecutor-29078-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@6cb6a7b8 collection1
+2641090 INFO  (coreCloseExecutor-29078-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+ធ្នូ 19, 2026 10:33:54 AM io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2641092 INFO  (SUITE-SpellCheckComponentTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-318 after muting 0 log messages
+WARNING: Leftover undeleted temporary files (bugUrl: https://issues.apache.org/jira/browse/SOLR-1877 Spellcheck IndexReader leak bug?): Could not remove the following files (in the order of attempts):
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerMultipleFields/.nfsed0119d2ff3266f40000001d: java.nio.file.FileSystemException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerMultipleFields/.nfsed0119d2ff3266f40000001d: Device or resource busy
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerMultipleFields: java.nio.file.DirectoryNotEmptyException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerMultipleFields
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellchecker1/.nfs5d814d2e0710f4d20000003f: java.nio.file.FileSystemException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellchecker1/.nfs5d814d2e0710f4d20000003f: Device or resource busy
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellchecker1/.nfsae019d3971e9d6260000001b: java.nio.file.FileSystemException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellchecker1/.nfsae019d3971e9d6260000001b: Device or resource busy
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellchecker1: java.nio.file.DirectoryNotEmptyException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellchecker1
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerFQCN/.nfs09910493a4b529970000001f: java.nio.file.FileSystemException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerFQCN/.nfs09910493a4b529970000001f: Device or resource busy
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerFQCN: java.nio.file.DirectoryNotEmptyException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerFQCN
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerFreq/.nfsd08e91e6f0f6623c0000001e: java.nio.file.FileSystemException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerFreq/.nfsd08e91e6f0f6623c0000001e: Device or resource busy
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerFreq: java.nio.file.DirectoryNotEmptyException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerFreq
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerThreshold/.nfs7ef825cd7443dd2d0000001c: java.nio.file.FileSystemException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerThreshold/.nfs7ef825cd7443dd2d0000001c: Device or resource busy
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerThreshold: java.nio.file.DirectoryNotEmptyException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001/spellcheckerThreshold
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001: java.nio.file.DirectoryNotEmptyException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001/data-dir-283-001
+   /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001: java.nio.file.DirectoryNotEmptyException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.SpellCheckComponentTest_9C9BD6666393E856-001
+
+]]></system-err>
+</testsuite>

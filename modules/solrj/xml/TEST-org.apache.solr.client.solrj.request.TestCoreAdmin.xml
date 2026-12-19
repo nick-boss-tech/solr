@@ -1,0 +1,907 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.client.solrj.request.TestCoreAdmin" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:05:15.711Z" hostname="localhost" time="12.935">
+  <properties/>
+  <testcase name="testInvalidCoreNamesAreRejectedWhenRenamingExistingCore" classname="org.apache.solr.client.solrj.request.TestCoreAdmin" time="1.295"/>
+  <testcase name="testInvalidRequestRecovery" classname="org.apache.solr.client.solrj.request.TestCoreAdmin" time="2.08"/>
+  <testcase name="testAdminRequestsChooseExplicitHttpMethods" classname="org.apache.solr.client.solrj.request.TestCoreAdmin" time="0.568"/>
+  <testcase name="testReloadCoreAfterFailure" classname="org.apache.solr.client.solrj.request.TestCoreAdmin" time="2.658"/>
+  <testcase name="testCoreSwap" classname="org.apache.solr.client.solrj.request.TestCoreAdmin" time="0.786"/>
+  <testcase name="testInvalidCoreNamesAreRejectedWhenCreatingCore" classname="org.apache.solr.client.solrj.request.TestCoreAdmin" time="0.738"/>
+  <testcase name="testErrorCases" classname="org.apache.solr.client.solrj.request.TestCoreAdmin" time="1.526"/>
+  <testcase name="testCustomUlogDir" classname="org.apache.solr.client.solrj.request.TestCoreAdmin" time="1.409"/>
+  <testcase name="testConfigSet" classname="org.apache.solr.client.solrj.request.TestCoreAdmin" time="1.115"/>
+  <testcase name="testValidCoreRename" classname="org.apache.solr.client.solrj.request.TestCoreAdmin" time="0.615"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[364048 INFO  (SUITE-TestCoreAdmin-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+364048 INFO  (SUITE-TestCoreAdmin-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+364058 INFO  (SUITE-TestCoreAdmin-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/data-dir-19-001
+364058 WARN  (SUITE-TestCoreAdmin-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=131 numCloses=131
+364058 INFO  (SUITE-TestCoreAdmin-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-31 for ERROR logs matching regex: ignore_exception
+364058 INFO  (SUITE-TestCoreAdmin-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+364060 WARN  (SUITE-TestCoreAdmin-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+364060 INFO  (SUITE-TestCoreAdmin-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+364181 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenRenamingExistingCore-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testInvalidCoreNamesAreRejectedWhenRenamingExistingCore
+364186 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenRenamingExistingCore-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+364189 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenRenamingExistingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+364195 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenRenamingExistingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+364195 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenRenamingExistingCore-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+365269 WARN  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenRenamingExistingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+365296 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenRenamingExistingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+365296 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenRenamingExistingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core0, core1]
+365313 INFO  (coreLoadExecutor-2309-thread-2) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+365315 INFO  (coreLoadExecutor-2309-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+365316 INFO  (coreLoadExecutor-2309-thread-3) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+365323 INFO  (coreLoadExecutor-2309-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+365323 INFO  (coreLoadExecutor-2309-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-001/data/-/]
+365324 INFO  (coreLoadExecutor-2309-thread-2) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+365324 INFO  (coreLoadExecutor-2309-thread-2) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-001/data1/]
+365326 INFO  (coreLoadExecutor-2309-thread-3) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+365329 INFO  (coreLoadExecutor-2309-thread-3) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-001/data2/]
+365372 INFO  (coreLoadExecutor-2309-thread-3) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+365372 INFO  (coreLoadExecutor-2309-thread-2) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+365372 INFO  (coreLoadExecutor-2309-thread-3) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+365372 INFO  (coreLoadExecutor-2309-thread-2) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+365372 INFO  (coreLoadExecutor-2309-thread-3) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+365372 INFO  (coreLoadExecutor-2309-thread-2) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+365372 INFO  (coreLoadExecutor-2309-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+365372 INFO  (coreLoadExecutor-2309-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+365372 INFO  (coreLoadExecutor-2309-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+365391 WARN  (coreLoadExecutor-2309-thread-3) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+365391 INFO  (coreLoadExecutor-2309-thread-3) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+365391 INFO  (searcherExecutor-2315-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+365395 WARN  (coreLoadExecutor-2309-thread-2) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+365395 INFO  (coreLoadExecutor-2309-thread-2) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+365395 INFO  (searcherExecutor-2313-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+365404 WARN  (coreLoadExecutor-2309-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+365404 INFO  (coreLoadExecutor-2309-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+365405 INFO  (searcherExecutor-2311-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+365467 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenRenamingExistingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=806997655
+365468 INFO  (coreCloseExecutor-2329-thread-1) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@80a12c core1
+365468 INFO  (coreCloseExecutor-2329-thread-2) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@79ffc26b core0
+365468 INFO  (coreCloseExecutor-2329-thread-3) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@bf68ff8 collection1
+365468 INFO  (coreCloseExecutor-2329-thread-1) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+365468 INFO  (coreCloseExecutor-2329-thread-2) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+365468 INFO  (coreCloseExecutor-2329-thread-3) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:17 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+365472 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenRenamingExistingCore-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testInvalidCoreNamesAreRejectedWhenRenamingExistingCore
+365473 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenRenamingExistingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=806997655
+bow 18, 2026 9:05:17 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+365477 INFO  (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testInvalidRequestRecovery
+365495 INFO  (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+365495 INFO  (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+365498 INFO  (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+367379 WARN  (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+367392 INFO  (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+367392 INFO  (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core0, core1]
+367405 INFO  (coreLoadExecutor-2343-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+367408 INFO  (coreLoadExecutor-2343-thread-3) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+367408 INFO  (coreLoadExecutor-2343-thread-2) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+367414 INFO  (coreLoadExecutor-2343-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+367414 INFO  (coreLoadExecutor-2343-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-002/data/-/]
+367415 INFO  (coreLoadExecutor-2343-thread-3) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+367416 INFO  (coreLoadExecutor-2343-thread-3) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-002/data2/]
+367418 INFO  (coreLoadExecutor-2343-thread-2) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+367418 INFO  (coreLoadExecutor-2343-thread-2) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-002/data1/]
+367468 INFO  (coreLoadExecutor-2343-thread-3) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+367468 INFO  (coreLoadExecutor-2343-thread-3) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+367468 INFO  (coreLoadExecutor-2343-thread-3) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+367468 INFO  (coreLoadExecutor-2343-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+367469 INFO  (coreLoadExecutor-2343-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+367469 INFO  (coreLoadExecutor-2343-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+367469 INFO  (coreLoadExecutor-2343-thread-2) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+367469 INFO  (coreLoadExecutor-2343-thread-2) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+367469 INFO  (coreLoadExecutor-2343-thread-2) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+367486 WARN  (coreLoadExecutor-2343-thread-3) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+367486 INFO  (coreLoadExecutor-2343-thread-3) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+367486 INFO  (searcherExecutor-2347-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+367490 WARN  (coreLoadExecutor-2343-thread-2) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+367490 INFO  (coreLoadExecutor-2343-thread-2) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+367490 INFO  (searcherExecutor-2349-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+367499 WARN  (coreLoadExecutor-2343-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+367499 INFO  (coreLoadExecutor-2343-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+367499 INFO  (searcherExecutor-2345-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+367549 INFO  (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [ x:non_existing_core] o.a.s.h.a.CoreAdminOperation It has been requested that we recover: core=non_existing_core
+367549 ERROR (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [ x:non_existing_core] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Unable to locate core non_existing_core
+	at org.apache.solr.handler.admin.CoreAdminOperation.lambda$static$5(CoreAdminOperation.java:165)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:286)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:173)
+	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304)
+	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:350)
+	at org.apache.solr.client.solrj.request.TestCoreAdmin.lambda$testInvalidRequestRecovery$7(TestCoreAdmin.java:282)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.client.solrj.request.TestCoreAdmin.testInvalidRequestRecovery(TestCoreAdmin.java:282)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+367550 INFO  (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [ x:non_existing_core] o.a.s.c.CoreContainer Shutting down CoreContainer instance=286036721
+367550 INFO  (coreCloseExecutor-2363-thread-1) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3d002b5a core1
+367550 INFO  (coreCloseExecutor-2363-thread-2) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@31375359 core0
+367550 INFO  (coreCloseExecutor-2363-thread-3) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1b72092b collection1
+367550 INFO  (coreCloseExecutor-2363-thread-1) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+367550 INFO  (coreCloseExecutor-2363-thread-2) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+367550 INFO  (coreCloseExecutor-2363-thread-3) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:19 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+367552 INFO  (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testInvalidRequestRecovery
+367553 INFO  (TEST-TestCoreAdmin.testInvalidRequestRecovery-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=286036721
+bow 18, 2026 9:05:19 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+367557 INFO  (TEST-TestCoreAdmin.testAdminRequestsChooseExplicitHttpMethods-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAdminRequestsChooseExplicitHttpMethods
+367564 INFO  (TEST-TestCoreAdmin.testAdminRequestsChooseExplicitHttpMethods-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+367564 INFO  (TEST-TestCoreAdmin.testAdminRequestsChooseExplicitHttpMethods-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+367568 INFO  (TEST-TestCoreAdmin.testAdminRequestsChooseExplicitHttpMethods-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+367948 WARN  (TEST-TestCoreAdmin.testAdminRequestsChooseExplicitHttpMethods-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+367959 INFO  (TEST-TestCoreAdmin.testAdminRequestsChooseExplicitHttpMethods-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+367959 INFO  (TEST-TestCoreAdmin.testAdminRequestsChooseExplicitHttpMethods-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core0, core1]
+367972 INFO  (coreLoadExecutor-2377-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+367974 INFO  (coreLoadExecutor-2377-thread-3) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+367976 INFO  (coreLoadExecutor-2377-thread-2) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+367980 INFO  (coreLoadExecutor-2377-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+367981 INFO  (coreLoadExecutor-2377-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-003/data/-/]
+367982 INFO  (coreLoadExecutor-2377-thread-3) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+367982 INFO  (coreLoadExecutor-2377-thread-3) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-003/data2/]
+367983 INFO  (coreLoadExecutor-2377-thread-2) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+367983 INFO  (coreLoadExecutor-2377-thread-2) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-003/data1/]
+368022 INFO  (coreLoadExecutor-2377-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+368022 INFO  (coreLoadExecutor-2377-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+368022 INFO  (coreLoadExecutor-2377-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+368023 INFO  (coreLoadExecutor-2377-thread-2) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+368023 INFO  (coreLoadExecutor-2377-thread-2) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+368023 INFO  (coreLoadExecutor-2377-thread-2) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+368024 INFO  (coreLoadExecutor-2377-thread-3) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+368024 INFO  (coreLoadExecutor-2377-thread-3) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+368024 INFO  (coreLoadExecutor-2377-thread-3) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+368044 WARN  (coreLoadExecutor-2377-thread-2) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+368044 INFO  (coreLoadExecutor-2377-thread-2) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+368044 WARN  (coreLoadExecutor-2377-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+368045 INFO  (coreLoadExecutor-2377-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+368045 INFO  (searcherExecutor-2383-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+368045 INFO  (searcherExecutor-2379-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+368048 WARN  (coreLoadExecutor-2377-thread-3) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+368049 INFO  (coreLoadExecutor-2377-thread-3) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+368049 INFO  (searcherExecutor-2381-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+368116 INFO  (TEST-TestCoreAdmin.testAdminRequestsChooseExplicitHttpMethods-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1650960816
+368117 INFO  (coreCloseExecutor-2397-thread-1) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@797a43cc core0
+368117 INFO  (coreCloseExecutor-2397-thread-2) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@389fe64a collection1
+368117 INFO  (coreCloseExecutor-2397-thread-3) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5d26c233 core1
+368117 INFO  (coreCloseExecutor-2397-thread-1) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+368117 INFO  (coreCloseExecutor-2397-thread-2) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+368117 INFO  (coreCloseExecutor-2397-thread-3) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:19 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+368120 INFO  (TEST-TestCoreAdmin.testAdminRequestsChooseExplicitHttpMethods-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAdminRequestsChooseExplicitHttpMethods
+368120 INFO  (TEST-TestCoreAdmin.testAdminRequestsChooseExplicitHttpMethods-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1650960816
+bow 18, 2026 9:05:19 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+368124 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testReloadCoreAfterFailure
+368136 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=true
+368136 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+368139 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+368317 WARN  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+368329 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+368329 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core0, core1]
+368343 WARN  (coreLoadExecutor-2411-thread-1) [ x:collection1] o.a.s.D.s.TrieLongField Solr loaded a deprecated plugin/analysis class [solr.TrieLongField]. Please consult documentation how to replace it accordingly.
+368349 INFO  (coreLoadExecutor-2411-thread-3) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+368350 INFO  (coreLoadExecutor-2411-thread-2) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+368351 INFO  (coreLoadExecutor-2411-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+368358 INFO  (coreLoadExecutor-2411-thread-3) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+368358 INFO  (coreLoadExecutor-2411-thread-3) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data2/]
+368360 INFO  (coreLoadExecutor-2411-thread-2) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+368360 INFO  (coreLoadExecutor-2411-thread-2) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/]
+368360 INFO  (coreLoadExecutor-2411-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+368360 INFO  (coreLoadExecutor-2411-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data/-/]
+368416 INFO  (coreLoadExecutor-2411-thread-3) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+368416 INFO  (coreLoadExecutor-2411-thread-3) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+368416 INFO  (coreLoadExecutor-2411-thread-3) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+368417 INFO  (coreLoadExecutor-2411-thread-2) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+368417 INFO  (coreLoadExecutor-2411-thread-2) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+368417 INFO  (coreLoadExecutor-2411-thread-2) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+368419 INFO  (coreLoadExecutor-2411-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+368419 INFO  (coreLoadExecutor-2411-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+368419 INFO  (coreLoadExecutor-2411-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+368434 WARN  (coreLoadExecutor-2411-thread-3) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+368434 INFO  (coreLoadExecutor-2411-thread-3) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+368434 INFO  (searcherExecutor-2413-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+368440 WARN  (coreLoadExecutor-2411-thread-2) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+368440 INFO  (coreLoadExecutor-2411-thread-2) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+368440 INFO  (searcherExecutor-2415-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+368448 WARN  (coreLoadExecutor-2411-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+368449 INFO  (coreLoadExecutor-2411-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+368449 INFO  (searcherExecutor-2417-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+368500 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1543994421
+368501 INFO  (coreCloseExecutor-2431-thread-1) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@174d90c5 core1
+368501 INFO  (coreCloseExecutor-2431-thread-2) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@bff9549 core0
+368501 INFO  (coreCloseExecutor-2431-thread-3) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@6accb7d9 collection1
+368501 INFO  (coreCloseExecutor-2431-thread-1) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+368501 INFO  (coreCloseExecutor-2431-thread-2) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+368501 INFO  (coreCloseExecutor-2431-thread-3) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:20 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+368502 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+368506 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+369268 WARN  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+369279 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+369280 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core0, core1]
+369293 INFO  (coreLoadExecutor-2444-thread-2) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+369295 INFO  (coreLoadExecutor-2444-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+369296 INFO  (coreLoadExecutor-2444-thread-3) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+369301 INFO  (coreLoadExecutor-2444-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+369301 INFO  (coreLoadExecutor-2444-thread-2) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+369302 INFO  (coreLoadExecutor-2444-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data/-/]
+369302 INFO  (coreLoadExecutor-2444-thread-2) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/]
+369304 INFO  (coreLoadExecutor-2444-thread-3) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+369304 INFO  (coreLoadExecutor-2444-thread-3) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data2/]
+369414 INFO  (coreLoadExecutor-2444-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+369414 INFO  (coreLoadExecutor-2444-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+369415 INFO  (coreLoadExecutor-2444-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+369422 INFO  (coreLoadExecutor-2444-thread-3) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+369422 INFO  (coreLoadExecutor-2444-thread-3) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+369422 INFO  (coreLoadExecutor-2444-thread-3) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+369422 INFO  (coreLoadExecutor-2444-thread-2) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+369422 INFO  (coreLoadExecutor-2444-thread-2) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+369422 INFO  (coreLoadExecutor-2444-thread-2) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+369438 WARN  (coreLoadExecutor-2444-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+369438 INFO  (coreLoadExecutor-2444-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+369438 INFO  (searcherExecutor-2448-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+369443 WARN  (coreLoadExecutor-2444-thread-3) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+369444 INFO  (coreLoadExecutor-2444-thread-3) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+369444 INFO  (searcherExecutor-2450-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+369446 WARN  (coreLoadExecutor-2444-thread-2) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+369446 INFO  (coreLoadExecutor-2444-thread-2) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+369447 INFO  (searcherExecutor-2447-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+369551 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults()}}{add=[core0-1 (1884975919198633984)]} 0 45
+369775 INFO  (searcherExecutor-2447-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+369779 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults(commit=true&softCommit=false&waitSearcher=true)}}{commit=} 0 227
+369779 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=27100746
+369779 INFO  (coreCloseExecutor-2464-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2392172 collection1
+369779 INFO  (coreCloseExecutor-2464-thread-2) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@79962ecf core1
+369779 INFO  (coreCloseExecutor-2464-thread-3) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@337052bd core0
+369779 INFO  (coreCloseExecutor-2464-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+369779 INFO  (coreCloseExecutor-2464-thread-2) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+369779 INFO  (coreCloseExecutor-2464-thread-3) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:21 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+369805 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+369809 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+370427 WARN  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+370442 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+370442 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core0, core1]
+370467 INFO  (coreLoadExecutor-2477-thread-2) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+370470 INFO  (coreLoadExecutor-2477-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+370471 INFO  (coreLoadExecutor-2477-thread-3) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+370475 INFO  (coreLoadExecutor-2477-thread-2) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+370476 INFO  (coreLoadExecutor-2477-thread-2) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/]
+370479 INFO  (coreLoadExecutor-2477-thread-3) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+370479 INFO  (coreLoadExecutor-2477-thread-3) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data2/]
+370479 INFO  (coreLoadExecutor-2477-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+370480 INFO  (coreLoadExecutor-2477-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data/-/]
+370507 INFO  (coreLoadExecutor-2477-thread-2) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@674417e core0
+370511 ERROR (coreLoadExecutor-2477-thread-2) [] o.a.s.c.CoreContainer SolrCore failed to load on startup
+org.apache.solr.common.SolrException: Unable to create core [core0]
+	at org.apache.solr.core.CoreContainer.createFromDescriptor(CoreContainer.java:1729)
+	at org.apache.solr.core.CoreContainer.lambda$loadInternal$6(CoreContainer.java:990)
+	at org.apache.solr.util.stats.OtelInstrumentedExecutorService$InstrumentedRunnable.run(OtelInstrumentedExecutorService.java:256)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.common.SolrException: segment info file: _0.si cannot be read - it may be missing or corrupt (resource=BufferedChecksumIndexInput(MemorySegmentIndexInput(path="/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/index/segments_2")))
+	at org.apache.solr.core.SolrCore.<init>(SolrCore.java:1186)
+	at org.apache.solr.core.SolrCore.<init>(SolrCore.java:1024)
+	at org.apache.solr.core.CoreContainer.createFromDescriptor(CoreContainer.java:1693)
+	... 6 more
+Caused by: org.apache.lucene.index.CorruptSegmentInfoException: segment info file: _0.si cannot be read - it may be missing or corrupt (resource=BufferedChecksumIndexInput(MemorySegmentIndexInput(path="/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/index/segments_2")))
+	at org.apache.lucene.index.SegmentInfos.parseSegmentInfos(SegmentInfos.java:417)
+	at org.apache.lucene.index.SegmentInfos.readCommit(SegmentInfos.java:364)
+	at org.apache.lucene.index.SegmentInfos.readCommit(SegmentInfos.java:313)
+	at org.apache.lucene.index.SegmentInfos.readCommit(SegmentInfos.java:295)
+	at org.apache.lucene.index.IndexWriter.<init>(IndexWriter.java:1090)
+	at org.apache.solr.update.SolrIndexWriter.<init>(SolrIndexWriter.java:162)
+	at org.apache.solr.update.SolrIndexWriter.create(SolrIndexWriter.java:118)
+	at org.apache.solr.update.DefaultSolrCoreState.createMainIndexWriter(DefaultSolrCoreState.java:254)
+	at org.apache.solr.update.DefaultSolrCoreState.getIndexWriter(DefaultSolrCoreState.java:121)
+	at org.apache.solr.core.SolrCore.initIndex(SolrCore.java:865)
+	at org.apache.solr.core.SolrCore.<init>(SolrCore.java:1096)
+	... 8 more
+	Suppressed: org.apache.lucene.index.CorruptIndexException: checksum passed (53071718). possibly transient resource issue, or a Lucene or JVM bug (resource=BufferedChecksumIndexInput(MemorySegmentIndexInput(path="/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/index/segments_2")))
+		at org.apache.lucene.codecs.CodecUtil.checkFooter(CodecUtil.java:501)
+		at org.apache.lucene.index.SegmentInfos.readCommit(SegmentInfos.java:371)
+		... 17 more
+Caused by: java.nio.file.NoSuchFileException: /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/index/_0.si
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newFileChannel(UnixFileSystemProvider.java:224)
+	at java.base/java.nio.channels.FileChannel.open(FileChannel.java:309)
+	at java.base/java.nio.channels.FileChannel.open(FileChannel.java:369)
+	at org.apache.lucene.store.MemorySegmentIndexInputProvider.openInput(MemorySegmentIndexInputProvider.java:64)
+	at org.apache.lucene.store.MemorySegmentIndexInputProvider.openInput(MemorySegmentIndexInputProvider.java:33)
+	at org.apache.lucene.store.MMapDirectory.openInput(MMapDirectory.java:321)
+	at org.apache.lucene.store.NRTCachingDirectory.openInput(NRTCachingDirectory.java:199)
+	at org.apache.lucene.store.Directory.openChecksumInput(Directory.java:156)
+	at org.apache.lucene.codecs.lucene99.Lucene99SegmentInfoFormat.read(Lucene99SegmentInfoFormat.java:94)
+	at org.apache.lucene.index.SegmentInfos.parseSegmentInfos(SegmentInfos.java:410)
+	... 18 more
+370540 INFO  (coreLoadExecutor-2477-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+370540 INFO  (coreLoadExecutor-2477-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+370540 INFO  (coreLoadExecutor-2477-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+370540 INFO  (coreLoadExecutor-2477-thread-3) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+370540 INFO  (coreLoadExecutor-2477-thread-3) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+370540 INFO  (coreLoadExecutor-2477-thread-3) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+370544 WARN  (coreLoadExecutor-2477-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+370544 WARN  (coreLoadExecutor-2477-thread-3) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+370544 INFO  (coreLoadExecutor-2477-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+370545 INFO  (coreLoadExecutor-2477-thread-3) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+370545 INFO  (searcherExecutor-2483-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+370545 INFO  (searcherExecutor-2481-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+370611 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+370618 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+370618 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/]
+370636 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@74b1323e core0
+370636 ERROR (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: Unable to create core [core0]
+	at org.apache.solr.core.CoreContainer.createFromDescriptor(CoreContainer.java:1729)
+	at org.apache.solr.core.CoreContainer.reload(CoreContainer.java:2033)
+	at org.apache.solr.core.CoreContainer.reload(CoreContainer.java:1950)
+	at org.apache.solr.handler.admin.api.ReloadCore.lambda$reloadCore$0(ReloadCore.java:60)
+	at org.apache.solr.handler.admin.api.CoreAdminAPIBase.handlePotentiallyAsynchronousTask(CoreAdminAPIBase.java:95)
+	at org.apache.solr.handler.admin.api.ReloadCore.reloadCore(ReloadCore.java:54)
+	at org.apache.solr.handler.admin.CoreAdminOperation.lambda$static$2(CoreAdminOperation.java:111)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:286)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:173)
+	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304)
+	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:350)
+	at org.apache.solr.client.solrj.request.CoreAdminRequest.reloadCore(CoreAdminRequest.java:622)
+	at org.apache.solr.client.solrj.request.TestCoreAdmin.lambda$testReloadCoreAfterFailure$9(TestCoreAdmin.java:310)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.client.solrj.request.TestCoreAdmin.testReloadCoreAfterFailure(TestCoreAdmin.java:310)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.common.SolrException: segment info file: _0.si cannot be read - it may be missing or corrupt (resource=BufferedChecksumIndexInput(MemorySegmentIndexInput(path="/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/index/segments_2")))
+	at org.apache.solr.core.SolrCore.<init>(SolrCore.java:1186)
+	at org.apache.solr.core.SolrCore.<init>(SolrCore.java:1024)
+	at org.apache.solr.core.CoreContainer.createFromDescriptor(CoreContainer.java:1693)
+	... 65 more
+Caused by: org.apache.lucene.index.CorruptSegmentInfoException: segment info file: _0.si cannot be read - it may be missing or corrupt (resource=BufferedChecksumIndexInput(MemorySegmentIndexInput(path="/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/index/segments_2")))
+	at org.apache.lucene.index.SegmentInfos.parseSegmentInfos(SegmentInfos.java:417)
+	at org.apache.lucene.index.SegmentInfos.readCommit(SegmentInfos.java:364)
+	at org.apache.lucene.index.SegmentInfos.readCommit(SegmentInfos.java:313)
+	at org.apache.lucene.index.SegmentInfos.readCommit(SegmentInfos.java:295)
+	at org.apache.lucene.index.IndexWriter.<init>(IndexWriter.java:1090)
+	at org.apache.solr.update.SolrIndexWriter.<init>(SolrIndexWriter.java:162)
+	at org.apache.solr.update.SolrIndexWriter.create(SolrIndexWriter.java:118)
+	at org.apache.solr.update.DefaultSolrCoreState.createMainIndexWriter(DefaultSolrCoreState.java:254)
+	at org.apache.solr.update.DefaultSolrCoreState.getIndexWriter(DefaultSolrCoreState.java:121)
+	at org.apache.solr.core.SolrCore.initIndex(SolrCore.java:865)
+	at org.apache.solr.core.SolrCore.<init>(SolrCore.java:1096)
+	... 67 more
+	Suppressed: org.apache.lucene.index.CorruptIndexException: checksum passed (53071718). possibly transient resource issue, or a Lucene or JVM bug (resource=BufferedChecksumIndexInput(MemorySegmentIndexInput(path="/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/index/segments_2")))
+		at org.apache.lucene.codecs.CodecUtil.checkFooter(CodecUtil.java:501)
+		at org.apache.lucene.index.SegmentInfos.readCommit(SegmentInfos.java:371)
+		... 76 more
+Caused by: java.nio.file.NoSuchFileException: /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/index/_0.si
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newFileChannel(UnixFileSystemProvider.java:224)
+	at java.base/java.nio.channels.FileChannel.open(FileChannel.java:309)
+	at java.base/java.nio.channels.FileChannel.open(FileChannel.java:369)
+	at org.apache.lucene.store.MemorySegmentIndexInputProvider.openInput(MemorySegmentIndexInputProvider.java:64)
+	at org.apache.lucene.store.MemorySegmentIndexInputProvider.openInput(MemorySegmentIndexInputProvider.java:33)
+	at org.apache.lucene.store.MMapDirectory.openInput(MMapDirectory.java:321)
+	at org.apache.lucene.store.NRTCachingDirectory.openInput(NRTCachingDirectory.java:199)
+	at org.apache.lucene.store.Directory.openChecksumInput(Directory.java:156)
+	at org.apache.lucene.codecs.lucene99.Lucene99SegmentInfoFormat.read(Lucene99SegmentInfoFormat.java:94)
+	at org.apache.lucene.index.SegmentInfos.parseSegmentInfos(SegmentInfos.java:410)
+	... 77 more
+370656 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+370663 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+370663 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-004/data1/]
+370727 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+370727 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+370727 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+370757 WARN  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+370757 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+370757 INFO  (searcherExecutor-2495-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+370758 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.c.S.Request path=/select params={{params(wt=javabin),defaults(q=*:*)}} hits=1 status=0 QTime=0
+370758 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1890528052
+370758 INFO  (coreCloseExecutor-2501-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2a7543d7 collection1
+370758 INFO  (coreCloseExecutor-2501-thread-2) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@57e6f9a7 core1
+370758 INFO  (coreCloseExecutor-2501-thread-3) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@97839b1 core0
+370758 INFO  (coreCloseExecutor-2501-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+370758 INFO  (coreCloseExecutor-2501-thread-2) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+370758 INFO  (coreCloseExecutor-2501-thread-3) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:22 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+370777 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1890528052
+bow 18, 2026 9:05:22 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+370778 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testReloadCoreAfterFailure
+370779 INFO  (TEST-TestCoreAdmin.testReloadCoreAfterFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1543994421
+bow 18, 2026 9:05:22 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+370782 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCoreSwap
+370795 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+370795 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+370798 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+371221 WARN  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+371233 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+371233 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core0, core1]
+371248 INFO  (coreLoadExecutor-2516-thread-3) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+371250 INFO  (coreLoadExecutor-2516-thread-2) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+371250 INFO  (coreLoadExecutor-2516-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+371257 INFO  (coreLoadExecutor-2516-thread-3) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+371257 INFO  (coreLoadExecutor-2516-thread-3) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-005/data2/]
+371259 INFO  (coreLoadExecutor-2516-thread-2) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+371259 INFO  (coreLoadExecutor-2516-thread-2) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-005/data1/]
+371259 INFO  (coreLoadExecutor-2516-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+371259 INFO  (coreLoadExecutor-2516-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-005/data/-/]
+371298 INFO  (coreLoadExecutor-2516-thread-3) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+371298 INFO  (coreLoadExecutor-2516-thread-3) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+371298 INFO  (coreLoadExecutor-2516-thread-3) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+371299 INFO  (coreLoadExecutor-2516-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+371299 INFO  (coreLoadExecutor-2516-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+371299 INFO  (coreLoadExecutor-2516-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+371299 INFO  (coreLoadExecutor-2516-thread-2) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+371300 INFO  (coreLoadExecutor-2516-thread-2) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+371300 INFO  (coreLoadExecutor-2516-thread-2) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+371316 WARN  (coreLoadExecutor-2516-thread-3) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+371316 INFO  (coreLoadExecutor-2516-thread-3) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+371316 INFO  (searcherExecutor-2518-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+371325 WARN  (coreLoadExecutor-2516-thread-2) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+371325 INFO  (coreLoadExecutor-2516-thread-2) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+371325 WARN  (coreLoadExecutor-2516-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+371325 INFO  (searcherExecutor-2520-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+371325 INFO  (coreLoadExecutor-2516-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+371326 INFO  (searcherExecutor-2522-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+371382 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults()}}{add=[core0-0 (1884975921159471104)]} 0 6
+371383 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults()}}{add=[core0-1 (1884975921166811136)]} 0 0
+371386 INFO  (searcherExecutor-2520-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+371389 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults(commit=true&softCommit=false&waitSearcher=true)}}{commit=} 0 6
+371396 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults()}}{add=[core1-0 (1884975921173102592)]} 0 6
+371399 INFO  (searcherExecutor-2518-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+371402 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults(commit=true&softCommit=false&waitSearcher=true)}}{commit=} 0 6
+371403 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.c.S.Request path=/select params={{params(wt=javabin),defaults(q=*:*)}} hits=2 status=0 QTime=0
+371404 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core1] o.a.s.c.S.Request path=/select params={{params(wt=javabin),defaults(q=*:*)}} hits=1 status=0 QTime=0
+371479 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.c.CoreContainer swapped: core0 with core1
+371479 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core1] o.a.s.c.S.Request path=/select params={{params(wt=javabin),defaults(q=*:*)}} hits=1 status=0 QTime=0
+371480 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.c.S.Request path=/select params={{params(wt=javabin),defaults(q=*:*)}} hits=2 status=0 QTime=0
+371511 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults()}}{add=[core1-0 (1884975921293688832)]} 0 6
+371511 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults()}}{add=[core0-1 (1884975921301028864)]} 0 0
+371515 INFO  (searcherExecutor-2518-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+371518 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults(commit=true&softCommit=false&waitSearcher=true)}}{commit=} 0 6
+371525 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults()}}{add=[core1-0 (1884975921308368896)]} 0 6
+371528 INFO  (searcherExecutor-2520-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+371532 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [ x:core0] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=javabin),defaults(commit=true&softCommit=false&waitSearcher=true)}}{commit=} 0 7
+371560 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1010210682
+371560 INFO  (coreCloseExecutor-2536-thread-1) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@6daaada0 core1
+371560 INFO  (coreCloseExecutor-2536-thread-2) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2e23ef6c core0
+371560 INFO  (coreCloseExecutor-2536-thread-3) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@30f89114 collection1
+371560 INFO  (coreCloseExecutor-2536-thread-1) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+371560 INFO  (coreCloseExecutor-2536-thread-2) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+371560 INFO  (coreCloseExecutor-2536-thread-3) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:23 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+371564 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCoreSwap
+371565 INFO  (TEST-TestCoreAdmin.testCoreSwap-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1010210682
+bow 18, 2026 9:05:23 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+371568 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenCreatingCore-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testInvalidCoreNamesAreRejectedWhenCreatingCore
+371582 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenCreatingCore-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+371583 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenCreatingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+371586 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenCreatingCore-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+371986 WARN  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenCreatingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+372055 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenCreatingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+372055 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenCreatingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core1, core0]
+372107 INFO  (coreLoadExecutor-2550-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+372107 INFO  (coreLoadExecutor-2550-thread-2) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+372147 INFO  (coreLoadExecutor-2550-thread-3) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+372177 INFO  (coreLoadExecutor-2550-thread-2) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+372177 INFO  (coreLoadExecutor-2550-thread-2) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-006/data1/]
+372177 INFO  (coreLoadExecutor-2550-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+372178 INFO  (coreLoadExecutor-2550-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-006/data/-/]
+372180 INFO  (coreLoadExecutor-2550-thread-3) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+372180 INFO  (coreLoadExecutor-2550-thread-3) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-006/data2/]
+372220 INFO  (coreLoadExecutor-2550-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+372220 INFO  (coreLoadExecutor-2550-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+372220 INFO  (coreLoadExecutor-2550-thread-3) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+372220 INFO  (coreLoadExecutor-2550-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+372220 INFO  (coreLoadExecutor-2550-thread-3) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+372220 INFO  (coreLoadExecutor-2550-thread-3) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+372220 INFO  (coreLoadExecutor-2550-thread-2) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+372220 INFO  (coreLoadExecutor-2550-thread-2) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+372220 INFO  (coreLoadExecutor-2550-thread-2) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+372244 WARN  (coreLoadExecutor-2550-thread-3) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+372245 INFO  (coreLoadExecutor-2550-thread-3) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+372245 WARN  (coreLoadExecutor-2550-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+372245 INFO  (searcherExecutor-2556-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+372245 INFO  (coreLoadExecutor-2550-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+372246 INFO  (searcherExecutor-2554-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+372248 WARN  (coreLoadExecutor-2550-thread-2) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+372248 INFO  (coreLoadExecutor-2550-thread-2) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+372249 INFO  (searcherExecutor-2552-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+372300 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenCreatingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=469210612
+372300 INFO  (coreCloseExecutor-2570-thread-1) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@65c9a908 core0
+372300 INFO  (coreCloseExecutor-2570-thread-2) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7f614bfb collection1
+372300 INFO  (coreCloseExecutor-2570-thread-3) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@61ad87c4 core1
+372300 INFO  (coreCloseExecutor-2570-thread-1) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+372300 INFO  (coreCloseExecutor-2570-thread-2) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+372300 INFO  (coreCloseExecutor-2570-thread-3) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:23 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+372302 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenCreatingCore-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testInvalidCoreNamesAreRejectedWhenCreatingCore
+372303 INFO  (TEST-TestCoreAdmin.testInvalidCoreNamesAreRejectedWhenCreatingCore-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=469210612
+bow 18, 2026 9:05:23 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+372306 INFO  (TEST-TestCoreAdmin.testErrorCases-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testErrorCases
+372321 INFO  (TEST-TestCoreAdmin.testErrorCases-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=false
+372321 INFO  (TEST-TestCoreAdmin.testErrorCases-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+372324 INFO  (TEST-TestCoreAdmin.testErrorCases-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+373660 WARN  (TEST-TestCoreAdmin.testErrorCases-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+373672 INFO  (TEST-TestCoreAdmin.testErrorCases-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+373672 INFO  (TEST-TestCoreAdmin.testErrorCases-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core1, core0]
+373688 INFO  (coreLoadExecutor-2584-thread-2) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+373690 INFO  (coreLoadExecutor-2584-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+373690 INFO  (coreLoadExecutor-2584-thread-3) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+373696 INFO  (coreLoadExecutor-2584-thread-2) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+373696 INFO  (coreLoadExecutor-2584-thread-2) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-007/data1/]
+373698 INFO  (coreLoadExecutor-2584-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+373698 INFO  (coreLoadExecutor-2584-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-007/data/-/]
+373698 INFO  (coreLoadExecutor-2584-thread-3) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+373699 INFO  (coreLoadExecutor-2584-thread-3) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-007/data2/]
+373742 INFO  (coreLoadExecutor-2584-thread-2) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+373742 INFO  (coreLoadExecutor-2584-thread-2) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+373742 INFO  (coreLoadExecutor-2584-thread-2) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+373744 INFO  (coreLoadExecutor-2584-thread-3) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+373744 INFO  (coreLoadExecutor-2584-thread-3) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+373744 INFO  (coreLoadExecutor-2584-thread-3) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+373747 INFO  (coreLoadExecutor-2584-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+373747 INFO  (coreLoadExecutor-2584-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+373747 INFO  (coreLoadExecutor-2584-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+373761 WARN  (coreLoadExecutor-2584-thread-3) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+373761 INFO  (coreLoadExecutor-2584-thread-3) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+373761 INFO  (searcherExecutor-2590-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+373764 WARN  (coreLoadExecutor-2584-thread-2) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+373764 INFO  (coreLoadExecutor-2584-thread-2) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+373765 INFO  (searcherExecutor-2586-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+373775 WARN  (coreLoadExecutor-2584-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+373775 INFO  (coreLoadExecutor-2584-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+373776 INFO  (searcherExecutor-2588-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+373825 ERROR (TEST-TestCoreAdmin.testErrorCases-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Unsupported operation: badaction
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:210)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:173)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.client.solrj.request.TestCoreAdmin.lambda$testErrorCases$0(TestCoreAdmin.java:126)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.client.solrj.request.TestCoreAdmin.testErrorCases(TestCoreAdmin.java:126)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+373826 INFO  (TEST-TestCoreAdmin.testErrorCases-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=272490663
+373826 INFO  (coreCloseExecutor-2604-thread-1) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@429a81d3 core0
+373826 INFO  (coreCloseExecutor-2604-thread-1) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+373826 INFO  (coreCloseExecutor-2604-thread-2) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@6293a86a core1
+373826 INFO  (coreCloseExecutor-2604-thread-3) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2043b63e collection1
+373826 INFO  (coreCloseExecutor-2604-thread-2) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+373827 INFO  (coreCloseExecutor-2604-thread-3) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:25 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+373828 INFO  (TEST-TestCoreAdmin.testErrorCases-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testErrorCases
+373829 INFO  (TEST-TestCoreAdmin.testErrorCases-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=272490663
+bow 18, 2026 9:05:25 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+373833 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCustomUlogDir
+373849 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+373849 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+373852 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+374894 WARN  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+374906 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+374906 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core1, core0]
+374923 INFO  (coreLoadExecutor-2618-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+374926 INFO  (coreLoadExecutor-2618-thread-2) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+374926 INFO  (coreLoadExecutor-2618-thread-3) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+374930 INFO  (coreLoadExecutor-2618-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+374930 INFO  (coreLoadExecutor-2618-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-008/data/-/]
+374934 INFO  (coreLoadExecutor-2618-thread-2) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+374935 INFO  (coreLoadExecutor-2618-thread-2) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-008/data1/]
+374935 INFO  (coreLoadExecutor-2618-thread-3) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+374935 INFO  (coreLoadExecutor-2618-thread-3) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-008/data2/]
+374983 INFO  (coreLoadExecutor-2618-thread-2) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+374983 INFO  (coreLoadExecutor-2618-thread-2) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+374983 INFO  (coreLoadExecutor-2618-thread-2) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+374984 INFO  (coreLoadExecutor-2618-thread-3) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+374984 INFO  (coreLoadExecutor-2618-thread-3) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+374984 INFO  (coreLoadExecutor-2618-thread-3) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+374984 INFO  (coreLoadExecutor-2618-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+374984 INFO  (coreLoadExecutor-2618-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+374984 INFO  (coreLoadExecutor-2618-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+375002 WARN  (coreLoadExecutor-2618-thread-2) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+375002 INFO  (coreLoadExecutor-2618-thread-2) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+375002 INFO  (searcherExecutor-2622-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+375006 WARN  (coreLoadExecutor-2618-thread-3) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+375006 INFO  (coreLoadExecutor-2618-thread-3) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+375007 INFO  (searcherExecutor-2624-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+375015 WARN  (coreLoadExecutor-2618-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+375015 INFO  (coreLoadExecutor-2618-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+375016 INFO  (searcherExecutor-2620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+375159 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [ x:newcore] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@31ebfe74"
+375187 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [ x:newcore] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+375194 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [ x:newcore] o.a.s.c.CoreContainer Creating SolrCore 'newcore' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+375194 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [ x:newcore] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/instance-001/newcore], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/data-001/]
+375202 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [ x:newcore] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+375202 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [ x:newcore] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+375202 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [ x:newcore] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+375221 WARN  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [ x:newcore] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+375221 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [ x:newcore] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+375222 INFO  (searcherExecutor-2638-thread-1-processing-newcore) [ x:newcore] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+375235 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1727203937
+375235 INFO  (coreCloseExecutor-2644-thread-1) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7f413bab core1
+375235 INFO  (coreCloseExecutor-2644-thread-2) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@55155459 core0
+375235 INFO  (coreCloseExecutor-2644-thread-3) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@4bb71f49 collection1
+375235 INFO  (coreCloseExecutor-2644-thread-1) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+375235 INFO  (coreCloseExecutor-2644-thread-2) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+375235 INFO  (coreCloseExecutor-2644-thread-3) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+375236 INFO  (coreCloseExecutor-2644-thread-4) [ x:newcore] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@59cb1517 newcore
+375236 INFO  (coreCloseExecutor-2644-thread-4) [ x:newcore] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:26 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+375238 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCustomUlogDir
+375238 INFO  (TEST-TestCoreAdmin.testCustomUlogDir-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1727203937
+bow 18, 2026 9:05:26 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+375242 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testConfigSet
+375262 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+375262 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+375265 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+375936 WARN  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+375947 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+375947 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core1, core0]
+375964 INFO  (coreLoadExecutor-2658-thread-2) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+375965 INFO  (coreLoadExecutor-2658-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+375965 INFO  (coreLoadExecutor-2658-thread-3) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+375973 INFO  (coreLoadExecutor-2658-thread-3) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+375973 INFO  (coreLoadExecutor-2658-thread-3) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-009/data2/]
+375976 INFO  (coreLoadExecutor-2658-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+375976 INFO  (coreLoadExecutor-2658-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-009/data/-/]
+375976 INFO  (coreLoadExecutor-2658-thread-2) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+375976 INFO  (coreLoadExecutor-2658-thread-2) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-009/data1/]
+376016 INFO  (coreLoadExecutor-2658-thread-3) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+376016 INFO  (coreLoadExecutor-2658-thread-3) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+376016 INFO  (coreLoadExecutor-2658-thread-3) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+376019 INFO  (coreLoadExecutor-2658-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+376019 INFO  (coreLoadExecutor-2658-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+376019 INFO  (coreLoadExecutor-2658-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+376020 INFO  (coreLoadExecutor-2658-thread-2) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+376020 INFO  (coreLoadExecutor-2658-thread-2) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+376020 INFO  (coreLoadExecutor-2658-thread-2) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+376077 WARN  (coreLoadExecutor-2658-thread-3) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+376077 INFO  (coreLoadExecutor-2658-thread-3) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+376078 INFO  (searcherExecutor-2660-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+376086 WARN  (coreLoadExecutor-2658-thread-2) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+376086 INFO  (coreLoadExecutor-2658-thread-2) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+376086 INFO  (searcherExecutor-2664-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+376087 WARN  (coreLoadExecutor-2658-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+376087 INFO  (coreLoadExecutor-2658-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+376088 INFO  (searcherExecutor-2662-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+376164 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [ x:corewithconfigset] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@37b45477"
+376199 WARN  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [ x:corewithconfigset] o.a.s.s.IndexSchema no uniqueKey specified in schema.
+376200 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [ x:corewithconfigset] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field null
+376200 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [ x:corewithconfigset] o.a.s.c.CoreContainer Creating SolrCore 'corewithconfigset' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/configset-2
+376200 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [ x:corewithconfigset] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/TestCoreAdmin-001/newcore], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/TestCoreAdmin-001/newcore/data/]
+376308 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [ x:corewithconfigset] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+376308 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [ x:corewithconfigset] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+376324 WARN  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [ x:corewithconfigset] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/configset-2/conf ; switching to use InMemory storage instead.
+376324 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [ x:corewithconfigset] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+376324 INFO  (searcherExecutor-2678-thread-1-processing-corewithconfigset) [ x:corewithconfigset] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+376345 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1337491709
+376345 INFO  (coreCloseExecutor-2683-thread-1) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3f6fdf60 core0
+376345 INFO  (coreCloseExecutor-2683-thread-2) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@77c26fb5 core1
+376345 INFO  (coreCloseExecutor-2683-thread-3) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1426932d collection1
+376345 INFO  (coreCloseExecutor-2683-thread-1) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+376345 INFO  (coreCloseExecutor-2683-thread-2) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+376345 INFO  (coreCloseExecutor-2683-thread-3) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+376346 INFO  (coreCloseExecutor-2683-thread-4) [ x:corewithconfigset] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@421715b7 corewithconfigset
+376346 INFO  (coreCloseExecutor-2683-thread-4) [ x:corewithconfigset] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:28 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+376353 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testConfigSet
+376354 INFO  (TEST-TestCoreAdmin.testConfigSet-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1337491709
+bow 18, 2026 9:05:28 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+376357 INFO  (TEST-TestCoreAdmin.testValidCoreRename-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testValidCoreRename
+376377 INFO  (TEST-TestCoreAdmin.testValidCoreRename-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+376378 INFO  (TEST-TestCoreAdmin.testValidCoreRename-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/solr.xml
+376381 INFO  (TEST-TestCoreAdmin.testValidCoreRename-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+376717 WARN  (TEST-TestCoreAdmin.testValidCoreRename-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+376729 INFO  (TEST-TestCoreAdmin.testValidCoreRename-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 3 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001
+376729 INFO  (TEST-TestCoreAdmin.testValidCoreRename-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1, core1, core0]
+376748 INFO  (coreLoadExecutor-2697-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example core /1.7 with uniqueid field id
+376748 INFO  (coreLoadExecutor-2697-thread-2) [ x:core1] o.a.s.s.IndexSchema Loaded schema example core EN/1.7 with uniqueid field id
+376750 INFO  (coreLoadExecutor-2697-thread-3) [ x:core0] o.a.s.s.IndexSchema Loaded schema example core FR/1.7 with uniqueid field id
+376758 INFO  (coreLoadExecutor-2697-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+376758 INFO  (coreLoadExecutor-2697-thread-2) [ x:core1] o.a.s.c.CoreContainer Creating SolrCore 'core1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+376758 INFO  (coreLoadExecutor-2697-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-010/data/-/]
+376758 INFO  (coreLoadExecutor-2697-thread-2) [ x:core1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core0], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-010/data1/]
+376760 INFO  (coreLoadExecutor-2697-thread-3) [ x:core0] o.a.s.c.CoreContainer Creating SolrCore 'core0' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared
+376760 INFO  (coreLoadExecutor-2697-thread-3) [ x:core0] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/solrHome-001/core1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.TestCoreAdmin_9C9BD6666393E856-001/tempDir-010/data2/]
+376802 INFO  (coreLoadExecutor-2697-thread-3) [ x:core0] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+376802 INFO  (coreLoadExecutor-2697-thread-3) [ x:core0] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+376802 INFO  (coreLoadExecutor-2697-thread-3) [ x:core0] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+376804 INFO  (coreLoadExecutor-2697-thread-2) [ x:core1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+376804 INFO  (coreLoadExecutor-2697-thread-2) [ x:core1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+376804 INFO  (coreLoadExecutor-2697-thread-2) [ x:core1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+376821 WARN  (coreLoadExecutor-2697-thread-3) [ x:core0] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+376821 INFO  (coreLoadExecutor-2697-thread-3) [ x:core0] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+376821 INFO  (searcherExecutor-2703-thread-1-processing-core0) [ x:core0] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+376825 WARN  (coreLoadExecutor-2697-thread-2) [ x:core1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+376825 INFO  (coreLoadExecutor-2697-thread-2) [ x:core1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+376825 INFO  (searcherExecutor-2701-thread-1-processing-core1) [ x:core1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+376836 INFO  (coreLoadExecutor-2697-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+376836 INFO  (coreLoadExecutor-2697-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+376836 INFO  (coreLoadExecutor-2697-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+376857 WARN  (coreLoadExecutor-2697-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/resources/test/solrj/solr/configsets/shared/conf ; switching to use InMemory storage instead.
+376857 INFO  (coreLoadExecutor-2697-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+376857 INFO  (searcherExecutor-2699-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+376965 INFO  (TEST-TestCoreAdmin.testValidCoreRename-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=833804990
+376965 INFO  (coreCloseExecutor-2717-thread-1) [ x:core0] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7565ae75 core0
+376965 INFO  (coreCloseExecutor-2717-thread-2) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7899eb40 collection1
+376965 INFO  (coreCloseExecutor-2717-thread-3) [ x:core1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@45e53e11 core1
+376965 INFO  (coreCloseExecutor-2717-thread-2) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+376965 INFO  (coreCloseExecutor-2717-thread-1) [ x:core0] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+376965 INFO  (coreCloseExecutor-2717-thread-3) [ x:core1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+bow 18, 2026 9:05:28 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+376968 INFO  (TEST-TestCoreAdmin.testValidCoreRename-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testValidCoreRename
+376968 INFO  (TEST-TestCoreAdmin.testValidCoreRename-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=833804990
+bow 18, 2026 9:05:28 KIKIIƊE io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+377021 INFO  (SUITE-TestCoreAdmin-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-31 after muting 0 log messages
+]]></system-err>
+</testsuite>

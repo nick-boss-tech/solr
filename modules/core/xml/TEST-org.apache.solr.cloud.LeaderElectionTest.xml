@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.LeaderElectionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:00:21.461Z" hostname="localhost" time="31.512">
+  <properties/>
+  <testcase name="testParallelElection" classname="org.apache.solr.cloud.LeaderElectionTest" time="20.794"/>
+  <testcase name="testCancelElection" classname="org.apache.solr.cloud.LeaderElectionTest" time="3.46"/>
+  <testcase name="testElection" classname="org.apache.solr.cloud.LeaderElectionTest" time="2.102"/>
+  <testcase name="testBasic" classname="org.apache.solr.cloud.LeaderElectionTest" time="0.464"/>
+  <testcase name="testStressElection" classname="org.apache.solr.cloud.LeaderElectionTest" time="4.662"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[641963 INFO  (SUITE-LeaderElectionTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+641963 INFO  (SUITE-LeaderElectionTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+641973 INFO  (SUITE-LeaderElectionTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderElectionTest_9C9BD6666393E856-001/data-dir-64-001
+641973 WARN  (SUITE-LeaderElectionTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=12 numCloses=12
+641973 INFO  (SUITE-LeaderElectionTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7766 for ERROR logs matching regex: ignore_exception
+641974 INFO  (SUITE-LeaderElectionTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+641978 WARN  (SUITE-LeaderElectionTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+641978 INFO  (SUITE-LeaderElectionTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+641981 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testParallelElection
+641985 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+641985 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+641986 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+641994 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+642086 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 38039
+642086 WARN  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+642086 WARN  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+642087 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+642087 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+642093 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+642093 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+642093 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+642094 WARN  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+642094 WARN  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+642094 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+642095 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+642096 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+642096 WARN  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+642096 WARN  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+642096 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+642096 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+642096 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+642097 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+642097 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+642098 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+642098 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+642100 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.LeaderElectionTest Testing parallel election across 3 shards
+642114 WARN  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+642114 WARN  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+642115 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+642115 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+642116 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+642117 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+642117 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+642138 INFO  (Thread-parshard31) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/parshard3
+642138 INFO  (Thread-parshard11) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/parshard1
+642138 INFO  (Thread-parshard21) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/parshard2
+642144 INFO  (Thread-parshard11) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/parshard1/leader after winning as /collections/collection1/leader_elect/parshard1/election/72057885179445251-parshard11:80_solr-n_0000000000
+642145 INFO  (Thread-parshard31) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/parshard3/leader after winning as /collections/collection1/leader_elect/parshard3/election/72057885179445251-parshard31:80_solr-n_0000000000
+642145 INFO  (Thread-parshard21) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/parshard2/leader after winning as /collections/collection1/leader_elect/parshard2/election/72057885179445251-parshard21:80_solr-n_0000000000
+642237 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.LeaderElectionTest First replicas brought up and registered
+642237 WARN  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+642237 WARN  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+642238 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+642239 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+642239 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+642240 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+642240 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+642241 INFO  (Thread-parshard22) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/parshard2
+642241 INFO  (Thread-parshard32) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/parshard3
+642241 INFO  (Thread-parshard12) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/parshard1
+642340 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.LeaderElectionTest Second replicas brought up and registered
+642341 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+642342 INFO  (zkCallback-6968-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/parshard3/leader after winning as /collections/collection1/leader_elect/parshard3/election/72057885179445252-parshard32:80_solr-n_0000000001
+642342 INFO  (zkCallback-6968-thread-2) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/parshard1/leader after winning as /collections/collection1/leader_elect/parshard1/election/72057885179445252-parshard12:80_solr-n_0000000001
+642342 INFO  (zkCallback-6968-thread-3) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/parshard2/leader after winning as /collections/collection1/leader_elect/parshard2/election/72057885179445252-parshard22:80_solr-n_0000000001
+642343 INFO  (zkCallback-6968-thread-3) [] o.a.s.c.LeaderElectionTest Sleeping for 20000ms to simulate leadership takeover delay
+642343 INFO  (zkCallback-6968-thread-1) [] o.a.s.c.LeaderElectionTest Sleeping for 20000ms to simulate leadership takeover delay
+642343 INFO  (zkCallback-6968-thread-2) [] o.a.s.c.LeaderElectionTest Sleeping for 20000ms to simulate leadership takeover delay
+662344 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+662445 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+662545 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+662546 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+662646 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+662747 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	10	/zookeeper/config
+
+662770 INFO  (TEST-LeaderElectionTest.testParallelElection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testParallelElection
+662774 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCancelElection
+662781 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+662781 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+662781 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+662790 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+662881 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 43319
+662882 WARN  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+662882 WARN  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+662882 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+662883 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+662889 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+662889 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+662889 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+662890 WARN  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+662890 WARN  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+662890 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+662891 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+662891 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+662892 WARN  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+662892 WARN  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+662892 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+662892 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+662892 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+662893 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+662893 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+662893 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+662893 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+662896 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection2/leaders/slice1
+662899 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection2/leaders/slice1/leader after winning as /collections/collection2/leader_elect/slice1/election/72057886542462978-dummynode1-n_0000000000
+663901 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection2/leaders/slice1
+664904 INFO  (zkCallback-6976-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection2/leaders/slice1/leader after winning as /collections/collection2/leader_elect/slice1/election/72057886542462978-dummynode2-n_0000000001
+665905 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+666005 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+666005 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+666107 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+666208 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+666231 INFO  (TEST-LeaderElectionTest.testCancelElection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCancelElection
+666234 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testElection
+666242 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+666242 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+666243 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+666250 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+666342 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 40963
+666343 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666343 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666343 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666344 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666349 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666350 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666350 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666350 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666350 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666351 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666351 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666352 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666352 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666352 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666352 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666352 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666352 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666353 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666353 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666354 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666354 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666356 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666356 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666356 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666358 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666358 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666358 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666358 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666359 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666359 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666360 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666360 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666361 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666361 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666361 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666361 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666361 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666362 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666362 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666363 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666363 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666363 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666363 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666363 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666364 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666364 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666365 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666365 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666365 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666365 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666365 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666366 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666366 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666367 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666367 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666367 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666367 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666367 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666368 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666368 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666369 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666369 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666369 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666369 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666369 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666370 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666370 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666371 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666371 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666371 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666371 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666371 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666372 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666372 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666373 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666373 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666373 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666373 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666373 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666374 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666374 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666375 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666375 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666375 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666375 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666375 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666376 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666376 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666377 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666377 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666377 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666377 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666377 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666378 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666378 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666378 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666378 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666379 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666379 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666379 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666380 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666380 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666380 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666380 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666381 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666381 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666381 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666382 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666382 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666382 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666383 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666383 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666383 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666383 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666384 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666384 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666384 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666384 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666385 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666385 WARN  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+666385 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+666386 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+666386 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+666386 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666386 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+666387 INFO  (Thread-shard10) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666387 INFO  (Thread-shard13) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666387 INFO  (Thread-shard15) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666388 INFO  (Thread-shard12) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666388 INFO  (Thread-shard11) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666388 INFO  (Thread-shard14) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666388 INFO  (Thread-shard16) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666389 INFO  (Thread-shard17) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666390 INFO  (Thread-shard18) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666390 INFO  (Thread-shard19) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666391 INFO  (Thread-shard110) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666391 INFO  (Thread-shard111) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666391 INFO  (Thread-shard113) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666391 INFO  (Thread-shard112) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666392 INFO  (Thread-shard114) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+666398 INFO  (Thread-shard12) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886769086469-shard12:80_solr-n_0000000000
+666491 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+666492 INFO  (zkCallback-7020-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886769086475-shard18:80_solr-n_0000000001
+666592 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+666693 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+666694 INFO  (zkCallback-7000-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886769086470-shard13:80_solr-n_0000000002
+666794 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+666895 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+666996 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+666997 INFO  (zkCallback-7044-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886769086481-shard114:80_solr-n_0000000006
+667097 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+667098 INFO  (zkCallback-7004-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886769086471-shard14:80_solr-n_0000000007
+667198 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+667199 INFO  (zkCallback-7036-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886769086479-shard112:80_solr-n_0000000008
+667299 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+667300 INFO  (zkCallback-6988-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886769086467-shard10:80_solr-n_0000000009
+667400 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+667401 INFO  (zkCallback-7008-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886769086472-shard15:80_solr-n_0000000010
+667501 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+667602 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+667603 INFO  (zkCallback-7040-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886769086480-shard113:80_solr-n_0000000011
+667703 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+667804 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+667905 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+668006 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+668107 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+668107 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+668208 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+668309 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	35	/zookeeper/config
+	3	/solr/collections/collection1/leader_elect/shard1/election/72057886769086470-shard13:80_solr-n_0000000002
+	2	/solr/collections/collection1/leader_elect/shard1/election/72057886769086480-shard113:80_solr-n_0000000011
+	2	/solr/collections/collection1/leader_elect/shard1/election/72057886769086473-shard16:80_solr-n_0000000003
+
+668333 INFO  (TEST-LeaderElectionTest.testElection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testElection
+668337 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBasic
+668347 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+668348 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+668348 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+668355 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+668448 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 43089
+668449 WARN  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668449 WARN  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668449 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+668450 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+668456 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+668456 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668457 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668457 WARN  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668457 WARN  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668457 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+668459 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+668459 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+668459 WARN  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668460 WARN  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668460 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+668460 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668461 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668461 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+668461 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+668461 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668462 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668465 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard2
+668469 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard2/leader after winning as /collections/collection1/leader_elect/shard2/election/72057886907105282-dummynode1-n_0000000000
+668470 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+668571 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+668571 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+668672 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+668773 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+668797 INFO  (TEST-LeaderElectionTest.testBasic-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBasic
+668801 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testStressElection
+668813 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+668813 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+668813 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+668821 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+668913 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 33541
+668914 WARN  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668914 WARN  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668914 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+668915 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+668921 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+668921 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668921 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668922 WARN  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668922 WARN  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668922 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+668923 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+668923 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+668924 WARN  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668924 WARN  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668924 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668924 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668924 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+668925 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+668925 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+668926 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668926 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668927 WARN  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668927 WARN  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668928 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+668928 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+668929 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+668930 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668930 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668930 INFO  (stressElection-7064-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+668931 WARN  (Thread-1063) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668931 WARN  (Thread-1063) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668931 INFO  (Thread-1063) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+668932 INFO  (Thread-1063-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+668935 INFO  (stressElection-7064-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886937645059-shard10:80_solr-n_0000000000
+668936 INFO  (Thread-1063) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+668936 INFO  (Thread-1063-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668938 WARN  (Thread-1063) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668938 WARN  (Thread-1063) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668938 INFO  (Thread-1063) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+668939 INFO  (Thread-1063) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+668940 INFO  (Thread-1063-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+668940 INFO  (Thread-1063-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668940 INFO  (Thread-1063-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668940 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+668940 WARN  (Thread-1063) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668940 WARN  (Thread-1063) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668941 INFO  (Thread-1063) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+668941 INFO  (Thread-1063) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+668942 INFO  (Thread-1063-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+668942 WARN  (Thread-1063) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668942 WARN  (Thread-1063) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+668942 INFO  (Thread-1063) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+668943 INFO  (stressElection-7064-thread-2) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+668943 INFO  (Thread-1063-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668944 INFO  (Thread-1063-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668944 INFO  (Thread-1063) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+668944 INFO  (stressElection-7064-thread-2) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886937645061-shard12:80_solr-n_0000000001
+668944 INFO  (Thread-1063-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+668945 INFO  (Thread-1063-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668945 INFO  (Thread-1063-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668981 WARN  (Thread-1063-EventThread) [] o.a.c.ConnectionState Session expired event received
+668981 INFO  (Thread-1063-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: LOST
+668982 INFO  (Thread-1063-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: RECONNECTED
+668982 INFO  (Thread-1063-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+668982 INFO  (Curator-ConnectionStateManager-0) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+669051 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+669052 INFO  (zkCallback-7069-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886937645064-shard11:80_solr-n_0000000002
+669068 INFO  (stressElection-7064-thread-3) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+669069 WARN  (stressElection-7064-thread-3) [] o.a.s.c.LeaderElector Deleting duplicate registration: /collections/collection1/leader_elect/shard1/election/72057886937645064-shard11:80_solr-n_0000000002
+669070 INFO  (stressElection-7064-thread-3) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886937645064-shard11:80_solr-n_0000000003
+669073 INFO  (stressElection-7064-thread-3) [] o.a.s.c.u.RetryUtil Retry due to Exception, org.apache.zookeeper.KeeperException$NodeExistsException 
+org.apache.zookeeper.KeeperException$NodeExistsException: KeeperErrorCode = NodeExists
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:125)
+	at org.apache.zookeeper.ZooKeeper.multiInternal(ZooKeeper.java:1776)
+	at org.apache.zookeeper.ZooKeeper.multi(ZooKeeper.java:1648)
+	at org.apache.curator.framework.imps.CuratorMultiTransactionImpl$2.call(CuratorMultiTransactionImpl.java:203)
+	at org.apache.curator.framework.imps.CuratorMultiTransactionImpl$2.call(CuratorMultiTransactionImpl.java:200)
+	at org.apache.curator.RetryLoop.callWithRetry(RetryLoop.java:88)
+	at org.apache.curator.framework.imps.CuratorMultiTransactionImpl.forOperationsInForeground(CuratorMultiTransactionImpl.java:200)
+	at org.apache.curator.framework.imps.CuratorMultiTransactionImpl.forOperations(CuratorMultiTransactionImpl.java:150)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$multi$13(SolrZkClient.java:777)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.multi(SolrZkClient.java:772)
+	at org.apache.solr.common.cloud.SolrZkClient.multi(SolrZkClient.java:766)
+	at org.apache.solr.cloud.ShardLeaderElectionContextBase.lambda$runLeaderProcess$6(ShardLeaderElectionContextBase.java:147)
+	at org.apache.solr.common.util.RetryUtil.retryOnException(RetryUtil.java:105)
+	at org.apache.solr.common.util.RetryUtil.retryOnException(RetryUtil.java:77)
+	at org.apache.solr.cloud.ShardLeaderElectionContextBase.runLeaderProcess(ShardLeaderElectionContextBase.java:131)
+	at org.apache.solr.cloud.LeaderElectionTest$TestLeaderElectionContext.runLeaderProcess(LeaderElectionTest.java:95)
+	at org.apache.solr.cloud.LeaderElector.runIamLeaderProcess(LeaderElector.java:169)
+	at org.apache.solr.cloud.LeaderElector.checkIfIamLeader(LeaderElector.java:130)
+	at org.apache.solr.cloud.LeaderElector.joinElection(LeaderElector.java:314)
+	at org.apache.solr.cloud.LeaderElector.joinElection(LeaderElector.java:224)
+	at org.apache.solr.cloud.LeaderElectionTest$ClientThread.setupOnConnect(LeaderElectionTest.java:180)
+	at org.apache.solr.cloud.LeaderElectionTest$ClientThread.run(LeaderElectionTest.java:188)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+669162 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+669268 INFO  (stressElection-7064-thread-4) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+669269 INFO  (stressElection-7064-thread-4) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057886937645062-shard13:80_solr-n_0000000004
+669351 INFO  (stressElection-7064-thread-5) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+671182 WARN  (Thread-1063-EventThread) [] o.a.c.ConnectionState Session expired event received
+671183 INFO  (Thread-1063-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: LOST
+671185 INFO  (Thread-1063-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: RECONNECTED
+671186 INFO  (Curator-ConnectionStateManager-0) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+671192 INFO  (Thread-1063-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+671732 ERROR (Thread-1065) [] o.a.s.c.LeaderElectionTest error expiring session
+java.lang.IllegalStateException: Client is not started
+	at org.apache.curator.shaded.com.google.common.base.Preconditions.checkState(Preconditions.java:512)
+	at org.apache.curator.CuratorZookeeperClient.getZooKeeper(CuratorZookeeperClient.java:178)
+	at org.apache.solr.cloud.LeaderElectionTest.lambda$testStressElection$0(LeaderElectionTest.java:548)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+672283 ERROR (Thread-1065) [] o.a.s.c.LeaderElectionTest error expiring session
+java.lang.IllegalStateException: Client is not started
+	at org.apache.curator.shaded.com.google.common.base.Preconditions.checkState(Preconditions.java:512)
+	at org.apache.curator.CuratorZookeeperClient.getZooKeeper(CuratorZookeeperClient.java:178)
+	at org.apache.solr.cloud.LeaderElectionTest.lambda$testStressElection$0(LeaderElectionTest.java:548)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+672833 ERROR (Thread-1065) [] o.a.s.c.LeaderElectionTest error expiring session
+java.lang.IllegalStateException: Client is not started
+	at org.apache.curator.shaded.com.google.common.base.Preconditions.checkState(Preconditions.java:512)
+	at org.apache.curator.CuratorZookeeperClient.getZooKeeper(CuratorZookeeperClient.java:178)
+	at org.apache.solr.cloud.LeaderElectionTest.lambda$testStressElection$0(LeaderElectionTest.java:548)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+672931 ERROR (Thread-1065) [] o.a.s.c.LeaderElectionTest error expiring session
+java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep0(Native Method)
+	at java.base/java.lang.Thread.sleep(Thread.java:509)
+	at org.apache.solr.cloud.LeaderElectionTest.lambda$testStressElection$0(LeaderElectionTest.java:553)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+672931 ERROR (stressElection-7064-thread-3) [] o.a.s.c.LeaderElectionTest setup failed
+org.apache.solr.common.SolrException: Could not register as the leader because creating the ephemeral registration node in ZooKeeper failed
+	at org.apache.solr.cloud.ShardLeaderElectionContextBase.runLeaderProcess(ShardLeaderElectionContextBase.java:174)
+	at org.apache.solr.cloud.LeaderElectionTest$TestLeaderElectionContext.runLeaderProcess(LeaderElectionTest.java:95)
+	at org.apache.solr.cloud.LeaderElector.runIamLeaderProcess(LeaderElector.java:169)
+	at org.apache.solr.cloud.LeaderElector.checkIfIamLeader(LeaderElector.java:130)
+	at org.apache.solr.cloud.LeaderElector.joinElection(LeaderElector.java:314)
+	at org.apache.solr.cloud.LeaderElector.joinElection(LeaderElector.java:224)
+	at org.apache.solr.cloud.LeaderElectionTest$ClientThread.setupOnConnect(LeaderElectionTest.java:180)
+	at org.apache.solr.cloud.LeaderElectionTest$ClientThread.run(LeaderElectionTest.java:188)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep0(Native Method)
+	at java.base/java.lang.Thread.sleep(Thread.java:509)
+	at org.apache.solr.common.util.RetryUtil.retryOnException(RetryUtil.java:111)
+	at org.apache.solr.common.util.RetryUtil.retryOnException(RetryUtil.java:77)
+	at org.apache.solr.cloud.ShardLeaderElectionContextBase.runLeaderProcess(ShardLeaderElectionContextBase.java:131)
+	... 13 more
+672932 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.LeaderElectionTest Leader election stress test completed, leader seq: 4
+672932 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+673033 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+673133 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+673234 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+673234 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+673335 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+673436 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	17	/zookeeper/config
+
+673460 INFO  (TEST-LeaderElectionTest.testStressElection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testStressElection
+673461 INFO  (SUITE-LeaderElectionTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7766 after muting 0 log messages
+]]></system-err>
+</testsuite>

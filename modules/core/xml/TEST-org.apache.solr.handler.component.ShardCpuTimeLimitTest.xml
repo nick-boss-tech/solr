@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.component.ShardCpuTimeLimitTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:46:38.042Z" hostname="localhost" time="1.591">
+  <properties/>
+  <testcase name="testStopBeforeGetFields" classname="org.apache.solr.handler.component.ShardCpuTimeLimitTest" time="0.021"/>
+  <testcase name="testStopInHandleResponses" classname="org.apache.solr.handler.component.ShardCpuTimeLimitTest" time="0.01"/>
+  <testcase name="testStopAfterGetFields" classname="org.apache.solr.handler.component.ShardCpuTimeLimitTest" time="0.012"/>
+  <testcase name="testStopBeforeAnyShardResponse" classname="org.apache.solr.handler.component.ShardCpuTimeLimitTest" time="0.008"/>
+  <testcase name="testStopWithPartialResultsOmitted" classname="org.apache.solr.handler.component.ShardCpuTimeLimitTest" time="0.01"/>
+  <testcase name="testStopInFinishStage" classname="org.apache.solr.handler.component.ShardCpuTimeLimitTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[3418562 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+3418563 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+3418572 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/data-dir-246-001
+3418572 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=17 numCloses=17
+3418572 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-8151 for ERROR logs matching regex: ignore_exception
+3418573 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=true
+3418575 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3418576 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (true) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+3418581 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001
+3418582 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+3418583 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+3418583 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+3418606 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+3418683 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 45851
+3418683 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3418683 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3418684 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3418685 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3418692 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3418692 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3418692 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3418693 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3418693 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3418693 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3418694 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3418695 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3418695 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3418695 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3418695 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3418695 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3418695 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3418696 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3418697 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3418697 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3418697 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3418698 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3418823 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3418823 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3418823 INFO  (jetty-launcher-27396-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3418824 INFO  (jetty-launcher-27396-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3418824 WARN  (jetty-launcher-27396-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@2f1eaf6a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@4e9ccc21{STOPPED}}. May not be supported in future releases.
+3418824 INFO  (jetty-launcher-27396-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3418824 INFO  (jetty-launcher-27396-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@2f1eaf6a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@4e9ccc21{STARTED}}
+3418825 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=42227, zkHost=127.0.0.1:45851/solr}
+3418825 ERROR (jetty-launcher-27396-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3418825 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3418825 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3418825 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+3418825 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3418825 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:46:38.338364700Z
+3418825 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+3418825 WARN  (jetty-launcher-27396-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3418825 WARN  (jetty-launcher-27396-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3418825 INFO  (jetty-launcher-27396-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3418826 INFO  (jetty-launcher-27396-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3418827 INFO  (jetty-launcher-27396-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3418827 INFO  (jetty-launcher-27396-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3418828 INFO  (jetty-launcher-27396-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3418828 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3418928 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+3418931 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+3418934 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3418937 WARN  (jetty-launcher-27396-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@5b5585ba[provider=null,keyStore=null,trustStore=null]
+3418937 WARN  (jetty-launcher-27396-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@5b5585ba[provider=null,keyStore=null,trustStore=null]
+3418939 WARN  (jetty-launcher-27396-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@15cd7ba0[provider=null,keyStore=null,trustStore=null]
+3418939 WARN  (jetty-launcher-27396-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@15cd7ba0[provider=null,keyStore=null,trustStore=null]
+3418940 WARN  (jetty-launcher-27396-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@78277a03[provider=null,keyStore=null,trustStore=null]
+3418940 WARN  (jetty-launcher-27396-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@78277a03[provider=null,keyStore=null,trustStore=null]
+3418942 WARN  (jetty-launcher-27396-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@6bab6dd8[provider=null,keyStore=null,trustStore=null]
+3418942 WARN  (jetty-launcher-27396-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@6bab6dd8[provider=null,keyStore=null,trustStore=null]
+3418943 INFO  (jetty-launcher-27396-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:45851/solr
+3418943 WARN  (jetty-launcher-27396-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3418943 WARN  (jetty-launcher-27396-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3418943 INFO  (jetty-launcher-27396-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3418944 INFO  (jetty-launcher-27396-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3418945 INFO  (jetty-launcher-27396-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3418945 INFO  (jetty-launcher-27396-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3418945 INFO  (jetty-launcher-27396-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3418945 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3419046 INFO  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+3419047 INFO  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3419048 INFO  (jetty-launcher-27396-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3419048 INFO  (jetty-launcher-27396-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3419048 INFO  (jetty-launcher-27396-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3419061 WARN  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+3419063 INFO  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+3419069 INFO  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:42227_solr
+3419070 INFO  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.Overseer Overseer (id=72058067147358213-127.0.0.1:42227_solr-n_0000000000) starting
+3419073 INFO  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:42227_solr
+3419073 INFO  (OverseerStateUpdate-72058067147358213-127.0.0.1:42227_solr-n_0000000000) [n:127.0.0.1:42227_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:42227_solr
+3419074 INFO  (OverseerStateUpdate-72058067147358213-127.0.0.1:42227_solr-n_0000000000) [n:127.0.0.1:42227_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+3419075 WARN  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3419094 INFO  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1
+3419183 INFO  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@2f1eaf6a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@4e9ccc21{STARTED}}
+3419184 INFO  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@7550159a{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:42227}
+3419184 INFO  (jetty-launcher-27396-thread-1) [n:127.0.0.1:42227_solr] o.e.j.s.Server Started oejs.Server@136cc8a6{STARTING}[12.1.14,sto=0] @361ms
+3419186 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@5ec5d175[provider=null,keyStore=null,trustStore=null]
+3419186 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@5ec5d175[provider=null,keyStore=null,trustStore=null]
+3419187 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+3419187 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:42227_solr
+3419187 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3419187 WARN  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3419187 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3419188 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3419189 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3419189 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3419189 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3419190 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+3419190 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:45851/solr ready
+3419234 INFO  (qtp849141322-41898-null-33801) [n:127.0.0.1:42227_solr c:limit-cpu t:null-33801] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+3419237 INFO  (DistributedCollectionApiCommandExecutor-27417-thread-1-processing-127.0.0.1:42227_solr null-33801 limit-cpu) [n:127.0.0.1:42227_solr c:limit-cpu t:null-33802] o.a.s.c.a.c.CreateCollectionCmd Create collection limit-cpu
+3419238 INFO  (DistributedCollectionApiCommandExecutor-27417-thread-1-processing-127.0.0.1:42227_solr null-33801 limit-cpu) [n:127.0.0.1:42227_solr c:limit-cpu t:null-33802] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+3419245 INFO  (DistributedCollectionApiCommandExecutor-27417-thread-1-processing-127.0.0.1:42227_solr null-33801 limit-cpu) [n:127.0.0.1:42227_solr c:limit-cpu t:null-33802] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"limit-cpu_shard2_replica_n1",
+  "node_name":"127.0.0.1:42227_solr",
+  "base_url":"https://127.0.0.1:42227/solr",
+  "collection":"limit-cpu",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3419247 INFO  (DistributedCollectionApiCommandExecutor-27417-thread-1-processing-127.0.0.1:42227_solr null-33801 limit-cpu) [n:127.0.0.1:42227_solr c:limit-cpu t:null-33802] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"limit-cpu_shard1_replica_n2",
+  "node_name":"127.0.0.1:42227_solr",
+  "base_url":"https://127.0.0.1:42227/solr",
+  "collection":"limit-cpu",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3419281 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@11620f89"
+3419281 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@650d2515"
+3419335 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3419335 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.CoreContainer Creating SolrCore 'limit-cpu_shard1_replica_n2' using configuration from configset conf
+3419335 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3419335 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.CoreContainer Creating SolrCore 'limit-cpu_shard2_replica_n1' using configuration from configset conf
+3419335 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard1_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard1_replica_n2/data/]
+3419336 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard2_replica_n1/data/]
+3419460 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3419460 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3419460 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3419461 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3419461 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3419461 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3419519 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3419520 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3419520 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3419521 INFO  (searcherExecutor-27433-thread-1-processing-127.0.0.1:42227_solr limit-cpu_shard2_replica_n1 null-33802 limit-cpu shard2 core_node3) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3419522 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3419523 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3419523 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3419523 INFO  (searcherExecutor-27431-thread-1-processing-127.0.0.1:42227_solr limit-cpu_shard1_replica_n2 null-33802 limit-cpu shard1 core_node4) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3419525 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.ZkShardTerms Successful update of terms at /collections/limit-cpu/terms/shard2 to Terms{values={core_node3=0}, version=0} for registerTerm
+3419525 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/limit-cpu/leaders/shard2
+3419526 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.ZkShardTerms Successful update of terms at /collections/limit-cpu/terms/shard1 to Terms{values={core_node4=0}, version=0} for registerTerm
+3419526 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/limit-cpu/leaders/shard1
+3419531 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3419531 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3419532 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:42227/solr/limit-cpu_shard2_replica_n1/
+3419532 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3419532 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3419532 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3419532 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:42227/solr/limit-cpu_shard1_replica_n2/
+3419532 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.SyncStrategy https://127.0.0.1:42227/solr/limit-cpu_shard2_replica_n1/ has no replicas
+3419532 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/limit-cpu/leaders/shard2/leader after winning as /collections/limit-cpu/leader_elect/shard2/election/72058067147358213-core_node3-n_0000000000
+3419532 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3419533 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.SyncStrategy https://127.0.0.1:42227/solr/limit-cpu_shard1_replica_n2/ has no replicas
+3419533 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/limit-cpu/leaders/shard1/leader after winning as /collections/limit-cpu/leader_elect/shard1/election/72058067147358213-core_node4-n_0000000000
+3419535 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:42227/solr/limit-cpu_shard2_replica_n1/ shard2
+3419535 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:42227/solr/limit-cpu_shard1_replica_n2/ shard1
+3419536 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33802] o.a.s.c.ZkController I am the leader, no recovery necessary
+3419536 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33802] o.a.s.c.ZkController I am the leader, no recovery necessary
+3419552 INFO  (qtp849141322-41899-null-33802) [n:127.0.0.1:42227_solr t:null-33802] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=limit-cpu_shard1_replica_n2&action=CREATE&numShards=2&collection=limit-cpu&shard=shard1&wt=javabin&replicaType=NRT} localCpuTime=75 status=0 QTime=271
+3419554 INFO  (qtp849141322-41897-null-33802) [n:127.0.0.1:42227_solr t:null-33802] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf&newCollection=true&name=limit-cpu_shard2_replica_n1&action=CREATE&numShards=2&collection=limit-cpu&shard=shard2&wt=javabin&replicaType=NRT} localCpuTime=26 status=0 QTime=273
+3419554 INFO  (qtp849141322-41898-null-33801) [n:127.0.0.1:42227_solr c:limit-cpu t:null-33801] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+3419555 INFO  (qtp849141322-41898-null-33801) [n:127.0.0.1:42227_solr c:limit-cpu t:null-33801] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=limit-cpu&nrtReplicas=1&action=CREATE&numShards=2&wt=javabin} localCpuTime=0 status=0 QTime=321
+3419555 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrCloudTestCase waitForState (limit-cpu): collection
+3419556 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrCloudTestCase active replica count: 2 expected replica count: 2
+3419564 INFO  (qtp849141322-41900-null-33803) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33803] o.a.s.h.SolrConfigHandler Waiting up to 30 secs for 2 replicas to set the property overlay to be of version 0 for collection limit-cpu
+3419564 INFO  (solrHandlerExecutor-27443-thread-1-processing-127.0.0.1:42227_solr limit-cpu_shard1_replica_n2 null-33803 limit-cpu shard1 core_node4) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33803] o.a.s.h.SolrConfigHandler Time elapsed : 0 secs, maxWait 30
+3419564 INFO  (coreZkRegister-27399-thread-1) [] o.a.s.c.SolrCore config update listener called for core limit-cpu_shard2_replica_n1
+3419564 INFO  (solrHandlerExecutor-27443-thread-2-processing-127.0.0.1:42227_solr limit-cpu_shard1_replica_n2 null-33803 limit-cpu shard1 core_node4) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33803] o.a.s.h.SolrConfigHandler Time elapsed : 0 secs, maxWait 30
+3419565 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore core reload limit-cpu_shard2_replica_n1
+3419574 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3419574 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.CoreContainer Reloading SolrCore 'limit-cpu_shard2_replica_n1' using configuration from configset conf
+3419574 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard2_replica_n1/data/]
+3419582 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3419582 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3419583 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3419583 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3419584 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3419584 INFO  (searcherExecutor-27445-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3419600 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3419600 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@24302f2e limit-cpu_shard2_replica_n1
+3419601 INFO  (searcherExecutor-27445-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3419601 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore config update listener called for core limit-cpu_shard1_replica_n2
+3419601 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore core reload limit-cpu_shard1_replica_n2
+3419610 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3419611 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.CoreContainer Reloading SolrCore 'limit-cpu_shard1_replica_n2' using configuration from configset conf
+3419611 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard1_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard1_replica_n2/data/]
+3419619 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3419619 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3419620 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3419620 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3419621 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3419621 INFO  (searcherExecutor-27450-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3419638 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3419639 INFO  (searcherExecutor-27450-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3419693 INFO  (qtp849141322-41898-null-33803) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33803] o.a.s.h.SolrConfigHandler I already have the expected version 0 of overlay
+3419693 INFO  (qtp849141322-41896-null-33803) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33803] o.a.s.h.SolrConfigHandler I already have the expected version 0 of overlay
+3419693 INFO  (qtp849141322-41898-null-33803) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33803] o.a.s.h.SolrConfigHandler isStale false , resourceloader org.apache.solr.cloud.ZkSolrResourceLoader
+3419693 INFO  (qtp849141322-41896-null-33803) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33803] o.a.s.h.SolrConfigHandler isStale false , resourceloader org.apache.solr.cloud.ZkSolrResourceLoader
+3419693 INFO  (qtp849141322-41898-null-33803) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33803] o.a.s.c.S.Request path=/config/znodeVersion params={overlay=0&wt=javabin} localCpuTime=0 status=0 QTime=0
+3419693 INFO  (qtp849141322-41896-null-33803) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33803] o.a.s.c.S.Request path=/config/znodeVersion params={overlay=0&wt=javabin} localCpuTime=0 status=0 QTime=0
+3419693 INFO  (qtp849141322-41900-null-33803) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33803] o.a.s.h.SolrConfigHandler Took 129.0ms to set the property overlay to be of version 0 for collection limit-cpu
+3419693 INFO  (qtp849141322-41900-null-33803) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33803] o.a.s.c.S.Request path=/config params={wt=javabin} localCpuTime=1 status=0 QTime=132
+3419693 INFO  (qtp849141322-41900-null-33803) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33803] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@505f05b2 limit-cpu_shard1_replica_n2
+3419696 INFO  (qtp849141322-41897-null-33804) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33804] o.a.s.c.ZkController Persisted config data to node /configs/conf/configoverlay.json 
+3419696 INFO  (qtp849141322-41897-null-33804) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33804] o.a.s.h.SolrConfigHandler Waiting up to 30 secs for 2 replicas to set the property overlay to be of version 1 for collection limit-cpu
+3419697 INFO  (solrHandlerExecutor-27454-thread-1-processing-127.0.0.1:42227_solr limit-cpu_shard1_replica_n2 null-33804 limit-cpu shard1 core_node4) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33804] o.a.s.h.SolrConfigHandler Time elapsed : 0 secs, maxWait 30
+3419697 INFO  (coreZkRegister-27399-thread-1) [] o.a.s.c.SolrCore config update listener called for core limit-cpu_shard2_replica_n1
+3419697 INFO  (solrHandlerExecutor-27454-thread-2-processing-127.0.0.1:42227_solr limit-cpu_shard1_replica_n2 null-33804 limit-cpu shard1 core_node4) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33804] o.a.s.h.SolrConfigHandler Time elapsed : 0 secs, maxWait 30
+3419697 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore core reload limit-cpu_shard2_replica_n1
+3419706 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3419706 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.CoreContainer Reloading SolrCore 'limit-cpu_shard2_replica_n1' using configuration from configset conf
+3419706 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard2_replica_n1/data/]
+3419714 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3419714 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3419715 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3419715 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3419715 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3419715 INFO  (searcherExecutor-27456-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3419733 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3419734 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@32054c51 limit-cpu_shard2_replica_n1
+3419734 INFO  (searcherExecutor-27456-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3419734 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore config update listener called for core limit-cpu_shard1_replica_n2
+3419735 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore core reload limit-cpu_shard1_replica_n2
+3419743 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3419743 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.CoreContainer Reloading SolrCore 'limit-cpu_shard1_replica_n2' using configuration from configset conf
+3419743 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard1_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.ShardCpuTimeLimitTest_9C9BD6666393E856-001/tempDir-001/node1/limit-cpu_shard1_replica_n2/data/]
+3419751 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3419751 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3419752 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3419752 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3419752 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3419752 INFO  (searcherExecutor-27461-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3419771 INFO  (coreZkRegister-27399-thread-1) [n:127.0.0.1:42227_solr] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3419771 INFO  (searcherExecutor-27461-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3419797 INFO  (qtp849141322-41901-null-33804) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33804] o.a.s.h.SolrConfigHandler I already have the expected version 1 of overlay
+3419798 INFO  (qtp849141322-41901-null-33804) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33804] o.a.s.h.SolrConfigHandler isStale false , resourceloader org.apache.solr.cloud.ZkSolrResourceLoader
+3419798 INFO  (qtp849141322-41899-null-33804) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33804] o.a.s.h.SolrConfigHandler I already have the expected version 1 of overlay
+3419798 INFO  (qtp849141322-41899-null-33804) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33804] o.a.s.h.SolrConfigHandler isStale false , resourceloader org.apache.solr.cloud.ZkSolrResourceLoader
+3419798 INFO  (qtp849141322-41901-null-33804) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33804] o.a.s.c.S.Request path=/config/znodeVersion params={overlay=1&wt=javabin} localCpuTime=0 status=0 QTime=0
+3419798 INFO  (qtp849141322-41899-null-33804) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33804] o.a.s.c.S.Request path=/config/znodeVersion params={overlay=1&wt=javabin} localCpuTime=0 status=0 QTime=0
+3419798 INFO  (qtp849141322-41897-null-33804) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33804] o.a.s.h.SolrConfigHandler Took 101.0ms to set the property overlay to be of version 1 for collection limit-cpu
+3419798 INFO  (qtp849141322-41897-null-33804) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33804] o.a.s.c.S.Request path=/config params={wt=javabin} localCpuTime=0 status=0 QTime=103
+3419798 INFO  (qtp849141322-41897-null-33804) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33804] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@254ff395 limit-cpu_shard1_replica_n2
+3419825 INFO  (qtp849141322-41896-null-33805) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33805] o.a.s.c.ZkShardTerms Successful update of terms at /collections/limit-cpu/terms/shard1 to Terms{values={core_node4=1}, version=1} for ensureHighestTermsAreNotZero
+3419825 INFO  (qtp849141322-41896-null-33805) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33805] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=limit-cpu:7&wt=javabin}{add=[1 (1884974742831628288)]} 0 25
+3419825 INFO  (qtp849141322-41896-null-33805) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33805] o.a.s.c.S.Request localCpuTime=1 status=0 QTime=25
+3419855 INFO  (qtp849141322-41901-null-33806) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33806] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=https://127.0.0.1:42227/solr/limit-cpu_shard1_replica_n2/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 0
+3419855 INFO  (qtp849141322-41901-null-33806) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33806] o.a.s.c.S.Request localCpuTime=0 status=0 QTime=0
+3420046 INFO  (searcherExecutor-27461-thread-1-processing-127.0.0.1:42227_solr limit-cpu_shard1_replica_n2 null-33806 limit-cpu shard1 core_node4) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33806] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3420050 INFO  (qtp849141322-41898-null-33806) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33806] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=limit-cpu:7&commit=true&wt=javabin}{commit=} 0 223
+3420050 INFO  (qtp849141322-41898-null-33806) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33806] o.a.s.c.S.Request localCpuTime=10 status=0 QTime=223
+3420058 INFO  (TEST-ShardCpuTimeLimitTest.testStopBeforeGetFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testStopBeforeGetFields
+3420069 INFO  (qtp849141322-41897-null-33807) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33807] o.a.s.c.S.Request path=/fixedcpu params={stopAt=getFields&distrib=false&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&shards.qt=/fixedcpu&partialResults=true&q=*:*&omitHeader=false&NOW=1797651999581&isShard=true&wt=javabin} hits=0 localCpuTime=0 status=0 QTime=0
+3420070 INFO  (qtp849141322-41896-null-33808) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33808] o.a.s.c.S.Request path=/fixedcpu params={stopAt=getFields&distrib=false&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&shards.qt=/fixedcpu&partialResults=true&q=*:*&omitHeader=false&NOW=1797651999581&isShard=true&wt=javabin} hits=1 localCpuTime=0 status=0 QTime=0
+3420070 INFO  (TEST-ShardCpuTimeLimitTest.testStopBeforeGetFields-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2] o.a.s.c.S.Request path=null params={q=*:*&shards.qt=/fixedcpu&distrib.singlePass=false&partialResults=true&stopAt=getFields} hits=1 cpuTime=2000 localCpuTime=1 status=0 QTime=2
+3420071 INFO  (TEST-ShardCpuTimeLimitTest.testStopBeforeGetFields-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr] o.a.s.SolrTestCaseJ4 ###Ending testStopBeforeGetFields
+3420078 INFO  (TEST-ShardCpuTimeLimitTest.testStopInHandleResponses-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr] o.a.s.SolrTestCaseJ4 ###Starting testStopInHandleResponses
+3420080 INFO  (qtp849141322-41900-null-33809) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33809] o.a.s.c.S.Request path=/fixedcpu params={stopAt=handleResponses&distrib=false&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&shards.qt=/fixedcpu&partialResults=true&q=*:*&omitHeader=false&NOW=1797651999592&isShard=true&wt=javabin} hits=0 localCpuTime=0 status=0 QTime=0
+3420080 INFO  (qtp849141322-41899-null-33810) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33810] o.a.s.c.S.Request path=/fixedcpu params={stopAt=handleResponses&distrib=false&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&shards.qt=/fixedcpu&partialResults=true&q=*:*&omitHeader=false&NOW=1797651999592&isShard=true&wt=javabin} hits=1 localCpuTime=0 status=0 QTime=0
+3420081 INFO  (TEST-ShardCpuTimeLimitTest.testStopInHandleResponses-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2] o.a.s.c.S.Request path=null params={q=*:*&shards.qt=/fixedcpu&distrib.singlePass=false&partialResults=true&stopAt=handleResponses} cpuTime=2000 localCpuTime=1 status=0 QTime=1
+3420081 INFO  (TEST-ShardCpuTimeLimitTest.testStopInHandleResponses-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr] o.a.s.SolrTestCaseJ4 ###Ending testStopInHandleResponses
+3420089 INFO  (TEST-ShardCpuTimeLimitTest.testStopAfterGetFields-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr] o.a.s.SolrTestCaseJ4 ###Starting testStopAfterGetFields
+3420090 INFO  (qtp849141322-41901-null-33811) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33811] o.a.s.c.S.Request path=/fixedcpu params={stopAt=afterGetFields&distrib=false&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&shards.qt=/fixedcpu&partialResults=true&q=*:*&omitHeader=false&NOW=1797651999602&isShard=true&wt=javabin} hits=0 localCpuTime=0 status=0 QTime=0
+3420090 INFO  (qtp849141322-41898-null-33812) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33812] o.a.s.c.S.Request path=/fixedcpu params={stopAt=afterGetFields&distrib=false&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&shards.qt=/fixedcpu&partialResults=true&q=*:*&omitHeader=false&NOW=1797651999602&isShard=true&wt=javabin} hits=1 localCpuTime=0 status=0 QTime=0
+3420092 INFO  (qtp849141322-41897-null-33813) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33813] o.a.s.c.S.Request path=/fixedcpu params={q=*:*&stopAt=afterGetFields&distrib=false&omitHeader=false&shards.purpose=64&NOW=1797651999602&isShard=true&ids=1&distrib.singlePass=false&wt=javabin&shards.qt=/fixedcpu&partialResults=true} localCpuTime=0 status=0 QTime=0
+3420092 INFO  (TEST-ShardCpuTimeLimitTest.testStopAfterGetFields-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2] o.a.s.c.S.Request path=null params={q=*:*&shards.qt=/fixedcpu&distrib.singlePass=false&partialResults=true&stopAt=afterGetFields} hits=1 cpuTime=3000 localCpuTime=1 status=0 QTime=3
+3420092 INFO  (TEST-ShardCpuTimeLimitTest.testStopAfterGetFields-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr] o.a.s.SolrTestCaseJ4 ###Ending testStopAfterGetFields
+3420100 INFO  (TEST-ShardCpuTimeLimitTest.testStopBeforeAnyShardResponse-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr] o.a.s.SolrTestCaseJ4 ###Starting testStopBeforeAnyShardResponse
+3420101 INFO  (TEST-ShardCpuTimeLimitTest.testStopBeforeAnyShardResponse-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2] o.a.s.c.S.Request path=null params={q=*:*&shards.qt=/fixedcpu&distrib.singlePass=false&partialResults=true&stopAt=start} localCpuTime=0 status=0 QTime=0
+3420101 INFO  (TEST-ShardCpuTimeLimitTest.testStopBeforeAnyShardResponse-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr] o.a.s.SolrTestCaseJ4 ###Ending testStopBeforeAnyShardResponse
+3420109 INFO  (TEST-ShardCpuTimeLimitTest.testStopWithPartialResultsOmitted-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr] o.a.s.SolrTestCaseJ4 ###Starting testStopWithPartialResultsOmitted
+3420110 INFO  (qtp849141322-41896-null-33814) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33814] o.a.s.c.S.Request path=/fixedcpu params={stopAt=handleResponses&distrib=false&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&shards.qt=/fixedcpu&partialResults=false&q=*:*&omitHeader=false&NOW=1797651999622&isShard=true&wt=javabin} hits=0 localCpuTime=0 status=0 QTime=0
+3420110 INFO  (qtp849141322-41900-null-33815) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33815] o.a.s.c.S.Request path=/fixedcpu params={stopAt=handleResponses&distrib=false&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&shards.qt=/fixedcpu&partialResults=false&q=*:*&omitHeader=false&NOW=1797651999622&isShard=true&wt=javabin} hits=1 localCpuTime=0 status=0 QTime=0
+3420111 INFO  (TEST-ShardCpuTimeLimitTest.testStopWithPartialResultsOmitted-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2] o.a.s.c.S.Request path=null params={q=*:*&shards.qt=/fixedcpu&distrib.singlePass=false&partialResults=false&stopAt=handleResponses} cpuTime=2000 localCpuTime=1 status=0 QTime=2
+3420111 INFO  (TEST-ShardCpuTimeLimitTest.testStopWithPartialResultsOmitted-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr] o.a.s.SolrTestCaseJ4 ###Ending testStopWithPartialResultsOmitted
+3420119 INFO  (TEST-ShardCpuTimeLimitTest.testStopInFinishStage-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr] o.a.s.SolrTestCaseJ4 ###Starting testStopInFinishStage
+3420120 INFO  (qtp849141322-41899-null-33816) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1 t:null-33816] o.a.s.c.S.Request path=/fixedcpu params={stopAt=finishStage&distrib=false&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&shards.qt=/fixedcpu&partialResults=true&q=*:*&omitHeader=false&NOW=1797651999632&isShard=true&wt=javabin} hits=0 localCpuTime=0 status=0 QTime=0
+3420121 INFO  (qtp849141322-41901-null-33817) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2 t:null-33817] o.a.s.c.S.Request path=/fixedcpu params={stopAt=finishStage&distrib=false&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&shards.qt=/fixedcpu&partialResults=true&q=*:*&omitHeader=false&NOW=1797651999632&isShard=true&wt=javabin} hits=1 localCpuTime=0 status=0 QTime=0
+3420121 INFO  (TEST-ShardCpuTimeLimitTest.testStopInFinishStage-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2] o.a.s.c.S.Request path=null params={q=*:*&shards.qt=/fixedcpu&distrib.singlePass=false&partialResults=true&stopAt=finishStage} hits=1 cpuTime=2000 localCpuTime=0 status=0 QTime=1
+3420121 INFO  (TEST-ShardCpuTimeLimitTest.testStopInFinishStage-seed#[9C9BD6666393E856]) [n:127.0.0.1:42227_solr] o.a.s.SolrTestCaseJ4 ###Ending testStopInFinishStage
+3420121 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3420223 INFO  (jetty-closer-27465-thread-1-processing-127.0.0.1:42227_solr) [] o.e.j.s.Server Stopped oejs.Server@136cc8a6{STOPPING}[12.1.14,sto=0]
+3420224 INFO  (jetty-closer-27465-thread-1-processing-127.0.0.1:42227_solr) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@7550159a{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:0}
+3420224 INFO  (jetty-closer-27465-thread-1-processing-127.0.0.1:42227_solr) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1732159555
+3420224 INFO  (jetty-closer-27465-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:42227_solr
+3420225 INFO  (zkCallback-27412-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+3420225 INFO  (jetty-closer-27465-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.ZkController Publish this node as DOWN...
+3420225 INFO  (jetty-closer-27465-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.ZkController Publish node=127.0.0.1:42227_solr as DOWN
+3420226 INFO  (zkCallback-27412-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/limit-cpu/state.json zxid: -1] for collection [limit-cpu] has occurred - updating... (live nodes size: [0])
+3420228 INFO  (coreCloseExecutor-27468-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1bea6b9b limit-cpu_shard2_replica_n1
+3420228 INFO  (coreCloseExecutor-27468-thread-2-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@28eb5035 limit-cpu_shard1_replica_n2
+3420228 INFO  (coreCloseExecutor-27468-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr c:limit-cpu s:shard2 r:core_node3 x:limit-cpu_shard2_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3420228 INFO  (coreCloseExecutor-27468-thread-2-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr c:limit-cpu s:shard1 r:core_node4 x:limit-cpu_shard1_replica_n2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3420244 INFO  (closeThreadPool-27469-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.Overseer Overseer (id=72058067147358213-127.0.0.1:42227_solr-n_0000000000) closing
+3420244 INFO  (OverseerStateUpdate-72058067147358213-127.0.0.1:42227_solr-n_0000000000) [n:127.0.0.1:42227_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:42227_solr
+3420245 INFO  (closeThreadPool-27469-thread-2-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.Overseer Overseer (id=72058067147358213-127.0.0.1:42227_solr-n_0000000000) closing
+3420245 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3420346 INFO  (jetty-closer-27465-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.a.s.c.Overseer Overseer (id=72058067147358213-127.0.0.1:42227_solr-n_0000000000) closing
+3420346 INFO  (jetty-closer-27465-thread-1-processing-127.0.0.1:42227_solr) [n:127.0.0.1:42227_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@2f1eaf6a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@4e9ccc21{STOPPED}}
+3420347 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [n:127.0.0.1:42227_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+3420347 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3420448 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3420548 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	3	/solr/configs/conf
+	3	/solr/collections/limit-cpu/terms/shard1
+	2	/solr/aliases.json
+	2	/solr/collections/limit-cpu/terms/shard2
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	2	/solr/collections/limit-cpu/state.json
+	2	/solr/clusterprops.json
+
+Maximum concurrent children watches above limit:
+
+	4	/solr/live_nodes
+	4	/solr/collections
+
+3420580 INFO  (SUITE-ShardCpuTimeLimitTest-seed#[9C9BD6666393E856]-worker) [n:127.0.0.1:42227_solr] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-8151 after muting 0 log messages
+]]></system-err>
+</testsuite>

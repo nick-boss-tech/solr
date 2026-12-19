@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.search.SolrIndexSearcherTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:42:51.015Z" hostname="localhost" time="1.122">
+  <properties/>
+  <testcase name="testMinExactWithPostFilterThatChangesScoreMode" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.009"/>
+  <testcase name="testMaxHitsAllowed" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.009"/>
+  <testcase name="testHighMinExactCountWithQueryResultCache" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.008"/>
+  <testcase name="testMinExactWithPostFilters" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.01"/>
+  <testcase name="testMinExactCountLongValue" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.008"/>
+  <testcase name="testReranking" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.013"/>
+  <testcase name="testMinExactCount" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.01"/>
+  <testcase name="testSearchLeafVsQueryLimits" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.03"/>
+  <testcase name="testLowMinExactCountWithQueryResultCache" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.009"/>
+  <testcase name="testLowMinExactCountGeneratesApproximation" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.009"/>
+  <testcase name="testMinExactWithFilters" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.009"/>
+  <testcase name="testHighMinExactCountGeneratesExactCount" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.008"/>
+  <testcase name="testMinExactCountMatchWithDocSet" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.009"/>
+  <testcase name="testMinExactCountMoreRows" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.009"/>
+  <testcase name="testMinExactCountWithMaxScoreRequested" classname="org.apache.solr.search.SolrIndexSearcherTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[3178102 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+3178102 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+3178112 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.SolrIndexSearcherTest_9C9BD6666393E856-001/data-dir-505-001
+3178112 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=2 numCloses=2
+3178112 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-547 for ERROR logs matching regex: ignore_exception
+3178112 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+3178114 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3178114 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+3178114 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+3178121 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3178138 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3178178 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3178213 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3178213 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3178412 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@220e404[provider=null,keyStore=null,trustStore=null]
+3178412 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@220e404[provider=null,keyStore=null,trustStore=null]
+3178414 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@e6b9cf7[provider=null,keyStore=null,trustStore=null]
+3178414 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@e6b9cf7[provider=null,keyStore=null,trustStore=null]
+3178415 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@2392c352[provider=null,keyStore=null,trustStore=null]
+3178415 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@2392c352[provider=null,keyStore=null,trustStore=null]
+3178416 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@3f62cf96[provider=null,keyStore=null,trustStore=null]
+3178416 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@3f62cf96[provider=null,keyStore=null,trustStore=null]
+3178417 WARN  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3178428 INFO  (coreLoadExecutor-34057-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3178444 WARN  (coreLoadExecutor-34057-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3178486 INFO  (coreLoadExecutor-34057-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3178520 INFO  (coreLoadExecutor-34057-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3178520 INFO  (coreLoadExecutor-34057-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.SolrIndexSearcherTest_9C9BD6666393E856-001/data-dir-505-001/]
+3178520 INFO  (coreLoadExecutor-34057-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=15, maxMergedSegmentMB=104.30674362182617, floorSegmentMB=1.018239974975586, forceMergeDeletesPctAllowed=16.56057600489868, segmentsPerTier=14.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.33515933666931313, deletesPctAllowed=35.55279697480297, targetSearchConcurrency=7
+3178560 INFO  (coreLoadExecutor-34057-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3178560 INFO  (coreLoadExecutor-34057-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3178560 INFO  (coreLoadExecutor-34057-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=23, maxMergedSegmentMB=60.713863372802734, floorSegmentMB=0.28713417053222656, forceMergeDeletesPctAllowed=22.954113779202856, segmentsPerTier=15.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=35.556355373006916, targetSearchConcurrency=18
+3178880 INFO  (coreLoadExecutor-34057-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3178880 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3178884 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3178884 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3178884 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3178884 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3178888 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3178892 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3178896 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3178900 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3178904 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3178904 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3178926 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+3178927 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0]} 0 0
+3178928 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3178929 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+3178929 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+3178930 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+3178930 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5]} 0 0
+3178931 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6]} 0 0
+3178931 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7]} 0 0
+3178931 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8]} 0 0
+3178932 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9]} 0 0
+3178932 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10]} 0 0
+3178933 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[11]} 0 0
+3178933 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[12]} 0 0
+3178933 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[13]} 0 0
+3178934 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[14]} 0 0
+3178934 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[15]} 0 0
+3178935 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[16]} 0 0
+3178935 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[17]} 0 0
+3178936 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[18]} 0 0
+3178936 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[19]} 0 0
+3178936 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20]} 0 0
+3178937 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[21]} 0 0
+3178937 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[22]} 0 0
+3178938 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[23]} 0 0
+3178938 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[24]} 0 0
+3178939 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[25]} 0 0
+3178939 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[26]} 0 0
+3178939 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[27]} 0 0
+3178940 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[28]} 0 0
+3178940 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[29]} 0 0
+3178941 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[30]} 0 0
+3178941 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[31]} 0 0
+3178942 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[32]} 0 0
+3178942 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[33]} 0 0
+3178942 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[34]} 0 0
+3178943 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[35]} 0 0
+3178943 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[36]} 0 0
+3178944 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[37]} 0 0
+3178955 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[38]} 0 0
+3178955 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[39]} 0 0
+3178956 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[40]} 0 0
+3178956 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[41]} 0 0
+3178957 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[42]} 0 0
+3178957 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[43]} 0 0
+3178958 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[44]} 0 0
+3178958 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[45]} 0 0
+3178958 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[46]} 0 0
+3178959 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[47]} 0 0
+3178959 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[48]} 0 0
+3178960 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[49]} 0 0
+3178960 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[50]} 0 0
+3178961 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[51]} 0 0
+3178961 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[52]} 0 0
+3178961 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[53]} 0 0
+3178962 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[54]} 0 0
+3178962 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[55]} 0 0
+3178963 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[56]} 0 0
+3178963 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[57]} 0 0
+3178964 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[58]} 0 0
+3178964 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[59]} 0 0
+3178965 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[60]} 0 0
+3178965 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[61]} 0 0
+3178965 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[62]} 0 0
+3178966 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[63]} 0 0
+3178966 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[64]} 0 0
+3178967 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[65]} 0 0
+3178967 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[66]} 0 0
+3178968 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[67]} 0 0
+3178968 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[68]} 0 0
+3178969 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[69]} 0 0
+3178969 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[70]} 0 0
+3178970 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[71]} 0 0
+3178970 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[72]} 0 0
+3178970 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[73]} 0 0
+3178971 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[74]} 0 0
+3178971 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[75]} 0 0
+3178972 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[76]} 0 0
+3178972 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[77]} 0 0
+3178973 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[78]} 0 0
+3178973 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[79]} 0 0
+3178974 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[80]} 0 0
+3178974 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[81]} 0 0
+3178975 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[82]} 0 0
+3178975 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[83]} 0 0
+3178976 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[84]} 0 0
+3178976 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[85]} 0 0
+3178977 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[86]} 0 0
+3178977 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[87]} 0 0
+3178977 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[88]} 0 0
+3178978 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[89]} 0 0
+3178978 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[90]} 0 0
+3178979 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[91]} 0 0
+3178979 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[92]} 0 0
+3178980 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[93]} 0 0
+3178980 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[94]} 0 0
+3178981 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[95]} 0 0
+3178981 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[96]} 0 0
+3178982 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[97]} 0 0
+3178982 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[98]} 0 0
+3178983 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[99]} 0 0
+3178983 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[100]} 0 0
+3178984 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+3178984 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+3178985 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[103]} 0 0
+3178985 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[104]} 0 0
+3178985 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[105]} 0 0
+3178986 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[106]} 0 0
+3178986 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[107]} 0 0
+3178987 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[108]} 0 0
+3178987 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[109]} 0 0
+3178988 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[110]} 0 0
+3178988 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[111]} 0 0
+3178989 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[112]} 0 0
+3178989 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[113]} 0 0
+3178990 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[114]} 0 0
+3178990 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[115]} 0 0
+3178991 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[116]} 0 0
+3178991 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[117]} 0 0
+3178992 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[118]} 0 0
+3178992 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[119]} 0 0
+3178993 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[120]} 0 0
+3178993 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[121]} 0 0
+3178994 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[122]} 0 0
+3178994 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[123]} 0 0
+3178995 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[124]} 0 0
+3178995 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[125]} 0 0
+3178996 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[126]} 0 0
+3178996 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[127]} 0 0
+3178997 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[128]} 0 0
+3178997 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[129]} 0 0
+3178998 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[130]} 0 0
+3178998 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[131]} 0 0
+3178999 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[132]} 0 0
+3178999 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[133]} 0 0
+3179000 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[134]} 0 0
+3179000 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[135]} 0 0
+3179001 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[136]} 0 0
+3179001 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[137]} 0 0
+3179002 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[138]} 0 0
+3179002 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[139]} 0 0
+3179003 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[140]} 0 0
+3179003 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[141]} 0 0
+3179004 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[142]} 0 0
+3179004 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[143]} 0 0
+3179005 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[144]} 0 0
+3179005 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[145]} 0 0
+3179006 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[146]} 0 0
+3179006 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[147]} 0 0
+3179007 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[148]} 0 0
+3179007 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[149]} 0 0
+3179008 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[150]} 0 0
+3179009 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[151]} 0 0
+3179009 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[152]} 0 0
+3179010 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[153]} 0 0
+3179010 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[154]} 0 0
+3179011 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[155]} 0 0
+3179011 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[156]} 0 0
+3179012 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[157]} 0 0
+3179012 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[158]} 0 0
+3179013 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[159]} 0 0
+3179013 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[160]} 0 0
+3179014 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[161]} 0 0
+3179014 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[162]} 0 0
+3179015 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[163]} 0 0
+3179016 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[164]} 0 0
+3179016 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[165]} 0 0
+3179017 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[166]} 0 0
+3179017 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[167]} 0 0
+3179018 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[168]} 0 0
+3179018 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[169]} 0 0
+3179019 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[170]} 0 0
+3179019 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[171]} 0 0
+3179020 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[172]} 0 0
+3179021 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[173]} 0 0
+3179021 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[174]} 0 0
+3179022 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[175]} 0 0
+3179022 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[176]} 0 0
+3179023 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[177]} 0 0
+3179023 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[178]} 0 0
+3179024 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[179]} 0 0
+3179024 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[180]} 0 0
+3179025 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[181]} 0 0
+3179025 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[182]} 0 0
+3179026 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[183]} 0 0
+3179027 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[184]} 0 0
+3179027 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[185]} 0 0
+3179028 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[186]} 0 0
+3179028 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[187]} 0 0
+3179029 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[188]} 0 0
+3179029 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[189]} 0 0
+3179030 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[190]} 0 0
+3179030 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[191]} 0 0
+3179031 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[192]} 0 0
+3179032 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[193]} 0 0
+3179032 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[194]} 0 0
+3179033 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[195]} 0 0
+3179033 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[196]} 0 0
+3179034 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[197]} 0 0
+3179034 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[198]} 0 0
+3179035 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[199]} 0 0
+3179050 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179050 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+3179054 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithPostFilterThatChangesScoreMode-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179058 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179058 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithPostFilterThatChangesScoreMode-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+3179058 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithPostFilterThatChangesScoreMode-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMinExactWithPostFilterThatChangesScoreMode
+3179059 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithPostFilterThatChangesScoreMode-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMinExactWithPostFilterThatChangesScoreMode
+3179062 INFO  (TEST-SolrIndexSearcherTest.testMaxHitsAllowed-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179066 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179066 INFO  (TEST-SolrIndexSearcherTest.testMaxHitsAllowed-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+3179067 INFO  (TEST-SolrIndexSearcherTest.testMaxHitsAllowed-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMaxHitsAllowed
+3179068 INFO  (TEST-SolrIndexSearcherTest.testMaxHitsAllowed-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMaxHitsAllowed
+3179072 INFO  (TEST-SolrIndexSearcherTest.testHighMinExactCountWithQueryResultCache-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179075 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179075 INFO  (TEST-SolrIndexSearcherTest.testHighMinExactCountWithQueryResultCache-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+3179076 INFO  (TEST-SolrIndexSearcherTest.testHighMinExactCountWithQueryResultCache-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testHighMinExactCountWithQueryResultCache
+3179076 INFO  (TEST-SolrIndexSearcherTest.testHighMinExactCountWithQueryResultCache-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testHighMinExactCountWithQueryResultCache
+3179080 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithPostFilters-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179083 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179084 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithPostFilters-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+3179084 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithPostFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMinExactWithPostFilters
+3179086 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithPostFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMinExactWithPostFilters
+3179089 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountLongValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179093 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179093 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountLongValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+3179093 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountLongValue-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMinExactCountLongValue
+3179094 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountLongValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=field1_s:foo&minExactCount=21474836470&rows=2&wt=xml} hits=200 status=0 QTime=0
+3179094 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountLongValue-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMinExactCountLongValue
+3179098 INFO  (TEST-SolrIndexSearcherTest.testReranking-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179102 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179102 INFO  (TEST-SolrIndexSearcherTest.testReranking-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+3179102 INFO  (TEST-SolrIndexSearcherTest.testReranking-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testReranking
+3179107 INFO  (TEST-SolrIndexSearcherTest.testReranking-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testReranking
+3179110 INFO  (TEST-SolrIndexSearcherTest.testMinExactCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179115 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179115 INFO  (TEST-SolrIndexSearcherTest.testMinExactCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+3179115 INFO  (TEST-SolrIndexSearcherTest.testMinExactCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMinExactCount
+3179116 INFO  (TEST-SolrIndexSearcherTest.testMinExactCount-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=field1_s:foo&minExactCount=2&rows=2&wt=xml} hits=11 status=0 QTime=0
+3179116 INFO  (TEST-SolrIndexSearcherTest.testMinExactCount-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=field1_s:foo&minExactCount=200&rows=2&wt=xml} hits=200 status=0 QTime=0
+3179117 INFO  (TEST-SolrIndexSearcherTest.testMinExactCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMinExactCount
+3179120 INFO  (TEST-SolrIndexSearcherTest.testSearchLeafVsQueryLimits-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179124 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179125 INFO  (TEST-SolrIndexSearcherTest.testSearchLeafVsQueryLimits-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+3179125 INFO  (TEST-SolrIndexSearcherTest.testSearchLeafVsQueryLimits-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSearchLeafVsQueryLimits
+3179147 INFO  (TEST-SolrIndexSearcherTest.testSearchLeafVsQueryLimits-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSearchLeafVsQueryLimits
+3179151 INFO  (TEST-SolrIndexSearcherTest.testLowMinExactCountWithQueryResultCache-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179155 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179155 INFO  (TEST-SolrIndexSearcherTest.testLowMinExactCountWithQueryResultCache-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+3179155 INFO  (TEST-SolrIndexSearcherTest.testLowMinExactCountWithQueryResultCache-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testLowMinExactCountWithQueryResultCache
+3179156 INFO  (TEST-SolrIndexSearcherTest.testLowMinExactCountWithQueryResultCache-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testLowMinExactCountWithQueryResultCache
+3179159 INFO  (TEST-SolrIndexSearcherTest.testLowMinExactCountGeneratesApproximation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179164 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179164 INFO  (TEST-SolrIndexSearcherTest.testLowMinExactCountGeneratesApproximation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+3179164 INFO  (TEST-SolrIndexSearcherTest.testLowMinExactCountGeneratesApproximation-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testLowMinExactCountGeneratesApproximation
+3179165 INFO  (TEST-SolrIndexSearcherTest.testLowMinExactCountGeneratesApproximation-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testLowMinExactCountGeneratesApproximation
+3179168 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithFilters-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179172 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179173 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithFilters-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+3179173 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMinExactWithFilters
+3179174 INFO  (TEST-SolrIndexSearcherTest.testMinExactWithFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMinExactWithFilters
+3179177 INFO  (TEST-SolrIndexSearcherTest.testHighMinExactCountGeneratesExactCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179181 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179182 INFO  (TEST-SolrIndexSearcherTest.testHighMinExactCountGeneratesExactCount-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+3179182 INFO  (TEST-SolrIndexSearcherTest.testHighMinExactCountGeneratesExactCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testHighMinExactCountGeneratesExactCount
+3179182 INFO  (TEST-SolrIndexSearcherTest.testHighMinExactCountGeneratesExactCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testHighMinExactCountGeneratesExactCount
+3179186 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountMatchWithDocSet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179190 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179190 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountMatchWithDocSet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+3179190 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountMatchWithDocSet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMinExactCountMatchWithDocSet
+3179191 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountMatchWithDocSet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMinExactCountMatchWithDocSet
+3179195 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountMoreRows-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179199 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179199 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountMoreRows-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+3179199 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountMoreRows-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMinExactCountMoreRows
+3179199 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountMoreRows-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMinExactCountMoreRows
+3179203 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountWithMaxScoreRequested-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+3179207 INFO  (searcherExecutor-34059-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3179207 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountWithMaxScoreRequested-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+3179208 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountWithMaxScoreRequested-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMinExactCountWithMaxScoreRequested
+3179208 INFO  (TEST-SolrIndexSearcherTest.testMinExactCountWithMaxScoreRequested-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMinExactCountWithMaxScoreRequested
+3179208 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+3179208 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=175403931
+3179209 INFO  (coreCloseExecutor-34064-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@39aaf782 collection1
+3179209 INFO  (coreCloseExecutor-34064-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Des. 19, 2026 12:42:52 VM. io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3179220 INFO  (SUITE-SolrIndexSearcherTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-547 after muting 0 log messages
+]]></system-err>
+</testsuite>

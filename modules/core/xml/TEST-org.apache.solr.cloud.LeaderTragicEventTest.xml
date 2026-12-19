@@ -1,0 +1,719 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.LeaderTragicEventTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:01:49.174Z" hostname="localhost" time="4.71">
+  <properties/>
+  <testcase name="testOtherReplicasAreNotActive" classname="org.apache.solr.cloud.LeaderTragicEventTest" time="0.183"/>
+  <testcase name="testLeaderFailsOver" classname="org.apache.solr.cloud.LeaderTragicEventTest" time="3.808"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[716261 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+716261 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+716271 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/data-dir-62-001
+716271 WARN  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=16 numCloses=16
+716271 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-79 for ERROR logs matching regex: ignore_exception
+716272 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+716278 WARN  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+716278 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+716283 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 2 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001
+716285 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+716285 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+716285 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+716310 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+716385 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 37765
+716386 WARN  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716386 WARN  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716386 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+716387 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+716393 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+716394 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716394 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716394 WARN  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716394 WARN  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716395 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+716395 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+716396 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+716396 WARN  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716396 WARN  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716396 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+716396 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716396 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716397 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+716398 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+716398 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716398 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716399 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+716551 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+716551 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+716551 INFO  (jetty-launcher-7818-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+716552 INFO  (jetty-launcher-7818-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+716552 WARN  (jetty-launcher-7818-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@4484d784{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@41b3b04{STOPPED}}. May not be supported in future releases.
+716553 INFO  (jetty-launcher-7818-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+716553 INFO  (jetty-launcher-7818-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@4484d784{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@41b3b04{STARTED}}
+716553 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=35573, zkHost=127.0.0.1:37765/solr}
+716553 ERROR (jetty-launcher-7818-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+716553 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+716553 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+716553 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+716553 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+716553 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:01:49.482495984Z
+716553 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+716553 WARN  (jetty-launcher-7818-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716553 WARN  (jetty-launcher-7818-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716554 INFO  (jetty-launcher-7818-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+716554 INFO  (jetty-launcher-7818-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+716555 INFO  (jetty-launcher-7818-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+716556 INFO  (jetty-launcher-7818-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716556 INFO  (jetty-launcher-7818-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716556 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+716563 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+716563 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+716563 INFO  (jetty-launcher-7818-thread-2) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+716564 INFO  (jetty-launcher-7818-thread-2) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+716564 WARN  (jetty-launcher-7818-thread-2) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@215f2fa2{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@5b494df9{STOPPED}}. May not be supported in future releases.
+716565 INFO  (jetty-launcher-7818-thread-2) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+716565 INFO  (jetty-launcher-7818-thread-2) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@215f2fa2{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@5b494df9{STARTED}}
+716565 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=46129, zkHost=127.0.0.1:37765/solr}
+716565 ERROR (jetty-launcher-7818-thread-2) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+716565 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+716565 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+716565 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+716565 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+716565 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:01:49.494544896Z
+716565 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+716565 WARN  (jetty-launcher-7818-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716565 WARN  (jetty-launcher-7818-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716566 INFO  (jetty-launcher-7818-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+716566 INFO  (jetty-launcher-7818-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+716567 INFO  (jetty-launcher-7818-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+716567 INFO  (jetty-launcher-7818-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716567 INFO  (jetty-launcher-7818-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716568 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+716657 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+716668 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node2/solr.xml
+716697 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+716697 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+716700 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+716711 INFO  (jetty-launcher-7818-thread-2) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:37765/solr
+716711 WARN  (jetty-launcher-7818-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716711 WARN  (jetty-launcher-7818-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716712 INFO  (jetty-launcher-7818-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+716712 INFO  (jetty-launcher-7818-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:37765/solr
+716712 WARN  (jetty-launcher-7818-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716712 WARN  (jetty-launcher-7818-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716712 INFO  (jetty-launcher-7818-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+716713 INFO  (jetty-launcher-7818-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+716713 INFO  (jetty-launcher-7818-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+716713 INFO  (jetty-launcher-7818-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+716714 INFO  (jetty-launcher-7818-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+716714 INFO  (jetty-launcher-7818-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716714 INFO  (jetty-launcher-7818-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716714 INFO  (jetty-launcher-7818-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716714 INFO  (jetty-launcher-7818-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716714 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+716714 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+716815 INFO  (jetty-launcher-7818-thread-1) [n:127.0.0.1:35573_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+716815 INFO  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+716816 INFO  (jetty-launcher-7818-thread-1) [n:127.0.0.1:35573_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+716816 INFO  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+716817 INFO  (jetty-launcher-7818-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+716817 INFO  (jetty-launcher-7818-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+716817 INFO  (jetty-launcher-7818-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716817 INFO  (jetty-launcher-7818-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716817 INFO  (jetty-launcher-7818-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716817 INFO  (jetty-launcher-7818-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716829 WARN  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+716829 WARN  (jetty-launcher-7818-thread-1) [n:127.0.0.1:35573_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+716833 INFO  (jetty-launcher-7818-thread-1) [n:127.0.0.1:35573_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+716833 INFO  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+716839 INFO  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:46129_solr
+716840 INFO  (jetty-launcher-7818-thread-1) [n:127.0.0.1:35573_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:35573_solr
+716840 INFO  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.a.s.c.Overseer Overseer (id=72057890929180680-127.0.0.1:46129_solr-n_0000000000) starting
+716841 INFO  (zkCallback-7851-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+716841 INFO  (zkCallback-7848-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+716842 WARN  (jetty-launcher-7818-thread-1) [n:127.0.0.1:35573_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+716843 INFO  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.a.s.c.ZkController Publish node=127.0.0.1:46129_solr as DOWN
+716843 INFO  (OverseerStateUpdate-72057890929180680-127.0.0.1:46129_solr-n_0000000000) [n:127.0.0.1:46129_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:46129_solr
+716843 INFO  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:46129_solr
+716844 INFO  (zkCallback-7848-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+716844 INFO  (OverseerStateUpdate-72057890929180680-127.0.0.1:46129_solr-n_0000000000) [n:127.0.0.1:46129_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+716845 WARN  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+716869 INFO  (jetty-launcher-7818-thread-1) [n:127.0.0.1:35573_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node1
+716869 INFO  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node2
+716948 INFO  (jetty-launcher-7818-thread-1) [n:127.0.0.1:35573_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@4484d784{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@41b3b04{STARTED}}
+716948 INFO  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@215f2fa2{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@5b494df9{STARTED}}
+716948 INFO  (jetty-launcher-7818-thread-1) [n:127.0.0.1:35573_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@78bbbebc{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:35573}
+716948 INFO  (jetty-launcher-7818-thread-1) [n:127.0.0.1:35573_solr] o.e.j.s.Server Started oejs.Server@4ee18eac{STARTING}[12.1.14,sto=0] @397ms
+716948 INFO  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@6f6cdd06{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:46129}
+716949 INFO  (jetty-launcher-7818-thread-2) [n:127.0.0.1:46129_solr] o.e.j.s.Server Started oejs.Server@74d37954{STARTING}[12.1.14,sto=0] @385ms
+716950 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=2
+716950 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:35573_solr
+716951 WARN  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716951 WARN  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+716951 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+716952 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+716952 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+716953 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716953 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+716954 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+716954 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:37765/solr ready
+716954 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:46129_solr
+716968 INFO  (TEST-LeaderTragicEventTest.testOtherReplicasAreNotActive-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testOtherReplicasAreNotActive
+716970 INFO  (qtp439496550-13148-null-7668) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive t:null-7668] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+716973 INFO  (DistributedCollectionApiCommandExecutor-7860-thread-1-processing-127.0.0.1:46129_solr null-7668 testOtherReplicasAreNotActive) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive t:null-7669] o.a.s.c.a.c.CreateCollectionCmd Create collection testOtherReplicasAreNotActive
+716973 INFO  (DistributedCollectionApiCommandExecutor-7860-thread-1-processing-127.0.0.1:46129_solr null-7668 testOtherReplicasAreNotActive) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive t:null-7669] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : true and collection prs : null, isPRS : true
+716976 INFO  (DistributedCollectionApiCommandExecutor-7860-thread-1-processing-127.0.0.1:46129_solr null-7668 testOtherReplicasAreNotActive) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive t:null-7669] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"testOtherReplicasAreNotActive_shard1_replica_n1",
+  "node_name":"127.0.0.1:46129_solr",
+  "base_url":"http://127.0.0.1:46129/solr",
+  "collection":"testOtherReplicasAreNotActive",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+716979 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@7de4d3fd"
+717006 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+717006 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.CoreContainer Creating SolrCore 'testOtherReplicasAreNotActive_shard1_replica_n1' using configuration from configset config
+717007 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node2/testOtherReplicasAreNotActive_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node2/testOtherReplicasAreNotActive_shard1_replica_n1/data/]
+717040 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+717040 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+717040 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+717059 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/config
+717059 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/config
+717059 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+717060 INFO  (searcherExecutor-7877-thread-1-processing-127.0.0.1:46129_solr testOtherReplicasAreNotActive_shard1_replica_n1 null-7669 testOtherReplicasAreNotActive shard1 core_node2) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+717062 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testOtherReplicasAreNotActive/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+717063 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/testOtherReplicasAreNotActive/leaders/shard1
+717067 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+717067 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+717067 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:46129/solr/testOtherReplicasAreNotActive_shard1_replica_n1/
+717068 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+717068 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.SyncStrategy http://127.0.0.1:46129/solr/testOtherReplicasAreNotActive_shard1_replica_n1/ has no replicas
+717068 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/testOtherReplicasAreNotActive/leaders/shard1/leader after winning as /collections/testOtherReplicasAreNotActive/leader_elect/shard1/election/72057890929180680-core_node2-n_0000000000
+717070 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:46129/solr/testOtherReplicasAreNotActive_shard1_replica_n1/ shard1
+717071 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7669] o.a.s.c.ZkController I am the leader, no recovery necessary
+717089 INFO  (qtp439496550-13151-null-7669) [n:127.0.0.1:46129_solr t:null-7669] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=config&newCollection=true&name=testOtherReplicasAreNotActive_shard1_replica_n1&action=CREATE&numShards=1&collection=testOtherReplicasAreNotActive&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=109
+717090 INFO  (qtp439496550-13148-null-7668) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive t:null-7668] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+717090 INFO  (qtp439496550-13148-null-7668) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive t:null-7668] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=config&name=testOtherReplicasAreNotActive&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=120
+717090 INFO  (TEST-LeaderTragicEventTest.testOtherReplicasAreNotActive-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: testOtherReplicasAreNotActive
+717091 INFO  (TEST-LeaderTragicEventTest.testOtherReplicasAreNotActive-seed#[9C9BD6666393E856]) [] o.a.s.c.LeaderTragicEventTest Will crash leader : core_node2:{
+  "core":"testOtherReplicasAreNotActive_shard1_replica_n1",
+  "leader":"true",
+  "node_name":"127.0.0.1:46129_solr",
+  "base_url":"http://127.0.0.1:46129/solr",
+  "state":"active",
+  "type":"NRT",
+  "force_set_state":"false"}
+717095 ERROR (qtp439496550-13150-null-7670) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7670] o.a.s.u.SolrIndexWriter Error closing IndexWriter
+java.lang.IllegalStateException: this writer hit an unrecoverable error; cannot flush
+	at org.apache.lucene.index.IndexWriter.doFlush(IndexWriter.java:4432)
+	at org.apache.lucene.index.IndexWriter.flush(IndexWriter.java:4423)
+	at org.apache.lucene.index.IndexWriter.shutdown(IndexWriter.java:1334)
+	at org.apache.lucene.index.IndexWriter.close(IndexWriter.java:1374)
+	at org.apache.solr.update.SolrIndexWriter.close(SolrIndexWriter.java:382)
+	at org.apache.solr.update.DefaultSolrCoreState.changeWriter(DefaultSolrCoreState.java:201)
+	at org.apache.solr.update.DefaultSolrCoreState.newIndexWriter(DefaultSolrCoreState.java:225)
+	at org.apache.solr.handler.RequestHandlerBase.processReceivedException(RequestHandlerBase.java:347)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:258)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.Exception: injected tragedy
+	at org.apache.solr.util.TestInjection.injectLeaderTragedy(TestInjection.java:397)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:245)
+	... 43 more
+717095 INFO  (qtp439496550-13150-null-7670) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7670] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+717096 ERROR (qtp439496550-13150-null-7670) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7670] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: Random tragedy fail
+	at org.apache.solr.util.TestInjection.injectLeaderTragedy(TestInjection.java:407)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:245)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+717096 INFO  (qtp439496550-13150-null-7670) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7670] o.a.s.c.S.Request path=/update params={commit=true&wt=javabin} status=500 QTime=1
+717096 ERROR (qtp439496550-13150-null-7670) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive s:shard1 r:core_node2 x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7670] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: Random tragedy fail
+	at org.apache.solr.util.TestInjection.injectLeaderTragedy(TestInjection.java:407)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:245)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+717101 INFO  (TEST-LeaderTragicEventTest.testOtherReplicasAreNotActive-seed#[9C9BD6666393E856]) [] o.a.s.c.LeaderTragicEventTest Tragic event triggered on attempt 1
+717102 INFO  (TEST-LeaderTragicEventTest.testOtherReplicasAreNotActive-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testOtherReplicasAreNotActive
+717102 INFO  (qtp439496550-13151-null-7671) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive t:null-7671] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETE asyncId=null
+717104 INFO  (DistributedCollectionApiCommandExecutor-7860-thread-2-processing-127.0.0.1:46129_solr null-7671 testOtherReplicasAreNotActive) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive t:null-7672] o.a.s.c.a.c.CollectionHandlingUtils Executing Collection Cmd=action=UNLOAD&deleteInstanceDir=true&deleteDataDir=true, asyncId=null
+717109 INFO  (qtp439496550-13148-null-7672) [n:127.0.0.1:46129_solr x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7672] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@771cb88d testOtherReplicasAreNotActive_shard1_replica_n1
+717109 INFO  (qtp439496550-13148-null-7672) [n:127.0.0.1:46129_solr x:testOtherReplicasAreNotActive_shard1_replica_n1 t:null-7672] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+717138 INFO  (qtp439496550-13148-null-7672) [n:127.0.0.1:46129_solr t:null-7672] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testOtherReplicasAreNotActive/terms/shard1 to Terms{values={}, version=1} for removeTerm
+717139 INFO  (zkCallback-7851-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testOtherReplicasAreNotActive/state.json zxid: -1] for collection [testOtherReplicasAreNotActive] has occurred - updating... (live nodes size: [2])
+717139 INFO  (qtp439496550-13148-null-7672) [n:127.0.0.1:46129_solr t:null-7672] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=testOtherReplicasAreNotActive_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=35
+717141 INFO  (DistributedCollectionApiCommandExecutor-7860-thread-2-processing-127.0.0.1:46129_solr null-7671 testOtherReplicasAreNotActive) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive t:null-7672] o.a.s.c.c.ZkStateReader /collections/testOtherReplicasAreNotActive/state.json is deleted, stop watching children
+717147 INFO  (qtp439496550-13151-null-7671) [n:127.0.0.1:46129_solr c:testOtherReplicasAreNotActive t:null-7671] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=testOtherReplicasAreNotActive&action=DELETE&wt=javabin} status=0 QTime=44
+717151 INFO  (TEST-LeaderTragicEventTest.testLeaderFailsOver-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testLeaderFailsOver
+717153 INFO  (qtp439496550-13146-null-7673) [n:127.0.0.1:46129_solr c:testLeaderFailsOver t:null-7673] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+717154 INFO  (DistributedCollectionApiCommandExecutor-7860-thread-3-processing-127.0.0.1:46129_solr null-7673 testLeaderFailsOver) [n:127.0.0.1:46129_solr c:testLeaderFailsOver t:null-7674] o.a.s.c.a.c.CreateCollectionCmd Create collection testLeaderFailsOver
+717155 INFO  (DistributedCollectionApiCommandExecutor-7860-thread-3-processing-127.0.0.1:46129_solr null-7673 testLeaderFailsOver) [n:127.0.0.1:46129_solr c:testLeaderFailsOver t:null-7674] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : true and collection prs : null, isPRS : true
+717158 INFO  (DistributedCollectionApiCommandExecutor-7860-thread-3-processing-127.0.0.1:46129_solr null-7673 testLeaderFailsOver) [n:127.0.0.1:46129_solr c:testLeaderFailsOver t:null-7674] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"testLeaderFailsOver_shard1_replica_n1",
+  "node_name":"127.0.0.1:35573_solr",
+  "base_url":"http://127.0.0.1:35573/solr",
+  "collection":"testLeaderFailsOver",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+717160 INFO  (DistributedCollectionApiCommandExecutor-7860-thread-3-processing-127.0.0.1:46129_solr null-7673 testLeaderFailsOver) [n:127.0.0.1:46129_solr c:testLeaderFailsOver t:null-7674] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"testLeaderFailsOver_shard1_replica_n3",
+  "node_name":"127.0.0.1:46129_solr",
+  "base_url":"http://127.0.0.1:46129/solr",
+  "collection":"testLeaderFailsOver",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+717162 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@595531d6"
+717162 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@450f6ffa"
+717184 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+717184 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.CoreContainer Creating SolrCore 'testLeaderFailsOver_shard1_replica_n3' using configuration from configset config
+717184 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node2/testLeaderFailsOver_shard1_replica_n3], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node2/testLeaderFailsOver_shard1_replica_n3/data/]
+717187 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+717187 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.c.CoreContainer Creating SolrCore 'testLeaderFailsOver_shard1_replica_n1' using configuration from configset config
+717188 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node1/testLeaderFailsOver_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.LeaderTragicEventTest_9C9BD6666393E856-001/tempDir-001/node1/testLeaderFailsOver_shard1_replica_n1/data/]
+717190 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+717190 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+717190 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+717209 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/config
+717209 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/config
+717209 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+717210 INFO  (searcherExecutor-7886-thread-1-processing-127.0.0.1:46129_solr testLeaderFailsOver_shard1_replica_n3 null-7674 testLeaderFailsOver shard1 core_node4) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+717213 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderFailsOver/terms/shard1 to Terms{values={core_node4=0}, version=0} for registerTerm
+717213 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/testLeaderFailsOver/leaders/shard1
+717219 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.ShardLeaderElectionContext Waiting until we see more replicas up for shard shard1: total=2 found=1 timeout in=9999ms
+717226 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+717226 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+717226 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+717245 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/config
+717246 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/config
+717246 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+717247 INFO  (searcherExecutor-7888-thread-1-processing-127.0.0.1:35573_solr testLeaderFailsOver_shard1_replica_n1 null-7674 testLeaderFailsOver shard1 core_node2) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+717248 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderFailsOver/terms/shard1 to Terms{values={core_node2=0, core_node4=0}, version=1} for registerTerm
+717248 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/testLeaderFailsOver/leaders/shard1
+717720 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+717720 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+717720 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/
+717721 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.u.PeerSync PeerSync: core=testLeaderFailsOver_shard1_replica_n3 url=http://127.0.0.1:46129/solr  START replicas=[http://127.0.0.1:35573/solr/testLeaderFailsOver_shard1_replica_n1/] nUpdates=100
+717721 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.u.PeerSync PeerSync: core=testLeaderFailsOver_shard1_replica_n3 url=http://127.0.0.1:46129/solr  DONE. We have no versions. sync failed.
+717722 INFO  (qtp696812148-13136-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+717722 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+717722 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+717722 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.SyncStrategy http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/: try and ask http://127.0.0.1:35573/solr/testLeaderFailsOver_shard1_replica_n1/ to sync
+717723 INFO  (qtp696812148-13137-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.u.PeerSync PeerSync: core=testLeaderFailsOver_shard1_replica_n1 url=http://127.0.0.1:35573/solr  START replicas=[http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/] nUpdates=100
+717724 INFO  (qtp696812148-13137-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+717725 INFO  (qtp439496550-13148-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+717725 INFO  (qtp439496550-13148-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+717725 INFO  (qtp696812148-13137-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+717725 INFO  (qtp696812148-13137-null-7674) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7674] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/&wt=javabin} status=0 QTime=2
+717725 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.SyncStrategy http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/: sync completed with http://127.0.0.1:35573/solr/testLeaderFailsOver_shard1_replica_n1
+717725 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/testLeaderFailsOver/leaders/shard1/leader after winning as /collections/testLeaderFailsOver/leader_elect/shard1/election/72057890929180680-core_node4-n_0000000000
+717728 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/ shard1
+717728 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7674] o.a.s.c.ZkController I am the leader, no recovery necessary
+717756 INFO  (qtp439496550-13147-null-7674) [n:127.0.0.1:46129_solr t:null-7674] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=config&newCollection=true&name=testLeaderFailsOver_shard1_replica_n3&action=CREATE&numShards=1&collection=testLeaderFailsOver&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=593
+718252 INFO  (zkCallback-7851-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderFailsOver/state.json zxid: -1] for collection [testLeaderFailsOver] has occurred - updating... (live nodes size: [2])
+718270 INFO  (qtp696812148-13134-null-7674) [n:127.0.0.1:35573_solr t:null-7674] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=config&newCollection=true&name=testLeaderFailsOver_shard1_replica_n1&action=CREATE&numShards=1&collection=testLeaderFailsOver&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=1108
+718272 INFO  (qtp439496550-13146-null-7673) [n:127.0.0.1:46129_solr c:testLeaderFailsOver t:null-7673] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+718272 INFO  (qtp439496550-13146-null-7673) [n:127.0.0.1:46129_solr c:testLeaderFailsOver t:null-7673] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=config&name=testLeaderFailsOver&nrtReplicas=2&action=CREATE&numShards=1&wt=javabin} status=0 QTime=1119
+718272 INFO  (TEST-LeaderTragicEventTest.testLeaderFailsOver-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: testLeaderFailsOver
+718282 INFO  (qtp439496550-13151-null-7675) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7675] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderFailsOver/terms/shard1 to Terms{values={core_node2=1, core_node4=1}, version=2} for ensureHighestTermsAreNotZero
+718290 INFO  (qtp696812148-13135-null-7675) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7675] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/&wt=javabin}{add=[1 (1884971924143996928)]} 0 7
+718290 INFO  (qtp439496550-13151-null-7675) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7675] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=testLeaderFailsOver:7&wt=javabin}{add=[1 (1884971924143996928)]} 0 16
+718294 INFO  (searcherExecutor-7886-thread-1-processing-127.0.0.1:46129_solr testLeaderFailsOver_shard1_replica_n3 null-7676 testLeaderFailsOver shard1 core_node4) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7676] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+718294 INFO  (searcherExecutor-7888-thread-1-processing-127.0.0.1:35573_solr testLeaderFailsOver_shard1_replica_n1 null-7676 testLeaderFailsOver shard1 core_node2) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7676] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+718297 INFO  (qtp696812148-13136-null-7676) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7676] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 5
+718298 INFO  (qtp439496550-13150-null-7676) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7676] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=testLeaderFailsOver:7&commit=true&wt=javabin}{commit=} 0 6
+718299 INFO  (TEST-LeaderTragicEventTest.testLeaderFailsOver-seed#[9C9BD6666393E856]) [] o.a.s.c.LeaderTragicEventTest Will crash leader : core_node4:{
+  "core":"testLeaderFailsOver_shard1_replica_n3",
+  "leader":"true",
+  "node_name":"127.0.0.1:46129_solr",
+  "base_url":"http://127.0.0.1:46129/solr",
+  "state":"active",
+  "type":"NRT",
+  "force_set_state":"false"}
+718301 WARN  (qtp439496550-13147-null-7677) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7677] o.a.s.c.ZkController Leader testLeaderFailsOver:core_node4 met tragic exception, give up its leadership
+718302 INFO  (qtp439496550-13147-null-7677) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7677] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/testLeaderFailsOver/leaders/shard1
+718303 INFO  (zkCallback-7851-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderFailsOver/state.json zxid: -1] for collection [testLeaderFailsOver] has occurred - updating... (live nodes size: [2])
+718303 INFO  (zkCallback-7848-thread-1) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+718303 INFO  (zkCallback-7848-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderFailsOver/state.json zxid: -1] for collection [testLeaderFailsOver] has occurred - updating... (live nodes size: [2])
+718304 ERROR (qtp439496550-13147-null-7677) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7677] o.a.s.u.SolrIndexWriter Error closing IndexWriter
+java.lang.IllegalStateException: this writer hit an unrecoverable error; cannot flush
+	at org.apache.lucene.index.IndexWriter.doFlush(IndexWriter.java:4432)
+	at org.apache.lucene.index.IndexWriter.flush(IndexWriter.java:4423)
+	at org.apache.lucene.index.IndexWriter.shutdown(IndexWriter.java:1334)
+	at org.apache.lucene.index.IndexWriter.close(IndexWriter.java:1374)
+	at org.apache.solr.update.SolrIndexWriter.close(SolrIndexWriter.java:382)
+	at org.apache.solr.update.DefaultSolrCoreState.changeWriter(DefaultSolrCoreState.java:201)
+	at org.apache.solr.update.DefaultSolrCoreState.newIndexWriter(DefaultSolrCoreState.java:225)
+	at org.apache.solr.handler.RequestHandlerBase.processReceivedException(RequestHandlerBase.java:347)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:258)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.Exception: injected tragedy
+	at org.apache.solr.util.TestInjection.injectLeaderTragedy(TestInjection.java:397)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:245)
+	... 43 more
+718305 INFO  (qtp439496550-13147-null-7677) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7677] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+718305 ERROR (qtp439496550-13147-null-7677) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7677] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: Random tragedy fail
+	at org.apache.solr.util.TestInjection.injectLeaderTragedy(TestInjection.java:407)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:245)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+718305 INFO  (qtp439496550-13147-null-7677) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7677] o.a.s.c.S.Request path=/update params={commit=true&wt=javabin} status=500 QTime=3
+718305 ERROR (qtp439496550-13147-null-7677) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7677] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: Random tragedy fail
+	at org.apache.solr.util.TestInjection.injectLeaderTragedy(TestInjection.java:407)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:245)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+718306 INFO  (TEST-LeaderTragicEventTest.testLeaderFailsOver-seed#[9C9BD6666393E856]) [] o.a.s.c.LeaderTragicEventTest Tragic event triggered on attempt 1
+718307 INFO  (TEST-LeaderTragicEventTest.testLeaderFailsOver-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCloudTestCase waitForState (testLeaderFailsOver): Now waiting for new replica to become leader
+720803 INFO  (zkCallback-7848-thread-1) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:35573/solr/testLeaderFailsOver_shard1_replica_n1/
+720803 INFO  (zkCallback-7848-thread-1) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1] o.a.s.u.PeerSync PeerSync: core=testLeaderFailsOver_shard1_replica_n1 url=http://127.0.0.1:35573/solr  START replicas=[http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/] nUpdates=100
+720805 INFO  (qtp439496550-13151-null-7678) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7678] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+720805 INFO  (zkCallback-7848-thread-1) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1] o.a.s.u.PeerSync PeerSync: core=testLeaderFailsOver_shard1_replica_n1 url=http://127.0.0.1:35573/solr  Received 1 versions from http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/ fingerprint:null
+720846 INFO  (zkCallback-7848-thread-1) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1] o.a.s.u.PeerSync PeerSync: core=testLeaderFailsOver_shard1_replica_n1 url=http://127.0.0.1:35573/solr  No additional versions requested. ourHighThreshold=1884971924143996928 otherLowThreshold=1884971924143996928 ourHighest=1884971924143996928 otherHighest=1884971924143996928
+720846 INFO  (zkCallback-7848-thread-1) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1] o.a.s.u.PeerSync PeerSync: core=testLeaderFailsOver_shard1_replica_n1 url=http://127.0.0.1:35573/solr  DONE. sync succeeded
+720846 INFO  (zkCallback-7848-thread-1) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+720846 INFO  (zkCallback-7848-thread-1) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1] o.a.s.c.SyncStrategy http://127.0.0.1:35573/solr/testLeaderFailsOver_shard1_replica_n1/: try and ask http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/ to sync
+720847 INFO  (qtp439496550-13150-null-7679) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7679] o.a.s.u.PeerSync PeerSync: core=testLeaderFailsOver_shard1_replica_n3 url=http://127.0.0.1:46129/solr  START replicas=[http://127.0.0.1:35573/solr/testLeaderFailsOver_shard1_replica_n1/] nUpdates=100
+720848 INFO  (qtp696812148-13137-null-7679) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7679] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=1884971924143996928, maxInHash=1884971924143996928, versionsHash=-5786143895145465500, numVersions=1, numDocs=1, maxDoc=1}
+720848 INFO  (qtp696812148-13137-null-7679) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7679] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+720849 INFO  (qtp439496550-13150-null-7679) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7679] o.a.s.u.IndexFingerprint IndexFingerprint millis:1.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=1884971924143996928, maxInHash=1884971924143996928, versionsHash=-5786143895145465500, numVersions=1, numDocs=1, maxDoc=1}
+720849 INFO  (qtp439496550-13150-null-7679) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7679] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+720849 INFO  (qtp439496550-13150-null-7679) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7679] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:35573/solr/testLeaderFailsOver_shard1_replica_n1/&wt=javabin} status=0 QTime=1
+720849 INFO  (zkCallback-7848-thread-1) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1] o.a.s.c.SyncStrategy http://127.0.0.1:35573/solr/testLeaderFailsOver_shard1_replica_n1/: sync completed with http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3
+720849 INFO  (zkCallback-7848-thread-1) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/testLeaderFailsOver/leaders/shard1/leader after winning as /collections/testLeaderFailsOver/leader_elect/shard1/election/72057890929180679-core_node2-n_0000000001
+720851 INFO  (zkCallback-7851-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderFailsOver/state.json zxid: -1] for collection [testLeaderFailsOver] has occurred - updating... (live nodes size: [2])
+720851 INFO  (zkCallback-7873-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderFailsOver/state.json zxid: -1] for collection [testLeaderFailsOver] has occurred - updating... (live nodes size: [2])
+720851 INFO  (zkCallback-7848-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderFailsOver/state.json zxid: -1] for collection [testLeaderFailsOver] has occurred - updating... (live nodes size: [2])
+720851 INFO  (zkCallback-7848-thread-1) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:35573/solr/testLeaderFailsOver_shard1_replica_n1/ shard1
+720879 INFO  (qtp439496550-13146-null-7680) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7680] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:35573/solr/testLeaderFailsOver_shard1_replica_n1/&wt=javabin}{add=[2 (1884971926859808768)]} 0 7
+720879 INFO  (qtp696812148-13134-null-7680) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7680] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&distrib.from=http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/&wt=javabin}{add=[2 (1884971926859808768)]} 0 15
+720879 INFO  (qtp439496550-13149-null-7680) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7680] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=testLeaderFailsOver:7&wt=javabin}{add=[2]} 0 16
+720883 INFO  (searcherExecutor-7888-thread-1-processing-127.0.0.1:35573_solr testLeaderFailsOver_shard1_replica_n1 null-7681 testLeaderFailsOver shard1 core_node2) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7681] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+720884 INFO  (searcherExecutor-7886-thread-1-processing-127.0.0.1:46129_solr testLeaderFailsOver_shard1_replica_n3 null-7681 testLeaderFailsOver shard1 core_node4) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7681] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+720888 INFO  (qtp439496550-13150-null-7681) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7681] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:35573/solr/testLeaderFailsOver_shard1_replica_n1/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 6
+720888 INFO  (qtp696812148-13138-null-7681) [n:127.0.0.1:35573_solr c:testLeaderFailsOver s:shard1 r:core_node2 x:testLeaderFailsOver_shard1_replica_n1 t:null-7681] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:46129/solr/testLeaderFailsOver_shard1_replica_n3/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 7
+720888 INFO  (qtp439496550-13151-null-7681) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7681] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=testLeaderFailsOver:7&commit=true&wt=javabin}{commit=} 0 8
+720892 INFO  (qtp439496550-13146-null-7682) [n:127.0.0.1:46129_solr c:testLeaderFailsOver s:shard1 r:core_node4 x:testLeaderFailsOver_shard1_replica_n3 t:null-7682] o.a.s.c.S.Request path=/select params={q=*:*&wt=javabin} hits=2 status=0 QTime=0
+720893 INFO  (TEST-LeaderTragicEventTest.testLeaderFailsOver-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testLeaderFailsOver
+720893 INFO  (qtp439496550-13150-null-7683) [n:127.0.0.1:46129_solr c:testLeaderFailsOver t:null-7683] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETE asyncId=null
+720895 INFO  (DistributedCollectionApiCommandExecutor-7860-thread-4-processing-127.0.0.1:46129_solr null-7683 testLeaderFailsOver) [n:127.0.0.1:46129_solr c:testLeaderFailsOver t:null-7684] o.a.s.c.a.c.CollectionHandlingUtils Executing Collection Cmd=action=UNLOAD&deleteInstanceDir=true&deleteDataDir=true, asyncId=null
+720899 INFO  (qtp696812148-13133-null-7684) [n:127.0.0.1:35573_solr x:testLeaderFailsOver_shard1_replica_n1 t:null-7684] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3bb50b76 testLeaderFailsOver_shard1_replica_n1
+720900 INFO  (qtp696812148-13133-null-7684) [n:127.0.0.1:35573_solr x:testLeaderFailsOver_shard1_replica_n1 t:null-7684] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+720901 INFO  (qtp439496550-13151-null-7684) [n:127.0.0.1:46129_solr x:testLeaderFailsOver_shard1_replica_n3 t:null-7684] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2516a5de testLeaderFailsOver_shard1_replica_n3
+720902 INFO  (qtp439496550-13151-null-7684) [n:127.0.0.1:46129_solr x:testLeaderFailsOver_shard1_replica_n3 t:null-7684] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+720944 INFO  (qtp696812148-13133-null-7684) [n:127.0.0.1:35573_solr t:null-7684] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderFailsOver/terms/shard1 to Terms{values={core_node4=1}, version=3} for removeTerm
+720945 INFO  (zkCallback-7851-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderFailsOver/state.json zxid: -1] for collection [testLeaderFailsOver] has occurred - updating... (live nodes size: [2])
+720946 INFO  (zkCallback-7848-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderFailsOver/state.json zxid: -1] for collection [testLeaderFailsOver] has occurred - updating... (live nodes size: [2])
+720946 INFO  (qtp696812148-13133-null-7684) [n:127.0.0.1:35573_solr t:null-7684] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=testLeaderFailsOver_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=50
+720946 INFO  (qtp439496550-13151-null-7684) [n:127.0.0.1:46129_solr t:null-7684] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderFailsOver/terms/shard1 to Terms{values={}, version=4} for removeTerm
+720947 INFO  (qtp439496550-13151-null-7684) [n:127.0.0.1:46129_solr t:null-7684] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+720948 INFO  (qtp439496550-13151-null-7684) [n:127.0.0.1:46129_solr t:null-7684] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=testLeaderFailsOver_shard1_replica_n3&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=52
+720949 INFO  (DistributedCollectionApiCommandExecutor-7860-thread-4-processing-127.0.0.1:46129_solr null-7683 testLeaderFailsOver) [n:127.0.0.1:46129_solr c:testLeaderFailsOver t:null-7684] o.a.s.c.c.ZkStateReader /collections/testLeaderFailsOver/state.json is deleted, stop watching children
+720955 INFO  (qtp439496550-13150-null-7683) [n:127.0.0.1:46129_solr c:testLeaderFailsOver t:null-7683] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=testLeaderFailsOver&action=DELETE&wt=javabin} status=0 QTime=62
+720956 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+721057 INFO  (jetty-closer-7900-thread-1) [] o.e.j.s.Server Stopped oejs.Server@4ee18eac{STOPPING}[12.1.14,sto=0]
+721058 INFO  (jetty-closer-7900-thread-2) [] o.e.j.s.Server Stopped oejs.Server@74d37954{STOPPING}[12.1.14,sto=0]
+721058 INFO  (jetty-closer-7900-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@78bbbebc{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+721058 INFO  (jetty-closer-7900-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1867610192
+721058 INFO  (jetty-closer-7900-thread-2) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@6f6cdd06{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+721058 INFO  (jetty-closer-7900-thread-1) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:35573_solr
+721058 INFO  (jetty-closer-7900-thread-2) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1988891578
+721059 INFO  (jetty-closer-7900-thread-2) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:46129_solr
+721059 INFO  (zkCallback-7848-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+721059 INFO  (zkCallback-7851-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+721060 INFO  (jetty-closer-7900-thread-1) [] o.a.s.c.ZkController Publish this node as DOWN...
+721060 INFO  (jetty-closer-7900-thread-1) [] o.a.s.c.ZkController Publish node=127.0.0.1:35573_solr as DOWN
+721060 INFO  (jetty-closer-7900-thread-2) [] o.a.s.c.ZkController Publish this node as DOWN...
+721060 INFO  (jetty-closer-7900-thread-2) [] o.a.s.c.ZkController Publish node=127.0.0.1:46129_solr as DOWN
+721061 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+721062 INFO  (closeThreadPool-7906-thread-1) [] o.a.s.c.Overseer Overseer (id=72057890929180680-127.0.0.1:46129_solr-n_0000000000) closing
+721062 INFO  (OverseerStateUpdate-72057890929180680-127.0.0.1:46129_solr-n_0000000000) [n:127.0.0.1:46129_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:46129_solr
+721062 INFO  (closeThreadPool-7906-thread-2) [] o.a.s.c.Overseer Overseer (id=72057890929180680-127.0.0.1:46129_solr-n_0000000000) closing
+721063 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+721162 INFO  (jetty-closer-7900-thread-1) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@4484d784{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@41b3b04{STOPPED}}
+721163 INFO  (jetty-closer-7900-thread-2) [] o.a.s.c.Overseer Overseer (id=72057890929180680-127.0.0.1:46129_solr-n_0000000000) closing
+721164 INFO  (jetty-closer-7900-thread-2) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@215f2fa2{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@5b494df9{STOPPED}}
+721164 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+721164 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+721265 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+721366 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	10	/solr/collections/testLeaderFailsOver/terms/shard1
+	3	/solr/collections/testOtherReplicasAreNotActive/terms/shard1
+	3	/solr/aliases.json
+	3	/solr/configs/config
+	3	/solr/clusterprops.json
+	2	/solr/packages.json
+	2	/solr/collections/testLeaderFailsOver/collectionprops.json
+	2	/solr/security.json
+
+Maximum concurrent data watches above limit:
+
+	20	/zookeeper/config
+	11	/solr/collections/testLeaderFailsOver/state.json
+	2	/solr/collections/testOtherReplicasAreNotActive/state.json
+
+Maximum concurrent children watches above limit:
+
+	15	/solr/collections
+	9	/solr/live_nodes
+	3	/solr/collections/testLeaderFailsOver/state.json
+
+721412 INFO  (SUITE-LeaderTragicEventTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-79 after muting 0 log messages
+]]></system-err>
+</testsuite>

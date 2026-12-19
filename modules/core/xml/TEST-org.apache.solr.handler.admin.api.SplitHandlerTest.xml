@@ -1,0 +1,988 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.api.SplitHandlerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:33:40.444Z" hostname="localhost" time="5.617">
+  <properties/>
+  <testcase name="testRandomSplitRecommendations" classname="org.apache.solr.handler.admin.api.SplitHandlerTest" time="0.02"/>
+  <testcase name="testSplitRecommendations" classname="org.apache.solr.handler.admin.api.SplitHandlerTest" time="0.007"/>
+  <testcase name="testHistogramBuilding" classname="org.apache.solr.handler.admin.api.SplitHandlerTest" time="2.358"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2640960 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2640960 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2640970 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitHandlerTest_9C9BD6666393E856-001/data-dir-220-001
+2640970 WARN  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=16 numCloses=16
+2640970 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7918 for ERROR logs matching regex: ignore_exception
+2640971 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+2640974 WARN  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2640974 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2640974 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+2640983 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2641020 WARN  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+2641079 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+2641131 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2641131 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+2643538 WARN  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2643549 INFO  (coreLoadExecutor-24618-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2643573 WARN  (coreLoadExecutor-24618-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+2643632 INFO  (coreLoadExecutor-24618-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+2643680 INFO  (coreLoadExecutor-24618-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+2643681 INFO  (coreLoadExecutor-24618-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitHandlerTest_9C9BD6666393E856-001/data-dir-220-001/]
+2643681 INFO  (coreLoadExecutor-24618-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=46, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0]
+2643740 INFO  (coreLoadExecutor-24618-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2643740 INFO  (coreLoadExecutor-24618-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2643740 INFO  (coreLoadExecutor-24618-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2643754 INFO  (coreLoadExecutor-24618-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=23, maxMergedSegmentMB=33.800310134887695, floorSegmentMB=0.6639518737792969, forceMergeDeletesPctAllowed=5.325182970815099, segmentsPerTier=45.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5190282101845174, deletesPctAllowed=41.672271271479175, targetSearchConcurrency=14
+2644092 INFO  (coreLoadExecutor-24618-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2644092 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2644096 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+2644096 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+2644096 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+2644096 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+2644101 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+2644105 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+2644109 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+2644113 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+2644118 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+2644118 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644164 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+2644170 INFO  (TEST-SplitHandlerTest.testRandomSplitRecommendations-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRandomSplitRecommendations
+2644183 INFO  (TEST-SplitHandlerTest.testRandomSplitRecommendations-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRandomSplitRecommendations
+2644190 INFO  (TEST-SplitHandlerTest.testSplitRecommendations-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSplitRecommendations
+2644190 INFO  (TEST-SplitHandlerTest.testSplitRecommendations-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSplitRecommendations
+2644197 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testHistogramBuilding
+2644222 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!doc0_0 (1884973929571811328)]} 0 7
+2644222 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc0_1 (1884973929579151360)]} 0 0
+2644223 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!1!doc0_2 (1884973929579151361)]} 0 0
+2644223 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc0_3 (1884973929580199936)]} 0 0
+2644223 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc0_4 (1884973929580199937)]} 0 0
+2644223 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc0_5 (1884973929580199938)]} 0 0
+2644224 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!0!doc0_6 (1884973929581248512)]} 0 0
+2644224 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!0!doc0_7 (1884973929581248513)]} 0 0
+2644228 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644232 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+2644233 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=8 sumBuckets=8 numPrefixes=8 numTriLevel=0 numCollisions=0
+2644233 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=8 sumBuckets=8 numPrefixes=8 numCollisions=0
+2644239 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!doc1_0 (1884973929590685696)]} 0 6
+2644243 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644246 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+2644247 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=8 sumBuckets=9 numPrefixes=9 numTriLevel=0 numCollisions=1
+2644247 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=8 sumBuckets=9 numPrefixes=8 numCollisions=0
+2644253 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc2_0 (1884973929605365760)]} 0 5
+2644253 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc2_1 (1884973929611657216)]} 0 0
+2644253 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc2_2 (1884973929611657217)]} 0 0
+2644254 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!doc2_3 (1884973929612705792)]} 0 0
+2644254 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!2!doc2_4 (1884973929612705793)]} 0 0
+2644254 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!0!doc2_5 (1884973929612705794)]} 0 0
+2644255 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!2!doc2_6 (1884973929612705795)]} 0 0
+2644255 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc2_7 (1884973929613754368)]} 0 0
+2644255 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!doc2_8 (1884973929613754369)]} 0 0
+2644255 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!0!doc2_9 (1884973929613754370)]} 0 0
+2644259 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644264 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 8
+2644265 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=13 sumBuckets=19 numPrefixes=16 numTriLevel=0 numCollisions=3
+2644265 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=13 sumBuckets=19 numPrefixes=14 numCollisions=1
+2644271 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!1!doc3_0 (1884973929624240128)]} 0 6
+2644272 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!1!doc3_1 (1884973929631580160)]} 0 0
+2644272 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc3_2 (1884973929631580161)]} 0 0
+2644276 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644279 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+2644279 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=13 sumBuckets=22 numPrefixes=18 numTriLevel=0 numCollisions=5
+2644279 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=13 sumBuckets=22 numPrefixes=14 numCollisions=1
+2644286 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc4_0 (1884973929639968768)]} 0 6
+2644286 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc4_1 (1884973929646260224)]} 0 0
+2644287 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc4_2 (1884973929647308800)]} 0 0
+2644287 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc4_3 (1884973929647308801)]} 0 0
+2644287 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc4_4 (1884973929647308802)]} 0 0
+2644288 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc4_5 (1884973929647308803)]} 0 0
+2644292 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644295 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+2644296 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=14 sumBuckets=28 numPrefixes=21 numTriLevel=0 numCollisions=7
+2644296 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=14 sumBuckets=28 numPrefixes=15 numCollisions=1
+2644302 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc5_0 (1884973929656745984)]} 0 6
+2644303 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc5_1 (1884973929663037440)]} 0 0
+2644303 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc5_2 (1884973929664086016)]} 0 0
+2644303 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc5_3 (1884973929664086017)]} 0 0
+2644303 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc5_4 (1884973929664086018)]} 0 0
+2644304 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!0!doc5_5 (1884973929665134592)]} 0 0
+2644304 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!1!doc5_6 (1884973929665134593)]} 0 0
+2644304 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc5_7 (1884973929665134594)]} 0 0
+2644305 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!1!doc5_8 (1884973929665134595)]} 0 0
+2644305 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!1!doc5_9 (1884973929666183168)]} 0 0
+2644309 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644311 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+2644312 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=16 sumBuckets=38 numPrefixes=26 numTriLevel=0 numCollisions=10
+2644312 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=16 sumBuckets=38 numPrefixes=17 numCollisions=1
+2644319 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!2!doc6_0 (1884973929673523200)]} 0 6
+2644319 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc6_1 (1884973929680863232)]} 0 0
+2644319 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!2!doc6_2 (1884973929680863233)]} 0 0
+2644319 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!1!doc6_3 (1884973929680863234)]} 0 0
+2644320 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!0!doc6_4 (1884973929681911808)]} 0 0
+2644320 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc6_5 (1884973929681911809)]} 0 0
+2644320 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!1!doc6_6 (1884973929681911810)]} 0 0
+2644325 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644328 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+2644328 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=17 sumBuckets=45 numPrefixes=29 numTriLevel=0 numCollisions=12
+2644328 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=17 sumBuckets=45 numPrefixes=18 numCollisions=1
+2644336 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!1!doc7_0 (1884973929691348992)]} 0 7
+2644336 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!1!doc7_1 (1884973929698689024)]} 0 0
+2644336 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc7_2 (1884973929698689025)]} 0 0
+2644337 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc7_3 (1884973929699737600)]} 0 0
+2644337 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!2!doc7_4 (1884973929699737601)]} 0 0
+2644337 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!1!doc7_5 (1884973929699737602)]} 0 0
+2644338 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc7_6 (1884973929699737603)]} 0 0
+2644352 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644352 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2644352 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=17 sumBuckets=52 numPrefixes=32 numTriLevel=0 numCollisions=15
+2644353 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=17 sumBuckets=52 numPrefixes=18 numCollisions=1
+2644359 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!1!doc8_0 (1884973929716514816)]} 0 6
+2644359 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!2!doc8_1 (1884973929722806272)]} 0 0
+2644363 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644367 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+2644367 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=18 sumBuckets=54 numPrefixes=34 numTriLevel=0 numCollisions=16
+2644367 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=18 sumBuckets=54 numPrefixes=19 numCollisions=1
+2644374 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc9_0 (1884973929732243456)]} 0 6
+2644374 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc9_1 (1884973929738534912)]} 0 0
+2644375 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc9_2 (1884973929738534913)]} 0 0
+2644375 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc9_3 (1884973929739583488)]} 0 0
+2644379 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644383 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+2644383 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=18 sumBuckets=58 numPrefixes=35 numTriLevel=0 numCollisions=17
+2644383 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=18 sumBuckets=58 numPrefixes=19 numCollisions=1
+2644390 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc10_0 (1884973929749020672)]} 0 6
+2644391 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!doc10_1 (1884973929756360704)]} 0 0
+2644391 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc10_2 (1884973929756360705)]} 0 0
+2644395 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644406 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2644406 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=18 sumBuckets=61 numPrefixes=35 numTriLevel=0 numCollisions=17
+2644406 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=18 sumBuckets=61 numPrefixes=19 numCollisions=1
+2644413 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!1!doc11_0 (1884973929773137920)]} 0 6
+2644414 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!2!doc11_1 (1884973929779429376)]} 0 0
+2644414 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!1!doc11_2 (1884973929780477952)]} 0 0
+2644414 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc11_3 (1884973929780477953)]} 0 0
+2644415 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!0!doc11_4 (1884973929780477954)]} 0 0
+2644415 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!0!doc11_5 (1884973929781526528)]} 0 0
+2644415 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!2!doc11_6 (1884973929781526529)]} 0 0
+2644415 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc11_7 (1884973929781526530)]} 0 0
+2644416 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!1!doc11_8 (1884973929782575104)]} 0 0
+2644420 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644428 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2644429 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=18 sumBuckets=70 numPrefixes=40 numTriLevel=0 numCollisions=22
+2644429 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=18 sumBuckets=70 numPrefixes=19 numCollisions=1
+2644436 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc12_0 (1884973929796206592)]} 0 6
+2644440 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644447 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+2644448 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=18 sumBuckets=71 numPrefixes=41 numTriLevel=0 numCollisions=23
+2644448 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=18 sumBuckets=71 numPrefixes=19 numCollisions=1
+2644455 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!0!doc13_0 (1884973929817178112)]} 0 6
+2644455 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!2!doc13_1 (1884973929823469568)]} 0 0
+2644459 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644468 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2644468 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=18 sumBuckets=73 numPrefixes=43 numTriLevel=0 numCollisions=25
+2644469 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=18 sumBuckets=73 numPrefixes=19 numCollisions=1
+2644476 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc14_0 (1884973929838149632)]} 0 6
+2644476 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc14_1 (1884973929845489664)]} 0 0
+2644476 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc14_2 (1884973929845489665)]} 0 0
+2644476 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!doc14_3 (1884973929845489666)]} 0 0
+2644477 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!doc14_4 (1884973929845489667)]} 0 0
+2644477 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!2!doc14_5 (1884973929846538240)]} 0 0
+2644477 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc14_6 (1884973929846538241)]} 0 0
+2644477 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc14_7 (1884973929846538242)]} 0 0
+2644482 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644490 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2644491 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=18 sumBuckets=81 numPrefixes=43 numTriLevel=0 numCollisions=25
+2644491 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=18 sumBuckets=81 numPrefixes=19 numCollisions=1
+2644502 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!1!doc15_0 (1884973929861218304)]} 0 10
+2644502 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!2!doc15_1 (1884973929872752640)]} 0 0
+2644503 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!0!doc15_2 (1884973929872752641)]} 0 0
+2644503 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc15_3 (1884973929873801216)]} 0 0
+2644503 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!2!doc15_4 (1884973929873801217)]} 0 0
+2644503 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!doc15_5 (1884973929873801218)]} 0 0
+2644504 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc15_6 (1884973929874849792)]} 0 0
+2644504 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc15_7 (1884973929874849793)]} 0 0
+2644504 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc15_8 (1884973929874849794)]} 0 0
+2644509 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644516 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+2644517 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=90 numPrefixes=47 numTriLevel=0 numCollisions=28
+2644517 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=90 numPrefixes=20 numCollisions=1
+2644524 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc16_0 (1884973929888481280)]} 0 7
+2644525 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!1!doc16_1 (1884973929896869888)]} 0 0
+2644525 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!doc16_2 (1884973929896869889)]} 0 0
+2644525 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc16_3 (1884973929896869890)]} 0 0
+2644530 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644538 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2644539 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=94 numPrefixes=48 numTriLevel=0 numCollisions=29
+2644539 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=94 numPrefixes=20 numCollisions=1
+2644546 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc17_0 (1884973929911549952)]} 0 6
+2644546 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc17_1 (1884973929918889984)]} 0 0
+2644551 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644559 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2644559 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=96 numPrefixes=49 numTriLevel=0 numCollisions=30
+2644560 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=96 numPrefixes=20 numCollisions=1
+2644566 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!0!doc18_0 (1884973929933570048)]} 0 6
+2644566 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc18_1 (1884973929939861504)]} 0 0
+2644567 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc18_2 (1884973929940910080)]} 0 0
+2644567 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc18_3 (1884973929940910081)]} 0 0
+2644567 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!2!doc18_4 (1884973929940910082)]} 0 0
+2644567 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc18_5 (1884973929940910083)]} 0 0
+2644568 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc18_6 (1884973929941958656)]} 0 0
+2644568 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!1!doc18_7 (1884973929941958657)]} 0 0
+2644568 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc18_8 (1884973929941958658)]} 0 0
+2644568 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!1!doc18_9 (1884973929941958659)]} 0 0
+2644573 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644580 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+2644581 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=106 numPrefixes=50 numTriLevel=0 numCollisions=31
+2644581 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=106 numPrefixes=20 numCollisions=1
+2644588 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc19_0 (1884973929956638720)]} 0 6
+2644588 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!2!doc19_1 (1884973929962930176)]} 0 0
+2644588 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!1!doc19_2 (1884973929962930177)]} 0 0
+2644589 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc19_3 (1884973929963978752)]} 0 0
+2644589 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!0!doc19_4 (1884973929963978753)]} 0 0
+2644589 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!0!doc19_5 (1884973929963978754)]} 0 0
+2644590 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!2!doc19_6 (1884973929963978755)]} 0 0
+2644590 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!doc19_7 (1884973929965027328)]} 0 0
+2644590 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc19_8 (1884973929965027329)]} 0 0
+2644590 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!0!doc19_9 (1884973929965027330)]} 0 0
+2644595 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644603 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2644604 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=116 numPrefixes=53 numTriLevel=0 numCollisions=34
+2644604 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=116 numPrefixes=20 numCollisions=1
+2644611 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!doc20_0 (1884973929979707392)]} 0 6
+2644611 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc20_1 (1884973929987047424)]} 0 0
+2644611 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc20_2 (1884973929987047425)]} 0 0
+2644616 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644626 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2644626 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=119 numPrefixes=53 numTriLevel=0 numCollisions=34
+2644627 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=119 numPrefixes=20 numCollisions=1
+2644639 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc21_0 (1884973930003824640)]} 0 12
+2644640 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!1!doc21_1 (1884973930017456128)]} 0 0
+2644640 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!2!doc21_2 (1884973930017456129)]} 0 0
+2644640 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!doc21_3 (1884973930017456130)]} 0 0
+2644641 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!1!doc21_4 (1884973930018504704)]} 0 0
+2644645 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644654 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2644654 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=124 numPrefixes=54 numTriLevel=0 numCollisions=35
+2644655 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=124 numPrefixes=20 numCollisions=1
+2644662 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!1!doc22_0 (1884973930033184768)]} 0 6
+2644662 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!0!doc22_1 (1884973930040524800)]} 0 0
+2644662 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc22_2 (1884973930040524801)]} 0 0
+2644662 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc22_3 (1884973930040524802)]} 0 0
+2644663 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!0!doc22_4 (1884973930040524803)]} 0 0
+2644667 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644677 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2644678 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=129 numPrefixes=57 numTriLevel=0 numCollisions=38
+2644678 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=129 numPrefixes=20 numCollisions=1
+2644685 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc23_0 (1884973930057302016)]} 0 7
+2644686 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!doc23_1 (1884973930065690624)]} 0 0
+2644686 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!1!doc23_2 (1884973930065690625)]} 0 0
+2644686 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc23_3 (1884973930065690626)]} 0 0
+2644686 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc23_4 (1884973930065690627)]} 0 0
+2644687 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc23_5 (1884973930066739200)]} 0 0
+2644687 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!2!doc23_6 (1884973930066739201)]} 0 0
+2644687 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!2!doc23_7 (1884973930066739202)]} 0 0
+2644687 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!1!doc23_8 (1884973930066739203)]} 0 0
+2644692 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644700 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2644701 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=138 numPrefixes=59 numTriLevel=0 numCollisions=40
+2644701 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=138 numPrefixes=20 numCollisions=1
+2644708 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!1!doc24_0 (1884973930082467840)]} 0 6
+2644708 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc24_1 (1884973930088759296)]} 0 0
+2644708 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc24_2 (1884973930088759297)]} 0 0
+2644709 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!2!doc24_3 (1884973930089807872)]} 0 0
+2644709 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!1!doc24_4 (1884973930089807873)]} 0 0
+2644714 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644722 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2644723 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=143 numPrefixes=60 numTriLevel=0 numCollisions=41
+2644723 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=143 numPrefixes=20 numCollisions=1
+2644729 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!0!doc25_0 (1884973930104487936)]} 0 6
+2644730 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc25_1 (1884973930110779392)]} 0 0
+2644730 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc25_2 (1884973930111827968)]} 0 0
+2644730 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!0!doc25_3 (1884973930111827969)]} 0 0
+2644730 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!1!doc25_4 (1884973930111827970)]} 0 0
+2644730 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc25_5 (1884973930111827971)]} 0 0
+2644731 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!0!doc25_6 (1884973930112876544)]} 0 0
+2644731 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!doc25_7 (1884973930112876545)]} 0 0
+2644736 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644747 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 16
+2644748 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=151 numPrefixes=62 numTriLevel=0 numCollisions=43
+2644748 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=151 numPrefixes=20 numCollisions=1
+2644756 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc26_0 (1884973930131750912)]} 0 7
+2644757 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!2!doc26_1 (1884973930139090944)]} 0 0
+2644757 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!0!doc26_2 (1884973930140139520)]} 0 0
+2644762 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644773 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+2644773 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=154 numPrefixes=63 numTriLevel=0 numCollisions=44
+2644774 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=154 numPrefixes=20 numCollisions=1
+2644782 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!1!doc27_0 (1884973930157965312)]} 0 7
+2644782 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!doc27_1 (1884973930166353920)]} 0 0
+2644782 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!doc27_2 (1884973930166353921)]} 0 0
+2644782 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!0!doc27_3 (1884973930166353922)]} 0 0
+2644783 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!doc27_4 (1884973930166353923)]} 0 0
+2644783 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!0!doc27_5 (1884973930167402496)]} 0 0
+2644783 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!1!doc27_6 (1884973930167402497)]} 0 0
+2644788 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644797 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2644798 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=161 numPrefixes=64 numTriLevel=0 numCollisions=45
+2644798 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=161 numPrefixes=20 numCollisions=1
+2644805 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc28_0 (1884973930183131136)]} 0 6
+2644805 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!0!doc28_1 (1884973930190471168)]} 0 0
+2644805 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc28_2 (1884973930190471169)]} 0 0
+2644810 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644818 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2644819 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=164 numPrefixes=65 numTriLevel=0 numCollisions=46
+2644820 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=164 numPrefixes=20 numCollisions=1
+2644827 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc29_0 (1884973930206199808)]} 0 6
+2644827 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!1!doc29_1 (1884973930213539840)]} 0 0
+2644827 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc29_2 (1884973930213539841)]} 0 0
+2644827 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!2!doc29_3 (1884973930213539842)]} 0 0
+2644828 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc29_4 (1884973930213539843)]} 0 0
+2644828 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc29_5 (1884973930214588416)]} 0 0
+2644828 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!1!doc29_6 (1884973930214588417)]} 0 0
+2644833 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644842 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2644843 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=171 numPrefixes=67 numTriLevel=0 numCollisions=48
+2644843 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=171 numPrefixes=20 numCollisions=1
+2644850 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!2!doc30_0 (1884973930230317056)]} 0 6
+2644850 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc30_1 (1884973930237657088)]} 0 0
+2644855 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644865 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2644866 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=173 numPrefixes=67 numTriLevel=0 numCollisions=48
+2644866 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=173 numPrefixes=20 numCollisions=1
+2644873 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc31_0 (1884973930254434304)]} 0 6
+2644873 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc31_1 (1884973930261774336)]} 0 0
+2644873 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!0!doc31_2 (1884973930261774337)]} 0 0
+2644879 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644888 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2644889 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=176 numPrefixes=68 numTriLevel=0 numCollisions=49
+2644889 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=176 numPrefixes=20 numCollisions=1
+2644896 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!0!doc32_0 (1884973930278551552)]} 0 7
+2644897 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!2!doc32_1 (1884973930286940160)]} 0 0
+2644897 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc32_2 (1884973930286940161)]} 0 0
+2644902 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644911 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2644912 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=179 numPrefixes=68 numTriLevel=0 numCollisions=49
+2644912 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=179 numPrefixes=20 numCollisions=1
+2644919 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc33_0 (1884973930303717376)]} 0 6
+2644924 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644932 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2644933 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=180 numPrefixes=68 numTriLevel=0 numCollisions=49
+2644934 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=180 numPrefixes=20 numCollisions=1
+2644940 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!1!doc34_0 (1884973930325737472)]} 0 6
+2644941 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!0!doc34_1 (1884973930332028928)]} 0 0
+2644941 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc34_2 (1884973930333077504)]} 0 0
+2644941 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc34_3 (1884973930333077505)]} 0 0
+2644941 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!doc34_4 (1884973930333077506)]} 0 0
+2644942 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!0!doc34_5 (1884973930333077507)]} 0 0
+2644942 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc34_6 (1884973930334126080)]} 0 0
+2644947 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644956 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2644957 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=187 numPrefixes=68 numTriLevel=0 numCollisions=49
+2644957 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=187 numPrefixes=20 numCollisions=1
+2644964 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!0!doc35_0 (1884973930349854720)]} 0 6
+2644964 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc35_1 (1884973930357194752)]} 0 0
+2644964 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!doc35_2 (1884973930357194753)]} 0 0
+2644970 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2644978 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2644979 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=190 numPrefixes=68 numTriLevel=0 numCollisions=49
+2644980 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=190 numPrefixes=20 numCollisions=1
+2644987 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!2!doc36_0 (1884973930373971968)]} 0 7
+2644988 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!doc36_1 (1884973930381312000)]} 0 0
+2644988 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc36_2 (1884973930382360576)]} 0 0
+2644988 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc36_3 (1884973930382360577)]} 0 0
+2644988 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!0!doc36_4 (1884973930382360578)]} 0 0
+2644989 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!2!doc36_5 (1884973930382360579)]} 0 0
+2644989 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!0!doc36_6 (1884973930383409152)]} 0 0
+2644994 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645003 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645003 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=197 numPrefixes=69 numTriLevel=0 numCollisions=50
+2645004 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=197 numPrefixes=20 numCollisions=1
+2645011 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!2!doc37_0 (1884973930399137792)]} 0 6
+2645011 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!1!doc37_1 (1884973930406477824)]} 0 0
+2645012 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc37_2 (1884973930406477825)]} 0 0
+2645012 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!0!doc37_3 (1884973930407526400)]} 0 0
+2645012 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!doc37_4 (1884973930407526401)]} 0 0
+2645012 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc37_5 (1884973930407526402)]} 0 0
+2645012 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc37_6 (1884973930407526403)]} 0 0
+2645013 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc37_7 (1884973930408574976)]} 0 0
+2645018 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645032 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 19
+2645033 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=205 numPrefixes=69 numTriLevel=0 numCollisions=50
+2645034 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=205 numPrefixes=20 numCollisions=1
+2645051 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!2!doc38_0 (1884973930430595072)]} 0 16
+2645051 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!0!doc38_1 (1884973930448420864)]} 0 0
+2645057 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645065 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645066 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=207 numPrefixes=69 numTriLevel=0 numCollisions=50
+2645066 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=207 numPrefixes=20 numCollisions=1
+2645073 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!2!doc39_0 (1884973930464149504)]} 0 7
+2645074 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!2!doc39_1 (1884973930471489536)]} 0 0
+2645074 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!0!doc39_2 (1884973930472538112)]} 0 0
+2645074 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!doc39_3 (1884973930472538113)]} 0 0
+2645080 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645088 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645089 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=211 numPrefixes=70 numTriLevel=0 numCollisions=51
+2645089 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=211 numPrefixes=20 numCollisions=1
+2645096 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc40_0 (1884973930488266752)]} 0 6
+2645096 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!0!doc40_1 (1884973930495606784)]} 0 0
+2645097 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!0!doc40_2 (1884973930495606785)]} 0 0
+2645097 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc40_3 (1884973930496655360)]} 0 0
+2645097 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc40_4 (1884973930496655361)]} 0 0
+2645097 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!0!doc40_5 (1884973930496655362)]} 0 0
+2645097 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc40_6 (1884973930496655363)]} 0 0
+2645103 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645111 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645112 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=218 numPrefixes=71 numTriLevel=0 numCollisions=52
+2645112 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=218 numPrefixes=20 numCollisions=1
+2645120 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!1!doc41_0 (1884973930513432576)]} 0 7
+2645120 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc41_1 (1884973930520772608)]} 0 0
+2645120 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc41_2 (1884973930520772609)]} 0 0
+2645120 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!2!doc41_3 (1884973930520772610)]} 0 0
+2645121 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!1!doc41_4 (1884973930521821184)]} 0 0
+2645121 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!0!doc41_5 (1884973930521821185)]} 0 0
+2645121 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!1!doc41_6 (1884973930521821186)]} 0 0
+2645127 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645136 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+2645137 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=225 numPrefixes=72 numTriLevel=0 numCollisions=53
+2645138 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=225 numPrefixes=20 numCollisions=1
+2645145 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!2!doc42_0 (1884973930539646976)]} 0 6
+2645145 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!0!doc42_1 (1884973930546987008)]} 0 0
+2645145 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc42_2 (1884973930546987009)]} 0 0
+2645145 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc42_3 (1884973930546987010)]} 0 0
+2645151 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645159 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645160 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=229 numPrefixes=72 numTriLevel=0 numCollisions=53
+2645161 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=229 numPrefixes=20 numCollisions=1
+2645172 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc43_0 (1884973930563764224)]} 0 11
+2645173 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc43_1 (1884973930576347136)]} 0 0
+2645173 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!0!doc43_2 (1884973930576347137)]} 0 0
+2645173 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!0!doc43_3 (1884973930576347138)]} 0 0
+2645173 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!0!doc43_4 (1884973930576347139)]} 0 0
+2645174 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!doc43_5 (1884973930577395712)]} 0 0
+2645174 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc43_6 (1884973930577395713)]} 0 0
+2645180 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645189 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2645190 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=236 numPrefixes=72 numTriLevel=0 numCollisions=53
+2645190 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=236 numPrefixes=20 numCollisions=1
+2645198 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc44_0 (1884973930595221504)]} 0 7
+2645198 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc44_1 (1884973930602561536)]} 0 0
+2645198 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc44_2 (1884973930602561537)]} 0 0
+2645205 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645213 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2645214 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=239 numPrefixes=72 numTriLevel=0 numCollisions=53
+2645215 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=239 numPrefixes=20 numCollisions=1
+2645223 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!0!doc45_0 (1884973930620387328)]} 0 7
+2645223 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc45_1 (1884973930628775936)]} 0 0
+2645223 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!1!doc45_2 (1884973930628775937)]} 0 0
+2645223 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc45_3 (1884973930628775938)]} 0 0
+2645224 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc45_4 (1884973930628775939)]} 0 0
+2645224 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!2!doc45_5 (1884973930629824512)]} 0 0
+2645224 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc45_6 (1884973930629824513)]} 0 0
+2645224 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!1!doc45_7 (1884973930629824514)]} 0 0
+2645224 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc45_8 (1884973930629824515)]} 0 0
+2645225 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!doc45_9 (1884973930630873088)]} 0 0
+2645245 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645253 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 28
+2645255 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=249 numPrefixes=74 numTriLevel=0 numCollisions=55
+2645255 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=249 numPrefixes=20 numCollisions=1
+2645262 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!1!doc46_0 (1884973930662330368)]} 0 6
+2645262 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc46_1 (1884973930669670400)]} 0 0
+2645262 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc46_2 (1884973930669670401)]} 0 0
+2645263 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!2!doc46_3 (1884973930669670402)]} 0 0
+2645263 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!2!doc46_4 (1884973930670718976)]} 0 0
+2645263 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!2!doc46_5 (1884973930670718977)]} 0 0
+2645268 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645282 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 18
+2645282 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=255 numPrefixes=74 numTriLevel=0 numCollisions=55
+2645283 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=255 numPrefixes=20 numCollisions=1
+2645289 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!doc47_0 (1884973930691690496)]} 0 6
+2645289 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!0!doc47_1 (1884973930697981952)]} 0 0
+2645290 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!1!doc47_2 (1884973930699030528)]} 0 0
+2645290 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!2!doc47_3 (1884973930699030529)]} 0 0
+2645295 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645303 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645304 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=259 numPrefixes=74 numTriLevel=0 numCollisions=55
+2645305 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=259 numPrefixes=20 numCollisions=1
+2645311 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!2!doc48_0 (1884973930714759168)]} 0 6
+2645311 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc48_1 (1884973930721050624)]} 0 0
+2645311 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc48_2 (1884973930721050625)]} 0 0
+2645312 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!1!doc48_3 (1884973930722099200)]} 0 0
+2645312 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!0!doc48_4 (1884973930722099201)]} 0 0
+2645312 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!1!doc48_5 (1884973930722099202)]} 0 0
+2645317 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645325 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645326 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=265 numPrefixes=75 numTriLevel=0 numCollisions=56
+2645327 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=265 numPrefixes=20 numCollisions=1
+2645333 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc49_0 (1884973930737827840)]} 0 6
+2645333 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc49_1 (1884973930744119296)]} 0 0
+2645338 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645346 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2645347 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=267 numPrefixes=75 numTriLevel=0 numCollisions=56
+2645347 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=267 numPrefixes=20 numCollisions=1
+2645358 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!0!doc50_0 (1884973930758799360)]} 0 10
+2645358 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc50_1 (1884973930770333696)]} 0 0
+2645359 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc50_2 (1884973930770333697)]} 0 0
+2645364 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645372 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645373 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=270 numPrefixes=75 numTriLevel=0 numCollisions=56
+2645373 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=270 numPrefixes=20 numCollisions=1
+2645380 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc51_0 (1884973930786062336)]} 0 7
+2645381 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc51_1 (1884973930794450944)]} 0 0
+2645386 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645394 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2645395 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=272 numPrefixes=75 numTriLevel=0 numCollisions=56
+2645395 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=272 numPrefixes=20 numCollisions=1
+2645402 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!1!doc52_0 (1884973930809131008)]} 0 6
+2645402 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!1!doc52_1 (1884973930816471040)]} 0 0
+2645402 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!2!doc52_2 (1884973930816471041)]} 0 0
+2645403 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!2!doc52_3 (1884973930816471042)]} 0 0
+2645403 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc52_4 (1884973930817519616)]} 0 0
+2645403 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc52_5 (1884973930817519617)]} 0 0
+2645403 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc52_6 (1884973930817519618)]} 0 0
+2645409 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645416 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2645417 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=279 numPrefixes=76 numTriLevel=0 numCollisions=57
+2645418 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=279 numPrefixes=20 numCollisions=1
+2645424 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!0!doc53_0 (1884973930833248256)]} 0 6
+2645424 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!2!doc53_1 (1884973930839539712)]} 0 0
+2645424 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc53_2 (1884973930839539713)]} 0 0
+2645425 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc53_3 (1884973930839539714)]} 0 0
+2645425 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!1!doc53_4 (1884973930840588288)]} 0 0
+2645425 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!2!doc53_5 (1884973930840588289)]} 0 0
+2645425 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc53_6 (1884973930840588290)]} 0 0
+2645431 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645440 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2645440 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=286 numPrefixes=76 numTriLevel=0 numCollisions=57
+2645441 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=286 numPrefixes=20 numCollisions=1
+2645448 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc54_0 (1884973930857365504)]} 0 7
+2645448 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!doc54_1 (1884973930864705536)]} 0 0
+2645449 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc54_2 (1884973930864705537)]} 0 0
+2645449 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!1!doc54_3 (1884973930865754112)]} 0 0
+2645449 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!1!doc54_4 (1884973930865754113)]} 0 0
+2645449 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!0!doc54_5 (1884973930865754114)]} 0 0
+2645455 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645463 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645464 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=292 numPrefixes=76 numTriLevel=0 numCollisions=57
+2645465 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=292 numPrefixes=20 numCollisions=1
+2645471 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!0!doc55_0 (1884973930882531328)]} 0 6
+2645471 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!1!doc55_1 (1884973930888822784)]} 0 0
+2645471 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!2!doc55_2 (1884973930888822785)]} 0 0
+2645472 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc55_3 (1884973930889871360)]} 0 0
+2645472 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!1!doc55_4 (1884973930889871361)]} 0 0
+2645472 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!2!doc55_5 (1884973930889871362)]} 0 0
+2645472 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!doc55_6 (1884973930889871363)]} 0 0
+2645473 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!2!doc55_7 (1884973930890919936)]} 0 0
+2645473 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!1!doc55_8 (1884973930890919937)]} 0 0
+2645478 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645486 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2645487 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=301 numPrefixes=76 numTriLevel=0 numCollisions=57
+2645487 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=301 numPrefixes=20 numCollisions=1
+2645494 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!1!doc56_0 (1884973930905600000)]} 0 6
+2645494 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc56_1 (1884973930912940032)]} 0 0
+2645494 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!1!doc56_2 (1884973930912940033)]} 0 0
+2645495 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc56_3 (1884973930913988608)]} 0 0
+2645495 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc56_4 (1884973930913988609)]} 0 0
+2645495 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!0!doc56_5 (1884973930913988610)]} 0 0
+2645501 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645509 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645510 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=307 numPrefixes=76 numTriLevel=0 numCollisions=57
+2645510 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=307 numPrefixes=20 numCollisions=1
+2645517 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc57_0 (1884973930929717248)]} 0 6
+2645517 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!2!doc57_1 (1884973930937057280)]} 0 0
+2645517 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!0!doc57_2 (1884973930937057281)]} 0 0
+2645523 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645531 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645532 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=310 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645532 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=310 numPrefixes=20 numCollisions=1
+2645539 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc58_0 (1884973930952785920)]} 0 6
+2645539 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc58_1 (1884973930960125952)]} 0 0
+2645539 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!1!doc58_2 (1884973930960125953)]} 0 0
+2645539 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!0!doc58_3 (1884973930960125954)]} 0 0
+2645540 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc58_4 (1884973930961174528)]} 0 0
+2645540 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc58_5 (1884973930961174529)]} 0 0
+2645546 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645555 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+2645556 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=316 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645557 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=316 numPrefixes=20 numCollisions=1
+2645563 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc59_0 (1884973930979000320)]} 0 6
+2645563 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc59_1 (1884973930985291776)]} 0 0
+2645569 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645576 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2645581 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=4.0, numBuckets=19 sumBuckets=318 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645582 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=318 numPrefixes=20 numCollisions=1
+2645588 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc60_0 (1884973931005214720)]} 0 6
+2645588 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!1!doc60_1 (1884973931011506176)]} 0 0
+2645589 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc60_2 (1884973931012554752)]} 0 0
+2645589 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!2!doc60_3 (1884973931012554753)]} 0 0
+2645595 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645604 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+2645605 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=322 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645606 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=322 numPrefixes=20 numCollisions=1
+2645615 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!2!doc61_0 (1884973931030380544)]} 0 8
+2645615 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!2!doc61_1 (1884973931039817728)]} 0 0
+2645615 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc61_2 (1884973931039817729)]} 0 0
+2645616 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc61_3 (1884973931040866304)]} 0 0
+2645616 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc61_4 (1884973931040866305)]} 0 0
+2645616 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc61_5 (1884973931040866306)]} 0 0
+2645616 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!1!doc61_6 (1884973931040866307)]} 0 0
+2645617 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!1!doc61_7 (1884973931041914880)]} 0 0
+2645622 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645630 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645631 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=330 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645632 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=330 numPrefixes=20 numCollisions=1
+2645639 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc62_0 (1884973931057643520)]} 0 6
+2645639 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc62_1 (1884973931064983552)]} 0 0
+2645639 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc62_2 (1884973931064983553)]} 0 0
+2645645 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645653 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645654 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=333 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645654 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=333 numPrefixes=20 numCollisions=1
+2645660 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc63_0 (1884973931080712192)]} 0 6
+2645661 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!0!doc63_1 (1884973931088052224)]} 0 0
+2645661 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!1!doc63_2 (1884973931088052225)]} 0 0
+2645661 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc63_3 (1884973931088052226)]} 0 0
+2645661 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!0!doc63_4 (1884973931088052227)]} 0 0
+2645662 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc63_5 (1884973931089100800)]} 0 0
+2645662 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!2!doc63_6 (1884973931089100801)]} 0 0
+2645668 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645676 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645677 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=340 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645678 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=340 numPrefixes=20 numCollisions=1
+2645684 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc64_0 (1884973931105878016)]} 0 6
+2645684 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc64_1 (1884973931112169472)]} 0 0
+2645684 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!doc64_2 (1884973931112169473)]} 0 0
+2645684 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!0!doc64_3 (1884973931112169474)]} 0 0
+2645685 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc64_4 (1884973931113218048)]} 0 0
+2645685 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc64_5 (1884973931113218049)]} 0 0
+2645691 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645700 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2645701 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=346 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645702 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=346 numPrefixes=20 numCollisions=1
+2645709 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc65_0 (1884973931131043840)]} 0 7
+2645709 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!1!doc65_1 (1884973931138383872)]} 0 0
+2645710 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!1!doc65_2 (1884973931138383873)]} 0 0
+2645710 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc65_3 (1884973931139432448)]} 0 0
+2645716 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645723 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645724 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=350 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645725 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=350 numPrefixes=20 numCollisions=1
+2645732 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc66_0 (1884973931155161088)]} 0 6
+2645732 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!doc66_1 (1884973931162501120)]} 0 0
+2645732 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!1!doc66_2 (1884973931162501121)]} 0 0
+2645739 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645747 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2645748 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=353 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645748 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=353 numPrefixes=20 numCollisions=1
+2645757 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!2!doc67_0 (1884973931180326912)]} 0 8
+2645757 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!0!doc67_1 (1884973931188715520)]} 0 0
+2645757 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc67_2 (1884973931188715521)]} 0 0
+2645758 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc67_3 (1884973931189764096)]} 0 0
+2645758 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc67_4 (1884973931189764097)]} 0 0
+2645778 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645788 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 29
+2645789 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=358 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645790 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=358 numPrefixes=20 numCollisions=1
+2645797 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc68_0 (1884973931223318528)]} 0 6
+2645802 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645813 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+2645814 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=359 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645814 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=359 numPrefixes=20 numCollisions=1
+2645820 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!1!doc69_0 (1884973931248484352)]} 0 6
+2645821 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!0!doc69_1 (1884973931255824384)]} 0 0
+2645826 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645834 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2645834 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=361 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645835 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=361 numPrefixes=20 numCollisions=1
+2645841 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc70_0 (1884973931270504448)]} 0 6
+2645841 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc70_1 (1884973931276795904)]} 0 0
+2645842 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!2!doc70_2 (1884973931277844480)]} 0 0
+2645842 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc70_3 (1884973931277844481)]} 0 0
+2645842 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!2!doc70_4 (1884973931277844482)]} 0 0
+2645842 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!0!doc70_5 (1884973931277844483)]} 0 0
+2645843 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!0!doc70_6 (1884973931278893056)]} 0 0
+2645843 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc70_7 (1884973931278893057)]} 0 0
+2645843 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!0!doc70_8 (1884973931278893058)]} 0 0
+2645848 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645856 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2645856 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=370 numPrefixes=77 numTriLevel=0 numCollisions=58
+2645857 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=370 numPrefixes=20 numCollisions=1
+2645863 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!2!doc71_0 (1884973931293573120)]} 0 6
+2645864 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc71_1 (1884973931300913152)]} 0 0
+2645864 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!1!doc71_2 (1884973931300913153)]} 0 0
+2645864 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!1!doc71_3 (1884973931300913154)]} 0 0
+2645864 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!1!doc71_4 (1884973931300913155)]} 0 0
+2645865 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc71_5 (1884973931300913156)]} 0 0
+2645865 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!1!doc71_6 (1884973931301961728)]} 0 0
+2645870 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645877 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2645878 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=377 numPrefixes=78 numTriLevel=0 numCollisions=59
+2645879 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=377 numPrefixes=20 numCollisions=1
+2645885 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc72_0 (1884973931316641792)]} 0 6
+2645885 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!2!doc72_1 (1884973931322933248)]} 0 0
+2645885 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!0!doc72_2 (1884973931322933249)]} 0 0
+2645886 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!doc72_3 (1884973931322933250)]} 0 0
+2645886 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc72_4 (1884973931323981824)]} 0 0
+2645891 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645899 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645900 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=382 numPrefixes=78 numTriLevel=0 numCollisions=59
+2645901 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=382 numPrefixes=20 numCollisions=1
+2645907 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!1!doc73_0 (1884973931339710464)]} 0 6
+2645907 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!1!doc73_1 (1884973931346001920)]} 0 0
+2645908 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc73_2 (1884973931347050496)]} 0 0
+2645908 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc73_3 (1884973931347050497)]} 0 0
+2645908 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc73_4 (1884973931347050498)]} 0 0
+2645908 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!1!doc73_5 (1884973931347050499)]} 0 0
+2645909 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc73_6 (1884973931348099072)]} 0 0
+2645909 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!0!doc73_7 (1884973931348099073)]} 0 0
+2645914 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645923 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645924 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=390 numPrefixes=78 numTriLevel=0 numCollisions=59
+2645924 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=390 numPrefixes=20 numCollisions=1
+2645931 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc74_0 (1884973931363827712)]} 0 6
+2645931 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc74_1 (1884973931371167744)]} 0 0
+2645932 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!1!doc74_2 (1884973931371167745)]} 0 0
+2645932 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!1!doc74_3 (1884973931372216320)]} 0 0
+2645932 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!2!doc74_4 (1884973931372216321)]} 0 0
+2645937 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645945 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2645946 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=395 numPrefixes=78 numTriLevel=0 numCollisions=59
+2645946 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=395 numPrefixes=20 numCollisions=1
+2645953 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!2!doc75_0 (1884973931386896384)]} 0 6
+2645958 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645966 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645967 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=396 numPrefixes=78 numTriLevel=0 numCollisions=59
+2645967 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=396 numPrefixes=20 numCollisions=1
+2645975 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc76_0 (1884973931409965056)]} 0 7
+2645975 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc76_1 (1884973931417305088)]} 0 0
+2645976 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc76_2 (1884973931418353664)]} 0 0
+2645981 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2645990 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2645990 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=399 numPrefixes=78 numTriLevel=0 numCollisions=59
+2645991 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=399 numPrefixes=20 numCollisions=1
+2645997 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!0!doc77_0 (1884973931434082304)]} 0 6
+2645998 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!0!doc77_1 (1884973931440373760)]} 0 0
+2645998 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc77_2 (1884973931441422336)]} 0 0
+2646003 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646012 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2646013 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=402 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646013 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=402 numPrefixes=20 numCollisions=1
+2646020 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!0!doc78_0 (1884973931457150976)]} 0 6
+2646020 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!1!doc78_1 (1884973931464491008)]} 0 0
+2646020 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!0!doc78_2 (1884973931464491009)]} 0 0
+2646020 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!0!doc78_3 (1884973931464491010)]} 0 0
+2646026 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646036 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+2646037 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=406 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646038 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=406 numPrefixes=20 numCollisions=1
+2646044 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!0!doc79_0 (1884973931483365376)]} 0 6
+2646044 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc79_1 (1884973931489656832)]} 0 0
+2646045 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc79_2 (1884973931490705408)]} 0 0
+2646045 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!2!doc79_3 (1884973931490705409)]} 0 0
+2646045 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc79_4 (1884973931490705410)]} 0 0
+2646045 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!2!doc79_5 (1884973931490705411)]} 0 0
+2646045 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!0!doc79_6 (1884973931490705412)]} 0 0
+2646046 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc79_7 (1884973931491753984)]} 0 0
+2646046 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc79_8 (1884973931491753985)]} 0 0
+2646046 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!0!doc79_9 (1884973931491753986)]} 0 0
+2646052 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646064 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 17
+2646065 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=416 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646065 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=416 numPrefixes=20 numCollisions=1
+2646072 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!2!doc80_0 (1884973931511676928)]} 0 6
+2646072 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!doc80_1 (1884973931519016960)]} 0 0
+2646078 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646086 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2646087 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=418 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646087 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=418 numPrefixes=20 numCollisions=1
+2646094 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!1!doc81_0 (1884973931535794176)]} 0 6
+2646094 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc81_1 (1884973931542085632)]} 0 0
+2646095 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc81_2 (1884973931543134208)]} 0 0
+2646095 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc81_3 (1884973931543134209)]} 0 0
+2646095 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc81_4 (1884973931543134210)]} 0 0
+2646095 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!2!doc81_5 (1884973931543134211)]} 0 0
+2646096 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc81_6 (1884973931544182784)]} 0 0
+2646096 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!1!doc81_7 (1884973931544182785)]} 0 0
+2646096 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc81_8 (1884973931544182786)]} 0 0
+2646096 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!1!doc81_9 (1884973931544182787)]} 0 0
+2646106 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646116 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 19
+2646117 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=428 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646118 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=428 numPrefixes=20 numCollisions=1
+2646125 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc82_0 (1884973931567251456)]} 0 6
+2646125 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc82_1 (1884973931574591488)]} 0 0
+2646131 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646139 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2646140 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=430 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646141 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=430 numPrefixes=20 numCollisions=1
+2646147 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc83_0 (1884973931591368704)]} 0 6
+2646148 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!2!doc83_1 (1884973931598708736)]} 0 0
+2646153 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646162 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2646163 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=432 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646164 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=432 numPrefixes=20 numCollisions=1
+2646170 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!1!doc84_0 (1884973931615485952)]} 0 6
+2646171 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc84_1 (1884973931622825984)]} 0 0
+2646171 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc84_2 (1884973931622825985)]} 0 0
+2646171 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!1!doc84_3 (1884973931622825986)]} 0 0
+2646172 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!1!doc84_4 (1884973931622825987)]} 0 0
+2646177 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646186 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2646187 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=437 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646187 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=437 numPrefixes=20 numCollisions=1
+2646194 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc85_0 (1884973931640651776)]} 0 6
+2646194 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!2!doc85_1 (1884973931646943232)]} 0 0
+2646194 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!2!doc85_2 (1884973931646943233)]} 0 0
+2646194 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc85_3 (1884973931646943234)]} 0 0
+2646195 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!doc85_4 (1884973931647991808)]} 0 0
+2646195 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc85_5 (1884973931647991809)]} 0 0
+2646195 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc85_6 (1884973931647991810)]} 0 0
+2646195 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc85_7 (1884973931647991811)]} 0 0
+2646196 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!2!doc85_8 (1884973931647991812)]} 0 0
+2646196 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!1!doc85_9 (1884973931649040384)]} 0 0
+2646202 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646210 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2646212 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=447 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646212 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=447 numPrefixes=20 numCollisions=1
+2646219 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!1!doc86_0 (1884973931665817600)]} 0 6
+2646219 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc86_1 (1884973931673157632)]} 0 0
+2646219 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc86_2 (1884973931673157633)]} 0 0
+2646220 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc86_3 (1884973931674206208)]} 0 0
+2646220 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!0!doc86_4 (1884973931674206209)]} 0 0
+2646220 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc86_5 (1884973931674206210)]} 0 0
+2646226 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646235 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2646236 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=453 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646236 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=453 numPrefixes=20 numCollisions=1
+2646243 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!2!doc87_0 (1884973931690983424)]} 0 6
+2646244 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc87_1 (1884973931698323456)]} 0 0
+2646244 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc87_2 (1884973931699372032)]} 0 0
+2646244 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc87_3 (1884973931699372033)]} 0 0
+2646244 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc87_4 (1884973931699372034)]} 0 0
+2646244 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!0!doc87_5 (1884973931699372035)]} 0 0
+2646245 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc87_6 (1884973931700420608)]} 0 0
+2646245 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!1!doc87_7 (1884973931700420609)]} 0 0
+2646251 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646259 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2646260 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=461 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646261 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=461 numPrefixes=20 numCollisions=1
+2646267 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!2!doc88_0 (1884973931717197824)]} 0 6
+2646267 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc88_1 (1884973931723489280)]} 0 0
+2646268 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc88_2 (1884973931724537856)]} 0 0
+2646268 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc88_3 (1884973931724537857)]} 0 0
+2646268 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!1!doc88_4 (1884973931724537858)]} 0 0
+2646268 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!0!doc88_5 (1884973931724537859)]} 0 0
+2646268 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!doc88_6 (1884973931724537860)]} 0 0
+2646269 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!2!doc88_7 (1884973931725586432)]} 0 0
+2646269 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!doc88_8 (1884973931725586433)]} 0 0
+2646275 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646283 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2646284 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=470 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646285 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=470 numPrefixes=20 numCollisions=1
+2646291 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!doc89_0 (1884973931742363648)]} 0 5
+2646291 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!1!doc89_1 (1884973931748655104)]} 0 0
+2646291 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!1!doc89_2 (1884973931748655105)]} 0 0
+2646291 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!1!doc89_3 (1884973931748655106)]} 0 0
+2646292 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!2!doc89_4 (1884973931748655107)]} 0 0
+2646292 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!0!doc89_5 (1884973931749703680)]} 0 0
+2646292 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!0!doc89_6 (1884973931749703681)]} 0 0
+2646292 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!doc89_7 (1884973931749703682)]} 0 0
+2646293 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!doc89_8 (1884973931749703683)]} 0 0
+2646313 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646321 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 28
+2646322 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=479 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646323 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=479 numPrefixes=20 numCollisions=1
+2646329 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc90_0 (1884973931782209536)]} 0 6
+2646329 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!0!doc90_1 (1884973931788500992)]} 0 0
+2646329 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!0!doc90_2 (1884973931788500993)]} 0 0
+2646330 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[16a4!doc90_3 (1884973931789549568)]} 0 0
+2646335 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646343 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2646344 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=483 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646344 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=483 numPrefixes=20 numCollisions=1
+2646350 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!0!doc91_0 (1884973931805278208)]} 0 5
+2646351 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc91_1 (1884973931811569664)]} 0 0
+2646351 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc91_2 (1884973931811569665)]} 0 0
+2646351 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc91_3 (1884973931811569666)]} 0 0
+2646352 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc91_4 (1884973931811569667)]} 0 0
+2646352 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!doc91_5 (1884973931812618240)]} 0 0
+2646352 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!0!doc91_6 (1884973931812618241)]} 0 0
+2646357 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646365 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2646366 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=490 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646366 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=490 numPrefixes=20 numCollisions=1
+2646372 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!0!doc92_0 (1884973931828346880)]} 0 5
+2646373 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!2!doc92_1 (1884973931834638336)]} 0 0
+2646373 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!1!doc92_2 (1884973931834638337)]} 0 0
+2646373 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!0!doc92_3 (1884973931834638338)]} 0 0
+2646378 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646386 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2646387 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=494 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646388 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=494 numPrefixes=20 numCollisions=1
+2646395 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc93_0 (1884973931850366976)]} 0 7
+2646395 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[43f!doc93_1 (1884973931857707008)]} 0 0
+2646396 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[cf1!2!doc93_2 (1884973931858755584)]} 0 0
+2646396 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[933!doc93_3 (1884973931858755585)]} 0 0
+2646396 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[3b6!doc93_4 (1884973931858755586)]} 0 0
+2646396 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!0!doc93_5 (1884973931858755587)]} 0 0
+2646401 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646410 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2646411 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=500 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646412 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=500 numPrefixes=20 numCollisions=1
+2646418 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!1!doc94_0 (1884973931875532800)]} 0 6
+2646419 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!doc94_1 (1884973931882872832)]} 0 0
+2646419 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!0!doc94_2 (1884973931882872833)]} 0 0
+2646419 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[efe!2!doc94_3 (1884973931882872834)]} 0 0
+2646419 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc94_4 (1884973931882872835)]} 0 0
+2646420 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1866!1!doc94_5 (1884973931883921408)]} 0 0
+2646420 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[a33!0!doc94_6 (1884973931883921409)]} 0 0
+2646420 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!2!doc94_7 (1884973931883921410)]} 0 0
+2646420 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[19e7!2!doc94_8 (1884973931883921411)]} 0 0
+2646426 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646433 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2646434 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=509 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646435 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=509 numPrefixes=20 numCollisions=1
+2646441 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[e5c!1!doc95_0 (1884973931899650048)]} 0 6
+2646446 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646455 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+2646456 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=510 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646457 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=510 numPrefixes=20 numCollisions=1
+2646464 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!2!doc96_0 (1884973931922718720)]} 0 6
+2646464 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[8ee!doc96_1 (1884973931930058752)]} 0 0
+2646469 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646477 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2646478 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=512 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646479 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=512 numPrefixes=20 numCollisions=1
+2646485 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!0!doc97_0 (1884973931945787392)]} 0 6
+2646486 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!1!doc97_1 (1884973931953127424)]} 0 0
+2646486 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!0!doc97_2 (1884973931953127425)]} 0 0
+2646486 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!doc97_3 (1884973931953127426)]} 0 0
+2646486 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!2!doc97_4 (1884973931953127427)]} 0 0
+2646487 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!2!doc97_5 (1884973931953127428)]} 0 0
+2646487 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!1!doc97_6 (1884973931954176000)]} 0 0
+2646487 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!2!doc97_7 (1884973931954176001)]} 0 0
+2646492 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646500 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+2646501 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=520 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646501 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=520 numPrefixes=20 numCollisions=1
+2646508 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[15cf!doc98_0 (1884973931968856064)]} 0 6
+2646508 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[13a!doc98_1 (1884973931976196096)]} 0 0
+2646508 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1161!doc98_2 (1884973931976196097)]} 0 0
+2646509 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1252!doc98_3 (1884973931976196098)]} 0 0
+2646509 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!doc98_4 (1884973931977244672)]} 0 0
+2646514 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646524 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+2646525 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram: ms=0.0, numBuckets=19 sumBuckets=525 numPrefixes=78 numTriLevel=0 numCollisions=59
+2646526 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.SplitCoreAPI Split histogram from idField id: ms=0.0, numBuckets=19 sumBuckets=525 numPrefixes=20 numCollisions=1
+2646534 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[dbc!doc99_0 (1884973931995070464)]} 0 7
+2646534 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1b1!1!doc99_1 (1884973932003459072)]} 0 0
+2646534 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[7a6!2!doc99_2 (1884973932003459073)]} 0 0
+2646534 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[d35!doc99_3 (1884973932003459074)]} 0 0
+2646534 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {add=[1499!1!doc99_4 (1884973932003459075)]} 0 0
+2646540 INFO  (searcherExecutor-24620-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2646548 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+2646548 INFO  (TEST-SplitHandlerTest.testHistogramBuilding-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testHistogramBuilding
+2646548 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+2646548 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1778499996
+2646549 INFO  (coreCloseExecutor-24626-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@479d1c70 collection1
+2646549 INFO  (coreCloseExecutor-24626-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+dic 19, 2026 12:33:46 A. M. io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+ADVERTENCIA: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2646560 INFO  (SUITE-SplitHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7918 after muting 0 log messages
+]]></system-err>
+</testsuite>

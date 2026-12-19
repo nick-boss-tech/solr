@@ -1,0 +1,1348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:13:08.883Z" hostname="localhost" time="4.779">
+  <properties/>
+  <testcase name="testDeleteFailsOnNonexistentBackupId" classname="org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest" time="0.031"/>
+  <testcase name="testListAndDeleteFailOnOldBackupLocations" classname="org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest" time="0.043"/>
+  <testcase name="testBackupOperationsReportErrorWhenUnknownBackupRepositoryRequested" classname="org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest" time="0.016"/>
+  <testcase name="testBackupOperationsReportErrorWhenNonexistentLocationProvided" classname="org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[1395971 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1395971 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+1395982 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/data-dir-112-001
+1395983 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=4 numCloses=4
+1395983 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-161 for ERROR logs matching regex: ignore_exception
+1395983 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=false
+1395986 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+1395986 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (true) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+1395998 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-002
+1396000 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1396001 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1396001 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1396042 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1396101 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 45601
+1396102 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396102 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396102 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1396103 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1396109 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1396109 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396109 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396110 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396110 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396110 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1396111 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1396112 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1396112 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396112 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396112 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1396112 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396112 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396113 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1396113 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1396114 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396114 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396115 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1396234 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+1396234 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+1396234 INFO  (jetty-launcher-17359-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+1396235 INFO  (jetty-launcher-17359-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+1396235 WARN  (jetty-launcher-17359-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@16242e45{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@428d2838{STOPPED}}. May not be supported in future releases.
+1396236 INFO  (jetty-launcher-17359-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+1396236 INFO  (jetty-launcher-17359-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@16242e45{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@428d2838{STARTED}}
+1396236 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=40731, zkHost=127.0.0.1:45601/solr}
+1396236 ERROR (jetty-launcher-17359-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+1396236 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+1396236 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+1396236 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+1396236 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+1396236 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:13:09.165880821Z
+1396237 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-002/node1 (source: servlet config: solr.solr.home)
+1396237 WARN  (jetty-launcher-17359-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396237 WARN  (jetty-launcher-17359-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396237 INFO  (jetty-launcher-17359-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1396238 INFO  (jetty-launcher-17359-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1396239 INFO  (jetty-launcher-17359-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1396239 INFO  (jetty-launcher-17359-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396239 INFO  (jetty-launcher-17359-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396239 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1396340 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-002/node1/solr.xml
+1396344 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+1396349 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1396349 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.c.CoreContainer Allowing use of paths: [_ALL_]
+1396352 WARN  (jetty-launcher-17359-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@a402326[provider=null,keyStore=null,trustStore=null]
+1396352 WARN  (jetty-launcher-17359-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@a402326[provider=null,keyStore=null,trustStore=null]
+1396354 WARN  (jetty-launcher-17359-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@228e6821[provider=null,keyStore=null,trustStore=null]
+1396354 WARN  (jetty-launcher-17359-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@228e6821[provider=null,keyStore=null,trustStore=null]
+1396355 WARN  (jetty-launcher-17359-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@735a99dc[provider=null,keyStore=null,trustStore=null]
+1396355 WARN  (jetty-launcher-17359-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@735a99dc[provider=null,keyStore=null,trustStore=null]
+1396357 WARN  (jetty-launcher-17359-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@16ae5047[provider=null,keyStore=null,trustStore=null]
+1396357 WARN  (jetty-launcher-17359-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@16ae5047[provider=null,keyStore=null,trustStore=null]
+1396357 INFO  (jetty-launcher-17359-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:45601/solr
+1396357 WARN  (jetty-launcher-17359-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396358 WARN  (jetty-launcher-17359-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396358 INFO  (jetty-launcher-17359-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1396359 INFO  (jetty-launcher-17359-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1396359 INFO  (jetty-launcher-17359-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1396360 INFO  (jetty-launcher-17359-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396360 INFO  (jetty-launcher-17359-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396360 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1396461 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1396462 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1396462 INFO  (jetty-launcher-17359-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1396463 INFO  (jetty-launcher-17359-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396463 INFO  (jetty-launcher-17359-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396476 WARN  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1396478 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1396481 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40731_solr
+1396482 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.Overseer Overseer (id=72057935477800965-127.0.0.1:40731_solr-n_0000000000) starting
+1396485 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:40731_solr
+1396485 INFO  (OverseerStateUpdate-72057935477800965-127.0.0.1:40731_solr-n_0000000000) [n:127.0.0.1:40731_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40731_solr
+1396486 INFO  (OverseerStateUpdate-72057935477800965-127.0.0.1:40731_solr-n_0000000000) [n:127.0.0.1:40731_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1396487 WARN  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1396487 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.b.r.BackupRepositoryFactory Added backup repository with configuration params {type = repository,name = local,class = org.apache.solr.core.backup.repository.LocalFileSystemRepository,attributes = {name=local, class=org.apache.solr.core.backup.repository.LocalFileSystemRepository},}
+1396487 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.b.r.BackupRepositoryFactory Default configuration for backup repository is with configuration params {type = repository,name = local,class = org.apache.solr.core.backup.repository.LocalFileSystemRepository,attributes = {name=local, class=org.apache.solr.core.backup.repository.LocalFileSystemRepository},}
+1396508 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-002/node1
+1396566 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@16242e45{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@428d2838{STARTED}}
+1396567 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@39dccc2f{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:40731}
+1396567 INFO  (jetty-launcher-17359-thread-1) [n:127.0.0.1:40731_solr] o.e.j.s.Server Started oejs.Server@30b69838{STARTING}[12.1.14,sto=0] @332ms
+1396568 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@6317c972[provider=null,keyStore=null,trustStore=null]
+1396568 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@6317c972[provider=null,keyStore=null,trustStore=null]
+1396569 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+1396569 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:40731_solr
+1396569 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396569 WARN  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1396569 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1396570 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1396571 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1396571 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396571 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1396572 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1396572 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:45601/solr ready
+1396610 INFO  (qtp524658052-29663-null-23238) [n:127.0.0.1:40731_solr c:initial_collection t:null-23238] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={async=0935527b-9d44-430f-9344-dba81291c1b9&collection.configName=conf1&name=initial_collection&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=1
+1396612 INFO  (qtp524658052-29664-null-23239) [n:127.0.0.1:40731_solr t:null-23239] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=0935527b-9d44-430f-9344-dba81291c1b9&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+1396612 INFO  (OverseerThreadFactory-17381-thread-1) [ c:initial_collection t:null-23240] o.a.s.c.a.c.CreateCollectionCmd Create collection initial_collection
+1396612 INFO  (OverseerThreadFactory-17381-thread-1) [ c:initial_collection t:null-23240] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+1396615 INFO  (OverseerThreadFactory-17381-thread-1) [ c:initial_collection t:null-23240] o.a.s.c.c.ZkStateReader /collections/initial_collection/state.json is deleted, stop watching children
+1396616 INFO  (zkCallback-17375-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/initial_collection/state.json zxid: -1] for collection [initial_collection] has occurred - updating... (live nodes size: [1])
+1396620 INFO  (OverseerStateUpdate-72057935477800965-127.0.0.1:40731_solr-n_0000000000) [n:127.0.0.1:40731_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"initial_collection_shard1_replica_n1",
+  "node_name":"127.0.0.1:40731_solr",
+  "base_url":"https://127.0.0.1:40731/solr",
+  "collection":"initial_collection",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+1396722 INFO  (zkCallback-17375-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/initial_collection/state.json zxid: -1] for collection [initial_collection] has occurred - updating... (live nodes size: [1])
+1396749 INFO  (qtp524658052-29661-null-23240) [n:127.0.0.1:40731_solr x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={async=0935527b-9d44-430f-9344-dba81291c1b95210584858796&coreNodeName=core_node2&collection.configName=conf1&newCollection=true&name=initial_collection_shard1_replica_n1&action=CREATE&numShards=1&collection=initial_collection&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=0
+1396749 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@2a40f88f"
+1396749 INFO  (OverseerThreadFactory-17381-thread-1) [ c:initial_collection t:null-23240] o.a.s.c.a.c.CollectionHandlingUtils I am Waiting for: 127.0.0.1:40731_solr/initial_collection_shard1_replica_n1/0935527b-9d44-430f-9344-dba81291c1b95210584858796
+1396750 INFO  (qtp524658052-29662-null-23240) [n:127.0.0.1:40731_solr t:null-23240] o.a.s.h.a.CoreAdminOperation Checking request status for : 0935527b-9d44-430f-9344-dba81291c1b95210584858796
+1396750 INFO  (qtp524658052-29662-null-23240) [n:127.0.0.1:40731_solr t:null-23240] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=0935527b-9d44-430f-9344-dba81291c1b95210584858796&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+1396779 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+1396779 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.CoreContainer Creating SolrCore 'initial_collection_shard1_replica_n1' using configuration from configset conf1
+1396779 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-002/node1/initial_collection_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-002/node1/initial_collection_shard1_replica_n1/data/]
+1396814 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1396814 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1396814 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1396834 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+1396835 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+1396835 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1396836 INFO  (searcherExecutor-17392-thread-1-processing-initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 core_node2 create 127.0.0.1:40731_solr initial_collection shard1) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1396838 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.ZkShardTerms Successful update of terms at /collections/initial_collection/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+1396838 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/initial_collection/leaders/shard1
+1396844 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+1396844 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+1396844 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:40731/solr/initial_collection_shard1_replica_n1/
+1396844 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+1396844 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.SyncStrategy https://127.0.0.1:40731/solr/initial_collection_shard1_replica_n1/ has no replicas
+1396844 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/initial_collection/leaders/shard1/leader after winning as /collections/initial_collection/leader_elect/shard1/election/72057935477800965-core_node2-n_0000000000
+1396947 INFO  (zkCallback-17375-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/initial_collection/state.json zxid: -1] for collection [initial_collection] has occurred - updating... (live nodes size: [1])
+1396948 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:40731/solr/initial_collection_shard1_replica_n1/ shard1
+1396949 INFO  (parallelCoreAdminAPIBaseExecutor-17382-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23240 0935527b-9d44-430f-9344-dba81291c1b95210584858796 create) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23240] o.a.s.c.ZkController I am the leader, no recovery necessary
+1397051 INFO  (zkCallback-17375-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/initial_collection/state.json zxid: -1] for collection [initial_collection] has occurred - updating... (live nodes size: [1])
+1397614 INFO  (qtp524658052-29663-null-23241) [n:127.0.0.1:40731_solr t:null-23241] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=0935527b-9d44-430f-9344-dba81291c1b9&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+1397752 INFO  (qtp524658052-29664-null-23240) [n:127.0.0.1:40731_solr t:null-23240] o.a.s.h.a.CoreAdminOperation Checking request status for : 0935527b-9d44-430f-9344-dba81291c1b95210584858796
+1397752 INFO  (qtp524658052-29664-null-23240) [n:127.0.0.1:40731_solr t:null-23240] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=0935527b-9d44-430f-9344-dba81291c1b95210584858796&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+1398617 INFO  (qtp524658052-29665-null-23242) [n:127.0.0.1:40731_solr t:null-23242] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=0935527b-9d44-430f-9344-dba81291c1b9&action=REQUESTSTATUS&wt=javabin} status=0 QTime=1
+1398618 INFO  (qtp524658052-29666-null-23243) [n:127.0.0.1:40731_solr t:null-23243] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=0935527b-9d44-430f-9344-dba81291c1b9&action=DELETESTATUS&wt=javabin} status=0 QTime=0
+1398621 INFO  (qtp524658052-29661-null-23244) [n:127.0.0.1:40731_solr c:initial_collection t:null-23244] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={async=8d645a45-566e-461f-a57e-318fb17a4806&backupConfigset=true&name=backup_name&action=BACKUP&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001&collection=initial_collection&repository=local&wt=javabin} status=0 QTime=1
+1398622 INFO  (qtp524658052-29662-null-23245) [n:127.0.0.1:40731_solr t:null-23245] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=8d645a45-566e-461f-a57e-318fb17a4806&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+1398657 INFO  (OverseerThreadFactory-17381-thread-2) [ c:initial_collection t:null-23246] o.a.s.c.a.c.BackupCmd Starting backup of collection=initial_collection with backupName=backup_name at location=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001/backup_name/initial_collection
+1398658 INFO  (qtp524658052-29663-null-23246) [n:127.0.0.1:40731_solr x:initial_collection_shard1_replica_n1 t:null-23246] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={async=8d645a45-566e-461f-a57e-318fb17a48065212520062958&core=initial_collection_shard1_replica_n1&name=shard1&shardBackupId=md_shard1_0&action=BACKUPCORE&location=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001/backup_name/initial_collection&incremental=true&repository=local&wt=javabin} status=0 QTime=0
+1398659 INFO  (OverseerThreadFactory-17381-thread-2) [ c:initial_collection t:null-23246] o.a.s.c.a.c.CollectionHandlingUtils I am Waiting for: 127.0.0.1:40731_solr/initial_collection_shard1_replica_n1/8d645a45-566e-461f-a57e-318fb17a48065212520062958
+1398659 INFO  (qtp524658052-29664-null-23246) [n:127.0.0.1:40731_solr t:null-23246] o.a.s.h.a.CoreAdminOperation Checking request status for : 8d645a45-566e-461f-a57e-318fb17a48065212520062958
+1398659 INFO  (parallelCoreAdminAPIExpensiveExecutor-17383-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23246 8d645a45-566e-461f-a57e-318fb17a48065212520062958 backupcore) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23246] o.a.s.h.IncrementalShardBackup Creating backup snapshot at file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001/backup_name/initial_collection shardBackupMetadataFile:org.apache.solr.core.backup.ShardBackupId@2e877787
+1398660 INFO  (qtp524658052-29664-null-23246) [n:127.0.0.1:40731_solr t:null-23246] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=8d645a45-566e-461f-a57e-318fb17a48065212520062958&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+1398683 INFO  (parallelCoreAdminAPIExpensiveExecutor-17383-thread-1-processing-127.0.0.1:40731_solr initial_collection_shard1_replica_n1 null-23246 8d645a45-566e-461f-a57e-318fb17a48065212520062958 backupcore) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1 t:null-23246] o.a.s.h.IncrementalShardBackup Done creating backup snapshot at file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001/backup_name/initial_collection shardBackupMetadataFile:org.apache.solr.core.backup.ShardBackupId@2e877787
+1399625 INFO  (qtp524658052-29665-null-23247) [n:127.0.0.1:40731_solr t:null-23247] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=8d645a45-566e-461f-a57e-318fb17a4806&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+1399661 INFO  (qtp524658052-29666-null-23246) [n:127.0.0.1:40731_solr t:null-23246] o.a.s.h.a.CoreAdminOperation Checking request status for : 8d645a45-566e-461f-a57e-318fb17a48065212520062958
+1399661 INFO  (qtp524658052-29666-null-23246) [n:127.0.0.1:40731_solr t:null-23246] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=8d645a45-566e-461f-a57e-318fb17a48065212520062958&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+1399662 INFO  (OverseerThreadFactory-17381-thread-2) [ c:initial_collection t:null-23246] o.a.s.c.a.c.BackupCmd Starting to backup ZK data for backupName=backup_name
+1399750 INFO  (OverseerThreadFactory-17381-thread-2) [ c:initial_collection t:null-23246] o.a.s.c.a.c.BackupCmd Completed backing up ZK data for backupName=backup_name
+1400627 INFO  (qtp524658052-29661-null-23248) [n:127.0.0.1:40731_solr t:null-23248] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=8d645a45-566e-461f-a57e-318fb17a4806&action=REQUESTSTATUS&wt=javabin} status=0 QTime=1
+1400629 INFO  (qtp524658052-29662-null-23249) [n:127.0.0.1:40731_solr t:null-23249] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=8d645a45-566e-461f-a57e-318fb17a4806&action=DELETESTATUS&wt=javabin} status=0 QTime=0
+1400633 INFO  (TEST-BackupRestoreApiErrorConditionsTest.testDeleteFailsOnNonexistentBackupId-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDeleteFailsOnNonexistentBackupId
+1400658 ERROR (OverseerThreadFactory-17381-thread-3) [ c:backup_name t:null-23251] o.a.s.c.a.c.CollectionHandlingUtils Collection backup_name, operation deletebackup failed
+org.apache.solr.common.SolrException: Backup ID [123] not found; cannot be deleted
+	at org.apache.solr.cloud.api.collections.DeleteBackupCmd.deleteBackupId(DeleteBackupCmd.java:271)
+	at org.apache.solr.cloud.api.collections.DeleteBackupCmd.call(DeleteBackupCmd.java:113)
+	at org.apache.solr.cloud.api.collections.CollApiCmds$TraceAwareCommand.call(CollApiCmds.java:272)
+	at org.apache.solr.cloud.api.collections.OverseerCollectionMessageHandler.processMessage(OverseerCollectionMessageHandler.java:138)
+	at org.apache.solr.cloud.OverseerTaskProcessor$Runner.run(OverseerTaskProcessor.java:593)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400659 ERROR (qtp524658052-29663-null-23250) [n:127.0.0.1:40731_solr t:null-23250] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Backup ID [123] not found; cannot be deleted
+	at org.apache.solr.client.solrj.SolrResponse.getException(SolrResponse.java:56)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleException(AdminAPIBase.java:147)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleAsync(AdminAPIBase.java:179)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleResponse(AdminAPIBase.java:210)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleResponse(AdminAPIBase.java:198)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.deleteSingleBackupById(DeleteCollectionBackup.java:91)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeApi(DeleteCollectionBackup.java:231)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeFromV1Params(DeleteCollectionBackup.java:197)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$34(CollectionsHandler.java:916)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400659 INFO  (qtp524658052-29663-null-23250) [n:127.0.0.1:40731_solr t:null-23250] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={backupId=123&name=backup_name&action=DELETEBACKUP&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001&repository=local&wt=javabin} status=400 QTime=14
+1400660 INFO  (TEST-BackupRestoreApiErrorConditionsTest.testDeleteFailsOnNonexistentBackupId-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDeleteFailsOnNonexistentBackupId
+1400664 INFO  (TEST-BackupRestoreApiErrorConditionsTest.testListAndDeleteFailOnOldBackupLocations-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testListAndDeleteFailOnOldBackupLocations
+1400695 ERROR (qtp524658052-29664-null-23252) [n:127.0.0.1:40731_solr t:null-23252] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: The backup name [backup_name] at location [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-003] holds a non-incremental (legacy) backup, but backup-listing is only supported on incremental backups
+	at org.apache.solr.handler.admin.api.BackupAPIBase.ensureBackupLocationIsIncremental(BackupAPIBase.java:128)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateIncrementalBackupLocation(BackupAPIBase.java:67)
+	at org.apache.solr.handler.admin.api.ListCollectionBackups.listBackupsAtLocation(ListCollectionBackups.java:87)
+	at org.apache.solr.handler.admin.api.ListCollectionBackups.invokeFromV1Params(ListCollectionBackups.java:75)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$35(CollectionsHandler.java:923)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400695 INFO  (qtp524658052-29664-null-23252) [n:127.0.0.1:40731_solr t:null-23252] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=backup_name&action=LISTBACKUP&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-003&repository=local&wt=javabin} status=400 QTime=6
+1400701 ERROR (OverseerThreadFactory-17381-thread-4) [ c:backup_name t:null-23254] o.a.s.c.a.c.CollectionHandlingUtils Collection backup_name, operation deletebackup failed
+org.apache.solr.common.SolrException: The backup name [backup_name] at location [file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-003/] holds a non-incremental (legacy) backup, but backup-deletion is only supported on incremental backups
+	at org.apache.solr.cloud.api.collections.DeleteBackupCmd.call(DeleteBackupCmd.java:99)
+	at org.apache.solr.cloud.api.collections.CollApiCmds$TraceAwareCommand.call(CollApiCmds.java:272)
+	at org.apache.solr.cloud.api.collections.OverseerCollectionMessageHandler.processMessage(OverseerCollectionMessageHandler.java:138)
+	at org.apache.solr.cloud.OverseerTaskProcessor$Runner.run(OverseerTaskProcessor.java:593)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400702 ERROR (qtp524658052-29665-null-23253) [n:127.0.0.1:40731_solr t:null-23253] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: The backup name [backup_name] at location [file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-003/] holds a non-incremental (legacy) backup, but backup-deletion is only supported on incremental backups
+	at org.apache.solr.client.solrj.SolrResponse.getException(SolrResponse.java:56)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleException(AdminAPIBase.java:147)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleAsync(AdminAPIBase.java:179)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleResponse(AdminAPIBase.java:210)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleResponse(AdminAPIBase.java:198)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.deleteSingleBackupById(DeleteCollectionBackup.java:91)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeApi(DeleteCollectionBackup.java:231)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeFromV1Params(DeleteCollectionBackup.java:197)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$34(CollectionsHandler.java:916)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400702 INFO  (qtp524658052-29665-null-23253) [n:127.0.0.1:40731_solr t:null-23253] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={backupId=1&name=backup_name&action=DELETEBACKUP&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-003&repository=local&wt=javabin} status=400 QTime=5
+1400703 INFO  (TEST-BackupRestoreApiErrorConditionsTest.testListAndDeleteFailOnOldBackupLocations-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testListAndDeleteFailOnOldBackupLocations
+1400707 INFO  (TEST-BackupRestoreApiErrorConditionsTest.testBackupOperationsReportErrorWhenUnknownBackupRepositoryRequested-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBackupOperationsReportErrorWhenUnknownBackupRepositoryRequested
+1400708 ERROR (qtp524658052-29666-null-23255) [n:127.0.0.1:40731_solr c:initial_collection t:null-23255] o.a.s.h.RequestHandlerBase Server exception
+java.lang.NullPointerException: Could not find a backup repository with name some-nonexistent-repo-name
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.getBackupRepoPlugin(BackupRepositoryFactory.java:128)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.newInstance(BackupRepositoryFactory.java:86)
+	at org.apache.solr.core.CoreContainer.newBackupRepository(CoreContainer.java:337)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.createBackupRepository(BackupAPIBase.java:73)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateNewBackupLocation(BackupAPIBase.java:56)
+	at org.apache.solr.handler.admin.api.CreateCollectionBackup.createCollectionBackup(CreateCollectionBackup.java:93)
+	at org.apache.solr.handler.admin.api.CreateCollectionBackup.invokeFromV1Params(CreateCollectionBackup.java:151)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$31(CollectionsHandler.java:883)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400708 INFO  (qtp524658052-29666-null-23255) [n:127.0.0.1:40731_solr c:initial_collection t:null-23255] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={backupConfigset=true&name=backup_name&action=BACKUP&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001&collection=initial_collection&repository=some-nonexistent-repo-name&wt=javabin} status=500 QTime=0
+1400708 ERROR (qtp524658052-29666-null-23255) [n:127.0.0.1:40731_solr c:initial_collection t:null-23255] o.a.s.s.HttpSolrCall 500 Exception
+java.lang.NullPointerException: Could not find a backup repository with name some-nonexistent-repo-name
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.getBackupRepoPlugin(BackupRepositoryFactory.java:128)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.newInstance(BackupRepositoryFactory.java:86)
+	at org.apache.solr.core.CoreContainer.newBackupRepository(CoreContainer.java:337)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.createBackupRepository(BackupAPIBase.java:73)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateNewBackupLocation(BackupAPIBase.java:56)
+	at org.apache.solr.handler.admin.api.CreateCollectionBackup.createCollectionBackup(CreateCollectionBackup.java:93)
+	at org.apache.solr.handler.admin.api.CreateCollectionBackup.invokeFromV1Params(CreateCollectionBackup.java:151)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$31(CollectionsHandler.java:883)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400710 ERROR (qtp524658052-29661-null-23256) [n:127.0.0.1:40731_solr t:null-23256] o.a.s.h.RequestHandlerBase Server exception
+java.lang.NullPointerException: Could not find a backup repository with name some-nonexistent-repo-name
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.getBackupRepoPlugin(BackupRepositoryFactory.java:128)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.newInstance(BackupRepositoryFactory.java:86)
+	at org.apache.solr.core.CoreContainer.newBackupRepository(CoreContainer.java:337)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.createBackupRepository(BackupAPIBase.java:73)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateIncrementalBackupLocation(BackupAPIBase.java:65)
+	at org.apache.solr.handler.admin.api.ListCollectionBackups.listBackupsAtLocation(ListCollectionBackups.java:87)
+	at org.apache.solr.handler.admin.api.ListCollectionBackups.invokeFromV1Params(ListCollectionBackups.java:75)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$35(CollectionsHandler.java:923)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400710 INFO  (qtp524658052-29661-null-23256) [n:127.0.0.1:40731_solr t:null-23256] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=backup_name&action=LISTBACKUP&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001&repository=some-nonexistent-repo-name&wt=javabin} status=500 QTime=0
+1400710 ERROR (qtp524658052-29661-null-23256) [n:127.0.0.1:40731_solr t:null-23256] o.a.s.s.HttpSolrCall 500 Exception
+java.lang.NullPointerException: Could not find a backup repository with name some-nonexistent-repo-name
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.getBackupRepoPlugin(BackupRepositoryFactory.java:128)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.newInstance(BackupRepositoryFactory.java:86)
+	at org.apache.solr.core.CoreContainer.newBackupRepository(CoreContainer.java:337)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.createBackupRepository(BackupAPIBase.java:73)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateIncrementalBackupLocation(BackupAPIBase.java:65)
+	at org.apache.solr.handler.admin.api.ListCollectionBackups.listBackupsAtLocation(ListCollectionBackups.java:87)
+	at org.apache.solr.handler.admin.api.ListCollectionBackups.invokeFromV1Params(ListCollectionBackups.java:75)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$35(CollectionsHandler.java:923)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400712 ERROR (qtp524658052-29662-null-23257) [n:127.0.0.1:40731_solr t:null-23257] o.a.s.h.RequestHandlerBase Server exception
+java.lang.NullPointerException: Could not find a backup repository with name some-nonexistent-repo-name
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.getBackupRepoPlugin(BackupRepositoryFactory.java:128)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.newInstance(BackupRepositoryFactory.java:86)
+	at org.apache.solr.core.CoreContainer.newBackupRepository(CoreContainer.java:337)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.createBackupRepository(BackupAPIBase.java:73)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:44)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.deleteSingleBackupById(DeleteCollectionBackup.java:86)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeApi(DeleteCollectionBackup.java:231)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeFromV1Params(DeleteCollectionBackup.java:197)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$34(CollectionsHandler.java:916)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400712 INFO  (qtp524658052-29662-null-23257) [n:127.0.0.1:40731_solr t:null-23257] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={backupId=1&name=backup_name&action=DELETEBACKUP&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001&repository=some-nonexistent-repo-name&wt=javabin} status=500 QTime=0
+1400712 ERROR (qtp524658052-29662-null-23257) [n:127.0.0.1:40731_solr t:null-23257] o.a.s.s.HttpSolrCall 500 Exception
+java.lang.NullPointerException: Could not find a backup repository with name some-nonexistent-repo-name
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.getBackupRepoPlugin(BackupRepositoryFactory.java:128)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.newInstance(BackupRepositoryFactory.java:86)
+	at org.apache.solr.core.CoreContainer.newBackupRepository(CoreContainer.java:337)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.createBackupRepository(BackupAPIBase.java:73)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:44)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.deleteSingleBackupById(DeleteCollectionBackup.java:86)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeApi(DeleteCollectionBackup.java:231)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeFromV1Params(DeleteCollectionBackup.java:197)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$34(CollectionsHandler.java:916)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400717 ERROR (qtp524658052-29663-null-23258) [n:127.0.0.1:40731_solr c:initial_collection_restored t:null-23258] o.a.s.h.RequestHandlerBase Server exception
+java.lang.NullPointerException: Could not find a backup repository with name some-nonexistent-repo-name
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.getBackupRepoPlugin(BackupRepositoryFactory.java:128)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.newInstance(BackupRepositoryFactory.java:86)
+	at org.apache.solr.core.CoreContainer.newBackupRepository(CoreContainer.java:337)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.createBackupRepository(BackupAPIBase.java:73)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:44)
+	at org.apache.solr.handler.admin.api.RestoreCollection.restoreCollection(RestoreCollection.java:108)
+	at org.apache.solr.handler.admin.api.RestoreCollection.invokeFromV1Params(RestoreCollection.java:166)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$32(CollectionsHandler.java:890)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400718 INFO  (qtp524658052-29663-null-23258) [n:127.0.0.1:40731_solr c:initial_collection_restored t:null-23258] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=backup_name&action=RESTORE&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001&collection=initial_collection_restored&repository=some-nonexistent-repo-name&wt=javabin} status=500 QTime=0
+1400718 ERROR (qtp524658052-29663-null-23258) [n:127.0.0.1:40731_solr c:initial_collection_restored t:null-23258] o.a.s.s.HttpSolrCall 500 Exception
+java.lang.NullPointerException: Could not find a backup repository with name some-nonexistent-repo-name
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.getBackupRepoPlugin(BackupRepositoryFactory.java:128)
+	at org.apache.solr.core.backup.repository.BackupRepositoryFactory.newInstance(BackupRepositoryFactory.java:86)
+	at org.apache.solr.core.CoreContainer.newBackupRepository(CoreContainer.java:337)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.createBackupRepository(BackupAPIBase.java:73)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:44)
+	at org.apache.solr.handler.admin.api.RestoreCollection.restoreCollection(RestoreCollection.java:108)
+	at org.apache.solr.handler.admin.api.RestoreCollection.invokeFromV1Params(RestoreCollection.java:166)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$32(CollectionsHandler.java:890)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400719 INFO  (TEST-BackupRestoreApiErrorConditionsTest.testBackupOperationsReportErrorWhenUnknownBackupRepositoryRequested-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBackupOperationsReportErrorWhenUnknownBackupRepositoryRequested
+1400722 INFO  (TEST-BackupRestoreApiErrorConditionsTest.testBackupOperationsReportErrorWhenNonexistentLocationProvided-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBackupOperationsReportErrorWhenNonexistentLocationProvided
+1400726 ERROR (qtp524658052-29664-null-23259) [n:127.0.0.1:40731_solr c:initial_collection t:null-23259] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: specified location file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation does not exist.
+	at org.apache.solr.handler.admin.api.BackupAPIBase.ensureBackupLocationExists(BackupAPIBase.java:103)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateNewBackupLocation(BackupAPIBase.java:58)
+	at org.apache.solr.handler.admin.api.CreateCollectionBackup.createCollectionBackup(CreateCollectionBackup.java:93)
+	at org.apache.solr.handler.admin.api.CreateCollectionBackup.invokeFromV1Params(CreateCollectionBackup.java:151)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$31(CollectionsHandler.java:883)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400726 INFO  (qtp524658052-29664-null-23259) [n:127.0.0.1:40731_solr c:initial_collection t:null-23259] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={backupConfigset=true&name=backup_name&action=BACKUP&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation&collection=initial_collection&repository=local&wt=javabin} status=500 QTime=2
+1400726 ERROR (qtp524658052-29664-null-23259) [n:127.0.0.1:40731_solr c:initial_collection t:null-23259] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: specified location file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation does not exist.
+	at org.apache.solr.handler.admin.api.BackupAPIBase.ensureBackupLocationExists(BackupAPIBase.java:103)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateNewBackupLocation(BackupAPIBase.java:58)
+	at org.apache.solr.handler.admin.api.CreateCollectionBackup.createCollectionBackup(CreateCollectionBackup.java:93)
+	at org.apache.solr.handler.admin.api.CreateCollectionBackup.invokeFromV1Params(CreateCollectionBackup.java:151)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$31(CollectionsHandler.java:883)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400728 ERROR (qtp524658052-29665-null-23260) [n:127.0.0.1:40731_solr t:null-23260] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: specified location file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation does not exist.
+	at org.apache.solr.handler.admin.api.BackupAPIBase.ensureBackupLocationExists(BackupAPIBase.java:103)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:117)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateIncrementalBackupLocation(BackupAPIBase.java:66)
+	at org.apache.solr.handler.admin.api.ListCollectionBackups.listBackupsAtLocation(ListCollectionBackups.java:87)
+	at org.apache.solr.handler.admin.api.ListCollectionBackups.invokeFromV1Params(ListCollectionBackups.java:75)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$35(CollectionsHandler.java:923)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400728 INFO  (qtp524658052-29665-null-23260) [n:127.0.0.1:40731_solr t:null-23260] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=backup_name&action=LISTBACKUP&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation&repository=local&wt=javabin} status=500 QTime=0
+1400728 ERROR (qtp524658052-29665-null-23260) [n:127.0.0.1:40731_solr t:null-23260] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: specified location file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation does not exist.
+	at org.apache.solr.handler.admin.api.BackupAPIBase.ensureBackupLocationExists(BackupAPIBase.java:103)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:117)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateIncrementalBackupLocation(BackupAPIBase.java:66)
+	at org.apache.solr.handler.admin.api.ListCollectionBackups.listBackupsAtLocation(ListCollectionBackups.java:87)
+	at org.apache.solr.handler.admin.api.ListCollectionBackups.invokeFromV1Params(ListCollectionBackups.java:75)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$35(CollectionsHandler.java:923)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400730 ERROR (qtp524658052-29666-null-23261) [n:127.0.0.1:40731_solr t:null-23261] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: specified location file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation does not exist.
+	at org.apache.solr.handler.admin.api.BackupAPIBase.ensureBackupLocationExists(BackupAPIBase.java:103)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:117)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:45)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.deleteSingleBackupById(DeleteCollectionBackup.java:86)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeApi(DeleteCollectionBackup.java:231)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeFromV1Params(DeleteCollectionBackup.java:197)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$34(CollectionsHandler.java:916)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400730 INFO  (qtp524658052-29666-null-23261) [n:127.0.0.1:40731_solr t:null-23261] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={backupId=1&name=backup_name&action=DELETEBACKUP&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation&repository=local&wt=javabin} status=500 QTime=0
+1400730 ERROR (qtp524658052-29666-null-23261) [n:127.0.0.1:40731_solr t:null-23261] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: specified location file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation does not exist.
+	at org.apache.solr.handler.admin.api.BackupAPIBase.ensureBackupLocationExists(BackupAPIBase.java:103)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:117)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:45)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.deleteSingleBackupById(DeleteCollectionBackup.java:86)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeApi(DeleteCollectionBackup.java:231)
+	at org.apache.solr.handler.admin.api.DeleteCollectionBackup.invokeFromV1Params(DeleteCollectionBackup.java:197)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$34(CollectionsHandler.java:916)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400732 ERROR (qtp524658052-29661-null-23262) [n:127.0.0.1:40731_solr c:initial_collection_restored t:null-23262] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: specified location file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation does not exist.
+	at org.apache.solr.handler.admin.api.BackupAPIBase.ensureBackupLocationExists(BackupAPIBase.java:103)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:117)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:45)
+	at org.apache.solr.handler.admin.api.RestoreCollection.restoreCollection(RestoreCollection.java:108)
+	at org.apache.solr.handler.admin.api.RestoreCollection.invokeFromV1Params(RestoreCollection.java:166)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$32(CollectionsHandler.java:890)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400732 INFO  (qtp524658052-29661-null-23262) [n:127.0.0.1:40731_solr c:initial_collection_restored t:null-23262] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=backup_name&action=RESTORE&location=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation&collection=initial_collection_restored&repository=local&wt=javabin} status=500 QTime=0
+1400732 ERROR (qtp524658052-29661-null-23262) [n:127.0.0.1:40731_solr c:initial_collection_restored t:null-23262] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: specified location file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.api.collections.BackupRestoreApiErrorConditionsTest_9C9BD6666393E856-001/tempDir-001:someNonexistentLocation does not exist.
+	at org.apache.solr.handler.admin.api.BackupAPIBase.ensureBackupLocationExists(BackupAPIBase.java:103)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:117)
+	at org.apache.solr.handler.admin.api.BackupAPIBase.getAndValidateBackupLocation(BackupAPIBase.java:45)
+	at org.apache.solr.handler.admin.api.RestoreCollection.restoreCollection(RestoreCollection.java:108)
+	at org.apache.solr.handler.admin.api.RestoreCollection.invokeFromV1Params(RestoreCollection.java:166)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$32(CollectionsHandler.java:890)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1400733 INFO  (TEST-BackupRestoreApiErrorConditionsTest.testBackupOperationsReportErrorWhenNonexistentLocationProvided-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBackupOperationsReportErrorWhenNonexistentLocationProvided
+1400734 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1400835 INFO  (jetty-closer-17399-thread-1) [] o.e.j.s.Server Stopped oejs.Server@30b69838{STOPPING}[12.1.14,sto=0]
+1400835 INFO  (jetty-closer-17399-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@39dccc2f{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:0}
+1400835 INFO  (jetty-closer-17399-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1233705871
+1400836 INFO  (jetty-closer-17399-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:40731_solr
+1400836 INFO  (zkCallback-17375-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1400837 INFO  (jetty-closer-17399-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1400837 INFO  (jetty-closer-17399-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.ZkController Publish node=127.0.0.1:40731_solr as DOWN
+1400838 INFO  (coreCloseExecutor-17402-thread-1-processing-127.0.0.1:40731_solr) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@65ba098c initial_collection_shard1_replica_n1
+1400839 INFO  (coreCloseExecutor-17402-thread-1-processing-127.0.0.1:40731_solr) [n:127.0.0.1:40731_solr c:initial_collection s:shard1 r:core_node2 x:initial_collection_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+1400839 INFO  (zkCallback-17375-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/initial_collection/state.json zxid: -1] for collection [initial_collection] has occurred - updating... (live nodes size: [0])
+1400840 INFO  (closeThreadPool-17403-thread-1-processing-127.0.0.1:40731_solr) [n:127.0.0.1:40731_solr] o.a.s.c.Overseer Overseer (id=72057935477800965-127.0.0.1:40731_solr-n_0000000000) closing
+1400840 INFO  (OverseerStateUpdate-72057935477800965-127.0.0.1:40731_solr-n_0000000000) [n:127.0.0.1:40731_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40731_solr
+1400840 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1400840 INFO  (closeThreadPool-17403-thread-2-processing-127.0.0.1:40731_solr) [n:127.0.0.1:40731_solr] o.a.s.c.Overseer Overseer (id=72057935477800965-127.0.0.1:40731_solr-n_0000000000) closing
+1400941 INFO  (jetty-closer-17399-thread-1) [n:127.0.0.1:40731_solr] o.a.s.c.Overseer Overseer (id=72057935477800965-127.0.0.1:40731_solr-n_0000000000) closing
+1400942 INFO  (jetty-closer-17399-thread-1) [n:127.0.0.1:40731_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@16242e45{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@428d2838{STOPPED}}
+1400942 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1400942 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1401043 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1401144 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	2	/solr/aliases.json
+	2	/solr/collections/initial_collection/terms/shard1
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	8	/solr/collections/initial_collection/state.json
+	2	/solr/clusterprops.json
+
+Maximum concurrent children watches above limit:
+
+	13	/solr/overseer/collection-queue-work
+	11	/solr/overseer/queue
+	4	/solr/live_nodes
+	4	/solr/collections
+	3	/solr/collections/initial_collection/state.json
+
+1401181 INFO  (SUITE-BackupRestoreApiErrorConditionsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-161 after muting 0 log messages
+]]></system-err>
+</testsuite>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.search.TestMultiThreadedSearcher" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:43:31.910Z" hostname="localhost" time="2.363">
+  <properties/>
+  <testcase name="testReRankWithMultiThreadedSearch" classname="org.apache.solr.search.TestMultiThreadedSearcher" time="0.011"/>
+  <testcase name="testMultiThreadedDocSetMatchesSingleThreaded" classname="org.apache.solr.search.TestMultiThreadedSearcher" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[3218997 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+3218997 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+3219007 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestMultiThreadedSearcher_9C9BD6666393E856-001/data-dir-519-001
+3219007 WARN  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=1 numCloses=1
+3219007 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-611 for ERROR logs matching regex: ignore_exception
+3219008 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=false
+3219010 WARN  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3219010 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (true) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+3219019 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3219019 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3219598 WARN  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3219608 INFO  (coreLoadExecutor-34519-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3219672 INFO  (coreLoadExecutor-34519-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3219705 INFO  (coreLoadExecutor-34519-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3219705 INFO  (coreLoadExecutor-34519-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestMultiThreadedSearcher_9C9BD6666393E856-001/data-001/]
+3219783 INFO  (coreLoadExecutor-34519-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3219783 INFO  (coreLoadExecutor-34519-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3219790 WARN  (coreLoadExecutor-34519-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+3219790 INFO  (coreLoadExecutor-34519-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3219790 INFO  (searcherExecutor-34521-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3219850 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20000]} 0 18
+3219851 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20001]} 0 0
+3219851 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20002]} 0 0
+3219852 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20003]} 0 0
+3219852 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20004]} 0 0
+3219852 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20005]} 0 0
+3219853 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20006]} 0 0
+3219853 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20007]} 0 0
+3219854 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20008]} 0 0
+3219854 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20009]} 0 0
+3219998 INFO  (searcherExecutor-34521-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3219998 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 143
+3220016 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20100]} 0 18
+3220017 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20101]} 0 0
+3220017 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20102]} 0 0
+3220017 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20103]} 0 0
+3220018 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20104]} 0 0
+3220018 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20105]} 0 0
+3220019 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20106]} 0 0
+3220019 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20107]} 0 0
+3220035 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20108]} 0 0
+3220036 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20109]} 0 0
+3220180 INFO  (searcherExecutor-34521-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3220180 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 144
+3220200 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20200]} 0 19
+3220200 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20201]} 0 0
+3220201 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20202]} 0 0
+3220201 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20203]} 0 0
+3220201 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20204]} 0 0
+3220202 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20205]} 0 0
+3220202 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20206]} 0 0
+3220203 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20207]} 0 0
+3220203 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20208]} 0 0
+3220203 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20209]} 0 0
+3220347 INFO  (searcherExecutor-34521-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3220347 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 143
+3220365 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20300]} 0 17
+3220366 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20301]} 0 0
+3220366 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20302]} 0 0
+3220366 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20303]} 0 0
+3220367 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20304]} 0 0
+3220367 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20305]} 0 0
+3220368 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20306]} 0 0
+3220368 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20307]} 0 0
+3220369 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20308]} 0 0
+3220369 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20309]} 0 0
+3220541 INFO  (searcherExecutor-34521-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3220541 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 171
+3220560 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20400]} 0 18
+3220560 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20401]} 0 0
+3220561 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20402]} 0 0
+3220561 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20403]} 0 0
+3220562 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20404]} 0 0
+3220562 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20405]} 0 0
+3220562 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20406]} 0 0
+3220563 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20407]} 0 0
+3220563 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20408]} 0 0
+3220564 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20409]} 0 0
+3220727 INFO  (searcherExecutor-34521-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3220728 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 163
+3220746 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20500]} 0 18
+3220747 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20501]} 0 0
+3220747 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20502]} 0 0
+3220748 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20503]} 0 0
+3220748 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20504]} 0 0
+3220748 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20505]} 0 0
+3220749 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20506]} 0 0
+3220749 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20507]} 0 0
+3220750 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20508]} 0 0
+3220750 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20509]} 0 0
+3220928 INFO  (searcherExecutor-34521-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3220929 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 178
+3220949 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20600]} 0 19
+3220949 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20601]} 0 0
+3220950 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20602]} 0 0
+3220950 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20603]} 0 0
+3220950 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20604]} 0 0
+3220951 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20605]} 0 0
+3220951 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20606]} 0 0
+3220952 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20607]} 0 0
+3220952 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20608]} 0 0
+3220952 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20609]} 0 0
+3221122 INFO  (searcherExecutor-34521-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3221122 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 169
+3221140 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10000]} 0 18
+3221141 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10001]} 0 0
+3221141 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10002]} 0 0
+3221142 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10003]} 0 0
+3221142 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10004]} 0 0
+3221142 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10005]} 0 0
+3221143 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10006]} 0 0
+3221143 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10007]} 0 0
+3221143 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10008]} 0 0
+3221144 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10009]} 0 0
+3221329 INFO  (searcherExecutor-34521-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3221329 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 185
+3221333 INFO  (TEST-TestMultiThreadedSearcher.testReRankWithMultiThreadedSearch-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testReRankWithMultiThreadedSearch
+3221340 INFO  (TEST-TestMultiThreadedSearcher.testReRankWithMultiThreadedSearch-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testReRankWithMultiThreadedSearch
+3221343 INFO  (TEST-TestMultiThreadedSearcher.testMultiThreadedDocSetMatchesSingleThreaded-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiThreadedDocSetMatchesSingleThreaded
+3221344 INFO  (TEST-TestMultiThreadedSearcher.testMultiThreadedDocSetMatchesSingleThreaded-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiThreadedDocSetMatchesSingleThreaded
+3221344 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+3221344 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1782542342
+3221345 INFO  (coreCloseExecutor-34526-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2c969c00 collection1
+3221345 INFO  (coreCloseExecutor-34526-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Ахс 19, 2026 1:43:34 ЭК io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3221358 INFO  (SUITE-TestMultiThreadedSearcher-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-611 after muting 0 log messages
+]]></system-err>
+</testsuite>

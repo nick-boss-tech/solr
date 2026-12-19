@@ -1,0 +1,638 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:22:45.261Z" hostname="localhost" time="0.772">
+  <properties/>
+  <testcase name="testFilterAndComplexWhich" classname="org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser" time="0.02"/>
+  <testcase name="testScoreModes" classname="org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser" time="0.02"/>
+  <testcase name="testBasicJoin" classname="org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser" time="0.015"/>
+  <testcase name="testEmptyMatchesAndUnpopulatedField" classname="org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser" time="0.012"/>
+  <testcase name="testValidationErrors" classname="org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser" time="0.023"/>
+  <testcase name="testMultiSegmentAndSearcherRotation" classname="org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[5585779 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+5585779 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+5585789 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser_9C9BD6666393E856-001/data-dir-472-001
+5585790 WARN  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=52 numCloses=52
+5585790 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-8952 for ERROR logs matching regex: ignore_exception
+5585790 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+5585797 WARN  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+5585797 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+5585797 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+5585804 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+5585854 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema doc-values-for-Join/1.7 with uniqueid field id
+5585867 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+5585867 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+5586209 WARN  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+5586221 INFO  (coreLoadExecutor-44099-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+5586256 INFO  (coreLoadExecutor-44099-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema doc-values-for-Join/1.7 with uniqueid field id
+5586265 INFO  (coreLoadExecutor-44099-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+5586266 INFO  (coreLoadExecutor-44099-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser_9C9BD6666393E856-001/data-dir-472-001/]
+5586266 INFO  (coreLoadExecutor-44099-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=50, maxMergedSegmentMB=64.41782188415527, floorSegmentMB=1.478978157043457, forceMergeDeletesPctAllowed=24.445318448443675, segmentsPerTier=38.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=30.55885587813279, targetSearchConcurrency=9
+5586321 INFO  (coreLoadExecutor-44099-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+5586321 INFO  (coreLoadExecutor-44099-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+5586322 INFO  (coreLoadExecutor-44099-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=21, maxMergedSegmentMB=22.937724113464355, floorSegmentMB=0.8342857360839844, forceMergeDeletesPctAllowed=19.460584257608055, segmentsPerTier=49.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=26.923605139471533, targetSearchConcurrency=12
+5586322 WARN  (coreLoadExecutor-44099-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+5586323 INFO  (coreLoadExecutor-44099-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+5586323 INFO  (searcherExecutor-44101-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+5586395 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+5586402 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFilterAndComplexWhich
+5586402 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+5586402 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+5586403 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[p1]} 0 0
+5586404 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[p2]} 0 0
+5586405 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[c1]} 0 0
+5586405 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[c2]} 0 0
+5586409 INFO  (searcherExecutor-44101-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+5586409 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+5586413 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&fq={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"}skill_s:java&fl=id&sort=id+asc&wt=xml} hits=2 status=0 QTime=3
+5586413 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent+AND+active_s:yes"}skill_s:java&fl=id&wt=xml} hits=1 status=0 QTime=0
+5586414 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"filter(type_s:parent)"}skill_s:java&fl=id&sort=id+asc&wt=xml} hits=2 status=0 QTime=0
+5586414 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testFilterAndComplexWhich-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFilterAndComplexWhich
+5586422 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testScoreModes
+5586423 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+5586423 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+5586423 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[p1]} 0 0
+5586424 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[p2]} 0 0
+5586424 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[c1]} 0 0
+5586425 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[c2]} 0 0
+5586425 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[c3]} 0 0
+5586426 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[c4]} 0 0
+5586426 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[c5]} 0 0
+5586429 INFO  (searcherExecutor-44101-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+5586430 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+5586430 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"+score%3DNone}desc_t:target&fl=id&sort=id+asc&wt=xml} hits=2 status=0 QTime=0
+5586433 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"+score%3DMax}desc_t:search&fl=id&wt=xml} hits=2 status=0 QTime=2
+5586433 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"+score%3DMin}desc_t:search&fl=id,score&wt=xml} hits=2 status=0 QTime=0
+5586434 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"+score%3DTotal}desc_t:target&fl=id,score&wt=xml} hits=2 status=0 QTime=0
+5586434 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testScoreModes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testScoreModes
+5586441 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBasicJoin
+5586441 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+5586441 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+5586442 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+5586442 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+5586443 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+5586443 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10]} 0 0
+5586444 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[11]} 0 0
+5586444 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[12]} 0 0
+5586444 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[13]} 0 0
+5586447 INFO  (searcherExecutor-44101-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+5586447 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+5586448 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"}skill_s:python&fl=id&wt=xml} hits=1 status=0 QTime=0
+5586449 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"}skill_s:java&fl=id&sort=id+asc&wt=xml} hits=2 status=0 QTime=0
+5586449 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"+v%3D"skill_s:rust"}&fl=id&wt=xml} hits=1 status=0 QTime=0
+5586449 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:child"}name_s:"Parent+1"&fl=id&sort=id+asc&wt=xml} hits=2 status=0 QTime=0
+5586449 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testBasicJoin-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBasicJoin
+5586457 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testEmptyMatchesAndUnpopulatedField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testEmptyMatchesAndUnpopulatedField
+5586457 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testEmptyMatchesAndUnpopulatedField-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+5586457 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testEmptyMatchesAndUnpopulatedField-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+5586457 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testEmptyMatchesAndUnpopulatedField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+5586458 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testEmptyMatchesAndUnpopulatedField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+5586461 INFO  (searcherExecutor-44101-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+5586461 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testEmptyMatchesAndUnpopulatedField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+5586461 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testEmptyMatchesAndUnpopulatedField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"}skill_s:nonexistent&fl=id&wt=xml} hits=0 status=0 QTime=0
+5586462 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testEmptyMatchesAndUnpopulatedField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:nonexistent"}skill_s:java&fl=id&wt=xml} hits=0 status=0 QTime=0
+5586462 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testEmptyMatchesAndUnpopulatedField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Dother_s_dv+which%3D"type_s:parent"}skill_s:java&fl=id&wt=xml} hits=0 status=0 QTime=0
+5586462 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testEmptyMatchesAndUnpopulatedField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testEmptyMatchesAndUnpopulatedField
+5586469 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testValidationErrors
+5586470 ERROR (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: org.apache.solr.search.SyntaxError: 'joinField' is required for 'globalOrdinalsJoin' query parser
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:236)
+	at org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:333)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:313)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.lambda$testValidationErrors$0(TestGlobalOrdinalsJoinQParser.java:378)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.testValidationErrors(TestGlobalOrdinalsJoinQParser.java:375)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.search.SyntaxError: 'joinField' is required for 'globalOrdinalsJoin' query parser
+	at org.apache.solr.search.join.GlobalOrdinalsJoinQParserPlugin$1.parse(GlobalOrdinalsJoinQParserPlugin.java:76)
+	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)
+	... 56 more
+5586470 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+which%3D"type_s:parent"}text_t:test&wt=xml} status=400 QTime=0
+5586471 ERROR (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: joinField 'non_existent_field' does not exist in schema
+	at org.apache.solr.search.join.GlobalOrdinalsJoinQParserPlugin$1.parse(GlobalOrdinalsJoinQParserPlugin.java:81)
+	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)
+	at org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:333)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:313)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.lambda$testValidationErrors$1(TestGlobalOrdinalsJoinQParser.java:388)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.testValidationErrors(TestGlobalOrdinalsJoinQParser.java:385)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+5586482 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Dnon_existent_field+which%3D"type_s:parent"}text_t:test&wt=xml} status=400 QTime=11
+5586483 ERROR (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: joinField 'dept_ss_dv' must be single-valued
+	at org.apache.solr.search.join.GlobalOrdinalsJoinQParserPlugin$1.parse(GlobalOrdinalsJoinQParserPlugin.java:91)
+	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)
+	at org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:333)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:313)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.lambda$testValidationErrors$2(TestGlobalOrdinalsJoinQParser.java:401)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.testValidationErrors(TestGlobalOrdinalsJoinQParser.java:398)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+5586483 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Ddept_ss_dv+which%3D"type_s:parent"}text_t:test&wt=xml} status=400 QTime=0
+5586483 ERROR (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: joinField 'id' must have docValues enabled
+	at org.apache.solr.search.join.GlobalOrdinalsJoinQParserPlugin$1.parse(GlobalOrdinalsJoinQParserPlugin.java:86)
+	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)
+	at org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:333)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:313)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.lambda$testValidationErrors$3(TestGlobalOrdinalsJoinQParser.java:414)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.testValidationErrors(TestGlobalOrdinalsJoinQParser.java:411)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+5586484 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Did+which%3D"type_s:parent"}text_t:test&wt=xml} status=400 QTime=0
+5586484 ERROR (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: joinField 'cat_i_dv' must be a String field, but has numeric type INTEGER
+	at org.apache.solr.search.join.GlobalOrdinalsJoinQParserPlugin$1.parse(GlobalOrdinalsJoinQParserPlugin.java:101)
+	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)
+	at org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:333)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:313)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.lambda$testValidationErrors$4(TestGlobalOrdinalsJoinQParser.java:427)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.testValidationErrors(TestGlobalOrdinalsJoinQParser.java:424)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+5586484 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Dcat_i_dv+which%3D"type_s:parent"}text_t:test&wt=xml} status=400 QTime=0
+5586484 ERROR (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: org.apache.solr.search.SyntaxError: 'which' is required for 'globalOrdinalsJoin' query parser
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:236)
+	at org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:333)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:313)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.lambda$testValidationErrors$5(TestGlobalOrdinalsJoinQParser.java:440)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.testValidationErrors(TestGlobalOrdinalsJoinQParser.java:437)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.search.SyntaxError: 'which' is required for 'globalOrdinalsJoin' query parser
+	at org.apache.solr.search.join.GlobalOrdinalsJoinQParserPlugin$1.parse(GlobalOrdinalsJoinQParserPlugin.java:106)
+	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)
+	... 56 more
+5586485 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv}text_t:test&wt=xml} status=400 QTime=0
+5586485 ERROR (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: org.apache.solr.search.SyntaxError: from query is required for 'globalOrdinalsJoin' query parser
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:236)
+	at org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:333)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:313)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.lambda$testValidationErrors$6(TestGlobalOrdinalsJoinQParser.java:450)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.testValidationErrors(TestGlobalOrdinalsJoinQParser.java:447)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.search.SyntaxError: from query is required for 'globalOrdinalsJoin' query parser
+	at org.apache.solr.search.join.GlobalOrdinalsJoinQParserPlugin$1.parse(GlobalOrdinalsJoinQParserPlugin.java:113)
+	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)
+	... 56 more
+5586485 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D\"type_s:parent\"}&wt=xml} status=400 QTime=0
+5586485 ERROR (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: org.apache.solr.search.SyntaxError: Unable to parse ScoreMode from: UnknownScore
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:236)
+	at org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:333)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:313)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.lambda$testValidationErrors$7(TestGlobalOrdinalsJoinQParser.java:463)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.search.join.TestGlobalOrdinalsJoinQParser.testValidationErrors(TestGlobalOrdinalsJoinQParser.java:460)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.search.SyntaxError: Unable to parse ScoreMode from: UnknownScore
+	at org.apache.solr.search.join.ScoreModeParser.parse(ScoreModeParser.java:48)
+	at org.apache.solr.search.join.GlobalOrdinalsJoinQParserPlugin$1.parse(GlobalOrdinalsJoinQParserPlugin.java:121)
+	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)
+	... 56 more
+5586486 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"+score%3DUnknownScore}text_t:test&wt=xml} status=400 QTime=0
+5586486 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testValidationErrors-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testValidationErrors
+5586498 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiSegmentAndSearcherRotation
+5586499 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+5586499 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+5586499 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+5586500 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10]} 0 0
+5586503 INFO  (searcherExecutor-44101-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+5586503 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+5586504 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+5586504 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20]} 0 0
+5586507 INFO  (searcherExecutor-44101-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+5586508 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+5586508 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+5586509 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[30]} 0 0
+5586512 INFO  (searcherExecutor-44101-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+5586512 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+5586514 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"}text_t:common&fl=id&sort=id+asc&wt=xml} hits=2 status=0 QTime=1
+5586514 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4]} 0 0
+5586515 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[40]} 0 0
+5586518 INFO  (searcherExecutor-44101-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+5586518 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+5586519 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"}text_t:common&fl=id&sort=id+asc&wt=xml} hits=3 status=0 QTime=0
+5586520 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{optimize=} 0 0
+5586521 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!globalOrdinalsJoin+joinField%3Djoin_s_dv+which%3D"type_s:parent"}text_t:common&fl=id&sort=id+asc&wt=xml} hits=3 status=0 QTime=0
+5586521 INFO  (TEST-TestGlobalOrdinalsJoinQParser.testMultiSegmentAndSearcherRotation-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiSegmentAndSearcherRotation
+5586521 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+5586521 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1166267892
+5586522 INFO  (coreCloseExecutor-44106-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@4023b53c collection1
+5586522 INFO  (coreCloseExecutor-44106-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+de des. 18, 2026 10:22:46 P. M. io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+5586525 INFO  (SUITE-TestGlobalOrdinalsJoinQParser-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-8952 after muting 0 log messages
+]]></system-err>
+</testsuite>

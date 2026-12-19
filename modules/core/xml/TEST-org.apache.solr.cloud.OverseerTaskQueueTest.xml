@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.OverseerTaskQueueTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:02:45.379Z" hostname="localhost" time="11.218">
+  <properties/>
+  <testcase name="testDistributedQueue" classname="org.apache.solr.cloud.OverseerTaskQueueTest" time="2.461"/>
+  <testcase name="testDistributedQueueBlocking" classname="org.apache.solr.cloud.OverseerTaskQueueTest" time="4.578"/>
+  <testcase name="testPeekElements" classname="org.apache.solr.cloud.OverseerTaskQueueTest" time="1.96"/>
+  <testcase name="testContainsTaskWithRequestId" classname="org.apache.solr.cloud.OverseerTaskQueueTest" time="0.458"/>
+  <testcase name="testLeakChildWatcher" classname="org.apache.solr.cloud.OverseerTaskQueueTest" time="0.577"/>
+  <testcase name="testLocallyOffer" classname="org.apache.solr.cloud.OverseerTaskQueueTest" time="0.69"/>
+  <testcase name="testDistributedQueueCache" classname="org.apache.solr.cloud.OverseerTaskQueueTest" time="0.466"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[772465 INFO  (SUITE-OverseerTaskQueueTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+772466 INFO  (SUITE-OverseerTaskQueueTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+772475 INFO  (SUITE-OverseerTaskQueueTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.OverseerTaskQueueTest_9C9BD6666393E856-001/data-dir-71-001
+772475 INFO  (SUITE-OverseerTaskQueueTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-88 for ERROR logs matching regex: ignore_exception
+772476 INFO  (SUITE-OverseerTaskQueueTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+772478 WARN  (SUITE-OverseerTaskQueueTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+772478 INFO  (SUITE-OverseerTaskQueueTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+772481 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDistributedQueue
+772485 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+772486 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+772486 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+772493 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+772586 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 39825
+772586 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+772586 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+772587 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+772588 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+772594 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+772594 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+772594 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+772595 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+772595 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+772595 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+772596 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+772597 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+772597 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+772597 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+772597 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+772597 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+772597 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+772598 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+772599 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+772599 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+772599 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+774613 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDistributedQueue
+774614 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+774714 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueue-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+774714 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+774815 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+774916 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	8	/solr/distqueue/test
+
+774943 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDistributedQueueBlocking
+774949 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+774950 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+774950 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+774958 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+775050 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 43671
+775050 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+775050 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+775051 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+775051 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+775057 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+775058 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+775058 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+775058 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+775059 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+775059 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+775060 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+775060 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+775060 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+775060 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+775060 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+775061 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+775061 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+775061 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+775062 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+775062 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+775062 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+776168 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-SendThread(127.0.0.1:43671)) [] o.a.z.ClientCnxn Session 0x1000046052f0002 for server localhost/127.0.0.1:43671, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+EndOfStreamException: Unable to read additional data from server sessionid 0x1000046052f0002, likely server has closed socket
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doIO(ClientCnxnSocketNIO.java:77)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:356)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+776268 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: SUSPENDED
+778087 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.ConnectionState Session expired event received
+778087 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-SendThread(127.0.0.1:43671)) [] o.a.z.ClientCnxn Unable to reconnect to ZooKeeper service, session 0x1000046052f0002 has expired
+778087 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-SendThread(127.0.0.1:43671)) [] o.a.z.ClientCnxn Session 0x1000046052f0002 for server localhost/127.0.0.1:43671, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+org.apache.zookeeper.ClientCnxn$SessionExpiredException: Unable to reconnect to ZooKeeper service, session 0x1000046052f0002 has expired
+	at org.apache.zookeeper.ClientCnxn$SendThread.onConnected(ClientCnxn.java:1423)
+	at org.apache.zookeeper.ClientCnxnSocket.readConnectResult(ClientCnxnSocket.java:150)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doIO(ClientCnxnSocketNIO.java:86)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:356)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+778088 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: LOST
+778088 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: RECONNECTED
+778089 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+779191 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDistributedQueueBlocking
+779191 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+779292 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueBlocking-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+779292 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+779393 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+779493 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	7	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	5	/solr/distqueue/test
+
+779521 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testPeekElements
+779530 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+779530 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+779530 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+779539 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+779630 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 44727
+779631 WARN  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+779631 WARN  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+779631 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+779632 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+779637 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+779638 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+779638 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+779638 WARN  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+779638 WARN  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+779639 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+779639 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+779640 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+779640 WARN  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+779640 WARN  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+779640 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+779641 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+779641 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+779641 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+779642 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+779642 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+779642 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+781149 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testPeekElements
+781149 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+781250 INFO  (TEST-OverseerTaskQueueTest.testPeekElements-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+781250 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+781351 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+781452 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	2	/solr/distqueue/test
+
+781481 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testContainsTaskWithRequestId
+781491 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+781491 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+781491 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+781499 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+781591 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 44239
+781592 WARN  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+781592 WARN  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+781592 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+781593 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+781599 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+781599 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+781599 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+781600 WARN  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+781600 WARN  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+781600 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+781601 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+781601 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+781601 WARN  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+781601 WARN  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+781602 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+781602 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+781602 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+781602 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+781603 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+781603 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+781603 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+781609 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testContainsTaskWithRequestId
+781609 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+781709 INFO  (TEST-OverseerTaskQueueTest.testContainsTaskWithRequestId-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+781709 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+781810 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+781911 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+781939 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testLeakChildWatcher
+781950 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+781950 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+781950 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+781958 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+782050 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 44069
+782051 WARN  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782051 WARN  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782051 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+782052 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+782058 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+782058 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782058 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782059 WARN  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782059 WARN  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782059 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+782060 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+782060 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+782061 WARN  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782061 WARN  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782061 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782061 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782061 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+782062 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+782062 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+782062 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782062 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782179 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testLeakChildWatcher
+782180 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+782280 INFO  (TEST-OverseerTaskQueueTest.testLeakChildWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+782280 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+782381 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+782482 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	2	/solr/distqueue/test
+
+782516 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testLocallyOffer
+782530 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+782530 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+782531 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+782539 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+782631 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 34219
+782631 WARN  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782631 WARN  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782632 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+782632 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+782638 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+782638 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782638 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782639 WARN  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782639 WARN  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782639 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+782640 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+782640 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+782640 WARN  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782640 WARN  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+782641 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+782641 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782641 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782641 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+782642 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+782642 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782642 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+782876 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testLocallyOffer
+782876 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+782976 INFO  (TEST-OverseerTaskQueueTest.testLocallyOffer-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+782976 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+783077 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+783178 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	173	/solr/distqueue/test
+
+783206 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDistributedQueueCache
+783221 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+783221 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+783221 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+783229 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+783321 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 45283
+783322 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+783322 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+783322 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+783323 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+783328 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+783329 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+783329 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+783329 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+783329 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+783330 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+783330 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+783331 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+783331 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+783331 WARN  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+783331 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+783331 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+783331 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+783332 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+783333 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+783333 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+783333 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+783340 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDistributedQueueCache
+783340 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+783441 INFO  (TEST-OverseerTaskQueueTest.testDistributedQueueCache-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+783441 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+783542 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+783642 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	2	/solr/distqueue/test
+
+783669 INFO  (SUITE-OverseerTaskQueueTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-88 after muting 0 log messages
+]]></system-err>
+</testsuite>

@@ -1,0 +1,691 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.api.SplitCoreAPITest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:25:12.827Z" hostname="localhost" time="4.996">
+  <properties/>
+  <testcase name="testAsyncSplitReturnsRequestId" classname="org.apache.solr.handler.admin.api.SplitCoreAPITest" time="1.461"/>
+  <testcase name="testGetRangesWithAsyncDoesNotEnqueueTask" classname="org.apache.solr.handler.admin.api.SplitCoreAPITest" time="0.007"/>
+  <testcase name="testV1SplitResponseKeepsLegacyTiming" classname="org.apache.solr.handler.admin.api.SplitCoreAPITest" time="1.412"/>
+  <testcase name="testV1UnknownCoreKeepsLegacyStatus" classname="org.apache.solr.handler.admin.api.SplitCoreAPITest" time="0.006"/>
+  <testcase name="testSplitWithNoTargetCoreOrPathReturnsError" classname="org.apache.solr.handler.admin.api.SplitCoreAPITest" time="0.005"/>
+  <testcase name="testUnknownCoreReturnsNotFound" classname="org.apache.solr.handler.admin.api.SplitCoreAPITest" time="0.007"/>
+  <testcase name="testSplitIntoTargetCores" classname="org.apache.solr.handler.admin.api.SplitCoreAPITest" time="1.327"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2119910 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2119919 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2119919 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2119919 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2119920 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2119920 WARN  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@7143525b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@166a3388{STOPPED}}. May not be supported in future releases.
+2119921 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2119921 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@7143525b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@166a3388{STARTED}}
+2119921 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=45753}
+2119921 ERROR (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2119921 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2119921 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2119921 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+2119921 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2119921 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:25:12.850800572Z
+2119921 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001 (source: servlet config: solr.solr.home)
+2119924 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+2119924 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+2119931 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2120342 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Allowing use of paths: [/workspace/gates/solrj-r6-complete-clone/solr/server/solr]
+2120355 WARN  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2120361 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001
+2120411 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@7143525b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@166a3388{STARTED}}
+2120412 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@12b58b73{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:45753}
+2120412 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Started oejs.Server@1fc6b6ab{STARTING}[12.1.14,sto=0] @492ms
+2120412 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.SolrJettyTestRule Jetty Assigned Port#45753
+2120433 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2120472 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2120472 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2120472 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/collection1/data/]
+2120605 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2120605 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2120605 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2120641 WARN  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2120642 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2120642 INFO  (searcherExecutor-26163-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2120643 INFO  (searcherExecutor-26163-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2120702 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2120757 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2120757 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source] o.a.s.c.CoreContainer Creating SolrCore 'async-split-source' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2120758 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/async-split-source], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/async-split-source/data/]
+2120854 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2120854 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2120854 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2120884 WARN  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2120885 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2120885 INFO  (searcherExecutor-26169-thread-1-processing-async-split-source) [ x:async-split-source] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2120886 INFO  (searcherExecutor-26169-thread-1-processing-async-split-source) [ x:async-split-source] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2120923 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-1] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2120961 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-1] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2120961 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-1] o.a.s.c.CoreContainer Creating SolrCore 'async-split-source-target-1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2120961 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/async-split-source-target-1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/async-split-source-target-1/data/]
+2121059 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2121059 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-1] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2121059 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-1] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2121095 WARN  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2121095 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2121095 INFO  (searcherExecutor-26175-thread-1-processing-async-split-source-target-1) [ x:async-split-source-target-1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2121096 INFO  (searcherExecutor-26175-thread-1-processing-async-split-source-target-1) [ x:async-split-source-target-1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2121134 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-2] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2121177 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-2] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2121177 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-2] o.a.s.c.CoreContainer Creating SolrCore 'async-split-source-target-2' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2121177 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-2] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/async-split-source-target-2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/async-split-source-target-2/data/]
+2121264 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-2] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2121264 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-2] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2121264 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-2] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2121293 WARN  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-2] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2121294 INFO  (TEST-SplitCoreAPITest.testAsyncSplitReturnsRequestId-seed#[9C9BD6666393E856]) [ x:async-split-source-target-2] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2121294 INFO  (searcherExecutor-26181-thread-1-processing-async-split-source-target-2) [ x:async-split-source-target-2] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2121295 INFO  (searcherExecutor-26181-thread-1-processing-async-split-source-target-2) [ x:async-split-source-target-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2121338 INFO  (qtp982607799-40547-null-26206) [ x:async-split-source t:null-26206] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[1 (1884973395334922240), 2 (1884973395363233792), 3 (1884973395363233793)]} 0 27
+2121572 INFO  (searcherExecutor-26169-thread-1-processing-async-split-source null-26207) [ x:async-split-source t:null-26207] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2121575 INFO  (qtp982607799-40548-null-26207) [ x:async-split-source t:null-26207] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 236
+2121581 INFO  (parallelCoreAdminAPIExpensiveExecutor-26160-thread-1-processing-async-split-source null-26208 split-request-3502740560371996894 split) [ x:async-split-source t:null-26208] o.a.s.h.a.a.SplitCoreAPI Invoked split action for core: async-split-source
+2121582 INFO  (qtp982607799-40549-null-26208) [ x:async-split-source t:null-26208] o.a.s.c.S.Request method=POST path= query-params={wt=json} entity={  "targetCore":[    "async-split-source-target-1",    "async-split-source-target-2"],  "async":"split-request-3502740560371996894"} status=0 QTime=4
+2121582 INFO  (parallelCoreAdminAPIExpensiveExecutor-26160-thread-1-processing-async-split-source null-26208 split-request-3502740560371996894 split) [ x:async-split-source t:null-26208] o.a.s.u.SolrIndexSplitter SolrIndexSplitter: partitions=2 segments=1
+2121582 INFO  (parallelCoreAdminAPIExpensiveExecutor-26160-thread-1-processing-async-split-source null-26208 split-request-3502740560371996894 split) [ x:async-split-source t:null-26208] o.a.s.u.SolrIndexSplitter SolrIndexSplitter:partition=0,partitionCount=2
+2121582 INFO  (parallelCoreAdminAPIExpensiveExecutor-26160-thread-1-processing-async-split-source null-26208 split-request-3502740560371996894 split) [ x:async-split-source t:null-26208] o.a.s.u.SolrIndexSplitter SolrIndexSplitter: partition # 0 partitionCount=2  segment #=0 segmentCount=1
+2121586 INFO  (qtp982607799-40550-null-26209) [ t:null-26209] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2121804 INFO  (parallelCoreAdminAPIExpensiveExecutor-26160-thread-1-processing-async-split-source null-26208 split-request-3502740560371996894 split) [ x:async-split-source t:null-26208] o.a.s.u.SolrIndexSplitter SolrIndexSplitter:partition=1,partitionCount=2
+2121804 INFO  (parallelCoreAdminAPIExpensiveExecutor-26160-thread-1-processing-async-split-source null-26208 split-request-3502740560371996894 split) [ x:async-split-source t:null-26208] o.a.s.u.SolrIndexSplitter SolrIndexSplitter: partition # 1 partitionCount=2  segment #=0 segmentCount=1
+2121839 INFO  (qtp982607799-40545-null-26210) [ t:null-26210] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2122091 INFO  (qtp982607799-40546-null-26211) [ t:null-26211] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2122109 INFO  (searcherExecutor-26175-thread-1-processing-async-split-source-target-1 null-26212) [ x:async-split-source-target-1 t:null-26212] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2122109 INFO  (qtp982607799-40547-null-26212) [ x:async-split-source-target-1 t:null-26212] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 17
+2122111 INFO  (qtp982607799-40548-null-26213) [ x:async-split-source-target-1 t:null-26213] o.a.s.c.S.Request path=/select params={q=*:*&rows=0&wt=javabin} hits=2 status=0 QTime=0
+2122128 INFO  (searcherExecutor-26181-thread-1-processing-async-split-source-target-2 null-26214) [ x:async-split-source-target-2 t:null-26214] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2122128 INFO  (qtp982607799-40549-null-26214) [ x:async-split-source-target-2 t:null-26214] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 16
+2122129 INFO  (qtp982607799-40550-null-26215) [ x:async-split-source-target-2 t:null-26215] o.a.s.c.S.Request path=/select params={q=*:*&rows=0&wt=javabin} hits=1 status=0 QTime=0
+2122134 ERROR (qtp982607799-40545-null-26216) [ t:null-26216] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Shard splitByPrefix requires SolrCloud mode.
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.handleGetRanges(SplitCoreAPI.java:321)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.splitCore(SplitCoreAPI.java:104)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.executeCoreRequest(V2HttpCall.java:449)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2122135 INFO  (qtp982607799-40545-null-26216) [ t:null-26216] o.a.s.c.S.Request method=POST path= query-params={wt=json} entity={  "getRanges":true,  "async":"split-ranges--4165003691749812150"} status=400 QTime=1
+2122136 INFO  (qtp982607799-40546-null-26217) [ t:null-26217] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2122164 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2122198 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2122198 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source] o.a.s.c.CoreContainer Creating SolrCore 'legacy-split-source' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2122198 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/legacy-split-source], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/legacy-split-source/data/]
+2122286 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2122287 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2122287 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2122316 WARN  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2122317 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2122317 INFO  (searcherExecutor-26188-thread-1-processing-legacy-split-source) [ x:legacy-split-source] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2122318 INFO  (searcherExecutor-26188-thread-1-processing-legacy-split-source) [ x:legacy-split-source] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2122360 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-1] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2122400 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-1] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2122400 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-1] o.a.s.c.CoreContainer Creating SolrCore 'legacy-split-source-target-1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2122400 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/legacy-split-source-target-1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/legacy-split-source-target-1/data/]
+2122484 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2122484 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-1] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2122484 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-1] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2122522 WARN  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2122522 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2122522 INFO  (searcherExecutor-26194-thread-1-processing-legacy-split-source-target-1) [ x:legacy-split-source-target-1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2122523 INFO  (searcherExecutor-26194-thread-1-processing-legacy-split-source-target-1) [ x:legacy-split-source-target-1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2122567 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-2] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2122599 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-2] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2122599 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-2] o.a.s.c.CoreContainer Creating SolrCore 'legacy-split-source-target-2' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2122599 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-2] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/legacy-split-source-target-2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/legacy-split-source-target-2/data/]
+2122713 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-2] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2122713 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-2] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2122713 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-2] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2122748 WARN  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-2] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2122748 INFO  (TEST-SplitCoreAPITest.testV1SplitResponseKeepsLegacyTiming-seed#[9C9BD6666393E856]) [ x:legacy-split-source-target-2] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2122748 INFO  (searcherExecutor-26200-thread-1-processing-legacy-split-source-target-2) [ x:legacy-split-source-target-2] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2122749 INFO  (searcherExecutor-26200-thread-1-processing-legacy-split-source-target-2) [ x:legacy-split-source-target-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2122792 INFO  (qtp982607799-40547-null-26218) [ x:legacy-split-source t:null-26218] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[1 (1884973396857454592), 2 (1884973396886814720), 3 (1884973396886814721)]} 0 29
+2123046 INFO  (searcherExecutor-26188-thread-1-processing-legacy-split-source null-26219) [ x:legacy-split-source t:null-26219] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2123049 INFO  (qtp982607799-40548-null-26219) [ x:legacy-split-source t:null-26219] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 256
+2123051 INFO  (qtp982607799-40549-null-26220) [ x:legacy-split-source t:null-26220] o.a.s.h.a.a.SplitCoreAPI Invoked split action for core: legacy-split-source
+2123051 INFO  (qtp982607799-40549-null-26220) [ x:legacy-split-source t:null-26220] o.a.s.u.SolrIndexSplitter SolrIndexSplitter: partitions=2 segments=1
+2123051 INFO  (qtp982607799-40549-null-26220) [ x:legacy-split-source t:null-26220] o.a.s.u.SolrIndexSplitter SolrIndexSplitter:partition=0,partitionCount=2
+2123051 INFO  (qtp982607799-40549-null-26220) [ x:legacy-split-source t:null-26220] o.a.s.u.SolrIndexSplitter SolrIndexSplitter: partition # 0 partitionCount=2  segment #=0 segmentCount=1
+2123291 INFO  (qtp982607799-40549-null-26220) [ x:legacy-split-source t:null-26220] o.a.s.u.SolrIndexSplitter SolrIndexSplitter:partition=1,partitionCount=2
+2123291 INFO  (qtp982607799-40549-null-26220) [ x:legacy-split-source t:null-26220] o.a.s.u.SolrIndexSplitter SolrIndexSplitter: partition # 1 partitionCount=2  segment #=0 segmentCount=1
+2123504 INFO  (qtp982607799-40549-null-26220) [ t:null-26220] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=legacy-split-source&action=SPLIT&targetCore=legacy-split-source-target-1&targetCore=legacy-split-source-target-2&wt=javabin} status=0 QTime=454
+2123524 INFO  (searcherExecutor-26194-thread-1-processing-legacy-split-source-target-1 null-26221) [ x:legacy-split-source-target-1 t:null-26221] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2123524 INFO  (qtp982607799-40550-null-26221) [ x:legacy-split-source-target-1 t:null-26221] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 19
+2123526 INFO  (qtp982607799-40545-null-26222) [ x:legacy-split-source-target-1 t:null-26222] o.a.s.c.S.Request path=/select params={q=*:*&rows=0&wt=javabin} hits=2 status=0 QTime=0
+2123547 INFO  (searcherExecutor-26200-thread-1-processing-legacy-split-source-target-2 null-26223) [ x:legacy-split-source-target-2 t:null-26223] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2123547 INFO  (qtp982607799-40546-null-26223) [ x:legacy-split-source-target-2 t:null-26223] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 20
+2123548 INFO  (qtp982607799-40547-null-26224) [ x:legacy-split-source-target-2 t:null-26224] o.a.s.c.S.Request path=/select params={q=*:*&rows=0&wt=javabin} hits=1 status=0 QTime=0
+2123552 INFO  (qtp982607799-40548-null-26225) [ x:missing-source t:null-26225] o.a.s.h.a.a.SplitCoreAPI Invoked split action for core: missing-source
+2123552 ERROR (qtp982607799-40548-null-26225) [ x:missing-source t:null-26225] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: Unknown core missing-source
+	at org.apache.solr.handler.admin.SplitOp.execute(SplitOp.java:78)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:286)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.handler.admin.api.SplitCoreAPI$CoreNotFoundException: Unknown core missing-source
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.getCoreOrThrow(SplitCoreAPI.java:299)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.doSplit(SplitCoreAPI.java:177)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.lambda$splitCore$0(SplitCoreAPI.java:116)
+	at org.apache.solr.handler.admin.api.CoreAdminAPIBase.handlePotentiallyAsynchronousTask(CoreAdminAPIBase.java:95)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.splitCore(SplitCoreAPI.java:109)
+	at org.apache.solr.handler.admin.SplitOp.execute(SplitOp.java:69)
+	... 47 more
+2123553 INFO  (qtp982607799-40548-null-26225) [ x:missing-source t:null-26225] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=missing-source&getRanges=false&action=SPLIT&targetCore=collection1&wt=javabin} status=500 QTime=0
+2123553 ERROR (qtp982607799-40548-null-26225) [ x:missing-source t:null-26225] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: Unknown core missing-source
+	at org.apache.solr.handler.admin.SplitOp.execute(SplitOp.java:78)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:286)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.handler.admin.api.SplitCoreAPI$CoreNotFoundException: Unknown core missing-source
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.getCoreOrThrow(SplitCoreAPI.java:299)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.doSplit(SplitCoreAPI.java:177)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.lambda$splitCore$0(SplitCoreAPI.java:116)
+	at org.apache.solr.handler.admin.api.CoreAdminAPIBase.handlePotentiallyAsynchronousTask(CoreAdminAPIBase.java:95)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.splitCore(SplitCoreAPI.java:109)
+	at org.apache.solr.handler.admin.SplitOp.execute(SplitOp.java:69)
+	... 47 more
+2123554 ERROR (qtp982607799-40549-null-26226) [ x:missing-source t:null-26226] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Unknown core missing-source
+	at org.apache.solr.handler.admin.SplitOp.execute(SplitOp.java:78)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:286)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.handler.admin.api.SplitCoreAPI$CoreNotFoundException: Unknown core missing-source
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.getCoreOrThrow(SplitCoreAPI.java:299)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.handleGetRanges(SplitCoreAPI.java:316)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.splitCore(SplitCoreAPI.java:104)
+	at org.apache.solr.handler.admin.SplitOp.execute(SplitOp.java:69)
+	... 47 more
+2123554 INFO  (qtp982607799-40549-null-26226) [ x:missing-source t:null-26226] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=missing-source&getRanges=true&action=SPLIT&targetCore=collection1&wt=javabin} status=400 QTime=0
+2123559 ERROR (qtp982607799-40550-null-26227) [ x:collection1 t:null-26227] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Either path or targetCore param must be specified
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.doSplit(SplitCoreAPI.java:163)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.lambda$splitCore$0(SplitCoreAPI.java:116)
+	at org.apache.solr.handler.admin.api.CoreAdminAPIBase.handlePotentiallyAsynchronousTask(CoreAdminAPIBase.java:95)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.splitCore(SplitCoreAPI.java:109)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.executeCoreRequest(V2HttpCall.java:449)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2123560 INFO  (qtp982607799-40550-null-26227) [ x:collection1 t:null-26227] o.a.s.c.S.Request method=POST path= query-params={wt=json} entity={} status=400 QTime=1
+2123564 INFO  (qtp982607799-40545-null-26228) [ x:missing-source t:null-26228] o.a.s.h.a.a.SplitCoreAPI Invoked split action for core: missing-source
+2123564 ERROR (qtp982607799-40545-null-26228) [ x:missing-source t:null-26228] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.handler.admin.api.SplitCoreAPI$CoreNotFoundException: Unknown core missing-source
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.getCoreOrThrow(SplitCoreAPI.java:299)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.doSplit(SplitCoreAPI.java:177)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.lambda$splitCore$0(SplitCoreAPI.java:116)
+	at org.apache.solr.handler.admin.api.CoreAdminAPIBase.handlePotentiallyAsynchronousTask(CoreAdminAPIBase.java:95)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.splitCore(SplitCoreAPI.java:109)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2123565 INFO  (qtp982607799-40545-null-26228) [ x:missing-source t:null-26228] o.a.s.s.HttpSolrCall method=POST path= query-params={wt=json} entity={  "targetCore":["collection1"],  "getRanges":false} status=404 QTime=1
+2123566 ERROR (qtp982607799-40546-null-26229) [ t:null-26229] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.handler.admin.api.SplitCoreAPI$CoreNotFoundException: Unknown core missing-source
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.getCoreOrThrow(SplitCoreAPI.java:299)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.handleGetRanges(SplitCoreAPI.java:316)
+	at org.apache.solr.handler.admin.api.SplitCoreAPI.splitCore(SplitCoreAPI.java:104)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2123567 INFO  (qtp982607799-40546-null-26229) [ t:null-26229] o.a.s.s.HttpSolrCall method=POST path= query-params={wt=json} entity={  "targetCore":["collection1"],  "getRanges":true} status=404 QTime=1
+2123601 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2123633 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2123633 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source] o.a.s.c.CoreContainer Creating SolrCore 'split-source' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2123633 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/split-source], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/split-source/data/]
+2123722 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2123722 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2123722 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2123756 WARN  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2123757 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2123757 INFO  (searcherExecutor-26206-thread-1-processing-split-source) [ x:split-source] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2123758 INFO  (searcherExecutor-26206-thread-1-processing-split-source) [ x:split-source] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2123799 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-1] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2123831 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-1] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2123831 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-1] o.a.s.c.CoreContainer Creating SolrCore 'split-source-target-1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2123831 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/split-source-target-1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/split-source-target-1/data/]
+2123915 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2123915 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-1] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2123915 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-1] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2123944 WARN  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2123945 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2123945 INFO  (searcherExecutor-26212-thread-1-processing-split-source-target-1) [ x:split-source-target-1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2123945 INFO  (searcherExecutor-26212-thread-1-processing-split-source-target-1) [ x:split-source-target-1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2123981 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-2] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2124013 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-2] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2124013 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-2] o.a.s.c.CoreContainer Creating SolrCore 'split-source-target-2' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2124013 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-2] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/split-source-target-2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.SplitCoreAPITest_9C9BD6666393E856-001/tempDir-001/split-source-target-2/data/]
+2124100 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-2] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2124100 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-2] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2124100 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-2] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2124133 WARN  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-2] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2124133 INFO  (TEST-SplitCoreAPITest.testSplitIntoTargetCores-seed#[9C9BD6666393E856]) [ x:split-source-target-2] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2124134 INFO  (searcherExecutor-26218-thread-1-processing-split-source-target-2) [ x:split-source-target-2] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2124134 INFO  (searcherExecutor-26218-thread-1-processing-split-source-target-2) [ x:split-source-target-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2124192 INFO  (qtp982607799-40547-null-26230) [ x:split-source t:null-26230] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[1 (1884973398311829504), 2 (1884973398355869696), 3 (1884973398355869697)]} 0 42
+2124428 INFO  (searcherExecutor-26206-thread-1-processing-split-source null-26231) [ x:split-source t:null-26231] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2124431 INFO  (qtp982607799-40548-null-26231) [ x:split-source t:null-26231] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 238
+2124433 INFO  (qtp982607799-40549-null-26232) [ x:split-source t:null-26232] o.a.s.h.a.a.SplitCoreAPI Invoked split action for core: split-source
+2124434 INFO  (qtp982607799-40549-null-26232) [ x:split-source t:null-26232] o.a.s.u.SolrIndexSplitter SolrIndexSplitter: partitions=2 segments=1
+2124434 INFO  (qtp982607799-40549-null-26232) [ x:split-source t:null-26232] o.a.s.u.SolrIndexSplitter SolrIndexSplitter:partition=0,partitionCount=2
+2124434 INFO  (qtp982607799-40549-null-26232) [ x:split-source t:null-26232] o.a.s.u.SolrIndexSplitter SolrIndexSplitter: partition # 0 partitionCount=2  segment #=0 segmentCount=1
+2124638 INFO  (qtp982607799-40549-null-26232) [ x:split-source t:null-26232] o.a.s.u.SolrIndexSplitter SolrIndexSplitter:partition=1,partitionCount=2
+2124638 INFO  (qtp982607799-40549-null-26232) [ x:split-source t:null-26232] o.a.s.u.SolrIndexSplitter SolrIndexSplitter: partition # 1 partitionCount=2  segment #=0 segmentCount=1
+2124845 INFO  (qtp982607799-40549-null-26232) [ t:null-26232] o.a.s.c.S.Request method=POST path= query-params={wt=json} entity={  "targetCore":[    "split-source-target-1",    "split-source-target-2"]} status=0 QTime=412
+2124870 INFO  (searcherExecutor-26212-thread-1-processing-split-source-target-1 null-26233) [ x:split-source-target-1 t:null-26233] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2124870 INFO  (qtp982607799-40550-null-26233) [ x:split-source-target-1 t:null-26233] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 23
+2124872 INFO  (qtp982607799-40545-null-26234) [ x:split-source-target-1 t:null-26234] o.a.s.c.S.Request path=/select params={q=*:*&rows=0&wt=javabin} hits=2 status=0 QTime=0
+2124893 INFO  (searcherExecutor-26218-thread-1-processing-split-source-target-2 null-26235) [ x:split-source-target-2 t:null-26235] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2124893 INFO  (qtp982607799-40546-null-26235) [ x:split-source-target-2 t:null-26235] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 20
+2124894 INFO  (qtp982607799-40547-null-26236) [ x:split-source-target-2 t:null-26236] o.a.s.c.S.Request path=/select params={q=*:*&rows=0&wt=javabin} hits=1 status=0 QTime=0
+2124896 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Stopped oejs.Server@1fc6b6ab{STOPPING}[12.1.14,sto=0]
+2124896 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@12b58b73{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2124896 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1832335566
+2124896 INFO  (coreCloseExecutor-26224-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@376dc0f0 collection1
+2124896 INFO  (coreCloseExecutor-26224-thread-2) [ x:async-split-source] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@311d10ff async-split-source
+2124896 INFO  (coreCloseExecutor-26224-thread-3) [ x:async-split-source-target-1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5b622e29 async-split-source-target-1
+2124896 INFO  (coreCloseExecutor-26224-thread-4) [ x:async-split-source-target-2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@bb15497 async-split-source-target-2
+2124896 INFO  (coreCloseExecutor-26224-thread-2) [ x:async-split-source] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2124896 INFO  (coreCloseExecutor-26224-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2124897 INFO  (coreCloseExecutor-26224-thread-3) [ x:async-split-source-target-1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2124897 INFO  (coreCloseExecutor-26224-thread-5) [ x:legacy-split-source] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1ea97a3c legacy-split-source
+2124897 INFO  (coreCloseExecutor-26224-thread-4) [ x:async-split-source-target-2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2124897 INFO  (coreCloseExecutor-26224-thread-5) [ x:legacy-split-source] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2124897 INFO  (coreCloseExecutor-26224-thread-6) [ x:legacy-split-source-target-1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@754831a2 legacy-split-source-target-1
+2124897 INFO  (coreCloseExecutor-26224-thread-7) [ x:legacy-split-source-target-2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@353b8afc legacy-split-source-target-2
+2124897 INFO  (coreCloseExecutor-26224-thread-6) [ x:legacy-split-source-target-1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2124897 INFO  (coreCloseExecutor-26224-thread-8) [ x:split-source] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7bf2429b split-source
+2124897 INFO  (coreCloseExecutor-26224-thread-7) [ x:legacy-split-source-target-2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2124897 INFO  (coreCloseExecutor-26224-thread-9) [ x:split-source-target-1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7188edde split-source-target-1
+2124897 INFO  (coreCloseExecutor-26224-thread-8) [ x:split-source] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2124897 INFO  (coreCloseExecutor-26224-thread-9) [ x:split-source-target-1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2124898 INFO  (coreCloseExecutor-26224-thread-10) [ x:split-source-target-2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@49439a92 split-source-target-2
+2124898 INFO  (coreCloseExecutor-26224-thread-10) [ x:split-source-target-2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+dic 18, 2026 9:25:17 PM io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+AVVERTENZA: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2124998 INFO  (SUITE-SplitCoreAPITest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@7143525b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@166a3388{STOPPED}}
+]]></system-err>
+</testsuite>

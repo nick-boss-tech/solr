@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.client.solrj.io.SolrClientCacheTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:15:04.431Z" hostname="localhost" time="3.558">
+  <properties/>
+  <testcase name="testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs" classname="org.apache.solr.client.solrj.io.SolrClientCacheTest" time="0.125"/>
+  <testcase name="testCloudClientCanConnectUsingHttpWithoutZooKeeperAccess" classname="org.apache.solr.client.solrj.io.SolrClientCacheTest" time="0.171"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 19, 2026 4:15:05 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+1841 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1854 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+1869 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-tmp/org.apache.solr.client.solrj.io.SolrClientCacheTest_9C9BD6666393E856-001/data-dir-1-001
+1878 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+1905 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+1952 WARN  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+1953 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+1997 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-tmp/org.apache.solr.client.solrj.io.SolrClientCacheTest_9C9BD6666393E856-001/tempDir-001
+2000 WARN  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer TEST_PATH() does not exist - solrj test?
+2001 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+2046 WARN  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer ZkTestServer requires the 'stat' command, temporarily manipulating your whitelist
+2048 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+2048 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+2102 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+2147 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 33479
+2452 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsInjector: org.apache.solr.common.cloud.VMParamsZkCredentialsInjector
+2453 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsProvider: org.apache.solr.common.cloud.DigestZkCredentialsProvider
+2453 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkACLProvider: org.apache.solr.common.cloud.DigestZkACLProvider
+2502 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+2526 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2549 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2562 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2569 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2569 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2575 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+2580 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsInjector: org.apache.solr.common.cloud.VMParamsZkCredentialsInjector
+2581 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsProvider: org.apache.solr.common.cloud.DigestZkCredentialsProvider
+2581 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkACLProvider: org.apache.solr.common.cloud.DigestZkACLProvider
+2581 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+2581 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2583 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2584 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2585 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsInjector: org.apache.solr.common.cloud.VMParamsZkCredentialsInjector
+2585 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsProvider: org.apache.solr.common.cloud.DigestZkCredentialsProvider
+2585 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkACLProvider: org.apache.solr.common.cloud.DigestZkACLProvider
+2585 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+2585 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2586 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2587 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2587 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2589 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2589 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2590 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2590 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+2592 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2836 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2836 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2839 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2844 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2846 WARN  (jetty-launcher-8-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@6065b7c0{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@596d7866{STOPPED}}. May not be supported in future releases.
+2850 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-cwd/
+2857 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@6065b7c0{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@596d7866{STARTED}}
+2859 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=33741, zkHost=127.0.0.1:33479/solr}
+2860 ERROR (jetty-launcher-8-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2861 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2865 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0-SNAPSHOT 93ae9643f4f062adf2bb50558c0016d252f44f38 [snapshot build, details omitted]
+2865 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2866 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2866 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T04:15:06.272151406Z
+2910 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-tmp/org.apache.solr.client.solrj.io.SolrClientCacheTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+2926 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsInjector: org.apache.solr.common.cloud.VMParamsZkCredentialsInjector
+2927 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsProvider: org.apache.solr.common.cloud.DigestZkCredentialsProvider
+2927 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using ZkACLProvider: org.apache.solr.common.cloud.DigestZkACLProvider
+2928 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+2928 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2929 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2931 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2932 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2932 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2933 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3034 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-tmp/org.apache.solr.client.solrj.io.SolrClientCacheTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+3058 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+3173 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3494 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:33479/solr
+3503 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsInjector: org.apache.solr.common.cloud.VMParamsZkCredentialsInjector
+3503 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsProvider: org.apache.solr.common.cloud.DigestZkCredentialsProvider
+3503 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using ZkACLProvider: org.apache.solr.common.cloud.DigestZkACLProvider
+3503 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+3503 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3504 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3506 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3507 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3508 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3508 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3612 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+3612 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+3613 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3614 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3615 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3616 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3621 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+3648 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+3667 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+3676 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:33741_solr
+3678 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.a.s.c.Overseer Overseer (id=72058179049553925-127.0.0.1:33741_solr-n_0000000000) starting
+3709 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:33741_solr
+3709 INFO  (OverseerStateUpdate-72058179049553925-127.0.0.1:33741_solr-n_0000000000) [n:127.0.0.1:33741_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:33741_solr
+3717 INFO  (zkCallback-24-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+3743 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3835 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-tmp/org.apache.solr.client.solrj.io.SolrClientCacheTest_9C9BD6666393E856-001/tempDir-001/node1
+4255 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@6065b7c0{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@596d7866{STARTED}}
+4257 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@48b22232{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:33741}
+4257 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:33741_solr] o.e.j.s.Server Started oejs.Server@120d55aa{STARTING}[12.1.14,sto=0] @1420ms
+4263 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+4264 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:33741_solr
+4264 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsInjector: org.apache.solr.common.cloud.VMParamsZkCredentialsInjector
+4264 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkCredentialsProvider: org.apache.solr.common.cloud.DigestZkCredentialsProvider
+4264 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using ZkACLProvider: org.apache.solr.common.cloud.DigestZkACLProvider
+4264 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+4265 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4266 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4267 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4267 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4268 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4268 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+4270 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:33479/solr ready
+4275 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.VMParamsZkCredentialsInjector Using zkCredentials: digestAllUsername: admin-user, digestReadonlyUsername: read-user
+4293 INFO  (TEST-SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs
+4298 INFO  (TEST-SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using ZkACLProvider: org.apache.solr.common.cloud.DigestZkACLProvider
+4299 INFO  (TEST-SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4300 INFO  (TEST-SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4301 INFO  (TEST-SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4302 INFO  (TEST-SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4302 INFO  (TEST-SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4302 ERROR (TEST-SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Ensure path threw exception
+org.apache.zookeeper.KeeperException$NoAuthException: KeeperErrorCode = NoAuth for /solr
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:119)
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:53)
+	at org.apache.zookeeper.ZooKeeper.exists(ZooKeeper.java:1867)
+	at org.apache.zookeeper.ZooKeeper.exists(ZooKeeper.java:1891)
+	at org.apache.curator.utils.ZKPaths.mkdirs(ZKPaths.java:299)
+	at org.apache.curator.framework.imps.NamespaceImpl$1.call(NamespaceImpl.java:71)
+	at org.apache.curator.RetryLoop.callWithRetry(RetryLoop.java:88)
+	at org.apache.curator.framework.imps.NamespaceImpl.fixForNamespace(NamespaceImpl.java:68)
+	at org.apache.curator.framework.imps.CuratorFrameworkBase.fixForNamespace(CuratorFrameworkBase.java:92)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl.forPath(GetDataBuilderImpl.java:281)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl.forPath(GetDataBuilderImpl.java:36)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$getData$5(SolrZkClient.java:403)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.getData(SolrZkClient.java:396)
+	at org.apache.solr.common.cloud.ZkStateReader.loadClusterProperties(ZkStateReader.java:1182)
+	at org.apache.solr.common.cloud.ZkStateReader.createClusterStateWatchersAndUpdate(ZkStateReader.java:576)
+	at org.apache.solr.client.solrj.impl.ZkClientClusterStateProvider.getZkStateReader(ZkClientClusterStateProvider.java:188)
+	at org.apache.solr.client.solrj.impl.ZkClientClusterStateProvider.getLiveNodes(ZkClientClusterStateProvider.java:118)
+	at org.apache.solr.client.solrj.io.SolrClientCache.newCloudSolrClient(SolrClientCache.java:103)
+	at java.base/java.util.HashMap.computeIfAbsent(HashMap.java:1228)
+	at org.apache.solr.client.solrj.io.SolrClientCache.getCloudSolrClient(SolrClientCache.java:95)
+	at org.apache.solr.client.solrj.io.SolrClientCacheTest.lambda$testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs$0(SolrClientCacheTest.java:76)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.client.solrj.io.SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs(SolrClientCacheTest.java:73)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+4304 ERROR (TEST-SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Ensure path threw exception
+org.apache.zookeeper.KeeperException$NoAuthException: KeeperErrorCode = NoAuth for /solr
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:119)
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:53)
+	at org.apache.zookeeper.ZooKeeper.exists(ZooKeeper.java:1867)
+	at org.apache.zookeeper.ZooKeeper.exists(ZooKeeper.java:1891)
+	at org.apache.curator.utils.ZKPaths.mkdirs(ZKPaths.java:299)
+	at org.apache.curator.framework.imps.NamespaceImpl$1.call(NamespaceImpl.java:71)
+	at org.apache.curator.RetryLoop.callWithRetry(RetryLoop.java:88)
+	at org.apache.curator.framework.imps.NamespaceImpl.fixForNamespace(NamespaceImpl.java:68)
+	at org.apache.curator.framework.imps.CuratorFrameworkBase.fixForNamespace(CuratorFrameworkBase.java:92)
+	at org.apache.curator.framework.imps.ExistsBuilderImpl.forPath(ExistsBuilderImpl.java:183)
+	at org.apache.curator.framework.imps.ExistsBuilderImpl.forPath(ExistsBuilderImpl.java:35)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$exists$1(SolrZkClient.java:356)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.exists(SolrZkClient.java:354)
+	at org.apache.solr.common.cloud.ZkStateReader.loadClusterProperties(ZkStateReader.java:1195)
+	at org.apache.solr.common.cloud.ZkStateReader.createClusterStateWatchersAndUpdate(ZkStateReader.java:576)
+	at org.apache.solr.client.solrj.impl.ZkClientClusterStateProvider.getZkStateReader(ZkClientClusterStateProvider.java:188)
+	at org.apache.solr.client.solrj.impl.ZkClientClusterStateProvider.getLiveNodes(ZkClientClusterStateProvider.java:118)
+	at org.apache.solr.client.solrj.io.SolrClientCache.newCloudSolrClient(SolrClientCache.java:103)
+	at java.base/java.util.HashMap.computeIfAbsent(HashMap.java:1228)
+	at org.apache.solr.client.solrj.io.SolrClientCache.getCloudSolrClient(SolrClientCache.java:95)
+	at org.apache.solr.client.solrj.io.SolrClientCacheTest.lambda$testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs$0(SolrClientCacheTest.java:76)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.client.solrj.io.SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs(SolrClientCacheTest.java:73)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+4306 ERROR (TEST-SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Ensure path threw exception
+org.apache.zookeeper.KeeperException$NoAuthException: KeeperErrorCode = NoAuth for /solr
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:119)
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:53)
+	at org.apache.zookeeper.ZooKeeper.exists(ZooKeeper.java:1867)
+	at org.apache.zookeeper.ZooKeeper.exists(ZooKeeper.java:1891)
+	at org.apache.curator.utils.ZKPaths.mkdirs(ZKPaths.java:299)
+	at org.apache.curator.framework.imps.NamespaceImpl$1.call(NamespaceImpl.java:71)
+	at org.apache.curator.RetryLoop.callWithRetry(RetryLoop.java:88)
+	at org.apache.curator.framework.imps.NamespaceImpl.fixForNamespace(NamespaceImpl.java:68)
+	at org.apache.curator.framework.imps.CuratorFrameworkBase.fixForNamespace(CuratorFrameworkBase.java:92)
+	at org.apache.curator.framework.imps.GetChildrenBuilderImpl.forPath(GetChildrenBuilderImpl.java:213)
+	at org.apache.curator.framework.imps.GetChildrenBuilderImpl.forPath(GetChildrenBuilderImpl.java:42)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$getChildren$3(SolrZkClient.java:373)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.getChildren(SolrZkClient.java:371)
+	at org.apache.solr.common.cloud.ZkStateReader.refreshLiveNodes(ZkStateReader.java:808)
+	at org.apache.solr.common.cloud.ZkStateReader.createClusterStateWatchersAndUpdate(ZkStateReader.java:577)
+	at org.apache.solr.client.solrj.impl.ZkClientClusterStateProvider.getZkStateReader(ZkClientClusterStateProvider.java:188)
+	at org.apache.solr.client.solrj.impl.ZkClientClusterStateProvider.getLiveNodes(ZkClientClusterStateProvider.java:118)
+	at org.apache.solr.client.solrj.io.SolrClientCache.newCloudSolrClient(SolrClientCache.java:103)
+	at java.base/java.util.HashMap.computeIfAbsent(HashMap.java:1228)
+	at org.apache.solr.client.solrj.io.SolrClientCache.getCloudSolrClient(SolrClientCache.java:95)
+	at org.apache.solr.client.solrj.io.SolrClientCacheTest.lambda$testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs$0(SolrClientCacheTest.java:76)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.client.solrj.io.SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs(SolrClientCacheTest.java:73)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+4307 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4411 INFO  (TEST-SolrClientCacheTest.testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCloudClientFailsWhenDirectZooKeeperAccessRequiresACLs
+4417 INFO  (TEST-SolrClientCacheTest.testCloudClientCanConnectUsingHttpWithoutZooKeeperAccess-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCloudClientCanConnectUsingHttpWithoutZooKeeperAccess
+4563 INFO  (qtp1755454389-50-null-1) [n:127.0.0.1:33741_solr t:null-1] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={prs=true&liveNodes=true&action=CLUSTERSTATUS&includeAll=false&wt=javabin} status=0 QTime=32
+4579 INFO  (qtp1755454389-51-null-2) [n:127.0.0.1:33741_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={prs=true&action=CLUSTERSTATUS&includeAll=true&wt=javabin} status=0 QTime=2
+4583 INFO  (TEST-SolrClientCacheTest.testCloudClientCanConnectUsingHttpWithoutZooKeeperAccess-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCloudClientCanConnectUsingHttpWithoutZooKeeperAccess
+4584 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4686 INFO  (jetty-closer-49-thread-1) [] o.e.j.s.Server Stopped oejs.Server@120d55aa{STOPPING}[12.1.14,sto=0]
+4687 INFO  (jetty-closer-49-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@48b22232{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+4688 INFO  (jetty-closer-49-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=182289914
+4689 INFO  (jetty-closer-49-thread-1) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:33741_solr
+4693 INFO  (zkCallback-24-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+4694 INFO  (jetty-closer-49-thread-1) [] o.a.s.c.ZkController Publish this node as DOWN...
+4694 INFO  (jetty-closer-49-thread-1) [] o.a.s.c.ZkController Publish node=127.0.0.1:33741_solr as DOWN
+4718 INFO  (closeThreadPool-52-thread-1) [] o.a.s.c.Overseer Overseer (id=72058179049553925-127.0.0.1:33741_solr-n_0000000000) closing
+4719 INFO  (OverseerStateUpdate-72058179049553925-127.0.0.1:33741_solr-n_0000000000) [n:127.0.0.1:33741_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:33741_solr
+4719 INFO  (closeThreadPool-52-thread-2) [] o.a.s.c.Overseer Overseer (id=72058179049553925-127.0.0.1:33741_solr-n_0000000000) closing
+4720 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4821 INFO  (jetty-closer-49-thread-1) [] o.a.s.c.Overseer Overseer (id=72058179049553925-127.0.0.1:33741_solr-n_0000000000) closing
+4822 INFO  (jetty-closer-49-thread-1) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@6065b7c0{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj-streaming/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@596d7866{STOPPED}}
+4824 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+4824 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4925 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5027 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	3	/solr/clusterprops.json
+	2	/solr/aliases.json
+
+Maximum concurrent data watches above limit:
+
+	16	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	4	/solr/live_nodes
+	2	/solr/overseer/queue
+	2	/solr/collections
+
+5061 INFO  (SUITE-SolrClientCacheTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 0 log messages
+]]></system-err>
+</testsuite>

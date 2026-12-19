@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.search.join.TestNestedDocsSort" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:46:58.910Z" hostname="localhost" time="1.226">
+  <properties/>
+  <testcase name="testEvenBraces" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.004"/>
+  <testcase name="testForgetEverything" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.004"/>
+  <testcase name="testOmitField" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.004"/>
+  <testcase name="testOmitOrder" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.003"/>
+  <testcase name="testAbsentField" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.004"/>
+  <testcase name="testCacheHits" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.021"/>
+  <testcase name="testMergeComparatorMissingValues" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.003"/>
+  <testcase name="testCursorMarkPastMissingValue" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.026"/>
+  <testcase name="testMissingValues" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.035"/>
+  <testcase name="testOmitSpaceInFrontOfOrd" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.003"/>
+  <testcase name="testEqualityUpToBlockJoin" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.004"/>
+  <testcase name="testOmitFieldWithComma" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.004"/>
+  <testcase name="testEquality" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.004"/>
+  <testcase name="testNotBjqReference" classname="org.apache.solr.search.join.TestNestedDocsSort" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[3425996 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+3425997 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+3426006 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.join.TestNestedDocsSort_9C9BD6666393E856-001/data-dir-555-001
+3426006 WARN  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=8 numCloses=8
+3426006 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1019 for ERROR logs matching regex: ignore_exception
+3426006 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+3426009 WARN  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3426009 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+3426009 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+3426017 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3426093 WARN  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3426136 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3426176 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3426176 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3426559 WARN  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3426570 INFO  (coreLoadExecutor-36663-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3426586 WARN  (coreLoadExecutor-36663-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3426629 INFO  (coreLoadExecutor-36663-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3426668 INFO  (coreLoadExecutor-36663-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3426668 INFO  (coreLoadExecutor-36663-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.join.TestNestedDocsSort_9C9BD6666393E856-001/data-dir-555-001/]
+3426669 INFO  (coreLoadExecutor-36663-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=19, maxMergedSegmentMB=22.539663314819336, floorSegmentMB=0.5739412307739258, forceMergeDeletesPctAllowed=5.497703814750228, segmentsPerTier=17.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=42.22543443701859, targetSearchConcurrency=18
+3426706 INFO  (coreLoadExecutor-36663-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3426706 INFO  (coreLoadExecutor-36663-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3426706 INFO  (coreLoadExecutor-36663-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3426718 INFO  (coreLoadExecutor-36663-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=23, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.0]
+3427040 INFO  (coreLoadExecutor-36663-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3427040 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3427045 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3427045 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3427045 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3427045 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3427049 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3427054 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3427058 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3427062 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3427066 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3427066 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3427086 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+3427089 INFO  (TEST-TestNestedDocsSort.testEvenBraces-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testEvenBraces
+3427089 INFO  (TEST-TestNestedDocsSort.testEvenBraces-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testEvenBraces
+3427093 INFO  (TEST-TestNestedDocsSort.testForgetEverything-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testForgetEverything
+3427093 ERROR (TEST-TestNestedDocsSort.testForgetEverything-seed#[9C9BD6666393E856]) [] o.a.s.s.j.ChildFieldValueSourceParser can't parse childfield() asc
+org.apache.solr.search.SyntaxError: field is omitted in childfield() asc
+	at org.apache.solr.search.join.ChildFieldValueSourceParser.parse(ChildFieldValueSourceParser.java:198)
+	at org.apache.solr.search.FunctionQParser.parseValueSource(FunctionQParser.java:497)
+	at org.apache.solr.search.FunctionQParser.parseAsValueSource(FunctionQParser.java:120)
+	at org.apache.solr.search.FunctionQParser.parseAsValueSource(FunctionQParser.java:112)
+	at org.apache.solr.search.SortSpecParsing.parseValueSource(SortSpecParsing.java:192)
+	at org.apache.solr.search.SortSpecParsing.parseSortSpecImpl(SortSpecParsing.java:114)
+	at org.apache.solr.search.SortSpecParsing.parseSortSpec(SortSpecParsing.java:58)
+	at org.apache.solr.search.join.TestNestedDocsSort.parse(TestNestedDocsSort.java:224)
+	at org.apache.solr.search.join.TestNestedDocsSort.testForgetEverything(TestNestedDocsSort.java:84)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$11.evaluate(RandomizedRunner.java:1056)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+3427093 INFO  (TEST-TestNestedDocsSort.testForgetEverything-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testForgetEverything
+3427097 INFO  (TEST-TestNestedDocsSort.testOmitField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testOmitField
+3427097 ERROR (TEST-TestNestedDocsSort.testOmitField-seed#[9C9BD6666393E856]) [] o.a.s.s.j.ChildFieldValueSourceParser can't parse childfield($q)  asc
+org.apache.solr.search.SyntaxError: childfield sort param field "{!parent which=type_s1:parent}whatever_s1:foo" can't be found in schema
+	at org.apache.solr.search.join.ChildFieldValueSourceParser.parse(ChildFieldValueSourceParser.java:203)
+	at org.apache.solr.search.FunctionQParser.parseValueSource(FunctionQParser.java:497)
+	at org.apache.solr.search.FunctionQParser.parseAsValueSource(FunctionQParser.java:120)
+	at org.apache.solr.search.FunctionQParser.parseAsValueSource(FunctionQParser.java:112)
+	at org.apache.solr.search.SortSpecParsing.parseValueSource(SortSpecParsing.java:192)
+	at org.apache.solr.search.SortSpecParsing.parseSortSpecImpl(SortSpecParsing.java:114)
+	at org.apache.solr.search.SortSpecParsing.parseSortSpec(SortSpecParsing.java:58)
+	at org.apache.solr.search.join.TestNestedDocsSort.parse(TestNestedDocsSort.java:224)
+	at org.apache.solr.search.join.TestNestedDocsSort.testOmitField(TestNestedDocsSort.java:79)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$11.evaluate(RandomizedRunner.java:1056)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+3427097 INFO  (TEST-TestNestedDocsSort.testOmitField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testOmitField
+3427100 INFO  (TEST-TestNestedDocsSort.testOmitOrder-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testOmitOrder
+3427101 INFO  (TEST-TestNestedDocsSort.testOmitOrder-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testOmitOrder
+3427104 INFO  (TEST-TestNestedDocsSort.testAbsentField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAbsentField
+3427104 ERROR (TEST-TestNestedDocsSort.testAbsentField-seed#[9C9BD6666393E856]) [] o.a.s.s.j.ChildFieldValueSourceParser can't parse childfield(NEVER_SEEN_IT,$q) asc
+org.apache.solr.search.SyntaxError: childfield sort param field "NEVER_SEEN_IT" can't be found in schema
+	at org.apache.solr.search.join.ChildFieldValueSourceParser.parse(ChildFieldValueSourceParser.java:203)
+	at org.apache.solr.search.FunctionQParser.parseValueSource(FunctionQParser.java:497)
+	at org.apache.solr.search.FunctionQParser.parseAsValueSource(FunctionQParser.java:120)
+	at org.apache.solr.search.FunctionQParser.parseAsValueSource(FunctionQParser.java:112)
+	at org.apache.solr.search.SortSpecParsing.parseValueSource(SortSpecParsing.java:192)
+	at org.apache.solr.search.SortSpecParsing.parseSortSpecImpl(SortSpecParsing.java:114)
+	at org.apache.solr.search.SortSpecParsing.parseSortSpec(SortSpecParsing.java:58)
+	at org.apache.solr.search.join.TestNestedDocsSort.parse(TestNestedDocsSort.java:224)
+	at org.apache.solr.search.join.TestNestedDocsSort.testAbsentField(TestNestedDocsSort.java:94)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$11.evaluate(RandomizedRunner.java:1056)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+3427104 INFO  (TEST-TestNestedDocsSort.testAbsentField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAbsentField
+3427108 INFO  (TEST-TestNestedDocsSort.testCacheHits-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCacheHits
+3427125 INFO  (TEST-TestNestedDocsSort.testCacheHits-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCacheHits
+3427128 INFO  (TEST-TestNestedDocsSort.testMergeComparatorMissingValues-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMergeComparatorMissingValues
+3427129 INFO  (TEST-TestNestedDocsSort.testMergeComparatorMissingValues-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMergeComparatorMissingValues
+3427132 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCursorMarkPastMissingValue
+3427132 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+3427133 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+3427140 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884974764588531712)]} 0 7
+3427142 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2 (1884974764597968896)]} 0 0
+3427142 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884974764597968897)]} 0 0
+3427143 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4 (1884974764599017472)]} 0 0
+3427147 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3427150 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+3427151 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3Dtype_s1:parent}type_s1:child&fl=id&sort=childfield(name_s1)+asc,+id+asc&rows=1&cursorMark=*&wt=xml} hits=4 status=0 QTime=0
+3427152 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3Dtype_s1:parent}type_s1:child&fl=id&sort=childfield(name_s1)+asc,+id+asc&rows=1&cursorMark=AoIhZSEx&wt=xml} hits=4 status=0 QTime=0
+3427153 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3Dtype_s1:parent}type_s1:child&fl=id&sort=childfield(name_s1)+asc,+id+asc&rows=1&cursorMark=AoIhaCE0&wt=xml} hits=4 status=0 QTime=0
+3427153 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3Dtype_s1:parent}type_s1:child&fl=id&sort=childfield(name_s1)+asc,+id+asc&rows=1&cursorMark=AoIheiEy&wt=xml} hits=4 status=0 QTime=0
+3427154 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3Dtype_s1:parent}type_s1:child&fl=id&sort=childfield(name_s1)+asc,+id+asc&rows=1&cursorMark=AoIAITM%3D&wt=xml} hits=4 status=0 QTime=0
+3427154 INFO  (TEST-TestNestedDocsSort.testCursorMarkPastMissingValue-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCursorMarkPastMissingValue
+3427157 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMissingValues
+3427158 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+3427158 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+3427165 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884974764614746112)]} 0 6
+3427165 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2 (1884974764622086144)]} 0 0
+3427166 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884974764623134720)]} 0 0
+3427177 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4 (1884974764634669056)]} 0 0
+3427182 INFO  (searcherExecutor-36665-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3427185 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+3427186 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3Dtype_s1:parent}type_s1:child&fl=id&sort=childfield(name_s1)+asc&wt=xml} hits=4 status=0 QTime=0
+3427187 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3Dtype_s1:parent}type_s1:child&fl=id&sort=childfield(name_s1)+desc&wt=xml} hits=4 status=0 QTime=0
+3427188 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3Dtype_s1:parent}type_s1:child&fl=id&sort=childfield(nullfirst)+asc&wt=xml} hits=4 status=0 QTime=0
+3427189 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!parent+which%3Dtype_s1:parent}type_s1:child&fl=id&sort=childfield(nullfirst)+desc&wt=xml} hits=4 status=0 QTime=0
+3427189 INFO  (TEST-TestNestedDocsSort.testMissingValues-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMissingValues
+3427192 INFO  (TEST-TestNestedDocsSort.testOmitSpaceInFrontOfOrd-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testOmitSpaceInFrontOfOrd
+3427193 INFO  (TEST-TestNestedDocsSort.testOmitSpaceInFrontOfOrd-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testOmitSpaceInFrontOfOrd
+3427196 INFO  (TEST-TestNestedDocsSort.testEqualityUpToBlockJoin-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testEqualityUpToBlockJoin
+3427196 INFO  (TEST-TestNestedDocsSort.testEqualityUpToBlockJoin-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testEqualityUpToBlockJoin
+3427200 INFO  (TEST-TestNestedDocsSort.testOmitFieldWithComma-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testOmitFieldWithComma
+3427200 ERROR (TEST-TestNestedDocsSort.testOmitFieldWithComma-seed#[9C9BD6666393E856]) [] o.a.s.s.j.ChildFieldValueSourceParser can't parse childfield(,$q)  asc
+org.apache.solr.search.SyntaxError: field is omitted in childfield(,$q)  asc
+	at org.apache.solr.search.join.ChildFieldValueSourceParser.parse(ChildFieldValueSourceParser.java:198)
+	at org.apache.solr.search.FunctionQParser.parseValueSource(FunctionQParser.java:497)
+	at org.apache.solr.search.FunctionQParser.parseAsValueSource(FunctionQParser.java:120)
+	at org.apache.solr.search.FunctionQParser.parseAsValueSource(FunctionQParser.java:112)
+	at org.apache.solr.search.SortSpecParsing.parseValueSource(SortSpecParsing.java:192)
+	at org.apache.solr.search.SortSpecParsing.parseSortSpecImpl(SortSpecParsing.java:114)
+	at org.apache.solr.search.SortSpecParsing.parseSortSpec(SortSpecParsing.java:58)
+	at org.apache.solr.search.join.TestNestedDocsSort.parse(TestNestedDocsSort.java:224)
+	at org.apache.solr.search.join.TestNestedDocsSort.testOmitFieldWithComma(TestNestedDocsSort.java:74)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$11.evaluate(RandomizedRunner.java:1056)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+3427200 INFO  (TEST-TestNestedDocsSort.testOmitFieldWithComma-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testOmitFieldWithComma
+3427203 INFO  (TEST-TestNestedDocsSort.testEquality-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testEquality
+3427204 INFO  (TEST-TestNestedDocsSort.testEquality-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testEquality
+3427207 INFO  (TEST-TestNestedDocsSort.testNotBjqReference-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testNotBjqReference
+3427208 ERROR (TEST-TestNestedDocsSort.testNotBjqReference-seed#[9C9BD6666393E856]) [] o.a.s.s.j.ChildFieldValueSourceParser can't parse childfield(name_s1,$notbjq) asc
+org.apache.solr.search.SyntaxError: expect a reference to block join query AllParentsAware in childfield(name_s1,$notbjq) asc
+	at org.apache.solr.search.join.ChildFieldValueSourceParser.parse(ChildFieldValueSourceParser.java:188)
+	at org.apache.solr.search.FunctionQParser.parseValueSource(FunctionQParser.java:497)
+	at org.apache.solr.search.FunctionQParser.parseAsValueSource(FunctionQParser.java:120)
+	at org.apache.solr.search.FunctionQParser.parseAsValueSource(FunctionQParser.java:112)
+	at org.apache.solr.search.SortSpecParsing.parseValueSource(SortSpecParsing.java:192)
+	at org.apache.solr.search.SortSpecParsing.parseSortSpecImpl(SortSpecParsing.java:114)
+	at org.apache.solr.search.SortSpecParsing.parseSortSpec(SortSpecParsing.java:58)
+	at org.apache.solr.search.join.TestNestedDocsSort.parse(TestNestedDocsSort.java:224)
+	at org.apache.solr.search.join.TestNestedDocsSort.testNotBjqReference(TestNestedDocsSort.java:68)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$11.evaluate(RandomizedRunner.java:1056)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+3427208 INFO  (TEST-TestNestedDocsSort.testNotBjqReference-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testNotBjqReference
+3427208 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+3427208 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1930811606
+3427208 INFO  (coreCloseExecutor-36671-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5c87f624 collection1
+3427209 INFO  (coreCloseExecutor-36671-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+dez. 19, 2026 12:47:00 DA MANHÃ io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3427213 INFO  (SUITE-TestNestedDocsSort-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1019 after muting 0 log messages
+]]></system-err>
+</testsuite>

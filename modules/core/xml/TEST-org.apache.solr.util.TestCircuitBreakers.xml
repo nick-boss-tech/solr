@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.util.TestCircuitBreakers" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:59:06.802Z" hostname="localhost" time="1.047">
+  <properties/>
+  <testcase name="testCBAlwaysTripsInvalidErrorCodeSysProp" classname="org.apache.solr.util.TestCircuitBreakers" time="0.005"/>
+  <testcase name="testBuildingMemoryPressure" classname="org.apache.solr.util.TestCircuitBreakers" time="0.013"/>
+  <testcase name="testCPUCircuitBreakerReadsLiveUsage" classname="org.apache.solr.util.TestCircuitBreakers" time="0.013"/>
+  <testcase name="testCBsCanBeMarkedAsWarnOnly" classname="org.apache.solr.util.TestCircuitBreakers" time="0.004"/>
+  <testcase name="testCBFakeMemoryPressure" classname="org.apache.solr.util.TestCircuitBreakers" time="0.006"/>
+  <testcase name="testGlobalCBsCanBeParsedFromSystemProperties" classname="org.apache.solr.util.TestCircuitBreakers" time="0.006"/>
+  <testcase name="testFakeLoadAverageCircuitBreaker" classname="org.apache.solr.util.TestCircuitBreakers" time="0.012"/>
+  <testcase name="testFakeCPUCircuitBreaker" classname="org.apache.solr.util.TestCircuitBreakers" time="0.005"/>
+  <testcase name="testBadRequestType" classname="org.apache.solr.util.TestCircuitBreakers" time="0.003"/>
+  <testcase name="testResponseWithCBTiming" classname="org.apache.solr.util.TestCircuitBreakers" time="0.011"/>
+  <testcase name="testGlobalCBAlwaysTrips" classname="org.apache.solr.util.TestCircuitBreakers" time="0.004"/>
+  <testcase name="testCBAlwaysTripsWithCorrectCode" classname="org.apache.solr.util.TestCircuitBreakers" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[4153900 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+4153900 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+4153910 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.util.TestCircuitBreakers_9C9BD6666393E856-001/data-dir-682-001
+4153910 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=1 numCloses=1
+4153910 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1164 for ERROR logs matching regex: ignore_exception
+4153911 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+4153912 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+4153913 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+4153913 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+4153921 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+4153937 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+4153979 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+4154014 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+4154251 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@1987a89b[provider=null,keyStore=null,trustStore=null]
+4154251 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@1987a89b[provider=null,keyStore=null,trustStore=null]
+4154253 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@15d1c482[provider=null,keyStore=null,trustStore=null]
+4154253 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@15d1c482[provider=null,keyStore=null,trustStore=null]
+4154254 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@5dd9bf86[provider=null,keyStore=null,trustStore=null]
+4154254 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@5dd9bf86[provider=null,keyStore=null,trustStore=null]
+4154256 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@2f673b69[provider=null,keyStore=null,trustStore=null]
+4154256 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@2f673b69[provider=null,keyStore=null,trustStore=null]
+4154256 WARN  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+4154266 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+4154283 WARN  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+4154324 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+4154357 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+4154357 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.util.TestCircuitBreakers_9C9BD6666393E856-001/data-dir-682-001/]
+4154443 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker MemoryCircuitBreaker for request type(s) UPDATE
+4154443 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker MemoryCircuitBreaker for request type(s) QUERY
+4154529 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker CPUCircuitBreaker for request type(s) QUERY
+4154595 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker LoadAverageCircuitBreaker for request type(s) QUERY
+4154595 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=36, maxMergedSegmentMB=99.15988540649414, floorSegmentMB=1.781031608581543, forceMergeDeletesPctAllowed=17.908940926574786, segmentsPerTier=28.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=27.39957973052248, targetSearchConcurrency=6
+4154630 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+4154631 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+4154631 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=48, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.13548747507284695]
+4154631 WARN  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+4154634 INFO  (coreLoadExecutor-43084-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+4154634 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154679 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+4154680 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154681 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154681 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154682 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154682 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154683 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154687 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154687 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+4154688 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154688 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154689 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154689 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154690 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154690 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154695 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154695 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+4154695 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154696 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154696 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154697 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154697 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154698 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154702 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154702 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+4154702 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154703 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154703 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154704 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154704 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154704 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154728 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154728 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 22
+4154728 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154729 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154729 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154730 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154730 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154730 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154734 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154735 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+4154735 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154736 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154736 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154736 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154737 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154737 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154741 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154741 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+4154742 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154742 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154743 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154743 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154744 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154744 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154748 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154748 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+4154749 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154749 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154749 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154750 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154750 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154751 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154755 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154755 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+4154755 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154756 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154756 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154756 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154757 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154757 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154761 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154761 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+4154762 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154762 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154763 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154763 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154763 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154764 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154768 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154768 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+4154769 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154769 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154769 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154770 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154770 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154770 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154774 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154775 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+4154775 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154776 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154776 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154776 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154777 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154777 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154781 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154781 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+4154782 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154782 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154782 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154783 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154783 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154784 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154788 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154788 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+4154788 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154789 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154789 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154790 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154790 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154790 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154794 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154794 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+4154795 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154795 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154796 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154796 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154797 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154797 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154801 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154801 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+4154802 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154802 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154802 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154803 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154803 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154803 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154807 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154808 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+4154808 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154808 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154809 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154809 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154810 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154810 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154814 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154814 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+4154815 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154815 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154815 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154816 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154816 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154817 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154821 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154821 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+4154822 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154822 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154822 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154823 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154823 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154823 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154827 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154827 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 3
+4154828 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154828 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154829 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154829 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154829 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154830 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3]} 0 0
+4154834 INFO  (searcherExecutor-43086-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4154834 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+4154838 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsInvalidErrorCodeSysProp-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCBAlwaysTripsInvalidErrorCodeSysProp
+4154839 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsInvalidErrorCodeSysProp-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCBAlwaysTripsInvalidErrorCodeSysProp
+4154842 INFO  (TEST-TestCircuitBreakers.testBuildingMemoryPressure-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBuildingMemoryPressure
+4154843 INFO  (TEST-TestCircuitBreakers.testBuildingMemoryPressure-seed#[9C9BD6666393E856]) [] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker BuildingUpMemoryPressureCircuitBreaker for request type(s) QUERY
+4154844 INFO  (TestCircuitBreaker-43090-thread-3) [] o.a.s.u.TestCircuitBreakers BuildingUpMemoryPressureCircuitBreaker: Returning unblocking value for count 2
+4154844 INFO  (TestCircuitBreaker-43090-thread-2) [] o.a.s.u.TestCircuitBreakers BuildingUpMemoryPressureCircuitBreaker: Returning unblocking value for count 0
+4154844 INFO  (TestCircuitBreaker-43090-thread-4) [] o.a.s.u.TestCircuitBreakers BuildingUpMemoryPressureCircuitBreaker: Returning unblocking value for count 3
+4154844 INFO  (TestCircuitBreaker-43090-thread-5) [] o.a.s.u.TestCircuitBreakers Blocking query from BuildingUpMemoryPressureCircuitBreaker for count 4
+4154844 INFO  (TestCircuitBreaker-43090-thread-1) [] o.a.s.u.TestCircuitBreakers BuildingUpMemoryPressureCircuitBreaker: Returning unblocking value for count 1
+4154852 INFO  (TestCircuitBreaker-43090-thread-3) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} hits=0 status=0 QTime=8
+4154852 INFO  (TestCircuitBreaker-43090-thread-2) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} hits=0 status=0 QTime=8
+4154852 INFO  (TestCircuitBreaker-43090-thread-4) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} hits=0 status=0 QTime=8
+4154852 INFO  (TestCircuitBreaker-43090-thread-5) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=8
+4154852 INFO  (TestCircuitBreaker-43090-thread-1) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} hits=0 status=0 QTime=9
+4154853 INFO  (TEST-TestCircuitBreakers.testBuildingMemoryPressure-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBuildingMemoryPressure
+4154856 INFO  (TEST-TestCircuitBreakers.testCPUCircuitBreakerReadsLiveUsage-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCPUCircuitBreakerReadsLiveUsage
+4154865 INFO  (TEST-TestCircuitBreakers.testCPUCircuitBreakerReadsLiveUsage-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCPUCircuitBreakerReadsLiveUsage
+4154868 INFO  (TEST-TestCircuitBreakers.testCBsCanBeMarkedAsWarnOnly-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCBsCanBeMarkedAsWarnOnly
+4154869 INFO  (TEST-TestCircuitBreakers.testCBsCanBeMarkedAsWarnOnly-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=0
+4154869 WARN  (TEST-TestCircuitBreakers.testCBsCanBeMarkedAsWarnOnly-seed#[9C9BD6666393E856]) [] o.a.s.u.c.CircuitBreakerUtils 'warnOnly' circuit-breakers tripped for request: Memory Circuit Breaker triggered as JVM heap usage values are greater than allocated threshold. Seen JVM heap memory usage 0 and allocated threshold 0
+
+4154870 INFO  (TEST-TestCircuitBreakers.testCBsCanBeMarkedAsWarnOnly-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} hits=0 status=0 QTime=0
+4154870 INFO  (TEST-TestCircuitBreakers.testCBsCanBeMarkedAsWarnOnly-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCBsCanBeMarkedAsWarnOnly
+4154873 INFO  (TEST-TestCircuitBreakers.testCBFakeMemoryPressure-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCBFakeMemoryPressure
+4154873 INFO  (TEST-TestCircuitBreakers.testCBFakeMemoryPressure-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1]} 0 0
+4154874 INFO  (TEST-TestCircuitBreakers.testCBFakeMemoryPressure-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} hits=0 status=0 QTime=0
+4154874 INFO  (TEST-TestCircuitBreakers.testCBFakeMemoryPressure-seed#[9C9BD6666393E856]) [] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker FakeMemoryPressureCircuitBreaker for request type(s) QUERY
+4154874 INFO  (TEST-TestCircuitBreakers.testCBFakeMemoryPressure-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=0
+4154875 INFO  (TEST-TestCircuitBreakers.testCBFakeMemoryPressure-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2]} 0 0
+4154875 INFO  (TEST-TestCircuitBreakers.testCBFakeMemoryPressure-seed#[9C9BD6666393E856]) [] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker FakeMemoryPressureCircuitBreaker for request type(s) UPDATE
+4154875 INFO  (TEST-TestCircuitBreakers.testCBFakeMemoryPressure-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.c.S.Request path=/update params={{params(wt=xml),defaults(wt=xml)}} status=429 QTime=0
+4154875 INFO  (TEST-TestCircuitBreakers.testCBFakeMemoryPressure-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCBFakeMemoryPressure
+4154878 INFO  (TEST-TestCircuitBreakers.testGlobalCBsCanBeParsedFromSystemProperties-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testGlobalCBsCanBeParsedFromSystemProperties
+4154881 INFO  (TEST-TestCircuitBreakers.testGlobalCBsCanBeParsedFromSystemProperties-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testGlobalCBsCanBeParsedFromSystemProperties
+4154885 INFO  (TEST-TestCircuitBreakers.testFakeLoadAverageCircuitBreaker-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFakeLoadAverageCircuitBreaker
+4154885 INFO  (TEST-TestCircuitBreakers.testFakeLoadAverageCircuitBreaker-seed#[9C9BD6666393E856]) [] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker FakeLoadAverageCircuitBreaker for request type(s) QUERY
+4154893 INFO  (TestCircuitBreaker-43091-thread-4) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=7
+4154893 INFO  (TestCircuitBreaker-43091-thread-2) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=7
+4154893 INFO  (TestCircuitBreaker-43091-thread-3) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=7
+4154893 INFO  (TestCircuitBreaker-43091-thread-1) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=7
+4154893 INFO  (TestCircuitBreaker-43091-thread-5) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=7
+4154893 INFO  (TEST-TestCircuitBreakers.testFakeLoadAverageCircuitBreaker-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFakeLoadAverageCircuitBreaker
+4154897 INFO  (TEST-TestCircuitBreakers.testFakeCPUCircuitBreaker-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFakeCPUCircuitBreaker
+4154897 INFO  (TEST-TestCircuitBreakers.testFakeCPUCircuitBreaker-seed#[9C9BD6666393E856]) [] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker FakeCPUCircuitBreaker for request type(s) QUERY
+4154897 INFO  (TestCircuitBreaker-43092-thread-1) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=0
+4154897 INFO  (TestCircuitBreaker-43092-thread-2) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=0
+4154897 INFO  (TestCircuitBreaker-43092-thread-3) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=0
+4154897 INFO  (TestCircuitBreaker-43092-thread-4) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=0
+4154898 INFO  (TestCircuitBreaker-43092-thread-5) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=0
+4154898 INFO  (TEST-TestCircuitBreakers.testFakeCPUCircuitBreaker-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFakeCPUCircuitBreaker
+4154901 INFO  (TEST-TestCircuitBreakers.testBadRequestType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBadRequestType
+4154901 INFO  (TEST-TestCircuitBreakers.testBadRequestType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBadRequestType
+4154905 INFO  (TEST-TestCircuitBreakers.testResponseWithCBTiming-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testResponseWithCBTiming
+4154905 INFO  (TEST-TestCircuitBreakers.testResponseWithCBTiming-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&debugQuery=true&wt=xml} hits=3 status=0 QTime=0
+4154909 INFO  (TEST-TestCircuitBreakers.testResponseWithCBTiming-seed#[9C9BD6666393E856]) [] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker MockCircuitBreaker for request type(s) QUERY
+4154910 INFO  (TEST-TestCircuitBreakers.testResponseWithCBTiming-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&debugQuery=true&wt=xml} hits=3 status=0 QTime=0
+4154912 INFO  (TEST-TestCircuitBreakers.testResponseWithCBTiming-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testResponseWithCBTiming
+4154916 INFO  (TEST-TestCircuitBreakers.testGlobalCBAlwaysTrips-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testGlobalCBAlwaysTrips
+4154916 INFO  (TEST-TestCircuitBreakers.testGlobalCBAlwaysTrips-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=0
+4154916 INFO  (TEST-TestCircuitBreakers.testGlobalCBAlwaysTrips-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testGlobalCBAlwaysTrips
+4154919 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsWithCorrectCode-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCBAlwaysTripsWithCorrectCode
+4154920 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsWithCorrectCode-seed#[9C9BD6666393E856]) [] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker MockCircuitBreaker for request type(s) QUERY
+4154920 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsWithCorrectCode-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=0
+4154920 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsWithCorrectCode-seed#[9C9BD6666393E856]) [] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker MockCircuitBreaker for request type(s) QUERY
+4154920 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsWithCorrectCode-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=429 QTime=0
+4154920 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsWithCorrectCode-seed#[9C9BD6666393E856]) [] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker MockCircuitBreaker for request type(s) QUERY
+4154920 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsWithCorrectCode-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=503 QTime=0
+4154921 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsWithCorrectCode-seed#[9C9BD6666393E856]) [] o.a.s.u.c.CircuitBreakerRegistry Registered circuit breaker MockCircuitBreaker for request type(s) QUERY
+4154921 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsWithCorrectCode-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=name:"john+smith"&qt=&start=0&rows=20&wt=xml} status=400 QTime=0
+4154921 INFO  (TEST-TestCircuitBreakers.testCBAlwaysTripsWithCorrectCode-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCBAlwaysTripsWithCorrectCode
+4154921 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+4154921 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=2030306332
+4154921 INFO  (coreCloseExecutor-43094-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@15695e19 collection1
+4154921 INFO  (coreCloseExecutor-43094-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Dec 19, 2026 12:59:07 AM io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+4154967 INFO  (SUITE-TestCircuitBreakers-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1164 after muting 0 log messages
+]]></system-err>
+</testsuite>

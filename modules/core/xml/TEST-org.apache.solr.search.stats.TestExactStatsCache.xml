@@ -1,0 +1,828 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.search.stats.TestExactStatsCache" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:48:04.876Z" hostname="localhost" time="52.257">
+  <properties/>
+  <testcase name="testShardsTolerant" classname="org.apache.solr.search.stats.TestExactStatsCache" time="30.73"/>
+  <testcase name="test" classname="org.apache.solr.search.stats.TestExactStatsCache" time="21.494"/>
+  <system-out><![CDATA[======================= Control Response =======================
+{responseHeader={status=0, QTime=0}, response={numFound=3,numFoundExact=true,start=0,maxScore=0.57735026,docs=[SolrDocument{id=0, range_facet_l=[0], id_i1=0, range_facet_l_dv=[0], range_facet_i_dv=[0], a_t=[one two three], shard_i=[1], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887215300608, intDvoDefault=42, score=0.57735026}, SolrDocument{id=1, range_facet_l=[1], id_i1=1, range_facet_l_dv=[1], range_facet_i_dv=[1], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887229980672, intDvoDefault=42, score=0.57735026}, SolrDocument{id=2, range_facet_l=[2], id_i1=2, range_facet_l_dv=[2], range_facet_i_dv=[2], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887238369280, intDvoDefault=42, score=0.57735026}]}, debug={rawquerystring=a_t:one, querystring=a_t:one, parsedquery=a_t:on, parsedquery_toString=a_t:on, explain={0=
+0.57735026 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+  0.57735026 = score(freq=1.0), product of:
+    1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+      3 = docFreq, number of documents containing term
+      3 = docCount, total number of documents with field
+    1.0 = tf(freq=1.0), with freq of:
+      1.0 = freq, occurrences of term within document
+    0.57735026 = fieldNorm
+, 1=
+0.57735026 = weight(a_t:on in 1) [MockConfigurableSimilarity], result of:
+  0.57735026 = score(freq=1.0), product of:
+    1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+      3 = docFreq, number of documents containing term
+      3 = docCount, total number of documents with field
+    1.0 = tf(freq=1.0), with freq of:
+      1.0 = freq, occurrences of term within document
+    0.57735026 = fieldNorm
+, 2=
+0.57735026 = weight(a_t:on in 2) [MockConfigurableSimilarity], result of:
+  0.57735026 = score(freq=1.0), product of:
+    1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+      3 = docFreq, number of documents containing term
+      3 = docCount, total number of documents with field
+    1.0 = tf(freq=1.0), with freq of:
+      1.0 = freq, occurrences of term within document
+    0.57735026 = fieldNorm
+}, QParser=LuceneQParser, timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}
+
+
+======================= Shard Response =======================
+
+{responseHeader={status=0, QTime=5}, response={numFound=3,numFoundExact=true,start=0,maxScore=0.57735026,docs=[SolrDocument{id=1, range_facet_l=[1], id_i1=1, range_facet_l_dv=[1], range_facet_i_dv=[1], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887231029248, intDvoDefault=42, score=0.57735026}, SolrDocument{id=2, range_facet_l=[2], id_i1=2, range_facet_l_dv=[2], range_facet_i_dv=[2], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887239417856, intDvoDefault=42, score=0.57735026}, SolrDocument{id=0, range_facet_l=[0], id_i1=0, range_facet_l_dv=[0], range_facet_i_dv=[0], a_t=[one two three], shard_i=[1], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887222640640, intDvoDefault=42, score=0.57735026}]}, debug={track={PARSE_QUERY={http://127.0.0.1:33857/solr/collection1={QTime=0, ElapsedTime=1, RequestPurpose=GET_TERM_STATS, Response={responseHeader={status=0, QTime=0}, solr.stats.terms=a_t:on, solr.stats.term=a_t:on,2,2, solr.stats.col=a_t,2,2,6,6, debug={timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}, http://127.0.0.1:35129/solr/collection1={QTime=0, ElapsedTime=2, RequestPurpose=GET_TERM_STATS, Response={responseHeader={status=0, QTime=0}, solr.stats.terms=a_t:on, solr.stats.term=a_t:on,1,1, solr.stats.col=a_t,1,1,3,3, debug={timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}}, EXECUTE_QUERY={http://127.0.0.1:35129/solr/collection1={QTime=0, ElapsedTime=1, RequestPurpose=GET_TOP_IDS,SET_TERM_STATS, NumFound=1, Response={responseHeader={status=0, QTime=0}, response={numFound=1,numFoundExact=true,start=0,maxScore=0.57735026,docs=[SolrDocument{id=0, score=0.57735026}]}, sort_values={}, debug={timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}, http://127.0.0.1:33857/solr/collection1={QTime=0, ElapsedTime=1, RequestPurpose=GET_TOP_IDS,SET_TERM_STATS, NumFound=2, Response={responseHeader={status=0, QTime=0}, response={numFound=2,numFoundExact=true,start=0,maxScore=0.57735026,docs=[SolrDocument{id=1, score=0.57735026}, SolrDocument{id=2, score=0.57735026}]}, sort_values={}, debug={timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}}, GET_FIELDS={http://127.0.0.1:33857/solr/collection1={QTime=0, ElapsedTime=1, RequestPurpose=GET_FIELDS,GET_DEBUG,SET_TERM_STATS, NumFound=2, Response={responseHeader={status=0, QTime=0}, response={numFound=2,numFoundExact=true,start=0,docs=[SolrDocument{id=1, range_facet_l=[1], id_i1=1, range_facet_l_dv=[1], range_facet_i_dv=[1], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887231029248, intDvoDefault=42, score=0.57735026}, SolrDocument{id=2, range_facet_l=[2], id_i1=2, range_facet_l_dv=[2], range_facet_i_dv=[2], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887239417856, intDvoDefault=42, score=0.57735026}]}, debug={rawquerystring=a_t:one, querystring=a_t:one, parsedquery=a_t:on, parsedquery_toString=a_t:on, explain={1=
+0.57735026 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+  0.57735026 = score(freq=1.0), product of:
+    1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+      3 = docFreq, number of documents containing term
+      3 = docCount, total number of documents with field
+    1.0 = tf(freq=1.0), with freq of:
+      1.0 = freq, occurrences of term within document
+    0.57735026 = fieldNorm
+, 2=
+0.57735026 = weight(a_t:on in 1) [MockConfigurableSimilarity], result of:
+  0.57735026 = score(freq=1.0), product of:
+    1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+      3 = docFreq, number of documents containing term
+      3 = docCount, total number of documents with field
+    1.0 = tf(freq=1.0), with freq of:
+      1.0 = freq, occurrences of term within document
+    0.57735026 = fieldNorm
+}, QParser=LuceneQParser, timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}, http://127.0.0.1:35129/solr/collection1={QTime=0, ElapsedTime=1, RequestPurpose=GET_FIELDS,GET_DEBUG,SET_TERM_STATS, NumFound=1, Response={responseHeader={status=0, QTime=0}, response={numFound=1,numFoundExact=true,start=0,docs=[SolrDocument{id=0, range_facet_l=[0], id_i1=0, range_facet_l_dv=[0], range_facet_i_dv=[0], a_t=[one two three], shard_i=[1], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887222640640, intDvoDefault=42, score=0.57735026}]}, debug={rawquerystring=a_t:one, querystring=a_t:one, parsedquery=a_t:on, parsedquery_toString=a_t:on, explain={0=
+0.57735026 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+  0.57735026 = score(freq=1.0), product of:
+    1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+      3 = docFreq, number of documents containing term
+      3 = docCount, total number of documents with field
+    1.0 = tf(freq=1.0), with freq of:
+      1.0 = freq, occurrences of term within document
+    0.57735026 = fieldNorm
+}, QParser=LuceneQParser, timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}}}, timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}, rawquerystring=a_t:one, querystring=a_t:one, parsedquery=a_t:on, parsedquery_toString=a_t:on, QParser=LuceneQParser, explain={1=
+0.57735026 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+  0.57735026 = score(freq=1.0), product of:
+    1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+      3 = docFreq, number of documents containing term
+      3 = docCount, total number of documents with field
+    1.0 = tf(freq=1.0), with freq of:
+      1.0 = freq, occurrences of term within document
+    0.57735026 = fieldNorm
+, 2=
+0.57735026 = weight(a_t:on in 1) [MockConfigurableSimilarity], result of:
+  0.57735026 = score(freq=1.0), product of:
+    1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+      3 = docFreq, number of documents containing term
+      3 = docCount, total number of documents with field
+    1.0 = tf(freq=1.0), with freq of:
+      1.0 = freq, occurrences of term within document
+    0.57735026 = fieldNorm
+, 0=
+0.57735026 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+  0.57735026 = score(freq=1.0), product of:
+    1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+      3 = docFreq, number of documents containing term
+      3 = docCount, total number of documents with field
+    1.0 = tf(freq=1.0), with freq of:
+      1.0 = freq, occurrences of term within document
+    0.57735026 = fieldNorm
+}}}
+======================= Control Response =======================
+{responseHeader={status=0, QTime=1}, response={numFound=6,numFoundExact=true,start=0,maxScore=1.1446949,docs=[SolrDocument{id=3, range_facet_l=[3], id_i1=3, range_facet_l_dv=[3], range_facet_i_dv=[3], a_t=[one two three four five], shard_i=[1], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887274020864, intDvoDefault=42, score=1.1446949}, SolrDocument{id=4, range_facet_l=[4], id_i1=4, range_facet_l_dv=[4], range_facet_i_dv=[4], a_t=[one two three four five], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887289749504, intDvoDefault=42, score=1.1446949}, SolrDocument{id=5, range_facet_l=[5], id_i1=5, range_facet_l_dv=[5], range_facet_i_dv=[5], a_t=[one two three four five], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887298138112, intDvoDefault=42, score=1.1446949}, SolrDocument{id=0, range_facet_l=[0], id_i1=0, range_facet_l_dv=[0], range_facet_i_dv=[0], a_t=[one two three], shard_i=[1], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887215300608, intDvoDefault=42, score=0.57735026}, SolrDocument{id=1, range_facet_l=[1], id_i1=1, range_facet_l_dv=[1], range_facet_i_dv=[1], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887229980672, intDvoDefault=42, score=0.57735026}, SolrDocument{id=2, range_facet_l=[2], id_i1=2, range_facet_l_dv=[2], range_facet_i_dv=[2], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887238369280, intDvoDefault=42, score=0.57735026}]}, debug={rawquerystring=a_t:one a_t:four, querystring=a_t:one a_t:four, parsedquery=a_t:on a_t:four, parsedquery_toString=a_t:on a_t:four, explain={3=
+1.1446949 = sum of:
+  0.4472136 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+    0.4472136 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+  0.69748133 = weight(a_t:four in 0) [MockConfigurableSimilarity], result of:
+    0.69748133 = score(freq=1.0), product of:
+      1.5596157 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        3 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+, 4=
+1.1446949 = sum of:
+  0.4472136 = weight(a_t:on in 1) [MockConfigurableSimilarity], result of:
+    0.4472136 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+  0.69748133 = weight(a_t:four in 1) [MockConfigurableSimilarity], result of:
+    0.69748133 = score(freq=1.0), product of:
+      1.5596157 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        3 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+, 5=
+1.1446949 = sum of:
+  0.4472136 = weight(a_t:on in 2) [MockConfigurableSimilarity], result of:
+    0.4472136 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+  0.69748133 = weight(a_t:four in 2) [MockConfigurableSimilarity], result of:
+    0.69748133 = score(freq=1.0), product of:
+      1.5596157 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        3 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+, 0=
+0.57735026 = sum of:
+  0.57735026 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+    0.57735026 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.57735026 = fieldNorm
+, 1=
+0.57735026 = sum of:
+  0.57735026 = weight(a_t:on in 1) [MockConfigurableSimilarity], result of:
+    0.57735026 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.57735026 = fieldNorm
+, 2=
+0.57735026 = sum of:
+  0.57735026 = weight(a_t:on in 2) [MockConfigurableSimilarity], result of:
+    0.57735026 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.57735026 = fieldNorm
+}, QParser=LuceneQParser, timing={time=1.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=1.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=1.0}}}}}
+
+
+======================= Shard Response =======================
+
+{responseHeader={status=0, QTime=7}, response={numFound=6,numFoundExact=true,start=0,maxScore=1.1446949,docs=[SolrDocument{id=4, range_facet_l=[4], id_i1=4, range_facet_l_dv=[4], range_facet_i_dv=[4], a_t=[one two three four five], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887290798080, intDvoDefault=42, score=1.1446949}, SolrDocument{id=5, range_facet_l=[5], id_i1=5, range_facet_l_dv=[5], range_facet_i_dv=[5], a_t=[one two three four five], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887299186688, intDvoDefault=42, score=1.1446949}, SolrDocument{id=3, range_facet_l=[3], id_i1=3, range_facet_l_dv=[3], range_facet_i_dv=[3], a_t=[one two three four five], shard_i=[1], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887282409472, intDvoDefault=42, score=1.1446949}, SolrDocument{id=1, range_facet_l=[1], id_i1=1, range_facet_l_dv=[1], range_facet_i_dv=[1], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887231029248, intDvoDefault=42, score=0.57735026}, SolrDocument{id=2, range_facet_l=[2], id_i1=2, range_facet_l_dv=[2], range_facet_i_dv=[2], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887239417856, intDvoDefault=42, score=0.57735026}, SolrDocument{id=0, range_facet_l=[0], id_i1=0, range_facet_l_dv=[0], range_facet_i_dv=[0], a_t=[one two three], shard_i=[1], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887222640640, intDvoDefault=42, score=0.57735026}]}, debug={track={PARSE_QUERY={http://127.0.0.1:35129/solr/collection1={QTime=0, ElapsedTime=1, RequestPurpose=GET_TERM_STATS, Response={responseHeader={status=0, QTime=0}, solr.stats.terms=a_t:on!a_t:four, solr.stats.term=a_t:on,2,2!a_t:four,1,1, solr.stats.col=a_t,2,2,8,8, debug={timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}, http://127.0.0.1:33857/solr/collection1={QTime=0, ElapsedTime=2, RequestPurpose=GET_TERM_STATS, Response={responseHeader={status=0, QTime=0}, solr.stats.terms=a_t:on!a_t:four, solr.stats.term=a_t:on,4,4!a_t:four,2,2, solr.stats.col=a_t,4,4,16,16, debug={timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}}, EXECUTE_QUERY={http://127.0.0.1:35129/solr/collection1={QTime=0, ElapsedTime=1, RequestPurpose=GET_TOP_IDS,SET_TERM_STATS, NumFound=2, Response={responseHeader={status=0, QTime=0}, response={numFound=2,numFoundExact=true,start=0,maxScore=1.1446949,docs=[SolrDocument{id=3, score=1.1446949}, SolrDocument{id=0, score=0.57735026}]}, sort_values={}, debug={timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}, http://127.0.0.1:33857/solr/collection1={QTime=0, ElapsedTime=1, RequestPurpose=GET_TOP_IDS,SET_TERM_STATS, NumFound=4, Response={responseHeader={status=0, QTime=0}, response={numFound=4,numFoundExact=true,start=0,maxScore=1.1446949,docs=[SolrDocument{id=4, score=1.1446949}, SolrDocument{id=5, score=1.1446949}, SolrDocument{id=1, score=0.57735026}, SolrDocument{id=2, score=0.57735026}]}, sort_values={}, debug={timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}}, GET_FIELDS={http://127.0.0.1:35129/solr/collection1={QTime=0, ElapsedTime=1, RequestPurpose=GET_FIELDS,GET_DEBUG,SET_TERM_STATS, NumFound=2, Response={responseHeader={status=0, QTime=0}, response={numFound=2,numFoundExact=true,start=0,docs=[SolrDocument{id=0, range_facet_l=[0], id_i1=0, range_facet_l_dv=[0], range_facet_i_dv=[0], a_t=[one two three], shard_i=[1], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887222640640, intDvoDefault=42, score=0.57735026}, SolrDocument{id=3, range_facet_l=[3], id_i1=3, range_facet_l_dv=[3], range_facet_i_dv=[3], a_t=[one two three four five], shard_i=[1], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887282409472, intDvoDefault=42, score=1.1446949}]}, debug={rawquerystring=a_t:one a_t:four, querystring=a_t:one a_t:four, parsedquery=a_t:on a_t:four, parsedquery_toString=a_t:on a_t:four, explain={0=
+0.57735026 = sum of:
+  0.57735026 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+    0.57735026 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.57735026 = fieldNorm
+, 3=
+1.1446949 = sum of:
+  0.4472136 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+    0.4472136 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+  0.69748133 = weight(a_t:four in 0) [MockConfigurableSimilarity], result of:
+    0.69748133 = score(freq=1.0), product of:
+      1.5596157 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        3 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+}, QParser=LuceneQParser, timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}, http://127.0.0.1:33857/solr/collection1={QTime=0, ElapsedTime=2, RequestPurpose=GET_FIELDS,GET_DEBUG,SET_TERM_STATS, NumFound=4, Response={responseHeader={status=0, QTime=0}, response={numFound=4,numFoundExact=true,start=0,docs=[SolrDocument{id=1, range_facet_l=[1], id_i1=1, range_facet_l_dv=[1], range_facet_i_dv=[1], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887231029248, intDvoDefault=42, score=0.57735026}, SolrDocument{id=2, range_facet_l=[2], id_i1=2, range_facet_l_dv=[2], range_facet_i_dv=[2], a_t=[one two three], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887239417856, intDvoDefault=42, score=0.57735026}, SolrDocument{id=4, range_facet_l=[4], id_i1=4, range_facet_l_dv=[4], range_facet_i_dv=[4], a_t=[one two three four five], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887290798080, intDvoDefault=42, score=1.1446949}, SolrDocument{id=5, range_facet_l=[5], id_i1=5, range_facet_l_dv=[5], range_facet_i_dv=[5], a_t=[one two three four five], shard_i=[2], multiDefault=[muLti-Default], intDefault=42, timestamp=Sat Dec 19 05:48:57 CAT 2026, _version_=1884974887299186688, intDvoDefault=42, score=1.1446949}]}, debug={rawquerystring=a_t:one a_t:four, querystring=a_t:one a_t:four, parsedquery=a_t:on a_t:four, parsedquery_toString=a_t:on a_t:four, explain={1=
+0.57735026 = sum of:
+  0.57735026 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+    0.57735026 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.57735026 = fieldNorm
+, 2=
+0.57735026 = sum of:
+  0.57735026 = weight(a_t:on in 1) [MockConfigurableSimilarity], result of:
+    0.57735026 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.57735026 = fieldNorm
+, 4=
+1.1446949 = sum of:
+  0.4472136 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+    0.4472136 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+  0.69748133 = weight(a_t:four in 0) [MockConfigurableSimilarity], result of:
+    0.69748133 = score(freq=1.0), product of:
+      1.5596157 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        3 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+, 5=
+1.1446949 = sum of:
+  0.4472136 = weight(a_t:on in 1) [MockConfigurableSimilarity], result of:
+    0.4472136 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+  0.69748133 = weight(a_t:four in 1) [MockConfigurableSimilarity], result of:
+    0.69748133 = score(freq=1.0), product of:
+      1.5596157 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        3 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+}, QParser=LuceneQParser, timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}}}}}}, timing={time=0.0, prepare={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}, process={time=0.0, query={time=0.0}, facet={time=0.0}, facet_module={time=0.0}, mlt={time=0.0}, highlight={time=0.0}, stats={time=0.0}, expand={time=0.0}, terms={time=0.0}, debug={time=0.0}}}, rawquerystring=a_t:one a_t:four, querystring=a_t:one a_t:four, parsedquery=a_t:on a_t:four, parsedquery_toString=a_t:on a_t:four, QParser=LuceneQParser, explain={4=
+1.1446949 = sum of:
+  0.4472136 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+    0.4472136 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+  0.69748133 = weight(a_t:four in 0) [MockConfigurableSimilarity], result of:
+    0.69748133 = score(freq=1.0), product of:
+      1.5596157 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        3 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+, 5=
+1.1446949 = sum of:
+  0.4472136 = weight(a_t:on in 1) [MockConfigurableSimilarity], result of:
+    0.4472136 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+  0.69748133 = weight(a_t:four in 1) [MockConfigurableSimilarity], result of:
+    0.69748133 = score(freq=1.0), product of:
+      1.5596157 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        3 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+, 3=
+1.1446949 = sum of:
+  0.4472136 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+    0.4472136 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+  0.69748133 = weight(a_t:four in 0) [MockConfigurableSimilarity], result of:
+    0.69748133 = score(freq=1.0), product of:
+      1.5596157 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        3 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.4472136 = fieldNorm
+, 1=
+0.57735026 = sum of:
+  0.57735026 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+    0.57735026 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.57735026 = fieldNorm
+, 2=
+0.57735026 = sum of:
+  0.57735026 = weight(a_t:on in 1) [MockConfigurableSimilarity], result of:
+    0.57735026 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.57735026 = fieldNorm
+, 0=
+0.57735026 = sum of:
+  0.57735026 = weight(a_t:on in 0) [MockConfigurableSimilarity], result of:
+    0.57735026 = score(freq=1.0), product of:
+      1.0 = idf, computed as log((docCount+1)/(docFreq+1)) + 1 from:
+        6 = docFreq, number of documents containing term
+        6 = docCount, total number of documents with field
+      1.0 = tf(freq=1.0), with freq of:
+        1.0 = freq, occurrences of term within document
+      0.57735026 = fieldNorm
+}}}
+]]></system-out>
+  <system-err><![CDATA[3491965 INFO  (SUITE-TestExactStatsCache-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+3491965 INFO  (SUITE-TestExactStatsCache-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+3491975 INFO  (SUITE-TestExactStatsCache-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/data-dir-571-001
+3491975 WARN  (SUITE-TestExactStatsCache-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=29 numCloses=29
+3491975 INFO  (SUITE-TestExactStatsCache-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1049 for ERROR logs matching regex: ignore_exception
+3491975 INFO  (SUITE-TestExactStatsCache-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+3491980 WARN  (SUITE-TestExactStatsCache-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3491980 INFO  (SUITE-TestExactStatsCache-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+3499917 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Writing core.properties file to /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/control/cores/collection1
+3499937 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3499937 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3499937 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3499939 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3499940 WARN  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@3f25e163{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@1f55d6{STOPPED}}. May not be supported in future releases.
+3499940 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3499940 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@3f25e163{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@1f55d6{STARTED}}
+3499941 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=32871, coreRootDirectory=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/control/cores}
+3499941 ERROR (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3499941 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3499941 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3499941 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+3499941 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3499941 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:48:12.870377282Z
+3499941 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/control (source: servlet config: solr.solr.home)
+3499941 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/control/solr.xml
+3499947 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3499947 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3500826 WARN  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3500837 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 1 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/control/cores
+3500837 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1]
+3500846 INFO  (coreLoadExecutor-38582-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3500910 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@3f25e163{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@1f55d6{STARTED}}
+3500911 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@7b263b42{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:32871}
+3500911 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@79f8eb6f{STARTING}[12.1.14,sto=0] @973ms
+3500947 WARN  (coreLoadExecutor-38582-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3500991 INFO  (coreLoadExecutor-38582-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3501024 INFO  (coreLoadExecutor-38582-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3501024 INFO  (coreLoadExecutor-38582-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/control/cores/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/control/cores/collection1/data/]
+3501025 INFO  (coreLoadExecutor-38582-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=38, maxMergedSegmentMB=40.59523105621338, floorSegmentMB=0.5108051300048828, forceMergeDeletesPctAllowed=6.104717076357666, segmentsPerTier=18.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.4079886354027322, deletesPctAllowed=37.60669510641184, targetSearchConcurrency=7
+3501067 INFO  (coreLoadExecutor-38582-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3501067 INFO  (coreLoadExecutor-38582-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3501067 INFO  (coreLoadExecutor-38582-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3501084 INFO  (coreLoadExecutor-38582-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=36, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.3211533198555954]
+3501399 INFO  (coreLoadExecutor-38582-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3501399 INFO  (searcherExecutor-38584-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3501403 INFO  (searcherExecutor-38584-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3501404 INFO  (searcherExecutor-38584-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3501404 INFO  (searcherExecutor-38584-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3501404 INFO  (searcherExecutor-38584-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3501408 INFO  (searcherExecutor-38584-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3501412 INFO  (searcherExecutor-38584-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3501416 INFO  (searcherExecutor-38584-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3501420 INFO  (searcherExecutor-38584-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3501424 INFO  (searcherExecutor-38584-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3501424 INFO  (searcherExecutor-38584-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3507367 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Writing core.properties file to /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard0/cores/collection1
+3507387 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3507387 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3507387 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3507388 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3507388 WARN  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@4c372715{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@6f19c6d3{STOPPED}}. May not be supported in future releases.
+3507388 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3507389 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@4c372715{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@6f19c6d3{STARTED}}
+3507389 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=40369, coreRootDirectory=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard0/cores}
+3507389 ERROR (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3507389 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3507389 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3507389 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+3507389 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3507389 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:48:20.318471809Z
+3507389 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard0 (source: servlet config: solr.solr.home)
+3507389 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard0/solr.xml
+3507395 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3508220 WARN  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3508232 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 1 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard0/cores
+3508232 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1]
+3508240 INFO  (coreLoadExecutor-38603-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3508261 WARN  (coreLoadExecutor-38603-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3508276 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@4c372715{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@6f19c6d3{STARTED}}
+3508276 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@5045c703{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:40369}
+3508276 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@7b6b2368{STARTING}[12.1.14,sto=0] @889ms
+3508305 INFO  (coreLoadExecutor-38603-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3508347 INFO  (coreLoadExecutor-38603-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3508347 INFO  (coreLoadExecutor-38603-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard0/cores/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard0/cores/collection1/data/]
+3508348 INFO  (coreLoadExecutor-38603-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=38, maxMergedSegmentMB=40.59523105621338, floorSegmentMB=0.5108051300048828, forceMergeDeletesPctAllowed=6.104717076357666, segmentsPerTier=18.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.4079886354027322, deletesPctAllowed=37.60669510641184, targetSearchConcurrency=7
+3508384 INFO  (coreLoadExecutor-38603-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3508384 INFO  (coreLoadExecutor-38603-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3508384 INFO  (coreLoadExecutor-38603-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3508401 INFO  (coreLoadExecutor-38603-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=36, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.3211533198555954]
+3508726 INFO  (coreLoadExecutor-38603-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3508726 INFO  (searcherExecutor-38605-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3508746 INFO  (searcherExecutor-38605-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3508746 INFO  (searcherExecutor-38605-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3508746 INFO  (searcherExecutor-38605-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3508746 INFO  (searcherExecutor-38605-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3508751 INFO  (searcherExecutor-38605-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3508755 INFO  (searcherExecutor-38605-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3508760 INFO  (searcherExecutor-38605-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3508764 INFO  (searcherExecutor-38605-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3508768 INFO  (searcherExecutor-38605-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3508769 INFO  (searcherExecutor-38605-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3514690 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Writing core.properties file to /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard1/cores/collection1
+3514709 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3514709 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3514710 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3514710 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3514711 WARN  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@574a7ba3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@780c564f{STOPPED}}. May not be supported in future releases.
+3514711 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3514711 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@574a7ba3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@780c564f{STARTED}}
+3514711 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=38243, coreRootDirectory=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard1/cores}
+3514711 ERROR (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3514711 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3514712 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3514712 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+3514712 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3514712 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:48:27.641160125Z
+3514712 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard1 (source: servlet config: solr.solr.home)
+3514712 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard1/solr.xml
+3514717 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3515119 WARN  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3515131 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 1 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard1/cores
+3515131 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1]
+3515139 INFO  (coreLoadExecutor-38624-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3515158 WARN  (coreLoadExecutor-38624-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3515175 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@574a7ba3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@780c564f{STARTED}}
+3515175 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@1ba4bbc3{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:38243}
+3515175 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@13da5ff8{STARTING}[12.1.14,sto=0] @465ms
+3515204 INFO  (coreLoadExecutor-38624-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3515238 INFO  (coreLoadExecutor-38624-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3515239 INFO  (coreLoadExecutor-38624-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard1/cores/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard1/cores/collection1/data/]
+3515239 INFO  (coreLoadExecutor-38624-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=38, maxMergedSegmentMB=40.59523105621338, floorSegmentMB=0.5108051300048828, forceMergeDeletesPctAllowed=6.104717076357666, segmentsPerTier=18.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.4079886354027322, deletesPctAllowed=37.60669510641184, targetSearchConcurrency=7
+3515276 INFO  (coreLoadExecutor-38624-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3515276 INFO  (coreLoadExecutor-38624-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3515276 INFO  (coreLoadExecutor-38624-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3515293 INFO  (coreLoadExecutor-38624-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=36, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.3211533198555954]
+3515619 INFO  (coreLoadExecutor-38624-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3515619 INFO  (searcherExecutor-38626-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3515639 INFO  (searcherExecutor-38626-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3515640 INFO  (searcherExecutor-38626-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3515640 INFO  (searcherExecutor-38626-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3515640 INFO  (searcherExecutor-38626-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3515644 INFO  (searcherExecutor-38626-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3515649 INFO  (searcherExecutor-38626-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3515653 INFO  (searcherExecutor-38626-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3515658 INFO  (searcherExecutor-38626-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3515662 INFO  (searcherExecutor-38626-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3515663 INFO  (searcherExecutor-38626-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3521727 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Writing core.properties file to /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard2/cores/collection1
+3521749 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3521749 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3521749 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3521750 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3521751 WARN  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@13f99ae8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@72adafc1{STOPPED}}. May not be supported in future releases.
+3521751 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3521751 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@13f99ae8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@72adafc1{STARTED}}
+3521751 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=33913, coreRootDirectory=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard2/cores}
+3521751 ERROR (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3521751 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3521751 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3521751 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+3521751 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3521752 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:48:34.681008469Z
+3521752 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard2 (source: servlet config: solr.solr.home)
+3521752 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard2/solr.xml
+3521757 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3522038 WARN  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3522050 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 1 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard2/cores
+3522050 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1]
+3522059 INFO  (coreLoadExecutor-38645-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3522081 WARN  (coreLoadExecutor-38645-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3522094 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@13f99ae8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@72adafc1{STARTED}}
+3522094 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@7338f245{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:33913}
+3522095 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@7eace3d0{STARTING}[12.1.14,sto=0] @345ms
+3522124 INFO  (coreLoadExecutor-38645-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3522158 INFO  (coreLoadExecutor-38645-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3522159 INFO  (coreLoadExecutor-38645-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard2/cores/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-001/shard2/cores/collection1/data/]
+3522159 INFO  (coreLoadExecutor-38645-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=38, maxMergedSegmentMB=40.59523105621338, floorSegmentMB=0.5108051300048828, forceMergeDeletesPctAllowed=6.104717076357666, segmentsPerTier=18.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.4079886354027322, deletesPctAllowed=37.60669510641184, targetSearchConcurrency=7
+3522196 INFO  (coreLoadExecutor-38645-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3522196 INFO  (coreLoadExecutor-38645-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3522196 INFO  (coreLoadExecutor-38645-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3522213 INFO  (coreLoadExecutor-38645-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=36, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.3211533198555954]
+3522554 INFO  (coreLoadExecutor-38645-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3522554 INFO  (searcherExecutor-38647-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3522556 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testShardsTolerant
+3522568 INFO  (searcherExecutor-38647-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3522568 INFO  (searcherExecutor-38647-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3522568 INFO  (searcherExecutor-38647-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3522568 INFO  (searcherExecutor-38647-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3522573 INFO  (searcherExecutor-38647-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3522576 INFO  (qtp81311582-58385-null-44361) [ x:collection1 t:null-44361] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884974864659382272)} 0 8
+3522577 INFO  (searcherExecutor-38647-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3522581 INFO  (searcherExecutor-38647-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3522585 INFO  (qtp1915412166-58407-null-44362) [ x:collection1 t:null-44362] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884974864670916608)} 0 6
+3522585 INFO  (searcherExecutor-38647-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3522589 INFO  (searcherExecutor-38647-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3522590 INFO  (searcherExecutor-38647-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3522593 INFO  (qtp1794585191-58429-null-44363) [ x:collection1 t:null-44363] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884974864679305216)} 0 6
+3522601 INFO  (qtp1604369830-58451-null-44364) [ x:collection1 t:null-44364] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884974864687693824)} 0 6
+3522606 INFO  (qtp81311582-58386-null-44365) [ x:collection1 t:null-44365] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3522610 INFO  (qtp1915412166-58408-null-44366) [ x:collection1 t:null-44366] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 3
+3522615 INFO  (qtp1794585191-58430-null-44367) [ x:collection1 t:null-44367] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3522620 INFO  (qtp1604369830-58452-null-44368) [ x:collection1 t:null-44368] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 3
+3522627 INFO  (qtp81311582-58387-null-44369) [ x:collection1 t:null-44369] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[0 (1884974864714956800)]} 0 7
+3522634 INFO  (qtp1915412166-58409-null-44370) [ x:collection1 t:null-44370] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[0 (1884974864722296832)]} 0 6
+3522635 INFO  (qtp81311582-58388-null-44371) [ x:collection1 t:null-44371] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[1 (1884974864729636864)]} 0 0
+3522636 INFO  (qtp1915412166-58410-null-44372) [ x:collection1 t:null-44372] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[1 (1884974864730685440)]} 0 0
+3522637 INFO  (qtp81311582-58383-null-44373) [ x:collection1 t:null-44373] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[2 (1884974864731734016)]} 0 0
+3522644 INFO  (qtp1794585191-58431-null-44374) [ x:collection1 t:null-44374] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[2 (1884974864732782592)]} 0 6
+3522645 INFO  (qtp81311582-58384-null-44375) [ x:collection1 t:null-44375] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[3 (1884974864740122624)]} 0 0
+3522646 INFO  (qtp1794585191-58432-null-44376) [ x:collection1 t:null-44376] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[3 (1884974864741171200)]} 0 0
+3522647 INFO  (qtp81311582-58385-null-44377) [ x:collection1 t:null-44377] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[4 (1884974864742219776)]} 0 0
+3522654 INFO  (qtp1604369830-58453-null-44378) [ x:collection1 t:null-44378] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[4 (1884974864743268352)]} 0 6
+3522656 INFO  (qtp81311582-58386-null-44379) [ x:collection1 t:null-44379] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[5 (1884974864750608384)]} 0 0
+3522656 INFO  (qtp1604369830-58454-null-44380) [ x:collection1 t:null-44380] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[5 (1884974864751656960)]} 0 0
+3522662 INFO  (searcherExecutor-38584-thread-1-processing-collection1 null-44381) [ x:collection1 t:null-44381] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3522667 INFO  (qtp81311582-58387-null-44381) [ x:collection1 t:null-44381] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 9
+3522672 INFO  (searcherExecutor-38605-thread-1-processing-collection1 null-44382) [ x:collection1 t:null-44382] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3522674 INFO  (qtp1915412166-58405-null-44382) [ x:collection1 t:null-44382] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 6
+3522679 INFO  (searcherExecutor-38626-thread-1-processing-collection1 null-44383) [ x:collection1 t:null-44383] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3522682 INFO  (qtp1794585191-58427-null-44383) [ x:collection1 t:null-44383] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 7
+3522687 INFO  (searcherExecutor-38647-thread-1-processing-collection1 null-44384) [ x:collection1 t:null-44384] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3522690 INFO  (qtp1604369830-58449-null-44384) [ x:collection1 t:null-44384] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 6
+3522693 INFO  (qtp1915412166-58408-null-44385) [ x:collection1 t:null-44385] o.a.s.c.S.Request path=/select params={q=a_t:one&distrib=false&df=text&shards.tolerant=true&omitHeader=false&shards.purpose=32768&fl=*,score&NOW=1797652115620&isShard=true&wt=javabin} status=0 QTime=0
+3522693 INFO  (qtp1794585191-58430-null-44385) [ x:collection1 t:null-44385] o.a.s.c.S.Request path=/select params={q=a_t:one&distrib=false&df=text&shards.tolerant=true&omitHeader=false&shards.purpose=32768&fl=*,score&NOW=1797652115620&isShard=true&wt=javabin} status=0 QTime=0
+3522695 INFO  (qtp1915412166-58409-null-44385) [ x:collection1 t:null-44385] o.a.s.c.S.Request path=/select params={distrib=false&df=text&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&solr.stats.col=a_t,4,4,16,16&rows=10&q=a_t:one&solr.stats.term=a_t:on,4,4&shards.tolerant=true&omitHeader=false&NOW=1797652115620&isShard=true&solr.stats.terms=a_t:on&wt=javabin} hits=2 status=0 QTime=0
+3522695 INFO  (qtp1794585191-58431-null-44385) [ x:collection1 t:null-44385] o.a.s.c.S.Request path=/select params={distrib=false&df=text&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&solr.stats.col=a_t,4,4,16,16&rows=10&q=a_t:one&solr.stats.term=a_t:on,4,4&shards.tolerant=true&omitHeader=false&NOW=1797652115620&isShard=true&solr.stats.terms=a_t:on&wt=javabin} hits=2 status=0 QTime=0
+3522697 INFO  (qtp1915412166-58410-null-44385) [ x:collection1 t:null-44385] o.a.s.c.S.Request path=/select params={q=a_t:one&distrib=false&df=text&shards.tolerant=true&omitHeader=false&shards.purpose=64&fl=*,score&NOW=1797652115620&isShard=true&ids=0,1&wt=javabin} status=0 QTime=0
+3522697 INFO  (qtp1794585191-58432-null-44385) [ x:collection1 t:null-44385] o.a.s.c.S.Request path=/select params={q=a_t:one&distrib=false&df=text&shards.tolerant=true&omitHeader=false&shards.purpose=64&fl=*,score&NOW=1797652115620&isShard=true&ids=2,3&wt=javabin} status=0 QTime=0
+3522698 INFO  (qtp1604369830-58450-null-44385) [ x:collection1 t:null-44385] o.a.s.c.S.Request path=/select params={q=a_t:one&shards=http://127.0.0.1:40369/solr/collection1,http://127.0.0.1:38243/solr/collection1,127.0.0.1:4/solr/collection1&shards.tolerant=true&fl=*,score&wt=javabin} hits=4 status=0 QTime=6
+3522698 INFO  (TEST-TestExactStatsCache.testShardsTolerant-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testShardsTolerant
+3522698 INFO  (closeThreadPool-38654-thread-2) [] o.e.j.s.Server Stopped oejs.Server@79f8eb6f{STOPPING}[12.1.14,sto=0]
+3522699 INFO  (closeThreadPool-38654-thread-2) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@7b263b42{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3522699 INFO  (closeThreadPool-38654-thread-2) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=631905760
+3522699 INFO  (closeThreadPool-38654-thread-5) [] o.e.j.s.Server Stopped oejs.Server@7b6b2368{STOPPING}[12.1.14,sto=0]
+3522700 INFO  (closeThreadPool-38654-thread-6) [] o.e.j.s.Server Stopped oejs.Server@13da5ff8{STOPPING}[12.1.14,sto=0]
+3522700 INFO  (closeThreadPool-38654-thread-5) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@5045c703{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3522700 INFO  (closeThreadPool-38654-thread-5) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1427154742
+3522700 INFO  (closeThreadPool-38654-thread-7) [] o.e.j.s.Server Stopped oejs.Server@7eace3d0{STOPPING}[12.1.14,sto=0]
+3522700 INFO  (closeThreadPool-38654-thread-6) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@1ba4bbc3{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3522700 INFO  (closeThreadPool-38654-thread-6) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1169553628
+3522701 INFO  (closeThreadPool-38654-thread-7) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@7338f245{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3522701 INFO  (closeThreadPool-38654-thread-7) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1694277640
+3522701 INFO  (coreCloseExecutor-38656-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@6d427a7a collection1
+3522701 INFO  (coreCloseExecutor-38658-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@56ccf786 collection1
+3522701 INFO  (coreCloseExecutor-38656-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3522701 INFO  (coreCloseExecutor-38662-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5db81c7b collection1
+3522701 INFO  (coreCloseExecutor-38662-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3522701 INFO  (coreCloseExecutor-38658-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3522702 INFO  (coreCloseExecutor-38660-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@ece65ef collection1
+3522702 INFO  (coreCloseExecutor-38660-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+ธ.ค. 19, 2026 5:48:35 ก่อนเที่ยง io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3522705 INFO  (closeThreadPool-38654-thread-2) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@3f25e163{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@1f55d6{STOPPED}}
+ธ.ค. 19, 2026 5:48:35 ก่อนเที่ยง io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+ธ.ค. 19, 2026 5:48:35 ก่อนเที่ยง io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3522707 INFO  (closeThreadPool-38654-thread-6) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@574a7ba3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@780c564f{STOPPED}}
+3522708 INFO  (closeThreadPool-38654-thread-7) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@13f99ae8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@72adafc1{STOPPED}}
+ธ.ค. 19, 2026 5:48:35 ก่อนเที่ยง io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3522710 INFO  (closeThreadPool-38654-thread-5) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@4c372715{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@6f19c6d3{STOPPED}}
+3528732 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Writing core.properties file to /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/control/cores/collection1
+3528756 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3528756 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3528756 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3528757 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3528757 WARN  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@664f9e60{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@2e4ae9a1{STOPPED}}. May not be supported in future releases.
+3528758 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3528758 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@664f9e60{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2e4ae9a1{STARTED}}
+3528758 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=41591, coreRootDirectory=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/control/cores}
+3528758 ERROR (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3528758 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3528758 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3528758 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+3528758 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3528758 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:48:41.687550386Z
+3528758 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/control (source: servlet config: solr.solr.home)
+3528758 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/control/solr.xml
+3528764 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3529462 WARN  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3529473 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 1 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/control/cores
+3529473 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1]
+3529482 INFO  (coreLoadExecutor-38677-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3529500 WARN  (coreLoadExecutor-38677-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3529518 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@664f9e60{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2e4ae9a1{STARTED}}
+3529518 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@5943059f{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:41591}
+3529518 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@5791ab{STARTING}[12.1.14,sto=0] @762ms
+3529553 INFO  (coreLoadExecutor-38677-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3529591 INFO  (coreLoadExecutor-38677-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3529591 INFO  (coreLoadExecutor-38677-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/control/cores/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/control/cores/collection1/data/]
+3529592 INFO  (coreLoadExecutor-38677-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=38, maxMergedSegmentMB=40.59523105621338, floorSegmentMB=0.5108051300048828, forceMergeDeletesPctAllowed=6.104717076357666, segmentsPerTier=18.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.4079886354027322, deletesPctAllowed=37.60669510641184, targetSearchConcurrency=7
+3529629 INFO  (coreLoadExecutor-38677-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3529629 INFO  (coreLoadExecutor-38677-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3529629 INFO  (coreLoadExecutor-38677-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3529646 INFO  (coreLoadExecutor-38677-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=36, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.3211533198555954]
+3529972 INFO  (coreLoadExecutor-38677-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3529972 INFO  (searcherExecutor-38679-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3529977 INFO  (searcherExecutor-38679-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3529977 INFO  (searcherExecutor-38679-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3529977 INFO  (searcherExecutor-38679-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3529977 INFO  (searcherExecutor-38679-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3529982 INFO  (searcherExecutor-38679-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3529987 INFO  (searcherExecutor-38679-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3529991 INFO  (searcherExecutor-38679-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3529995 INFO  (searcherExecutor-38679-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3530000 INFO  (searcherExecutor-38679-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3530000 INFO  (searcherExecutor-38679-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3535953 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Writing core.properties file to /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard0/cores/collection1
+3535974 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3535974 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3535974 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3535975 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3535975 WARN  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@3b34b71f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@564179f3{STOPPED}}. May not be supported in future releases.
+3535975 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3535976 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@3b34b71f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@564179f3{STARTED}}
+3535976 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=35129, coreRootDirectory=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard0/cores}
+3535976 ERROR (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3535976 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3535976 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3535976 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+3535976 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3535976 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:48:48.905450918Z
+3535976 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard0 (source: servlet config: solr.solr.home)
+3535976 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard0/solr.xml
+3535982 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3536588 WARN  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3536600 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 1 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard0/cores
+3536601 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1]
+3536610 INFO  (coreLoadExecutor-38698-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3536636 WARN  (coreLoadExecutor-38698-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3536659 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@3b34b71f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@564179f3{STARTED}}
+3536659 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@26ca646b{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:35129}
+3536659 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@2b33c9ee{STARTING}[12.1.14,sto=0] @685ms
+3536690 INFO  (coreLoadExecutor-38698-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3536727 INFO  (coreLoadExecutor-38698-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3536727 INFO  (coreLoadExecutor-38698-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard0/cores/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard0/cores/collection1/data/]
+3536728 INFO  (coreLoadExecutor-38698-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=38, maxMergedSegmentMB=40.59523105621338, floorSegmentMB=0.5108051300048828, forceMergeDeletesPctAllowed=6.104717076357666, segmentsPerTier=18.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.4079886354027322, deletesPctAllowed=37.60669510641184, targetSearchConcurrency=7
+3536765 INFO  (coreLoadExecutor-38698-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3536765 INFO  (coreLoadExecutor-38698-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3536765 INFO  (coreLoadExecutor-38698-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3536782 INFO  (coreLoadExecutor-38698-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=36, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.3211533198555954]
+3537100 INFO  (coreLoadExecutor-38698-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3537100 INFO  (searcherExecutor-38700-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3537104 INFO  (searcherExecutor-38700-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3537104 INFO  (searcherExecutor-38700-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3537104 INFO  (searcherExecutor-38700-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3537104 INFO  (searcherExecutor-38700-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3537109 INFO  (searcherExecutor-38700-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3537113 INFO  (searcherExecutor-38700-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3537118 INFO  (searcherExecutor-38700-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3537123 INFO  (searcherExecutor-38700-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3537127 INFO  (searcherExecutor-38700-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3537128 INFO  (searcherExecutor-38700-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3543069 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Writing core.properties file to /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard1/cores/collection1
+3543088 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3543088 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3543088 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3543089 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3543090 WARN  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@1768942c{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@e04e8f8{STOPPED}}. May not be supported in future releases.
+3543090 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3543090 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@1768942c{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@e04e8f8{STARTED}}
+3543090 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=33857, coreRootDirectory=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard1/cores}
+3543090 ERROR (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3543090 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3543090 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3543090 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+3543090 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3543090 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:48:56.019978376Z
+3543091 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard1 (source: servlet config: solr.solr.home)
+3543091 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard1/solr.xml
+3543096 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3543516 WARN  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3543527 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Found 1 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard1/cores
+3543527 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.c.CorePropertiesLocator Cores are: [collection1]
+3543536 INFO  (coreLoadExecutor-38719-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3543579 WARN  (coreLoadExecutor-38719-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3543585 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@1768942c{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@e04e8f8{STARTED}}
+3543585 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@4bc2b063{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:33857}
+3543585 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Started oejs.Server@57c256ac{STARTING}[12.1.14,sto=0] @496ms
+3543625 INFO  (coreLoadExecutor-38719-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3543662 INFO  (coreLoadExecutor-38719-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3543662 INFO  (coreLoadExecutor-38719-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard1/cores/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.stats.TestExactStatsCache_9C9BD6666393E856-001/tempDir-002/shard1/cores/collection1/data/]
+3543663 INFO  (coreLoadExecutor-38719-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=38, maxMergedSegmentMB=40.59523105621338, floorSegmentMB=0.5108051300048828, forceMergeDeletesPctAllowed=6.104717076357666, segmentsPerTier=18.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.4079886354027322, deletesPctAllowed=37.60669510641184, targetSearchConcurrency=7
+3543698 INFO  (coreLoadExecutor-38719-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3543698 INFO  (coreLoadExecutor-38719-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3543699 INFO  (coreLoadExecutor-38719-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3543716 INFO  (coreLoadExecutor-38719-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=36, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.3211533198555954]
+3544037 INFO  (coreLoadExecutor-38719-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3544037 INFO  (searcherExecutor-38721-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3544039 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting test
+3544041 INFO  (searcherExecutor-38721-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3544041 INFO  (searcherExecutor-38721-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3544041 INFO  (searcherExecutor-38721-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3544041 INFO  (searcherExecutor-38721-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3544046 INFO  (searcherExecutor-38721-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3544047 INFO  (qtp1141411430-58516-null-44386) [ x:collection1 t:null-44386] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884974887174406144)} 0 6
+3544050 INFO  (searcherExecutor-38721-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3544054 INFO  (searcherExecutor-38721-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3544055 INFO  (qtp1868531048-58538-null-44387) [ x:collection1 t:null-44387] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884974887183843328)} 0 6
+3544058 INFO  (searcherExecutor-38721-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3544062 INFO  (searcherExecutor-38721-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3544063 INFO  (searcherExecutor-38721-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3544064 INFO  (qtp1075621399-58560-null-44388) [ x:collection1 t:null-44388] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{deleteByQuery=*:* (-1884974887192231936)} 0 7
+3544069 INFO  (qtp1141411430-58517-null-44389) [ x:collection1 t:null-44389] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+3544074 INFO  (qtp1868531048-58539-null-44390) [ x:collection1 t:null-44390] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 3
+3544078 INFO  (qtp1075621399-58561-null-44391) [ x:collection1 t:null-44391] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 3
+3544085 INFO  (qtp1141411430-58518-null-44392) [ x:collection1 t:null-44392] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[0 (1884974887215300608)]} 0 6
+3544093 INFO  (qtp1868531048-58540-null-44393) [ x:collection1 t:null-44393] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[0 (1884974887222640640)]} 0 6
+3544094 INFO  (qtp1141411430-58519-null-44394) [ x:collection1 t:null-44394] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[1 (1884974887229980672)]} 0 0
+3544101 INFO  (qtp1075621399-58562-null-44395) [ x:collection1 t:null-44395] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[1 (1884974887231029248)]} 0 6
+3544102 INFO  (qtp1141411430-58514-null-44396) [ x:collection1 t:null-44396] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[2 (1884974887238369280)]} 0 0
+3544103 INFO  (qtp1075621399-58563-null-44397) [ x:collection1 t:null-44397] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[2 (1884974887239417856)]} 0 0
+3544107 INFO  (searcherExecutor-38679-thread-1-processing-collection1 null-44398) [ x:collection1 t:null-44398] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3544110 INFO  (qtp1141411430-58515-null-44398) [ x:collection1 t:null-44398] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 7
+3544115 INFO  (searcherExecutor-38700-thread-1-processing-collection1 null-44399) [ x:collection1 t:null-44399] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3544118 INFO  (qtp1868531048-58541-null-44399) [ x:collection1 t:null-44399] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 6
+3544122 INFO  (searcherExecutor-38721-thread-1-processing-collection1 null-44400) [ x:collection1 t:null-44400] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3544125 INFO  (qtp1075621399-58558-null-44400) [ x:collection1 t:null-44400] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 7
+3544127 INFO  (qtp1141411430-58516-null-44401) [ x:collection1 t:null-44401] o.a.s.c.S.Request path=/select params={q=a_t:one&fl=*,score&wt=javabin&debugQuery=true} hits=3 status=0 QTime=0
+3544130 INFO  (qtp1075621399-58561-null-44402) [ x:collection1 t:null-44402] o.a.s.c.S.Request path=/select params={q=a_t:one&distrib=false&df=text&debug=false&debug=timing&debug=track&omitHeader=false&shards.purpose=32768&fl=*,score&requestPurpose=GET_TERM_STATS&NOW=1797652137057&isShard=true&wt=javabin&debugQuery=false} status=0 QTime=0
+3544130 INFO  (qtp1868531048-58539-null-44402) [ x:collection1 t:null-44402] o.a.s.c.S.Request path=/select params={q=a_t:one&distrib=false&df=text&debug=false&debug=timing&debug=track&omitHeader=false&shards.purpose=32768&fl=*,score&requestPurpose=GET_TERM_STATS&NOW=1797652137057&isShard=true&wt=javabin&debugQuery=false} status=0 QTime=0
+3544131 INFO  (qtp1868531048-58540-null-44402) [ x:collection1 t:null-44402] o.a.s.c.S.Request path=/select params={distrib=false&df=text&debug=false&debug=timing&debug=track&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&solr.stats.col=a_t,3,3,9,9&rows=10&q=a_t:one&solr.stats.term=a_t:on,3,3&omitHeader=false&requestPurpose=GET_TOP_IDS,SET_TERM_STATS&NOW=1797652137057&isShard=true&solr.stats.terms=a_t:on&wt=javabin&debugQuery=false} hits=1 status=0 QTime=0
+3544132 INFO  (qtp1075621399-58562-null-44402) [ x:collection1 t:null-44402] o.a.s.c.S.Request path=/select params={distrib=false&df=text&debug=false&debug=timing&debug=track&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&solr.stats.col=a_t,3,3,9,9&rows=10&q=a_t:one&solr.stats.term=a_t:on,3,3&omitHeader=false&requestPurpose=GET_TOP_IDS,SET_TERM_STATS&NOW=1797652137057&isShard=true&solr.stats.terms=a_t:on&wt=javabin&debugQuery=false} hits=2 status=0 QTime=0
+3544133 INFO  (qtp1075621399-58563-null-44402) [ x:collection1 t:null-44402] o.a.s.c.S.Request path=/select params={distrib=false&df=text&debug=timing&debug=track&shards.purpose=16704&fl=*,score&solr.stats.col=a_t,3,3,9,9&q=a_t:one&solr.stats.term=a_t:on,3,3&omitHeader=false&requestPurpose=GET_FIELDS,GET_DEBUG,SET_TERM_STATS&NOW=1797652137057&isShard=true&ids=1,2&solr.stats.terms=a_t:on&wt=javabin&debugQuery=true} status=0 QTime=0
+3544133 INFO  (qtp1868531048-58541-null-44402) [ x:collection1 t:null-44402] o.a.s.c.S.Request path=/select params={distrib=false&df=text&debug=timing&debug=track&shards.purpose=16704&fl=*,score&solr.stats.col=a_t,3,3,9,9&q=a_t:one&solr.stats.term=a_t:on,3,3&omitHeader=false&requestPurpose=GET_FIELDS,GET_DEBUG,SET_TERM_STATS&NOW=1797652137057&isShard=true&ids=0&solr.stats.terms=a_t:on&wt=javabin&debugQuery=true} status=0 QTime=0
+3544134 INFO  (qtp1868531048-58536-null-44402) [ x:collection1 t:null-44402] o.a.s.c.S.Request path=/select params={q=a_t:one&shards=http://127.0.0.1:35129/solr/collection1,http://127.0.0.1:33857/solr/collection1&fl=*,score&wt=javabin&debugQuery=true} hits=3 status=0 QTime=5
+3544142 INFO  (qtp1141411430-58517-null-44403) [ x:collection1 t:null-44403] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[3 (1884974887274020864)]} 0 6
+3544149 INFO  (qtp1868531048-58537-null-44404) [ x:collection1 t:null-44404] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[3 (1884974887282409472)]} 0 6
+3544150 INFO  (qtp1141411430-58518-null-44405) [ x:collection1 t:null-44405] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[4 (1884974887289749504)]} 0 0
+3544157 INFO  (qtp1075621399-58558-null-44406) [ x:collection1 t:null-44406] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[4 (1884974887290798080)]} 0 6
+3544158 INFO  (qtp1141411430-58519-null-44407) [ x:collection1 t:null-44407] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[5 (1884974887298138112)]} 0 0
+3544159 INFO  (qtp1075621399-58559-null-44408) [ x:collection1 t:null-44408] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[5 (1884974887299186688)]} 0 0
+3544164 INFO  (searcherExecutor-38679-thread-1-processing-collection1 null-44409) [ x:collection1 t:null-44409] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3544166 INFO  (qtp1141411430-58514-null-44409) [ x:collection1 t:null-44409] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 7
+3544171 INFO  (searcherExecutor-38700-thread-1-processing-collection1 null-44410) [ x:collection1 t:null-44410] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3544174 INFO  (qtp1868531048-58538-null-44410) [ x:collection1 t:null-44410] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 7
+3544179 INFO  (searcherExecutor-38721-thread-1-processing-collection1 null-44411) [ x:collection1 t:null-44411] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3544182 INFO  (qtp1075621399-58560-null-44411) [ x:collection1 t:null-44411] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 7
+3544184 INFO  (qtp1141411430-58515-null-44412) [ x:collection1 t:null-44412] o.a.s.c.S.Request path=/select params={q=a_t:one+a_t:four&fl=*,score&wt=javabin&debugQuery=true} hits=6 status=0 QTime=1
+3544187 INFO  (qtp1868531048-58541-null-44413) [ x:collection1 t:null-44413] o.a.s.c.S.Request path=/select params={q=a_t:one+a_t:four&distrib=false&df=text&debug=false&debug=timing&debug=track&omitHeader=false&shards.purpose=32768&fl=*,score&requestPurpose=GET_TERM_STATS&NOW=1797652137114&isShard=true&wt=javabin&debugQuery=false} status=0 QTime=0
+3544187 INFO  (qtp1075621399-58558-null-44413) [ x:collection1 t:null-44413] o.a.s.c.S.Request path=/select params={q=a_t:one+a_t:four&distrib=false&df=text&debug=false&debug=timing&debug=track&omitHeader=false&shards.purpose=32768&fl=*,score&requestPurpose=GET_TERM_STATS&NOW=1797652137114&isShard=true&wt=javabin&debugQuery=false} status=0 QTime=0
+3544189 INFO  (qtp1868531048-58536-null-44413) [ x:collection1 t:null-44413] o.a.s.c.S.Request path=/select params={distrib=false&df=text&debug=false&debug=timing&debug=track&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&solr.stats.col=a_t,6,6,24,24&rows=10&q=a_t:one+a_t:four&solr.stats.term=a_t:on,6,6!a_t:four,3,3&omitHeader=false&requestPurpose=GET_TOP_IDS,SET_TERM_STATS&NOW=1797652137114&isShard=true&solr.stats.terms=a_t:on!a_t:four&wt=javabin&debugQuery=false} hits=2 status=0 QTime=0
+3544189 INFO  (qtp1075621399-58559-null-44413) [ x:collection1 t:null-44413] o.a.s.c.S.Request path=/select params={distrib=false&df=text&debug=false&debug=timing&debug=track&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&solr.stats.col=a_t,6,6,24,24&rows=10&q=a_t:one+a_t:four&solr.stats.term=a_t:on,6,6!a_t:four,3,3&omitHeader=false&requestPurpose=GET_TOP_IDS,SET_TERM_STATS&NOW=1797652137114&isShard=true&solr.stats.terms=a_t:on!a_t:four&wt=javabin&debugQuery=false} hits=4 status=0 QTime=0
+3544191 INFO  (qtp1868531048-58537-null-44413) [ x:collection1 t:null-44413] o.a.s.c.S.Request path=/select params={distrib=false&df=text&debug=timing&debug=track&shards.purpose=16704&fl=*,score&solr.stats.col=a_t,6,6,24,24&q=a_t:one+a_t:four&solr.stats.term=a_t:on,6,6!a_t:four,3,3&omitHeader=false&requestPurpose=GET_FIELDS,GET_DEBUG,SET_TERM_STATS&NOW=1797652137114&isShard=true&ids=0,3&solr.stats.terms=a_t:on!a_t:four&wt=javabin&debugQuery=true} status=0 QTime=0
+3544192 INFO  (qtp1075621399-58560-null-44413) [ x:collection1 t:null-44413] o.a.s.c.S.Request path=/select params={distrib=false&df=text&debug=timing&debug=track&shards.purpose=16704&fl=*,score&solr.stats.col=a_t,6,6,24,24&q=a_t:one+a_t:four&solr.stats.term=a_t:on,6,6!a_t:four,3,3&omitHeader=false&requestPurpose=GET_FIELDS,GET_DEBUG,SET_TERM_STATS&NOW=1797652137114&isShard=true&ids=1,2,4,5&solr.stats.terms=a_t:on!a_t:four&wt=javabin&debugQuery=true} status=0 QTime=0
+3544192 INFO  (qtp1075621399-58561-null-44413) [ x:collection1 t:null-44413] o.a.s.c.S.Request path=/select params={q=a_t:one+a_t:four&shards=http://127.0.0.1:35129/solr/collection1,http://127.0.0.1:33857/solr/collection1&fl=*,score&wt=javabin&debugQuery=true} hits=6 status=0 QTime=7
+3544194 INFO  (TEST-TestExactStatsCache.test-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending test
+3544194 INFO  (closeThreadPool-38727-thread-2) [] o.e.j.s.Server Stopped oejs.Server@5791ab{STOPPING}[12.1.14,sto=0]
+3544194 INFO  (closeThreadPool-38727-thread-2) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@5943059f{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3544194 INFO  (closeThreadPool-38727-thread-2) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1524936521
+3544195 INFO  (closeThreadPool-38727-thread-5) [] o.e.j.s.Server Stopped oejs.Server@2b33c9ee{STOPPING}[12.1.14,sto=0]
+3544195 INFO  (coreCloseExecutor-38729-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@19fdeebd collection1
+3544195 INFO  (coreCloseExecutor-38729-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3544195 INFO  (closeThreadPool-38727-thread-6) [] o.e.j.s.Server Stopped oejs.Server@57c256ac{STOPPING}[12.1.14,sto=0]
+3544195 INFO  (closeThreadPool-38727-thread-5) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@26ca646b{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3544195 INFO  (closeThreadPool-38727-thread-5) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1346327575
+3544196 INFO  (closeThreadPool-38727-thread-6) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@4bc2b063{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3544196 INFO  (closeThreadPool-38727-thread-6) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1526797244
+3544196 INFO  (coreCloseExecutor-38733-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3ce18624 collection1
+3544196 INFO  (coreCloseExecutor-38731-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@21ef1a8f collection1
+3544196 INFO  (coreCloseExecutor-38733-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3544196 INFO  (coreCloseExecutor-38731-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+ธ.ค. 19, 2026 5:48:57 ก่อนเที่ยง io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3544200 INFO  (closeThreadPool-38727-thread-2) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@664f9e60{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@2e4ae9a1{STOPPED}}
+ธ.ค. 19, 2026 5:48:57 ก่อนเที่ยง io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3544201 INFO  (closeThreadPool-38727-thread-6) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@1768942c{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@e04e8f8{STOPPED}}
+ธ.ค. 19, 2026 5:48:57 ก่อนเที่ยง io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3544203 INFO  (closeThreadPool-38727-thread-5) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@3b34b71f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@564179f3{STOPPED}}
+3544205 INFO  (SUITE-TestExactStatsCache-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1049 after muting 0 log messages
+]]></system-err>
+</testsuite>

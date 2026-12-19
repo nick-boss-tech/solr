@@ -1,0 +1,1122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.update.processor.AtomicUpdatesTest" tests="29" skipped="1" failures="0" errors="0" timestamp="2026-12-19T03:58:23.165Z" hostname="localhost" time="3.445">
+  <properties/>
+  <testcase name="testAddMultiple" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.111"/>
+  <testcase name="testAddDistinct" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.091"/>
+  <testcase name="testCurrencySubFields" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.099"/>
+  <testcase name="testRemoveIntegerUsingLongType" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.109"/>
+  <testcase name="testAtomicUpdatesOnNonStoredDocValuesMulti" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.059"/>
+  <testcase name="testRemoveregexMustMatchWholeValue" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.078"/>
+  <testcase name="testRemoveDateUsingStringType" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.111"/>
+  <testcase name="testRemoveFloatUsingFloatType" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.109"/>
+  <testcase name="testAddDistinctToEmptyCollection" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.059"/>
+  <testcase name="testInvalidOperation" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.084"/>
+  <testcase name="testAtomicUpdateOfFieldsWithDefaultValue" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.092"/>
+  <testcase name="testAtomicUpdatesOnNonStoredDocValues" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.089"/>
+  <testcase name="testAtomicUpdatesOnDateFields" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.136"/>
+  <testcase name="testRemoveIntegerUsingStringType" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.105"/>
+  <testcase name="testRemoveIntegerInDocSavedWithInteger" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.127"/>
+  <testcase name="testSet" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.067"/>
+  <testcase name="testAddDistinctToNullField" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.058"/>
+  <testcase name="testAdd" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.062"/>
+  <testcase name="testRemoveDateUsingDateType" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="testRemoveIntegerUsingDoubleType" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.11"/>
+  <testcase name="testRemoveFloatUsingStringType" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.108"/>
+  <testcase name="testRemoveregex" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.112"/>
+  <testcase name="testRemove" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.106"/>
+  <testcase name="testRemoveInteger" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.128"/>
+  <testcase name="testPointTypeSubFields" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.099"/>
+  <testcase name="testBBoxSubFields" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.1"/>
+  <testcase name="testRemoveIntegerUsingFloatType" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.11"/>
+  <testcase name="testAtomicUpdatesOnNonStoredDocValuesCopyField" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.09"/>
+  <testcase name="testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog" classname="org.apache.solr.update.processor.AtomicUpdatesTest" time="0.073"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[4110259 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+4110260 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+4110270 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.processor.AtomicUpdatesTest_9C9BD6666393E856-001/data-dir-666-001
+4110270 WARN  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=24 numCloses=24
+4110270 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1119 for ERROR logs matching regex: ignore_exception
+4110271 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+4110273 WARN  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+4110273 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (true) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+4110273 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+4110281 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+4110297 WARN  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+4110339 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+4110374 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+4110375 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+4110481 WARN  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+4110491 INFO  (coreLoadExecutor-42668-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+4110511 WARN  (coreLoadExecutor-42668-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+4110554 INFO  (coreLoadExecutor-42668-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+4110587 INFO  (coreLoadExecutor-42668-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+4110587 INFO  (coreLoadExecutor-42668-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.processor.AtomicUpdatesTest_9C9BD6666393E856-001/data-dir-666-001/]
+4110588 INFO  (coreLoadExecutor-42668-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=34, maxMergedSegmentMB=53.01907539367676, floorSegmentMB=1.6172218322753906, forceMergeDeletesPctAllowed=6.973831925306262, segmentsPerTier=40.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.13469466318737872, deletesPctAllowed=44.651639140795155, targetSearchConcurrency=20
+4110624 INFO  (coreLoadExecutor-42668-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+4110624 INFO  (coreLoadExecutor-42668-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+4110624 INFO  (coreLoadExecutor-42668-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+4110636 INFO  (coreLoadExecutor-42668-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=39, maxMergedSegmentMB=29.2147159576416, floorSegmentMB=0.9258527755737305, forceMergeDeletesPctAllowed=24.781355555420575, segmentsPerTier=42.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.3460642533867049, deletesPctAllowed=30.732863339160566, targetSearchConcurrency=4
+4110955 INFO  (coreLoadExecutor-42668-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+4110956 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+4110961 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+4110961 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+4110961 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+4110961 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+4110966 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+4110970 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+4110974 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+4110979 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+4110983 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+4110983 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4110998 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+4111001 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAddMultiple
+4111008 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975481677152256)} 0 6
+4111012 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+4111019 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975481688686592)]} 0 6
+4111023 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111027 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+4111028 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111028 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=0 status=0 QTime=0
+4111035 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975481705463808)]} 0 6
+4111040 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111043 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+4111043 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111044 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111051 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975481721192448)]} 0 6
+4111055 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111058 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+4111058 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111058 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111085 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975481736921088)]} 0 26
+4111090 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111093 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+4111093 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111093 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111101 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975481773621248)]} 0 6
+4111105 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111108 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+4111108 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111109 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=0 status=0 QTime=0
+4111109 INFO  (TEST-AtomicUpdatesTest.testAddMultiple-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAddMultiple
+4111112 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAddDistinct
+4111119 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975481793544192)} 0 6
+4111120 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111124 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+4111130 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975481805078528)]} 0 6
+4111131 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4 (1884975481811369984)]} 0 0
+4111135 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111138 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 7
+4111138 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=2 status=0 QTime=0
+4111139 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=0 status=0 QTime=0
+4111146 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975481821855744)]} 0 7
+4111157 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111160 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+4111160 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=2 status=0 QTime=0
+4111161 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111161 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111168 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975481844924416)]} 0 6
+4111175 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111178 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+4111178 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=2 status=0 QTime=0
+4111179 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111179 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111186 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5 (1884975481863798784)]} 0 6
+4111190 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111198 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111199 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=3 status=0 QTime=0
+4111199 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=2 status=0 QTime=0
+4111200 INFO  (TEST-AtomicUpdatesTest.testAddDistinct-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAddDistinct
+4111203 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCurrencySubFields
+4111209 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975481887916032)} 0 6
+4111211 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111219 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4111226 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975481904693248)]} 0 6
+4111230 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111238 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4111245 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975481924616192)]} 0 7
+4111249 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111257 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111258 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&fl=amount&wt=xml} hits=1 status=0 QTime=0
+4111259 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=amount:[4.00,USD+TO+6.00,USD]&wt=xml} hits=1 status=0 QTime=0
+4111265 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975481946636288)]} 0 6
+4111270 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111278 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4111278 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=amount:[4.00,USD+TO+6.00,USD]&wt=xml} hits=0 status=0 QTime=0
+4111278 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=amount:[7.00,USD+TO+9.00,USD]&wt=xml} hits=1 status=0 QTime=0
+4111285 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975481967607808)]} 0 6
+4111289 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111298 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4111298 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&wt=xml} hits=1 status=0 QTime=0
+4111298 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=amount____s1:*&wt=xml} hits=0 status=0 QTime=0
+4111299 INFO  (TEST-AtomicUpdatesTest.testCurrencySubFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCurrencySubFields
+4111302 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveIntegerUsingLongType
+4111309 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975481991725056)} 0 6
+4111310 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111318 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 8
+4111325 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975482008502272)]} 0 6
+4111325 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1002 (1884975482015842304)]} 0 0
+4111326 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1020 (1884975482015842305)]} 0 0
+4111326 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975482016890880)]} 0 0
+4111330 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111338 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4111338 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111339 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=3 status=0 QTime=0
+4111340 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4111348 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975482032619520)]} 0 7
+4111352 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111360 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4111360 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111361 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=2 status=0 QTime=0
+4111361 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4111368 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975482054639616)]} 0 6
+4111377 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111385 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 16
+4111385 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111386 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111394 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975482080854016)]} 0 7
+4111398 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111406 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111406 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111407 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:111&indent=true&wt=xml} hits=3 status=0 QTime=0
+4111408 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingLongType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveIntegerUsingLongType
+4111411 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesMulti-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAtomicUpdatesOnNonStoredDocValuesMulti
+4111418 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesMulti-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975482106019840)} 0 6
+4111419 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111427 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesMulti-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4111434 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesMulti-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975482122797056)]} 0 6
+4111438 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111446 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesMulti-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4111453 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesMulti-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975482143768576)]} 0 6
+4111457 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111466 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesMulti-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111466 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesMulti-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:1&wt=xml} hits=1 status=0 QTime=0
+4111467 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesMulti-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAtomicUpdatesOnNonStoredDocValuesMulti
+4111470 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveregexMustMatchWholeValue
+4111477 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975482167885824)} 0 6
+4111478 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111485 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 8
+4111491 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975482184663040)]} 0 5
+4111495 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111504 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111505 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111505 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111512 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975482205634560)]} 0 6
+4111516 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111524 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111525 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111525 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111532 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975482226606080)]} 0 6
+4111536 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111543 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4111544 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111544 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=0 status=0 QTime=0
+4111544 INFO  (TEST-AtomicUpdatesTest.testRemoveregexMustMatchWholeValue-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveregexMustMatchWholeValue
+4111548 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveDateUsingStringType
+4111558 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975482249674752)} 0 9
+4111559 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111567 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4111574 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10001 (1884975482269597696)]} 0 6
+4111574 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10002 (1884975482276937728)]} 0 0
+4111575 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10020 (1884975482277986304)]} 0 0
+4111575 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10021 (1884975482277986305)]} 0 0
+4111579 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111588 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111588 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=dateRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111589 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=dateRemove:"2014-09-02T12:00:00Z"&indent=true&wt=xml} hits=3 status=0 QTime=0
+4111590 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=dateRemove:"2014-09-03T12:00:00Z"&indent=true&wt=xml} hits=3 status=0 QTime=0
+4111597 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10001 (1884975482294763520)]} 0 6
+4111601 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111609 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111609 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=dateRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111610 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=dateRemove:"2014-09-02T12:00:00Z"&indent=true&wt=xml} hits=2 status=0 QTime=0
+4111618 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10021 (1884975482315735040)]} 0 7
+4111626 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111634 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 16
+4111635 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=dateRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111635 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=dateRemove:"2014-09-02T12:00:00Z"&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111642 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10001 (1884975482341949440)]} 0 6
+4111646 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111655 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111655 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=dateRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111656 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=dateRemove:"2014-09-01T12:00:00Z"&indent=true&wt=xml} hits=3 status=0 QTime=0
+4111656 INFO  (TEST-AtomicUpdatesTest.testRemoveDateUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveDateUsingStringType
+4111660 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveFloatUsingFloatType
+4111666 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975482367115264)} 0 6
+4111668 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111677 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+4111684 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10001 (1884975482384941056)]} 0 6
+4111684 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10002 (1884975482392281088)]} 0 0
+4111685 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10020 (1884975482393329664)]} 0 0
+4111685 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10021 (1884975482393329665)]} 0 0
+4111689 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111698 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111698 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111699 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:"222.222"&indent=true&wt=xml} hits=3 status=0 QTime=0
+4111707 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10001 (1884975482409058304)]} 0 7
+4111711 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111719 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111719 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111720 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:"222.222"&indent=true&wt=xml} hits=2 status=0 QTime=0
+4111727 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10021 (1884975482431078400)]} 0 6
+4111735 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111743 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 16
+4111743 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111744 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:"222.222"&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111751 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10001 (1884975482456244224)]} 0 6
+4111755 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111764 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111764 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4111765 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:"111.111"&indent=true&wt=xml} hits=3 status=0 QTime=0
+4111765 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveFloatUsingFloatType
+4111769 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToEmptyCollection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAddDistinctToEmptyCollection
+4111775 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToEmptyCollection-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975482481410048)} 0 6
+4111776 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111784 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToEmptyCollection-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4111791 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToEmptyCollection-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5005 (1884975482498187264)]} 0 6
+4111795 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111803 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToEmptyCollection-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4111803 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToEmptyCollection-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111810 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToEmptyCollection-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5005 (1884975482518110208)]} 0 6
+4111814 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111823 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToEmptyCollection-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111823 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToEmptyCollection-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111823 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToEmptyCollection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAddDistinctToEmptyCollection
+4111827 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testInvalidOperation
+4111833 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975482542227456)} 0 6
+4111834 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111842 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4111849 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7 (1884975482559004672)]} 0 6
+4111853 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111861 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4111861 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111862 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+4111862 ERROR (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Error:[doc=7]  Unknown operation for the an atomic update: whatever
+	at org.apache.solr.update.processor.AtomicUpdateDocumentMerger.mergeDocHavingSameId(AtomicUpdateDocumentMerger.java:185)
+	at org.apache.solr.update.processor.AtomicUpdateDocumentMerger.mergeChildDocRecursive(AtomicUpdateDocumentMerger.java:118)
+	at org.apache.solr.update.processor.AtomicUpdateDocumentMerger.merge(AtomicUpdateDocumentMerger.java:108)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.getUpdatedDocument(DistributedUpdateProcessor.java:782)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.doVersionAdd(DistributedUpdateProcessor.java:394)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.lambda$versionAdd$0(DistributedUpdateProcessor.java:361)
+	at org.apache.solr.update.UpdateLocks.runWithLockInternal(UpdateLocks.java:158)
+	at org.apache.solr.update.UpdateLocks.runWithLock(UpdateLocks.java:100)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:346)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:781)
+	at org.apache.solr.update.processor.AtomicUpdatesTest.testInvalidOperation(AtomicUpdatesTest.java:1489)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+4111863 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 0
+4111863 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111864 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:aaa&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111864 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=0 status=0 QTime=0
+4111864 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:ccc&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111865 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+4111865 ERROR (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Exception writing document id 123 to the index; possible analysis error.
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:472)
+	at org.apache.solr.update.processor.RunUpdateProcessorFactory$RunUpdateProcessor.processAdd(RunUpdateProcessorFactory.java:76)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.NestedUpdateProcessorFactory$NestedUpdateProcessor.processAdd(NestedUpdateProcessorFactory.java:87)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.doLocalAdd(DistributedUpdateProcessor.java:274)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.doVersionAdd(DistributedUpdateProcessor.java:520)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.lambda$versionAdd$0(DistributedUpdateProcessor.java:361)
+	at org.apache.solr.update.UpdateLocks.runWithLockInternal(UpdateLocks.java:158)
+	at org.apache.solr.update.UpdateLocks.runWithLock(UpdateLocks.java:100)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:346)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:781)
+	at org.apache.solr.update.processor.AtomicUpdatesTest.testInvalidOperation(AtomicUpdatesTest.java:1506)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.ClassCastException: class java.util.HashMap cannot be cast to class org.apache.solr.common.SolrInputDocument (java.util.HashMap is in module java.base of loader 'bootstrap'; org.apache.solr.common.SolrInputDocument is in unnamed module of loader 'app')
+	at org.apache.solr.update.AddUpdateCommand.flattenLabelled(AddUpdateCommand.java:270)
+	at org.apache.solr.update.AddUpdateCommand.flatten(AddUpdateCommand.java:250)
+	at org.apache.solr.update.AddUpdateCommand.makeLuceneDocs(AddUpdateCommand.java:217)
+	at org.apache.solr.update.DirectUpdateHandler2.updateDocOrDocValues(DirectUpdateHandler2.java:1247)
+	at org.apache.solr.update.DirectUpdateHandler2.doNormalUpdate(DirectUpdateHandler2.java:557)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc0(DirectUpdateHandler2.java:512)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:441)
+	... 72 more
+4111879 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 0
+4111879 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111880 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:aaa&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111880 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:ddd&indent=true&wt=xml} hits=0 status=0 QTime=0
+4111880 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=title:title_nested&indent=true&wt=xml} hits=0 status=0 QTime=0
+4111881 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:123&indent=true&wt=xml} hits=0 status=0 QTime=0
+4111881 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:1231&indent=true&wt=xml} hits=0 status=0 QTime=0
+4111881 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:ccc&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111891 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[123 (1884975482599899136)]} 0 8
+4111895 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111903 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4111903 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&wt=xml} hits=3 status=0 QTime=0
+4111904 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:aaa&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111904 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:ddd&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111905 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=title:title_nested&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111905 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:123&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111906 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:12311&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111906 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:ccc&indent=true&wt=xml} hits=1 status=0 QTime=0
+4111907 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+4111907 ERROR (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: 'inc' is not supported on non-numeric field cat
+	at org.apache.solr.update.processor.AtomicUpdateDocumentMerger.doInc(AtomicUpdateDocumentMerger.java:579)
+	at org.apache.solr.update.processor.AtomicUpdateDocumentMerger.mergeDocHavingSameId(AtomicUpdateDocumentMerger.java:176)
+	at org.apache.solr.update.processor.AtomicUpdateDocumentMerger.mergeChildDocRecursive(AtomicUpdateDocumentMerger.java:118)
+	at org.apache.solr.update.processor.AtomicUpdateDocumentMerger.merge(AtomicUpdateDocumentMerger.java:108)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.getUpdatedDocument(DistributedUpdateProcessor.java:782)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.doVersionAdd(DistributedUpdateProcessor.java:394)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.lambda$versionAdd$0(DistributedUpdateProcessor.java:361)
+	at org.apache.solr.update.UpdateLocks.runWithLockInternal(UpdateLocks.java:158)
+	at org.apache.solr.update.UpdateLocks.runWithLock(UpdateLocks.java:100)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:346)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateUpdate(BaseTestHarness.java:238)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:794)
+	at org.apache.solr.SolrTestCaseJ4.assertU(SolrTestCaseJ4.java:776)
+	at org.apache.solr.SolrTestCaseJ4.assertU(SolrTestCaseJ4.java:771)
+	at org.apache.solr.update.processor.AtomicUpdatesTest.lambda$testInvalidOperation$0(AtomicUpdatesTest.java:1542)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.update.processor.AtomicUpdatesTest.testInvalidOperation(AtomicUpdatesTest.java:1542)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+4111908 INFO  (TEST-AtomicUpdatesTest.testInvalidOperation-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testInvalidOperation
+4111911 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAtomicUpdateOfFieldsWithDefaultValue
+4111918 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975482630307840)} 0 6
+4111919 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111927 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4111927 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4111928 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+4111934 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7 (1884975482648133632)]} 0 6
+4111935 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=0
+4111936 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7 (1884975482656522240)]} 0 0
+4111936 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=0
+4111937 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8 (1884975482657570816)]} 0 0
+4111937 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=8&wt=xml} status=0 QTime=0
+4111938 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8 (1884975482658619392)]} 0 0
+4111939 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=8&wt=xml} status=0 QTime=0
+4111946 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111954 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4111955 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=0
+4111956 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=8&wt=xml} status=0 QTime=0
+4111956 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4111956 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+4111963 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7 (1884975482678542336)]} 0 6
+4111963 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=0
+4111964 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7 (1884975482685882368)]} 0 0
+4111969 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=4
+4111979 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8 (1884975482701611008)]} 0 0
+4111979 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=8&wt=xml} status=0 QTime=0
+4111980 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8 (1884975482702659584)]} 0 0
+4111984 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=8&wt=xml} status=0 QTime=3
+4111989 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4111998 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+4111998 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=0
+4111999 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=8&wt=xml} status=0 QTime=0
+4111999 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdateOfFieldsWithDefaultValue-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAtomicUpdateOfFieldsWithDefaultValue
+4112003 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAtomicUpdatesOnNonStoredDocValues
+4112010 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975482726776832)} 0 6
+4112011 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112022 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112028 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2 (1884975482746699776)]} 0 6
+4112029 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975482754039808)]} 0 0
+4112029 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4 (1884975482754039809)]} 0 0
+4112033 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112042 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4112049 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2 (1884975482768719872)]} 0 6
+4112050 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975482776059904)]} 0 0
+4112050 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4 (1884975482776059905)]} 0 0
+4112059 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112067 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 16
+4112068 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:2&wt=xml} hits=1 status=0 QTime=0
+4112068 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:3&wt=xml} hits=1 status=0 QTime=0
+4112069 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:4&wt=xml} hits=1 status=0 QTime=0
+4112075 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975482795982848)]} 0 6
+4112080 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112088 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4112088 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:3&wt=xml} hits=1 status=0 QTime=0
+4112089 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValues-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAtomicUpdatesOnNonStoredDocValues
+4112092 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAtomicUpdatesOnDateFields
+4112100 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975482820100096)} 0 7
+4112101 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112108 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 8
+4112115 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482837925888)]} 0 6
+4112119 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112127 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112128 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:6&wt=xml} hits=1 status=0 QTime=0
+4112135 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482858897408)]} 0 7
+4112136 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482866237440)]} 0 0
+4112137 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482866237441)]} 0 0
+4112144 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112152 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4112153 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:6&wt=xml} hits=1 status=0 QTime=0
+4112160 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482884063232)]} 0 6
+4112160 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482891403264)]} 0 0
+4112161 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482892451840)]} 0 0
+4112168 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112175 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+4112175 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:6&wt=xml} hits=1 status=0 QTime=0
+4112176 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:6&wt=xml} hits=1 status=0 QTime=0
+4112183 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482909229056)]} 0 6
+4112184 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482915520512)]} 0 0
+4112184 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482916569088)]} 0 0
+4112191 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112200 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4112200 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:6&wt=xml} hits=1 status=0 QTime=0
+4112207 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482934394880)]} 0 6
+4112207 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482940686336)]} 0 0
+4112208 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975482941734912)]} 0 0
+4112215 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112223 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4112224 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:6&wt=xml} hits=1 status=0 QTime=0
+4112224 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:6&wt=xml} hits=1 status=0 QTime=0
+4112224 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnDateFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAtomicUpdatesOnDateFields
+4112228 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveIntegerUsingStringType
+4112235 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975482962706432)} 0 6
+4112236 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112244 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 8
+4112250 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975482979483648)]} 0 6
+4112251 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1002 (1884975482985775104)]} 0 0
+4112251 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1020 (1884975482986823680)]} 0 0
+4112251 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975482986823681)]} 0 0
+4112255 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112263 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112263 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112264 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112265 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112271 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975483001503744)]} 0 6
+4112276 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112283 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112284 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112285 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=2 status=0 QTime=0
+4112285 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112292 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975483023523840)]} 0 6
+4112300 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112309 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 16
+4112309 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112310 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112316 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975483048689664)]} 0 5
+4112320 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112329 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4112329 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112330 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:111&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112330 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveIntegerUsingStringType
+4112334 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveIntegerInDocSavedWithInteger
+4112340 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975483073855488)} 0 6
+4112341 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112350 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4112357 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975483091681280)]} 0 6
+4112357 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1002 (1884975483097972736)]} 0 0
+4112357 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1020 (1884975483097972737)]} 0 0
+4112358 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975483099021312)]} 0 0
+4112362 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112370 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112370 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112371 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112372 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112378 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975483113701376)]} 0 6
+4112382 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112390 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4112391 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112391 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=2 status=0 QTime=0
+4112392 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112399 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975483135721472)]} 0 6
+4112407 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112415 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 16
+4112415 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112416 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112423 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975483160887296)]} 0 6
+4112427 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112435 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112435 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112436 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:111&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112443 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4242 (1884975483181858816)]} 0 6
+4112443 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4242 (1884975483188150272)]} 0 0
+4112448 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112455 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112456 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=values_is:111&indent=true&wt=xml} hits=0 status=0 QTime=0
+4112456 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=values_is:222&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112457 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=values_is:333&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112457 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerInDocSavedWithInteger-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveIntegerInDocSavedWithInteger
+4112461 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSet
+4112467 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975483207024640)} 0 6
+4112468 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112477 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4112484 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5 (1884975483223801856)]} 0 6
+4112484 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884975483231141888)]} 0 0
+4112488 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112497 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4112497 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=2 status=0 QTime=0
+4112498 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:aaa&indent=true&wt=xml} hits=2 status=0 QTime=0
+4112498 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=0 status=0 QTime=0
+4112499 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:ccc&indent=true&wt=xml} hits=2 status=0 QTime=0
+4112505 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5 (1884975483246870528)]} 0 6
+4112513 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112521 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4112521 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=2 status=0 QTime=0
+4112522 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:aaa&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112522 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112523 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:ccc&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112523 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+4112523 ERROR (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Updating unique key, version or route field is not allowed: id={set=1001}
+	at org.apache.solr.update.processor.AtomicUpdateDocumentMerger.computeInPlaceUpdatableFields(AtomicUpdateDocumentMerger.java:261)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.getUpdatedDocument(DistributedUpdateProcessor.java:735)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.doVersionAdd(DistributedUpdateProcessor.java:394)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.lambda$versionAdd$0(DistributedUpdateProcessor.java:361)
+	at org.apache.solr.update.UpdateLocks.runWithLockInternal(UpdateLocks.java:158)
+	at org.apache.solr.update.UpdateLocks.runWithLock(UpdateLocks.java:100)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:346)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:781)
+	at org.apache.solr.update.processor.AtomicUpdatesTest.testSet(AtomicUpdatesTest.java:1265)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+4112523 INFO  (TEST-AtomicUpdatesTest.testSet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSet
+4112527 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToNullField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAddDistinctToNullField
+4112534 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToNullField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975483276230656)} 0 6
+4112535 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112543 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToNullField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4112550 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToNullField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9999 (1884975483294056448)]} 0 5
+4112553 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112562 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToNullField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112569 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToNullField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9999 (1884975483312930816)]} 0 6
+4112573 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112581 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToNullField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112581 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToNullField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:9999&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112582 INFO  (TEST-AtomicUpdatesTest.testAddDistinctToNullField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAddDistinctToNullField
+4112585 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAdd
+4112591 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975483337048064)} 0 6
+4112593 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112601 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4112608 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975483354873856)]} 0 6
+4112608 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4 (1884975483361165312)]} 0 0
+4112612 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112620 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112621 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&fl=id&wt=xml} hits=2 status=0 QTime=0
+4112621 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=0 status=0 QTime=0
+4112628 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884975483375845376)]} 0 6
+4112635 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112643 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4112643 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=2 status=0 QTime=0
+4112644 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112644 INFO  (TEST-AtomicUpdatesTest.testAdd-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAdd
+4112648 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveIntegerUsingDoubleType
+4112655 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975483403108352)} 0 6
+4112656 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112665 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4112671 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975483420934144)]} 0 6
+4112672 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1002 (1884975483427225600)]} 0 0
+4112672 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1020 (1884975483428274176)]} 0 0
+4112672 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975483428274177)]} 0 0
+4112676 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112685 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4112686 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112687 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:22222222&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112687 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:33333333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112695 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975483445051392)]} 0 7
+4112699 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112708 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4112708 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112709 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:22222222&indent=true&wt=xml} hits=2 status=0 QTime=0
+4112709 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:33333333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112717 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975483468120064)]} 0 7
+4112725 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112732 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4112733 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112734 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:22222222&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112741 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975483493285888)]} 0 6
+4112745 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112753 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4112754 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112754 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:11111111&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112755 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingDoubleType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveIntegerUsingDoubleType
+4112758 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveFloatUsingStringType
+4112764 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975483518451712)} 0 5
+4112765 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112773 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 8
+4112780 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10001 (1884975483534180352)]} 0 6
+4112781 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10002 (1884975483541520384)]} 0 0
+4112781 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10020 (1884975483542568960)]} 0 0
+4112781 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10021 (1884975483542568961)]} 0 0
+4112785 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112793 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112794 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112794 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:"222.222"&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112795 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:"333.333"&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112802 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10001 (1884975483558297600)]} 0 6
+4112807 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112815 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4112815 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112816 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:"222.222"&indent=true&wt=xml} hits=2 status=0 QTime=0
+4112817 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:"333.333"&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112824 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10021 (1884975483580317696)]} 0 6
+4112832 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112840 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4112840 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112841 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:"222.222"&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112848 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10001 (1884975483606532096)]} 0 6
+4112852 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112861 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4112861 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112862 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=floatRemove:"111.111"&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112863 INFO  (TEST-AtomicUpdatesTest.testRemoveFloatUsingStringType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveFloatUsingStringType
+4112866 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveregex
+4112872 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975483631697920)} 0 6
+4112883 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112888 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4112895 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975483655815168)]} 0 6
+4112896 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2 (1884975483662106624)]} 0 0
+4112896 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20 (1884975483663155200)]} 0 0
+4112897 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[21 (1884975483663155201)]} 0 0
+4112901 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112908 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112909 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112910 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112910 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:ccc&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112917 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975483678883840)]} 0 6
+4112921 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112929 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4112930 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112930 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=2 status=0 QTime=0
+4112931 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:ccc&indent=true&wt=xml} hits=2 status=0 QTime=0
+4112937 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[21 (1884975483699855360)]} 0 6
+4112945 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112953 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4112954 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112954 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4112961 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975483725021184)]} 0 6
+4112965 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112973 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4112974 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=4 status=0 QTime=0
+4112974 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:aaa&indent=true&wt=xml} hits=3 status=0 QTime=0
+4112975 INFO  (TEST-AtomicUpdatesTest.testRemoveregex-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveregex
+4112978 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemove
+4112985 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975483750187008)} 0 6
+4112986 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4112995 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4113001 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975483766964224)]} 0 5
+4113001 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2 (1884975483773255680)]} 0 0
+4113002 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[20 (1884975483774304256)]} 0 0
+4113002 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[21 (1884975483774304257)]} 0 0
+4113006 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113015 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4113015 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113016 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113017 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:ccc&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113023 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975483790032896)]} 0 6
+4113027 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113035 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4113036 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113037 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=2 status=0 QTime=0
+4113037 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:ccc&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113044 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[21 (1884975483812052992)]} 0 6
+4113052 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113060 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4113061 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113061 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&indent=true&wt=xml} hits=1 status=0 QTime=0
+4113068 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975483837218816)]} 0 6
+4113072 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113079 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4113079 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:*&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113080 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:aaa&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113080 INFO  (TEST-AtomicUpdatesTest.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemove
+4113084 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveInteger
+4113090 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975483860287488)} 0 6
+4113091 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113100 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4113106 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975483877064704)]} 0 6
+4113107 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1002 (1884975483884404736)]} 0 0
+4113107 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1020 (1884975483884404737)]} 0 0
+4113108 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975483885453312)]} 0 0
+4113112 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113120 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4113121 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113122 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113122 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113129 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975483901181952)]} 0 6
+4113133 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113141 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4113142 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113142 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=2 status=0 QTime=0
+4113143 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113149 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975483922153472)]} 0 6
+4113158 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113165 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4113165 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113166 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=1 status=0 QTime=0
+4113173 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975483946270720)]} 0 6
+4113177 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113185 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4113186 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113186 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:111&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113193 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4242 (1884975483968290816)]} 0 6
+4113194 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4242 (1884975483975630848)]} 0 0
+4113198 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113207 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4113207 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=values_is:111&indent=true&wt=xml} hits=0 status=0 QTime=0
+4113208 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=values_is:222&indent=true&wt=xml} hits=1 status=0 QTime=0
+4113208 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=values_is:333&indent=true&wt=xml} hits=1 status=0 QTime=0
+4113209 INFO  (TEST-AtomicUpdatesTest.testRemoveInteger-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveInteger
+4113212 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testPointTypeSubFields
+4113219 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975483994505216)} 0 6
+4113220 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113228 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4113234 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975484011282432)]} 0 6
+4113238 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113246 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4113254 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975484031205376)]} 0 7
+4113258 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113266 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4113267 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&fl=homed&wt=xml} hits=1 status=0 QTime=0
+4113267 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!field+f%3Dhomed}1.5,2.5&wt=xml} hits=1 status=0 QTime=0
+4113274 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975484053225472)]} 0 6
+4113279 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113286 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4113287 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!field+f%3Dhomed}1.5,2.5&wt=xml} hits=0 status=0 QTime=0
+4113287 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!field+f%3Dhomed}3.5,4.5&wt=xml} hits=1 status=0 QTime=0
+4113294 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975484074196992)]} 0 6
+4113298 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113307 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4113307 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&wt=xml} hits=1 status=0 QTime=0
+4113308 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=homed_0_d1:[*+TO+*]&wt=xml} hits=0 status=0 QTime=0
+4113308 INFO  (TEST-AtomicUpdatesTest.testPointTypeSubFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testPointTypeSubFields
+4113311 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBBoxSubFields
+4113318 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975484099362816)} 0 6
+4113319 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113327 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4113334 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975484115091456)]} 0 6
+4113338 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113345 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4113353 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975484135014400)]} 0 7
+4113357 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113365 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4113366 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&fl=geo_bbox&wt=xml} hits=1 status=0 QTime=0
+4113367 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!field+f%3Dgeo_bbox}Intersects(ENVELOPE(0,+1,+12,+11))&wt=xml} hits=1 status=0 QTime=0
+4113374 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975484157034496)]} 0 7
+4113379 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113386 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4113387 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!field+f%3Dgeo_bbox}Intersects(ENVELOPE(0,+1,+12,+11))&wt=xml} hits=0 status=0 QTime=0
+4113387 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!field+f%3Dgeo_bbox}Intersects(ENVELOPE(35,+36,+12,+11))&wt=xml} hits=1 status=0 QTime=0
+4113394 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884975484179054592)]} 0 6
+4113398 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113406 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4113407 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=cat:bbb&wt=xml} hits=1 status=0 QTime=0
+4113407 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=geo_bbox__minX:[*+TO+*]&wt=xml} hits=0 status=0 QTime=0
+4113408 INFO  (TEST-AtomicUpdatesTest.testBBoxSubFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBBoxSubFields
+4113411 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveIntegerUsingFloatType
+4113418 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975484203171840)} 0 7
+4113419 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113428 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4113435 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975484222046208)]} 0 6
+4113436 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1002 (1884975484228337664)]} 0 0
+4113436 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1020 (1884975484229386240)]} 0 0
+4113437 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975484229386241)]} 0 0
+4113441 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113449 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4113449 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113450 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113450 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113458 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975484245114880)]} 0 7
+4113462 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113471 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4113471 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113472 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=2 status=0 QTime=0
+4113472 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:333&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113479 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1021 (1884975484268183552)]} 0 6
+4113487 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113496 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 16
+4113496 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113497 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:222&indent=true&wt=xml} hits=1 status=0 QTime=0
+4113504 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1001 (1884975484294397952)]} 0 6
+4113508 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113516 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4113516 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:[*+TO+*]&indent=true&wt=xml} hits=4 status=0 QTime=0
+4113517 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intRemove:111&indent=true&wt=xml} hits=3 status=0 QTime=0
+4113518 INFO  (TEST-AtomicUpdatesTest.testRemoveIntegerUsingFloatType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveIntegerUsingFloatType
+4113521 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAtomicUpdatesOnNonStoredDocValuesCopyField
+4113528 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975484318515200)} 0 6
+4113529 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113537 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+4113545 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101 (1884975484336340992)]} 0 7
+4113545 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102 (1884975484343681024)]} 0 0
+4113546 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[103 (1884975484344729600)]} 0 0
+4113550 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113559 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+4113565 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101 (1884975484358361088)]} 0 6
+4113566 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102 (1884975484365701120)]} 0 0
+4113567 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[103 (1884975484366749696)]} 0 0
+4113567 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101 (1884975484366749697)]} 0 0
+4113568 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102 (1884975484367798272)]} 0 0
+4113568 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[103 (1884975484367798273)]} 0 0
+4113577 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113587 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 18
+4113587 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:101&wt=xml} hits=1 status=0 QTime=0
+4113588 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:102&wt=xml} hits=1 status=0 QTime=0
+4113588 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:103&wt=xml} hits=1 status=0 QTime=0
+4113595 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[103 (1884975484389818368)]} 0 6
+4113600 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113607 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+4113607 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:103&wt=xml} hits=1 status=0 QTime=0
+4113608 INFO  (TEST-AtomicUpdatesTest.testAtomicUpdatesOnNonStoredDocValuesCopyField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAtomicUpdatesOnNonStoredDocValuesCopyField
+4113611 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog
+4113617 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=*:* (-1884975484412887040)} 0 6
+4113619 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113628 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+4113628 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4113629 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+4113635 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7 (1884975484431761408)]} 0 6
+4113636 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=0
+4113636 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7 (1884975484439101440)]} 0 0
+4113637 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=0
+4113644 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113653 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 15
+4113653 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=0
+4113654 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4113654 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+4113661 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7 (1884975484457975808)]} 0 6
+4113661 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=0
+4113662 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7 (1884975484466364416)]} 0 0
+4113666 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=3
+4113671 INFO  (searcherExecutor-42670-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4113680 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+4113680 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/get params={id=7&wt=xml} status=0 QTime=0
+4113681 INFO  (TEST-AtomicUpdatesTest.testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFieldsWithDefaultValuesWhenAtomicUpdatesAgainstTlog
+4113681 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+4113681 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=309343114
+4113681 INFO  (coreCloseExecutor-42676-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@577cefd6 collection1
+4113681 INFO  (coreCloseExecutor-42676-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+12월 18, 2026 11:58:26 오후 io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+경고: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+4113694 INFO  (SUITE-AtomicUpdatesTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1119 after muting 0 log messages
+]]></system-err>
+</testsuite>

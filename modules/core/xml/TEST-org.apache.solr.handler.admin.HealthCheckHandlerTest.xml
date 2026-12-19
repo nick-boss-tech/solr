@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.HealthCheckHandlerTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:23:43.159Z" hostname="localhost" time="2.074">
+  <properties/>
+  <testcase name="testHealthCheckHandlerSolrJ" classname="org.apache.solr.handler.admin.HealthCheckHandlerTest" time="0.016"/>
+  <testcase name="testV1FailureResponseIncludesStatusField" classname="org.apache.solr.handler.admin.HealthCheckHandlerTest" time="0.424"/>
+  <testcase name="testHealthCheckHandler" classname="org.apache.solr.handler.admin.HealthCheckHandlerTest" time="1.028"/>
+  <testcase name="testFindUnhealthyCores" classname="org.apache.solr.handler.admin.HealthCheckHandlerTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2030246 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2030246 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2030255 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/data-dir-199-001
+2030255 WARN  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=1 numCloses=1
+2030256 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-245 for ERROR logs matching regex: ignore_exception
+2030256 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+2030261 WARN  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2030261 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2030266 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001
+2030268 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+2030268 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+2030268 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+2030293 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+2030368 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 45717
+2030369 WARN  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030369 WARN  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030369 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2030370 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2030375 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2030375 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030375 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030376 WARN  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030376 WARN  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030376 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2030377 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2030378 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2030378 WARN  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030378 WARN  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030378 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030378 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030378 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2030379 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2030379 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2030379 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030380 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030380 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2030497 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2030497 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2030497 INFO  (jetty-launcher-24405-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2030498 INFO  (jetty-launcher-24405-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2030498 WARN  (jetty-launcher-24405-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@65b56024{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@3f02f6f{STOPPED}}. May not be supported in future releases.
+2030498 INFO  (jetty-launcher-24405-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2030498 INFO  (jetty-launcher-24405-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@65b56024{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3f02f6f{STARTED}}
+2030498 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=45823, zkHost=127.0.0.1:45717/solr}
+2030499 ERROR (jetty-launcher-24405-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2030499 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2030499 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2030499 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2030499 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2030499 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:23:43.428202133Z
+2030499 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+2030499 WARN  (jetty-launcher-24405-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030499 WARN  (jetty-launcher-24405-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030499 INFO  (jetty-launcher-24405-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2030500 INFO  (jetty-launcher-24405-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2030501 INFO  (jetty-launcher-24405-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2030501 INFO  (jetty-launcher-24405-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030501 INFO  (jetty-launcher-24405-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030501 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2030602 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+2030604 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+2030607 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2030614 INFO  (jetty-launcher-24405-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:45717/solr
+2030614 WARN  (jetty-launcher-24405-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030614 WARN  (jetty-launcher-24405-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030614 INFO  (jetty-launcher-24405-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2030615 INFO  (jetty-launcher-24405-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2030615 INFO  (jetty-launcher-24405-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2030616 INFO  (jetty-launcher-24405-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030616 INFO  (jetty-launcher-24405-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030616 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2030717 INFO  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+2030718 INFO  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2030718 INFO  (jetty-launcher-24405-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2030719 INFO  (jetty-launcher-24405-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030719 INFO  (jetty-launcher-24405-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030731 WARN  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+2030733 INFO  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+2030736 INFO  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:45823_solr
+2030737 INFO  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.a.s.c.Overseer Overseer (id=72057977042501637-127.0.0.1:45823_solr-n_0000000000) starting
+2030739 INFO  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:45823_solr
+2030739 INFO  (OverseerStateUpdate-72057977042501637-127.0.0.1:45823_solr-n_0000000000) [n:127.0.0.1:45823_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:45823_solr
+2030740 INFO  (OverseerStateUpdate-72057977042501637-127.0.0.1:45823_solr-n_0000000000) [n:127.0.0.1:45823_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2030741 WARN  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2030765 INFO  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001/node1
+2030817 INFO  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@65b56024{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3f02f6f{STARTED}}
+2030817 INFO  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@174beb2f{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:45823}
+2030817 INFO  (jetty-launcher-24405-thread-1) [n:127.0.0.1:45823_solr] o.e.j.s.Server Started oejs.Server@3f1ba931{STARTING}[12.1.14,sto=0] @320ms
+2030819 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+2030819 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:45823_solr
+2030819 WARN  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030819 WARN  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030819 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2030820 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2030821 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2030821 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030821 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030822 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2030822 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:45717/solr ready
+2030834 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandlerSolrJ-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testHealthCheckHandlerSolrJ
+2030846 INFO  (qtp640475199-38103-null-25846) [n:127.0.0.1:45823_solr t:null-25846] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=0
+2030847 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandlerSolrJ-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testHealthCheckHandlerSolrJ
+2030850 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testV1FailureResponseIncludesStatusField
+2030866 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2030866 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2030866 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2030866 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2030867 WARN  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@15e56a72{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@3b3925dc{STOPPED}}. May not be supported in future releases.
+2030867 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2030867 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@15e56a72{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3b3925dc{STARTED}}
+2030867 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=40427, zkHost=127.0.0.1:45717/solr}
+2030867 ERROR (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2030867 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2030867 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2030867 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2030867 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2030868 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:23:43.797018754Z
+2030868 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+2030868 WARN  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030868 WARN  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030868 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2030869 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2030870 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2030870 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030870 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030871 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2030971 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001/node2/solr.xml
+2030974 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+2030984 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:45717/solr
+2030984 WARN  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030984 WARN  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2030984 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2030985 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2030986 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2030986 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030986 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2030986 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2031087 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+2031088 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2031089 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2031089 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2031089 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2031093 WARN  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+2031093 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2031095 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+2031098 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.a.s.c.ZkController Publish node=127.0.0.1:40427_solr as DOWN
+2031098 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:40427_solr
+2031099 INFO  (zkCallback-24453-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+2031099 INFO  (zkCallback-24421-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+2031100 INFO  (zkCallback-24434-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+2031101 WARN  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2031105 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001/node2
+2031160 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@15e56a72{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3b3925dc{STARTED}}
+2031160 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@13900580{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:40427}
+2031160 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [n:127.0.0.1:40427_solr] o.e.j.s.Server Started oejs.Server@53efdb35{STARTING}[12.1.14,sto=0] @294ms
+2031163 INFO  (qtp741214145-38145-null-25847) [n:127.0.0.1:40427_solr t:null-25847] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=0
+2031163 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:40427_solr
+2031164 INFO  (zkCallback-24453-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+2031164 INFO  (zkCallback-24421-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+2031164 INFO  (zkCallback-24434-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+2031165 INFO  (qtp741214145-38146-null-25848) [n:127.0.0.1:40427_solr t:null-25848] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={} status=503 QTime=0
+2031166 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Stopped oejs.Server@53efdb35{STOPPING}[12.1.14,sto=0]
+2031167 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@13900580{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2031167 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=231721906
+2031167 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:40427_solr
+2031168 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Publish this node as DOWN...
+2031168 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Publish node=127.0.0.1:40427_solr as DOWN
+2031169 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2031270 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@15e56a72{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@3b3925dc{STOPPED}}
+2031271 INFO  (TEST-HealthCheckHandlerTest.testV1FailureResponseIncludesStatusField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testV1FailureResponseIncludesStatusField
+2031275 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testHealthCheckHandler
+2031276 INFO  (qtp640475199-38106-null-25849) [n:127.0.0.1:45823_solr t:null-25849] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=0
+2031277 INFO  (qtp640475199-38101-null-25850) [n:127.0.0.1:45823_solr t:null-25850] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=0
+2031280 INFO  (OverseerThreadFactory-24427-thread-1) [ c:test t:null-25852] o.a.s.c.a.c.CreateCollectionCmd Create collection test
+2031280 INFO  (OverseerThreadFactory-24427-thread-1) [ c:test t:null-25852] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : true and collection prs : null, isPRS : true
+2031284 INFO  (OverseerThreadFactory-24427-thread-1) [ c:test t:null-25852] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"test_shard1_replica_n1",
+  "node_name":"127.0.0.1:45823_solr",
+  "base_url":"http://127.0.0.1:45823/solr",
+  "collection":"test",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2031286 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr x:test_shard1_replica_n1 t:null-25852] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@2fb747a8"
+2031312 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2031328 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2031328 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.CoreContainer Creating SolrCore 'test_shard1_replica_n1' using configuration from configset _default
+2031328 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/test_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/test_shard1_replica_n1/data/]
+2031441 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2031442 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2031442 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2031475 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/_default
+2031475 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/_default
+2031475 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/_default/managed-schema.xml
+2031476 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+2031476 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2031477 INFO  (searcherExecutor-24465-thread-1-processing-127.0.0.1:45823_solr test_shard1_replica_n1 null-25852 test shard1 core_node2) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2031477 INFO  (searcherExecutor-24465-thread-1-processing-127.0.0.1:45823_solr test_shard1_replica_n1 null-25852 test shard1 core_node2) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2031479 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.ZkShardTerms Successful update of terms at /collections/test/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2031479 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/test/leaders/shard1
+2031485 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2031485 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2031485 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:45823/solr/test_shard1_replica_n1/
+2031485 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2031485 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.SyncStrategy http://127.0.0.1:45823/solr/test_shard1_replica_n1/ has no replicas
+2031485 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/test/leaders/shard1/leader after winning as /collections/test/leader_elect/shard1/election/72057977042501637-core_node2-n_0000000000
+2031588 INFO  (zkCallback-24421-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/test/state.json zxid: -1] for collection [test] has occurred - updating... (live nodes size: [1])
+2031589 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:45823/solr/test_shard1_replica_n1/ shard1
+2031590 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr c:test s:shard1 r:core_node2 x:test_shard1_replica_n1 t:null-25852] o.a.s.c.ZkController I am the leader, no recovery necessary
+2031606 INFO  (qtp640475199-38105-null-25852) [n:127.0.0.1:45823_solr t:null-25852] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=_default&newCollection=true&name=test_shard1_replica_n1&action=CREATE&numShards=1&collection=test&shard=shard1&property.solr.directoryFactory=solr.StandardDirectoryFactory&wt=javabin&replicaType=NRT} status=0 QTime=320
+2031608 INFO  (qtp640475199-38102-null-25851) [n:127.0.0.1:45823_solr c:test t:null-25851] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2031692 INFO  (zkCallback-24421-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/test/state.json zxid: -1] for collection [test] has occurred - updating... (live nodes size: [1])
+2031692 INFO  (qtp640475199-38102-null-25851) [n:127.0.0.1:45823_solr c:test t:null-25851] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=_default&name=test&nrtReplicas=1&action=CREATE&numShards=1&property.solr.directoryFactory=solr.StandardDirectoryFactory&wt=javabin} status=0 QTime=414
+2031693 INFO  (qtp640475199-38106-null-25853) [n:127.0.0.1:45823_solr t:null-25853] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=0
+2031694 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2031699 INFO  (OverseerThreadFactory-24427-thread-2) [ c:test t:null-25855] o.a.s.c.a.c.CollectionHandlingUtils Executing Collection Cmd=action=UNLOAD&deleteInstanceDir=true&deleteDataDir=true, asyncId=null
+2031704 INFO  (qtp640475199-38103-null-25855) [n:127.0.0.1:45823_solr x:test_shard1_replica_n1 t:null-25855] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@4ab1c2b9 test_shard1_replica_n1
+2031704 INFO  (qtp640475199-38103-null-25855) [n:127.0.0.1:45823_solr x:test_shard1_replica_n1 t:null-25855] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2031760 INFO  (qtp640475199-38103-null-25855) [n:127.0.0.1:45823_solr t:null-25855] o.a.s.c.ZkShardTerms Successful update of terms at /collections/test/terms/shard1 to Terms{values={}, version=1} for removeTerm
+2031761 INFO  (qtp640475199-38103-null-25855) [n:127.0.0.1:45823_solr t:null-25855] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=test_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=62
+2031864 INFO  (zkCallback-24421-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDeleted path:/collections/test/state.json zxid: -1] for collection [test] has occurred - updating... (live nodes size: [1])
+2031870 INFO  (qtp640475199-38101-null-25854) [n:127.0.0.1:45823_solr c:test t:null-25854] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=test&action=DELETE&wt=javabin} status=0 QTime=173
+2031887 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2031887 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2031887 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2031888 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2031888 WARN  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@49cac495{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@2a1e92ff{STOPPED}}. May not be supported in future releases.
+2031888 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2031888 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@49cac495{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2a1e92ff{STARTED}}
+2031888 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=35579, zkHost=127.0.0.1:45717/solr}
+2031888 ERROR (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2031889 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2031889 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2031889 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2031889 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2031889 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:23:44.818162628Z
+2031889 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001/node3 (source: servlet config: solr.solr.home)
+2031889 WARN  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2031889 WARN  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2031889 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2031890 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2031891 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2031891 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2031891 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2031892 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2031992 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001/node3/solr.xml
+2031995 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+2032013 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:45717/solr
+2032013 WARN  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2032013 WARN  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2032014 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2032015 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2032015 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2032016 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2032016 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2032016 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2032117 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+2032118 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2032118 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2032119 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2032119 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2032123 WARN  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+2032123 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2032125 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+2032128 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.a.s.c.ZkController Publish node=127.0.0.1:35579_solr as DOWN
+2032128 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:35579_solr
+2032129 INFO  (zkCallback-24421-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+2032129 INFO  (zkCallback-24434-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+2032129 INFO  (zkCallback-24434-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+2032129 INFO  (zkCallback-24488-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+2032130 WARN  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2032135 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.HealthCheckHandlerTest_9C9BD6666393E856-001/tempDir-001/node3
+2032190 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@49cac495{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2a1e92ff{STARTED}}
+2032190 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@708fbdf9{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:35579}
+2032190 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [n:127.0.0.1:35579_solr] o.e.j.s.Server Started oejs.Server@75627260{STARTING}[12.1.14,sto=0] @302ms
+2032193 INFO  (qtp2091869764-38200-null-25856) [n:127.0.0.1:35579_solr t:null-25856] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=0
+2032193 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2032194 INFO  (zkCallback-24434-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+2032194 INFO  (zkCallback-24421-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+2032194 INFO  (zkCallback-24434-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+2032295 INFO  (qtp2091869764-38201-null-25857) [n:127.0.0.1:35579_solr t:null-25857] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=503 QTime=0
+2032296 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Stopped oejs.Server@75627260{STOPPING}[12.1.14,sto=0]
+2032296 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@708fbdf9{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2032296 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=666366650
+2032296 WARN  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Skipping leader election node cleanup since we're disconnected from ZooKeeper.
+2032297 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@49cac495{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@2a1e92ff{STOPPED}}
+2032298 INFO  (qtp640475199-38104-null-25858) [n:127.0.0.1:45823_solr t:null-25858] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=0
+2032299 INFO  (TEST-HealthCheckHandlerTest.testHealthCheckHandler-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testHealthCheckHandler
+2032303 INFO  (TEST-HealthCheckHandlerTest.testFindUnhealthyCores-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFindUnhealthyCores
+{
+  "collection1":{
+    "configName":"_default",
+    "replicationFactor":"1",
+    "shards":{"slice1":{
+        "replicas":{
+          "replica1":{
+            "core":"slice1_replica1",
+            "node_name":"baseUrl1:8983_",
+            "type":"NRT",
+            "state":"active",
+            "leader":"true",
+            "base_url":"http://baseUrl1:8983/solr"},
+          "replica2":{
+            "core":"slice1_replica2",
+            "node_name":"baseUrl2:8984_",
+            "type":"NRT",
+            "state":"active",
+            "base_url":"http://baseUrl2:8984/solr"},
+          "replica3":{
+            "core":"slice1_replica3",
+            "node_name":"baseUrl1:8983_",
+            "type":"NRT",
+            "state":"down",
+            "base_url":"http://baseUrl1:8983/solr"},
+          "replica4":{
+            "core":"slice1_replica4",
+            "node_name":"baseUrl2:8984_",
+            "type":"NRT",
+            "state":"down",
+            "base_url":"http://baseUrl2:8984/solr"}},
+        "state":"active"}}},
+  "collection2":{
+    "configName":"_default",
+    "replicationFactor":"1",
+    "shards":{"slice1":{
+        "replicas":{
+          "replica5":{
+            "core":"slice1_replica5",
+            "node_name":"baseUrl2:8984_",
+            "type":"NRT",
+            "state":"recovery_failed",
+            "leader":"true",
+            "base_url":"http://baseUrl2:8984/solr"},
+          "replica6":{
+            "core":"slice1_replica6",
+            "node_name":"baseUrl1:8983_",
+            "type":"NRT",
+            "state":"recovering",
+            "base_url":"http://baseUrl1:8983/solr"}},
+        "state":"active"}}}}
+2032304 INFO  (TEST-HealthCheckHandlerTest.testFindUnhealthyCores-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFindUnhealthyCores
+2032304 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2032406 INFO  (jetty-closer-24502-thread-1) [] o.e.j.s.Server Stopped oejs.Server@3f1ba931{STOPPING}[12.1.14,sto=0]
+2032406 INFO  (jetty-closer-24502-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@174beb2f{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2032406 INFO  (jetty-closer-24502-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1942379780
+2032406 INFO  (jetty-closer-24502-thread-1) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:45823_solr
+2032407 INFO  (zkCallback-24421-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+2032407 INFO  (jetty-closer-24502-thread-1) [] o.a.s.c.ZkController Publish this node as DOWN...
+2032407 INFO  (jetty-closer-24502-thread-1) [] o.a.s.c.ZkController Publish node=127.0.0.1:45823_solr as DOWN
+2032409 INFO  (closeThreadPool-24505-thread-1) [] o.a.s.c.Overseer Overseer (id=72057977042501637-127.0.0.1:45823_solr-n_0000000000) closing
+2032409 INFO  (OverseerStateUpdate-72057977042501637-127.0.0.1:45823_solr-n_0000000000) [n:127.0.0.1:45823_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:45823_solr
+2032409 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2032409 INFO  (closeThreadPool-24505-thread-2) [] o.a.s.c.Overseer Overseer (id=72057977042501637-127.0.0.1:45823_solr-n_0000000000) closing
+2032510 INFO  (jetty-closer-24502-thread-1) [] o.a.s.c.Overseer Overseer (id=72057977042501637-127.0.0.1:45823_solr-n_0000000000) closing
+2032511 INFO  (jetty-closer-24502-thread-1) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@65b56024{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@3f02f6f{STOPPED}}
+2032511 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+2032511 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2032612 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2032713 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	5	/solr/aliases.json
+	5	/solr/clusterprops.json
+	4	/solr/security.json
+	3	/solr/packages.json
+	3	/solr/collections/test/terms/shard1
+
+Maximum concurrent data watches above limit:
+
+	26	/zookeeper/config
+	4	/solr/collections/test/state.json
+	3	/solr/aliases.json
+	2	/solr/overseer_elect/election/72057977042501637-127.0.0.1:45823_solr-n_0000000000
+
+Maximum concurrent children watches above limit:
+
+	20	/solr/live_nodes
+	16	/solr/overseer/queue
+	10	/solr/collections
+	9	/solr/overseer/collection-queue-work
+	2	/solr/collections/test/state.json
+
+2032745 INFO  (SUITE-HealthCheckHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-245 after muting 0 log messages
+]]></system-err>
+</testsuite>

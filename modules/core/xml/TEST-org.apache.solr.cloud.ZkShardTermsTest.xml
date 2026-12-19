@@ -1,0 +1,478 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.ZkShardTermsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:19:46.518Z" hostname="localhost" time="12.905">
+  <properties/>
+  <testcase name="testReplicaCanBecomeLeader" classname="org.apache.solr.cloud.ZkShardTermsTest" time="0.21"/>
+  <testcase name="testSetHighestTerms" classname="org.apache.solr.cloud.ZkShardTermsTest" time="0.252"/>
+  <testcase name="testCoreRemovalWhileRecovering" classname="org.apache.solr.cloud.ZkShardTermsTest" time="0.008"/>
+  <testcase name="testSetTermEqualsToLeader" classname="org.apache.solr.cloud.ZkShardTermsTest" time="0.209"/>
+  <testcase name="testParticipationOfReplicas" classname="org.apache.solr.cloud.ZkShardTermsTest" time="1.341"/>
+  <testcase name="testRegisterTerm" classname="org.apache.solr.cloud.ZkShardTermsTest" time="0.111"/>
+  <testcase name="testRecoveringFlag" classname="org.apache.solr.cloud.ZkShardTermsTest" time="0.011"/>
+  <testcase name="testRaceConditionOnUpdates" classname="org.apache.solr.cloud.ZkShardTermsTest" time="10.043"/>
+  <testcase name="testCoreTermWatcher" classname="org.apache.solr.cloud.ZkShardTermsTest" time="0.114"/>
+  <testcase name="testSetTermToZero" classname="org.apache.solr.cloud.ZkShardTermsTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[1807021 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1807021 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+1807031 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/data-dir-112-001
+1807031 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7814 for ERROR logs matching regex: ignore_exception
+1807031 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+1807033 WARN  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+1807033 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+1807038 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001
+1807040 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1807040 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1807040 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1807064 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1807140 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 35991
+1807141 WARN  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807141 WARN  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807141 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1807142 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1807148 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1807148 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807148 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807149 WARN  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807149 WARN  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807149 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1807150 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1807150 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1807151 WARN  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807151 WARN  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807151 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1807151 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807151 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807152 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1807152 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1807152 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807152 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807153 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1807277 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+1807277 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+1807277 INFO  (jetty-launcher-16604-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+1807277 INFO  (jetty-launcher-16604-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+1807278 WARN  (jetty-launcher-16604-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@24208092{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@33cd067b{STOPPED}}. May not be supported in future releases.
+1807278 INFO  (jetty-launcher-16604-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+1807278 INFO  (jetty-launcher-16604-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@24208092{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@33cd067b{STARTED}}
+1807278 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=43937, zkHost=127.0.0.1:35991/solr}
+1807278 ERROR (jetty-launcher-16604-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+1807278 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+1807278 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+1807278 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+1807278 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+1807279 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:19:46.792001018Z
+1807279 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+1807279 WARN  (jetty-launcher-16604-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807279 WARN  (jetty-launcher-16604-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807279 INFO  (jetty-launcher-16604-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1807280 INFO  (jetty-launcher-16604-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1807280 INFO  (jetty-launcher-16604-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1807281 INFO  (jetty-launcher-16604-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807281 INFO  (jetty-launcher-16604-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807281 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1807382 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+1807384 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+1807387 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1807390 WARN  (jetty-launcher-16604-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@2c8e353a[provider=null,keyStore=null,trustStore=null]
+1807390 WARN  (jetty-launcher-16604-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@2c8e353a[provider=null,keyStore=null,trustStore=null]
+1807391 WARN  (jetty-launcher-16604-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@2c0511bd[provider=null,keyStore=null,trustStore=null]
+1807391 WARN  (jetty-launcher-16604-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@2c0511bd[provider=null,keyStore=null,trustStore=null]
+1807392 WARN  (jetty-launcher-16604-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@22049f58[provider=null,keyStore=null,trustStore=null]
+1807392 WARN  (jetty-launcher-16604-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@22049f58[provider=null,keyStore=null,trustStore=null]
+1807394 WARN  (jetty-launcher-16604-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@317e168e[provider=null,keyStore=null,trustStore=null]
+1807394 WARN  (jetty-launcher-16604-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@317e168e[provider=null,keyStore=null,trustStore=null]
+1807394 INFO  (jetty-launcher-16604-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:35991/solr
+1807394 WARN  (jetty-launcher-16604-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807394 WARN  (jetty-launcher-16604-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807395 INFO  (jetty-launcher-16604-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1807396 INFO  (jetty-launcher-16604-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1807396 INFO  (jetty-launcher-16604-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1807397 INFO  (jetty-launcher-16604-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807397 INFO  (jetty-launcher-16604-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807397 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1807497 INFO  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1807498 INFO  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1807499 INFO  (jetty-launcher-16604-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1807499 INFO  (jetty-launcher-16604-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807499 INFO  (jetty-launcher-16604-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807510 WARN  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1807511 INFO  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+1807516 INFO  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:43937_solr
+1807517 INFO  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.Overseer Overseer (id=72057961533603845-127.0.0.1:43937_solr-n_0000000000) starting
+1807519 INFO  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:43937_solr
+1807519 INFO  (OverseerStateUpdate-72057961533603845-127.0.0.1:43937_solr-n_0000000000) [n:127.0.0.1:43937_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:43937_solr
+1807520 INFO  (OverseerStateUpdate-72057961533603845-127.0.0.1:43937_solr-n_0000000000) [n:127.0.0.1:43937_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1807521 WARN  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1807544 INFO  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001/node1
+1807591 INFO  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@24208092{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@33cd067b{STARTED}}
+1807592 INFO  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@6ac27585{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:43937}
+1807592 INFO  (jetty-launcher-16604-thread-1) [n:127.0.0.1:43937_solr] o.e.j.s.Server Started oejs.Server@1e8ecd5e{STARTING}[12.1.14,sto=0] @315ms
+1807593 WARN  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@7c997d38[provider=null,keyStore=null,trustStore=null]
+1807593 WARN  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@7c997d38[provider=null,keyStore=null,trustStore=null]
+1807594 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+1807594 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:43937_solr
+1807594 WARN  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807594 WARN  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1807594 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1807595 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1807596 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1807596 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807596 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1807596 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1807597 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:35991/solr ready
+1807608 INFO  (TEST-ZkShardTermsTest.testReplicaCanBecomeLeader-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testReplicaCanBecomeLeader
+1807611 INFO  (TEST-ZkShardTermsTest.testReplicaCanBecomeLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/replicaCanBecomeLeader/terms/shard1 to Terms{values={leader=0}, version=0} for registerTerm
+1807612 INFO  (TEST-ZkShardTermsTest.testReplicaCanBecomeLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Failed to save terms for registerTerm, version 0 is not a match, retrying
+1807612 INFO  (TEST-ZkShardTermsTest.testReplicaCanBecomeLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/replicaCanBecomeLeader/terms/shard1 to Terms{values={replica=0, leader=0}, version=1} for registerTerm
+1807613 INFO  (TEST-ZkShardTermsTest.testReplicaCanBecomeLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Failed to save terms for ensureTermsIsHigher, version 1 is not a match, retrying
+1807613 INFO  (TEST-ZkShardTermsTest.testReplicaCanBecomeLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/replicaCanBecomeLeader/terms/shard1 to Terms{values={replica=0, leader=1}, version=2} for ensureTermsIsHigher
+1807714 INFO  (TEST-ZkShardTermsTest.testReplicaCanBecomeLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/replicaCanBecomeLeader/terms/shard1 to Terms{values={replica=1, leader=1, replica_recovering=0}, version=3} for startRecovering
+1807815 INFO  (TEST-ZkShardTermsTest.testReplicaCanBecomeLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/replicaCanBecomeLeader/terms/shard1 to Terms{values={replica=1, leader=1}, version=4} for doneRecovering
+1807815 INFO  (TEST-ZkShardTermsTest.testReplicaCanBecomeLeader-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testReplicaCanBecomeLeader
+1807819 INFO  (TEST-ZkShardTermsTest.testSetHighestTerms-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSetHighestTerms
+1807860 INFO  (TEST-ZkShardTermsTest.testSetHighestTerms-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setHighestTerms/terms/shard1 to Terms{values={leader=0}, version=0} for registerTerm
+1807860 INFO  (TEST-ZkShardTermsTest.testSetHighestTerms-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Failed to save terms for registerTerm, version 0 is not a match, retrying
+1807861 INFO  (TEST-ZkShardTermsTest.testSetHighestTerms-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setHighestTerms/terms/shard1 to Terms{values={replica1=0, leader=0}, version=1} for registerTerm
+1807861 INFO  (TEST-ZkShardTermsTest.testSetHighestTerms-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Failed to save terms for registerTerm, version 1 is not a match, retrying
+1807862 INFO  (TEST-ZkShardTermsTest.testSetHighestTerms-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setHighestTerms/terms/shard1 to Terms{values={replica1=0, leader=0, replica2=0}, version=2} for registerTerm
+1807862 INFO  (TEST-ZkShardTermsTest.testSetHighestTerms-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Failed to save terms for registerTerm, version 2 is not a match, retrying
+1807863 INFO  (TEST-ZkShardTermsTest.testSetHighestTerms-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setHighestTerms/terms/shard1 to Terms{values={leader=0, replica1=0, replica3=0, replica2=0}, version=3} for registerTerm
+1807864 INFO  (TEST-ZkShardTermsTest.testSetHighestTerms-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setHighestTerms/terms/shard1 to Terms{values={leader=1, replica1=1, replica3=0, replica2=0}, version=4} for ensureHighestTerms
+1807965 INFO  (TEST-ZkShardTermsTest.testSetHighestTerms-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setHighestTerms/terms/shard1 to Terms{values={leader=1, replica1=1, replica3=2, replica2=2}, version=5} for ensureHighestTerms
+1808066 INFO  (TEST-ZkShardTermsTest.testSetHighestTerms-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSetHighestTerms
+1808070 INFO  (TEST-ZkShardTermsTest.testCoreRemovalWhileRecovering-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCoreRemovalWhileRecovering
+1808072 INFO  (TEST-ZkShardTermsTest.testCoreRemovalWhileRecovering-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlagRemoval/terms/shard1 to Terms{values={replica1_rem=0}, version=0} for registerTerm
+1808072 INFO  (TEST-ZkShardTermsTest.testCoreRemovalWhileRecovering-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlagRemoval/terms/shard1 to Terms{values={replica1_rem=0, replica2_rem=0}, version=1} for registerTerm
+1808073 INFO  (TEST-ZkShardTermsTest.testCoreRemovalWhileRecovering-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlagRemoval/terms/shard1 to Terms{values={replica1_rem=1, replica2_rem=0}, version=2} for ensureTermsIsHigher
+1808073 INFO  (TEST-ZkShardTermsTest.testCoreRemovalWhileRecovering-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlagRemoval/terms/shard1 to Terms{values={replica1_rem=1, replica2_rem_recovering=0, replica2_rem=1}, version=3} for startRecovering
+1808074 INFO  (TEST-ZkShardTermsTest.testCoreRemovalWhileRecovering-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlagRemoval/terms/shard1 to Terms{values={replica1_rem=1}, version=4} for removeTerm
+1808074 INFO  (TEST-ZkShardTermsTest.testCoreRemovalWhileRecovering-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCoreRemovalWhileRecovering
+1808077 INFO  (TEST-ZkShardTermsTest.testSetTermEqualsToLeader-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSetTermEqualsToLeader
+1808080 INFO  (TEST-ZkShardTermsTest.testSetTermEqualsToLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setTermEqualsToLeader/terms/shard1 to Terms{values={leader=0}, version=0} for registerTerm
+1808081 INFO  (TEST-ZkShardTermsTest.testSetTermEqualsToLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Failed to save terms for registerTerm, version 0 is not a match, retrying
+1808081 INFO  (TEST-ZkShardTermsTest.testSetTermEqualsToLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setTermEqualsToLeader/terms/shard1 to Terms{values={replica=0, leader=0}, version=1} for registerTerm
+1808082 INFO  (TEST-ZkShardTermsTest.testSetTermEqualsToLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Failed to save terms for ensureTermsIsHigher, version 1 is not a match, retrying
+1808082 INFO  (TEST-ZkShardTermsTest.testSetTermEqualsToLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setTermEqualsToLeader/terms/shard1 to Terms{values={replica=0, leader=1}, version=2} for ensureTermsIsHigher
+1808183 INFO  (TEST-ZkShardTermsTest.testSetTermEqualsToLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setTermEqualsToLeader/terms/shard1 to Terms{values={replica=1, leader=1}, version=3} for setTermEqualsToLeader
+1808283 INFO  (TEST-ZkShardTermsTest.testSetTermEqualsToLeader-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSetTermEqualsToLeader
+1808287 INFO  (TEST-ZkShardTermsTest.testParticipationOfReplicas-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testParticipationOfReplicas
+1808290 INFO  (TEST-ZkShardTermsTest.testParticipationOfReplicas-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection1/terms/shard2 to Terms{values={replica1=0}, version=0} for registerTerm
+1808290 INFO  (TEST-ZkShardTermsTest.testParticipationOfReplicas-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection1/terms/shard2 to Terms{values={replica1=0, replica2=0}, version=1} for registerTerm
+1808290 INFO  (TEST-ZkShardTermsTest.testParticipationOfReplicas-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection1/terms/shard2 to Terms{values={replica1=1, replica2=0}, version=2} for ensureTermsIsHigher
+1808314 INFO  (qtp1982965242-27201-null-24233) [n:127.0.0.1:43937_solr c:collection1 t:null-24233] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+1808317 INFO  (DistributedCollectionApiCommandExecutor-16625-thread-1-processing-127.0.0.1:43937_solr null-24233 collection1) [n:127.0.0.1:43937_solr c:collection1 t:null-24234] o.a.s.c.a.c.CreateCollectionCmd Create collection collection1
+1808317 INFO  (DistributedCollectionApiCommandExecutor-16625-thread-1-processing-127.0.0.1:43937_solr null-24233 collection1) [n:127.0.0.1:43937_solr c:collection1 t:null-24234] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : true and collection prs : null, isPRS : true
+1808323 WARN  (DistributedCollectionApiCommandExecutor-16625-thread-1-processing-127.0.0.1:43937_solr null-24233 collection1) [n:127.0.0.1:43937_solr c:collection1 t:null-24234] o.a.s.c.a.c.CreateCollectionCmd Specified number of replicas of 2 on collection collection1 is higher than the number of Solr instances currently live or live and part of your createNodeSet(1). It's unusual to run two replica of the same slice on the same Solr-instance.
+1808325 INFO  (DistributedCollectionApiCommandExecutor-16625-thread-1-processing-127.0.0.1:43937_solr null-24233 collection1) [n:127.0.0.1:43937_solr c:collection1 t:null-24234] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"collection1_shard2_replica_n1",
+  "node_name":"127.0.0.1:43937_solr",
+  "base_url":"https://127.0.0.1:43937/solr",
+  "collection":"collection1",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+1808327 INFO  (DistributedCollectionApiCommandExecutor-16625-thread-1-processing-127.0.0.1:43937_solr null-24233 collection1) [n:127.0.0.1:43937_solr c:collection1 t:null-24234] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"collection1_shard2_replica_n3",
+  "node_name":"127.0.0.1:43937_solr",
+  "base_url":"https://127.0.0.1:43937/solr",
+  "collection":"collection1",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+1808328 INFO  (DistributedCollectionApiCommandExecutor-16625-thread-1-processing-127.0.0.1:43937_solr null-24233 collection1) [n:127.0.0.1:43937_solr c:collection1 t:null-24234] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"collection1_shard1_replica_n5",
+  "node_name":"127.0.0.1:43937_solr",
+  "base_url":"https://127.0.0.1:43937/solr",
+  "collection":"collection1",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+1808330 INFO  (DistributedCollectionApiCommandExecutor-16625-thread-1-processing-127.0.0.1:43937_solr null-24233 collection1) [n:127.0.0.1:43937_solr c:collection1 t:null-24234] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"collection1_shard1_replica_n7",
+  "node_name":"127.0.0.1:43937_solr",
+  "base_url":"https://127.0.0.1:43937/solr",
+  "collection":"collection1",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+1808349 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr x:collection1_shard2_replica_n1 t:null-24234] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@7fd2b095"
+1808349 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr x:collection1_shard2_replica_n3 t:null-24234] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@79ee383b"
+1808349 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr x:collection1_shard1_replica_n5 t:null-24234] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@46750f75"
+1808350 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr x:collection1_shard1_replica_n7 t:null-24234] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@3eebe7af"
+1808378 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+1808389 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+1808397 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+1808399 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+1808419 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+1808419 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.c.CoreContainer Creating SolrCore 'collection1_shard2_replica_n1' using configuration from configset collection1.AUTOCREATED
+1808420 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001/node1/collection1_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001/node1/collection1_shard2_replica_n1/data/]
+1808423 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+1808423 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+1808423 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.CoreContainer Creating SolrCore 'collection1_shard1_replica_n7' using configuration from configset collection1.AUTOCREATED
+1808423 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.CoreContainer Creating SolrCore 'collection1_shard2_replica_n3' using configuration from configset collection1.AUTOCREATED
+1808423 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001/node1/collection1_shard1_replica_n7], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001/node1/collection1_shard1_replica_n7/data/]
+1808423 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001/node1/collection1_shard2_replica_n3], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001/node1/collection1_shard2_replica_n3/data/]
+1808423 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+1808423 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.c.CoreContainer Creating SolrCore 'collection1_shard1_replica_n5' using configuration from configset collection1.AUTOCREATED
+1808423 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001/node1/collection1_shard1_replica_n5], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkShardTermsTest_9C9BD6666393E856-001/tempDir-001/node1/collection1_shard1_replica_n5/data/]
+1808552 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1808552 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1808552 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+1808553 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+1808553 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+1808553 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+1808553 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1808553 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+1808553 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+1808553 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1808553 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+1808553 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+1808585 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/collection1.AUTOCREATED
+1808586 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/collection1.AUTOCREATED
+1808586 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/collection1.AUTOCREATED/managed-schema.xml
+1808586 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+1808587 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1808587 INFO  (searcherExecutor-16641-thread-1-processing-127.0.0.1:43937_solr collection1_shard1_replica_n7 null-24234 collection1 shard1 core_node8) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1808588 INFO  (searcherExecutor-16641-thread-1-processing-127.0.0.1:43937_solr collection1_shard1_replica_n7 null-24234 collection1 shard1 core_node8) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1808589 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/collection1.AUTOCREATED
+1808589 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/collection1.AUTOCREATED
+1808590 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/collection1.AUTOCREATED/managed-schema.xml
+1808591 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+1808591 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1808591 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/collection1.AUTOCREATED
+1808592 INFO  (searcherExecutor-16645-thread-1-processing-127.0.0.1:43937_solr collection1_shard1_replica_n5 null-24234 collection1 shard1 core_node6) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1808592 INFO  (searcherExecutor-16645-thread-1-processing-127.0.0.1:43937_solr collection1_shard1_replica_n5 null-24234 collection1 shard1 core_node6) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1808592 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/collection1.AUTOCREATED
+1808592 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection1/terms/shard1 to Terms{values={core_node8=0}, version=0} for registerTerm
+1808592 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1808593 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/collection1.AUTOCREATED/managed-schema.xml
+1808593 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection1/terms/shard1 to Terms{values={core_node6=0, core_node8=0}, version=1} for registerTerm
+1808593 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1808594 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+1808594 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1808594 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/collection1.AUTOCREATED
+1808595 INFO  (searcherExecutor-16639-thread-1-processing-127.0.0.1:43937_solr collection1_shard2_replica_n1 null-24234 collection1 shard2 core_node2) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1808595 INFO  (searcherExecutor-16639-thread-1-processing-127.0.0.1:43937_solr collection1_shard2_replica_n1 null-24234 collection1 shard2 core_node2) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1808595 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/collection1.AUTOCREATED
+1808595 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/collection1.AUTOCREATED/managed-schema.xml
+1808596 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+1808597 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1808597 INFO  (searcherExecutor-16643-thread-1-processing-127.0.0.1:43937_solr collection1_shard2_replica_n3 null-24234 collection1 shard2 core_node4) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1808597 INFO  (searcherExecutor-16643-thread-1-processing-127.0.0.1:43937_solr collection1_shard2_replica_n3 null-24234 collection1 shard2 core_node4) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1808598 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection1/terms/shard2 to Terms{values={core_node2=0}, version=0} for registerTerm
+1808598 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard2
+1808599 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection1/terms/shard2 to Terms{values={core_node2=0, core_node4=0}, version=1} for registerTerm
+1808599 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard2
+1808603 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+1808603 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+1808603 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:43937/solr/collection1_shard1_replica_n7/
+1808604 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.u.PeerSync PeerSync: core=collection1_shard1_replica_n7 url=https://127.0.0.1:43937/solr  START replicas=[https://127.0.0.1:43937/solr/collection1_shard1_replica_n5/] nUpdates=100
+1808604 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.u.PeerSync PeerSync: core=collection1_shard1_replica_n7 url=https://127.0.0.1:43937/solr  DONE. We have no versions. sync failed.
+1808605 INFO  (qtp1982965242-27204-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+1808605 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+1808605 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+1808605 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:43937/solr/collection1_shard2_replica_n3/
+1808605 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+1808605 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+1808605 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.u.PeerSync PeerSync: core=collection1_shard2_replica_n3 url=https://127.0.0.1:43937/solr  START replicas=[https://127.0.0.1:43937/solr/collection1_shard2_replica_n1/] nUpdates=100
+1808606 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.u.PeerSync PeerSync: core=collection1_shard2_replica_n3 url=https://127.0.0.1:43937/solr  DONE. We have no versions. sync failed.
+1808606 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.SyncStrategy https://127.0.0.1:43937/solr/collection1_shard1_replica_n7/: try and ask https://127.0.0.1:43937/solr/collection1_shard1_replica_n5/ to sync
+1808606 INFO  (qtp1982965242-27204-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+1808606 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+1808606 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+1808607 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.SyncStrategy https://127.0.0.1:43937/solr/collection1_shard2_replica_n3/: try and ask https://127.0.0.1:43937/solr/collection1_shard2_replica_n1/ to sync
+1808607 INFO  (qtp1982965242-27204-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.u.PeerSync PeerSync: core=collection1_shard1_replica_n5 url=https://127.0.0.1:43937/solr  START replicas=[https://127.0.0.1:43937/solr/collection1_shard1_replica_n7/] nUpdates=100
+1808607 INFO  (qtp1982965242-27204-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+1808608 INFO  (qtp1982965242-27256-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+1808608 INFO  (qtp1982965242-27256-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+1808608 INFO  (qtp1982965242-27257-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.u.PeerSync PeerSync: core=collection1_shard2_replica_n1 url=https://127.0.0.1:43937/solr  START replicas=[https://127.0.0.1:43937/solr/collection1_shard2_replica_n3/] nUpdates=100
+1808608 INFO  (qtp1982965242-27204-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+1808608 INFO  (qtp1982965242-27204-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5 t:null-24234] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=https://127.0.0.1:43937/solr/collection1_shard1_replica_n7/&wt=javabin} status=0 QTime=1
+1808608 INFO  (qtp1982965242-27257-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+1808609 INFO  (qtp1982965242-27204-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+1808609 INFO  (qtp1982965242-27204-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+1808609 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.SyncStrategy https://127.0.0.1:43937/solr/collection1_shard1_replica_n7/: sync completed with https://127.0.0.1:43937/solr/collection1_shard1_replica_n5
+1808609 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057961533603845-core_node8-n_0000000000
+1808610 INFO  (qtp1982965242-27257-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+1808610 INFO  (qtp1982965242-27257-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-24234] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=https://127.0.0.1:43937/solr/collection1_shard2_replica_n3/&wt=javabin} status=0 QTime=2
+1808610 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.SyncStrategy https://127.0.0.1:43937/solr/collection1_shard2_replica_n3/: sync completed with https://127.0.0.1:43937/solr/collection1_shard2_replica_n1
+1808610 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard2/leader after winning as /collections/collection1/leader_elect/shard2/election/72057961533603845-core_node4-n_0000000000
+1808612 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:43937/solr/collection1_shard1_replica_n7/ shard1
+1808613 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:43937/solr/collection1_shard2_replica_n3/ shard2
+1808613 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7 t:null-24234] o.a.s.c.ZkController I am the leader, no recovery necessary
+1808614 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3 t:null-24234] o.a.s.c.ZkController I am the leader, no recovery necessary
+1808631 INFO  (qtp1982965242-27200-null-24234) [n:127.0.0.1:43937_solr t:null-24234] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=collection1.AUTOCREATED&newCollection=true&name=collection1_shard2_replica_n3&action=CREATE&numShards=2&collection=collection1&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=281
+1808631 INFO  (qtp1982965242-27202-null-24234) [n:127.0.0.1:43937_solr t:null-24234] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node8&collection.configName=collection1.AUTOCREATED&newCollection=true&name=collection1_shard1_replica_n7&action=CREATE&numShards=2&collection=collection1&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=280
+1809603 INFO  (zkCallback-16620-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1809605 INFO  (zkCallback-16620-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1809618 INFO  (qtp1982965242-27203-null-24234) [n:127.0.0.1:43937_solr t:null-24234] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node6&collection.configName=collection1.AUTOCREATED&newCollection=true&name=collection1_shard1_replica_n5&action=CREATE&numShards=2&collection=collection1&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=1268
+1809620 INFO  (qtp1982965242-27199-null-24234) [n:127.0.0.1:43937_solr t:null-24234] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=collection1.AUTOCREATED&newCollection=true&name=collection1_shard2_replica_n1&action=CREATE&numShards=2&collection=collection1&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=1271
+1809621 INFO  (qtp1982965242-27201-null-24233) [n:127.0.0.1:43937_solr c:collection1 t:null-24233] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+1809621 INFO  (qtp1982965242-27201-null-24233) [n:127.0.0.1:43937_solr c:collection1 t:null-24233] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={pullReplicas=0&name=collection1&nrtReplicas=2&action=CREATE&numShards=2&tlogReplicas=0&createNodeSet=127.0.0.1:43937_solr&wt=javabin} status=0 QTime=1307
+1809624 INFO  (TEST-ZkShardTermsTest.testParticipationOfReplicas-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testParticipationOfReplicas
+1809629 INFO  (TEST-ZkShardTermsTest.testRegisterTerm-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRegisterTerm
+1809632 INFO  (TEST-ZkShardTermsTest.testRegisterTerm-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/registerTerm/terms/shard1 to Terms{values={rep1=0}, version=0} for registerTerm
+1809632 INFO  (TEST-ZkShardTermsTest.testRegisterTerm-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Failed to save terms for registerTerm, version 0 is not a match, retrying
+1809633 INFO  (TEST-ZkShardTermsTest.testRegisterTerm-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/registerTerm/terms/shard1 to Terms{values={rep2=0, rep1=0}, version=1} for registerTerm
+1809634 INFO  (TEST-ZkShardTermsTest.testRegisterTerm-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/registerTerm/terms/shard1 to Terms{values={rep2=0, rep1=1}, version=2} for ensureTermsIsHigher
+1809735 INFO  (TEST-ZkShardTermsTest.testRegisterTerm-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/registerTerm/terms/shard1 to Terms{values={rep2=1, rep1=1}, version=3} for setTermEqualsToLeader
+1809735 INFO  (TEST-ZkShardTermsTest.testRegisterTerm-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRegisterTerm
+1809739 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRecoveringFlag
+1809741 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=0}, version=0} for registerTerm
+1809742 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=0, replica2=0}, version=1} for registerTerm
+1809742 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=1, replica2=0}, version=2} for ensureTermsIsHigher
+1809743 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=1, replica2_recovering=0, replica2=1}, version=3} for startRecovering
+1809743 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=1, replica2=1}, version=4} for doneRecovering
+1809743 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=2, replica2=1}, version=5} for ensureTermsIsHigher
+1809743 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=2, replica2_recovering=1, replica2=2}, version=6} for startRecovering
+1809744 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=3, replica2_recovering=1, replica2=2}, version=7} for ensureTermsIsHigher
+1809744 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=3, replica2=2}, version=8} for doneRecovering
+1809745 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=3, replica2_recovering=2, replica2=3}, version=9} for startRecovering
+1809745 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=3, replica2=3}, version=10} for doneRecovering
+1809745 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=4, replica2=3}, version=11} for ensureTermsIsHigher
+1809746 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=4, replica2_recovering=3, replica2=4}, version=12} for startRecovering
+1809746 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=5, replica2_recovering=3, replica2=4}, version=13} for ensureTermsIsHigher
+1809746 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=5, replica2_recovering=3, replica2=5}, version=14} for startRecovering
+1809747 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/recoveringFlag/terms/shard1 to Terms{values={replica1=5, replica2=5}, version=15} for doneRecovering
+1809747 INFO  (TEST-ZkShardTermsTest.testRecoveringFlag-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRecoveringFlag
+1809750 INFO  (TEST-ZkShardTermsTest.testRaceConditionOnUpdates-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRaceConditionOnUpdates
+1809753 INFO  (TEST-ZkShardTermsTest.testRaceConditionOnUpdates-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/raceConditionOnUpdates/terms/shard1 to Terms{values={rep1=0}, version=0} for registerTerm
+1809754 INFO  (TEST-ZkShardTermsTest.testRaceConditionOnUpdates-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/raceConditionOnUpdates/terms/shard1 to Terms{values={rep2=0, rep1=0}, version=1} for registerTerm
+1809755 INFO  (TEST-ZkShardTermsTest.testRaceConditionOnUpdates-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/raceConditionOnUpdates/terms/shard1 to Terms{values={rep2=0, rep1=0, rep3=0}, version=2} for registerTerm
+1809756 INFO  (TEST-ZkShardTermsTest.testRaceConditionOnUpdates-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/raceConditionOnUpdates/terms/shard1 to Terms{values={rep2=0, rep1=0, rep4=0, rep3=0}, version=3} for registerTerm
+1809757 INFO  (TEST-ZkShardTermsTest.testRaceConditionOnUpdates-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/raceConditionOnUpdates/terms/shard1 to Terms{values={rep2=0, rep1=0, leader=0, rep4=0, rep3=0}, version=4} for registerTerm
+1819789 INFO  (TEST-ZkShardTermsTest.testRaceConditionOnUpdates-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRaceConditionOnUpdates
+1819793 INFO  (TEST-ZkShardTermsTest.testCoreTermWatcher-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCoreTermWatcher
+1819796 INFO  (TEST-ZkShardTermsTest.testCoreTermWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreTermWatcher/terms/shard1 to Terms{values={leader=0}, version=0} for registerTerm
+1819801 INFO  (TEST-ZkShardTermsTest.testCoreTermWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreTermWatcher/terms/shard1 to Terms{values={replica=0, leader=0}, version=1} for registerTerm
+1819802 INFO  (TEST-ZkShardTermsTest.testCoreTermWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Failed to save terms for ensureTermsIsHigher, version 1 is not a match, retrying
+1819802 INFO  (TEST-ZkShardTermsTest.testCoreTermWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreTermWatcher/terms/shard1 to Terms{values={replica=0, leader=1}, version=2} for ensureTermsIsHigher
+1819903 INFO  (TEST-ZkShardTermsTest.testCoreTermWatcher-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreTermWatcher/terms/shard1 to Terms{values={replica=1, leader=1}, version=3} for setTermEqualsToLeader
+1819903 INFO  (TEST-ZkShardTermsTest.testCoreTermWatcher-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCoreTermWatcher
+1819907 INFO  (TEST-ZkShardTermsTest.testSetTermToZero-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSetTermToZero
+1819909 INFO  (TEST-ZkShardTermsTest.testSetTermToZero-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setTermToZero/terms/shard1 to Terms{values={leader=0}, version=0} for registerTerm
+1819910 INFO  (TEST-ZkShardTermsTest.testSetTermToZero-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setTermToZero/terms/shard1 to Terms{values={replica=0, leader=0}, version=1} for registerTerm
+1819910 INFO  (TEST-ZkShardTermsTest.testSetTermToZero-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setTermToZero/terms/shard1 to Terms{values={replica=0, leader=1}, version=2} for ensureTermsIsHigher
+1819911 INFO  (TEST-ZkShardTermsTest.testSetTermToZero-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkShardTerms Successful update of terms at /collections/setTermToZero/terms/shard1 to Terms{values={replica=0, leader=0}, version=3} for setTermToZero
+1819911 INFO  (TEST-ZkShardTermsTest.testSetTermToZero-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSetTermToZero
+1819911 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1820012 INFO  (jetty-closer-16663-thread-1) [] o.e.j.s.Server Stopped oejs.Server@1e8ecd5e{STOPPING}[12.1.14,sto=0]
+1820013 INFO  (jetty-closer-16663-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@6ac27585{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:0}
+1820013 INFO  (jetty-closer-16663-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=818580989
+1820013 INFO  (jetty-closer-16663-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:43937_solr
+1820014 INFO  (zkCallback-16620-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1820015 INFO  (jetty-closer-16663-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1820015 INFO  (jetty-closer-16663-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.ZkController Publish node=127.0.0.1:43937_solr as DOWN
+1820017 ERROR (jetty-closer-16663-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.DistributedClusterStateUpdater Could not successfully process DOWNNODE, giving up
+org.apache.zookeeper.KeeperException$NoNodeException: KeeperErrorCode = NoNode for /solr/collections/recoveringFlagRemoval/state.json
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:117)
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:53)
+	at org.apache.zookeeper.ZooKeeper.getData(ZooKeeper.java:1970)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl$4.call(GetDataBuilderImpl.java:304)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl$4.call(GetDataBuilderImpl.java:297)
+	at org.apache.curator.RetryLoop.callWithRetry(RetryLoop.java:88)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl.pathInForeground(GetDataBuilderImpl.java:297)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl.forPath(GetDataBuilderImpl.java:290)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl.forPath(GetDataBuilderImpl.java:36)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$getData$5(SolrZkClient.java:403)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.getData(SolrZkClient.java:396)
+	at org.apache.solr.cloud.DistributedClusterStateUpdater$ZkUpdateApplicator.fetchStateForCollection(DistributedClusterStateUpdater.java:612)
+	at org.apache.solr.cloud.DistributedClusterStateUpdater$ZkUpdateApplicator.applyUpdate(DistributedClusterStateUpdater.java:446)
+	at org.apache.solr.cloud.DistributedClusterStateUpdater$ZkUpdateApplicator.applyUpdate(DistributedClusterStateUpdater.java:380)
+	at org.apache.solr.cloud.DistributedClusterStateUpdater$CollectionNodeDownChangeCalculator.executeNodeDownStateUpdate(DistributedClusterStateUpdater.java:938)
+	at org.apache.solr.cloud.DistributedClusterStateUpdater.executeNodeDownStateUpdate(DistributedClusterStateUpdater.java:138)
+	at org.apache.solr.cloud.ZkController.publishNodeAsDown(ZkController.java:3098)
+	at org.apache.solr.cloud.ZkController.preClose(ZkController.java:847)
+	at org.apache.solr.core.CoreContainer.shutdown(CoreContainer.java:1241)
+	at org.apache.solr.servlet.CoreContainerProvider.close(CoreContainerProvider.java:132)
+	at org.apache.solr.servlet.CoreContainerProvider.contextDestroyed(CoreContainerProvider.java:90)
+	at org.eclipse.jetty.ee10.servlet.ServletContextHandler.callContextDestroyed(ServletContextHandler.java:1638)
+	at org.eclipse.jetty.ee10.servlet.ServletContextHandler.contextDestroyed(ServletContextHandler.java:528)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.doStop(ServletHandler.java:328)
+	at org.eclipse.jetty.util.component.AbstractLifeCycle.stop(AbstractLifeCycle.java:131)
+	at org.eclipse.jetty.util.component.ContainerLifeCycle.stop(ContainerLifeCycle.java:181)
+	at org.eclipse.jetty.util.component.ContainerLifeCycle.doStop(ContainerLifeCycle.java:203)
+	at org.eclipse.jetty.server.Handler$Abstract.doStop(Handler.java:553)
+	at org.eclipse.jetty.server.handler.ContextHandler.lambda$doStop$0(ContextHandler.java:985)
+	at org.eclipse.jetty.server.handler.ContextHandler$ScopedContext.call(ContextHandler.java:1659)
+	at org.eclipse.jetty.server.handler.ContextHandler.doStop(ContextHandler.java:985)
+	at org.eclipse.jetty.ee10.servlet.ServletContextHandler.stopContext(ServletContextHandler.java:1364)
+	at org.eclipse.jetty.ee10.servlet.ServletContextHandler.doStop(ServletContextHandler.java:1107)
+	at org.eclipse.jetty.util.component.AbstractLifeCycle.stop(AbstractLifeCycle.java:131)
+	at org.eclipse.jetty.util.component.ContainerLifeCycle.stop(ContainerLifeCycle.java:181)
+	at org.eclipse.jetty.util.component.ContainerLifeCycle.doStop(ContainerLifeCycle.java:203)
+	at org.eclipse.jetty.server.Handler$Abstract.doStop(Handler.java:553)
+	at org.eclipse.jetty.util.component.AbstractLifeCycle.stop(AbstractLifeCycle.java:131)
+	at org.eclipse.jetty.util.component.ContainerLifeCycle.stop(ContainerLifeCycle.java:181)
+	at org.eclipse.jetty.util.component.ContainerLifeCycle.doStop(ContainerLifeCycle.java:203)
+	at org.eclipse.jetty.server.Handler$Abstract.doStop(Handler.java:553)
+	at org.eclipse.jetty.server.Server.doStop(Server.java:738)
+	at org.eclipse.jetty.util.component.AbstractLifeCycle.stop(AbstractLifeCycle.java:131)
+	at org.apache.solr.embedded.JettySolrRunner.stop(JettySolrRunner.java:630)
+	at org.apache.solr.cloud.MiniSolrCloudCluster.stopJettySolrRunner(MiniSolrCloudCluster.java:529)
+	at org.apache.solr.cloud.MiniSolrCloudCluster.lambda$shutdown$5(MiniSolrCloudCluster.java:629)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1820018 INFO  (jetty-closer-16663-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+1820018 WARN  (zkCallback-16620-thread-2) [] o.a.s.c.LeaderElector Our node is no longer in line to be leader
+1820019 INFO  (jetty-closer-16663-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+1820019 INFO  (coreCloseExecutor-16666-thread-1-processing-127.0.0.1:43937_solr) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@53fb2706 collection1_shard1_replica_n7
+1820019 INFO  (coreCloseExecutor-16666-thread-2-processing-127.0.0.1:43937_solr) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@58e587c4 collection1_shard1_replica_n5
+1820019 INFO  (coreCloseExecutor-16666-thread-3-processing-127.0.0.1:43937_solr) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@b203cfc collection1_shard2_replica_n1
+1820019 INFO  (coreCloseExecutor-16666-thread-1-processing-127.0.0.1:43937_solr) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node8 x:collection1_shard1_replica_n7] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+1820019 INFO  (coreCloseExecutor-16666-thread-2-processing-127.0.0.1:43937_solr) [n:127.0.0.1:43937_solr c:collection1 s:shard1 r:core_node6 x:collection1_shard1_replica_n5] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+1820019 INFO  (coreCloseExecutor-16666-thread-3-processing-127.0.0.1:43937_solr) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+1820019 INFO  (coreCloseExecutor-16666-thread-4-processing-127.0.0.1:43937_solr) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@d1a9639 collection1_shard2_replica_n3
+1820019 INFO  (coreCloseExecutor-16666-thread-4-processing-127.0.0.1:43937_solr) [n:127.0.0.1:43937_solr c:collection1 s:shard2 r:core_node4 x:collection1_shard2_replica_n3] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+1820035 INFO  (closeThreadPool-16667-thread-1-processing-127.0.0.1:43937_solr) [n:127.0.0.1:43937_solr] o.a.s.c.Overseer Overseer (id=72057961533603845-127.0.0.1:43937_solr-n_0000000000) closing
+1820035 INFO  (OverseerStateUpdate-72057961533603845-127.0.0.1:43937_solr-n_0000000000) [n:127.0.0.1:43937_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:43937_solr
+1820036 INFO  (closeThreadPool-16667-thread-2-processing-127.0.0.1:43937_solr) [n:127.0.0.1:43937_solr] o.a.s.c.Overseer Overseer (id=72057961533603845-127.0.0.1:43937_solr-n_0000000000) closing
+1820037 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1820137 INFO  (jetty-closer-16663-thread-1) [n:127.0.0.1:43937_solr] o.a.s.c.Overseer Overseer (id=72057961533603845-127.0.0.1:43937_solr-n_0000000000) closing
+1820138 INFO  (jetty-closer-16663-thread-1) [n:127.0.0.1:43937_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@24208092{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@33cd067b{STOPPED}}
+1820139 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1820139 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1820239 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1820340 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	28	/solr/collections/setHighestTerms/terms/shard1
+	15	/solr/collections/recoveringFlag/terms/shard1
+	14	/solr/collections/raceConditionOnUpdates/terms/shard1
+	12	/solr/collections/replicaCanBecomeLeader/terms/shard1
+	11	/solr/collections/registerTerm/terms/shard1
+	10	/solr/collections/setTermEqualsToLeader/terms/shard1
+	9	/solr/collections/coreTermWatcher/terms/shard1
+	8	/solr/collections/collection1/terms/shard2
+	6	/solr/collections/recoveringFlagRemoval/terms/shard1
+	5	/solr/collections/setTermToZero/terms/shard1
+	4	/solr/configs/collection1.AUTOCREATED/managed-schema.xml
+	4	/solr/collections/collection1/terms/shard1
+	2	/solr/aliases.json
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	3	/solr/collections/collection1/state.json
+	2	/solr/clusterprops.json
+
+Maximum concurrent children watches above limit:
+
+	22	/solr/collections
+	4	/solr/live_nodes
+
+1820380 INFO  (SUITE-ZkShardTermsTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7814 after muting 0 log messages
+]]></system-err>
+</testsuite>

@@ -1,0 +1,563 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:19:23.796Z" hostname="localhost" time="6.406">
+  <properties/>
+  <testcase name="testElectionIsNotBlockedByFrozenOldLeader[stallPoint=FILE_CONTENT_BODY]" classname="org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest" time="6.379"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[1784299 INFO  (SUITE-TlogLeaderElectionFrozenLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1784299 INFO  (SUITE-TlogLeaderElectionFrozenLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+1784309 INFO  (SUITE-TlogLeaderElectionFrozenLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/data-dir-108-001
+1784309 WARN  (SUITE-TlogLeaderElectionFrozenLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=596 numCloses=596
+1784309 INFO  (SUITE-TlogLeaderElectionFrozenLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7810 for ERROR logs matching regex: ignore_exception
+1784309 INFO  (SUITE-TlogLeaderElectionFrozenLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+1784311 WARN  (SUITE-TlogLeaderElectionFrozenLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+1784311 INFO  (SUITE-TlogLeaderElectionFrozenLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+1784314 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testElectionIsNotBlockedByFrozenOldLeader[stallPoint=FILE_CONTENT_BODY]
+1784324 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 2 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001
+1784325 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1784326 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1784326 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1784350 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1784426 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 35471
+1784426 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784427 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784427 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1784428 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1784444 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1784444 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784444 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784445 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784445 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784445 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1784446 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1784446 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1784446 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784446 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784447 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1784447 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784447 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784447 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1784448 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1784448 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784448 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784449 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1784566 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+1784566 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+1784566 INFO  (jetty-launcher-16299-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+1784567 INFO  (jetty-launcher-16299-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+1784567 WARN  (jetty-launcher-16299-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@4b14469a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@3e41396b{STOPPED}}. May not be supported in future releases.
+1784567 INFO  (jetty-launcher-16299-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+1784568 INFO  (jetty-launcher-16299-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@4b14469a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3e41396b{STARTED}}
+1784568 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=36425, zkHost=127.0.0.1:35471/solr}
+1784568 ERROR (jetty-launcher-16299-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+1784568 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+1784568 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+1784568 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+1784568 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+1784568 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:19:24.081433492Z
+1784568 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+1784568 WARN  (jetty-launcher-16299-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784568 WARN  (jetty-launcher-16299-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784569 INFO  (jetty-launcher-16299-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1784570 INFO  (jetty-launcher-16299-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1784570 INFO  (jetty-launcher-16299-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1784571 INFO  (jetty-launcher-16299-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784571 INFO  (jetty-launcher-16299-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784571 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1784574 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+1784574 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+1784574 INFO  (jetty-launcher-16299-thread-2) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+1784575 INFO  (jetty-launcher-16299-thread-2) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+1784575 WARN  (jetty-launcher-16299-thread-2) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@2559fa87{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@416fb265{STOPPED}}. May not be supported in future releases.
+1784575 INFO  (jetty-launcher-16299-thread-2) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+1784575 INFO  (jetty-launcher-16299-thread-2) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@2559fa87{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@416fb265{STARTED}}
+1784576 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=33889, zkHost=127.0.0.1:35471/solr}
+1784576 ERROR (jetty-launcher-16299-thread-2) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+1784576 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+1784576 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+1784576 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+1784576 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+1784576 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:19:24.089292691Z
+1784576 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+1784576 WARN  (jetty-launcher-16299-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784576 WARN  (jetty-launcher-16299-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784576 INFO  (jetty-launcher-16299-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1784577 INFO  (jetty-launcher-16299-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1784578 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1784578 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784578 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784578 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1784671 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+1784674 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+1784677 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1784679 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node2/solr.xml
+1784681 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+1784684 INFO  (jetty-launcher-16299-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:35471/solr
+1784684 WARN  (jetty-launcher-16299-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784684 WARN  (jetty-launcher-16299-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784684 INFO  (jetty-launcher-16299-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1784685 INFO  (jetty-launcher-16299-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1784686 INFO  (jetty-launcher-16299-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1784686 INFO  (jetty-launcher-16299-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784686 INFO  (jetty-launcher-16299-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784686 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1784690 INFO  (jetty-launcher-16299-thread-2) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:35471/solr
+1784690 WARN  (jetty-launcher-16299-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784690 WARN  (jetty-launcher-16299-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784690 INFO  (jetty-launcher-16299-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1784691 INFO  (jetty-launcher-16299-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1784692 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1784692 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784692 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784692 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1784787 INFO  (jetty-launcher-16299-thread-1) [n:127.0.0.1:36425_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1784788 INFO  (jetty-launcher-16299-thread-1) [n:127.0.0.1:36425_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1784789 INFO  (jetty-launcher-16299-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1784789 INFO  (jetty-launcher-16299-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784789 INFO  (jetty-launcher-16299-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784793 INFO  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1784794 INFO  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1784794 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1784795 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784795 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784802 WARN  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1784802 WARN  (jetty-launcher-16299-thread-1) [n:127.0.0.1:36425_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1784804 INFO  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1784804 INFO  (jetty-launcher-16299-thread-1) [n:127.0.0.1:36425_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1784807 INFO  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:33889_solr
+1784807 INFO  (jetty-launcher-16299-thread-1) [n:127.0.0.1:36425_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:36425_solr
+1784807 INFO  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) starting
+1784808 INFO  (zkCallback-16332-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1784809 INFO  (zkCallback-16329-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1784810 WARN  (jetty-launcher-16299-thread-1) [n:127.0.0.1:36425_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1784810 INFO  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.ZkController Publish node=127.0.0.1:33889_solr as DOWN
+1784810 INFO  (OverseerStateUpdate-72057960044888072-127.0.0.1:33889_solr-n_0000000000) [n:127.0.0.1:33889_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:33889_solr
+1784811 INFO  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:33889_solr
+1784812 INFO  (zkCallback-16329-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1784812 INFO  (zkCallback-16332-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1784813 WARN  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1784833 INFO  (jetty-launcher-16299-thread-1) [n:127.0.0.1:36425_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node1
+1784834 INFO  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node2
+1784902 INFO  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@2559fa87{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@416fb265{STARTED}}
+1784902 INFO  (jetty-launcher-16299-thread-1) [n:127.0.0.1:36425_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@4b14469a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3e41396b{STARTED}}
+1784902 INFO  (jetty-launcher-16299-thread-1) [n:127.0.0.1:36425_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@55b2f40e{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:36425}
+1784902 INFO  (jetty-launcher-16299-thread-1) [n:127.0.0.1:36425_solr] o.e.j.s.Server Started oejs.Server@9796b8f{STARTING}[12.1.14,sto=0] @336ms
+1784902 INFO  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@4648ee7c{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:33889}
+1784902 INFO  (jetty-launcher-16299-thread-2) [n:127.0.0.1:33889_solr] o.e.j.s.Server Started oejs.Server@4555d29{STARTING}[12.1.14,sto=0] @328ms
+1784904 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=2
+1784904 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:36425_solr
+1784904 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784904 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1784904 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1784905 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1784906 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1784906 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784906 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1784907 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+1784908 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:35471/solr ready
+1784908 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:33889_solr
+1784921 INFO  (OverseerThreadFactory-16340-thread-1) [ c:tlog_frozen_leader t:null-24206] o.a.s.c.a.c.CreateCollectionCmd Create collection tlog_frozen_leader
+1784921 INFO  (OverseerThreadFactory-16340-thread-1) [ c:tlog_frozen_leader t:null-24206] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+1784924 INFO  (OverseerThreadFactory-16340-thread-1) [ c:tlog_frozen_leader t:null-24206] o.a.s.c.c.ZkStateReader /collections/tlog_frozen_leader/state.json is deleted, stop watching children
+1784924 INFO  (zkCallback-16332-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [2])
+1784929 INFO  (OverseerStateUpdate-72057960044888072-127.0.0.1:33889_solr-n_0000000000) [n:127.0.0.1:33889_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"tlog_frozen_leader_shard1_replica_t1",
+  "node_name":"127.0.0.1:33889_solr",
+  "base_url":"http://127.0.0.1:33889/solr",
+  "collection":"tlog_frozen_leader",
+  "shard":"shard1",
+  "state":"down",
+  "type":"TLOG",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+1784930 INFO  (OverseerStateUpdate-72057960044888072-127.0.0.1:33889_solr-n_0000000000) [n:127.0.0.1:33889_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"tlog_frozen_leader_shard1_replica_t2",
+  "node_name":"127.0.0.1:36425_solr",
+  "base_url":"http://127.0.0.1:36425/solr",
+  "collection":"tlog_frozen_leader",
+  "shard":"shard1",
+  "state":"down",
+  "type":"TLOG",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+1785032 INFO  (zkCallback-16332-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [2])
+1785034 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@1911ef4a"
+1785034 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@242600fa"
+1785063 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+1785063 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.c.CoreContainer Creating SolrCore 'tlog_frozen_leader_shard1_replica_t2' using configuration from configset conf
+1785063 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node1/tlog_frozen_leader_shard1_replica_t2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node1/tlog_frozen_leader_shard1_replica_t2/data/]
+1785063 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+1785063 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.CoreContainer Creating SolrCore 'tlog_frozen_leader_shard1_replica_t1' using configuration from configset conf
+1785063 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node2/tlog_frozen_leader_shard1_replica_t1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node2/tlog_frozen_leader_shard1_replica_t1/data/]
+1785163 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1785163 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1785163 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1785167 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1785167 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1785167 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1785195 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+1785195 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+1785195 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1785196 INFO  (searcherExecutor-16355-thread-1-processing-127.0.0.1:36425_solr tlog_frozen_leader_shard1_replica_t2 null-24206 tlog_frozen_leader shard1 core_node4) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1785198 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+1785198 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+1785198 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1785198 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.c.ZkShardTerms Successful update of terms at /collections/tlog_frozen_leader/terms/shard1 to Terms{values={core_node4=0}, version=0} for registerTerm
+1785198 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/tlog_frozen_leader/leaders/shard1
+1785199 INFO  (searcherExecutor-16357-thread-1-processing-127.0.0.1:33889_solr tlog_frozen_leader_shard1_replica_t1 null-24206 tlog_frozen_leader shard1 core_node3) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1785200 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.ZkShardTerms Successful update of terms at /collections/tlog_frozen_leader/terms/shard1 to Terms{values={core_node3=0, core_node4=0}, version=1} for registerTerm
+1785200 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/tlog_frozen_leader/leaders/shard1
+1785204 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+1785204 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+1785204 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/
+1785205 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.u.PeerSync PeerSync: core=tlog_frozen_leader_shard1_replica_t1 url=http://127.0.0.1:33889/solr  START replicas=[http://127.0.0.1:36425/solr/tlog_frozen_leader_shard1_replica_t2/] nUpdates=100
+1785205 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.u.PeerSync PeerSync: core=tlog_frozen_leader_shard1_replica_t1 url=http://127.0.0.1:33889/solr  DONE. We have no versions. sync failed.
+1785205 INFO  (qtp659702231-26369-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+1785206 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+1785206 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+1785206 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.SyncStrategy http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/: try and ask http://127.0.0.1:36425/solr/tlog_frozen_leader_shard1_replica_t2/ to sync
+1785207 INFO  (qtp659702231-26370-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.u.PeerSync PeerSync: core=tlog_frozen_leader_shard1_replica_t2 url=http://127.0.0.1:36425/solr  START replicas=[http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/] nUpdates=100
+1785207 INFO  (qtp659702231-26370-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+1785208 INFO  (qtp1396800413-26382-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+1785208 INFO  (qtp1396800413-26382-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+1785209 INFO  (qtp659702231-26370-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+1785209 INFO  (qtp659702231-26370-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin} status=0 QTime=2
+1785209 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.SyncStrategy http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/: sync completed with http://127.0.0.1:36425/solr/tlog_frozen_leader_shard1_replica_t2
+1785209 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.ZkController tlog_frozen_leader_shard1_replica_t1 stopping background replication from leader
+1785209 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/tlog_frozen_leader/leaders/shard1/leader after winning as /collections/tlog_frozen_leader/leader_elect/shard1/election/72057960044888072-core_node3-n_0000000000
+1785312 INFO  (zkCallback-16332-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [2])
+1785313 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/ shard1
+1785313 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24206] o.a.s.c.ZkController I am the leader, no recovery necessary
+1785331 INFO  (qtp1396800413-26384-null-24206) [n:127.0.0.1:33889_solr t:null-24206] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf&newCollection=true&name=tlog_frozen_leader_shard1_replica_t1&action=CREATE&numShards=1&collection=tlog_frozen_leader&shard=shard1&wt=javabin&replicaType=TLOG} status=0 QTime=297
+1785415 INFO  (zkCallback-16332-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [2])
+1786205 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.c.ZkController tlog_frozen_leader_shard1_replica_t2 starting background replication from leader
+1786205 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.c.ReplicateFromLeader Will start replication from leader with poll interval: 00:00:01
+1786205 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.ReplicationHandler Poll scheduled at an interval of 1000ms
+1786205 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1786206 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Updated leaderUrl to http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/
+1786208 INFO  (qtp1396800413-26380-null-24207) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24207] o.a.s.c.S.Request path=/replication params={wt=javabin&command=indexversion} status=0 QTime=0
+1786208 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Leader's generation: 1
+1786208 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Leader's version: 0
+1786208 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Follower's generation: 1
+1786208 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Follower's version: 0
+1786222 INFO  (qtp659702231-26368-null-24206) [n:127.0.0.1:36425_solr t:null-24206] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=tlog_frozen_leader_shard1_replica_t2&action=CREATE&numShards=1&collection=tlog_frozen_leader&shard=shard1&wt=javabin&replicaType=TLOG} status=0 QTime=1188
+1786224 INFO  (qtp1396800413-26381-null-24205) [n:127.0.0.1:33889_solr c:tlog_frozen_leader t:null-24205] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+1786308 INFO  (zkCallback-16329-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [2])
+1786308 INFO  (zkCallback-16332-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [2])
+1786308 INFO  (qtp1396800413-26381-null-24205) [n:127.0.0.1:33889_solr c:tlog_frozen_leader t:null-24205] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={pullReplicas=0&collection.configName=conf&name=tlog_frozen_leader&nrtReplicas=0&action=CREATE&numShards=1&tlogReplicas=2&wt=javabin} status=0 QTime=1389
+1786309 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: tlog_frozen_leader
+1786311 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1786311 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1786311 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1786312 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1786313 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1786313 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1786313 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1786314 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+1786314 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:35471/solr ready
+1786314 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster Created solrClient for collection tlog_frozen_leader with updatesToLeaders=true and parallelUpdates=true
+1786343 INFO  (qtp1396800413-26383-null-24208) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24208] o.a.s.c.ZkShardTerms Successful update of terms at /collections/tlog_frozen_leader/terms/shard1 to Terms{values={core_node3=1, core_node4=1}, version=2} for ensureHighestTermsAreNotZero
+1786351 INFO  (qtp659702231-26367-null-24208) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24208] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[0 (1884973030000558080)]} 0 7
+1786352 INFO  (qtp1396800413-26383-null-24208) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24208] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[0 (1884973030000558080)]} 0 35
+1786353 INFO  (qtp659702231-26369-null-24209) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24209] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[1 (1884973030038306816)]} 0 0
+1786354 INFO  (qtp1396800413-26379-null-24209) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24209] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[1 (1884973030038306816)]} 0 1
+1786355 INFO  (qtp659702231-26370-null-24210) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24210] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[2 (1884973030040403968)]} 0 0
+1786356 INFO  (qtp1396800413-26380-null-24210) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24210] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[2 (1884973030040403968)]} 0 1
+1786357 INFO  (qtp659702231-26368-null-24211) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24211] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[3 (1884973030041452544)]} 0 0
+1786357 INFO  (qtp1396800413-26381-null-24211) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24211] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[3 (1884973030041452544)]} 0 1
+1786359 INFO  (qtp659702231-26371-null-24212) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24212] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[4 (1884973030043549696)]} 0 0
+1786359 INFO  (qtp1396800413-26382-null-24212) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24212] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[4 (1884973030043549696)]} 0 1
+1786361 INFO  (qtp659702231-26366-null-24213) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24213] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[5 (1884973030045646848)]} 0 0
+1786361 INFO  (qtp1396800413-26384-null-24213) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24213] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[5 (1884973030045646848)]} 0 1
+1786363 INFO  (qtp659702231-26367-null-24214) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24214] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[6 (1884973030047744000)]} 0 0
+1786363 INFO  (qtp1396800413-26383-null-24214) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24214] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[6 (1884973030047744000)]} 0 1
+1786364 INFO  (qtp659702231-26369-null-24215) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24215] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[7 (1884973030049841152)]} 0 0
+1786365 INFO  (qtp1396800413-26379-null-24215) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24215] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[7 (1884973030049841152)]} 0 1
+1786366 INFO  (qtp659702231-26370-null-24216) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24216] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[8 (1884973030050889728)]} 0 0
+1786366 INFO  (qtp1396800413-26380-null-24216) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24216] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[8 (1884973030050889728)]} 0 1
+1786368 INFO  (qtp659702231-26368-null-24217) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24217] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[9 (1884973030052986880)]} 0 0
+1786368 INFO  (qtp1396800413-26381-null-24217) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24217] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[9 (1884973030052986880)]} 0 1
+1786368 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'tlog_frozen_leader', broadcasting to all shards.
+1786369 INFO  (qtp659702231-26371-null-24218) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24218] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 0
+1786613 INFO  (searcherExecutor-16357-thread-1-processing-127.0.0.1:33889_solr tlog_frozen_leader_shard1_replica_t1 null-24218 tlog_frozen_leader shard1 core_node3) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24218] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1786616 INFO  (qtp1396800413-26382-null-24218) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24218] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 247
+1786617 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.TlogLeaderElectionFrozenLeaderTest Stalling FILE_CONTENT_BODY responses from leader core tlog_frozen_leader_shard1_replica_t1
+1786649 INFO  (qtp659702231-26366-null-24219) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24219] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[10 (1884973030321422336)]} 0 0
+1786649 INFO  (qtp1396800413-26384-null-24219) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24219] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[10 (1884973030321422336)]} 0 26
+1786651 INFO  (qtp659702231-26367-null-24220) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24220] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[11 (1884973030349733888)]} 0 0
+1786651 INFO  (qtp1396800413-26383-null-24220) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24220] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[11 (1884973030349733888)]} 0 1
+1786653 INFO  (qtp659702231-26369-null-24221) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24221] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[12 (1884973030351831040)]} 0 0
+1786653 INFO  (qtp1396800413-26379-null-24221) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24221] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[12 (1884973030351831040)]} 0 1
+1786654 INFO  (qtp659702231-26370-null-24222) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24222] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[13 (1884973030353928192)]} 0 0
+1786655 INFO  (qtp1396800413-26380-null-24222) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24222] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[13 (1884973030353928192)]} 0 1
+1786656 INFO  (qtp659702231-26368-null-24223) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24223] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[14 (1884973030356025344)]} 0 0
+1786656 INFO  (qtp1396800413-26381-null-24223) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24223] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[14 (1884973030356025344)]} 0 1
+1786658 INFO  (qtp659702231-26371-null-24224) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24224] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[15 (1884973030357073920)]} 0 0
+1786658 INFO  (qtp1396800413-26382-null-24224) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24224] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[15 (1884973030357073920)]} 0 1
+1786660 INFO  (qtp659702231-26366-null-24225) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24225] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[16 (1884973030359171072)]} 0 0
+1786660 INFO  (qtp1396800413-26384-null-24225) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24225] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[16 (1884973030359171072)]} 0 1
+1786661 INFO  (qtp659702231-26367-null-24226) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24226] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[17 (1884973030361268224)]} 0 0
+1786661 INFO  (qtp1396800413-26383-null-24226) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24226] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[17 (1884973030361268224)]} 0 1
+1786663 INFO  (qtp659702231-26369-null-24227) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24227] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[18 (1884973030362316800)]} 0 0
+1786663 INFO  (qtp1396800413-26379-null-24227) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24227] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[18 (1884973030362316800)]} 0 0
+1786664 INFO  (qtp659702231-26370-null-24228) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24228] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&wt=javabin}{add=[19 (1884973030364413952)]} 0 0
+1786665 INFO  (qtp1396800413-26380-null-24228) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24228] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&wt=javabin}{add=[19 (1884973030364413952)]} 0 1
+1786665 WARN  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'tlog_frozen_leader', broadcasting to all shards.
+1786666 INFO  (qtp659702231-26368-null-24229) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24229] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:33889/solr/tlog_frozen_leader_shard1_replica_t1/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 0
+1786949 INFO  (searcherExecutor-16357-thread-1-processing-127.0.0.1:33889_solr tlog_frozen_leader_shard1_replica_t1 null-24229 tlog_frozen_leader shard1 core_node3) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24229] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1786953 INFO  (qtp1396800413-26381-null-24229) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24229] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tlog_frozen_leader:5&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 288
+1787229 INFO  (qtp1396800413-26382-null-24230) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24230] o.a.s.c.S.Request path=/replication params={wt=javabin&command=indexversion} status=0 QTime=0
+1787230 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Leader's generation: 3
+1787230 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Leader's version: 1797650366178
+1787230 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Follower's generation: 1
+1787230 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Follower's version: 0
+1787230 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Starting replication process
+1787279 INFO  (qtp1396800413-26384-null-24231) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24231] o.a.s.c.S.Request path=/replication params={generation=3&wt=javabin&command=filelist} status=0 QTime=48
+1787280 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Number of files in latest index in leader: 35
+1787287 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher Starting download (fullCopy=true) to MMapDirectory@/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node1/tlog_frozen_leader_shard1_replica_t2/data/index.20261218211926793 lockFactory=org.apache.lucene.store.NativeFSLockFactory@3588a0b9
+1787287 INFO  (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher tmpIndexDir_type  : class org.apache.lucene.store.MMapDirectory , MMapDirectory@/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node1/tlog_frozen_leader_shard1_replica_t2/data/index.20261218211926793 lockFactory=org.apache.lucene.store.NativeFSLockFactory@3588a0b9
+1787302 INFO  (qtp1396800413-26383-null-24232) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24232] o.a.s.c.S.Request path=/replication params={generation=3&file=_0.kdm&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+1787304 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.TlogLeaderElectionFrozenLeaderTest Follower's index fetch is parked in the leader's replication handler
+1787304 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.TlogLeaderElectionFrozenLeaderTest Expiring the ZooKeeper session of the frozen leader 127.0.0.1:33889_solr
+1787304 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ChaosMonkey monkey: expire session for node http://127.0.0.1:33889/solr !
+1787304 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ChaosMonkey monkey: Will cause connection loss on node http://127.0.0.1:33889/solr
+1787304 WARN  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.ConnectionState Session expired event received
+1787305 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: LOST
+1787305 INFO  (zkCallback-16329-thread-2) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:36425_solr
+1787305 INFO  (zkCallback-16350-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1787305 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCloudTestCase waitForState (tlog_frozen_leader): the surviving TLOG replica never became leader
+1787305 INFO  (zkCallback-16329-thread-3) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1787306 INFO  (zkCallback-16373-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1787306 INFO  (zkConnectionListenerCallback-16331-thread-1) [] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1787306 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: RECONNECTED
+1787306 INFO  (OverseerStateUpdate-72057960044888072-127.0.0.1:33889_solr-n_0000000000) [n:127.0.0.1:33889_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:33889_solr
+1787306 INFO  (zkConnectionListenerCallback-16331-thread-1) [] o.a.s.c.ZkController ZooKeeper session re-connected ... refreshing core states after session expiration.
+1787306 INFO  (zkConnectionListenerCallback-16331-thread-1) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:33889_solr
+1787306 INFO  (zkCallback-16329-thread-2) [n:127.0.0.1:36425_solr] o.a.s.c.Overseer Overseer (id=72057960044888071-127.0.0.1:36425_solr-n_0000000001) starting
+1787307 INFO  (jetty-launcher-16299-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1787307 INFO  (OverseerExitThread) [] o.a.s.c.Overseer somebody else (id=72057960044888071-127.0.0.1:36425_solr-n_0000000001) has already taken up the overseer position
+1787307 INFO  (zkCallback-16329-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+1787307 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1787307 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1787308 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1787308 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1787309 INFO  (zkConnectionListenerCallback-16331-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1787309 INFO  (OverseerStateUpdate-72057960044888071-127.0.0.1:36425_solr-n_0000000001) [n:127.0.0.1:36425_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:36425_solr
+1787311 INFO  (zkConnectionListenerCallback-16331-thread-1) [] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1787311 INFO  (zkConnectionListenerCallback-16331-thread-1) [] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1787311 INFO  (zkCallback-16350-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [1])
+1787311 INFO  (zkCallback-16329-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [1])
+1787311 INFO  (zkCallback-16332-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [1])
+1787311 INFO  (zkConnectionListenerCallback-16331-thread-1) [] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1787312 INFO  (zkConnectionListenerCallback-16331-thread-1) [] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1787312 INFO  (zkConnectionListenerCallback-16331-thread-1) [n:127.0.0.1:33889_solr] o.a.s.c.ZkController Publish node=127.0.0.1:33889_solr as DOWN
+1787414 INFO  (zkCallback-16350-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [1])
+1787414 INFO  (zkCallback-16329-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [1])
+1787414 INFO  (zkCallback-16332-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [1])
+1789807 INFO  (zkCallback-16329-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:36425/solr/tlog_frozen_leader_shard1_replica_t2/
+1789807 INFO  (zkCallback-16329-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+1789807 INFO  (zkCallback-16329-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.c.SyncStrategy http://127.0.0.1:36425/solr/tlog_frozen_leader_shard1_replica_t2/ has no replicas
+1789807 INFO  (zkCallback-16329-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.c.ZkController tlog_frozen_leader_shard1_replica_t2 stopping background replication from leader
+1789813 ERROR (indexFetcher-16369-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2 t:null-24206] o.a.s.h.IndexFetcher User aborted Replication
+org.apache.solr.handler.IndexFetcher$ReplicationHandlerException: User aborted replication
+	at org.apache.solr.handler.IndexFetcher$FileFetcher.abortedException(IndexFetcher.java:1806)
+	at org.apache.solr.handler.IndexFetcher$FileFetcher.fetchPackets(IndexFetcher.java:1769)
+	at org.apache.solr.handler.IndexFetcher$FileFetcher.fetch(IndexFetcher.java:1687)
+	at org.apache.solr.handler.IndexFetcher$FileFetcher.fetchFile(IndexFetcher.java:1666)
+	at org.apache.solr.handler.IndexFetcher.downloadIndexFiles(IndexFetcher.java:1230)
+	at org.apache.solr.handler.IndexFetcher.fetchLatestIndexOnce(IndexFetcher.java:725)
+	at org.apache.solr.handler.IndexFetcher.fetchLatestIndexWithRetry(IndexFetcher.java:455)
+	at org.apache.solr.handler.IndexFetcher.fetchLatestIndex(IndexFetcher.java:439)
+	at org.apache.solr.handler.IndexFetcher.fetchLatestIndex(IndexFetcher.java:406)
+	at org.apache.solr.handler.ReplicationHandler.doFetchInternal(ReplicationHandler.java:532)
+	at org.apache.solr.handler.ReplicationHandler.doFetch(ReplicationHandler.java:500)
+	at org.apache.solr.handler.ReplicationHandler.lambda$setupPolling$15(ReplicationHandler.java:1293)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:358)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1789838 INFO  (zkCallback-16329-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.c.ShardLeaderElectionContext Replaying tlog before become new leader
+1789838 WARN  (recoveryExecutor-16360-thread-1-processing-127.0.0.1:36425_solr tlog_frozen_leader_shard1_replica_t2 tlog_frozen_leader shard1 core_node4) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.u.UpdateLog Starting log replay tlog{file=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TlogLeaderElectionFrozenLeaderTest_9C9BD6666393E856-001/tempDir-001/node1/tlog_frozen_leader_shard1_replica_t2/data/tlog/tlog.0000000000000000000 refcount=2}  active=false starting pos=0 inSortedOrder=true
+1790102 INFO  (searcherExecutor-16355-thread-1-processing-127.0.0.1:36425_solr tlog_frozen_leader_shard1_replica_t2 tlog_frozen_leader shard1 core_node4) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1790109 INFO  (recoveryExecutor-16360-thread-1-processing-127.0.0.1:36425_solr tlog_frozen_leader_shard1_replica_t2 tlog_frozen_leader shard1 core_node4) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.u.p.LogUpdateProcessorFactory {add=[0 (1884973030000558080), 1 (1884973030038306816), 2 (1884973030040403968), 3 (1884973030041452544), 4 (1884973030043549696), 5 (1884973030045646848), 6 (1884973030047744000), 7 (1884973030049841152), 8 (1884973030050889728), 9 (1884973030052986880), ... (20 adds)]} 0 269
+1790109 WARN  (recoveryExecutor-16360-thread-1-processing-127.0.0.1:36425_solr tlog_frozen_leader_shard1_replica_t2 tlog_frozen_leader shard1 core_node4) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.u.UpdateLog Log replay finished. recoveryInfo=RecoveryInfo{adds=20 deletes=0 deleteByQuery=0 errors=0 positionOfStart=0}
+1790110 INFO  (zkCallback-16329-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/tlog_frozen_leader/leaders/shard1/leader after winning as /collections/tlog_frozen_leader/leader_elect/shard1/election/72057960044888071-core_node4-n_0000000001
+1790112 INFO  (zkCallback-16350-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [1])
+1790112 INFO  (zkCallback-16329-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [1])
+1790112 INFO  (zkCallback-16332-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tlog_frozen_leader/state.json zxid: -1] for collection [tlog_frozen_leader] has occurred - updating... (live nodes size: [1])
+1790112 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.TlogLeaderElectionFrozenLeaderTest New leader elected after 2808ms
+1790113 INFO  (zkCallback-16329-thread-1) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:36425/solr/tlog_frozen_leader_shard1_replica_t2/ shard1
+1790113 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1790113 WARN  (qtp1396800413-26383-null-24232) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1 t:null-24232] o.a.s.h.a.a.ReplicationAPIBase Exception while writing response for params fileName=_0.kdm cfileName=null tlogFileName=null offset=null len=null compression=false generation=3 checksum=true
+org.eclipse.jetty.io.EofException: reset
+	at org.eclipse.jetty.http2.HTTP2Stream.onReset(HTTP2Stream.java:673)
+	at org.eclipse.jetty.http2.HTTP2Stream.process(HTTP2Stream.java:403)
+	at org.eclipse.jetty.http2.HTTP2Session.onReset(HTTP2Session.java:427)
+	at org.eclipse.jetty.http2.HTTP2Connection.onReset(HTTP2Connection.java:284)
+	at org.eclipse.jetty.http2.parser.BodyParser.notifyReset(BodyParser.java:139)
+	at org.eclipse.jetty.http2.parser.ResetBodyParser.onReset(ResetBodyParser.java:94)
+	at org.eclipse.jetty.http2.parser.ResetBodyParser.parse(ResetBodyParser.java:61)
+	at org.eclipse.jetty.http2.parser.Parser.parseBody(Parser.java:235)
+	at org.eclipse.jetty.http2.parser.Parser.parse(Parser.java:162)
+	at org.eclipse.jetty.http2.parser.ServerParser.parse(ServerParser.java:121)
+	at org.eclipse.jetty.http2.HTTP2Connection$HTTP2Producer.produce(HTTP2Connection.java:390)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produceTask(AdaptiveExecutionStrategy.java:509)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:251)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produce(AdaptiveExecutionStrategy.java:196)
+	at org.eclipse.jetty.http2.HTTP2Connection.produce(HTTP2Connection.java:237)
+	at org.eclipse.jetty.http2.HTTP2Connection.onFillable(HTTP2Connection.java:165)
+	at org.eclipse.jetty.http2.HTTP2Connection$FillableCallback.succeeded(HTTP2Connection.java:592)
+	at org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)
+	at org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)
+	at org.eclipse.jetty.util.thread.Invocable.invokeNonBlocking(Invocable.java:225)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.picRunTask(AdaptiveExecutionStrategy.java:473)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:399)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produce(AdaptiveExecutionStrategy.java:196)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1790136 INFO  (qtp1396800413-26383) [] o.a.s.s.ServletUtils Could not consume full client request
+org.eclipse.jetty.io.EofException: Reset cancel_stream_error
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.onFailure(HttpStreamOverHTTP2.java:619)
+	at org.eclipse.jetty.http2.server.internal.HTTP2ServerConnection.onStreamFailure(HTTP2ServerConnection.java:226)
+	at org.eclipse.jetty.http2.server.HTTP2ServerConnectionFactory$HTTPServerSessionListener.onFailure(HTTP2ServerConnectionFactory.java:189)
+	at org.eclipse.jetty.http2.server.HTTP2ServerConnectionFactory$HTTPServerSessionListener.onReset(HTTP2ServerConnectionFactory.java:176)
+	at org.eclipse.jetty.http2.HTTP2Stream.notifyReset(HTTP2Stream.java:975)
+	at org.eclipse.jetty.http2.HTTP2Stream.onReset(HTTP2Stream.java:689)
+	at org.eclipse.jetty.http2.HTTP2Stream.process(HTTP2Stream.java:403)
+	at org.eclipse.jetty.http2.HTTP2Session.onReset(HTTP2Session.java:427)
+	at org.eclipse.jetty.http2.HTTP2Connection.onReset(HTTP2Connection.java:284)
+	at org.eclipse.jetty.http2.parser.BodyParser.notifyReset(BodyParser.java:139)
+	at org.eclipse.jetty.http2.parser.ResetBodyParser.onReset(ResetBodyParser.java:94)
+	at org.eclipse.jetty.http2.parser.ResetBodyParser.parse(ResetBodyParser.java:61)
+	at org.eclipse.jetty.http2.parser.Parser.parseBody(Parser.java:235)
+	at org.eclipse.jetty.http2.parser.Parser.parse(Parser.java:162)
+	at org.eclipse.jetty.http2.parser.ServerParser.parse(ServerParser.java:121)
+	at org.eclipse.jetty.http2.HTTP2Connection$HTTP2Producer.produce(HTTP2Connection.java:390)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produceTask(AdaptiveExecutionStrategy.java:509)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:251)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produce(AdaptiveExecutionStrategy.java:196)
+	at org.eclipse.jetty.http2.HTTP2Connection.produce(HTTP2Connection.java:237)
+	at org.eclipse.jetty.http2.HTTP2Connection.onFillable(HTTP2Connection.java:165)
+	at org.eclipse.jetty.http2.HTTP2Connection$FillableCallback.succeeded(HTTP2Connection.java:592)
+	at org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)
+	at org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)
+	at org.eclipse.jetty.util.thread.Invocable.invokeNonBlocking(Invocable.java:225)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.picRunTask(AdaptiveExecutionStrategy.java:473)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:399)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produce(AdaptiveExecutionStrategy.java:196)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.io.EOFException: Reset cancel_stream_error
+	at org.eclipse.jetty.http2.server.HTTP2ServerConnectionFactory$HTTPServerSessionListener.onReset(HTTP2ServerConnectionFactory.java:175)
+	... 29 more
+1790214 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1790316 INFO  (jetty-closer-16379-thread-1) [] o.e.j.s.Server Stopped oejs.Server@9796b8f{STOPPING}[12.1.14,sto=0]
+1790316 INFO  (jetty-closer-16379-thread-2) [] o.e.j.s.Server Stopped oejs.Server@4555d29{STOPPING}[12.1.14,sto=0]
+1790316 INFO  (jetty-closer-16379-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@55b2f40e{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+1790316 INFO  (jetty-closer-16379-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1772852085
+1790316 INFO  (jetty-closer-16379-thread-2) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@4648ee7c{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+1790316 INFO  (jetty-closer-16379-thread-1) [n:127.0.0.1:36425_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:36425_solr
+1790316 INFO  (jetty-closer-16379-thread-2) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=356465830
+1790317 WARN  (zkConnectionListenerCallback-16331-thread-1) [n:127.0.0.1:33889_solr] o.a.s.c.ZkController There was a problem while making a best effort to ensure the leader has seen us as down, this is not unexpected as Zookeeper has just reconnected after a session expiration
+org.apache.solr.common.SolrException: Error watching shard term for collection: tlog_frozen_leader
+	at org.apache.solr.cloud.ZkShardTerms.registerWatcher(ZkShardTerms.java:481)
+	at org.apache.solr.cloud.ZkShardTerms.retryRegisterWatcher(ZkShardTerms.java:428)
+	at org.apache.solr.cloud.ZkShardTerms.<init>(ZkShardTerms.java:113)
+	at org.apache.solr.cloud.ZkCollectionTerms.lambda$getShard$0(ZkCollectionTerms.java:45)
+	at java.base/java.util.HashMap.compute(HashMap.java:1324)
+	at org.apache.solr.cloud.ZkCollectionTerms.getShard(ZkCollectionTerms.java:41)
+	at org.apache.solr.cloud.ZkController.getShardTerms(ZkController.java:2035)
+	at org.apache.solr.cloud.ZkController.waitForLeaderToSeeDownState(ZkController.java:2390)
+	at org.apache.solr.cloud.ZkController.registerAllCoresAsDown(ZkController.java:767)
+	at org.apache.solr.cloud.ZkController.onReconnect(ZkController.java:497)
+	at org.apache.solr.common.cloud.OnReconnect.stateChanged(OnReconnect.java:36)
+	at org.apache.curator.framework.state.ConnectionStateManager.lambda$processEvents$1(ConnectionStateManager.java:252)
+	at org.apache.curator.framework.listen.MappingListenerManager.lambda$forEach$0(MappingListenerManager.java:82)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.InterruptedException
+	at java.base/java.lang.Object.wait0(Native Method)
+	at java.base/java.lang.Object.wait(Object.java:366)
+	at java.base/java.lang.Object.wait(Object.java:339)
+	at org.apache.zookeeper.ClientCnxn.submitRequest(ClientCnxn.java:1589)
+	at org.apache.zookeeper.ClientCnxn.submitRequest(ClientCnxn.java:1561)
+	at org.apache.zookeeper.ZooKeeper.exists(ZooKeeper.java:1862)
+	at org.apache.curator.framework.imps.ExistsBuilderImpl$3.call(ExistsBuilderImpl.java:247)
+	at org.apache.curator.framework.imps.ExistsBuilderImpl$3.call(ExistsBuilderImpl.java:240)
+	at org.apache.curator.RetryLoop.callWithRetry(RetryLoop.java:88)
+	at org.apache.curator.framework.imps.ExistsBuilderImpl.pathInForegroundStandard(ExistsBuilderImpl.java:240)
+	at org.apache.curator.framework.imps.ExistsBuilderImpl.pathInForeground(ExistsBuilderImpl.java:235)
+	at org.apache.curator.framework.imps.ExistsBuilderImpl.forPath(ExistsBuilderImpl.java:202)
+	at org.apache.curator.framework.imps.ExistsBuilderImpl.forPath(ExistsBuilderImpl.java:35)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$exists$1(SolrZkClient.java:356)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.exists(SolrZkClient.java:354)
+	at org.apache.solr.cloud.ZkShardTerms.registerWatcher(ZkShardTerms.java:478)
+	... 16 more
+1790317 INFO  (zkConnectionListenerCallback-16331-thread-1) [n:127.0.0.1:33889_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:33889_solr
+1790317 INFO  (zkCallback-16332-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1790317 INFO  (jetty-closer-16379-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:33889_solr
+1790317 INFO  (zkCallback-16329-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1790318 INFO  (jetty-closer-16379-thread-1) [n:127.0.0.1:36425_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1790318 INFO  (jetty-closer-16379-thread-1) [n:127.0.0.1:36425_solr] o.a.s.c.ZkController Publish node=127.0.0.1:36425_solr as DOWN
+1790318 INFO  (jetty-closer-16379-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1790318 INFO  (jetty-closer-16379-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.ZkController Publish node=127.0.0.1:33889_solr as DOWN
+1790319 INFO  (coreCloseExecutor-16384-thread-1-processing-127.0.0.1:33889_solr) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@13e9843a tlog_frozen_leader_shard1_replica_t1
+1790320 INFO  (coreCloseExecutor-16385-thread-1-processing-127.0.0.1:36425_solr) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5a7db81d tlog_frozen_leader_shard1_replica_t2
+1790320 INFO  (coreCloseExecutor-16384-thread-1-processing-127.0.0.1:33889_solr) [n:127.0.0.1:33889_solr c:tlog_frozen_leader s:shard1 r:core_node3 x:tlog_frozen_leader_shard1_replica_t1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+1790320 INFO  (coreCloseExecutor-16385-thread-1-processing-127.0.0.1:36425_solr) [n:127.0.0.1:36425_solr c:tlog_frozen_leader s:shard1 r:core_node4 x:tlog_frozen_leader_shard1_replica_t2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+1790343 INFO  (closeThreadPool-16386-thread-1-processing-127.0.0.1:36425_solr) [n:127.0.0.1:36425_solr] o.a.s.c.Overseer Overseer (id=72057960044888071-127.0.0.1:36425_solr-n_0000000001) closing
+1790344 INFO  (OverseerStateUpdate-72057960044888071-127.0.0.1:36425_solr-n_0000000001) [n:127.0.0.1:36425_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:36425_solr
+1790344 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1790344 INFO  (closeThreadPool-16386-thread-2-processing-127.0.0.1:36425_solr) [n:127.0.0.1:36425_solr] o.a.s.c.Overseer Overseer (id=72057960044888071-127.0.0.1:36425_solr-n_0000000001) closing
+1790345 INFO  (zkCallback-16332-thread-2) [] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1790345 INFO  (zkCallback-16332-thread-5) [] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1790345 WARN  (zkCallback-16332-thread-2) [] o.a.s.c.LeaderElector Our node is no longer in line to be leader
+1790353 INFO  (closeThreadPool-16387-thread-1-processing-127.0.0.1:33889_solr) [n:127.0.0.1:33889_solr] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1790353 INFO  (closeThreadPool-16387-thread-2-processing-127.0.0.1:33889_solr) [n:127.0.0.1:33889_solr] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1790353 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1790445 INFO  (jetty-closer-16379-thread-1) [n:127.0.0.1:36425_solr] o.a.s.c.Overseer Overseer (id=72057960044888071-127.0.0.1:36425_solr-n_0000000001) closing
+1790447 INFO  (jetty-closer-16379-thread-1) [n:127.0.0.1:36425_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@4b14469a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@3e41396b{STOPPED}}
+1790454 INFO  (jetty-closer-16379-thread-2) [n:127.0.0.1:33889_solr] o.a.s.c.Overseer Overseer (id=72057960044888072-127.0.0.1:33889_solr-n_0000000000) closing
+1790454 INFO  (jetty-closer-16379-thread-2) [n:127.0.0.1:33889_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@2559fa87{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@416fb265{STOPPED}}
+1790455 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1790455 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1790555 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1790656 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	8	/solr/collections/tlog_frozen_leader/terms/shard1
+	5	/solr/aliases.json
+	5	/solr/clusterprops.json
+	3	/solr/security.json
+	2	/solr/packages.json
+	2	/solr/collections/tlog_frozen_leader/collectionprops.json
+	2	/solr/configs/conf
+
+Maximum concurrent data watches above limit:
+
+	23	/zookeeper/config
+	21	/solr/collections/tlog_frozen_leader/state.json
+	2	/solr/overseer_elect/election/72057960044888071-127.0.0.1:36425_solr-n_0000000001
+
+Maximum concurrent children watches above limit:
+
+	24	/solr/overseer/queue
+	16	/solr/live_nodes
+	8	/solr/collections
+	7	/solr/overseer/collection-queue-work
+	6	/solr/collections/tlog_frozen_leader/state.json
+
+1790689 INFO  (TEST-TlogLeaderElectionFrozenLeaderTest.testElectionIsNotBlockedByFrozenOldLeader-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testElectionIsNotBlockedByFrozenOldLeader[stallPoint=FILE_CONTENT_BODY]
+1790690 INFO  (SUITE-TlogLeaderElectionFrozenLeaderTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7810 after muting 0 log messages
+]]></system-err>
+</testsuite>

@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-19T04:12:35.332Z" hostname="localhost" time="1.783">
+  <properties/>
+  <testcase name="testFacetCanBeRepresentedByMapWriter" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.021"/>
+  <testcase name="testFacetWithMultipleSimpleQueryClausesInArbitraryDomain" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.006"/>
+  <testcase name="testFacetWithMultipleLocalParamsQueryClausesInArbitraryDomain" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.006"/>
+  <testcase name="testNestedTermsFacet" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testFacetWithArbitraryDomainFromQueryString" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testFacetWithDomainFilteredBySimpleQueryString" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.006"/>
+  <testcase name="testMultiStatFacet" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testMultiTermsFacet" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testSingleTermsFacet" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testTermsFacetWithAllBucketsRequested" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testNestedFacetsOfMixedTypes" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testTermsFacetWithNumBucketsRequested" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testRangeFacetWithOtherBucketsRequested" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.014"/>
+  <testcase name="testTermsFacetWithPrelimSort" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.006"/>
+  <testcase name="testMultiRangeFacet" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testFacetWithDomainWidenedUsingExcludeTagsToIgnoreFilters" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.019"/>
+  <testcase name="testSingleRangeFacet" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testSingleStatFacet" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testMultiFacetsMixedTypes" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testFacetWithDomainFilteredByLocalParamsQueryString" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testFacetWithArbitraryDomainFromLocalParamsQuery" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.005"/>
+  <testcase name="testSingleDateRangeFacet" classname="org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[354878 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+354879 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+354888 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest_9C9BD6666393E856-001/data-dir-19-001
+354888 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-25 for ERROR logs matching regex: ignore_exception
+354889 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+354890 WARN  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+354890 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+354895 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest_9C9BD6666393E856-001/tempDir-001
+354897 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+354897 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+354897 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+354921 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+354997 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 42367
+354997 WARN  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+354998 WARN  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+354998 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+354999 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+355004 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+355004 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355004 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355005 WARN  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+355005 WARN  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+355005 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+355006 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+355007 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+355007 WARN  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+355007 WARN  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+355007 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+355007 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355007 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355008 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+355009 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+355009 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355009 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355010 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+355127 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+355127 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+355127 INFO  (jetty-launcher-2654-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+355128 INFO  (jetty-launcher-2654-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+355128 WARN  (jetty-launcher-2654-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@54a1d0e3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@2a2cdfa2{STOPPED}}. May not be supported in future releases.
+355128 INFO  (jetty-launcher-2654-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-cwd/
+355128 INFO  (jetty-launcher-2654-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@54a1d0e3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2a2cdfa2{STARTED}}
+355129 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=34623, zkHost=127.0.0.1:42367/solr}
+355129 ERROR (jetty-launcher-2654-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+355129 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+355129 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0-SNAPSHOT 93ae9643f4f062adf2bb50558c0016d252f44f38 [snapshot build, details omitted]
+355129 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+355129 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+355129 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T04:12:35.598177963Z
+355129 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+355129 WARN  (jetty-launcher-2654-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+355129 WARN  (jetty-launcher-2654-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+355129 INFO  (jetty-launcher-2654-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+355130 INFO  (jetty-launcher-2654-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+355131 INFO  (jetty-launcher-2654-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+355131 INFO  (jetty-launcher-2654-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355131 INFO  (jetty-launcher-2654-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355132 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+355232 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+355235 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+355238 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+355245 INFO  (jetty-launcher-2654-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:42367/solr
+355245 WARN  (jetty-launcher-2654-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+355245 WARN  (jetty-launcher-2654-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+355245 INFO  (jetty-launcher-2654-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+355246 INFO  (jetty-launcher-2654-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+355247 INFO  (jetty-launcher-2654-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+355247 INFO  (jetty-launcher-2654-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355248 INFO  (jetty-launcher-2654-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355248 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+355349 INFO  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+355350 INFO  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+355350 INFO  (jetty-launcher-2654-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+355351 INFO  (jetty-launcher-2654-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355351 INFO  (jetty-launcher-2654-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355363 WARN  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+355364 INFO  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+355368 INFO  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:34623_solr
+355368 INFO  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.a.s.c.Overseer Overseer (id=72058169204736005-127.0.0.1:34623_solr-n_0000000000) starting
+355371 INFO  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:34623_solr
+355371 INFO  (OverseerStateUpdate-72058169204736005-127.0.0.1:34623_solr-n_0000000000) [n:127.0.0.1:34623_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:34623_solr
+355373 INFO  (OverseerStateUpdate-72058169204736005-127.0.0.1:34623_solr-n_0000000000) [n:127.0.0.1:34623_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+355374 WARN  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+355393 INFO  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest_9C9BD6666393E856-001/tempDir-001/node1
+355442 INFO  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@54a1d0e3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2a2cdfa2{STARTED}}
+355442 INFO  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@3c7c410c{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:34623}
+355442 INFO  (jetty-launcher-2654-thread-1) [n:127.0.0.1:34623_solr] o.e.j.s.Server Started oejs.Server@5f321cef{STARTING}[12.1.14,sto=0] @314ms
+355444 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+355444 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:34623_solr
+355444 WARN  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+355444 WARN  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+355444 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+355445 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+355446 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+355446 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355446 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+355447 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+355448 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:42367/solr ready
+355644 INFO  (OverseerThreadFactory-2676-thread-1) [ c:techproducts t:null-3410] o.a.s.c.a.c.CreateCollectionCmd Create collection techproducts
+355644 INFO  (OverseerThreadFactory-2676-thread-1) [ c:techproducts t:null-3410] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : true and collection prs : null, isPRS : true
+355648 INFO  (OverseerThreadFactory-2676-thread-1) [ c:techproducts t:null-3410] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"techproducts_shard1_replica_n1",
+  "node_name":"127.0.0.1:34623_solr",
+  "base_url":"http://127.0.0.1:34623/solr",
+  "collection":"techproducts",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+355651 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@2682c59f"
+355674 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.RequestParams conf resource params.json loaded . version : 0 
+355674 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.RequestParams request params refreshed to version 0
+355676 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+355733 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.RestManager Registered ManagedResource impl org.apache.solr.rest.schema.analysis.ManagedWordSetResource for path /schema/analysis/stopwords/english
+355733 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.RestManager Registered ManagedResource impl org.apache.solr.rest.schema.analysis.ManagedSynonymGraphFilterFactory$SynonymManager for path /schema/analysis/synonyms/english
+355733 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.RestManager Added observer of type org.apache.solr.rest.schema.analysis.ManagedStopFilterFactory to existing ManagedResource /schema/analysis/stopwords/english
+355733 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.RestManager Added observer of type org.apache.solr.rest.schema.analysis.ManagedSynonymGraphFilterFactory to existing ManagedResource /schema/analysis/synonyms/english
+355736 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+355739 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.CoreContainer Creating SolrCore 'techproducts_shard1_replica_n1' using configuration from configset techproducts_config
+355739 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest_9C9BD6666393E856-001/tempDir-001/node1/techproducts_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.request.json.JsonQueryRequestFacetingIntegrationTest_9C9BD6666393E856-001/tempDir-001/node1/techproducts_shard1_replica_n1/data/]
+355837 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+355837 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+355837 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+355866 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/techproducts_config
+355867 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.ManagedResourceStorage Loaded LinkedHashMap at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/techproducts_config
+355867 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.ManagedResource Loaded initArgs {} for /rest/managed
+355867 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.ManagedResourceStorage Loaded LinkedHashMap at path _schema_analysis_stopwords_english.json using ZooKeeperStorageIO:path=/configs/techproducts_config
+355867 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.ManagedResource Loaded initArgs {ignoreCase=true} for /schema/analysis/stopwords/english
+355867 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.s.a.ManagedWordSetResource Loaded 35 words for /schema/analysis/stopwords/english
+355867 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.ManagedResource Notified 2 observers of /schema/analysis/stopwords/english
+355868 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.ManagedResourceStorage Loaded LinkedHashMap at path _schema_analysis_synonyms_english.json using ZooKeeperStorageIO:path=/configs/techproducts_config
+355868 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.ManagedResource Loaded initArgs {ignoreCase=true, format=solr} for /schema/analysis/synonyms/english
+355871 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.s.a.ManagedSynonymGraphFilterFactory Loaded 3 synonym mappings for /schema/analysis/synonyms/english
+355871 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.r.ManagedResource Notified 2 observers of /schema/analysis/synonyms/english
+355876 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/techproducts_config/managed-schema.xml
+355877 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+355877 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.h.c.SuggestComponent Initializing SuggestComponent
+355877 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.s.s.SolrSuggester init: {name=mySuggester, lookupImpl=FuzzyLookupFactory, dictionaryImpl=DocumentDictionaryFactory, field=cat, weightField=price, suggestAnalyzerFieldType=string, buildOnStartup=false}
+355877 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.s.s.SolrSuggester Dictionary loaded with params: {name=mySuggester, lookupImpl=FuzzyLookupFactory, dictionaryImpl=DocumentDictionaryFactory, field=cat, weightField=price, suggestAnalyzerFieldType=string, buildOnStartup=false}
+355880 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+355881 INFO  (searcherExecutor-2687-thread-1-processing-127.0.0.1:34623_solr techproducts_shard1_replica_n1 null-3410 techproducts shard1 core_node2) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.S.Request path=null params={q=static+firstSearcher+warming+in+solrconfig.xml&distrib=false&event=firstSearcher} hits=0 status=0 QTime=0
+355881 INFO  (searcherExecutor-2687-thread-1-processing-127.0.0.1:34623_solr techproducts_shard1_replica_n1 null-3410 techproducts shard1 core_node2) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.QuerySenderListener QuerySenderListener done.
+355881 INFO  (searcherExecutor-2687-thread-1-processing-127.0.0.1:34623_solr techproducts_shard1_replica_n1 null-3410 techproducts shard1 core_node2) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+355881 INFO  (searcherExecutor-2687-thread-1-processing-127.0.0.1:34623_solr techproducts_shard1_replica_n1 null-3410 techproducts shard1 core_node2) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+355881 INFO  (searcherExecutor-2687-thread-1-processing-127.0.0.1:34623_solr techproducts_shard1_replica_n1 null-3410 techproducts shard1 core_node2) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+355883 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.ZkShardTerms Successful update of terms at /collections/techproducts/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+355883 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/techproducts/leaders/shard1
+355888 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+355888 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+355888 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:34623/solr/techproducts_shard1_replica_n1/
+355888 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+355889 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.SyncStrategy http://127.0.0.1:34623/solr/techproducts_shard1_replica_n1/ has no replicas
+355889 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/techproducts/leaders/shard1/leader after winning as /collections/techproducts/leader_elect/shard1/election/72058169204736005-core_node2-n_0000000000
+355992 INFO  (zkCallback-2670-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/techproducts/state.json zxid: -1] for collection [techproducts] has occurred - updating... (live nodes size: [1])
+355992 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:34623/solr/techproducts_shard1_replica_n1/ shard1
+355993 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3410] o.a.s.c.ZkController I am the leader, no recovery necessary
+356009 INFO  (qtp16289988-4072-null-3410) [n:127.0.0.1:34623_solr t:null-3410] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=techproducts_config&newCollection=true&name=techproducts_shard1_replica_n1&action=CREATE&numShards=1&collection=techproducts&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=358
+356012 INFO  (qtp16289988-4069-null-3409) [n:127.0.0.1:34623_solr c:techproducts t:null-3409] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+356095 INFO  (zkCallback-2670-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/techproducts/state.json zxid: -1] for collection [techproducts] has occurred - updating... (live nodes size: [1])
+356096 INFO  (qtp16289988-4069-null-3409) [n:127.0.0.1:34623_solr c:techproducts t:null-3409] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=techproducts_config&name=techproducts&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=465
+356486 INFO  (searcherExecutor-2687-thread-1-processing-127.0.0.1:34623_solr techproducts_shard1_replica_n1 null-3411 techproducts shard1 core_node2) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3411] o.a.s.c.QuerySenderListener QuerySenderListener done.
+356486 INFO  (searcherExecutor-2687-thread-1-processing-127.0.0.1:34623_solr techproducts_shard1_replica_n1 null-3411 techproducts shard1 core_node2) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3411] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+356490 INFO  (qtp16289988-4067-null-3411) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3411] o.a.s.c.ZkShardTerms Successful update of terms at /collections/techproducts/terms/shard1 to Terms{values={core_node2=1}, version=1} for ensureHighestTermsAreNotZero
+356490 INFO  (qtp16289988-4067-null-3411) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3411] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=techproducts:4&waitSearcher=true&commit=true&softCommit=false&collection=techproducts&wt=javabin}{add=[TWINX2048-3200PRO (1884976375731847168), VS1GB400C3 (1884976375759110144), VDBDB1A16 (1884976375759110145), MA147LL/A (1884976375759110146), F8V7067-APL-KIT (1884976375763304448), IW-02 (1884976375763304449), 9885A004 (1884976375763304450), VA902B (1884976375764353024), EN7800GTX/2DHTV/256M (1884976375764353025), 100-435805 (1884976375764353026), ... (32 adds)], commit=} 0 392
+356495 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetCanBeRepresentedByMapWriter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFacetCanBeRepresentedByMapWriter
+356510 INFO  (qtp16289988-4068-null-3412) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3412] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356511 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetCanBeRepresentedByMapWriter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFacetCanBeRepresentedByMapWriter
+356515 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithMultipleSimpleQueryClausesInArbitraryDomain-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFacetWithMultipleSimpleQueryClausesInArbitraryDomain
+356517 INFO  (qtp16289988-4070-null-3413) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3413] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=12 status=0 QTime=0
+356518 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithMultipleSimpleQueryClausesInArbitraryDomain-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFacetWithMultipleSimpleQueryClausesInArbitraryDomain
+356522 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithMultipleLocalParamsQueryClausesInArbitraryDomain-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFacetWithMultipleLocalParamsQueryClausesInArbitraryDomain
+356523 INFO  (qtp16289988-4071-null-3414) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3414] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=12 status=0 QTime=0
+356523 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithMultipleLocalParamsQueryClausesInArbitraryDomain-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFacetWithMultipleLocalParamsQueryClausesInArbitraryDomain
+356527 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testNestedTermsFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testNestedTermsFacet
+356528 INFO  (qtp16289988-4072-null-3415) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3415] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356529 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testNestedTermsFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testNestedTermsFacet
+356532 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithArbitraryDomainFromQueryString-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFacetWithArbitraryDomainFromQueryString
+356533 INFO  (qtp16289988-4069-null-3416) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3416] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=12 status=0 QTime=0
+356534 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithArbitraryDomainFromQueryString-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFacetWithArbitraryDomainFromQueryString
+356537 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithDomainFilteredBySimpleQueryString-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFacetWithDomainFilteredBySimpleQueryString
+356539 INFO  (qtp16289988-4067-null-3417) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3417] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356539 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithDomainFilteredBySimpleQueryString-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFacetWithDomainFilteredBySimpleQueryString
+356543 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testMultiStatFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiStatFacet
+356544 INFO  (qtp16289988-4068-null-3418) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3418] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356544 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testMultiStatFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiStatFacet
+356548 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testMultiTermsFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiTermsFacet
+356549 INFO  (qtp16289988-4070-null-3419) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3419] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356549 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testMultiTermsFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiTermsFacet
+356553 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testSingleTermsFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSingleTermsFacet
+356554 INFO  (qtp16289988-4071-null-3420) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3420] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356554 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testSingleTermsFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSingleTermsFacet
+356558 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testTermsFacetWithAllBucketsRequested-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testTermsFacetWithAllBucketsRequested
+356559 INFO  (qtp16289988-4072-null-3421) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3421] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356560 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testTermsFacetWithAllBucketsRequested-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testTermsFacetWithAllBucketsRequested
+356563 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testNestedFacetsOfMixedTypes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testNestedFacetsOfMixedTypes
+356564 INFO  (qtp16289988-4069-null-3422) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3422] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356565 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testNestedFacetsOfMixedTypes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testNestedFacetsOfMixedTypes
+356568 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testTermsFacetWithNumBucketsRequested-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testTermsFacetWithNumBucketsRequested
+356569 INFO  (qtp16289988-4067-null-3423) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3423] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356570 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testTermsFacetWithNumBucketsRequested-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testTermsFacetWithNumBucketsRequested
+356573 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testRangeFacetWithOtherBucketsRequested-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRangeFacetWithOtherBucketsRequested
+356583 INFO  (qtp16289988-4068-null-3424) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3424] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=1
+356584 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testRangeFacetWithOtherBucketsRequested-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRangeFacetWithOtherBucketsRequested
+356587 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testTermsFacetWithPrelimSort-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testTermsFacetWithPrelimSort
+356589 INFO  (qtp16289988-4070-null-3425) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3425] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356589 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testTermsFacetWithPrelimSort-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testTermsFacetWithPrelimSort
+356593 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testMultiRangeFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiRangeFacet
+356594 INFO  (qtp16289988-4071-null-3426) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3426] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356595 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testMultiRangeFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiRangeFacet
+356598 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithDomainWidenedUsingExcludeTagsToIgnoreFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFacetWithDomainWidenedUsingExcludeTagsToIgnoreFilters
+356600 INFO  (qtp16289988-4072-null-3427) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3427] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=17 status=0 QTime=0
+356614 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithDomainWidenedUsingExcludeTagsToIgnoreFilters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFacetWithDomainWidenedUsingExcludeTagsToIgnoreFilters
+356617 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testSingleRangeFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSingleRangeFacet
+356618 INFO  (qtp16289988-4069-null-3428) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3428] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356619 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testSingleRangeFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSingleRangeFacet
+356623 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testSingleStatFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSingleStatFacet
+356623 INFO  (qtp16289988-4067-null-3429) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3429] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356624 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testSingleStatFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSingleStatFacet
+356628 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testMultiFacetsMixedTypes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiFacetsMixedTypes
+356629 INFO  (qtp16289988-4068-null-3430) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3430] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356629 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testMultiFacetsMixedTypes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiFacetsMixedTypes
+356633 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithDomainFilteredByLocalParamsQueryString-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFacetWithDomainFilteredByLocalParamsQueryString
+356634 INFO  (qtp16289988-4070-null-3431) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3431] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=0
+356634 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithDomainFilteredByLocalParamsQueryString-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFacetWithDomainFilteredByLocalParamsQueryString
+356638 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithArbitraryDomainFromLocalParamsQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFacetWithArbitraryDomainFromLocalParamsQuery
+356639 INFO  (qtp16289988-4071-null-3432) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3432] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=12 status=0 QTime=0
+356640 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testFacetWithArbitraryDomainFromLocalParamsQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFacetWithArbitraryDomainFromLocalParamsQuery
+356643 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testSingleDateRangeFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSingleDateRangeFacet
+356646 INFO  (qtp16289988-4072-null-3433) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1 t:null-3433] o.a.s.c.S.Request path=/select params={_stateVer_=techproducts:4&wt=javabin} hits=32 status=0 QTime=2
+356647 INFO  (TEST-JsonQueryRequestFacetingIntegrationTest.testSingleDateRangeFacet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSingleDateRangeFacet
+356647 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+356749 INFO  (jetty-closer-2693-thread-1) [] o.e.j.s.Server Stopped oejs.Server@5f321cef{STOPPING}[12.1.14,sto=0]
+356749 INFO  (jetty-closer-2693-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@3c7c410c{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+356749 INFO  (jetty-closer-2693-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=2011759141
+356749 INFO  (jetty-closer-2693-thread-1) [n:127.0.0.1:34623_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:34623_solr
+356750 INFO  (zkCallback-2670-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+356751 INFO  (jetty-closer-2693-thread-1) [n:127.0.0.1:34623_solr] o.a.s.c.ZkController Publish this node as DOWN...
+356751 INFO  (jetty-closer-2693-thread-1) [n:127.0.0.1:34623_solr] o.a.s.c.ZkController Publish node=127.0.0.1:34623_solr as DOWN
+356753 INFO  (coreCloseExecutor-2696-thread-1-processing-127.0.0.1:34623_solr) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@75867e02 techproducts_shard1_replica_n1
+356753 INFO  (coreCloseExecutor-2696-thread-1-processing-127.0.0.1:34623_solr) [n:127.0.0.1:34623_solr c:techproducts s:shard1 r:core_node2 x:techproducts_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+356776 INFO  (closeThreadPool-2697-thread-1-processing-127.0.0.1:34623_solr) [n:127.0.0.1:34623_solr] o.a.s.c.Overseer Overseer (id=72058169204736005-127.0.0.1:34623_solr-n_0000000000) closing
+356776 INFO  (OverseerStateUpdate-72058169204736005-127.0.0.1:34623_solr-n_0000000000) [n:127.0.0.1:34623_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:34623_solr
+356777 INFO  (closeThreadPool-2697-thread-2-processing-127.0.0.1:34623_solr) [n:127.0.0.1:34623_solr] o.a.s.c.Overseer Overseer (id=72058169204736005-127.0.0.1:34623_solr-n_0000000000) closing
+356777 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+356878 INFO  (jetty-closer-2693-thread-1) [n:127.0.0.1:34623_solr] o.a.s.c.Overseer Overseer (id=72058169204736005-127.0.0.1:34623_solr-n_0000000000) closing
+356878 INFO  (jetty-closer-2693-thread-1) [n:127.0.0.1:34623_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@54a1d0e3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/solrj/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@2a2cdfa2{STOPPED}}
+356879 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+356879 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+356979 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+357080 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	3	/solr/collections/techproducts/terms/shard1
+	2	/solr/aliases.json
+	2	/solr/clusterprops.json
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	4	/solr/collections/techproducts/state.json
+
+Maximum concurrent children watches above limit:
+
+	8	/solr/overseer/queue
+	5	/solr/overseer/collection-queue-work
+	4	/solr/live_nodes
+	4	/solr/collections
+	2	/solr/collections/techproducts/state.json
+
+357116 INFO  (SUITE-JsonQueryRequestFacetingIntegrationTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-25 after muting 0 log messages
+]]></system-err>
+</testsuite>

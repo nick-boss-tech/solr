@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.core.SolrCoreTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:19:06.649Z" hostname="localhost" time="14.865">
+  <properties/>
+  <testcase name="testConfiguration" classname="org.apache.solr.core.SolrCoreTest" time="1.308"/>
+  <testcase name="testCoreInitDeadlockMetrics" classname="org.apache.solr.core.SolrCoreTest" time="2.229"/>
+  <testcase name="testRefCount" classname="org.apache.solr.core.SolrCoreTest" time="1.304"/>
+  <testcase name="testImplicitPlugins" classname="org.apache.solr.core.SolrCoreTest" time="0.8"/>
+  <testcase name="testRefCountMT" classname="org.apache.solr.core.SolrCoreTest" time="1.908"/>
+  <testcase name="testReloadLeak" classname="org.apache.solr.core.SolrCoreTest" time="2.993"/>
+  <testcase name="testInfoRegistry" classname="org.apache.solr.core.SolrCoreTest" time="1.464"/>
+  <testcase name="testRequestHandlerRegistry" classname="org.apache.solr.core.SolrCoreTest" time="1.329"/>
+  <testcase name="testClose" classname="org.apache.solr.core.SolrCoreTest" time="1.498"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[1753737 INFO  (SUITE-SolrCoreTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1753738 INFO  (SUITE-SolrCoreTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+1753748 INFO  (SUITE-SolrCoreTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-137-001
+1753748 WARN  (SUITE-SolrCoreTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=2 numCloses=2
+1753748 INFO  (SUITE-SolrCoreTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-188 for ERROR logs matching regex: ignore_exception
+1753749 INFO  (SUITE-SolrCoreTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=false
+1753751 WARN  (SUITE-SolrCoreTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+1753751 INFO  (SUITE-SolrCoreTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (true) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+1753755 INFO  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testConfiguration
+1753755 INFO  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+1753762 INFO  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1753779 WARN  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1753820 INFO  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1753856 INFO  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1753856 INFO  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1754507 WARN  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1754519 INFO  (coreLoadExecutor-21662-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1754536 WARN  (coreLoadExecutor-21662-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1754577 INFO  (coreLoadExecutor-21662-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1754609 INFO  (coreLoadExecutor-21662-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+1754609 INFO  (coreLoadExecutor-21662-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-137-001/]
+1754610 INFO  (coreLoadExecutor-21662-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=12, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5965559802366265]
+1754645 INFO  (coreLoadExecutor-21662-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1754645 INFO  (coreLoadExecutor-21662-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1754645 INFO  (coreLoadExecutor-21662-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1754658 INFO  (coreLoadExecutor-21662-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=28, maxMergedSegmentMB=103.04443740844727, floorSegmentMB=0.8547248840332031, forceMergeDeletesPctAllowed=6.263794416014444, segmentsPerTier=11.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=43.61904937974474, targetSearchConcurrency=20
+1755005 INFO  (coreLoadExecutor-21662-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1755005 INFO  (searcherExecutor-21664-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1755018 INFO  (searcherExecutor-21664-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+1755018 INFO  (searcherExecutor-21664-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+1755018 INFO  (searcherExecutor-21664-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+1755018 INFO  (searcherExecutor-21664-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+1755022 INFO  (searcherExecutor-21664-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+1755027 INFO  (searcherExecutor-21664-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+1755031 INFO  (searcherExecutor-21664-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+1755035 INFO  (searcherExecutor-21664-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+1755039 INFO  (searcherExecutor-21664-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+1755040 INFO  (searcherExecutor-21664-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1755057 INFO  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+1755057 INFO  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+1755057 INFO  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=2002348255
+1755057 INFO  (coreCloseExecutor-21670-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@36cc4635 collection1
+1755057 INFO  (coreCloseExecutor-21670-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Poo 19, 2026 3:19:07 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1755059 INFO  (TEST-SolrCoreTest.testConfiguration-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testConfiguration
+1755063 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCoreInitDeadlockMetrics
+1755063 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+1755070 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1755087 WARN  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1755092 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-138-001
+1755132 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1755165 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1756621 WARN  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1756632 INFO  (coreLoadExecutor-21683-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1756649 WARN  (coreLoadExecutor-21683-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1756693 INFO  (coreLoadExecutor-21683-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1756725 INFO  (coreLoadExecutor-21683-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+1756725 INFO  (coreLoadExecutor-21683-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-138-001/]
+1756725 INFO  (coreLoadExecutor-21683-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=12, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5965559802366265]
+1756765 INFO  (coreLoadExecutor-21683-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1756765 INFO  (coreLoadExecutor-21683-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1756765 INFO  (coreLoadExecutor-21683-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1756777 INFO  (coreLoadExecutor-21683-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=28, maxMergedSegmentMB=103.04443740844727, floorSegmentMB=0.8547248840332031, forceMergeDeletesPctAllowed=6.263794416014444, segmentsPerTier=11.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=43.61904937974474, targetSearchConcurrency=20
+1757096 INFO  (coreLoadExecutor-21683-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1757096 INFO  (searcherExecutor-21685-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1757100 INFO  (searcherExecutor-21685-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+1757100 INFO  (searcherExecutor-21685-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+1757100 INFO  (searcherExecutor-21685-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+1757100 INFO  (searcherExecutor-21685-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+1757131 INFO  (searcherExecutor-21685-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+1757135 INFO  (searcherExecutor-21685-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+1757139 INFO  (searcherExecutor-21685-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+1757144 INFO  (searcherExecutor-21685-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+1757148 INFO  (searcherExecutor-21685-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+1757148 INFO  (searcherExecutor-21685-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1757156 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+1757193 WARN  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [ x:tmpCore] o.a.s.s.IndexSchema no uniqueKey specified in schema.
+1757193 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [ x:tmpCore] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field null
+1757193 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [ x:tmpCore] o.a.s.c.CoreContainer Creating SolrCore 'tmpCore' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/configsets/minimal
+1757193 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [ x:tmpCore] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/tmpCore], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/tmpCore/data/]
+1757230 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [ x:tmpCore] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1757230 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [ x:tmpCore] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1757231 WARN  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [ x:tmpCore] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/configsets/minimal/conf ; switching to use InMemory storage instead.
+1757231 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [ x:tmpCore] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1757231 INFO  (searcherExecutor-21692-thread-1-processing-tmpCore) [ x:tmpCore] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1757285 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+1757285 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1286291609
+1757286 INFO  (coreCloseExecutor-21697-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@693af24f collection1
+1757286 INFO  (coreCloseExecutor-21697-thread-2) [ x:tmpCore] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@59d7f291 tmpCore
+1757286 INFO  (coreCloseExecutor-21697-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+1757286 INFO  (coreCloseExecutor-21697-thread-2) [ x:tmpCore] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Poo 19, 2026 3:19:10 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1757287 INFO  (TEST-SolrCoreTest.testCoreInitDeadlockMetrics-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCoreInitDeadlockMetrics
+1757291 INFO  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRefCount
+1757291 INFO  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+1757298 INFO  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1757315 WARN  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1757320 INFO  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-139-001
+1757360 INFO  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1757396 INFO  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1758045 WARN  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1758056 INFO  (coreLoadExecutor-21710-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1758072 WARN  (coreLoadExecutor-21710-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1758114 INFO  (coreLoadExecutor-21710-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1758147 INFO  (coreLoadExecutor-21710-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+1758147 INFO  (coreLoadExecutor-21710-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-139-001/]
+1758148 INFO  (coreLoadExecutor-21710-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=12, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5965559802366265]
+1758183 INFO  (coreLoadExecutor-21710-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1758183 INFO  (coreLoadExecutor-21710-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1758183 INFO  (coreLoadExecutor-21710-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1758195 INFO  (coreLoadExecutor-21710-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=28, maxMergedSegmentMB=103.04443740844727, floorSegmentMB=0.8547248840332031, forceMergeDeletesPctAllowed=6.263794416014444, segmentsPerTier=11.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=43.61904937974474, targetSearchConcurrency=20
+1758521 INFO  (coreLoadExecutor-21710-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1758522 INFO  (searcherExecutor-21712-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1758526 INFO  (searcherExecutor-21712-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+1758526 INFO  (searcherExecutor-21712-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+1758526 INFO  (searcherExecutor-21712-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+1758526 INFO  (searcherExecutor-21712-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+1758530 INFO  (searcherExecutor-21712-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+1758534 INFO  (searcherExecutor-21712-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+1758538 INFO  (searcherExecutor-21712-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+1758542 INFO  (searcherExecutor-21712-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+1758547 INFO  (searcherExecutor-21712-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+1758547 INFO  (searcherExecutor-21712-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1758574 INFO  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+1758589 INFO  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1358031383
+1758589 INFO  (coreCloseExecutor-21718-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@6295c69d collection1
+1758589 INFO  (coreCloseExecutor-21718-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Poo 19, 2026 3:19:11 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1758591 INFO  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+1758591 INFO  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1358031383
+Poo 19, 2026 3:19:11 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1758591 INFO  (TEST-SolrCoreTest.testRefCount-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRefCount
+1758595 INFO  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testImplicitPlugins
+1758595 INFO  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+1758604 INFO  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1758620 WARN  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1758626 INFO  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-140-001
+1758667 INFO  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1758700 INFO  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1758874 WARN  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1758884 INFO  (coreLoadExecutor-21732-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1758901 WARN  (coreLoadExecutor-21732-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1758940 INFO  (coreLoadExecutor-21732-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1758971 INFO  (coreLoadExecutor-21732-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+1758971 INFO  (coreLoadExecutor-21732-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-140-001/]
+1758972 INFO  (coreLoadExecutor-21732-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=12, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5965559802366265]
+1759007 INFO  (coreLoadExecutor-21732-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1759008 INFO  (coreLoadExecutor-21732-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1759008 INFO  (coreLoadExecutor-21732-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1759020 INFO  (coreLoadExecutor-21732-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=28, maxMergedSegmentMB=103.04443740844727, floorSegmentMB=0.8547248840332031, forceMergeDeletesPctAllowed=6.263794416014444, segmentsPerTier=11.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=43.61904937974474, targetSearchConcurrency=20
+1759340 INFO  (coreLoadExecutor-21732-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1759340 INFO  (searcherExecutor-21734-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1759352 INFO  (searcherExecutor-21734-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+1759352 INFO  (searcherExecutor-21734-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+1759352 INFO  (searcherExecutor-21734-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+1759352 INFO  (searcherExecutor-21734-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+1759356 INFO  (searcherExecutor-21734-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+1759360 INFO  (searcherExecutor-21734-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+1759364 INFO  (searcherExecutor-21734-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+1759368 INFO  (searcherExecutor-21734-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+1759372 INFO  (searcherExecutor-21734-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+1759373 INFO  (searcherExecutor-21734-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1759389 INFO  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+1759390 INFO  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+1759390 INFO  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1980920917
+1759390 INFO  (coreCloseExecutor-21740-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@4fff212b collection1
+1759390 INFO  (coreCloseExecutor-21740-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Poo 19, 2026 3:19:12 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1759391 INFO  (TEST-SolrCoreTest.testImplicitPlugins-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testImplicitPlugins
+1759395 INFO  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRefCountMT
+1759395 INFO  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+1759403 INFO  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1759419 WARN  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1759424 INFO  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-141-001
+1759465 INFO  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1759499 INFO  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1760747 WARN  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1760758 INFO  (coreLoadExecutor-21753-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1760775 WARN  (coreLoadExecutor-21753-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1760821 INFO  (coreLoadExecutor-21753-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1760855 INFO  (coreLoadExecutor-21753-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+1760855 INFO  (coreLoadExecutor-21753-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-141-001/]
+1760855 INFO  (coreLoadExecutor-21753-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=12, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5965559802366265]
+1760891 INFO  (coreLoadExecutor-21753-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1760891 INFO  (coreLoadExecutor-21753-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1760891 INFO  (coreLoadExecutor-21753-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1760903 INFO  (coreLoadExecutor-21753-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=28, maxMergedSegmentMB=103.04443740844727, floorSegmentMB=0.8547248840332031, forceMergeDeletesPctAllowed=6.263794416014444, segmentsPerTier=11.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=43.61904937974474, targetSearchConcurrency=20
+1761221 INFO  (coreLoadExecutor-21753-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1761221 INFO  (searcherExecutor-21755-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1761225 INFO  (searcherExecutor-21755-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+1761225 INFO  (searcherExecutor-21755-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+1761225 INFO  (searcherExecutor-21755-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+1761225 INFO  (searcherExecutor-21755-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+1761230 INFO  (searcherExecutor-21755-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+1761234 INFO  (searcherExecutor-21755-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+1761238 INFO  (searcherExecutor-21755-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+1761242 INFO  (searcherExecutor-21755-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+1761247 INFO  (searcherExecutor-21755-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+1761247 INFO  (searcherExecutor-21755-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1761263 INFO  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+1761297 INFO  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=241239140
+1761297 INFO  (coreCloseExecutor-21762-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@49c0af2a collection1
+1761298 INFO  (coreCloseExecutor-21762-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Poo 19, 2026 3:19:14 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1761300 INFO  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+1761300 INFO  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=241239140
+Poo 19, 2026 3:19:14 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1761300 INFO  (TEST-SolrCoreTest.testRefCountMT-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRefCountMT
+1761304 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testReloadLeak
+1761304 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+1761312 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1761330 WARN  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1761335 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-142-001
+1761376 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1761411 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1763572 WARN  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1763583 INFO  (coreLoadExecutor-21776-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1763600 WARN  (coreLoadExecutor-21776-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1763641 INFO  (coreLoadExecutor-21776-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1763675 INFO  (coreLoadExecutor-21776-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+1763675 INFO  (coreLoadExecutor-21776-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-142-001/]
+1763676 INFO  (coreLoadExecutor-21776-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=12, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5965559802366265]
+1763711 INFO  (coreLoadExecutor-21776-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1763711 INFO  (coreLoadExecutor-21776-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1763711 INFO  (coreLoadExecutor-21776-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1763724 INFO  (coreLoadExecutor-21776-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=28, maxMergedSegmentMB=103.04443740844727, floorSegmentMB=0.8547248840332031, forceMergeDeletesPctAllowed=6.263794416014444, segmentsPerTier=11.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=43.61904937974474, targetSearchConcurrency=20
+1764054 INFO  (coreLoadExecutor-21776-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1764054 INFO  (searcherExecutor-21778-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1764066 INFO  (searcherExecutor-21778-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+1764066 INFO  (searcherExecutor-21778-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+1764066 INFO  (searcherExecutor-21778-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+1764066 INFO  (searcherExecutor-21778-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+1764071 INFO  (searcherExecutor-21778-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+1764075 INFO  (searcherExecutor-21778-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+1764079 INFO  (searcherExecutor-21778-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+1764084 INFO  (searcherExecutor-21778-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+1764088 INFO  (searcherExecutor-21778-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+1764089 INFO  (searcherExecutor-21778-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1764104 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+1764118 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1764134 WARN  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1764177 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1764213 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+1764213 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-142-001/]
+1764234 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1764234 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1764261 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1764262 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1764262 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=28, maxMergedSegmentMB=75.22348022460938, floorSegmentMB=1.8013982772827148, forceMergeDeletesPctAllowed=22.82636027853208, segmentsPerTier=19.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.4814902634566899, deletesPctAllowed=37.882304032874586, targetSearchConcurrency=8
+1764262 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+1764266 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+1764266 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+1764266 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+1764266 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+1764270 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+1764274 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+1764278 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+1764284 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+1764288 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+1764289 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1764289 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@23fb2edb collection1
+1764290 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+1764290 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1180133179
+1764290 INFO  (searcherExecutor-21785-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1764290 INFO  (coreCloseExecutor-21790-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@219ce6e9 collection1
+1764290 INFO  (coreCloseExecutor-21790-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Poo 19, 2026 3:19:17 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1764294 INFO  (TEST-SolrCoreTest.testReloadLeak-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testReloadLeak
+1764298 INFO  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testInfoRegistry
+1764298 INFO  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+1764306 INFO  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1764322 WARN  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1764327 INFO  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-143-001
+1764378 INFO  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1764413 INFO  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1765239 WARN  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1765250 INFO  (coreLoadExecutor-21803-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1765266 WARN  (coreLoadExecutor-21803-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1765306 INFO  (coreLoadExecutor-21803-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1765338 INFO  (coreLoadExecutor-21803-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+1765339 INFO  (coreLoadExecutor-21803-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-143-001/]
+1765339 INFO  (coreLoadExecutor-21803-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=12, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5965559802366265]
+1765375 INFO  (coreLoadExecutor-21803-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1765375 INFO  (coreLoadExecutor-21803-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1765375 INFO  (coreLoadExecutor-21803-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1765387 INFO  (coreLoadExecutor-21803-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=28, maxMergedSegmentMB=103.04443740844727, floorSegmentMB=0.8547248840332031, forceMergeDeletesPctAllowed=6.263794416014444, segmentsPerTier=11.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=43.61904937974474, targetSearchConcurrency=20
+1765713 INFO  (coreLoadExecutor-21803-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1765713 INFO  (searcherExecutor-21805-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1765718 INFO  (searcherExecutor-21805-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+1765718 INFO  (searcherExecutor-21805-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+1765718 INFO  (searcherExecutor-21805-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+1765718 INFO  (searcherExecutor-21805-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+1765723 INFO  (searcherExecutor-21805-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+1765728 INFO  (searcherExecutor-21805-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+1765733 INFO  (searcherExecutor-21805-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+1765739 INFO  (searcherExecutor-21805-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+1765745 INFO  (searcherExecutor-21805-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+1765746 INFO  (searcherExecutor-21805-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1765756 INFO  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+1765756 INFO  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+1765756 INFO  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1744005069
+1765756 INFO  (coreCloseExecutor-21811-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3e85e6c6 collection1
+1765756 INFO  (coreCloseExecutor-21811-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Poo 19, 2026 3:19:18 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1765758 INFO  (TEST-SolrCoreTest.testInfoRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testInfoRegistry
+1765765 INFO  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRequestHandlerRegistry
+1765766 INFO  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+1765774 INFO  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1765791 WARN  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1765797 INFO  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-144-001
+1765840 INFO  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1765878 INFO  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1766543 WARN  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1766555 INFO  (coreLoadExecutor-21824-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1766571 WARN  (coreLoadExecutor-21824-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1766614 INFO  (coreLoadExecutor-21824-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1766653 INFO  (coreLoadExecutor-21824-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+1766653 INFO  (coreLoadExecutor-21824-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-144-001/]
+1766654 INFO  (coreLoadExecutor-21824-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=12, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5965559802366265]
+1766691 INFO  (coreLoadExecutor-21824-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1766691 INFO  (coreLoadExecutor-21824-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1766691 INFO  (coreLoadExecutor-21824-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1766704 INFO  (coreLoadExecutor-21824-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=28, maxMergedSegmentMB=103.04443740844727, floorSegmentMB=0.8547248840332031, forceMergeDeletesPctAllowed=6.263794416014444, segmentsPerTier=11.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=43.61904937974474, targetSearchConcurrency=20
+1767033 INFO  (coreLoadExecutor-21824-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1767033 INFO  (searcherExecutor-21826-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1767038 INFO  (searcherExecutor-21826-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+1767038 INFO  (searcherExecutor-21826-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+1767038 INFO  (searcherExecutor-21826-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+1767038 INFO  (searcherExecutor-21826-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+1767042 INFO  (searcherExecutor-21826-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+1767046 INFO  (searcherExecutor-21826-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+1767051 INFO  (searcherExecutor-21826-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+1767057 INFO  (searcherExecutor-21826-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+1767070 INFO  (searcherExecutor-21826-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+1767070 INFO  (searcherExecutor-21826-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1767084 INFO  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+1767085 INFO  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+1767085 INFO  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1316325431
+1767085 INFO  (coreCloseExecutor-21832-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@42e2031f collection1
+1767085 INFO  (coreCloseExecutor-21832-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Poo 19, 2026 3:19:20 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1767087 INFO  (TEST-SolrCoreTest.testRequestHandlerRegistry-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRequestHandlerRegistry
+1767090 INFO  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testClose
+1767091 INFO  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+1767099 INFO  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1767115 WARN  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1767120 INFO  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-145-001
+1767162 INFO  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1767200 INFO  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1768018 WARN  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1768029 INFO  (coreLoadExecutor-21845-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1768047 WARN  (coreLoadExecutor-21845-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1768091 INFO  (coreLoadExecutor-21845-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1768130 INFO  (coreLoadExecutor-21845-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+1768130 INFO  (coreLoadExecutor-21845-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.core.SolrCoreTest_9C9BD6666393E856-001/data-dir-145-001/]
+1768131 INFO  (coreLoadExecutor-21845-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=12, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5965559802366265]
+1768175 INFO  (coreLoadExecutor-21845-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1768175 INFO  (coreLoadExecutor-21845-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1768175 INFO  (coreLoadExecutor-21845-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1768189 INFO  (coreLoadExecutor-21845-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=28, maxMergedSegmentMB=103.04443740844727, floorSegmentMB=0.8547248840332031, forceMergeDeletesPctAllowed=6.263794416014444, segmentsPerTier=11.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=43.61904937974474, targetSearchConcurrency=20
+1768539 INFO  (coreLoadExecutor-21845-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1768539 INFO  (searcherExecutor-21847-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1768545 INFO  (searcherExecutor-21847-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+1768545 INFO  (searcherExecutor-21847-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+1768545 INFO  (searcherExecutor-21847-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+1768545 INFO  (searcherExecutor-21847-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+1768551 INFO  (searcherExecutor-21847-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+1768555 INFO  (searcherExecutor-21847-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+1768561 INFO  (searcherExecutor-21847-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+1768565 INFO  (searcherExecutor-21847-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+1768569 INFO  (searcherExecutor-21847-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+1768570 INFO  (searcherExecutor-21847-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1768582 INFO  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+1768582 INFO  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1935297055
+1768582 INFO  (coreCloseExecutor-21853-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@daa638a collection1
+1768582 INFO  (coreCloseExecutor-21853-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Poo 19, 2026 3:19:21 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1768584 INFO  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+1768584 INFO  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1935297055
+Poo 19, 2026 3:19:21 TAPARACHU io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1768585 INFO  (TEST-SolrCoreTest.testClose-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testClose
+1768586 INFO  (SUITE-SolrCoreTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-188 after muting 0 log messages
+]]></system-err>
+</testsuite>

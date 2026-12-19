@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.filestore.TestDistribFileStore" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:28:23.023Z" hostname="localhost" time="2.011">
+  <properties/>
+  <testcase name="testFileStoreManagement" classname="org.apache.solr.filestore.TestDistribFileStore" time="1.966"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2323543 INFO  (SUITE-TestDistribFileStore-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2323543 INFO  (SUITE-TestDistribFileStore-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2323553 INFO  (SUITE-TestDistribFileStore-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/data-dir-166-001
+2323553 INFO  (SUITE-TestDistribFileStore-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7861 for ERROR logs matching regex: ignore_exception
+2323553 INFO  (SUITE-TestDistribFileStore-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+2323555 WARN  (SUITE-TestDistribFileStore-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2323556 INFO  (SUITE-TestDistribFileStore-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2323562 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFileStoreManagement
+2323567 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 4 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001
+2323570 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+2323570 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+2323570 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+2323595 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+2323670 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 41185
+2323671 WARN  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323671 WARN  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323671 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2323672 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2323679 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2323680 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323680 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323681 WARN  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323681 WARN  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323681 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2323682 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2323685 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2323685 WARN  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323685 WARN  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323685 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2323686 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323686 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323687 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2323688 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2323688 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323688 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323689 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2323804 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2323804 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2323804 INFO  (jetty-launcher-21696-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2323805 INFO  (jetty-launcher-21696-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2323805 WARN  (jetty-launcher-21696-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@35aeeb43{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@45e59d6a{STOPPED}}. May not be supported in future releases.
+2323806 INFO  (jetty-launcher-21696-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2323806 INFO  (jetty-launcher-21696-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@35aeeb43{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@45e59d6a{STARTED}}
+2323806 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=38599, zkHost=127.0.0.1:41185/solr}
+2323806 ERROR (jetty-launcher-21696-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2323806 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2323806 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2323806 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2323806 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2323806 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:28:23.319907879Z
+2323807 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+2323807 WARN  (jetty-launcher-21696-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323807 WARN  (jetty-launcher-21696-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323807 INFO  (jetty-launcher-21696-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2323808 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2323808 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2323808 INFO  (jetty-launcher-21696-thread-2) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2323808 INFO  (jetty-launcher-21696-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2323809 INFO  (jetty-launcher-21696-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2323810 INFO  (jetty-launcher-21696-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323810 INFO  (jetty-launcher-21696-thread-2) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2323810 INFO  (jetty-launcher-21696-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323810 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2323811 WARN  (jetty-launcher-21696-thread-2) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@7dcb7254{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@3761a149{STOPPED}}. May not be supported in future releases.
+2323811 INFO  (jetty-launcher-21696-thread-2) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2323812 INFO  (jetty-launcher-21696-thread-2) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@7dcb7254{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3761a149{STARTED}}
+2323812 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=46759, zkHost=127.0.0.1:41185/solr}
+2323812 ERROR (jetty-launcher-21696-thread-2) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2323812 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2323812 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2323812 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2323812 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2323812 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:28:23.325561067Z
+2323812 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+2323812 WARN  (jetty-launcher-21696-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323812 WARN  (jetty-launcher-21696-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323813 INFO  (jetty-launcher-21696-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2323820 INFO  (jetty-launcher-21696-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2323820 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2323820 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2323820 INFO  (jetty-launcher-21696-thread-3) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2323821 INFO  (jetty-launcher-21696-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2323821 INFO  (jetty-launcher-21696-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323821 INFO  (jetty-launcher-21696-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323821 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2323822 INFO  (jetty-launcher-21696-thread-3) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2323822 WARN  (jetty-launcher-21696-thread-3) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@56882c52{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@7fd23ca5{STOPPED}}. May not be supported in future releases.
+2323823 INFO  (jetty-launcher-21696-thread-3) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2323823 INFO  (jetty-launcher-21696-thread-3) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@56882c52{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@7fd23ca5{STARTED}}
+2323823 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=41407, zkHost=127.0.0.1:41185/solr}
+2323823 ERROR (jetty-launcher-21696-thread-3) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2323823 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2323823 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2323823 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2323823 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2323823 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:28:23.336735838Z
+2323823 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node3 (source: servlet config: solr.solr.home)
+2323824 WARN  (jetty-launcher-21696-thread-3) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323824 WARN  (jetty-launcher-21696-thread-3) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323824 INFO  (jetty-launcher-21696-thread-3) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2323825 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2323825 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2323825 INFO  (jetty-launcher-21696-thread-4) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2323826 INFO  (jetty-launcher-21696-thread-3) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2323826 INFO  (jetty-launcher-21696-thread-3-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2323826 INFO  (jetty-launcher-21696-thread-3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323826 INFO  (jetty-launcher-21696-thread-3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323826 INFO  (jetty-launcher-21696-thread-4) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2323827 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2323827 WARN  (jetty-launcher-21696-thread-4) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@6bc321c8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@289535c5{STOPPED}}. May not be supported in future releases.
+2323827 INFO  (jetty-launcher-21696-thread-4) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2323827 INFO  (jetty-launcher-21696-thread-4) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@6bc321c8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@289535c5{STARTED}}
+2323827 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=37851, zkHost=127.0.0.1:41185/solr}
+2323828 ERROR (jetty-launcher-21696-thread-4) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2323828 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2323828 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2323828 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2323828 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2323828 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:28:23.341217265Z
+2323828 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node4 (source: servlet config: solr.solr.home)
+2323828 WARN  (jetty-launcher-21696-thread-4) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323828 WARN  (jetty-launcher-21696-thread-4) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323828 INFO  (jetty-launcher-21696-thread-4) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2323830 INFO  (jetty-launcher-21696-thread-4) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2323830 INFO  (jetty-launcher-21696-thread-4-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2323831 INFO  (jetty-launcher-21696-thread-4-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323831 INFO  (jetty-launcher-21696-thread-4-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323831 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2323911 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+2323914 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+2323918 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2323922 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node2/solr.xml
+2323925 INFO  (jetty-launcher-21696-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:41185/solr
+2323925 WARN  (jetty-launcher-21696-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323925 WARN  (jetty-launcher-21696-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323926 INFO  (jetty-launcher-21696-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2323927 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+2323927 INFO  (jetty-launcher-21696-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2323928 INFO  (jetty-launcher-21696-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2323929 INFO  (jetty-launcher-21696-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323929 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2323929 INFO  (jetty-launcher-21696-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323930 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node3/solr.xml
+2323932 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node4/solr.xml
+2323933 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+2323935 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+2323937 INFO  (jetty-launcher-21696-thread-2) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:41185/solr
+2323937 WARN  (jetty-launcher-21696-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323937 WARN  (jetty-launcher-21696-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323937 INFO  (jetty-launcher-21696-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2323939 INFO  (jetty-launcher-21696-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2323939 INFO  (jetty-launcher-21696-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2323940 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2323940 INFO  (jetty-launcher-21696-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323940 INFO  (jetty-launcher-21696-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323947 INFO  (jetty-launcher-21696-thread-4) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:41185/solr
+2323947 WARN  (jetty-launcher-21696-thread-4) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323947 WARN  (jetty-launcher-21696-thread-4) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323947 INFO  (jetty-launcher-21696-thread-4) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2323947 INFO  (jetty-launcher-21696-thread-3) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:41185/solr
+2323947 WARN  (jetty-launcher-21696-thread-3) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323947 WARN  (jetty-launcher-21696-thread-3) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2323948 INFO  (jetty-launcher-21696-thread-3) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2323949 INFO  (jetty-launcher-21696-thread-4) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2323950 INFO  (jetty-launcher-21696-thread-4-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2323950 INFO  (jetty-launcher-21696-thread-3) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2323950 INFO  (jetty-launcher-21696-thread-3-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2323950 INFO  (jetty-launcher-21696-thread-4-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323951 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2323951 INFO  (jetty-launcher-21696-thread-4-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323951 INFO  (jetty-launcher-21696-thread-3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323951 INFO  (jetty-launcher-21696-thread-3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2323951 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2324030 INFO  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+2324031 INFO  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2324032 INFO  (jetty-launcher-21696-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2324033 INFO  (jetty-launcher-21696-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2324033 INFO  (jetty-launcher-21696-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2324041 INFO  (jetty-launcher-21696-thread-2) [n:127.0.0.1:46759_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+2324042 INFO  (jetty-launcher-21696-thread-2) [n:127.0.0.1:46759_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2324043 INFO  (jetty-launcher-21696-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2324044 INFO  (jetty-launcher-21696-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2324044 INFO  (jetty-launcher-21696-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2324047 WARN  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+2324049 WARN  (jetty-launcher-21696-thread-2) [n:127.0.0.1:46759_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+2324050 INFO  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+2324051 INFO  (jetty-launcher-21696-thread-2) [n:127.0.0.1:46759_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+2324052 INFO  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+2324052 INFO  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+2324054 INFO  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2324057 INFO  (jetty-launcher-21696-thread-4-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2324058 INFO  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:38599_solr
+2324058 INFO  (jetty-launcher-21696-thread-4-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2324058 INFO  (jetty-launcher-21696-thread-4-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2324059 INFO  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.a.s.c.Overseer Overseer (id=72057995385241611-127.0.0.1:38599_solr-n_0000000000) starting
+2324059 INFO  (jetty-launcher-21696-thread-3-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2324059 INFO  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2324059 INFO  (jetty-launcher-21696-thread-2) [n:127.0.0.1:46759_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:46759_solr
+2324060 INFO  (jetty-launcher-21696-thread-3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2324061 INFO  (zkCallback-21757-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2324062 INFO  (zkCallback-21754-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2324063 WARN  (jetty-launcher-21696-thread-2) [n:127.0.0.1:46759_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2324064 INFO  (OverseerStateUpdate-72057995385241611-127.0.0.1:38599_solr-n_0000000000) [n:127.0.0.1:38599_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:38599_solr
+2324066 INFO  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.a.s.c.ZkController Publish node=127.0.0.1:38599_solr as DOWN
+2324068 INFO  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:38599_solr
+2324069 INFO  (zkCallback-21754-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+2324069 INFO  (zkCallback-21757-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+2324070 WARN  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+2324071 INFO  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+2324071 WARN  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+2324071 WARN  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2324072 INFO  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+2324073 INFO  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+2324074 INFO  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+2324079 INFO  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.a.s.c.ZkController Publish node=127.0.0.1:37851_solr as DOWN
+2324080 INFO  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:37851_solr
+2324080 INFO  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.a.s.c.ZkController Publish node=127.0.0.1:41407_solr as DOWN
+2324082 INFO  (zkCallback-21754-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (3)
+2324082 INFO  (zkCallback-21757-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (3)
+2324082 INFO  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:41407_solr
+2324084 INFO  (zkCallback-21764-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (4)
+2324084 INFO  (zkCallback-21767-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (4)
+2324084 INFO  (zkCallback-21757-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (4)
+2324084 INFO  (zkCallback-21754-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (4)
+2324085 WARN  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2324086 WARN  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2324092 INFO  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node3
+2324092 INFO  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node4
+2324103 INFO  (jetty-launcher-21696-thread-2) [n:127.0.0.1:46759_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node2
+2324107 INFO  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node1
+2324198 INFO  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@56882c52{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@7fd23ca5{STARTED}}
+2324198 INFO  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@6bc321c8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@289535c5{STARTED}}
+2324199 INFO  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@4fb44b2a{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:37851}
+2324199 INFO  (jetty-launcher-21696-thread-4) [n:127.0.0.1:37851_solr] o.e.j.s.Server Started oejs.Server@7afa8faf{STARTING}[12.1.14,sto=0] @373ms
+2324199 INFO  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@2993cc82{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:41407}
+2324199 INFO  (jetty-launcher-21696-thread-3) [n:127.0.0.1:41407_solr] o.e.j.s.Server Started oejs.Server@73c3e2f7{STARTING}[12.1.14,sto=0] @378ms
+2324221 INFO  (jetty-launcher-21696-thread-2) [n:127.0.0.1:46759_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@7dcb7254{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3761a149{STARTED}}
+2324221 INFO  (jetty-launcher-21696-thread-2) [n:127.0.0.1:46759_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@17626e06{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:46759}
+2324221 INFO  (jetty-launcher-21696-thread-2) [n:127.0.0.1:46759_solr] o.e.j.s.Server Started oejs.Server@1ef1ea9a{STARTING}[12.1.14,sto=0] @413ms
+2324280 INFO  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@35aeeb43{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@45e59d6a{STARTED}}
+2324280 INFO  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@18c6848b{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:38599}
+2324280 INFO  (jetty-launcher-21696-thread-1) [n:127.0.0.1:38599_solr] o.e.j.s.Server Started oejs.Server@4810765b{STARTING}[12.1.14,sto=0] @476ms
+2324283 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=4
+2324283 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:37851_solr
+2324283 WARN  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2324283 WARN  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2324284 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2324285 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2324286 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2324286 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2324287 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2324287 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (4)
+2324288 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:41185/solr ready
+2324288 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:41407_solr
+2324288 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:46759_solr
+2324288 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:38599_solr
+2324303 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.f.DistribFileStore Created filestore folder /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node2/filestore
+2324358 INFO  (qtp729710203-33538-null-25123) [n:127.0.0.1:38599_solr t:null-25123] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=127.0.0.1:46759_solr} entity={} status=0 QTime=1
+2324363 INFO  (qtp1308519673-33564-null-25123) [n:127.0.0.1:41407_solr t:null-25123] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=127.0.0.1:46759_solr} entity={} status=0 QTime=1
+2324364 INFO  (updateExecutor-21710-thread-1-processing-127.0.0.1:38599_solr null-25123) [n:127.0.0.1:38599_solr t:null-25123] o.a.s.f.DistribFileStore Created filestore folder /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node1/filestore
+2324367 INFO  (qtp1786229864-33577-null-25123) [n:127.0.0.1:37851_solr t:null-25123] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=127.0.0.1:46759_solr} entity={} status=0 QTime=1
+2324368 INFO  (qtp427429326-33551-null-25123) [n:127.0.0.1:46759_solr t:null-25123] o.a.s.s.HttpSolrCall method=POST path= query-params={} entity={} status=0 QTime=23
+2324369 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.f.TestDistribFileStore sync resp for path /_trusted_/keys/pub_key512.der was 0
+2324369 INFO  (updateExecutor-21710-thread-1-processing-127.0.0.1:38599_solr null-25123) [n:127.0.0.1:38599_solr t:null-25123] o.a.s.f.DistribFileStore fetching a file /_trusted_/keys/pub_key512.der from 127.0.0.1:46759_solr 
+2324372 INFO  (updateExecutor-21739-thread-1-processing-127.0.0.1:41407_solr null-25123) [n:127.0.0.1:41407_solr t:null-25123] o.a.s.f.DistribFileStore Created filestore folder /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node3/filestore
+2324373 INFO  (qtp427429326-33554-null-25123) [n:127.0.0.1:46759_solr t:null-25123] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2324374 INFO  (updateExecutor-21739-thread-1-processing-127.0.0.1:41407_solr null-25123) [n:127.0.0.1:41407_solr t:null-25123] o.a.s.f.DistribFileStore fetching a file /_trusted_/keys/pub_key512.der from 127.0.0.1:46759_solr 
+2324379 INFO  (updateExecutor-21741-thread-1-processing-127.0.0.1:37851_solr null-25123) [n:127.0.0.1:37851_solr t:null-25123] o.a.s.f.DistribFileStore Created filestore folder /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.filestore.TestDistribFileStore_9C9BD6666393E856-001/tempDir-001/node4/filestore
+2324380 INFO  (qtp427429326-33551-null-25123) [n:127.0.0.1:46759_solr t:null-25123] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2324381 INFO  (updateExecutor-21741-thread-1-processing-127.0.0.1:37851_solr null-25123) [n:127.0.0.1:37851_solr t:null-25123] o.a.s.f.DistribFileStore fetching a file /_trusted_/keys/pub_key512.der from 127.0.0.1:46759_solr 
+2324382 INFO  (qtp1786229864-33580-null-25124) [n:127.0.0.1:37851_solr t:null-25124] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=1
+2324384 INFO  (qtp427429326-33552-null-25123) [n:127.0.0.1:46759_solr t:null-25123] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2324385 INFO  (qtp427429326-33550-null-25123) [n:127.0.0.1:46759_solr t:null-25123] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324387 INFO  (qtp427429326-33554-null-25123) [n:127.0.0.1:46759_solr t:null-25123] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324391 INFO  (qtp427429326-33552-null-25123) [n:127.0.0.1:46759_solr t:null-25123] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2324423 INFO  (updateExecutor-21710-thread-1-processing-127.0.0.1:38599_solr null-25123) [n:127.0.0.1:38599_solr t:null-25123] o.a.s.f.DistribFileStore persisted a file /_trusted_/keys/pub_key512.der and metadata. sizes 94 144
+2324423 INFO  (updateExecutor-21710-thread-1-processing-127.0.0.1:38599_solr null-25123) [n:127.0.0.1:38599_solr t:null-25123] o.a.s.f.ClusterFileStore downloaded file: /_trusted_/keys/pub_key512.der
+2324424 INFO  (updateExecutor-21739-thread-1-processing-127.0.0.1:41407_solr null-25123) [n:127.0.0.1:41407_solr t:null-25123] o.a.s.f.DistribFileStore persisted a file /_trusted_/keys/pub_key512.der and metadata. sizes 94 144
+2324424 INFO  (updateExecutor-21739-thread-1-processing-127.0.0.1:41407_solr null-25123) [n:127.0.0.1:41407_solr t:null-25123] o.a.s.f.ClusterFileStore downloaded file: /_trusted_/keys/pub_key512.der
+2324429 INFO  (updateExecutor-21741-thread-1-processing-127.0.0.1:37851_solr null-25123) [n:127.0.0.1:37851_solr t:null-25123] o.a.s.f.DistribFileStore persisted a file /_trusted_/keys/pub_key512.der and metadata. sizes 94 144
+2324429 INFO  (updateExecutor-21741-thread-1-processing-127.0.0.1:37851_solr null-25123) [n:127.0.0.1:37851_solr t:null-25123] o.a.s.f.ClusterFileStore downloaded file: /_trusted_/keys/pub_key512.der
+2324490 INFO  (qtp1786229864-33575-null-25125) [n:127.0.0.1:37851_solr t:null-25125] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=7
+2324502 INFO  (qtp1308519673-33566-null-25126) [n:127.0.0.1:41407_solr t:null-25126] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=7
+2324510 INFO  (qtp427429326-33553-null-25127) [n:127.0.0.1:46759_solr t:null-25127] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=6
+2324521 INFO  (qtp729710203-33541-null-25128) [n:127.0.0.1:38599_solr t:null-25128] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=6
+2324535 INFO  (qtp427429326-33551-null-25129) [n:127.0.0.1:46759_solr t:null-25129] o.a.s.f.DistribFileStore pub_key512.der does not exist locally, downloading.. 
+2324544 INFO  (qtp427429326-33551-null-25129) [n:127.0.0.1:46759_solr t:null-25129] o.a.s.s.HttpSolrCall method=PUT path= query-params={sig=j%2BRflxi64tXdqosIhbusqi6GTwZq8znunC/dzwcWW0/dHlFGKDurOaE1Nz9FSPJuXbHkVLj638yZ0Lp1ssnoYA%3D%3D&wt=json} entity={} status=400 QTime=12
+2324551 INFO  (qtp729710203-33538-null-25130) [n:127.0.0.1:38599_solr t:null-25130] o.a.s.f.DistribFileStore pub_key512.der does not exist locally, downloading.. 
+2324560 INFO  (qtp729710203-33538-null-25130) [n:127.0.0.1:38599_solr t:null-25130] o.a.s.f.DistribFileStore Missing file in package store: /package/mypkg/v1.0/runtimelibs.jar
+2324563 INFO  (qtp1308519673-33564-null-25130) [n:127.0.0.1:41407_solr t:null-25130] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=2
+2324567 INFO  (qtp1786229864-33578-null-25130) [n:127.0.0.1:37851_solr t:null-25130] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=2
+2324570 INFO  (qtp427429326-33550-null-25130) [n:127.0.0.1:46759_solr t:null-25130] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=2
+2324571 INFO  (qtp729710203-33538-null-25130) [n:127.0.0.1:38599_solr t:null-25130] o.a.s.f.DistribFileStore Unable to download file : /package/mypkg/v1.0/runtimelibs.jar
+2324609 INFO  (qtp729710203-33538-null-25130) [n:127.0.0.1:38599_solr t:null-25130] o.a.s.f.DistribFileStore persisted a file /package/mypkg/v1.0/runtimelibs.jar and metadata. sizes 6860 247
+2324614 INFO  (qtp1786229864-33579-null-25130) [n:127.0.0.1:37851_solr t:null-25130] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=127.0.0.1:38599_solr} entity={} status=0 QTime=0
+2324614 INFO  (updateExecutor-21741-thread-1-processing-127.0.0.1:37851_solr null-25130) [n:127.0.0.1:37851_solr t:null-25130] o.a.s.f.DistribFileStore fetching a file /package/mypkg/v1.0/runtimelibs.jar from 127.0.0.1:38599_solr 
+2324616 INFO  (qtp1308519673-33565-null-25130) [n:127.0.0.1:41407_solr t:null-25130] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=127.0.0.1:38599_solr} entity={} status=0 QTime=0
+2324616 INFO  (updateExecutor-21739-thread-1-processing-127.0.0.1:41407_solr null-25130) [n:127.0.0.1:41407_solr t:null-25130] o.a.s.f.DistribFileStore fetching a file /package/mypkg/v1.0/runtimelibs.jar from 127.0.0.1:38599_solr 
+2324618 INFO  (qtp427429326-33552-null-25130) [n:127.0.0.1:46759_solr t:null-25130] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=127.0.0.1:38599_solr} entity={} status=0 QTime=0
+2324619 INFO  (updateExecutor-21722-thread-1-processing-127.0.0.1:46759_solr null-25130) [n:127.0.0.1:46759_solr t:null-25130] o.a.s.f.DistribFileStore fetching a file /package/mypkg/v1.0/runtimelibs.jar from 127.0.0.1:38599_solr 
+2324620 INFO  (qtp729710203-33541-null-25130) [n:127.0.0.1:38599_solr t:null-25130] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324621 INFO  (qtp729710203-33538-null-25130) [n:127.0.0.1:38599_solr t:null-25130] o.a.s.s.HttpSolrCall method=PUT path= query-params={sig=L3q/qIGs4NaF6JiO0ZkMUFa88j0OmYc%2BI6O7BOdNuMct/xoZ4h73aZHZGc0%2BnmI1f/U3bOlMPINlSOM6LK3JpQ%3D%3D&wt=json} entity={} status=0 QTime=72
+2324621 INFO  (qtp729710203-33537-null-25130) [n:127.0.0.1:38599_solr t:null-25130] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324623 INFO  (qtp729710203-33540-null-25130) [n:127.0.0.1:38599_solr t:null-25130] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324625 INFO  (qtp729710203-33539-null-25130) [n:127.0.0.1:38599_solr t:null-25130] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324627 INFO  (qtp729710203-33538-null-25130) [n:127.0.0.1:38599_solr t:null-25130] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324629 INFO  (qtp729710203-33541-null-25130) [n:127.0.0.1:38599_solr t:null-25130] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324632 INFO  (qtp729710203-33536-null-25131) [n:127.0.0.1:38599_solr t:null-25131] o.a.s.f.DistribFileStore pub_key512.der does not exist locally, downloading.. 
+2324643 INFO  (qtp729710203-33536-null-25131) [n:127.0.0.1:38599_solr t:null-25131] o.a.s.s.HttpSolrCall method=PUT path= query-params={sig=L3q/qIGs4NaF6JiO0ZkMUFa88j0OmYc%2BI6O7BOdNuMct/xoZ4h73aZHZGc0%2BnmI1f/U3bOlMPINlSOM6LK3JpQ%3D%3D&wt=json} entity={} status=0 QTime=17
+2324652 INFO  (qtp729710203-33537-null-25132) [n:127.0.0.1:38599_solr t:null-25132] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=7
+2324660 INFO  (qtp1786229864-33576-null-25133) [n:127.0.0.1:37851_solr t:null-25133] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=5
+2324671 INFO  (updateExecutor-21741-thread-1-processing-127.0.0.1:37851_solr null-25130) [n:127.0.0.1:37851_solr t:null-25130] o.a.s.f.DistribFileStore persisted a file /package/mypkg/v1.0/runtimelibs.jar and metadata. sizes 6860 247
+2324671 INFO  (updateExecutor-21741-thread-1-processing-127.0.0.1:37851_solr null-25130) [n:127.0.0.1:37851_solr t:null-25130] o.a.s.f.ClusterFileStore downloaded file: /package/mypkg/v1.0/runtimelibs.jar
+2324672 INFO  (updateExecutor-21722-thread-1-processing-127.0.0.1:46759_solr null-25130) [n:127.0.0.1:46759_solr t:null-25130] o.a.s.f.DistribFileStore persisted a file /package/mypkg/v1.0/runtimelibs.jar and metadata. sizes 6860 247
+2324672 INFO  (updateExecutor-21722-thread-1-processing-127.0.0.1:46759_solr null-25130) [n:127.0.0.1:46759_solr t:null-25130] o.a.s.f.ClusterFileStore downloaded file: /package/mypkg/v1.0/runtimelibs.jar
+2324673 INFO  (updateExecutor-21739-thread-1-processing-127.0.0.1:41407_solr null-25130) [n:127.0.0.1:41407_solr t:null-25130] o.a.s.f.DistribFileStore persisted a file /package/mypkg/v1.0/runtimelibs.jar and metadata. sizes 6860 247
+2324673 INFO  (updateExecutor-21739-thread-1-processing-127.0.0.1:41407_solr null-25130) [n:127.0.0.1:41407_solr t:null-25130] o.a.s.f.ClusterFileStore downloaded file: /package/mypkg/v1.0/runtimelibs.jar
+2324674 INFO  (qtp1786229864-33577-null-25134) [n:127.0.0.1:37851_solr t:null-25134] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=13
+2324676 INFO  (qtp1786229864-33578-null-25135) [n:127.0.0.1:37851_solr t:null-25135] o.a.s.s.HttpSolrCall method=GET path= query-params={} entity={} status=0 QTime=0
+2324688 INFO  (qtp1308519673-33567-null-25136) [n:127.0.0.1:41407_solr t:null-25136] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=6
+2324690 INFO  (qtp1308519673-33566-null-25137) [n:127.0.0.1:41407_solr t:null-25137] o.a.s.s.HttpSolrCall method=GET path= query-params={} entity={} status=0 QTime=0
+2324701 INFO  (qtp427429326-33553-null-25138) [n:127.0.0.1:46759_solr t:null-25138] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=6
+2324703 INFO  (qtp427429326-33549-null-25139) [n:127.0.0.1:46759_solr t:null-25139] o.a.s.s.HttpSolrCall method=GET path= query-params={} entity={} status=0 QTime=0
+2324712 INFO  (qtp729710203-33540-null-25140) [n:127.0.0.1:38599_solr t:null-25140] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=4
+2324714 INFO  (qtp729710203-33539-null-25141) [n:127.0.0.1:38599_solr t:null-25141] o.a.s.s.HttpSolrCall method=GET path= query-params={} entity={} status=0 QTime=0
+2324726 INFO  (qtp427429326-33554-null-25142) [n:127.0.0.1:46759_solr t:null-25142] o.a.s.f.DistribFileStore Missing file in package store: /package/mypkg/v1.0/runtimelibs_v2.jar
+2324729 INFO  (qtp1786229864-33579-null-25142) [n:127.0.0.1:37851_solr t:null-25142] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=2
+2324732 INFO  (qtp729710203-33538-null-25142) [n:127.0.0.1:38599_solr t:null-25142] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=2
+2324735 INFO  (qtp1308519673-33563-null-25142) [n:127.0.0.1:41407_solr t:null-25142] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=2
+2324736 INFO  (qtp427429326-33554-null-25142) [n:127.0.0.1:46759_solr t:null-25142] o.a.s.f.DistribFileStore Unable to download file : /package/mypkg/v1.0/runtimelibs_v2.jar
+2324761 INFO  (qtp427429326-33554-null-25142) [n:127.0.0.1:46759_solr t:null-25142] o.a.s.f.DistribFileStore persisted a file /package/mypkg/v1.0/runtimelibs_v2.jar and metadata. sizes 6582 145
+2324765 INFO  (qtp1308519673-33562-null-25142) [n:127.0.0.1:41407_solr t:null-25142] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=127.0.0.1:46759_solr} entity={} status=0 QTime=0
+2324765 INFO  (updateExecutor-21739-thread-1-processing-127.0.0.1:41407_solr null-25142) [n:127.0.0.1:41407_solr t:null-25142] o.a.s.f.DistribFileStore fetching a file /package/mypkg/v1.0/runtimelibs_v2.jar from 127.0.0.1:46759_solr 
+2324766 INFO  (qtp427429326-33551-null-25142) [n:127.0.0.1:46759_solr t:null-25142] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324766 INFO  (qtp729710203-33541-null-25142) [n:127.0.0.1:38599_solr t:null-25142] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=127.0.0.1:46759_solr} entity={} status=0 QTime=0
+2324767 INFO  (updateExecutor-21710-thread-1-processing-127.0.0.1:38599_solr null-25142) [n:127.0.0.1:38599_solr t:null-25142] o.a.s.f.DistribFileStore fetching a file /package/mypkg/v1.0/runtimelibs_v2.jar from 127.0.0.1:46759_solr 
+2324768 INFO  (qtp427429326-33550-null-25142) [n:127.0.0.1:46759_solr t:null-25142] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324768 INFO  (qtp1786229864-33580-null-25142) [n:127.0.0.1:37851_solr t:null-25142] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=127.0.0.1:46759_solr} entity={} status=0 QTime=0
+2324768 INFO  (updateExecutor-21741-thread-1-processing-127.0.0.1:37851_solr null-25142) [n:127.0.0.1:37851_solr t:null-25142] o.a.s.f.DistribFileStore fetching a file /package/mypkg/v1.0/runtimelibs_v2.jar from 127.0.0.1:46759_solr 
+2324770 INFO  (qtp427429326-33554-null-25142) [n:127.0.0.1:46759_solr t:null-25142] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={} status=0 QTime=46
+2324770 INFO  (qtp427429326-33552-null-25142) [n:127.0.0.1:46759_solr t:null-25142] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324772 INFO  (qtp1786229864-33575-null-25143) [n:127.0.0.1:37851_solr t:null-25143] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=0
+2324772 INFO  (qtp427429326-33553-null-25142) [n:127.0.0.1:46759_solr t:null-25142] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324774 INFO  (qtp427429326-33549-null-25142) [n:127.0.0.1:46759_solr t:null-25142] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324775 INFO  (qtp427429326-33554-null-25142) [n:127.0.0.1:46759_solr t:null-25142] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2324805 INFO  (updateExecutor-21710-thread-1-processing-127.0.0.1:38599_solr null-25142) [n:127.0.0.1:38599_solr t:null-25142] o.a.s.f.DistribFileStore persisted a file /package/mypkg/v1.0/runtimelibs_v2.jar and metadata. sizes 6582 145
+2324805 INFO  (updateExecutor-21710-thread-1-processing-127.0.0.1:38599_solr null-25142) [n:127.0.0.1:38599_solr t:null-25142] o.a.s.f.ClusterFileStore downloaded file: /package/mypkg/v1.0/runtimelibs_v2.jar
+2324807 INFO  (updateExecutor-21739-thread-1-processing-127.0.0.1:41407_solr null-25142) [n:127.0.0.1:41407_solr t:null-25142] o.a.s.f.DistribFileStore persisted a file /package/mypkg/v1.0/runtimelibs_v2.jar and metadata. sizes 6582 145
+2324807 INFO  (updateExecutor-21739-thread-1-processing-127.0.0.1:41407_solr null-25142) [n:127.0.0.1:41407_solr t:null-25142] o.a.s.f.ClusterFileStore downloaded file: /package/mypkg/v1.0/runtimelibs_v2.jar
+2324809 INFO  (updateExecutor-21741-thread-1-processing-127.0.0.1:37851_solr null-25142) [n:127.0.0.1:37851_solr t:null-25142] o.a.s.f.DistribFileStore persisted a file /package/mypkg/v1.0/runtimelibs_v2.jar and metadata. sizes 6582 145
+2324809 INFO  (updateExecutor-21741-thread-1-processing-127.0.0.1:37851_solr null-25142) [n:127.0.0.1:37851_solr t:null-25142] o.a.s.f.ClusterFileStore downloaded file: /package/mypkg/v1.0/runtimelibs_v2.jar
+2324880 INFO  (qtp1786229864-33576-null-25144) [n:127.0.0.1:37851_solr t:null-25144] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=6
+2324888 INFO  (qtp1308519673-33564-null-25145) [n:127.0.0.1:41407_solr t:null-25145] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=6
+2324897 INFO  (qtp427429326-33550-null-25146) [n:127.0.0.1:46759_solr t:null-25146] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=7
+2324905 INFO  (qtp729710203-33536-null-25147) [n:127.0.0.1:38599_solr t:null-25147] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=7
+2324914 INFO  (qtp1786229864-33577-null-25148) [n:127.0.0.1:37851_solr t:null-25148] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=7
+2324922 INFO  (qtp1308519673-33565-null-25149) [n:127.0.0.1:41407_solr t:null-25149] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=7
+2324930 INFO  (qtp427429326-33551-null-25150) [n:127.0.0.1:46759_solr t:null-25150] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=7
+2324939 INFO  (qtp729710203-33537-null-25151) [n:127.0.0.1:38599_solr t:null-25151] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=7
+2324941 INFO  (qtp1786229864-33578-null-25152) [n:127.0.0.1:37851_solr t:null-25152] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=someFakeSolrNode:8983_solr} entity={} status=400 QTime=1
+2324943 INFO  (qtp1308519673-33567-null-25153) [n:127.0.0.1:41407_solr t:null-25153] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=someFakeSolrNode:8983_solr} entity={} status=400 QTime=0
+2324946 INFO  (qtp427429326-33552-null-25154) [n:127.0.0.1:46759_solr t:null-25154] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=someFakeSolrNode:8983_solr} entity={} status=400 QTime=0
+2324948 INFO  (qtp729710203-33540-null-25155) [n:127.0.0.1:38599_solr t:null-25155] o.a.s.s.HttpSolrCall method=POST path= query-params={getFrom=someFakeSolrNode:8983_solr} entity={} status=400 QTime=0
+2324962 INFO  (qtp729710203-33539-null-25156) [n:127.0.0.1:38599_solr t:null-25156] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=12
+2324969 INFO  (qtp1786229864-33580-null-25157) [n:127.0.0.1:37851_solr t:null-25157] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=6
+2324971 INFO  (qtp1308519673-33563-null-25158) [n:127.0.0.1:41407_solr t:null-25158] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=0
+2324971 INFO  (qtp1308519673-33566-null-25156) [n:127.0.0.1:41407_solr t:null-25156] o.a.s.s.HttpSolrCall method=DELETE path= query-params={localDelete=true&wt=json} entity={} status=0 QTime=10
+2324972 INFO  (qtp427429326-33553-null-25156) [n:127.0.0.1:46759_solr t:null-25156] o.a.s.s.HttpSolrCall method=DELETE path= query-params={localDelete=true&wt=json} entity={} status=0 QTime=11
+2324972 INFO  (qtp427429326-33549-null-25159) [n:127.0.0.1:46759_solr t:null-25159] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=0
+2324974 INFO  (qtp1786229864-33579-null-25156) [n:127.0.0.1:37851_solr t:null-25156] o.a.s.s.HttpSolrCall method=DELETE path= query-params={localDelete=true&wt=json} entity={} status=0 QTime=12
+2324974 INFO  (qtp729710203-33538-null-25160) [n:127.0.0.1:38599_solr t:null-25160] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=0
+2324977 INFO  (qtp729710203-33541-null-25161) [n:127.0.0.1:38599_solr t:null-25161] o.a.s.s.HttpSolrCall method=DELETE path= query-params={localDelete=true&wt=json} entity={} status=400 QTime=1
+2324989 INFO  (qtp729710203-33536-null-25162) [n:127.0.0.1:38599_solr t:null-25162] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=11
+2324998 INFO  (qtp1786229864-33576-null-25163) [n:127.0.0.1:37851_solr t:null-25163] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=7
+2324999 INFO  (qtp1308519673-33564-null-25164) [n:127.0.0.1:41407_solr t:null-25164] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=0
+2324999 INFO  (qtp427429326-33554-null-25162) [n:127.0.0.1:46759_solr t:null-25162] o.a.s.s.HttpSolrCall method=DELETE path= query-params={localDelete=true&wt=json} entity={} status=0 QTime=11
+2325000 INFO  (qtp1308519673-33562-null-25162) [n:127.0.0.1:41407_solr t:null-25162] o.a.s.s.HttpSolrCall method=DELETE path= query-params={localDelete=true&wt=json} entity={} status=0 QTime=12
+2325001 INFO  (qtp427429326-33550-null-25165) [n:127.0.0.1:46759_solr t:null-25165] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=0
+2325001 INFO  (qtp1786229864-33575-null-25162) [n:127.0.0.1:37851_solr t:null-25162] o.a.s.s.HttpSolrCall method=DELETE path= query-params={localDelete=true&wt=json} entity={} status=0 QTime=12
+2325002 INFO  (qtp729710203-33537-null-25166) [n:127.0.0.1:38599_solr t:null-25166] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=javabin} entity={} status=0 QTime=0
+2325006 INFO  (qtp729710203-33540-null-25167) [n:127.0.0.1:38599_solr t:null-25167] o.a.s.f.DistribFileStore Missing file in package store: /package/mypkg/v1.0/orphan.jar
+2325009 INFO  (qtp1308519673-33565-null-25167) [n:127.0.0.1:41407_solr t:null-25167] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=2
+2325012 INFO  (qtp1786229864-33577-null-25167) [n:127.0.0.1:37851_solr t:null-25167] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=2
+2325015 INFO  (qtp427429326-33551-null-25167) [n:127.0.0.1:46759_solr t:null-25167] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=2
+2325016 INFO  (qtp729710203-33540-null-25167) [n:127.0.0.1:38599_solr t:null-25167] o.a.s.f.DistribFileStore Unable to download file : /package/mypkg/v1.0/orphan.jar
+2325020 INFO  (qtp729710203-33540-null-25167) [n:127.0.0.1:38599_solr t:null-25167] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=16
+2325022 INFO  (qtp729710203-33539-null-25168) [n:127.0.0.1:38599_solr t:null-25168] o.a.s.f.DistribFileStore Missing file in package store: /package/mypkg/v1.0/orphan.jar
+2325022 INFO  (qtp1786229864-33578-null-25167) [n:127.0.0.1:37851_solr t:null-25167] o.a.s.s.HttpSolrCall method=DELETE path= query-params={localDelete=true&wt=json} entity={} status=0 QTime=3
+2325023 INFO  (qtp1308519673-33567-null-25167) [n:127.0.0.1:41407_solr t:null-25167] o.a.s.s.HttpSolrCall method=DELETE path= query-params={localDelete=true&wt=json} entity={} status=0 QTime=4
+2325023 INFO  (qtp1786229864-33580-null-25168) [n:127.0.0.1:37851_solr t:null-25168] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2325024 INFO  (qtp427429326-33552-null-25167) [n:127.0.0.1:46759_solr t:null-25167] o.a.s.s.HttpSolrCall method=DELETE path= query-params={localDelete=true&wt=json} entity={} status=0 QTime=4
+2325025 INFO  (qtp1308519673-33563-null-25168) [n:127.0.0.1:41407_solr t:null-25168] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2325026 INFO  (qtp427429326-33553-null-25168) [n:127.0.0.1:46759_solr t:null-25168] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2325027 INFO  (qtp729710203-33539-null-25168) [n:127.0.0.1:38599_solr t:null-25168] o.a.s.f.DistribFileStore Unable to download file : /package/mypkg/v1.0/orphan.jar
+2325028 INFO  (qtp729710203-33539-null-25168) [n:127.0.0.1:38599_solr t:null-25168] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=400 QTime=6
+2325028 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2325132 INFO  (jetty-closer-21798-thread-4) [] o.e.j.s.Server Stopped oejs.Server@4810765b{STOPPING}[12.1.14,sto=0]
+2325133 INFO  (jetty-closer-21798-thread-2) [] o.e.j.s.Server Stopped oejs.Server@73c3e2f7{STOPPING}[12.1.14,sto=0]
+2325133 INFO  (jetty-closer-21798-thread-3) [] o.e.j.s.Server Stopped oejs.Server@1ef1ea9a{STOPPING}[12.1.14,sto=0]
+2325134 INFO  (jetty-closer-21798-thread-4) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@18c6848b{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2325134 INFO  (jetty-closer-21798-thread-4) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=170464532
+2325134 INFO  (jetty-closer-21798-thread-3) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@17626e06{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2325134 INFO  (jetty-closer-21798-thread-4) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:38599_solr
+2325134 INFO  (jetty-closer-21798-thread-3) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=246887680
+2325134 INFO  (jetty-closer-21798-thread-3) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:46759_solr
+2325134 INFO  (jetty-closer-21798-thread-2) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@2993cc82{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2325134 INFO  (jetty-closer-21798-thread-2) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=192864853
+2325135 INFO  (jetty-closer-21798-thread-2) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:41407_solr
+2325135 INFO  (jetty-closer-21798-thread-1) [] o.e.j.s.Server Stopped oejs.Server@7afa8faf{STOPPING}[12.1.14,sto=0]
+2325136 INFO  (jetty-closer-21798-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@4fb44b2a{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2325136 INFO  (jetty-closer-21798-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=386296220
+2325136 INFO  (jetty-closer-21798-thread-1) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:37851_solr
+2325136 INFO  (zkCallback-21767-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (1)
+2325136 INFO  (zkCallback-21757-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (1)
+2325136 INFO  (zkCallback-21754-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (1)
+2325137 INFO  (zkCallback-21764-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (2)
+2325138 INFO  (zkCallback-21757-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+2325138 INFO  (zkCallback-21764-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+2325138 INFO  (jetty-closer-21798-thread-4) [] o.a.s.c.ZkController Publish this node as DOWN...
+2325138 INFO  (jetty-closer-21798-thread-4) [] o.a.s.c.ZkController Publish node=127.0.0.1:38599_solr as DOWN
+2325138 INFO  (zkCallback-21754-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+2325138 INFO  (zkCallback-21767-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+2325139 INFO  (jetty-closer-21798-thread-2) [] o.a.s.c.ZkController Publish this node as DOWN...
+2325139 INFO  (jetty-closer-21798-thread-2) [] o.a.s.c.ZkController Publish node=127.0.0.1:41407_solr as DOWN
+2325139 INFO  (jetty-closer-21798-thread-3) [] o.a.s.c.ZkController Publish this node as DOWN...
+2325139 INFO  (jetty-closer-21798-thread-3) [] o.a.s.c.ZkController Publish node=127.0.0.1:46759_solr as DOWN
+2325139 INFO  (jetty-closer-21798-thread-1) [] o.a.s.c.ZkController Publish this node as DOWN...
+2325139 INFO  (jetty-closer-21798-thread-1) [] o.a.s.c.ZkController Publish node=127.0.0.1:37851_solr as DOWN
+2325141 INFO  (closeThreadPool-21806-thread-1) [] o.a.s.c.Overseer Overseer (id=72057995385241611-127.0.0.1:38599_solr-n_0000000000) closing
+2325141 INFO  (OverseerStateUpdate-72057995385241611-127.0.0.1:38599_solr-n_0000000000) [n:127.0.0.1:38599_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:38599_solr
+2325142 INFO  (closeThreadPool-21806-thread-2) [] o.a.s.c.Overseer Overseer (id=72057995385241611-127.0.0.1:38599_solr-n_0000000000) closing
+2325143 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2325162 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2325163 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2325165 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2325261 INFO  (jetty-closer-21798-thread-4) [] o.a.s.c.Overseer Overseer (id=72057995385241611-127.0.0.1:38599_solr-n_0000000000) closing
+2325262 INFO  (jetty-closer-21798-thread-4) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@35aeeb43{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@45e59d6a{STOPPED}}
+2325263 INFO  (jetty-closer-21798-thread-2) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@56882c52{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@7fd23ca5{STOPPED}}
+2325265 INFO  (jetty-closer-21798-thread-1) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@6bc321c8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@289535c5{STOPPED}}
+2325266 INFO  (jetty-closer-21798-thread-3) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@7dcb7254{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@3761a149{STOPPED}}
+2325267 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+2325267 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2325367 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2325469 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	5	/solr/aliases.json
+	5	/solr/clusterprops.json
+	4	/solr/packages.json
+	4	/solr/security.json
+
+Maximum concurrent data watches above limit:
+
+	31	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	23	/solr/live_nodes
+	6	/solr/overseer/queue
+	5	/solr/collections
+
+2325520 INFO  (TEST-TestDistribFileStore.testFileStoreManagement-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFileStoreManagement
+2325521 INFO  (SUITE-TestDistribFileStore-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+2325522 INFO  (SUITE-TestDistribFileStore-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7861 after muting 0 log messages
+]]></system-err>
+</testsuite>

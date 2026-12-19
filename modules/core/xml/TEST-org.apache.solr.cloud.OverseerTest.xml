@@ -1,0 +1,1289 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.OverseerTest" tests="13" skipped="1" failures="0" errors="0" timestamp="2026-12-19T03:07:36.308Z" hostname="localhost" time="11.987">
+  <properties/>
+  <testcase name="testShardLeaderChange" classname="org.apache.solr.cloud.OverseerTest" time="2.67"/>
+  <testcase name="testDownNodeFailover" classname="org.apache.solr.cloud.OverseerTest" time="1.756"/>
+  <testcase name="testDoubleAssignment" classname="org.apache.solr.cloud.OverseerTest" time="0.718"/>
+  <testcase name="testStateChange" classname="org.apache.solr.cloud.OverseerTest" time="0.489"/>
+  <testcase name="testLatchWatcher" classname="org.apache.solr.cloud.OverseerTest" time="0.105"/>
+  <testcase name="testBadQueueItem" classname="org.apache.solr.cloud.OverseerTest" time="1.671"/>
+  <testcase name="testExceptionWhenFlushClusterState" classname="org.apache.solr.cloud.OverseerTest" time="0.335"/>
+  <testcase name="testRemovalOfLastReplica" classname="org.apache.solr.cloud.OverseerTest" time="0.7"/>
+  <testcase name="testPerformance" classname="org.apache.solr.cloud.OverseerTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="testShardAssignment" classname="org.apache.solr.cloud.OverseerTest" time="1.354"/>
+  <testcase name="testOverseerFailure" classname="org.apache.solr.cloud.OverseerTest" time="1.014"/>
+  <testcase name="testExternalClusterStateChangeBehavior" classname="org.apache.solr.cloud.OverseerTest" time="0.61"/>
+  <testcase name="testOverseerStatsReset" classname="org.apache.solr.cloud.OverseerTest" time="0.42"/>
+  <system-out><![CDATA[/ (0)
+
+]]></system-out>
+  <system-err><![CDATA[1076810 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1076811 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+1076820 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.OverseerTest_9C9BD6666393E856-001/data-dir-75-001
+1076820 WARN  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=3 numCloses=3
+1076820 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7777 for ERROR logs matching regex: ignore_exception
+1076824 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=true
+1076826 WARN  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+1076826 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.SolrTestCaseJ4.SuppressSSL(bugUrl="None")
+1076831 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1076831 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1076831 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1076838 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1076931 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 40423
+1076932 WARN  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076932 WARN  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076932 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1076933 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1076938 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1076939 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1076939 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1076939 WARN  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076939 WARN  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076940 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1076940 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1076941 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1076941 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+1076941 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+1076941 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1076941 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1076944 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testShardLeaderChange
+1076952 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1076957 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076957 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076957 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1076958 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1076958 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1076960 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1076960 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1076961 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076961 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076962 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1076963 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076963 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076963 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1076963 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1076963 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1076963 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1076963 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1076964 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1076964 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1076965 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1076965 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1076967 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076967 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1076967 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1076968 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1076969 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1076969 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1076969 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077005 INFO  (OverseerRestarter) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1077006 INFO  (OverseerRestarter) [] o.a.s.c.Overseer Overseer (id=72057913677447170-127.0.0.1:40423_solr-n_0000000000) starting
+1077010 INFO  (OverseerStateUpdate-72057913677447170-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1077011 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077011 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077012 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1077012 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1077013 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1077013 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077013 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077015 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1077018 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1077018 INFO  (zkCallback-9823-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1077018 INFO  (zkCallback-9855-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1077110 INFO  (OverseerRestarter) [] o.a.s.c.OverseerTest Killing overseer.
+1077110 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1077111 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1077112 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447171-127.0.0.1:40423_solr-n_0000000001) starting
+1077113 INFO  (OverseerStateUpdate-72057913677447171-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1077114 INFO  (OverseerStateUpdate-72057913677447171-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1077117 INFO  (zkCallback-9855-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1077119 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1077121 INFO  (OverseerStateUpdate-72057913677447170-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer According to ZK I (id=72057913677447170-127.0.0.1:40423_solr-n_0000000000) am no longer a leader. propsId=null
+1077121 INFO  (OverseerStateUpdate-72057913677447170-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1077122 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447174-node1:8983_core1-n_0000000000
+1077123 ERROR (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerTest error publishing state
+org.apache.curator.framework.api.CuratorClosedException: Expected state [STARTED] was [STOPPED]
+	at org.apache.curator.framework.imps.CuratorFrameworkBase.checkState(CuratorFrameworkBase.java:108)
+	at org.apache.curator.framework.imps.CuratorFrameworkBase.checkExists(CuratorFrameworkBase.java:150)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$exists$2(SolrZkClient.java:363)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.exists(SolrZkClient.java:363)
+	at org.apache.solr.common.cloud.ZkMaintenanceUtils.ensureExists(ZkMaintenanceUtils.java:614)
+	at org.apache.solr.common.cloud.ZkMaintenanceUtils.ensureExists(ZkMaintenanceUtils.java:573)
+	at org.apache.solr.cloud.ZkDistributedQueue.<init>(ZkDistributedQueue.java:126)
+	at org.apache.solr.cloud.Overseer.getStateUpdateQueue(Overseer.java:896)
+	at org.apache.solr.cloud.Overseer.getStateUpdateQueue(Overseer.java:874)
+	at org.apache.solr.cloud.Overseer.offerStateUpdate(Overseer.java:1048)
+	at org.apache.solr.cloud.Overseer.offerStateUpdate(Overseer.java:1028)
+	at org.apache.solr.cloud.ShardLeaderElectionContextBase.runLeaderProcess(ShardLeaderElectionContextBase.java:227)
+	at org.apache.solr.cloud.LeaderElector.runIamLeaderProcess(LeaderElector.java:169)
+	at org.apache.solr.cloud.LeaderElector.checkIfIamLeader(LeaderElector.java:130)
+	at org.apache.solr.cloud.LeaderElector.joinElection(LeaderElector.java:314)
+	at org.apache.solr.cloud.LeaderElector.joinElection(LeaderElector.java:224)
+	at org.apache.solr.cloud.OverseerTest$MockZKController.publishState(OverseerTest.java:314)
+	at org.apache.solr.cloud.OverseerTest.testShardLeaderChange(OverseerTest.java:1231)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1077126 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1077126 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447174-node1:8983_core1-n_0000000001
+1077211 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077211 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077211 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1077212 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1077212 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1077212 INFO  (OverseerRestarter) [] o.a.s.c.Overseer Overseer (id=72057913677447170-127.0.0.1:40423_solr-n_0000000000) closing
+1077212 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077213 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077216 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077216 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077216 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1077217 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1077218 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1077218 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077218 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077229 INFO  (zkCallback-9855-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1077332 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1077333 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447174-node1:8983_core1-n_0000000002
+1077333 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077333 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077334 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1077334 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1077335 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1077335 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077335 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077338 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1077339 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1077340 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077340 INFO  (zkCallback-9874-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077340 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077340 INFO  (zkCallback-9855-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077342 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1077343 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447174-node1:8983_core1-n_0000000003
+1077446 INFO  (zkCallback-9874-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [2])
+1077447 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1077449 INFO  (zkCallback-9874-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447177-node2:8984_core4-n_0000000004
+1077450 INFO  (zkCallback-9855-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077450 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077450 INFO  (zkCallback-9874-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077450 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1077451 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077551 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077551 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077551 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1077552 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1077553 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1077553 INFO  (zkCallback-9874-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1077553 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077553 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077566 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077566 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077566 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1077567 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1077568 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1077568 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077568 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077570 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1077571 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1077573 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077573 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077573 INFO  (zkCallback-9874-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077573 INFO  (zkCallback-9882-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077574 WARN  (OverseerStateUpdate-72057913677447171-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.o.ClusterStateMutator Collection collection1 already exists. exit
+1077575 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1077577 INFO  (zkCallback-9882-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447179-node1:8983_core1-n_0000000005
+1077577 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077577 INFO  (zkCallback-9874-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077577 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077578 INFO  (zkCallback-9882-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077578 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1077629 INFO  (OverseerRestarter) [] o.a.s.c.OverseerTest Killing overseer.
+1077629 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1077680 INFO  (zkCallback-9882-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1077729 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077729 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077730 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1077730 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1077731 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1077731 INFO  (OverseerRestarter) [] o.a.s.c.Overseer Overseer (id=72057913677447170-127.0.0.1:40423_solr-n_0000000000) closing
+1077731 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077731 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077734 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077735 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077735 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1077735 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1077736 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1077736 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077736 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077780 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1077781 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447179-node1:8983_core1-n_0000000006
+1077783 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077783 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077783 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1077784 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1077784 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1077784 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077784 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077787 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1077787 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1077789 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077789 INFO  (zkCallback-9882-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077789 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077789 INFO  (zkCallback-9899-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077791 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1077792 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447179-node1:8983_core1-n_0000000007
+1077796 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1077797 INFO  (zkCallback-9899-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447182-node2:8984_core4-n_0000000008
+1077798 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077798 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077798 INFO  (zkCallback-9882-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077798 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1077798 INFO  (zkCallback-9899-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077899 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077899 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077899 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1077900 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1077900 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1077900 INFO  (zkCallback-9899-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1077902 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077902 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077916 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077916 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1077916 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1077917 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1077918 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1077918 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077918 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1077920 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1077921 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1077923 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077923 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077923 INFO  (zkCallback-9899-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077923 INFO  (zkCallback-9907-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1077925 WARN  (OverseerStateUpdate-72057913677447171-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.o.ClusterStateMutator Collection collection1 already exists. exit
+1077926 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1077928 INFO  (zkCallback-9907-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447184-node1:8983_core1-n_0000000009
+1077928 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077928 INFO  (zkCallback-9899-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077928 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077929 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1077929 INFO  (zkCallback-9907-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1077951 INFO  (OverseerRestarter) [] o.a.s.c.OverseerTest Killing overseer.
+1077951 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1078031 INFO  (zkCallback-9907-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1078052 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078052 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078052 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078052 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078053 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078053 INFO  (OverseerRestarter) [] o.a.s.c.Overseer Overseer (id=72057913677447170-127.0.0.1:40423_solr-n_0000000000) closing
+1078054 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078054 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078057 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078057 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078057 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078058 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078059 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078059 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078059 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078132 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1078133 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447184-node1:8983_core1-n_0000000010
+1078134 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078134 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078135 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078136 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078136 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078136 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078136 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078139 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1078139 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1078141 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078141 INFO  (zkCallback-9907-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078141 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078141 INFO  (zkCallback-9924-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078143 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1078144 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447184-node1:8983_core1-n_0000000011
+1078147 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1078149 INFO  (zkCallback-9924-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447187-node2:8984_core4-n_0000000012
+1078150 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078150 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078150 INFO  (zkCallback-9907-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078150 INFO  (zkCallback-9924-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078150 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1078250 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078250 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078251 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078252 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078252 INFO  (zkCallback-9924-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1078252 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078253 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078253 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078271 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078271 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078271 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078272 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078273 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078273 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078273 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078276 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1078276 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1078278 INFO  (zkCallback-9924-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078278 INFO  (OverseerRestarter) [] o.a.s.c.OverseerTest Killing overseer.
+1078278 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078278 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1078278 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078279 INFO  (zkCallback-9932-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078280 WARN  (OverseerStateUpdate-72057913677447171-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.o.ClusterStateMutator Collection collection1 already exists. exit
+1078281 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1078283 INFO  (zkCallback-9932-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447189-node1:8983_core1-n_0000000013
+1078284 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078284 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078284 INFO  (zkCallback-9924-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078284 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1078284 INFO  (zkCallback-9932-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078379 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078379 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078380 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078380 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078381 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078381 INFO  (OverseerRestarter) [] o.a.s.c.Overseer Overseer (id=72057913677447170-127.0.0.1:40423_solr-n_0000000000) closing
+1078381 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078381 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078385 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078385 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078385 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078386 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078386 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078386 INFO  (zkCallback-9932-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1078387 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078387 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078487 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1078488 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447189-node1:8983_core1-n_0000000014
+1078489 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078489 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078490 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078490 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078491 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078491 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078491 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078494 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1078494 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1078496 INFO  (zkCallback-9932-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078496 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078496 INFO  (zkCallback-9949-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078496 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078498 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1078499 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447189-node1:8983_core1-n_0000000015
+1078503 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1078504 INFO  (zkCallback-9949-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447192-node2:8984_core4-n_0000000016
+1078505 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078505 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078505 INFO  (zkCallback-9932-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078505 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1078505 INFO  (zkCallback-9949-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078606 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078606 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078606 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078607 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078607 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078608 INFO  (zkCallback-9949-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1078608 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078608 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078630 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078630 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078631 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078632 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078632 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078633 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078633 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078635 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1078636 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1078638 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078638 INFO  (zkCallback-9949-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078639 INFO  (zkCallback-9957-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078639 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078640 WARN  (OverseerStateUpdate-72057913677447171-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.o.ClusterStateMutator Collection collection1 already exists. exit
+1078641 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1078643 INFO  (zkCallback-9957-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447194-node1:8983_core1-n_0000000017
+1078643 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1078645 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078646 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078646 INFO  (zkCallback-9957-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078708 INFO  (OverseerRestarter) [] o.a.s.c.OverseerTest Killing overseer.
+1078709 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1078749 INFO  (zkCallback-9957-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1078809 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078809 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078810 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078810 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078811 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078811 INFO  (OverseerRestarter) [] o.a.s.c.Overseer Overseer (id=72057913677447170-127.0.0.1:40423_solr-n_0000000000) closing
+1078811 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078811 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078815 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078815 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078815 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078816 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078817 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078818 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078818 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078848 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1078850 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447194-node1:8983_core1-n_0000000018
+1078852 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078852 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078852 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078854 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078855 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078855 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078855 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078858 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1078858 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1078860 INFO  (zkCallback-9957-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078860 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078860 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078860 INFO  (zkCallback-9974-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1078862 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1078863 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447194-node1:8983_core1-n_0000000019
+1078867 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1078868 INFO  (zkCallback-9974-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447197-node2:8984_core4-n_0000000020
+1078869 INFO  (zkCallback-9957-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078869 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078869 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078869 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1078870 INFO  (zkCallback-9974-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1078970 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078970 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078971 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078971 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1078972 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1078972 INFO  (zkCallback-9974-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1078973 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078973 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1078998 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078998 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1078998 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1078999 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1079000 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1079000 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079000 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079003 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1079004 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1079006 INFO  (zkCallback-9974-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1079006 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1079006 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1079006 INFO  (zkCallback-9982-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1079007 WARN  (OverseerStateUpdate-72057913677447171-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.o.ClusterStateMutator Collection collection1 already exists. exit
+1079008 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1079010 INFO  (zkCallback-9982-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447199-node1:8983_core1-n_0000000021
+1079011 INFO  (zkCallback-9974-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1079011 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1079011 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1079011 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079011 INFO  (zkCallback-9982-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1079048 INFO  (OverseerRestarter) [] o.a.s.c.OverseerTest Killing overseer.
+1079048 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079114 INFO  (zkCallback-9982-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1079149 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079149 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079149 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1079150 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1079150 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1079151 INFO  (OverseerRestarter) [] o.a.s.c.Overseer Overseer (id=72057913677447170-127.0.0.1:40423_solr-n_0000000000) closing
+1079152 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079152 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079155 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079155 WARN  (OverseerRestarter) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079155 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1079156 INFO  (OverseerRestarter) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1079156 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1079157 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079157 INFO  (OverseerRestarter-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079215 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1079216 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447199-node1:8983_core1-n_0000000022
+1079217 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079217 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079218 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1079219 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1079219 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1079219 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079219 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079222 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1079222 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1079224 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1079224 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1079225 INFO  (zkCallback-9982-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1079225 INFO  (zkCallback-9999-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1079227 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1079227 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447199-node1:8983_core1-n_0000000023
+1079231 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1079232 INFO  (zkCallback-9999-thread-1) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447202-node2:8984_core4-n_0000000024
+1079233 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1079233 INFO  (zkCallback-9982-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1079233 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079234 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1079234 INFO  (zkCallback-9999-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1079335 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079335 WARN  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079335 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1079336 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1079346 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1079346 INFO  (zkCallback-9999-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1079347 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079347 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079385 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1079385 INFO  (zkCallback-9836-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1079385 INFO  (zkCallback-9999-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1079386 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079487 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079487 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079488 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079488 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079488 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079488 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079488 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079489 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079489 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079490 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079490 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079491 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079491 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079491 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079497 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079497 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1079598 INFO  (closeThreadPool-10008-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447170-127.0.0.1:40423_solr-n_0000000000) closing
+1079598 INFO  (closeThreadPool-10008-thread-2) [] o.a.s.c.Overseer Overseer (id=72057913677447171-127.0.0.1:40423_solr-n_0000000001) closing
+1079599 INFO  (OverseerStateUpdate-72057913677447171-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1079610 INFO  (TEST-OverseerTest.testShardLeaderChange-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testShardLeaderChange
+1079614 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDownNodeFailover
+1079622 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1079622 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079622 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079623 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1079623 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1079624 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1079626 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079626 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079628 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079628 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079628 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1079629 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1079630 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1079630 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079630 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079662 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1079663 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447204-127.0.0.1:40423_solr-n_0000000000) starting
+1079667 INFO  (OverseerStateUpdate-72057913677447204-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1079670 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079670 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1079670 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1079671 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1079671 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1079672 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079672 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1079674 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1079676 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1079677 INFO  (zkCallback-10009-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1079678 INFO  (zkCallback-10026-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1079715 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection0/state.json is deleted, stop watching children
+1079817 INFO  (zkCallback-10026-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection0/state.json zxid: -1] for collection [collection0] has occurred - updating... (live nodes size: [1])
+1079819 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection0/leaders/shard1
+1079821 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection0/leaders/shard1/leader after winning as /collections/collection0/leader_elect/shard1/election/72057913677447206-127.0.0.1:8983_solrcore1-n_0000000000
+1079924 INFO  (zkCallback-10026-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection0/state.json zxid: -1] for collection [collection0] has occurred - updating... (live nodes size: [1])
+1079930 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection1/state.json is deleted, stop watching children
+1080031 INFO  (zkCallback-10026-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1080034 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1080036 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447206-127.0.0.1:8983_solrcore1-n_0000000000
+1080139 INFO  (zkCallback-10026-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1080142 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection2/state.json is deleted, stop watching children
+1080243 INFO  (zkCallback-10026-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/collection2/state.json zxid: -1] for collection [collection2] has occurred - updating... (live nodes size: [1])
+1080250 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection2/leaders/shard1
+1080252 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection2/leaders/shard1/leader after winning as /collections/collection2/leader_elect/shard1/election/72057913677447206-127.0.0.1:8983_solrcore1-n_0000000000
+1080355 INFO  (zkCallback-10026-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection2/state.json zxid: -1] for collection [collection2] has occurred - updating... (live nodes size: [1])
+1080359 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection3/state.json is deleted, stop watching children
+1080460 INFO  (zkCallback-10026-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/collection3/state.json zxid: -1] for collection [collection3] has occurred - updating... (live nodes size: [1])
+1080463 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection3/leaders/shard1
+1080465 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection3/leaders/shard1/leader after winning as /collections/collection3/leader_elect/shard1/election/72057913677447206-127.0.0.1:8983_solrcore1-n_0000000000
+1080568 INFO  (zkCallback-10026-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection3/state.json zxid: -1] for collection [collection3] has occurred - updating... (live nodes size: [1])
+1080574 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection4/state.json is deleted, stop watching children
+1080675 INFO  (zkCallback-10026-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/collection4/state.json zxid: -1] for collection [collection4] has occurred - updating... (live nodes size: [1])
+1080678 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection4/leaders/shard1
+1080680 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection4/leaders/shard1/leader after winning as /collections/collection4/leader_elect/shard1/election/72057913677447206-127.0.0.1:8983_solrcore1-n_0000000000
+1080783 INFO  (zkCallback-10026-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection4/state.json zxid: -1] for collection [collection4] has occurred - updating... (live nodes size: [1])
+1080785 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection0) shard=shard1 coreNodeName=core_node1
+1080887 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection0/state.json zxid: -1] for collection [collection0] has occurred - updating... (live nodes size: [1])
+1080888 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1080888 INFO  (OverseerStateUpdate-72057913677447204-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer According to ZK I (id=72057913677447204-127.0.0.1:40423_solr-n_0000000000) am no longer a leader. propsId=null
+1080888 INFO  (OverseerStateUpdate-72057913677447204-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1080989 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1080989 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1080989 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1080990 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1080991 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1080991 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447204-127.0.0.1:40423_solr-n_0000000000) closing
+1080991 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1080991 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1080995 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1080995 WARN  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1080995 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1080996 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1080997 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1080997 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1080997 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1081032 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1081032 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447207-127.0.0.1:40423_solr-n_0000000001) starting
+1081034 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection0) shard=shard1 coreNodeName=core_node1
+1081034 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection1) shard=shard1 coreNodeName=core_node1
+1081034 INFO  (OverseerStateUpdate-72057913677447207-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1081035 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection2) shard=shard1 coreNodeName=core_node1
+1081035 INFO  (OverseerStateUpdate-72057913677447207-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1081039 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection2/state.json zxid: -1] for collection [collection2] has occurred - updating... (live nodes size: [1])
+1081039 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection3) shard=shard1 coreNodeName=core_node1
+1081040 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection4) shard=shard1 coreNodeName=core_node1
+1081041 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1081041 INFO  (zkCallback-10026-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1081041 INFO  (zkCallback-10032-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1081042 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1081142 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1081244 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1081244 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1081345 INFO  (closeThreadPool-10048-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447204-127.0.0.1:40423_solr-n_0000000000) closing
+1081345 INFO  (closeThreadPool-10048-thread-2) [] o.a.s.c.Overseer Overseer (id=72057913677447207-127.0.0.1:40423_solr-n_0000000001) closing
+1081346 INFO  (OverseerStateUpdate-72057913677447207-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1081366 INFO  (TEST-OverseerTest.testDownNodeFailover-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDownNodeFailover
+1081370 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDoubleAssignment
+1081378 WARN  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1081380 WARN  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1081380 WARN  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1081380 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1081381 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1081381 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1081382 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1081382 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1081384 WARN  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1081387 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1081387 WARN  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1081387 WARN  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1081387 INFO  (zkCallback-10051-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1081387 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1081388 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1081388 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1081389 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1081389 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1081392 WARN  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1081392 WARN  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1081392 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1081393 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1081393 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1081394 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1081394 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1081435 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1081436 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447210-127.0.0.1:40423_solr-n_0000000000) starting
+1081439 INFO  (OverseerStateUpdate-72057913677447210-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1081441 INFO  (OverseerStateUpdate-72057913677447210-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1081442 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection1/state.json is deleted, stop watching children
+1081444 INFO  (zkCallback-10051-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1081545 INFO  (zkCallback-10051-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1081548 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1081550 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447209-127.0.0.1:8983_solrcore1-n_0000000000
+1081653 INFO  (zkCallback-10051-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1081654 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection1) shard=shard1 coreNodeName=core_node1
+1081655 INFO  (zkCallback-10051-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1081655 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1081655 INFO  (zkCallback-10055-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1081655 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1081756 WARN  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1081756 WARN  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1081756 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1081757 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1081758 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1081758 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1081758 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1081761 WARN  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1081763 INFO  (zkCallback-10055-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1081763 INFO  (zkCallback-10070-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1081764 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1081765 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1081766 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447212-127.0.0.1:8983_solrcore1-n_0000000001
+1081768 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1081865 INFO  (OverseerStateUpdate-72057913677447210-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer According to ZK I (id=72057913677447210-127.0.0.1:40423_solr-n_0000000000) am no longer a leader. propsId=null
+1081865 INFO  (OverseerStateUpdate-72057913677447210-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1081870 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1081870 INFO  (zkCallback-10070-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1081870 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1081971 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1082072 INFO  (closeThreadPool-10075-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447210-127.0.0.1:40423_solr-n_0000000000) closing
+1082084 INFO  (TEST-OverseerTest.testDoubleAssignment-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDoubleAssignment
+1082088 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testStateChange
+1082096 WARN  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1082098 WARN  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1082098 WARN  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1082098 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1082099 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1082100 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1082101 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1082101 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1082104 WARN  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1082104 WARN  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1082104 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1082105 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1082105 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1082106 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1082106 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1082145 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1082145 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447213-127.0.0.1:40423_solr-n_0000000000) starting
+1082150 INFO  (OverseerStateUpdate-72057913677447213-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1082152 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection1/state.json is deleted, stop watching children
+1082154 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [0])
+1082155 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection1) shard=shard1 coreNodeName=core_node1
+1082256 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [0])
+1082257 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection1) shard=shard1 coreNodeName=core_node1
+1082358 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [0])
+1082359 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1082460 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1082561 INFO  (closeThreadPool-10094-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447213-127.0.0.1:40423_solr-n_0000000000) closing
+1082562 INFO  (OverseerStateUpdate-72057913677447213-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1082573 INFO  (TEST-OverseerTest.testStateChange-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testStateChange
+1082577 INFO  (TEST-OverseerTest.testLatchWatcher-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testLatchWatcher
+1082679 INFO  (TEST-OverseerTest.testLatchWatcher-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testLatchWatcher
+1082682 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBadQueueItem
+1082690 WARN  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1082691 WARN  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1082691 WARN  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1082691 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1082692 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1082692 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1082694 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1082694 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1082696 WARN  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1082696 WARN  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1082697 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1082697 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1082698 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1082698 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1082699 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1082740 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1082740 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447215-127.0.0.1:40423_solr-n_0000000000) starting
+1082744 INFO  (OverseerStateUpdate-72057913677447215-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1082746 WARN  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1082746 WARN  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1082746 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1082747 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1082748 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1082748 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1082748 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1082754 WARN  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1082757 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1082757 INFO  (zkCallback-10114-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1082757 INFO  (zkCallback-10097-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1082760 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection1/state.json is deleted, stop watching children
+1082862 INFO  (zkCallback-10114-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1082864 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1082867 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447217-127.0.0.1:8983_solrcore1-n_0000000000
+1082969 INFO  (zkCallback-10114-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1083072 INFO  (zkCallback-10114-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1083074 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard2
+1083076 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard2/leader after winning as /collections/collection1/leader_elect/shard2/election/72057913677447217-127.0.0.1:8983_solrcore2-n_0000000000
+1083179 INFO  (zkCallback-10114-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1083281 INFO  (zkCallback-10114-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1083284 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard3
+1083285 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard3/leader after winning as /collections/collection1/leader_elect/shard3/election/72057913677447217-127.0.0.1:8983_solrcore3-n_0000000000
+1083388 INFO  (zkCallback-10114-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1083391 ERROR (OverseerStateUpdate-72057913677447215-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.o.CollectionMutator Skipping invalid Overseer message because it has no collection specified '{
+  "core":"core0",
+  "core_node_name":"node0",
+  "node_name":"127.0.0.1:8983_solr",
+  "base_url":"http://127.0.0.1:8983/solr",
+  "numShards":"1",
+  "state":"active",
+  "collection":"",
+  "shard":"shard1",
+  "operation":"state"}'
+1083392 ERROR (OverseerStateUpdate-72057913677447215-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.o.CollectionMutator Skipping invalid Overseer message because it has no collection specified '{
+  "node_name":"127.0.0.1:8983_solr",
+  "base_url":"http://127.0.0.1:8983/solr",
+  "core":"core0",
+  "collection":"",
+  "core_node_name":"node0",
+  "operation":"deletecore"}'
+1083394 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection2/state.json is deleted, stop watching children
+1083495 INFO  (zkCallback-10114-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/collection2/state.json zxid: -1] for collection [collection2] has occurred - updating... (live nodes size: [1])
+1083498 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection2/leaders/shard1
+1083500 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection2/leaders/shard1/leader after winning as /collections/collection2/leader_elect/shard1/election/72057913677447217-127.0.0.1:8983_solrcore1-n_0000000000
+1083603 INFO  (zkCallback-10114-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection2/state.json zxid: -1] for collection [collection2] has occurred - updating... (live nodes size: [1])
+1083705 INFO  (zkCallback-10114-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection2/state.json zxid: -1] for collection [collection2] has occurred - updating... (live nodes size: [1])
+1083708 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection2/leaders/shard2
+1083710 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection2/leaders/shard2/leader after winning as /collections/collection2/leader_elect/shard2/election/72057913677447217-127.0.0.1:8983_solrcore2-n_0000000000
+1083813 INFO  (zkCallback-10114-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection2/state.json zxid: -1] for collection [collection2] has occurred - updating... (live nodes size: [1])
+1083916 INFO  (zkCallback-10114-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection2/state.json zxid: -1] for collection [collection2] has occurred - updating... (live nodes size: [1])
+1083918 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection2/leaders/shard3
+1083920 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection2/leaders/shard3/leader after winning as /collections/collection2/leader_elect/shard3/election/72057913677447217-127.0.0.1:8983_solrcore3-n_0000000000
+1084023 INFO  (zkCallback-10114-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection2/state.json zxid: -1] for collection [collection2] has occurred - updating... (live nodes size: [1])
+1084027 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1084027 INFO  (zkCallback-10097-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1084027 INFO  (zkCallback-10114-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1084027 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1084127 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1084229 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1084330 INFO  (closeThreadPool-10119-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447215-127.0.0.1:40423_solr-n_0000000000) closing
+1084331 INFO  (OverseerStateUpdate-72057913677447215-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1084349 INFO  (TEST-OverseerTest.testBadQueueItem-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBadQueueItem
+1084353 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testExceptionWhenFlushClusterState
+1084361 WARN  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1084365 WARN  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1084365 WARN  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1084365 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1084366 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1084366 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1084367 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1084367 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1084371 WARN  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1084371 WARN  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1084371 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1084372 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1084372 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1084373 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1084373 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1084416 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1084416 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447218-127.0.0.1:40423_solr-n_0000000000) starting
+1084419 INFO  (OverseerStateUpdate-72057913677447218-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1084423 ERROR (OverseerStateUpdate-72057913677447218-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Exception in Overseer main queue loop
+org.apache.zookeeper.KeeperException$NoNodeException: KeeperErrorCode = NoNode for /solr/collections/collection1/state.json
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:117)
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:53)
+	at org.apache.zookeeper.ZooKeeper.create(ZooKeeper.java:1448)
+	at org.apache.curator.framework.imps.CreateBuilderImpl$18.call(CreateBuilderImpl.java:1171)
+	at org.apache.curator.framework.imps.CreateBuilderImpl$18.call(CreateBuilderImpl.java:1151)
+	at org.apache.curator.RetryLoop.callWithRetry(RetryLoop.java:88)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.pathInForeground(CreateBuilderImpl.java:1151)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.protectedPathInForeground(CreateBuilderImpl.java:574)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.forPath(CreateBuilderImpl.java:566)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.forPath(CreateBuilderImpl.java:67)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$create$9(SolrZkClient.java:477)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.create(SolrZkClient.java:475)
+	at org.apache.solr.cloud.overseer.ZkStateWriter.writePendingUpdates(ZkStateWriter.java:315)
+	at org.apache.solr.cloud.overseer.ZkStateWriter.writePendingUpdates(ZkStateWriter.java:225)
+	at org.apache.solr.cloud.overseer.ZkStateWriter.enqueueUpdate(ZkStateWriter.java:184)
+	at org.apache.solr.cloud.Overseer$ClusterStateUpdater.processQueueItem(Overseer.java:443)
+	at org.apache.solr.cloud.Overseer$ClusterStateUpdater.run(Overseer.java:355)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1084424 WARN  (OverseerStateUpdate-72057913677447218-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Exception when process message = {
+  "name":"collection1",
+  "replicationFactor":"1",
+  "numShards":"1",
+  "createNodeSet":"",
+  "operation":"create"}, consider as bad message and poll out from the queue
+1084425 ERROR (OverseerStateUpdate-72057913677447218-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Exception in Overseer when process message from fallback queue, retrying
+org.apache.zookeeper.KeeperException$NoNodeException: KeeperErrorCode = NoNode for /solr/collections/collection1/state.json
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:117)
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:53)
+	at org.apache.zookeeper.ZooKeeper.create(ZooKeeper.java:1448)
+	at org.apache.curator.framework.imps.CreateBuilderImpl$18.call(CreateBuilderImpl.java:1171)
+	at org.apache.curator.framework.imps.CreateBuilderImpl$18.call(CreateBuilderImpl.java:1151)
+	at org.apache.curator.RetryLoop.callWithRetry(RetryLoop.java:88)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.pathInForeground(CreateBuilderImpl.java:1151)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.protectedPathInForeground(CreateBuilderImpl.java:574)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.forPath(CreateBuilderImpl.java:566)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.forPath(CreateBuilderImpl.java:67)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$create$9(SolrZkClient.java:477)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.create(SolrZkClient.java:475)
+	at org.apache.solr.cloud.overseer.ZkStateWriter.writePendingUpdates(ZkStateWriter.java:315)
+	at org.apache.solr.cloud.overseer.ZkStateWriter.writePendingUpdates(ZkStateWriter.java:225)
+	at org.apache.solr.cloud.overseer.ZkStateWriter.enqueueUpdate(ZkStateWriter.java:184)
+	at org.apache.solr.cloud.Overseer$ClusterStateUpdater.processQueueItem(Overseer.java:443)
+	at org.apache.solr.cloud.Overseer$ClusterStateUpdater.run(Overseer.java:282)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1084426 WARN  (OverseerStateUpdate-72057913677447218-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Exception when process message = {
+  "name":"collection1",
+  "replicationFactor":"1",
+  "numShards":"1",
+  "createNodeSet":"",
+  "operation":"create"}, consider as bad message and poll out from the queue
+1084427 ERROR (OverseerStateUpdate-72057913677447218-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Exception in Overseer when process message from fallback queue, retrying
+org.apache.zookeeper.KeeperException$NoNodeException: KeeperErrorCode = NoNode for /solr/collections/collection1/state.json
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:117)
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:53)
+	at org.apache.zookeeper.ZooKeeper.create(ZooKeeper.java:1448)
+	at org.apache.curator.framework.imps.CreateBuilderImpl$18.call(CreateBuilderImpl.java:1171)
+	at org.apache.curator.framework.imps.CreateBuilderImpl$18.call(CreateBuilderImpl.java:1151)
+	at org.apache.curator.RetryLoop.callWithRetry(RetryLoop.java:88)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.pathInForeground(CreateBuilderImpl.java:1151)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.protectedPathInForeground(CreateBuilderImpl.java:574)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.forPath(CreateBuilderImpl.java:566)
+	at org.apache.curator.framework.imps.CreateBuilderImpl.forPath(CreateBuilderImpl.java:67)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$create$9(SolrZkClient.java:477)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.create(SolrZkClient.java:475)
+	at org.apache.solr.cloud.overseer.ZkStateWriter.writePendingUpdates(ZkStateWriter.java:315)
+	at org.apache.solr.cloud.overseer.ZkStateWriter.writePendingUpdates(ZkStateWriter.java:225)
+	at org.apache.solr.cloud.overseer.ZkStateWriter.enqueueUpdate(ZkStateWriter.java:184)
+	at org.apache.solr.cloud.Overseer$ClusterStateUpdater.processQueueItem(Overseer.java:443)
+	at org.apache.solr.cloud.Overseer$ClusterStateUpdater.run(Overseer.java:282)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1084471 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1084572 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1084674 INFO  (closeThreadPool-10138-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447218-127.0.0.1:40423_solr-n_0000000000) closing
+1084674 INFO  (OverseerStateUpdate-72057913677447218-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1084684 INFO  (TEST-OverseerTest.testExceptionWhenFlushClusterState-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testExceptionWhenFlushClusterState
+1084688 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemovalOfLastReplica
+1084696 WARN  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1084698 WARN  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1084698 WARN  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1084698 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1084699 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1084700 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1084701 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1084701 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1084704 WARN  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1084704 WARN  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1084704 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1084705 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1084706 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1084706 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1084706 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1084750 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1084751 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447220-127.0.0.1:40423_solr-n_0000000000) starting
+1084754 INFO  (OverseerStateUpdate-72057913677447220-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1084756 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection1/state.json is deleted, stop watching children
+1084758 INFO  (zkCallback-9819-thread-5) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [0])
+1084759 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection1) shard=shard1 coreNodeName=core_node1
+1084861 INFO  (zkCallback-9819-thread-5) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [0])
+1084862 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection1) shard=shard2 coreNodeName=core_node2
+1084863 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection1) shard=shard1 coreNodeName=core_node1
+1084965 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [0])
+1084965 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection1) shard=shard2 coreNodeName=core_node2
+1085068 INFO  (zkCallback-9819-thread-5) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [0])
+1085170 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [0])
+1085171 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1085272 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1085374 INFO  (closeThreadPool-10157-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447220-127.0.0.1:40423_solr-n_0000000000) closing
+1085374 INFO  (OverseerStateUpdate-72057913677447220-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1085384 INFO  (TEST-OverseerTest.testRemovalOfLastReplica-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemovalOfLastReplica
+1085388 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testShardAssignment
+1085397 WARN  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1085397 WARN  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1085397 WARN  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1085398 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1085398 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1085399 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1085400 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1085401 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1085403 WARN  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1085403 WARN  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1085403 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1085404 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1085405 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1085405 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1085405 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1085451 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1085451 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447222-127.0.0.1:40423_solr-n_0000000000) starting
+1085455 INFO  (OverseerStateUpdate-72057913677447222-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1085457 WARN  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1085457 WARN  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1085457 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1085459 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1085459 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1085460 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1085460 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1085462 WARN  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1085464 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1085465 INFO  (zkCallback-10158-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1085465 INFO  (zkCallback-10175-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1085568 INFO  (zkCallback-10175-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1085571 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1085573 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447224-127.0.0.1:8983_solrcore1-n_0000000000
+1085676 INFO  (zkCallback-10175-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1085778 INFO  (zkCallback-10175-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1085781 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard2
+1085782 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard2/leader after winning as /collections/collection1/leader_elect/shard2/election/72057913677447224-127.0.0.1:8983_solrcore2-n_0000000000
+1085889 INFO  (zkCallback-10175-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1085992 INFO  (zkCallback-10175-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1085995 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard3
+1085997 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard3/leader after winning as /collections/collection1/leader_elect/shard3/election/72057913677447224-127.0.0.1:8983_solrcore3-n_0000000000
+1086101 INFO  (zkCallback-10175-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1086204 INFO  (zkCallback-10175-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1086206 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1086309 INFO  (zkCallback-10175-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1086310 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard2
+1086414 INFO  (zkCallback-10175-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1086415 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard3
+1086418 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+1086418 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+1086419 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+1086419 WARN  (zkCallback-10175-thread-1) [] o.a.s.c.LeaderElector Our node is no longer in line to be leader
+1086420 WARN  (zkCallback-10175-thread-1) [] o.a.s.c.LeaderElector Our node is no longer in line to be leader
+1086420 WARN  (zkCallback-10175-thread-1) [] o.a.s.c.LeaderElector Our node is no longer in line to be leader
+1086421 INFO  (zkCallback-10175-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1086421 INFO  (zkCallback-10158-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1086421 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1086421 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1086522 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1086623 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1086724 INFO  (closeThreadPool-10180-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447222-127.0.0.1:40423_solr-n_0000000000) closing
+1086725 INFO  (OverseerStateUpdate-72057913677447222-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1086738 INFO  (TEST-OverseerTest.testShardAssignment-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testShardAssignment
+1086742 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testOverseerFailure
+1086752 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1086754 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1086754 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1086754 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1086755 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1086756 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1086756 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1086756 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1086759 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1086761 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1086761 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1086761 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1086761 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1086761 INFO  (zkCallback-10183-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1086762 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1086762 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1086763 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1086763 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1086766 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1086766 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1086767 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1086767 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1086768 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1086768 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1086768 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1086818 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1086818 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447226-127.0.0.1:40423_solr-n_0000000000) starting
+1086823 INFO  (OverseerStateUpdate-72057913677447226-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1086824 INFO  (OverseerStateUpdate-72057913677447226-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1086825 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection1/state.json is deleted, stop watching children
+1086827 INFO  (zkCallback-10183-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1086928 INFO  (zkCallback-10183-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1086931 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1086933 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447225-127.0.0.1:8983_solrcore1-n_0000000000
+1087036 INFO  (zkCallback-10183-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1087037 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection1) shard=shard1 coreNodeName=core_node1
+1087039 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1087040 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447225-127.0.0.1:8983_solrcore1-n_0000000001
+1087041 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection1) shard=shard1 coreNodeName=core_node1
+1087139 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1087142 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1087143 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447225-127.0.0.1:8983_solrcore1-n_0000000002
+1087144 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1087241 INFO  (OverseerStateUpdate-72057913677447226-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer According to ZK I (id=72057913677447226-127.0.0.1:40423_solr-n_0000000000) am no longer a leader. propsId=null
+1087241 INFO  (OverseerStateUpdate-72057913677447226-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1087245 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1087245 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1087245 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1087246 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1087247 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1087247 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447226-127.0.0.1:40423_solr-n_0000000000) closing
+1087248 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1087248 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1087257 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1087257 WARN  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1087257 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1087258 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1087258 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1087259 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1087259 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1087323 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1087323 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447228-127.0.0.1:40423_solr-n_0000000001) starting
+1087325 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (collection1) shard=shard1 coreNodeName=core_node1
+1087326 INFO  (OverseerStateUpdate-72057913677447228-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1087327 INFO  (OverseerStateUpdate-72057913677447228-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1087330 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1087433 INFO  (zkCallback-9819-thread-4) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1087435 INFO  (zkCallback-9819-thread-4) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1087435 INFO  (zkCallback-10183-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1087435 INFO  (zkCallback-10202-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1087435 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1087536 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1087638 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1087639 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1087739 INFO  (closeThreadPool-10218-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447226-127.0.0.1:40423_solr-n_0000000000) closing
+1087740 INFO  (closeThreadPool-10218-thread-2) [] o.a.s.c.Overseer Overseer (id=72057913677447228-127.0.0.1:40423_solr-n_0000000001) closing
+1087740 INFO  (OverseerStateUpdate-72057913677447228-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1087752 INFO  (TEST-OverseerTest.testOverseerFailure-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testOverseerFailure
+1087756 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testExternalClusterStateChangeBehavior
+1087764 WARN  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1087765 WARN  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1087766 WARN  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1087766 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1087766 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1087767 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1087768 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1087768 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1087771 WARN  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1087771 WARN  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1087771 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1087772 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1087772 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1087773 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1087773 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1087823 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1087824 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447230-127.0.0.1:40423_solr-n_0000000000) starting
+1087829 INFO  (OverseerStateUpdate-72057913677447230-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1087832 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+1087836 INFO  (zkCallback-9819-thread-8) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+1087836 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (c1) shard=shard1 coreNodeName=core_node1
+1087938 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+1087940 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/test/state.json is deleted, stop watching children
+1088041 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/test/state.json zxid: -1] for collection [test] has occurred - updating... (live nodes size: [0])
+1088043 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (test) shard=x coreNodeName=core_node1
+1088044 INFO  (OverseerStateUpdate-72057913677447230-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"core1",
+  "core_node_name":"core_node1",
+  "node_name":"127.0.0.1:8983_solr",
+  "collection":"test",
+  "shard":"x",
+  "state":"down",
+  "operation":"addreplica"} 
+1088145 ERROR (OverseerStateUpdate-72057913677447230-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Exception in Overseer main queue loop
+org.apache.zookeeper.KeeperException$BadVersionException: KeeperErrorCode = BadVersion for /solr/collections/test/state.json
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:121)
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:53)
+	at org.apache.zookeeper.ZooKeeper.setData(ZooKeeper.java:2179)
+	at org.apache.curator.framework.imps.SetDataBuilderImpl$7.call(SetDataBuilderImpl.java:385)
+	at org.apache.curator.framework.imps.SetDataBuilderImpl$7.call(SetDataBuilderImpl.java:375)
+	at org.apache.curator.RetryLoop.callWithRetry(RetryLoop.java:88)
+	at org.apache.curator.framework.imps.SetDataBuilderImpl.pathInForeground(SetDataBuilderImpl.java:375)
+	at org.apache.curator.framework.imps.SetDataBuilderImpl.forPath(SetDataBuilderImpl.java:355)
+	at org.apache.curator.framework.imps.SetDataBuilderImpl.forPath(SetDataBuilderImpl.java:36)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$setData$6(SolrZkClient.java:418)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.setData(SolrZkClient.java:417)
+	at org.apache.solr.cloud.overseer.ZkStateWriter.writePendingUpdates(ZkStateWriter.java:301)
+	at org.apache.solr.cloud.overseer.ZkStateWriter.writePendingUpdates(ZkStateWriter.java:225)
+	at org.apache.solr.cloud.Overseer$ClusterStateUpdater.run(Overseer.java:375)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1088147 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/test/state.json zxid: -1] for collection [test] has occurred - updating... (live nodes size: [0])
+1088147 INFO  (OverseerStateUpdate-72057913677447230-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"core1",
+  "core_node_name":"core_node1",
+  "node_name":"127.0.0.1:8983_solr",
+  "collection":"test",
+  "shard":"x",
+  "state":"down",
+  "operation":"addreplica"} 
+1088148 INFO  (zkCallback-9819-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/test/state.json zxid: -1] for collection [test] has occurred - updating... (live nodes size: [0])
+1088149 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.c.AbstractFullDistribZkTestBase verifyReplicaStatus (c1) shard=shard1 coreNodeName=core_node1
+1088149 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1088250 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1088351 INFO  (closeThreadPool-10237-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447230-127.0.0.1:40423_solr-n_0000000000) closing
+1088351 INFO  (OverseerStateUpdate-72057913677447230-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1088362 INFO  (TEST-OverseerTest.testExternalClusterStateChangeBehavior-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testExternalClusterStateChangeBehavior
+1088366 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testOverseerStatsReset
+1088375 WARN  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1088376 WARN  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1088376 WARN  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1088377 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1088377 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1088378 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1088378 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1088378 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1088381 WARN  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1088383 INFO  (zkCallback-9819-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1088383 INFO  (zkCallback-10240-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1088447 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1088447 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447169-127.0.0.1:40423_solr-n_0000000000) starting
+1088451 INFO  (OverseerStateUpdate-72057913677447169-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1088453 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.c.ZkStateReader /collections/collection1/state.json is deleted, stop watching children
+1088555 INFO  (zkCallback-10240-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1088558 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection1/leaders/shard1
+1088560 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection1/leaders/shard1/leader after winning as /collections/collection1/leader_elect/shard1/election/72057913677447232-127.0.0.1:8983_solrcore1-n_0000000000
+1088663 INFO  (zkCallback-10240-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection1/state.json zxid: -1] for collection [collection1] has occurred - updating... (live nodes size: [1])
+1088664 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447169-127.0.0.1:40423_solr-n_0000000000) closing
+1088664 INFO  (OverseerStateUpdate-72057913677447169-127.0.0.1:40423_solr-n_0000000000) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1088664 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447169-127.0.0.1:40423_solr-n_0000000000) closing
+1088665 WARN  (OverseerExitThread) [] o.a.s.c.Overseer I (id=72057913677447169-127.0.0.1:40423_solr-n_0000000000) am exiting, but I'm still the leader
+1088665 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447169-127.0.0.1:40423_solr-n_0000000000) closing
+1088665 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447169-127.0.0.1:40423_solr-n_0000000000) closing
+1088665 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40423_solr
+1088666 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.c.Overseer Overseer (id=72057913677447169-127.0.0.1:40423_solr-n_0000000001) starting
+1088668 INFO  (OverseerStateUpdate-72057913677447169-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40423_solr
+1088668 INFO  (zkCallback-10240-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1088669 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1088669 INFO  (OverseerStateUpdate-72057913677447169-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1088770 INFO  (closeThreadPool-10256-thread-1) [] o.a.s.c.Overseer Overseer (id=72057913677447169-127.0.0.1:40423_solr-n_0000000001) closing
+1088770 INFO  (OverseerStateUpdate-72057913677447169-127.0.0.1:40423_solr-n_0000000001) [] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40423_solr
+1088771 WARN  (OverseerExitThread) [] o.a.s.c.Overseer I (id=72057913677447169-127.0.0.1:40423_solr-n_0000000001) am exiting, but I'm still the leader
+1088782 INFO  (TEST-OverseerTest.testOverseerStatsReset-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testOverseerStatsReset
+1088783 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1088783 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1088884 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1088985 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	109	/solr/security.json
+	43	/solr/aliases.json
+	43	/solr/clusterprops.json
+	6	/solr/collections/collection1/state.json
+	2	/solr/collections/collection2/state.json
+
+Maximum concurrent data watches above limit:
+
+	130	/zookeeper/config
+	93	/solr/collections/collection1/state.json
+	55	/solr/security.json
+	16	/solr/collections/collection2/state.json
+	6	/solr/overseer_elect/election/72057913677447171-127.0.0.1:40423_solr-n_0000000001
+	6	/solr/collections/collection0/state.json
+	4	/solr/collections/test/state.json
+	3	/solr/collections/collection4/state.json
+	3	/solr/collections/collection3/state.json
+	3	/solr/collections/c1/state.json
+
+Maximum concurrent children watches above limit:
+
+	199	/solr/overseer/queue
+	173	/solr/live_nodes
+	79	/solr/collections
+	41	/solr/collections/collection1/state.json
+	15	/solr/overseer/collection-queue-work
+	7	/solr/collections/collection2/state.json
+	2	/solr/collections/collection0/state.json
+
+1089023 INFO  (SUITE-OverseerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7777 after muting 0 log messages
+]]></system-err>
+</testsuite>

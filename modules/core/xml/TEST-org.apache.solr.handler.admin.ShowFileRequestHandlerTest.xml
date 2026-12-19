@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.ShowFileRequestHandlerTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:32:52.597Z" hostname="localhost" time="0.811">
+  <properties/>
+  <testcase name="testGetRawFile" classname="org.apache.solr.handler.admin.ShowFileRequestHandlerTest" time="0.013"/>
+  <testcase name="testGetSafeContentType" classname="org.apache.solr.handler.admin.ShowFileRequestHandlerTest" time="0.007"/>
+  <testcase name="test404Locally" classname="org.apache.solr.handler.admin.ShowFileRequestHandlerTest" time="0.009"/>
+  <testcase name="testIllegalContentType" classname="org.apache.solr.handler.admin.ShowFileRequestHandlerTest" time="0.009"/>
+  <testcase name="testAbsoluteFilename" classname="org.apache.solr.handler.admin.ShowFileRequestHandlerTest" time="0.009"/>
+  <testcase name="testEscapeConfDir" classname="org.apache.solr.handler.admin.ShowFileRequestHandlerTest" time="0.008"/>
+  <testcase name="testDirList" classname="org.apache.solr.handler.admin.ShowFileRequestHandlerTest" time="0.01"/>
+  <testcase name="testContentTypeHtmlBecomesTextPlain" classname="org.apache.solr.handler.admin.ShowFileRequestHandlerTest" time="0.007"/>
+  <testcase name="test404ViaHttp" classname="org.apache.solr.handler.admin.ShowFileRequestHandlerTest" time="0.008"/>
+  <testcase name="testPathTraversalFilename" classname="org.apache.solr.handler.admin.ShowFileRequestHandlerTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2593115 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2593115 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2593124 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ShowFileRequestHandlerTest_9C9BD6666393E856-001/data-dir-193-001
+2593125 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7891 for ERROR logs matching regex: ignore_exception
+2593125 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+2593128 WARN  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2593128 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2593133 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2593133 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2593133 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2593134 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2593134 WARN  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@3c25a4fb{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@3ea2a458{STOPPED}}. May not be supported in future releases.
+2593134 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2593135 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@3c25a4fb{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3ea2a458{STARTED}}
+2593135 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=36209}
+2593135 ERROR (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2593135 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2593135 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2593135 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+2593135 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2593135 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:32:52.648515085Z
+2593135 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ShowFileRequestHandlerTest_9C9BD6666393E856-001/solrhome-001 (source: servlet config: solr.solr.home)
+2593138 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+2593138 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+2593147 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2593147 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+2593477 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Allowing use of paths: [/workspace/gates/solrj-r6-complete-clone/solr/server/solr]
+2593486 WARN  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2593493 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ShowFileRequestHandlerTest_9C9BD6666393E856-001/solrhome-001
+2593569 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@3c25a4fb{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3ea2a458{STARTED}}
+2593569 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@4ef5cc80{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:36209}
+2593569 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Started oejs.Server@3b52d0f9{STARTING}[12.1.14,sto=0] @436ms
+2593569 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.SolrJettyTestRule Jetty Assigned Port#36209
+2593599 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2593634 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2593634 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2593635 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ShowFileRequestHandlerTest_9C9BD6666393E856-001/solrhome-001/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ShowFileRequestHandlerTest_9C9BD6666393E856-001/solrhome-001/collection1/data/]
+2593764 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2593764 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2593764 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2593792 WARN  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2593793 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2593793 INFO  (searcherExecutor-23859-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2593794 INFO  (searcherExecutor-23859-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2593814 INFO  (TEST-ShowFileRequestHandlerTest.testGetRawFile-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testGetRawFile
+2593818 INFO  (qtp1335234742-36390-null-26168) [ x:collection1 t:null-26168] o.a.s.c.S.Request path=/admin/file params={file=managed-schema.xml&wt=mock} status=0 QTime=0
+2593819 INFO  (TEST-ShowFileRequestHandlerTest.testGetRawFile-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testGetRawFile
+2593820 INFO  (qtp1335234742-36390) [] o.a.s.s.ServletUtils Could not consume full client request
+org.eclipse.jetty.io.EofException: Reset cancel_stream_error
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.onFailure(HttpStreamOverHTTP2.java:619)
+	at org.eclipse.jetty.http2.server.internal.HTTP2ServerConnection.onStreamFailure(HTTP2ServerConnection.java:226)
+	at org.eclipse.jetty.http2.server.HTTP2ServerConnectionFactory$HTTPServerSessionListener.onFailure(HTTP2ServerConnectionFactory.java:189)
+	at org.eclipse.jetty.http2.server.HTTP2ServerConnectionFactory$HTTPServerSessionListener.onReset(HTTP2ServerConnectionFactory.java:176)
+	at org.eclipse.jetty.http2.HTTP2Stream.notifyReset(HTTP2Stream.java:975)
+	at org.eclipse.jetty.http2.HTTP2Stream.onReset(HTTP2Stream.java:689)
+	at org.eclipse.jetty.http2.HTTP2Stream.process(HTTP2Stream.java:403)
+	at org.eclipse.jetty.http2.HTTP2Session.onReset(HTTP2Session.java:427)
+	at org.eclipse.jetty.http2.HTTP2Connection.onReset(HTTP2Connection.java:284)
+	at org.eclipse.jetty.http2.parser.BodyParser.notifyReset(BodyParser.java:139)
+	at org.eclipse.jetty.http2.parser.ResetBodyParser.onReset(ResetBodyParser.java:94)
+	at org.eclipse.jetty.http2.parser.ResetBodyParser.parse(ResetBodyParser.java:61)
+	at org.eclipse.jetty.http2.parser.Parser.parseBody(Parser.java:235)
+	at org.eclipse.jetty.http2.parser.Parser.parse(Parser.java:162)
+	at org.eclipse.jetty.http2.parser.ServerParser.parse(ServerParser.java:121)
+	at org.eclipse.jetty.http2.HTTP2Connection$HTTP2Producer.produce(HTTP2Connection.java:390)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produceTask(AdaptiveExecutionStrategy.java:509)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:251)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produce(AdaptiveExecutionStrategy.java:196)
+	at org.eclipse.jetty.http2.HTTP2Connection.produce(HTTP2Connection.java:237)
+	at org.eclipse.jetty.http2.HTTP2Connection.onFillable(HTTP2Connection.java:165)
+	at org.eclipse.jetty.http2.HTTP2Connection$FillableCallback.succeeded(HTTP2Connection.java:592)
+	at org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)
+	at org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)
+	at org.eclipse.jetty.util.thread.Invocable.invokeNonBlocking(Invocable.java:225)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.picRunTask(AdaptiveExecutionStrategy.java:473)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:399)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produce(AdaptiveExecutionStrategy.java:196)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.io.EOFException: Reset cancel_stream_error
+	at org.eclipse.jetty.http2.server.HTTP2ServerConnectionFactory$HTTPServerSessionListener.onReset(HTTP2ServerConnectionFactory.java:175)
+	... 29 more
+2593826 INFO  (TEST-ShowFileRequestHandlerTest.testGetSafeContentType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testGetSafeContentType
+2593826 INFO  (TEST-ShowFileRequestHandlerTest.testGetSafeContentType-seed#[9C9BD6666393E856]) [] o.a.s.h.a.ShowFileRequestHandler Using text/plain instead of text/html
+2593827 INFO  (TEST-ShowFileRequestHandlerTest.testGetSafeContentType-seed#[9C9BD6666393E856]) [] o.a.s.h.a.ShowFileRequestHandler Using text/plain instead of application/xhtml+xml
+2593827 INFO  (TEST-ShowFileRequestHandlerTest.testGetSafeContentType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testGetSafeContentType
+2593834 INFO  (TEST-ShowFileRequestHandlerTest.test404Locally-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting test404Locally
+2593836 ERROR (TEST-ShowFileRequestHandlerTest.test404Locally-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.a.ShowFileRequestHandler Can not find: does-not-exist-404.txt [/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf/does-not-exist-404.txt]
+2593836 INFO  (TEST-ShowFileRequestHandlerTest.test404Locally-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.c.S.Request path=null params={file=does-not-exist-404.txt} status=404 QTime=1
+2593836 INFO  (TEST-ShowFileRequestHandlerTest.test404Locally-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending test404Locally
+2593843 INFO  (TEST-ShowFileRequestHandlerTest.testIllegalContentType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testIllegalContentType
+2593844 ERROR (qtp1335234742-36391-null-26169) [ x:collection1 t:null-26169] o.a.s.h.a.ShowFileRequestHandler Can not find: managed-schema [/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf/managed-schema]
+2593844 INFO  (qtp1335234742-36391-null-26169) [ x:collection1 t:null-26169] o.a.s.c.S.Request path=/admin/file params={file=managed-schema&contentType=not/known&wt=xml} status=404 QTime=0
+2593844 INFO  (TEST-ShowFileRequestHandlerTest.testIllegalContentType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testIllegalContentType
+2593851 INFO  (TEST-ShowFileRequestHandlerTest.testAbsoluteFilename-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAbsoluteFilename
+2593853 ERROR (qtp1335234742-36392-null-26170) [ x:collection1 t:null-26170] o.a.s.h.a.ShowFileRequestHandler Can not find: passwd [/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf/etc/passwd]
+2593853 INFO  (qtp1335234742-36392-null-26170) [ x:collection1 t:null-26170] o.a.s.c.S.Request path=/admin/file params={file=/etc/passwd&contentType=text/plain;+charset%3Dutf-8&wt=xml} status=404 QTime=1
+2593854 INFO  (TEST-ShowFileRequestHandlerTest.testAbsoluteFilename-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAbsoluteFilename
+2593860 INFO  (TEST-ShowFileRequestHandlerTest.testEscapeConfDir-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testEscapeConfDir
+2593861 INFO  (qtp1335234742-36393-null-26171) [ x:collection1 t:null-26171] o.a.s.c.S.Request path=/admin/file params={file=../../solr.xml&contentType=application/xml;+charset%3Dutf-8&wt=xml} status=400 QTime=0
+2593862 INFO  (TEST-ShowFileRequestHandlerTest.testEscapeConfDir-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testEscapeConfDir
+2593869 INFO  (TEST-ShowFileRequestHandlerTest.testDirList-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDirList
+2593871 INFO  (qtp1335234742-36388-null-26172) [ x:collection1 t:null-26172] o.a.s.c.S.Request path=/admin/file params={wt=javabin} status=0 QTime=2
+2593871 INFO  (TEST-ShowFileRequestHandlerTest.testDirList-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDirList
+2593878 INFO  (TEST-ShowFileRequestHandlerTest.testContentTypeHtmlBecomesTextPlain-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testContentTypeHtmlBecomesTextPlain
+2593879 INFO  (TEST-ShowFileRequestHandlerTest.testContentTypeHtmlBecomesTextPlain-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.a.ShowFileRequestHandler Using text/plain instead of text/html
+2593879 INFO  (TEST-ShowFileRequestHandlerTest.testContentTypeHtmlBecomesTextPlain-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testContentTypeHtmlBecomesTextPlain
+2593886 INFO  (TEST-ShowFileRequestHandlerTest.test404ViaHttp-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting test404ViaHttp
+2593887 ERROR (qtp1335234742-36389-null-26173) [ x:collection1 t:null-26173] o.a.s.h.a.ShowFileRequestHandler Can not find: does-not-exist-404.txt [/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf/does-not-exist-404.txt]
+2593887 INFO  (qtp1335234742-36389-null-26173) [ x:collection1 t:null-26173] o.a.s.c.S.Request path=/admin/file params={file=does-not-exist-404.txt&wt=javabin} status=404 QTime=0
+2593887 INFO  (TEST-ShowFileRequestHandlerTest.test404ViaHttp-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending test404ViaHttp
+2593894 INFO  (TEST-ShowFileRequestHandlerTest.testPathTraversalFilename-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testPathTraversalFilename
+2593895 ERROR (qtp1335234742-36390-null-26174) [ x:collection1 t:null-26174] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Path /workspace/gates/solrj-r6-complete-clone/etc/passwd must be relative to SOLR_HOME, SOLR_DATA_HOME coreRootDirectory. Set system property 'solr.security.allow.paths' to add other allowed paths.
+	at org.apache.solr.core.SolrPaths.assertPathAllowed(SolrPaths.java:76)
+	at org.apache.solr.core.CoreContainer.assertPathAllowed(CoreContainer.java:1622)
+	at org.apache.solr.handler.admin.ShowFileRequestHandler.getAdminFileFromFileSystem(ShowFileRequestHandler.java:403)
+	at org.apache.solr.handler.admin.ShowFileRequestHandler.showFromFileSystem(ShowFileRequestHandler.java:199)
+	at org.apache.solr.handler.admin.ShowFileRequestHandler.handleRequestBody(ShowFileRequestHandler.java:146)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2593895 INFO  (qtp1335234742-36390-null-26174) [ x:collection1 t:null-26174] o.a.s.c.S.Request path=/admin/file params={file=../../../../../../etc/passwd&contentType=text/plain;+charset%3Dutf-8&wt=xml} status=400 QTime=0
+2593895 INFO  (TEST-ShowFileRequestHandlerTest.testPathTraversalFilename-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testPathTraversalFilename
+2593896 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7891 after muting 0 log messages
+2593898 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Stopped oejs.Server@3b52d0f9{STOPPING}[12.1.14,sto=0]
+2593898 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@4ef5cc80{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2593898 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=399737713
+2593898 INFO  (coreCloseExecutor-23866-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@66323c56 collection1
+2593898 INFO  (coreCloseExecutor-23866-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Disemba 19, 2026 5:32:53 AM io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2593914 INFO  (SUITE-ShowFileRequestHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@3c25a4fb{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@3ea2a458{STOPPED}}
+]]></system-err>
+</testsuite>

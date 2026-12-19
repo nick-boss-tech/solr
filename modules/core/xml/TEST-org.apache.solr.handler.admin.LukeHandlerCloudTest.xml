@@ -1,0 +1,898 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.LukeHandlerCloudTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:23:47.175Z" hostname="localhost" time="8.065">
+  <properties/>
+  <testcase name="testDistributedShardError" classname="org.apache.solr.handler.admin.LukeHandlerCloudTest" time="0.011"/>
+  <testcase name="testInconsistentIndexFlagsAcrossShards" classname="org.apache.solr.handler.admin.LukeHandlerCloudTest" time="4.994"/>
+  <testcase name="testDistributedDocIdRejected" classname="org.apache.solr.handler.admin.LukeHandlerCloudTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2034262 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2034262 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2034271 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/data-dir-201-001
+2034271 WARN  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=1 numCloses=1
+2034271 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-247 for ERROR logs matching regex: ignore_exception
+2034272 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+2034275 WARN  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2034275 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2034280 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 2 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001
+2034282 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+2034282 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+2034282 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+2034305 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+2034382 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 44025
+2034383 WARN  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034383 WARN  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034383 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2034384 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2034390 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2034390 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034390 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034391 WARN  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034391 WARN  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034391 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2034392 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2034392 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2034392 WARN  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034392 WARN  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034393 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2034393 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034393 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034393 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2034394 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2034394 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034394 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034395 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2034511 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2034511 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2034511 INFO  (jetty-launcher-24535-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2034512 INFO  (jetty-launcher-24535-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2034512 WARN  (jetty-launcher-24535-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@20a1eb9b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@46453e48{STOPPED}}. May not be supported in future releases.
+2034513 INFO  (jetty-launcher-24535-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2034513 INFO  (jetty-launcher-24535-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@20a1eb9b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@46453e48{STARTED}}
+2034513 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=39359, zkHost=127.0.0.1:44025/solr}
+2034513 ERROR (jetty-launcher-24535-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2034513 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2034513 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2034513 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2034513 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2034513 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:23:47.442644556Z
+2034513 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+2034513 WARN  (jetty-launcher-24535-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034513 WARN  (jetty-launcher-24535-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034514 INFO  (jetty-launcher-24535-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2034515 INFO  (jetty-launcher-24535-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2034515 INFO  (jetty-launcher-24535-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2034515 INFO  (jetty-launcher-24535-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034516 INFO  (jetty-launcher-24535-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034516 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2034516 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2034516 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2034516 INFO  (jetty-launcher-24535-thread-2) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2034517 INFO  (jetty-launcher-24535-thread-2) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2034517 WARN  (jetty-launcher-24535-thread-2) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@b6e3b4d{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@1361c4a6{STOPPED}}. May not be supported in future releases.
+2034518 INFO  (jetty-launcher-24535-thread-2) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2034518 INFO  (jetty-launcher-24535-thread-2) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@b6e3b4d{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@1361c4a6{STARTED}}
+2034518 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=45787, zkHost=127.0.0.1:44025/solr}
+2034518 ERROR (jetty-launcher-24535-thread-2) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2034518 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2034518 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2034518 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2034518 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2034518 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:23:47.447489079Z
+2034518 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+2034518 WARN  (jetty-launcher-24535-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034518 WARN  (jetty-launcher-24535-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034518 INFO  (jetty-launcher-24535-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2034519 INFO  (jetty-launcher-24535-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2034520 INFO  (jetty-launcher-24535-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2034520 INFO  (jetty-launcher-24535-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034520 INFO  (jetty-launcher-24535-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034521 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2034616 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+2034619 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+2034621 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node2/solr.xml
+2034623 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2034624 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+2034629 INFO  (jetty-launcher-24535-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:44025/solr
+2034629 WARN  (jetty-launcher-24535-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034630 WARN  (jetty-launcher-24535-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034630 INFO  (jetty-launcher-24535-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2034631 INFO  (jetty-launcher-24535-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2034631 INFO  (jetty-launcher-24535-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2034632 INFO  (jetty-launcher-24535-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034632 INFO  (jetty-launcher-24535-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034632 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2034634 INFO  (jetty-launcher-24535-thread-2) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:44025/solr
+2034634 WARN  (jetty-launcher-24535-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034634 WARN  (jetty-launcher-24535-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034634 INFO  (jetty-launcher-24535-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2034635 INFO  (jetty-launcher-24535-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2034635 INFO  (jetty-launcher-24535-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2034636 INFO  (jetty-launcher-24535-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034636 INFO  (jetty-launcher-24535-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034636 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2034733 INFO  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+2034734 INFO  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2034734 INFO  (jetty-launcher-24535-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2034735 INFO  (jetty-launcher-24535-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034735 INFO  (jetty-launcher-24535-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034737 INFO  (jetty-launcher-24535-thread-2) [n:127.0.0.1:45787_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+2034738 INFO  (jetty-launcher-24535-thread-2) [n:127.0.0.1:45787_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2034738 INFO  (jetty-launcher-24535-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2034739 INFO  (jetty-launcher-24535-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034739 INFO  (jetty-launcher-24535-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034747 WARN  (jetty-launcher-24535-thread-2) [n:127.0.0.1:45787_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+2034748 WARN  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+2034750 INFO  (jetty-launcher-24535-thread-2) [n:127.0.0.1:45787_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+2034750 INFO  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+2034756 INFO  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:39359_solr
+2034756 INFO  (jetty-launcher-24535-thread-2) [n:127.0.0.1:45787_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:45787_solr
+2034756 INFO  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.Overseer Overseer (id=72057977305432071-127.0.0.1:39359_solr-n_0000000000) starting
+2034757 INFO  (zkCallback-24568-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2034757 INFO  (zkCallback-24565-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2034759 INFO  (OverseerStateUpdate-72057977305432071-127.0.0.1:39359_solr-n_0000000000) [n:127.0.0.1:39359_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:39359_solr
+2034759 WARN  (jetty-launcher-24535-thread-2) [n:127.0.0.1:45787_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2034759 INFO  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.ZkController Publish node=127.0.0.1:39359_solr as DOWN
+2034760 INFO  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:39359_solr
+2034760 INFO  (OverseerStateUpdate-72057977305432071-127.0.0.1:39359_solr-n_0000000000) [n:127.0.0.1:39359_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+2034761 INFO  (zkCallback-24568-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+2034762 WARN  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2034781 INFO  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node1
+2034781 INFO  (jetty-launcher-24535-thread-2) [n:127.0.0.1:45787_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node2
+2034844 INFO  (jetty-launcher-24535-thread-2) [n:127.0.0.1:45787_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@b6e3b4d{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@1361c4a6{STARTED}}
+2034844 INFO  (jetty-launcher-24535-thread-2) [n:127.0.0.1:45787_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@f82a00c{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:45787}
+2034844 INFO  (jetty-launcher-24535-thread-2) [n:127.0.0.1:45787_solr] o.e.j.s.Server Started oejs.Server@2d2d49da{STARTING}[12.1.14,sto=0] @327ms
+2034845 INFO  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@20a1eb9b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@46453e48{STARTED}}
+2034845 INFO  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@1f06e80b{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:39359}
+2034845 INFO  (jetty-launcher-24535-thread-1) [n:127.0.0.1:39359_solr] o.e.j.s.Server Started oejs.Server@460549f{STARTING}[12.1.14,sto=0] @333ms
+2034846 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=2
+2034846 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:45787_solr
+2034846 WARN  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034847 WARN  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2034847 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2034848 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2034848 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2034849 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034849 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2034849 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+2034850 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:44025/solr ready
+2034850 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:39359_solr
+2034867 INFO  (qtp2064994048-38313-null-25859) [n:127.0.0.1:45787_solr c:lukeDistribTests t:null-25859] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=4e3a77a5-41c0-45b3-b063-022e94aa497d
+2034869 INFO  (qtp2064994048-38313-null-25859) [n:127.0.0.1:45787_solr c:lukeDistribTests t:null-25859] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={async=4e3a77a5-41c0-45b3-b063-022e94aa497d&collection.configName=dynamic&name=lukeDistribTests&nrtReplicas=1&action=CREATE&numShards=2&wt=javabin} status=0 QTime=2
+2034871 INFO  (qtp2064994048-38314-null-25860) [n:127.0.0.1:45787_solr t:null-25860] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=4e3a77a5-41c0-45b3-b063-022e94aa497d&action=REQUESTSTATUS&wt=javabin} status=0 QTime=1
+2034871 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-1-processing-127.0.0.1:45787_solr null-25859 lukeDistribTests) [n:127.0.0.1:45787_solr c:lukeDistribTests t:null-25861] o.a.s.c.a.c.CreateCollectionCmd Create collection lukeDistribTests
+2034871 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-1-processing-127.0.0.1:45787_solr null-25859 lukeDistribTests) [n:127.0.0.1:45787_solr c:lukeDistribTests t:null-25861] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2034877 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-1-processing-127.0.0.1:45787_solr null-25859 lukeDistribTests) [n:127.0.0.1:45787_solr c:lukeDistribTests t:null-25861] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"lukeDistribTests_shard2_replica_n1",
+  "node_name":"127.0.0.1:39359_solr",
+  "base_url":"http://127.0.0.1:39359/solr",
+  "collection":"lukeDistribTests",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2034878 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-1-processing-127.0.0.1:45787_solr null-25859 lukeDistribTests) [n:127.0.0.1:45787_solr c:lukeDistribTests t:null-25861] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"lukeDistribTests_shard1_replica_n2",
+  "node_name":"127.0.0.1:45787_solr",
+  "base_url":"http://127.0.0.1:45787/solr",
+  "collection":"lukeDistribTests",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2034882 INFO  (qtp1542482555-38300-null-25861) [n:127.0.0.1:39359_solr x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={async=4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723&coreNodeName=core_node3&collection.configName=dynamic&newCollection=true&name=lukeDistribTests_shard2_replica_n1&action=CREATE&numShards=2&collection=lukeDistribTests&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=0
+2034882 INFO  (qtp2064994048-38311-null-25861) [n:127.0.0.1:45787_solr x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={async=4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084&coreNodeName=core_node4&collection.configName=dynamic&newCollection=true&name=lukeDistribTests_shard1_replica_n2&action=CREATE&numShards=2&collection=lukeDistribTests&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=0
+2034882 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@f434cf"
+2034882 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@6407e8f4"
+2034882 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-1-processing-127.0.0.1:45787_solr null-25859 lukeDistribTests) [n:127.0.0.1:45787_solr c:lukeDistribTests t:null-25861] o.a.s.c.a.c.CollectionHandlingUtils I am Waiting for: 127.0.0.1:39359_solr/lukeDistribTests_shard2_replica_n1/4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723
+2034883 INFO  (qtp1542482555-38301-null-25861) [n:127.0.0.1:39359_solr t:null-25861] o.a.s.h.a.CoreAdminOperation Checking request status for : 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723
+2034883 INFO  (qtp1542482555-38301-null-25861) [n:127.0.0.1:39359_solr t:null-25861] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2034910 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+2034910 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.CoreContainer Creating SolrCore 'lukeDistribTests_shard1_replica_n2' using configuration from configset dynamic
+2034910 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node2/lukeDistribTests_shard1_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node2/lukeDistribTests_shard1_replica_n2/data/]
+2034911 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+2034911 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.CoreContainer Creating SolrCore 'lukeDistribTests_shard2_replica_n1' using configuration from configset dynamic
+2034911 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node1/lukeDistribTests_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node1/lukeDistribTests_shard2_replica_n1/data/]
+2035009 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2035009 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2035009 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2035015 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2035015 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2035015 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2035041 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/dynamic
+2035041 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/dynamic
+2035041 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2035042 INFO  (searcherExecutor-24595-thread-1-processing-lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 core_node4 create 127.0.0.1:45787_solr lukeDistribTests shard1) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2035045 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.ZkShardTerms Successful update of terms at /collections/lukeDistribTests/terms/shard1 to Terms{values={core_node4=0}, version=0} for registerTerm
+2035045 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/lukeDistribTests/leaders/shard1
+2035045 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/dynamic
+2035046 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/dynamic
+2035046 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2035046 INFO  (searcherExecutor-24597-thread-1-processing-lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 core_node3 create 127.0.0.1:39359_solr lukeDistribTests shard2) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2035048 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.ZkShardTerms Successful update of terms at /collections/lukeDistribTests/terms/shard2 to Terms{values={core_node3=0}, version=0} for registerTerm
+2035048 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/lukeDistribTests/leaders/shard2
+2035050 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2035050 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2035050 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:45787/solr/lukeDistribTests_shard1_replica_n2/
+2035051 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2035051 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.SyncStrategy http://127.0.0.1:45787/solr/lukeDistribTests_shard1_replica_n2/ has no replicas
+2035051 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/lukeDistribTests/leaders/shard1/leader after winning as /collections/lukeDistribTests/leader_elect/shard1/election/72057977305432072-core_node4-n_0000000000
+2035052 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2035052 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2035052 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:39359/solr/lukeDistribTests_shard2_replica_n1/
+2035052 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2035053 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.SyncStrategy http://127.0.0.1:39359/solr/lukeDistribTests_shard2_replica_n1/ has no replicas
+2035053 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/lukeDistribTests/leaders/shard2/leader after winning as /collections/lukeDistribTests/leader_elect/shard2/election/72057977305432071-core_node3-n_0000000000
+2035053 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:45787/solr/lukeDistribTests_shard1_replica_n2/ shard1
+2035054 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084 create) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25861] o.a.s.c.ZkController I am the leader, no recovery necessary
+2035055 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:39359/solr/lukeDistribTests_shard2_replica_n1/ shard2
+2035056 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25861 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723 create) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25861] o.a.s.c.ZkController I am the leader, no recovery necessary
+2035057 INFO  (zkCallback-24568-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/lukeDistribTests/state.json zxid: -1] for collection [lukeDistribTests] has occurred - updating... (live nodes size: [2])
+2035873 INFO  (qtp2064994048-38312-null-25862) [n:127.0.0.1:45787_solr t:null-25862] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=4e3a77a5-41c0-45b3-b063-022e94aa497d&action=REQUESTSTATUS&wt=javabin} status=0 QTime=1
+2035884 INFO  (qtp1542482555-38302-null-25861) [n:127.0.0.1:39359_solr t:null-25861] o.a.s.h.a.CoreAdminOperation Checking request status for : 4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723
+2035884 INFO  (qtp1542482555-38302-null-25861) [n:127.0.0.1:39359_solr t:null-25861] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=4e3a77a5-41c0-45b3-b063-022e94aa497d5848742664723&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2035885 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-1-processing-127.0.0.1:45787_solr null-25859 lukeDistribTests) [n:127.0.0.1:45787_solr c:lukeDistribTests t:null-25861] o.a.s.c.a.c.CollectionHandlingUtils I am Waiting for: 127.0.0.1:45787_solr/lukeDistribTests_shard1_replica_n2/4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084
+2035885 INFO  (qtp2064994048-38313-null-25861) [n:127.0.0.1:45787_solr t:null-25861] o.a.s.h.a.CoreAdminOperation Checking request status for : 4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084
+2035885 INFO  (qtp2064994048-38313-null-25861) [n:127.0.0.1:45787_solr t:null-25861] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=4e3a77a5-41c0-45b3-b063-022e94aa497d5848743016084&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2036876 INFO  (qtp2064994048-38314-null-25863) [n:127.0.0.1:45787_solr t:null-25863] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=4e3a77a5-41c0-45b3-b063-022e94aa497d&action=REQUESTSTATUS&wt=javabin} status=0 QTime=1
+2036878 INFO  (qtp2064994048-38315-null-25864) [n:127.0.0.1:45787_solr t:null-25864] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=4e3a77a5-41c0-45b3-b063-022e94aa497d&action=DELETESTATUS&wt=javabin} status=0 QTime=0
+2036878 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: lukeDistribTests
+2036910 INFO  (qtp2064994048-38316-null-25865) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25865] o.a.s.c.ZkShardTerms Successful update of terms at /collections/lukeDistribTests/terms/shard1 to Terms{values={core_node4=1}, version=1} for ensureHighestTermsAreNotZero
+2036910 INFO  (qtp2064994048-38316-null-25865) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25865] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[0 (1884973306803650560)]} 0 30
+2036911 INFO  (qtp2064994048-38311-null-25866) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25866] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[1 (1884973306835107840)]} 0 0
+2036942 INFO  (qtp1542482555-38299-null-25867) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25867] o.a.s.c.ZkShardTerms Successful update of terms at /collections/lukeDistribTests/terms/shard2 to Terms{values={core_node3=1}, version=1} for ensureHighestTermsAreNotZero
+2036942 INFO  (qtp1542482555-38299-null-25867) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25867] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[2 (1884973306837204992)]} 0 29
+2036944 INFO  (qtp1542482555-38300-null-25868) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25868] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[3 (1884973306868662272)]} 0 0
+2036945 INFO  (qtp2064994048-38312-null-25869) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25869] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[4 (1884973306870759424)]} 0 0
+2036946 INFO  (qtp1542482555-38301-null-25870) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25870] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[5 (1884973306871808000)]} 0 0
+2036947 INFO  (qtp1542482555-38302-null-25871) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25871] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[6 (1884973306872856576)]} 0 0
+2036949 INFO  (qtp1542482555-38303-null-25872) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25872] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[7 (1884973306873905152)]} 0 0
+2036950 INFO  (qtp2064994048-38313-null-25873) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25873] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[8 (1884973306874953728)]} 0 0
+2036951 INFO  (qtp1542482555-38298-null-25874) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25874] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[9 (1884973306877050880)]} 0 0
+2036952 INFO  (qtp2064994048-38314-null-25875) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25875] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[10 (1884973306878099456)]} 0 0
+2036953 INFO  (qtp2064994048-38315-null-25876) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25876] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[11 (1884973306879148032)]} 0 0
+2036954 INFO  (qtp2064994048-38316-null-25877) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25877] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[12 (1884973306880196608)]} 0 0
+2036955 INFO  (qtp2064994048-38311-null-25878) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25878] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[13 (1884973306881245184)]} 0 0
+2036956 INFO  (qtp2064994048-38312-null-25879) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25879] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[14 (1884973306882293760)]} 0 0
+2036957 INFO  (qtp2064994048-38313-null-25880) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25880] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[15 (1884973306883342336)]} 0 0
+2036959 INFO  (qtp2064994048-38314-null-25881) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25881] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[16 (1884973306884390912)]} 0 0
+2036959 INFO  (qtp1542482555-38299-null-25882) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25882] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[17 (1884973306885439488)]} 0 0
+2036960 INFO  (qtp1542482555-38300-null-25883) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25883] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[18 (1884973306886488064)]} 0 0
+2036961 INFO  (qtp1542482555-38301-null-25884) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25884] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&wt=javabin}{add=[19 (1884973306887536640)]} 0 0
+2036962 WARN  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'lukeDistribTests', broadcasting to all shards.
+2037294 INFO  (searcherExecutor-24597-thread-1-processing-127.0.0.1:39359_solr lukeDistribTests_shard2_replica_n1 null-25885 lukeDistribTests shard2 core_node3) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25885] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2037294 INFO  (searcherExecutor-24595-thread-1-processing-127.0.0.1:45787_solr lukeDistribTests_shard1_replica_n2 null-25885 lukeDistribTests shard1 core_node4) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25885] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2037298 INFO  (qtp2064994048-38311-null-25885) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25885] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:39359/solr/lukeDistribTests_shard2_replica_n1/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 333
+2037298 INFO  (qtp1542482555-38302-null-25885) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25885] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeDistribTests:7&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 336
+2037303 INFO  (TEST-LukeHandlerCloudTest.testDistributedShardError-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDistributedShardError
+2037307 ERROR (qtp2064994048-38314-null-25886) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25886] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: missing doc param for doc style
+	at org.apache.solr.handler.admin.LukeRequestHandler.handleRequestBody(LukeRequestHandler.java:217)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2037308 INFO  (qtp1542482555-38300-null-25886) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25886] o.a.s.c.S.Request path=/admin/luke params={distrib=false&omitHeader=false&shards.purpose=0&numTerms=0&show=schema&isShard=true&id=0&wt=javabin} status=0 QTime=2
+2037308 INFO  (qtp2064994048-38314-null-25886) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25886] o.a.s.c.S.Request path=/admin/luke params={distrib=false&omitHeader=false&shards.purpose=0&numTerms=0&show=schema&isShard=true&id=0&wt=javabin} status=400 QTime=1
+2037309 ERROR (qtp1542482555-38303-null-25886) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25886] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:45787/solr/lukeDistribTests_shard1_replica_n2/admin/luke: org.apache.solr.common.SolrException: missing doc param for doc style
+	at org.apache.solr.client.solrj.impl.HttpSolrClient.processErrorsAndResponse(HttpSolrClient.java:283)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.processErrorsAndResponse(HttpJettySolrClient.java:644)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient$1.lambda$onHeaders$0(HttpJettySolrClient.java:419)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2037309 INFO  (qtp1542482555-38303-null-25886) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1 t:null-25886] o.a.s.c.S.Request path=/admin/luke params={numTerms=0&show=schema&id=0&wt=javabin} status=400 QTime=4
+2037310 INFO  (TEST-LukeHandlerCloudTest.testDistributedShardError-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient request was not communication error it seems
+2037310 INFO  (TEST-LukeHandlerCloudTest.testDistributedShardError-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [lukeDistribTests] failed due to (400) org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:39359/solr/lukeDistribTests_shard2_replica_n1/admin/luke?numTerms=0&id=0&show=schema&wt=javabin: org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:45787/solr/lukeDistribTests_shard1_replica_n2/admin/luke: : org.apache.solr.common.SolrException: missing doc param for doc style, retry=0 maxRetries=5 commError=false errorCode=400 
+2037310 INFO  (TEST-LukeHandlerCloudTest.testDistributedShardError-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDistributedShardError
+2037314 INFO  (TEST-LukeHandlerCloudTest.testInconsistentIndexFlagsAcrossShards-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testInconsistentIndexFlagsAcrossShards
+2037315 INFO  (qtp2064994048-38315-null-25887) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25887] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=23f62169-d931-4251-a10a-761bdd711929
+2037317 INFO  (qtp2064994048-38315-null-25887) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25887] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={async=23f62169-d931-4251-a10a-761bdd711929&collection.configName=managed&name=lukeInconsistentFlags&nrtReplicas=1&action=CREATE&numShards=2&wt=javabin} status=0 QTime=2
+2037319 INFO  (qtp2064994048-38316-null-25888) [n:127.0.0.1:45787_solr t:null-25888] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=23f62169-d931-4251-a10a-761bdd711929&action=REQUESTSTATUS&wt=javabin} status=0 QTime=1
+2037320 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-2-processing-127.0.0.1:45787_solr null-25887 lukeInconsistentFlags) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25889] o.a.s.c.a.c.CreateCollectionCmd Create collection lukeInconsistentFlags
+2037320 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-2-processing-127.0.0.1:45787_solr null-25887 lukeInconsistentFlags) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25889] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2037325 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-2-processing-127.0.0.1:45787_solr null-25887 lukeInconsistentFlags) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25889] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"lukeInconsistentFlags_shard2_replica_n1",
+  "node_name":"127.0.0.1:39359_solr",
+  "base_url":"http://127.0.0.1:39359/solr",
+  "collection":"lukeInconsistentFlags",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2037326 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-2-processing-127.0.0.1:45787_solr null-25887 lukeInconsistentFlags) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25889] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"lukeInconsistentFlags_shard1_replica_n2",
+  "node_name":"127.0.0.1:45787_solr",
+  "base_url":"http://127.0.0.1:45787/solr",
+  "collection":"lukeInconsistentFlags",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2037329 INFO  (qtp1542482555-38301-null-25889) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={async=23f62169-d931-4251-a10a-761bdd7119295851190928126&coreNodeName=core_node3&collection.configName=managed&newCollection=true&name=lukeInconsistentFlags_shard2_replica_n1&action=CREATE&numShards=2&collection=lukeInconsistentFlags&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=0
+2037329 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@298de27c"
+2037329 INFO  (qtp2064994048-38311-null-25889) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={async=23f62169-d931-4251-a10a-761bdd7119295851191207530&coreNodeName=core_node4&collection.configName=managed&newCollection=true&name=lukeInconsistentFlags_shard1_replica_n2&action=CREATE&numShards=2&collection=lukeInconsistentFlags&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=0
+2037330 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@2ffbf3a1"
+2037330 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-2-processing-127.0.0.1:45787_solr null-25887 lukeInconsistentFlags) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25889] o.a.s.c.a.c.CollectionHandlingUtils I am Waiting for: 127.0.0.1:39359_solr/lukeInconsistentFlags_shard2_replica_n1/23f62169-d931-4251-a10a-761bdd7119295851190928126
+2037330 INFO  (qtp1542482555-38302-null-25889) [n:127.0.0.1:39359_solr t:null-25889] o.a.s.h.a.CoreAdminOperation Checking request status for : 23f62169-d931-4251-a10a-761bdd7119295851190928126
+2037331 INFO  (qtp1542482555-38302-null-25889) [n:127.0.0.1:39359_solr t:null-25889] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=23f62169-d931-4251-a10a-761bdd7119295851190928126&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2037355 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2037355 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.CoreContainer Creating SolrCore 'lukeInconsistentFlags_shard2_replica_n1' using configuration from configset managed
+2037356 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node1/lukeInconsistentFlags_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node1/lukeInconsistentFlags_shard2_replica_n1/data/]
+2037364 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2037364 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.CoreContainer Creating SolrCore 'lukeInconsistentFlags_shard1_replica_n2' using configuration from configset managed
+2037364 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node2/lukeInconsistentFlags_shard1_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node2/lukeInconsistentFlags_shard1_replica_n2/data/]
+2037456 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2037456 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2037456 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2037464 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2037464 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2037464 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2037490 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/managed
+2037490 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/managed
+2037491 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/managed/managed-schema.xml
+2037491 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+2037491 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2037492 INFO  (searcherExecutor-24609-thread-1-processing-lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 core_node3 create 127.0.0.1:39359_solr lukeInconsistentFlags shard2) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2037494 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.ZkShardTerms Successful update of terms at /collections/lukeInconsistentFlags/terms/shard2 to Terms{values={core_node3=0}, version=0} for registerTerm
+2037494 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/lukeInconsistentFlags/leaders/shard2
+2037499 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/managed
+2037500 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/managed
+2037500 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/managed/managed-schema.xml
+2037500 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2037500 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2037500 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1/
+2037500 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2037501 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+2037501 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.SyncStrategy http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1/ has no replicas
+2037501 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2037501 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/lukeInconsistentFlags/leaders/shard2/leader after winning as /collections/lukeInconsistentFlags/leader_elect/shard2/election/72057977305432071-core_node3-n_0000000000
+2037502 INFO  (searcherExecutor-24611-thread-1-processing-lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 core_node4 create 127.0.0.1:45787_solr lukeInconsistentFlags shard1) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2037504 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1/ shard2
+2037504 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.ZkShardTerms Successful update of terms at /collections/lukeInconsistentFlags/terms/shard1 to Terms{values={core_node4=0}, version=0} for registerTerm
+2037504 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/lukeInconsistentFlags/leaders/shard1
+2037505 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-2-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25889 23f62169-d931-4251-a10a-761bdd7119295851190928126 create) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25889] o.a.s.c.ZkController I am the leader, no recovery necessary
+2037509 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2037509 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2037509 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:45787/solr/lukeInconsistentFlags_shard1_replica_n2/
+2037510 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2037510 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.SyncStrategy http://127.0.0.1:45787/solr/lukeInconsistentFlags_shard1_replica_n2/ has no replicas
+2037510 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/lukeInconsistentFlags/leaders/shard1/leader after winning as /collections/lukeInconsistentFlags/leader_elect/shard1/election/72057977305432072-core_node4-n_0000000000
+2037512 INFO  (zkCallback-24565-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/lukeInconsistentFlags/state.json zxid: -1] for collection [lukeInconsistentFlags] has occurred - updating... (live nodes size: [2])
+2037512 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:45787/solr/lukeInconsistentFlags_shard1_replica_n2/ shard1
+2037513 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-2-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25889 23f62169-d931-4251-a10a-761bdd7119295851191207530 create) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25889] o.a.s.c.ZkController I am the leader, no recovery necessary
+2037514 INFO  (zkCallback-24565-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/lukeInconsistentFlags/state.json zxid: -1] for collection [lukeInconsistentFlags] has occurred - updating... (live nodes size: [2])
+2038321 INFO  (qtp2064994048-38312-null-25890) [n:127.0.0.1:45787_solr t:null-25890] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=23f62169-d931-4251-a10a-761bdd711929&action=REQUESTSTATUS&wt=javabin} status=0 QTime=1
+2038332 INFO  (qtp1542482555-38298-null-25889) [n:127.0.0.1:39359_solr t:null-25889] o.a.s.h.a.CoreAdminOperation Checking request status for : 23f62169-d931-4251-a10a-761bdd7119295851190928126
+2038332 INFO  (qtp1542482555-38298-null-25889) [n:127.0.0.1:39359_solr t:null-25889] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=23f62169-d931-4251-a10a-761bdd7119295851190928126&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2038332 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-2-processing-127.0.0.1:45787_solr null-25887 lukeInconsistentFlags) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25889] o.a.s.c.a.c.CollectionHandlingUtils I am Waiting for: 127.0.0.1:45787_solr/lukeInconsistentFlags_shard1_replica_n2/23f62169-d931-4251-a10a-761bdd7119295851191207530
+2038333 INFO  (qtp2064994048-38313-null-25889) [n:127.0.0.1:45787_solr t:null-25889] o.a.s.h.a.CoreAdminOperation Checking request status for : 23f62169-d931-4251-a10a-761bdd7119295851191207530
+2038333 INFO  (qtp2064994048-38313-null-25889) [n:127.0.0.1:45787_solr t:null-25889] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=23f62169-d931-4251-a10a-761bdd7119295851191207530&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2039324 INFO  (qtp2064994048-38314-null-25891) [n:127.0.0.1:45787_solr t:null-25891] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=23f62169-d931-4251-a10a-761bdd711929&action=REQUESTSTATUS&wt=javabin} status=0 QTime=1
+2039326 INFO  (qtp2064994048-38315-null-25892) [n:127.0.0.1:45787_solr t:null-25892] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=23f62169-d931-4251-a10a-761bdd711929&action=DELETESTATUS&wt=javabin} status=0 QTime=0
+2039326 INFO  (TEST-LukeHandlerCloudTest.testInconsistentIndexFlagsAcrossShards-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: lukeInconsistentFlags
+2039329 INFO  (qtp1542482555-38299-null-25893) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25893] o.a.s.s.SchemaManager managed schema loaded . version : 0 
+2039330 INFO  (qtp1542482555-38299-null-25893) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25893] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2039331 INFO  (zkCallback-24568-thread-1) [] o.a.s.s.ZkIndexSchemaReader A schema change: WatchedEvent state:SyncConnected type:NodeDataChanged path:/configs/managed/managed-schema.xml zxid: -1, has occurred - updating schema from ZooKeeper ...
+2039331 INFO  (zkCallback-24565-thread-1) [] o.a.s.s.ZkIndexSchemaReader A schema change: WatchedEvent state:SyncConnected type:NodeDataChanged path:/configs/managed/managed-schema.xml zxid: -1, has occurred - updating schema from ZooKeeper ...
+2039331 INFO  (qtp1542482555-38299-null-25893) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25893] o.a.s.s.ManagedIndexSchema Persisted managed schema version 1  at /configs/managed/managed-schema.xml
+2039331 INFO  (qtp1542482555-38299-null-25893) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25893] o.a.s.s.ManagedIndexSchema Waiting up to 599 secs for 1 replicas to apply schema update version 1 for collection lukeInconsistentFlags
+2039331 INFO  (zkCallback-24568-thread-1) [] o.a.s.s.ZkIndexSchemaReader Retrieved schema version 1 from Zookeeper
+2039332 INFO  (zkCallback-24565-thread-1) [] o.a.s.s.ZkIndexSchemaReader Retrieved schema version 1 from Zookeeper
+2039333 INFO  (zkCallback-24568-thread-1) [] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2039333 INFO  (zkCallback-24565-thread-1) [] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2039333 INFO  (zkCallback-24568-thread-1) [] o.a.s.s.ZkIndexSchemaReader Finished refreshing schema in 1 ms
+2039333 INFO  (zkCallback-24565-thread-1) [] o.a.s.s.ZkIndexSchemaReader Finished refreshing schema in 1 ms
+2039333 INFO  (qtp2064994048-38312-null-25893) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25893] o.a.s.c.S.Request path=/schema/zkversion params={refreshIfBelowVersion=1&wt=javabin} status=0 QTime=0
+2039333 INFO  (qtp1542482555-38299-null-25893) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25893] o.a.s.s.ManagedIndexSchema Took 2.0ms for 1 replicas to apply schema update version 1 for collection lukeInconsistentFlags
+2039333 INFO  (qtp1542482555-38299-null-25893) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25893] o.a.s.c.S.Request path=/schema params={_stateVer_=lukeInconsistentFlags:7&wt=javabin} status=0 QTime=6
+2039361 INFO  (qtp1542482555-38300-null-25894) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25894] o.a.s.c.ZkShardTerms Successful update of terms at /collections/lukeInconsistentFlags/terms/shard2 to Terms{values={core_node3=1}, version=1} for ensureHighestTermsAreNotZero
+2039362 INFO  (qtp1542482555-38300-null-25894) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25894] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeInconsistentFlags:7&wt=javabin}{add=[target (1884973309376856064)]} 0 27
+2039364 INFO  (qtp1542482555-38303-null-25896) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25896] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeInconsistentFlags:7&wt=javabin}{add=[seed_3 (1884973309406216192), seed_6 (1884973309406216193), seed_7 (1884973309406216194), seed_8 (1884973309406216195), seed_9 (1884973309406216196), seed_12 (1884973309406216197), seed_13 (1884973309406216198), seed_16 (1884973309406216199), seed_18 (1884973309406216200), seed_19 (1884973309406216201)]} 0 1
+2039388 INFO  (qtp2064994048-38313-null-25895) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25895] o.a.s.c.ZkShardTerms Successful update of terms at /collections/lukeInconsistentFlags/terms/shard1 to Terms{values={core_node4=1}, version=1} for ensureHighestTermsAreNotZero
+2039388 INFO  (qtp2064994048-38313-null-25895) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25895] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeInconsistentFlags:7&wt=javabin}{add=[seed_0 (1884973309406216192), seed_1 (1884973309431382016), seed_2 (1884973309431382017), seed_4 (1884973309431382018), seed_5 (1884973309431382019), seed_10 (1884973309432430592), seed_11 (1884973309432430593), seed_14 (1884973309432430594), seed_15 (1884973309432430595), seed_17 (1884973309432430596)]} 0 25
+2039389 WARN  (TEST-LukeHandlerCloudTest.testInconsistentIndexFlagsAcrossShards-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'lukeInconsistentFlags', broadcasting to all shards.
+2039699 INFO  (searcherExecutor-24609-thread-1-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25897 lukeInconsistentFlags shard2 core_node3) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25897] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2039700 INFO  (searcherExecutor-24611-thread-1-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25897 lukeInconsistentFlags shard1 core_node4) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25897] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2039704 INFO  (qtp2064994048-38314-null-25897) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25897] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 313
+2039705 INFO  (qtp1542482555-38301-null-25897) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25897] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeInconsistentFlags:7&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 315
+2039709 INFO  (qtp2064994048-38311-null-25898) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25898] o.a.s.c.S.Request path=/select params={q=id:target&distrib=false&wt=javabin} hits=0 status=0 QTime=0
+2039712 INFO  (qtp1542482555-38299-null-25899) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25899] o.a.s.c.S.Request path=/select params={q=id:target&distrib=false&wt=javabin} hits=1 status=0 QTime=0
+2039713 INFO  (qtp2064994048-38312-null-25900) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25900] o.a.s.c.S.Request path=/select params={q=*:*&distrib=false&rows=1&wt=javabin} hits=10 status=0 QTime=0
+2039720 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.s.SchemaManager managed schema loaded . version : 1 
+2039721 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2039723 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.c.ZkController Persisted config data to node /configs/managed/managed-schema.xml 
+2039723 INFO  (zkCallback-24568-thread-1) [] o.a.s.s.ZkIndexSchemaReader A schema change: WatchedEvent state:SyncConnected type:NodeDataChanged path:/configs/managed/managed-schema.xml zxid: -1, has occurred - updating schema from ZooKeeper ...
+2039723 INFO  (zkCallback-24565-thread-1) [] o.a.s.s.ZkIndexSchemaReader A schema change: WatchedEvent state:SyncConnected type:NodeDataChanged path:/configs/managed/managed-schema.xml zxid: -1, has occurred - updating schema from ZooKeeper ...
+2039723 INFO  (zkCallback-24565-thread-1) [] o.a.s.s.ZkIndexSchemaReader Retrieved schema version 2 from Zookeeper
+2039724 INFO  (coreZkRegister-24547-thread-1) [] o.a.s.c.SolrCore config update listener called for core lukeInconsistentFlags_shard1_replica_n2
+2039725 INFO  (coreZkRegister-24540-thread-1) [] o.a.s.c.SolrCore config update listener called for core lukeInconsistentFlags_shard2_replica_n1
+2039725 INFO  (zkCallback-24565-thread-1) [] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2039725 INFO  (zkCallback-24565-thread-1) [] o.a.s.s.ZkIndexSchemaReader Finished refreshing schema in 1 ms
+2039725 INFO  (coreZkRegister-24547-thread-1) [n:127.0.0.1:45787_solr] o.a.s.c.SolrCore core reload lukeInconsistentFlags_shard1_replica_n2
+2039725 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.SolrCore core reload lukeInconsistentFlags_shard2_replica_n1
+2039725 INFO  (coreZkRegister-24547-thread-1) [n:127.0.0.1:45787_solr] o.a.s.c.SolrCore Another reload is in progress. Not doing anything.
+2039730 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2039730 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.c.CoreContainer Reloading SolrCore 'lukeInconsistentFlags_shard1_replica_n2' using configuration from configset managed
+2039730 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node2/lukeInconsistentFlags_shard1_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node2/lukeInconsistentFlags_shard1_replica_n2/data/]
+2039731 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2039731 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.CoreContainer Reloading SolrCore 'lukeInconsistentFlags_shard2_replica_n1' using configuration from configset managed
+2039732 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node1/lukeInconsistentFlags_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node1/lukeInconsistentFlags_shard2_replica_n1/data/]
+2039741 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2039741 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2039742 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2039742 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2039742 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/managed
+2039742 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/managed
+2039742 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/managed
+2039743 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/managed
+2039743 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/managed/managed-schema.xml
+2039743 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/managed/managed-schema.xml
+2039743 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.s.ZkIndexSchemaReader Current schema version 2 is already the latest
+2039743 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2039743 INFO  (searcherExecutor-24624-thread-1-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25901 lukeInconsistentFlags shard1 core_node4) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2039744 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.s.ZkIndexSchemaReader Current schema version 2 is already the latest
+2039744 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2039744 INFO  (searcherExecutor-24626-thread-1-processing-127.0.0.1:39359_solr) [n:127.0.0.1:39359_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2039771 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+2039775 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+2039796 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr t:null-25901] o.a.s.s.ManagedIndexSchema Waiting up to 599 secs for 1 replicas to apply schema update version 2 for collection lukeInconsistentFlags
+2039796 INFO  (searcherExecutor-24624-thread-1-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25901 lukeInconsistentFlags shard1 core_node4) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25901] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2039796 INFO  (zkCallback-24568-thread-1) [] o.a.s.s.ZkIndexSchemaReader Retrieved schema version 2 from Zookeeper
+2039797 INFO  (zkCallback-24568-thread-1) [] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2039797 INFO  (zkCallback-24568-thread-1) [] o.a.s.s.ZkIndexSchemaReader Finished refreshing schema in 1 ms
+2039797 INFO  (qtp1542482555-38301-null-25901) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25901] o.a.s.c.S.Request path=/schema/zkversion params={refreshIfBelowVersion=2&wt=javabin} status=0 QTime=0
+2039798 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr t:null-25901] o.a.s.s.ManagedIndexSchema Took 2.0ms for 1 replicas to apply schema update version 2 for collection lukeInconsistentFlags
+2039798 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr t:null-25901] o.a.s.c.S.Request path=/schema params={_stateVer_=lukeInconsistentFlags:7&wt=javabin} status=0 QTime=79
+2039798 INFO  (qtp2064994048-38313-null-25901) [n:127.0.0.1:45787_solr t:null-25901] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@60011215 lukeInconsistentFlags_shard1_replica_n2
+2039799 INFO  (qtp2064994048-38314-null-25902) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25902] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for RELOAD asyncId=null
+2039800 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-3-processing-127.0.0.1:45787_solr null-25902 lukeInconsistentFlags) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25903] o.a.s.c.a.c.CollectionHandlingUtils Executing Collection Cmd=action=RELOAD, asyncId=null
+2039800 INFO  (coreZkRegister-24540-thread-1) [n:127.0.0.1:39359_solr] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@66771306 lukeInconsistentFlags_shard2_replica_n1
+2039800 INFO  (searcherExecutor-24626-thread-1-processing-127.0.0.1:39359_solr) [n:127.0.0.1:39359_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2039806 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2039806 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.c.CoreContainer Reloading SolrCore 'lukeInconsistentFlags_shard2_replica_n1' using configuration from configset managed
+2039806 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2039806 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.c.CoreContainer Reloading SolrCore 'lukeInconsistentFlags_shard1_replica_n2' using configuration from configset managed
+2039807 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node1/lukeInconsistentFlags_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node1/lukeInconsistentFlags_shard2_replica_n1/data/]
+2039807 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node2/lukeInconsistentFlags_shard1_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.LukeHandlerCloudTest_9C9BD6666393E856-001/tempDir-001/node2/lukeInconsistentFlags_shard1_replica_n2/data/]
+2039814 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2039814 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2039814 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2039814 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2039815 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/managed
+2039815 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/managed
+2039815 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/managed
+2039815 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/managed
+2039815 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/managed/managed-schema.xml
+2039815 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/managed/managed-schema.xml
+2039816 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.s.ZkIndexSchemaReader Current schema version 2 is already the latest
+2039816 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.s.ZkIndexSchemaReader Current schema version 2 is already the latest
+2039816 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2039816 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2039816 INFO  (searcherExecutor-24635-thread-1-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2039816 INFO  (searcherExecutor-24637-thread-1-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2039843 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+2039847 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+2039869 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@98976a8 lukeInconsistentFlags_shard2_replica_n1
+2039870 INFO  (searcherExecutor-24635-thread-1-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25903) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25903] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2039870 INFO  (qtp1542482555-38302-null-25903) [n:127.0.0.1:39359_solr t:null-25903] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=lukeInconsistentFlags_shard2_replica_n1&action=RELOAD&wt=javabin} status=0 QTime=69
+2039896 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5c0cfd9 lukeInconsistentFlags_shard1_replica_n2
+2039896 INFO  (searcherExecutor-24637-thread-1-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25903) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25903] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2039897 INFO  (qtp2064994048-38315-null-25903) [n:127.0.0.1:45787_solr t:null-25903] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=lukeInconsistentFlags_shard1_replica_n2&action=RELOAD&wt=javabin} status=0 QTime=96
+2039898 INFO  (qtp2064994048-38314-null-25902) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25902] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=lukeInconsistentFlags&action=RELOAD&wt=javabin} status=0 QTime=98
+2039925 INFO  (qtp2064994048-38316-null-25904) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25904] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeInconsistentFlags:7&wt=javabin}{add=[seed_0 (1884973309968252928)]} 0 26
+2039925 WARN  (TEST-LukeHandlerCloudTest.testInconsistentIndexFlagsAcrossShards-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'lukeInconsistentFlags', broadcasting to all shards.
+2040276 INFO  (searcherExecutor-24637-thread-1-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25905 lukeInconsistentFlags shard1 core_node4) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25905] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2040280 INFO  (qtp2064994048-38311-null-25905) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25905] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 353
+2040280 INFO  (qtp1542482555-38298-null-25905) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25905] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=lukeInconsistentFlags:7&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 354
+2040283 INFO  (qtp1542482555-38299-null-25906) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25906] o.a.s.c.S.Request path=/admin/luke params={distrib=false&omitHeader=false&shards.purpose=0&fl=test_flag_s&numTerms=0&isShard=true&wt=javabin} status=0 QTime=0
+2040284 INFO  (qtp2064994048-38313-null-25906) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25906] o.a.s.c.S.Request path=/admin/luke params={distrib=false&omitHeader=false&shards.purpose=0&fl=test_flag_s&numTerms=0&isShard=true&wt=javabin} status=0 QTime=1
+2040289 ERROR (qtp2064994048-38312-null-25906) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25906] o.a.s.h.a.LukeRequestHandler FIELD CONFIGURATION MISMATCH! Field 'test_flag_s' has inconsistent 'index' across shards: 'ITS-------OF------' (from http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1) vs '(unstored field)' (from http://127.0.0.1:45787/solr/lukeInconsistentFlags_shard1_replica_n2). Use distrib=false to query individual shards and compare field configurations.
+2040289 ERROR (qtp2064994048-38312-null-25906) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25906] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: FIELD CONFIGURATION MISMATCH! Field 'test_flag_s' has inconsistent 'index' across shards: 'ITS-------OF------' (from http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1) vs '(unstored field)' (from http://127.0.0.1:45787/solr/lukeInconsistentFlags_shard1_replica_n2). Use distrib=false to query individual shards and compare field configurations.
+	at org.apache.solr.handler.admin.LukeRequestHandler.validateFieldAttr(LukeRequestHandler.java:647)
+	at org.apache.solr.handler.admin.LukeRequestHandler.aggregateShardField(LukeRequestHandler.java:580)
+	at org.apache.solr.handler.admin.LukeRequestHandler.processShardFields(LukeRequestHandler.java:524)
+	at org.apache.solr.handler.admin.LukeRequestHandler.aggregateDistributedResponses(LukeRequestHandler.java:445)
+	at org.apache.solr.handler.admin.LukeRequestHandler.handleDistributed(LukeRequestHandler.java:389)
+	at org.apache.solr.handler.admin.LukeRequestHandler.handleRequestBody(LukeRequestHandler.java:187)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2040289 INFO  (qtp2064994048-38312-null-25906) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25906] o.a.s.c.S.Request path=/admin/luke params={fl=test_flag_s&numTerms=0&wt=javabin} status=500 QTime=7
+2040289 ERROR (qtp2064994048-38312-null-25906) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25906] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: FIELD CONFIGURATION MISMATCH! Field 'test_flag_s' has inconsistent 'index' across shards: 'ITS-------OF------' (from http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1) vs '(unstored field)' (from http://127.0.0.1:45787/solr/lukeInconsistentFlags_shard1_replica_n2). Use distrib=false to query individual shards and compare field configurations.
+	at org.apache.solr.handler.admin.LukeRequestHandler.validateFieldAttr(LukeRequestHandler.java:647)
+	at org.apache.solr.handler.admin.LukeRequestHandler.aggregateShardField(LukeRequestHandler.java:580)
+	at org.apache.solr.handler.admin.LukeRequestHandler.processShardFields(LukeRequestHandler.java:524)
+	at org.apache.solr.handler.admin.LukeRequestHandler.aggregateDistributedResponses(LukeRequestHandler.java:445)
+	at org.apache.solr.handler.admin.LukeRequestHandler.handleDistributed(LukeRequestHandler.java:389)
+	at org.apache.solr.handler.admin.LukeRequestHandler.handleRequestBody(LukeRequestHandler.java:187)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2040292 INFO  (qtp1542482555-38303-null-25907) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25907] o.a.s.c.S.Request path=/admin/luke params={distrib=false&omitHeader=false&shards.purpose=0&fl=test_flag_s&numTerms=0&isShard=true&wt=javabin} status=0 QTime=0
+2040292 INFO  (qtp2064994048-38315-null-25907) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags s:shard1 r:core_node4 x:lukeInconsistentFlags_shard1_replica_n2 t:null-25907] o.a.s.c.S.Request path=/admin/luke params={distrib=false&omitHeader=false&shards.purpose=0&fl=test_flag_s&numTerms=0&isShard=true&wt=javabin} status=0 QTime=0
+2040292 ERROR (qtp1542482555-38300-null-25907) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25907] o.a.s.h.a.LukeRequestHandler FIELD CONFIGURATION MISMATCH! Field 'test_flag_s' has inconsistent 'index' across shards: 'ITS-------OF------' (from http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1) vs '(unstored field)' (from http://127.0.0.1:45787/solr/lukeInconsistentFlags_shard1_replica_n2). Use distrib=false to query individual shards and compare field configurations.
+2040292 ERROR (qtp1542482555-38300-null-25907) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25907] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: FIELD CONFIGURATION MISMATCH! Field 'test_flag_s' has inconsistent 'index' across shards: 'ITS-------OF------' (from http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1) vs '(unstored field)' (from http://127.0.0.1:45787/solr/lukeInconsistentFlags_shard1_replica_n2). Use distrib=false to query individual shards and compare field configurations.
+	at org.apache.solr.handler.admin.LukeRequestHandler.validateFieldAttr(LukeRequestHandler.java:647)
+	at org.apache.solr.handler.admin.LukeRequestHandler.aggregateShardField(LukeRequestHandler.java:580)
+	at org.apache.solr.handler.admin.LukeRequestHandler.processShardFields(LukeRequestHandler.java:524)
+	at org.apache.solr.handler.admin.LukeRequestHandler.aggregateDistributedResponses(LukeRequestHandler.java:445)
+	at org.apache.solr.handler.admin.LukeRequestHandler.handleDistributed(LukeRequestHandler.java:389)
+	at org.apache.solr.handler.admin.LukeRequestHandler.handleRequestBody(LukeRequestHandler.java:187)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2040293 INFO  (qtp1542482555-38300-null-25907) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25907] o.a.s.c.S.Request path=/admin/luke params={fl=test_flag_s&numTerms=0&wt=javabin} status=500 QTime=1
+2040293 ERROR (qtp1542482555-38300-null-25907) [n:127.0.0.1:39359_solr c:lukeInconsistentFlags s:shard2 r:core_node3 x:lukeInconsistentFlags_shard2_replica_n1 t:null-25907] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: FIELD CONFIGURATION MISMATCH! Field 'test_flag_s' has inconsistent 'index' across shards: 'ITS-------OF------' (from http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1) vs '(unstored field)' (from http://127.0.0.1:45787/solr/lukeInconsistentFlags_shard1_replica_n2). Use distrib=false to query individual shards and compare field configurations.
+	at org.apache.solr.handler.admin.LukeRequestHandler.validateFieldAttr(LukeRequestHandler.java:647)
+	at org.apache.solr.handler.admin.LukeRequestHandler.aggregateShardField(LukeRequestHandler.java:580)
+	at org.apache.solr.handler.admin.LukeRequestHandler.processShardFields(LukeRequestHandler.java:524)
+	at org.apache.solr.handler.admin.LukeRequestHandler.aggregateDistributedResponses(LukeRequestHandler.java:445)
+	at org.apache.solr.handler.admin.LukeRequestHandler.handleDistributed(LukeRequestHandler.java:389)
+	at org.apache.solr.handler.admin.LukeRequestHandler.handleRequestBody(LukeRequestHandler.java:187)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2040293 INFO  (TEST-LukeHandlerCloudTest.testInconsistentIndexFlagsAcrossShards-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient request was not communication error it seems
+2040293 INFO  (TEST-LukeHandlerCloudTest.testInconsistentIndexFlagsAcrossShards-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [lukeInconsistentFlags] failed due to (500) org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1/admin/luke?numTerms=0&fl=test_flag_s&wt=javabin: org.apache.solr.common.SolrException: FIELD CONFIGURATION MISMATCH! Field 'test_flag_s' has inconsistent 'index' across shards: 'ITS-------OF------' (from http://127.0.0.1:39359/solr/lukeInconsistentFlags_shard2_replica_n1) vs '(unstored field)' (from http://127.0.0.1:45787/solr/lukeInconsistentFlags_shard1_replica_n2). Use distrib=false to query individual shards and compare field configurations., retry=0 maxRetries=5 commError=false errorCode=500 
+2040294 INFO  (qtp2064994048-38314-null-25908) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25908] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETE asyncId=fe48e4c1-f8af-4a72-80d0-988fcb021ff7
+2040296 INFO  (qtp2064994048-38314-null-25908) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25908] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={async=fe48e4c1-f8af-4a72-80d0-988fcb021ff7&name=lukeInconsistentFlags&action=DELETE&wt=javabin} status=0 QTime=1
+2040297 INFO  (qtp2064994048-38316-null-25909) [n:127.0.0.1:45787_solr t:null-25909] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=fe48e4c1-f8af-4a72-80d0-988fcb021ff7&action=REQUESTSTATUS&wt=javabin} status=0 QTime=1
+2040298 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-4-processing-127.0.0.1:45787_solr null-25908 lukeInconsistentFlags) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25910] o.a.s.c.a.c.CollectionHandlingUtils Executing Collection Cmd=action=UNLOAD&deleteInstanceDir=true&deleteDataDir=true, asyncId=fe48e4c1-f8af-4a72-80d0-988fcb021ff7
+2040299 INFO  (qtp2064994048-38311-null-25910) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25910] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&async=fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160673173&core=lukeInconsistentFlags_shard1_replica_n2&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=0
+2040299 INFO  (qtp1542482555-38301-null-25910) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25910] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&async=fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160948090&core=lukeInconsistentFlags_shard2_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=0
+2040299 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-4-processing-127.0.0.1:45787_solr null-25908 lukeInconsistentFlags) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25910] o.a.s.c.a.c.CollectionHandlingUtils I am Waiting for: 127.0.0.1:45787_solr/lukeInconsistentFlags_shard1_replica_n2/fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160673173
+2040300 INFO  (qtp2064994048-38313-null-25910) [n:127.0.0.1:45787_solr t:null-25910] o.a.s.h.a.CoreAdminOperation Checking request status for : fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160673173
+2040300 INFO  (qtp2064994048-38313-null-25910) [n:127.0.0.1:45787_solr t:null-25910] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160673173&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2040303 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-3-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25910 fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160673173 unload) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25910] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@379c597e lukeInconsistentFlags_shard1_replica_n2
+2040303 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-3-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25910 fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160948090 unload) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25910] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@4a97e22d lukeInconsistentFlags_shard2_replica_n1
+2040303 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-3-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25910 fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160673173 unload) [n:127.0.0.1:45787_solr x:lukeInconsistentFlags_shard1_replica_n2 t:null-25910] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2040303 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-3-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25910 fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160948090 unload) [n:127.0.0.1:39359_solr x:lukeInconsistentFlags_shard2_replica_n1 t:null-25910] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2040472 INFO  (parallelCoreAdminAPIBaseExecutor-24581-thread-3-processing-127.0.0.1:39359_solr lukeInconsistentFlags_shard2_replica_n1 null-25910 fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160948090 unload) [n:127.0.0.1:39359_solr t:null-25910] o.a.s.c.ZkShardTerms Successful update of terms at /collections/lukeInconsistentFlags/terms/shard2 to Terms{values={}, version=2} for removeTerm
+2040473 INFO  (zkCallback-24568-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/lukeInconsistentFlags/state.json zxid: -1] for collection [lukeInconsistentFlags] has occurred - updating... (live nodes size: [2])
+2040473 INFO  (zkCallback-24565-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/lukeInconsistentFlags/state.json zxid: -1] for collection [lukeInconsistentFlags] has occurred - updating... (live nodes size: [2])
+2040571 INFO  (parallelCoreAdminAPIBaseExecutor-24584-thread-3-processing-127.0.0.1:45787_solr lukeInconsistentFlags_shard1_replica_n2 null-25910 fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160673173 unload) [n:127.0.0.1:45787_solr t:null-25910] o.a.s.c.ZkShardTerms Successful update of terms at /collections/lukeInconsistentFlags/terms/shard1 to Terms{values={}, version=2} for removeTerm
+2041300 INFO  (qtp2064994048-38312-null-25911) [n:127.0.0.1:45787_solr t:null-25911] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=fe48e4c1-f8af-4a72-80d0-988fcb021ff7&action=REQUESTSTATUS&wt=javabin} status=0 QTime=1
+2041301 INFO  (qtp2064994048-38315-null-25910) [n:127.0.0.1:45787_solr t:null-25910] o.a.s.h.a.CoreAdminOperation Checking request status for : fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160673173
+2041301 INFO  (qtp2064994048-38315-null-25910) [n:127.0.0.1:45787_solr t:null-25910] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160673173&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2041301 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-4-processing-127.0.0.1:45787_solr null-25908 lukeInconsistentFlags) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25910] o.a.s.c.a.c.CollectionHandlingUtils I am Waiting for: 127.0.0.1:39359_solr/lukeInconsistentFlags_shard2_replica_n1/fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160948090
+2041302 INFO  (qtp1542482555-38302-null-25910) [n:127.0.0.1:39359_solr t:null-25910] o.a.s.h.a.CoreAdminOperation Checking request status for : fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160948090
+2041302 INFO  (qtp1542482555-38302-null-25910) [n:127.0.0.1:39359_solr t:null-25910] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=fe48e4c1-f8af-4a72-80d0-988fcb021ff75854160948090&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+2041304 INFO  (DistributedCollectionApiCommandExecutor-24575-thread-4-processing-127.0.0.1:45787_solr null-25908 lukeInconsistentFlags) [n:127.0.0.1:45787_solr c:lukeInconsistentFlags t:null-25910] o.a.s.c.c.ZkStateReader /collections/lukeInconsistentFlags/state.json is deleted, stop watching children
+2042303 INFO  (qtp2064994048-38314-null-25912) [n:127.0.0.1:45787_solr t:null-25912] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=fe48e4c1-f8af-4a72-80d0-988fcb021ff7&action=REQUESTSTATUS&wt=javabin} status=0 QTime=1
+2042304 INFO  (qtp2064994048-38316-null-25913) [n:127.0.0.1:45787_solr t:null-25913] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={requestid=fe48e4c1-f8af-4a72-80d0-988fcb021ff7&action=DELETESTATUS&wt=javabin} status=0 QTime=0
+2042305 INFO  (TEST-LukeHandlerCloudTest.testInconsistentIndexFlagsAcrossShards-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testInconsistentIndexFlagsAcrossShards
+2042309 INFO  (TEST-LukeHandlerCloudTest.testDistributedDocIdRejected-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDistributedDocIdRejected
+2042310 ERROR (qtp2064994048-38311-null-25914) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25914] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: docId parameter is not supported in distributed mode. Use the id parameter to look up documents by their Solr unique key.
+	at org.apache.solr.handler.admin.LukeRequestHandler.handleDistributed(LukeRequestHandler.java:345)
+	at org.apache.solr.handler.admin.LukeRequestHandler.handleRequestBody(LukeRequestHandler.java:187)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2042311 INFO  (qtp2064994048-38311-null-25914) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2 t:null-25914] o.a.s.c.S.Request path=/admin/luke params={docId=0&numTerms=0&wt=javabin} status=400 QTime=0
+2042311 INFO  (TEST-LukeHandlerCloudTest.testDistributedDocIdRejected-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient request was not communication error it seems
+2042311 INFO  (TEST-LukeHandlerCloudTest.testDistributedDocIdRejected-seed#[9C9BD6666393E856]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [lukeDistribTests] failed due to (400) org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:45787/solr/lukeDistribTests_shard1_replica_n2/admin/luke?numTerms=0&docId=0&wt=javabin: org.apache.solr.common.SolrException: docId parameter is not supported in distributed mode. Use the id parameter to look up documents by their Solr unique key., retry=0 maxRetries=5 commError=false errorCode=400 
+2042311 INFO  (TEST-LukeHandlerCloudTest.testDistributedDocIdRejected-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDistributedDocIdRejected
+2042311 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2042414 INFO  (jetty-closer-24645-thread-1) [] o.e.j.s.Server Stopped oejs.Server@2d2d49da{STOPPING}[12.1.14,sto=0]
+2042414 INFO  (jetty-closer-24645-thread-2) [] o.e.j.s.Server Stopped oejs.Server@460549f{STOPPING}[12.1.14,sto=0]
+2042414 INFO  (jetty-closer-24645-thread-2) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@1f06e80b{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2042414 INFO  (jetty-closer-24645-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@f82a00c{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2042414 INFO  (jetty-closer-24645-thread-2) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=2002034494
+2042414 INFO  (jetty-closer-24645-thread-2) [n:127.0.0.1:39359_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:39359_solr
+2042414 INFO  (jetty-closer-24645-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=291558205
+2042414 INFO  (jetty-closer-24645-thread-1) [n:127.0.0.1:45787_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:45787_solr
+2042415 INFO  (zkCallback-24568-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+2042415 INFO  (zkCallback-24565-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+2042416 INFO  (jetty-closer-24645-thread-2) [n:127.0.0.1:39359_solr] o.a.s.c.ZkController Publish this node as DOWN...
+2042416 INFO  (jetty-closer-24645-thread-2) [n:127.0.0.1:39359_solr] o.a.s.c.ZkController Publish node=127.0.0.1:39359_solr as DOWN
+2042416 INFO  (jetty-closer-24645-thread-1) [n:127.0.0.1:45787_solr] o.a.s.c.ZkController Publish this node as DOWN...
+2042416 INFO  (jetty-closer-24645-thread-1) [n:127.0.0.1:45787_solr] o.a.s.c.ZkController Publish node=127.0.0.1:45787_solr as DOWN
+2042417 INFO  (zkCallback-24565-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/lukeDistribTests/state.json zxid: -1] for collection [lukeDistribTests] has occurred - updating... (live nodes size: [0])
+2042417 INFO  (zkCallback-24568-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/lukeDistribTests/state.json zxid: -1] for collection [lukeDistribTests] has occurred - updating... (live nodes size: [0])
+2042418 INFO  (zkCallback-24568-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/lukeDistribTests/state.json zxid: -1] for collection [lukeDistribTests] has occurred - updating... (live nodes size: [0])
+2042418 INFO  (zkCallback-24565-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/lukeDistribTests/state.json zxid: -1] for collection [lukeDistribTests] has occurred - updating... (live nodes size: [0])
+2042418 INFO  (coreCloseExecutor-24649-thread-1-processing-127.0.0.1:39359_solr) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@4f0ec09a lukeDistribTests_shard2_replica_n1
+2042418 INFO  (coreCloseExecutor-24649-thread-1-processing-127.0.0.1:39359_solr) [n:127.0.0.1:39359_solr c:lukeDistribTests s:shard2 r:core_node3 x:lukeDistribTests_shard2_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2042419 INFO  (coreCloseExecutor-24651-thread-1-processing-127.0.0.1:45787_solr) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2bfd103f lukeDistribTests_shard1_replica_n2
+2042419 INFO  (coreCloseExecutor-24651-thread-1-processing-127.0.0.1:45787_solr) [n:127.0.0.1:45787_solr c:lukeDistribTests s:shard1 r:core_node4 x:lukeDistribTests_shard1_replica_n2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2042440 INFO  (closeThreadPool-24652-thread-1-processing-127.0.0.1:39359_solr) [n:127.0.0.1:39359_solr] o.a.s.c.Overseer Overseer (id=72057977305432071-127.0.0.1:39359_solr-n_0000000000) closing
+2042440 INFO  (OverseerStateUpdate-72057977305432071-127.0.0.1:39359_solr-n_0000000000) [n:127.0.0.1:39359_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:39359_solr
+2042441 INFO  (closeThreadPool-24652-thread-2-processing-127.0.0.1:39359_solr) [n:127.0.0.1:39359_solr] o.a.s.c.Overseer Overseer (id=72057977305432071-127.0.0.1:39359_solr-n_0000000000) closing
+2042441 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2042443 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2042542 INFO  (jetty-closer-24645-thread-2) [n:127.0.0.1:39359_solr] o.a.s.c.Overseer Overseer (id=72057977305432071-127.0.0.1:39359_solr-n_0000000000) closing
+2042543 INFO  (jetty-closer-24645-thread-2) [n:127.0.0.1:39359_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@20a1eb9b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@46453e48{STOPPED}}
+2042544 INFO  (jetty-closer-24645-thread-1) [n:127.0.0.1:45787_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@b6e3b4d{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@1361c4a6{STOPPED}}
+2042544 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+2042544 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2042645 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2042746 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	6	/solr/configs/managed/managed-schema.xml
+	4	/solr/configs/managed
+	4	/solr/collections/lukeInconsistentFlags/terms/shard2
+	4	/solr/collections/lukeInconsistentFlags/terms/shard1
+	3	/solr/collections/lukeDistribTests/terms/shard2
+	3	/solr/clusterprops.json
+	3	/solr/collections/lukeDistribTests/terms/shard1
+	3	/solr/aliases.json
+	2	/solr/packages.json
+	2	/solr/security.json
+	2	/solr/configs/dynamic
+	2	/solr/collections/lukeInconsistentFlags/collectionprops.json
+	2	/solr/collections/lukeDistribTests/collectionprops.json
+
+Maximum concurrent data watches above limit:
+
+	20	/zookeeper/config
+	7	/solr/collections/lukeDistribTests/state.json
+	6	/solr/collections/lukeInconsistentFlags/state.json
+	4	/solr/configs/managed/managed-schema.xml
+
+Maximum concurrent children watches above limit:
+
+	12	/solr/collections
+	9	/solr/live_nodes
+	2	/solr/collections/lukeInconsistentFlags/state.json
+	2	/solr/collections/lukeDistribTests/state.json
+
+2042783 INFO  (SUITE-LukeHandlerCloudTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-247 after muting 0 log messages
+]]></system-err>
+</testsuite>

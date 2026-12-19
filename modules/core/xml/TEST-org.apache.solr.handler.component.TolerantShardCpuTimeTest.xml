@@ -1,0 +1,586 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.component.TolerantShardCpuTimeTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:48:20.126Z" hostname="localhost" time="1.633">
+  <properties/>
+  <testcase name="testTwoPhase" classname="org.apache.solr.handler.component.TolerantShardCpuTimeTest" time="0.016"/>
+  <testcase name="testSinglePass" classname="org.apache.solr.handler.component.TolerantShardCpuTimeTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[3520644 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+3520644 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+3520654 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/data-dir-254-001
+3520654 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-8181 for ERROR logs matching regex: ignore_exception
+3520655 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+3520658 WARN  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3520658 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+3520662 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 2 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001
+3520664 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+3520664 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+3520664 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+3520688 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+3520764 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 39591
+3520765 WARN  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3520765 WARN  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3520765 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3520766 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3520772 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3520773 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3520773 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3520773 WARN  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3520773 WARN  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3520774 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3520775 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3520775 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3520775 WARN  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3520775 WARN  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3520776 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3520776 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3520776 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3520776 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3520777 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3520777 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3520777 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3520778 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3520893 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3520893 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3520894 INFO  (jetty-launcher-27989-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3520902 INFO  (jetty-launcher-27989-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3520902 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3520902 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3520902 INFO  (jetty-launcher-27989-thread-2) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3520902 WARN  (jetty-launcher-27989-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@764e7ed8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@6214a7a8{STOPPED}}. May not be supported in future releases.
+3520903 INFO  (jetty-launcher-27989-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3520903 INFO  (jetty-launcher-27989-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@764e7ed8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@6214a7a8{STARTED}}
+3520903 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=41311, zkHost=127.0.0.1:39591/solr}
+3520903 ERROR (jetty-launcher-27989-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3520903 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3520903 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3520903 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+3520903 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3520903 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:48:20.416576573Z
+3520903 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+3520903 INFO  (jetty-launcher-27989-thread-2) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3520903 WARN  (jetty-launcher-27989-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3520903 WARN  (jetty-launcher-27989-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3520904 WARN  (jetty-launcher-27989-thread-2) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@9a16a0b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@2fd22cbc{STOPPED}}. May not be supported in future releases.
+3520904 INFO  (jetty-launcher-27989-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3520904 INFO  (jetty-launcher-27989-thread-2) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3520904 INFO  (jetty-launcher-27989-thread-2) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@9a16a0b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2fd22cbc{STARTED}}
+3520904 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=36181, zkHost=127.0.0.1:39591/solr}
+3520904 ERROR (jetty-launcher-27989-thread-2) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3520904 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3520904 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3520904 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+3520904 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3520904 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:48:20.417959695Z
+3520905 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+3520905 WARN  (jetty-launcher-27989-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3520905 WARN  (jetty-launcher-27989-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3520905 INFO  (jetty-launcher-27989-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3520905 INFO  (jetty-launcher-27989-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3520906 INFO  (jetty-launcher-27989-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3520906 INFO  (jetty-launcher-27989-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3520906 INFO  (jetty-launcher-27989-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3520906 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3520907 INFO  (jetty-launcher-27989-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3520907 INFO  (jetty-launcher-27989-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3520907 INFO  (jetty-launcher-27989-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3520907 INFO  (jetty-launcher-27989-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3520908 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3521007 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+3521008 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node2/solr.xml
+3521011 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+3521011 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+3521014 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3521021 INFO  (jetty-launcher-27989-thread-2) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:39591/solr
+3521021 WARN  (jetty-launcher-27989-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3521021 WARN  (jetty-launcher-27989-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3521021 INFO  (jetty-launcher-27989-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3521022 INFO  (jetty-launcher-27989-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3521023 INFO  (jetty-launcher-27989-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3521023 INFO  (jetty-launcher-27989-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:39591/solr
+3521023 WARN  (jetty-launcher-27989-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3521023 WARN  (jetty-launcher-27989-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3521024 INFO  (jetty-launcher-27989-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3521024 INFO  (jetty-launcher-27989-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3521024 INFO  (jetty-launcher-27989-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3521024 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3521025 INFO  (jetty-launcher-27989-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3521025 INFO  (jetty-launcher-27989-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3521026 INFO  (jetty-launcher-27989-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3521026 INFO  (jetty-launcher-27989-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3521026 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3521125 INFO  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+3521126 INFO  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3521126 INFO  (jetty-launcher-27989-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3521127 INFO  (jetty-launcher-27989-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3521127 INFO  (jetty-launcher-27989-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3521127 INFO  (jetty-launcher-27989-thread-1) [n:127.0.0.1:41311_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+3521128 INFO  (jetty-launcher-27989-thread-1) [n:127.0.0.1:41311_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3521129 INFO  (jetty-launcher-27989-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3521129 INFO  (jetty-launcher-27989-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3521129 INFO  (jetty-launcher-27989-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3521145 WARN  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+3521145 WARN  (jetty-launcher-27989-thread-1) [n:127.0.0.1:41311_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+3521148 INFO  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+3521148 INFO  (jetty-launcher-27989-thread-1) [n:127.0.0.1:41311_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+3521151 INFO  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:36181_solr
+3521152 INFO  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.a.s.c.Overseer Overseer (id=72058073837535239-127.0.0.1:36181_solr-n_0000000000) starting
+3521152 INFO  (jetty-launcher-27989-thread-1) [n:127.0.0.1:41311_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:41311_solr
+3521154 INFO  (zkCallback-28022-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+3521154 INFO  (zkCallback-28019-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+3521156 WARN  (jetty-launcher-27989-thread-1) [n:127.0.0.1:41311_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3521156 INFO  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.a.s.c.ZkController Publish node=127.0.0.1:36181_solr as DOWN
+3521157 INFO  (OverseerStateUpdate-72058073837535239-127.0.0.1:36181_solr-n_0000000000) [n:127.0.0.1:36181_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:36181_solr
+3521158 INFO  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:36181_solr
+3521159 INFO  (zkCallback-28022-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+3521160 INFO  (zkCallback-28019-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+3521161 WARN  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3521167 INFO  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node2
+3521180 INFO  (jetty-launcher-27989-thread-1) [n:127.0.0.1:41311_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node1
+3521257 INFO  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@9a16a0b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2fd22cbc{STARTED}}
+3521257 INFO  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@3b54f056{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:36181}
+3521257 INFO  (jetty-launcher-27989-thread-2) [n:127.0.0.1:36181_solr] o.e.j.s.Server Started oejs.Server@473dd0b6{STARTING}[12.1.14,sto=0] @355ms
+3521269 INFO  (jetty-launcher-27989-thread-1) [n:127.0.0.1:41311_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@764e7ed8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@6214a7a8{STARTED}}
+3521269 INFO  (jetty-launcher-27989-thread-1) [n:127.0.0.1:41311_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@1b692295{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:41311}
+3521269 INFO  (jetty-launcher-27989-thread-1) [n:127.0.0.1:41311_solr] o.e.j.s.Server Started oejs.Server@64d36147{STARTING}[12.1.14,sto=0] @375ms
+3521271 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=2
+3521271 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:36181_solr
+3521271 WARN  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3521271 WARN  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3521271 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3521272 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3521273 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3521273 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3521274 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3521275 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+3521276 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:39591/solr ready
+3521276 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:41311_solr
+3521288 INFO  (OverseerThreadFactory-28030-thread-1) [ c:tolerant-cpu t:null-34541] o.a.s.c.a.c.CreateCollectionCmd Create collection tolerant-cpu
+3521288 INFO  (OverseerThreadFactory-28030-thread-1) [ c:tolerant-cpu t:null-34541] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : true and collection prs : null, isPRS : true
+3521292 INFO  (OverseerThreadFactory-28030-thread-1) [ c:tolerant-cpu t:null-34541] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"tolerant-cpu_shard2_replica_n1",
+  "node_name":"127.0.0.1:36181_solr",
+  "base_url":"http://127.0.0.1:36181/solr",
+  "collection":"tolerant-cpu",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3521294 INFO  (OverseerThreadFactory-28030-thread-1) [ c:tolerant-cpu t:null-34541] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"tolerant-cpu_shard1_replica_n3",
+  "node_name":"127.0.0.1:41311_solr",
+  "base_url":"http://127.0.0.1:41311/solr",
+  "collection":"tolerant-cpu",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3521297 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@10e8528b"
+3521297 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@4be74546"
+3521328 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3521328 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.CoreContainer Creating SolrCore 'tolerant-cpu_shard1_replica_n3' using configuration from configset conf
+3521328 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node1/tolerant-cpu_shard1_replica_n3], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node1/tolerant-cpu_shard1_replica_n3/data/]
+3521336 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3521336 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.CoreContainer Creating SolrCore 'tolerant-cpu_shard2_replica_n1' using configuration from configset conf
+3521336 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node2/tolerant-cpu_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node2/tolerant-cpu_shard2_replica_n1/data/]
+3521447 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3521447 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3521447 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3521456 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3521456 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3521456 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3521479 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3521479 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3521479 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3521480 INFO  (searcherExecutor-28045-thread-1-processing-127.0.0.1:41311_solr tolerant-cpu_shard1_replica_n3 null-34541 tolerant-cpu shard1 core_node4) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3521483 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.ZkShardTerms Successful update of terms at /collections/tolerant-cpu/terms/shard1 to Terms{values={core_node4=0}, version=0} for registerTerm
+3521483 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/tolerant-cpu/leaders/shard1
+3521484 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3521484 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3521484 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3521485 INFO  (searcherExecutor-28047-thread-1-processing-127.0.0.1:36181_solr tolerant-cpu_shard2_replica_n1 null-34541 tolerant-cpu shard2 core_node2) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3521487 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.ZkShardTerms Successful update of terms at /collections/tolerant-cpu/terms/shard2 to Terms{values={core_node2=0}, version=0} for registerTerm
+3521487 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/tolerant-cpu/leaders/shard2
+3521490 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3521490 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3521490 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41311/solr/tolerant-cpu_shard1_replica_n3/
+3521490 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3521491 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.SyncStrategy http://127.0.0.1:41311/solr/tolerant-cpu_shard1_replica_n3/ has no replicas
+3521491 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/tolerant-cpu/leaders/shard1/leader after winning as /collections/tolerant-cpu/leader_elect/shard1/election/72058073837535240-core_node4-n_0000000000
+3521492 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3521492 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3521492 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:36181/solr/tolerant-cpu_shard2_replica_n1/
+3521492 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3521493 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.SyncStrategy http://127.0.0.1:36181/solr/tolerant-cpu_shard2_replica_n1/ has no replicas
+3521493 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/tolerant-cpu/leaders/shard2/leader after winning as /collections/tolerant-cpu/leader_elect/shard2/election/72058073837535239-core_node2-n_0000000000
+3521596 INFO  (zkCallback-28019-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tolerant-cpu/state.json zxid: -1] for collection [tolerant-cpu] has occurred - updating... (live nodes size: [2])
+3521596 INFO  (zkCallback-28022-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tolerant-cpu/state.json zxid: -1] for collection [tolerant-cpu] has occurred - updating... (live nodes size: [2])
+3521597 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:36181/solr/tolerant-cpu_shard2_replica_n1/ shard2
+3521597 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41311/solr/tolerant-cpu_shard1_replica_n3/ shard1
+3521598 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34541] o.a.s.c.ZkController I am the leader, no recovery necessary
+3521598 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34541] o.a.s.c.ZkController I am the leader, no recovery necessary
+3521615 INFO  (qtp426033474-42650-null-34541) [n:127.0.0.1:41311_solr t:null-34541] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=tolerant-cpu_shard1_replica_n3&action=CREATE&numShards=2&collection=tolerant-cpu&shard=shard1&wt=javabin&replicaType=NRT} localCpuTime=73 status=0 QTime=318
+3521615 INFO  (qtp186511202-42656-null-34541) [n:127.0.0.1:36181_solr t:null-34541] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=tolerant-cpu_shard2_replica_n1&action=CREATE&numShards=2&collection=tolerant-cpu&shard=shard2&wt=javabin&replicaType=NRT} localCpuTime=70 status=0 QTime=318
+3521617 INFO  (qtp426033474-42647-null-34540) [n:127.0.0.1:41311_solr c:tolerant-cpu t:null-34540] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+3521701 INFO  (zkCallback-28019-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tolerant-cpu/state.json zxid: -1] for collection [tolerant-cpu] has occurred - updating... (live nodes size: [2])
+3521701 INFO  (zkCallback-28022-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/tolerant-cpu/state.json zxid: -1] for collection [tolerant-cpu] has occurred - updating... (live nodes size: [2])
+3521702 INFO  (qtp426033474-42647-null-34540) [n:127.0.0.1:41311_solr c:tolerant-cpu t:null-34540] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=tolerant-cpu&nrtReplicas=1&action=CREATE&numShards=2&wt=javabin} localCpuTime=1 status=0 QTime=417
+3521703 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrCloudTestCase waitForState (tolerant-cpu): collection
+3521703 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrCloudTestCase active replica count: 2 expected replica count: 2
+3521712 INFO  (qtp426033474-42645-null-34542) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34542] o.a.s.h.SolrConfigHandler Waiting up to 30 secs for 2 replicas to set the property overlay to be of version 0 for collection tolerant-cpu
+3521712 INFO  (solrHandlerExecutor-28058-thread-1-processing-127.0.0.1:41311_solr tolerant-cpu_shard1_replica_n3 null-34542 tolerant-cpu shard1 core_node4) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34542] o.a.s.h.SolrConfigHandler Time elapsed : 0 secs, maxWait 30
+3521712 INFO  (solrHandlerExecutor-28058-thread-2-processing-127.0.0.1:41311_solr tolerant-cpu_shard1_replica_n3 null-34542 tolerant-cpu shard1 core_node4) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34542] o.a.s.h.SolrConfigHandler Time elapsed : 0 secs, maxWait 30
+3521712 INFO  (coreZkRegister-27994-thread-1) [] o.a.s.c.SolrCore config update listener called for core tolerant-cpu_shard1_replica_n3
+3521712 INFO  (coreZkRegister-27996-thread-1) [] o.a.s.c.SolrCore config update listener called for core tolerant-cpu_shard2_replica_n1
+3521713 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.c.SolrCore core reload tolerant-cpu_shard1_replica_n3
+3521713 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.SolrCore core reload tolerant-cpu_shard2_replica_n1
+3521723 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3521723 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.c.CoreContainer Reloading SolrCore 'tolerant-cpu_shard1_replica_n3' using configuration from configset conf
+3521723 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3521723 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.CoreContainer Reloading SolrCore 'tolerant-cpu_shard2_replica_n1' using configuration from configset conf
+3521724 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node2/tolerant-cpu_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node2/tolerant-cpu_shard2_replica_n1/data/]
+3521724 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node1/tolerant-cpu_shard1_replica_n3], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node1/tolerant-cpu_shard1_replica_n3/data/]
+3521733 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3521733 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3521733 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3521733 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3521734 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3521734 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3521734 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3521734 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3521734 INFO  (searcherExecutor-28062-thread-1-processing-127.0.0.1:41311_solr) [n:127.0.0.1:41311_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3521734 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3521735 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3521735 INFO  (searcherExecutor-28060-thread-1-processing-127.0.0.1:36181_solr) [n:127.0.0.1:36181_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3521756 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3521756 INFO  (searcherExecutor-28062-thread-1-processing-127.0.0.1:41311_solr) [n:127.0.0.1:41311_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3521759 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3521759 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1a1039fb tolerant-cpu_shard2_replica_n1
+3521759 INFO  (searcherExecutor-28060-thread-1-processing-127.0.0.1:36181_solr) [n:127.0.0.1:36181_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3521814 INFO  (qtp186511202-42659-null-34542) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34542] o.a.s.h.SolrConfigHandler I already have the expected version 0 of overlay
+3521814 INFO  (qtp426033474-42649-null-34542) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34542] o.a.s.h.SolrConfigHandler I already have the expected version 0 of overlay
+3521814 INFO  (qtp186511202-42659-null-34542) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34542] o.a.s.h.SolrConfigHandler isStale false , resourceloader org.apache.solr.cloud.ZkSolrResourceLoader
+3521814 INFO  (qtp426033474-42649-null-34542) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34542] o.a.s.h.SolrConfigHandler isStale false , resourceloader org.apache.solr.cloud.ZkSolrResourceLoader
+3521814 INFO  (qtp186511202-42659-null-34542) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34542] o.a.s.c.S.Request path=/config/znodeVersion params={overlay=0&wt=javabin} localCpuTime=0 status=0 QTime=0
+3521814 INFO  (qtp426033474-42649-null-34542) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34542] o.a.s.c.S.Request path=/config/znodeVersion params={overlay=0&wt=javabin} localCpuTime=0 status=0 QTime=0
+3521814 INFO  (qtp426033474-42645-null-34542) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34542] o.a.s.h.SolrConfigHandler Took 102.0ms to set the property overlay to be of version 0 for collection tolerant-cpu
+3521814 INFO  (qtp426033474-42645-null-34542) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34542] o.a.s.c.S.Request path=/config params={wt=javabin} localCpuTime=1 status=0 QTime=105
+3521815 INFO  (qtp426033474-42645-null-34542) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34542] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3553cedd tolerant-cpu_shard1_replica_n3
+3521817 INFO  (qtp426033474-42650-null-34543) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34543] o.a.s.c.ZkController Persisted config data to node /configs/conf/configoverlay.json 
+3521818 INFO  (qtp426033474-42650-null-34543) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34543] o.a.s.h.SolrConfigHandler Waiting up to 30 secs for 2 replicas to set the property overlay to be of version 1 for collection tolerant-cpu
+3521818 INFO  (solrHandlerExecutor-28069-thread-1-processing-127.0.0.1:41311_solr tolerant-cpu_shard1_replica_n3 null-34543 tolerant-cpu shard1 core_node4) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34543] o.a.s.h.SolrConfigHandler Time elapsed : 0 secs, maxWait 30
+3521819 INFO  (solrHandlerExecutor-28069-thread-2-processing-127.0.0.1:41311_solr tolerant-cpu_shard1_replica_n3 null-34543 tolerant-cpu shard1 core_node4) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34543] o.a.s.h.SolrConfigHandler Time elapsed : 0 secs, maxWait 30
+3521819 INFO  (coreZkRegister-27996-thread-1) [] o.a.s.c.SolrCore config update listener called for core tolerant-cpu_shard2_replica_n1
+3521819 INFO  (coreZkRegister-27994-thread-1) [] o.a.s.c.SolrCore config update listener called for core tolerant-cpu_shard1_replica_n3
+3521819 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.SolrCore core reload tolerant-cpu_shard2_replica_n1
+3521819 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.c.SolrCore core reload tolerant-cpu_shard1_replica_n3
+3521828 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3521828 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.CoreContainer Reloading SolrCore 'tolerant-cpu_shard2_replica_n1' using configuration from configset conf
+3521828 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+3521828 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.c.CoreContainer Reloading SolrCore 'tolerant-cpu_shard1_replica_n3' using configuration from configset conf
+3521828 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node2/tolerant-cpu_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node2/tolerant-cpu_shard2_replica_n1/data/]
+3521829 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node1/tolerant-cpu_shard1_replica_n3], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.component.TolerantShardCpuTimeTest_9C9BD6666393E856-001/tempDir-001/node1/tolerant-cpu_shard1_replica_n3/data/]
+3521837 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3521837 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3521837 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3521837 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3521838 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3521838 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+3521838 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3521838 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3521838 INFO  (searcherExecutor-28071-thread-1-processing-127.0.0.1:36181_solr) [n:127.0.0.1:36181_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3521838 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+3521838 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3521838 INFO  (searcherExecutor-28073-thread-1-processing-127.0.0.1:41311_solr) [n:127.0.0.1:41311_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3521861 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3521862 INFO  (coreZkRegister-27996-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7c23c91c tolerant-cpu_shard2_replica_n1
+3521862 INFO  (searcherExecutor-28071-thread-1-processing-127.0.0.1:36181_solr) [n:127.0.0.1:36181_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3521864 INFO  (coreZkRegister-27994-thread-1) [n:127.0.0.1:41311_solr] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3521864 INFO  (searcherExecutor-28073-thread-1-processing-127.0.0.1:41311_solr) [n:127.0.0.1:41311_solr] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3521919 INFO  (qtp426033474-42647-null-34543) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34543] o.a.s.h.SolrConfigHandler I already have the expected version 1 of overlay
+3521919 INFO  (qtp426033474-42647-null-34543) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34543] o.a.s.h.SolrConfigHandler isStale false , resourceloader org.apache.solr.cloud.ZkSolrResourceLoader
+3521919 INFO  (qtp186511202-42654-null-34543) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34543] o.a.s.h.SolrConfigHandler I already have the expected version 1 of overlay
+3521919 INFO  (qtp186511202-42654-null-34543) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34543] o.a.s.h.SolrConfigHandler isStale false , resourceloader org.apache.solr.cloud.ZkSolrResourceLoader
+3521919 INFO  (qtp426033474-42647-null-34543) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34543] o.a.s.c.S.Request path=/config/znodeVersion params={overlay=1&wt=javabin} localCpuTime=0 status=0 QTime=0
+3521919 INFO  (qtp186511202-42654-null-34543) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34543] o.a.s.c.S.Request path=/config/znodeVersion params={overlay=1&wt=javabin} localCpuTime=0 status=0 QTime=0
+3521920 INFO  (qtp426033474-42650-null-34543) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34543] o.a.s.h.SolrConfigHandler Took 101.0ms to set the property overlay to be of version 1 for collection tolerant-cpu
+3521920 INFO  (qtp426033474-42650-null-34543) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34543] o.a.s.c.S.Request path=/config params={wt=javabin} localCpuTime=0 status=0 QTime=104
+3521920 INFO  (qtp426033474-42650-null-34543) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34543] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@74f2e285 tolerant-cpu_shard1_replica_n3
+3521946 INFO  (qtp426033474-42646-null-34544) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34544] o.a.s.c.ZkShardTerms Successful update of terms at /collections/tolerant-cpu/terms/shard1 to Terms{values={core_node4=1}, version=1} for ensureHighestTermsAreNotZero
+3521946 INFO  (qtp426033474-42646-null-34544) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34544] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tolerant-cpu:5&wt=javabin}{add=[1 (1884974849914306560)]} 0 25
+3521946 INFO  (qtp426033474-42646-null-34544) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34544] o.a.s.c.S.Request localCpuTime=1 status=0 QTime=25
+3521950 INFO  (qtp186511202-42657-null-34545) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34545] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:41311/solr/tolerant-cpu_shard1_replica_n3/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 1
+3521950 INFO  (qtp186511202-42657-null-34545) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34545] o.a.s.c.S.Request localCpuTime=0 status=0 QTime=1
+3522215 INFO  (searcherExecutor-28073-thread-1-processing-127.0.0.1:41311_solr tolerant-cpu_shard1_replica_n3 null-34545 tolerant-cpu shard1 core_node4) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34545] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3522218 INFO  (qtp426033474-42648-null-34545) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34545] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=tolerant-cpu:5&commit=true&wt=javabin}{commit=} 0 270
+3522218 INFO  (qtp426033474-42648-null-34545) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34545] o.a.s.c.S.Request localCpuTime=10 status=0 QTime=270
+3522226 INFO  (TEST-TolerantShardCpuTimeTest.testTwoPhase-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testTwoPhase
+3522230 ERROR (qtp186511202-42654-null-34546) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34546] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: failing shard2
+	at org.apache.solr.handler.component.TolerantShardCpuTimeTest$FixedCpuComponent.process(TolerantShardCpuTimeTest.java:51)
+	at org.apache.solr.handler.component.SearchHandler.processComponentsLocal(SearchHandler.java:487)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:415)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+3522231 INFO  (qtp426033474-42650-null-34546) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34546] o.a.s.c.S.Request path=/fixedcpu params={distrib=false&_stateVer_=tolerant-cpu:5&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&q=*:*&failShard=shard2&shards.tolerant=true&omitHeader=false&NOW=1797652101741&isShard=true&wt=javabin} hits=1 localCpuTime=0 status=0 QTime=0
+3522231 INFO  (qtp186511202-42654-null-34546) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34546] o.a.s.c.S.Request path=/fixedcpu params={distrib=false&_stateVer_=tolerant-cpu:5&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&distrib.singlePass=false&rows=10&q=*:*&failShard=shard2&shards.tolerant=true&omitHeader=false&NOW=1797652101741&isShard=true&wt=javabin} hits=0 localCpuTime=0 status=500 QTime=0
+3522231 ERROR (qtp186511202-42654-null-34546) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34546] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: failing shard2
+	at org.apache.solr.handler.component.TolerantShardCpuTimeTest$FixedCpuComponent.process(TolerantShardCpuTimeTest.java:51)
+	at org.apache.solr.handler.component.SearchHandler.processComponentsLocal(SearchHandler.java:487)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:415)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+3522233 INFO  (qtp426033474-42646-null-34546) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34546] o.a.s.c.S.Request path=/fixedcpu params={q=*:*&distrib=false&failShard=shard2&_stateVer_=tolerant-cpu:5&shards.tolerant=true&omitHeader=false&shards.purpose=64&NOW=1797652101741&isShard=true&ids=1&distrib.singlePass=false&wt=javabin} localCpuTime=0 status=0 QTime=0
+3522234 INFO  (qtp426033474-42649-null-34546) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34546] o.a.s.c.S.Request path=/fixedcpu params={q=*:*&failShard=shard2&_stateVer_=tolerant-cpu:5&shards.tolerant=true&distrib.singlePass=false&wt=javabin} hits=1 cpuTime=2000 localCpuTime=1 status=0 QTime=5
+3522234 INFO  (TEST-TolerantShardCpuTimeTest.testTwoPhase-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testTwoPhase
+3522242 INFO  (TEST-TolerantShardCpuTimeTest.testSinglePass-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSinglePass
+3522245 ERROR (qtp186511202-42658-null-34547) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34547] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: failing shard2
+	at org.apache.solr.handler.component.TolerantShardCpuTimeTest$FixedCpuComponent.process(TolerantShardCpuTimeTest.java:51)
+	at org.apache.solr.handler.component.SearchHandler.processComponentsLocal(SearchHandler.java:487)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:415)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+3522245 INFO  (qtp426033474-42648-null-34547) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3 t:null-34547] o.a.s.c.S.Request path=/fixedcpu params={distrib=false&_stateVer_=tolerant-cpu:5&shards.purpose=16452&fl=*&fl=score&start=0&fsv=true&distrib.singlePass=true&rows=10&q=*:*&failShard=shard2&shards.tolerant=true&omitHeader=false&NOW=1797652101757&isShard=true&wt=javabin} hits=1 localCpuTime=0 status=0 QTime=0
+3522245 INFO  (qtp186511202-42658-null-34547) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34547] o.a.s.c.S.Request path=/fixedcpu params={distrib=false&_stateVer_=tolerant-cpu:5&shards.purpose=16452&fl=*&fl=score&start=0&fsv=true&distrib.singlePass=true&rows=10&q=*:*&failShard=shard2&shards.tolerant=true&omitHeader=false&NOW=1797652101757&isShard=true&wt=javabin} hits=0 localCpuTime=0 status=500 QTime=0
+3522245 ERROR (qtp186511202-42658-null-34547) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34547] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: failing shard2
+	at org.apache.solr.handler.component.TolerantShardCpuTimeTest$FixedCpuComponent.process(TolerantShardCpuTimeTest.java:51)
+	at org.apache.solr.handler.component.SearchHandler.processComponentsLocal(SearchHandler.java:487)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:415)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+3522246 INFO  (qtp186511202-42657-null-34547) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1 t:null-34547] o.a.s.c.S.Request path=/fixedcpu params={q=*:*&failShard=shard2&_stateVer_=tolerant-cpu:5&shards.tolerant=true&distrib.singlePass=true&wt=javabin} hits=1 cpuTime=1000 localCpuTime=0 status=0 QTime=2
+3522246 INFO  (TEST-TolerantShardCpuTimeTest.testSinglePass-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSinglePass
+3522247 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3522348 INFO  (jetty-closer-28082-thread-1) [] o.e.j.s.Server Stopped oejs.Server@473dd0b6{STOPPING}[12.1.14,sto=0]
+3522348 INFO  (jetty-closer-28082-thread-2) [] o.e.j.s.Server Stopped oejs.Server@64d36147{STOPPING}[12.1.14,sto=0]
+3522349 INFO  (jetty-closer-28082-thread-2) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@1b692295{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3522349 INFO  (jetty-closer-28082-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@3b54f056{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+3522349 INFO  (jetty-closer-28082-thread-2) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1169032022
+3522349 INFO  (jetty-closer-28082-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1026329332
+3522349 INFO  (jetty-closer-28082-thread-2) [n:127.0.0.1:41311_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:41311_solr
+3522349 INFO  (jetty-closer-28082-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:36181_solr
+3522350 INFO  (zkCallback-28022-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+3522350 INFO  (zkCallback-28019-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+3522350 INFO  (jetty-closer-28082-thread-2) [n:127.0.0.1:41311_solr] o.a.s.c.ZkController Publish this node as DOWN...
+3522350 INFO  (jetty-closer-28082-thread-2) [n:127.0.0.1:41311_solr] o.a.s.c.ZkController Publish node=127.0.0.1:41311_solr as DOWN
+3522350 INFO  (jetty-closer-28082-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.ZkController Publish this node as DOWN...
+3522350 INFO  (jetty-closer-28082-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.ZkController Publish node=127.0.0.1:36181_solr as DOWN
+3522352 INFO  (coreCloseExecutor-28087-thread-1-processing-127.0.0.1:41311_solr) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@51df31e5 tolerant-cpu_shard1_replica_n3
+3522352 INFO  (coreCloseExecutor-28088-thread-1-processing-127.0.0.1:36181_solr) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2bb9afae tolerant-cpu_shard2_replica_n1
+3522352 INFO  (coreCloseExecutor-28087-thread-1-processing-127.0.0.1:41311_solr) [n:127.0.0.1:41311_solr c:tolerant-cpu s:shard1 r:core_node4 x:tolerant-cpu_shard1_replica_n3] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3522352 INFO  (coreCloseExecutor-28088-thread-1-processing-127.0.0.1:36181_solr) [n:127.0.0.1:36181_solr c:tolerant-cpu s:shard2 r:core_node2 x:tolerant-cpu_shard2_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3522363 INFO  (closeThreadPool-28089-thread-1-processing-127.0.0.1:36181_solr) [n:127.0.0.1:36181_solr] o.a.s.c.Overseer Overseer (id=72058073837535239-127.0.0.1:36181_solr-n_0000000000) closing
+3522363 INFO  (OverseerStateUpdate-72058073837535239-127.0.0.1:36181_solr-n_0000000000) [n:127.0.0.1:36181_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:36181_solr
+3522363 INFO  (closeThreadPool-28089-thread-2-processing-127.0.0.1:36181_solr) [n:127.0.0.1:36181_solr] o.a.s.c.Overseer Overseer (id=72058073837535239-127.0.0.1:36181_solr-n_0000000000) closing
+3522364 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3522373 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3522464 INFO  (jetty-closer-28082-thread-1) [n:127.0.0.1:36181_solr] o.a.s.c.Overseer Overseer (id=72058073837535239-127.0.0.1:36181_solr-n_0000000000) closing
+3522465 INFO  (jetty-closer-28082-thread-1) [n:127.0.0.1:36181_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@9a16a0b{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@2fd22cbc{STOPPED}}
+3522474 INFO  (jetty-closer-28082-thread-2) [n:127.0.0.1:41311_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@764e7ed8{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@6214a7a8{STOPPED}}
+3522475 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+3522475 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3522575 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3522676 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	6	/solr/configs/conf
+	3	/solr/aliases.json
+	3	/solr/collections/tolerant-cpu/terms/shard1
+	3	/solr/clusterprops.json
+	2	/solr/packages.json
+	2	/solr/security.json
+	2	/solr/collections/tolerant-cpu/collectionprops.json
+	2	/solr/collections/tolerant-cpu/terms/shard2
+
+Maximum concurrent data watches above limit:
+
+	20	/zookeeper/config
+	8	/solr/collections/tolerant-cpu/state.json
+
+Maximum concurrent children watches above limit:
+
+	11	/solr/overseer/queue
+	9	/solr/live_nodes
+	6	/solr/collections
+	5	/solr/overseer/collection-queue-work
+	4	/solr/collections/tolerant-cpu/state.json
+
+3522709 INFO  (SUITE-TolerantShardCpuTimeTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-8181 after muting 0 log messages
+]]></system-err>
+</testsuite>

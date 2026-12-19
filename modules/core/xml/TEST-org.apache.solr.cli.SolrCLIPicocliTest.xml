@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cli.SolrCLIPicocliTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-19T02:54:17.843Z" hostname="localhost" time="6.785">
+  <properties/>
+  <testcase name="testEveryCommandSupportsHelp" classname="org.apache.solr.cli.SolrCLIPicocliTest" time="6.115"/>
+  <testcase name="testNoArgsPrintsUsageAndExitsNonZero" classname="org.apache.solr.cli.SolrCLIPicocliTest" time="0.065"/>
+  <testcase name="testRootVersionOptionSpellings" classname="org.apache.solr.cli.SolrCLIPicocliTest" time="0.057"/>
+  <testcase name="testScriptHandledCommandsAreRegistered" classname="org.apache.solr.cli.SolrCLIPicocliTest" time="0.166"/>
+  <testcase name="testParentCommandsWithoutSubcommandExitTwo" classname="org.apache.solr.cli.SolrCLIPicocliTest" time="0.181"/>
+  <testcase name="testRootHelpExitsZero" classname="org.apache.solr.cli.SolrCLIPicocliTest" time="0.133"/>
+  <testcase name="testOnlyRootDeclaresVersionOption" classname="org.apache.solr.cli.SolrCLIPicocliTest" time="0.057"/>
+  <system-out><![CDATA[Usage: solr zk [-h] [COMMAND]
+Sub commands for working with ZooKeeper.
+  -h, --help   Print this help message and exit.
+Commands:
+  downconfig  Download a configset from ZooKeeper to the local filesystem.
+  upconfig    Upload a configset from the local filesystem to ZooKeeper.
+  cp          Copy files or folders to/from ZooKeeper or ZooKeeper to ZooKeeper.
+  ls          List the contents of a ZooKeeper node.
+  mkroot      Make a znode in ZooKeeper with no data. Can be used to make a
+                path of arbitrary depth but primarily intended to create a
+                'chroot'.
+  mv          Move (rename) a znode on ZooKeeper.
+  rm          Remove a znode from ZooKeeper.
+  updateacls  Recursively re-applies ZooKeeper ACLs to a znode and all its
+                descendants. The ACLs are determined by the ZkACLProvider
+                configured via the zkACLProvider system property (pass via
+                SOLR_TOOL_OPTS). Without a custom provider, the default
+                OPEN_ACL_UNSAFE ACLs are applied.
+
+Pass --help or -h after any COMMAND to see command-specific usage information.
+Usage: solr snapshot [-h] [COMMAND]
+Sub commands for working with collection snapshots.
+  -h, --help   Print this help message and exit.
+Commands:
+  create    Creates a named snapshot of a collection.
+  delete    Deletes a named snapshot of a collection.
+  describe  Describes a named snapshot of a collection.
+  export    Backs up a collection's current state to a local directory.
+  list      Lists the snapshots for a collection.
+
+Pass --help or -h after any COMMAND to see command-specific usage information.
+Usage: solr package [-hv] [-u=<credentials>] [-s=<solrConnection> |
+                    --solr-url=<solrUrl> | -z=<zkHost>] [COMMAND]
+Install, deploy and manage Solr packages in SolrCloud.
+Pass --help or -h after any command to see command-specific usage information.
+ Note: (a) Please add '--solr-url http://host:port' parameter if needed
+(usually on Windows).
+       (b) Please make sure that all solr nodes are started with '-Dsolr.
+packages.enabled=true'.
+  -h, --help                 Print this help message and exit.
+  -s, --solr-connection=<solrConnection>
+                             Zookeeper or HTTP(s) connection string;
+                               unnecessary if SOLR_CONNECTION is defined in
+                               solr.in.sh; otherwise, defaults to localhost:
+                               9983.
+      --solr-url=<solrUrl>   Base Solr URL, which can be used to determine the
+                               zk-host if that's not known.
+  -u, --credentials=<credentials>
+                             Credentials in the format username:password.
+                               Example: --credentials solr:SolrRocks
+  -v, --verbose              Enable verbose mode.
+  -z, --zk-host=<zkHost>     Zookeeper connection string; unnecessary if
+                               ZK_HOST is defined in solr.in.sh; otherwise,
+                               defaults to localhost:9983.
+Commands:
+  add-repo        Add a package repository to Solr.
+  add-key         Add a trusted key to Solr.
+  list-installed  Print a list of packages installed in Solr.
+  list-available  Print a list of packages available in the repositories.
+  list-deployed   Print packages deployed on a collection, or collections where
+                    a package is deployed.
+  install         Install a package into Solr.
+  deploy          Deploy an installed package to collections or at cluster
+                    level.
+  undeploy        Undeploy a package from specified collection(s) or at cluster
+                    level.
+  uninstall       Uninstall any package with a specified version from Solr.
+
+Exit Codes:
+  0   Operation completed successfully.
+  1   Operation failed; check output for details.
+  2   Invalid or incomplete command.
+
+Examples:
+  # Add a package repository
+  bin/solr package add-repo myrepo https://my.repo.example/repo
+
+  # Install a package and deploy it to a collection
+  bin/solr package install mypkg:1.0.0
+  bin/solr package deploy mypkg:1.0.0 --collections myCollection -y
+
+  # List packages deployed on a collection
+  bin/solr package list-deployed -c myCollection
+]]></system-out>
+  <system-err><![CDATA[264924 INFO  (SUITE-SolrCLIPicocliTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+]]></system-err>
+</testsuite>

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.TestSizeLimitedDistributedMap" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:16:05.235Z" hostname="localhost" time="2.182">
+  <properties/>
+  <testcase name="testCleanupForKeysWithSlashes" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.118"/>
+  <testcase name="testGet" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.107"/>
+  <testcase name="testContains" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.107"/>
+  <testcase name="testConcurrentCleanup" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.646"/>
+  <testcase name="testPut" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.108"/>
+  <testcase name="testClear" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.108"/>
+  <testcase name="testKeys" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.109"/>
+  <testcase name="testSize" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.109"/>
+  <testcase name="testRemoveMalformed" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.11"/>
+  <testcase name="testCleanup" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.191"/>
+  <testcase name="testPutIfAbsent" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.11"/>
+  <testcase name="testMalformed" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.107"/>
+  <testcase name="testRemove" classname="org.apache.solr.cloud.TestSizeLimitedDistributedMap" time="0.107"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[1585740 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1585740 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+1585750 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestSizeLimitedDistributedMap_9C9BD6666393E856-001/data-dir-104-001
+1585750 WARN  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=6 numCloses=6
+1585750 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7806 for ERROR logs matching regex: ignore_exception
+1585751 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+1585753 WARN  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+1585753 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+1585757 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1585758 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1585758 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1585766 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1585858 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 33521
+1585858 WARN  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1585858 WARN  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1585859 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1585859 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1585864 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1585865 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1585865 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1585865 WARN  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1585865 WARN  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1585866 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1585866 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1585867 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1585867 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1585867 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1585870 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanupForKeysWithSlashes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCleanupForKeysWithSlashes
+1585870 WARN  (TEST-TestSizeLimitedDistributedMap.testCleanupForKeysWithSlashes-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1585870 WARN  (TEST-TestSizeLimitedDistributedMap.testCleanupForKeysWithSlashes-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1585870 WARN  (TEST-TestSizeLimitedDistributedMap.testCleanupForKeysWithSlashes-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1585871 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanupForKeysWithSlashes-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1585871 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanupForKeysWithSlashes-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1585872 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanupForKeysWithSlashes-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1585872 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanupForKeysWithSlashes-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1585872 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanupForKeysWithSlashes-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1585883 WARN  (TEST-TestSizeLimitedDistributedMap.testCleanupForKeysWithSlashes-seed#[9C9BD6666393E856]) [] o.a.s.c.DistributedMap Cleaning malformed key ID starting with /org.apache.solr.cloud.TestSizeLimitedDistributedMap/testCleanupForKeysWithSlashes/mn-slash
+1585884 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1585985 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanupForKeysWithSlashes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCleanupForKeysWithSlashes
+1585988 INFO  (TEST-TestSizeLimitedDistributedMap.testGet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testGet
+1585988 WARN  (TEST-TestSizeLimitedDistributedMap.testGet-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1585988 WARN  (TEST-TestSizeLimitedDistributedMap.testGet-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1585988 WARN  (TEST-TestSizeLimitedDistributedMap.testGet-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1585988 INFO  (TEST-TestSizeLimitedDistributedMap.testGet-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1585989 INFO  (TEST-TestSizeLimitedDistributedMap.testGet-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1585990 INFO  (TEST-TestSizeLimitedDistributedMap.testGet-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1585990 INFO  (TEST-TestSizeLimitedDistributedMap.testGet-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1585990 INFO  (TEST-TestSizeLimitedDistributedMap.testGet-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1585991 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1586092 INFO  (TEST-TestSizeLimitedDistributedMap.testGet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testGet
+1586095 INFO  (TEST-TestSizeLimitedDistributedMap.testContains-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testContains
+1586095 WARN  (TEST-TestSizeLimitedDistributedMap.testContains-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1586095 WARN  (TEST-TestSizeLimitedDistributedMap.testContains-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1586095 WARN  (TEST-TestSizeLimitedDistributedMap.testContains-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1586095 INFO  (TEST-TestSizeLimitedDistributedMap.testContains-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1586096 INFO  (TEST-TestSizeLimitedDistributedMap.testContains-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1586097 INFO  (TEST-TestSizeLimitedDistributedMap.testContains-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1586097 INFO  (TEST-TestSizeLimitedDistributedMap.testContains-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1586097 INFO  (TEST-TestSizeLimitedDistributedMap.testContains-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1586098 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1586199 INFO  (TEST-TestSizeLimitedDistributedMap.testContains-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testContains
+1586202 INFO  (TEST-TestSizeLimitedDistributedMap.testConcurrentCleanup-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testConcurrentCleanup
+1586203 WARN  (TEST-TestSizeLimitedDistributedMap.testConcurrentCleanup-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1586203 WARN  (TEST-TestSizeLimitedDistributedMap.testConcurrentCleanup-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1586203 WARN  (TEST-TestSizeLimitedDistributedMap.testConcurrentCleanup-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1586203 INFO  (TEST-TestSizeLimitedDistributedMap.testConcurrentCleanup-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1586204 INFO  (TEST-TestSizeLimitedDistributedMap.testConcurrentCleanup-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1586204 INFO  (TEST-TestSizeLimitedDistributedMap.testConcurrentCleanup-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1586205 INFO  (TEST-TestSizeLimitedDistributedMap.testConcurrentCleanup-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1586205 INFO  (TEST-TestSizeLimitedDistributedMap.testConcurrentCleanup-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1586745 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1586846 INFO  (TEST-TestSizeLimitedDistributedMap.testConcurrentCleanup-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testConcurrentCleanup
+1586849 INFO  (TEST-TestSizeLimitedDistributedMap.testPut-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testPut
+1586849 WARN  (TEST-TestSizeLimitedDistributedMap.testPut-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1586849 WARN  (TEST-TestSizeLimitedDistributedMap.testPut-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1586849 WARN  (TEST-TestSizeLimitedDistributedMap.testPut-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1586849 INFO  (TEST-TestSizeLimitedDistributedMap.testPut-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1586850 INFO  (TEST-TestSizeLimitedDistributedMap.testPut-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1586851 INFO  (TEST-TestSizeLimitedDistributedMap.testPut-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1586851 INFO  (TEST-TestSizeLimitedDistributedMap.testPut-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1586851 INFO  (TEST-TestSizeLimitedDistributedMap.testPut-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1586853 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1586953 INFO  (TEST-TestSizeLimitedDistributedMap.testPut-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testPut
+1586957 INFO  (TEST-TestSizeLimitedDistributedMap.testClear-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testClear
+1586957 WARN  (TEST-TestSizeLimitedDistributedMap.testClear-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1586957 WARN  (TEST-TestSizeLimitedDistributedMap.testClear-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1586957 WARN  (TEST-TestSizeLimitedDistributedMap.testClear-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1586957 INFO  (TEST-TestSizeLimitedDistributedMap.testClear-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1586958 INFO  (TEST-TestSizeLimitedDistributedMap.testClear-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1586958 INFO  (TEST-TestSizeLimitedDistributedMap.testClear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1586959 INFO  (TEST-TestSizeLimitedDistributedMap.testClear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1586959 INFO  (TEST-TestSizeLimitedDistributedMap.testClear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1586961 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1587062 INFO  (TEST-TestSizeLimitedDistributedMap.testClear-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testClear
+1587065 INFO  (TEST-TestSizeLimitedDistributedMap.testKeys-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testKeys
+1587065 WARN  (TEST-TestSizeLimitedDistributedMap.testKeys-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587065 WARN  (TEST-TestSizeLimitedDistributedMap.testKeys-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587065 WARN  (TEST-TestSizeLimitedDistributedMap.testKeys-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1587065 INFO  (TEST-TestSizeLimitedDistributedMap.testKeys-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1587066 INFO  (TEST-TestSizeLimitedDistributedMap.testKeys-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1587067 INFO  (TEST-TestSizeLimitedDistributedMap.testKeys-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1587067 INFO  (TEST-TestSizeLimitedDistributedMap.testKeys-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587067 INFO  (TEST-TestSizeLimitedDistributedMap.testKeys-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587070 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1587171 INFO  (TEST-TestSizeLimitedDistributedMap.testKeys-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testKeys
+1587174 INFO  (TEST-TestSizeLimitedDistributedMap.testSize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSize
+1587174 WARN  (TEST-TestSizeLimitedDistributedMap.testSize-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587174 WARN  (TEST-TestSizeLimitedDistributedMap.testSize-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587174 WARN  (TEST-TestSizeLimitedDistributedMap.testSize-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1587175 INFO  (TEST-TestSizeLimitedDistributedMap.testSize-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1587175 INFO  (TEST-TestSizeLimitedDistributedMap.testSize-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1587176 INFO  (TEST-TestSizeLimitedDistributedMap.testSize-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1587176 INFO  (TEST-TestSizeLimitedDistributedMap.testSize-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587176 INFO  (TEST-TestSizeLimitedDistributedMap.testSize-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587179 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1587280 INFO  (TEST-TestSizeLimitedDistributedMap.testSize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSize
+1587283 INFO  (TEST-TestSizeLimitedDistributedMap.testRemoveMalformed-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemoveMalformed
+1587283 WARN  (TEST-TestSizeLimitedDistributedMap.testRemoveMalformed-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587283 WARN  (TEST-TestSizeLimitedDistributedMap.testRemoveMalformed-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587283 WARN  (TEST-TestSizeLimitedDistributedMap.testRemoveMalformed-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1587283 INFO  (TEST-TestSizeLimitedDistributedMap.testRemoveMalformed-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1587284 INFO  (TEST-TestSizeLimitedDistributedMap.testRemoveMalformed-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1587285 INFO  (TEST-TestSizeLimitedDistributedMap.testRemoveMalformed-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1587285 INFO  (TEST-TestSizeLimitedDistributedMap.testRemoveMalformed-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587285 INFO  (TEST-TestSizeLimitedDistributedMap.testRemoveMalformed-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587287 WARN  (TEST-TestSizeLimitedDistributedMap.testRemoveMalformed-seed#[9C9BD6666393E856]) [] o.a.s.c.DistributedMap Cleaning malformed key ID starting with /org.apache.solr.cloud.TestSizeLimitedDistributedMap/testRemoveMalformed/mn-slash
+1587289 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1587389 INFO  (TEST-TestSizeLimitedDistributedMap.testRemoveMalformed-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemoveMalformed
+1587392 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanup-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCleanup
+1587392 WARN  (TEST-TestSizeLimitedDistributedMap.testCleanup-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587392 WARN  (TEST-TestSizeLimitedDistributedMap.testCleanup-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587392 WARN  (TEST-TestSizeLimitedDistributedMap.testCleanup-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1587393 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanup-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1587393 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanup-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1587394 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanup-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1587394 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanup-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587394 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanup-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587480 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1587581 INFO  (TEST-TestSizeLimitedDistributedMap.testCleanup-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCleanup
+1587584 INFO  (TEST-TestSizeLimitedDistributedMap.testPutIfAbsent-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testPutIfAbsent
+1587584 WARN  (TEST-TestSizeLimitedDistributedMap.testPutIfAbsent-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587584 WARN  (TEST-TestSizeLimitedDistributedMap.testPutIfAbsent-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587584 WARN  (TEST-TestSizeLimitedDistributedMap.testPutIfAbsent-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1587584 INFO  (TEST-TestSizeLimitedDistributedMap.testPutIfAbsent-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1587585 INFO  (TEST-TestSizeLimitedDistributedMap.testPutIfAbsent-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1587586 INFO  (TEST-TestSizeLimitedDistributedMap.testPutIfAbsent-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1587586 INFO  (TEST-TestSizeLimitedDistributedMap.testPutIfAbsent-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587586 INFO  (TEST-TestSizeLimitedDistributedMap.testPutIfAbsent-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587590 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1587691 INFO  (TEST-TestSizeLimitedDistributedMap.testPutIfAbsent-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testPutIfAbsent
+1587694 INFO  (TEST-TestSizeLimitedDistributedMap.testMalformed-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMalformed
+1587694 WARN  (TEST-TestSizeLimitedDistributedMap.testMalformed-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587694 WARN  (TEST-TestSizeLimitedDistributedMap.testMalformed-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587694 WARN  (TEST-TestSizeLimitedDistributedMap.testMalformed-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1587694 INFO  (TEST-TestSizeLimitedDistributedMap.testMalformed-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1587695 INFO  (TEST-TestSizeLimitedDistributedMap.testMalformed-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1587695 INFO  (TEST-TestSizeLimitedDistributedMap.testMalformed-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1587696 INFO  (TEST-TestSizeLimitedDistributedMap.testMalformed-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587696 INFO  (TEST-TestSizeLimitedDistributedMap.testMalformed-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587697 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1587797 INFO  (TEST-TestSizeLimitedDistributedMap.testMalformed-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMalformed
+1587800 INFO  (TEST-TestSizeLimitedDistributedMap.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemove
+1587801 WARN  (TEST-TestSizeLimitedDistributedMap.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587801 WARN  (TEST-TestSizeLimitedDistributedMap.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1587801 WARN  (TEST-TestSizeLimitedDistributedMap.testRemove-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1587801 INFO  (TEST-TestSizeLimitedDistributedMap.testRemove-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1587802 INFO  (TEST-TestSizeLimitedDistributedMap.testRemove-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1587802 INFO  (TEST-TestSizeLimitedDistributedMap.testRemove-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1587802 INFO  (TEST-TestSizeLimitedDistributedMap.testRemove-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587802 INFO  (TEST-TestSizeLimitedDistributedMap.testRemove-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1587804 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1587905 INFO  (TEST-TestSizeLimitedDistributedMap.testRemove-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemove
+1587905 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1587905 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1588006 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1588107 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	30	/zookeeper/config
+
+1588173 INFO  (SUITE-TestSizeLimitedDistributedMap-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7806 after muting 0 log messages
+]]></system-err>
+</testsuite>

@@ -1,0 +1,780 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.jersey.JerseyApplicationSharingTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:50:16.600Z" hostname="localhost" time="6.288">
+  <properties/>
+  <testcase name="testMultipleCoresWithSameConfigsetShareApplication" classname="org.apache.solr.jersey.JerseyApplicationSharingTest" time="5.623"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[3637118 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+3637118 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+3637128 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/data-dir-267-001
+3637128 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-8194 for ERROR logs matching regex: ignore_exception
+3637129 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+3637133 WARN  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3637133 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+3637138 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001
+3637139 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+3637140 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+3637140 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+3637163 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+3637240 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 36533
+3637241 WARN  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637241 WARN  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637241 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3637242 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3637248 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3637248 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637248 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637249 WARN  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637249 WARN  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637249 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3637250 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3637251 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3637251 WARN  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637251 WARN  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637251 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3637251 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637251 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637252 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3637253 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3637253 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637253 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637254 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3637369 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3637369 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3637369 INFO  (jetty-launcher-29227-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3637370 INFO  (jetty-launcher-29227-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3637371 WARN  (jetty-launcher-29227-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@784b5f0e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@229f1620{STOPPED}}. May not be supported in future releases.
+3637371 INFO  (jetty-launcher-29227-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+3637371 INFO  (jetty-launcher-29227-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@784b5f0e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@229f1620{STARTED}}
+3637371 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=41603, zkHost=127.0.0.1:36533/solr}
+3637371 ERROR (jetty-launcher-29227-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3637371 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3637371 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3637371 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+3637372 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+3637372 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:50:16.885030420Z
+3637372 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+3637372 WARN  (jetty-launcher-29227-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637372 WARN  (jetty-launcher-29227-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637372 INFO  (jetty-launcher-29227-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3637373 INFO  (jetty-launcher-29227-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3637374 INFO  (jetty-launcher-29227-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3637374 INFO  (jetty-launcher-29227-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637374 INFO  (jetty-launcher-29227-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637375 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3637475 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+3637478 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+3637482 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3637493 INFO  (jetty-launcher-29227-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:36533/solr
+3637493 WARN  (jetty-launcher-29227-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637493 WARN  (jetty-launcher-29227-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637493 INFO  (jetty-launcher-29227-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3637494 INFO  (jetty-launcher-29227-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3637495 INFO  (jetty-launcher-29227-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3637495 INFO  (jetty-launcher-29227-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637495 INFO  (jetty-launcher-29227-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637495 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3637596 INFO  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+3637597 INFO  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3637598 INFO  (jetty-launcher-29227-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3637598 INFO  (jetty-launcher-29227-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637598 INFO  (jetty-launcher-29227-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637610 WARN  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+3637612 INFO  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+3637616 INFO  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:41603_solr
+3637616 INFO  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.Overseer Overseer (id=72058081470840837-127.0.0.1:41603_solr-n_0000000000) starting
+3637619 INFO  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:41603_solr
+3637619 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:41603_solr
+3637620 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+3637621 WARN  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3637642 INFO  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1
+3637733 INFO  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@784b5f0e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@229f1620{STARTED}}
+3637733 INFO  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@5f1d865f{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:۴۱۶۰۳}
+3637733 INFO  (jetty-launcher-29227-thread-1) [n:127.0.0.1:41603_solr] o.e.j.s.Server Started oejs.Server@683cff17{STARTING}[12.1.14,sto=۰] @364ms
+3637735 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+3637735 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:41603_solr
+3637735 WARN  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637735 WARN  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3637736 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3637736 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3637737 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3637738 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637738 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3637738 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+3637739 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36533/solr ready
+3637760 INFO  (TEST-JerseyApplicationSharingTest.testMultipleCoresWithSameConfigsetShareApplication-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultipleCoresWithSameConfigsetShareApplication
+3637765 INFO  (OverseerThreadFactory-29249-thread-1) [ c:coll1 t:null-36536] o.a.s.c.a.c.CreateCollectionCmd Create collection coll1
+3637765 INFO  (OverseerThreadFactory-29249-thread-1) [ c:coll1 t:null-36536] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+3637768 INFO  (OverseerThreadFactory-29249-thread-1) [ c:coll1 t:null-36536] o.a.s.c.c.ZkStateReader /collections/coll1/state.json is deleted, stop watching children
+3637769 INFO  (zkCallback-29243-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/coll1/state.json zxid: -1] for collection [coll1] has occurred - updating... (live nodes size: [1])
+3637770 WARN  (OverseerThreadFactory-29249-thread-1) [ c:coll1 t:null-36536] o.a.s.c.a.c.CreateCollectionCmd Specified number of replicas of 2 on collection coll1 is higher than the number of Solr instances currently live or live and part of your createNodeSet(1). It's unusual to run two replica of the same slice on the same Solr-instance.
+3637773 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll1_shard1_replica_n1",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll1",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3637775 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll1_shard2_replica_n2",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll1",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3637777 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll1_shard2_replica_n4",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll1",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3637779 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll1_shard1_replica_n6",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll1",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3637881 INFO  (zkCallback-29243-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll1/state.json zxid: -1] for collection [coll1] has occurred - updating... (live nodes size: [1])
+3637884 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr x:coll1_shard1_replica_n1 t:null-36536] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@1a94b947"
+3637884 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr x:coll1_shard2_replica_n4 t:null-36536] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@30afad57"
+3637884 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr x:coll1_shard1_replica_n6 t:null-36536] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@259e2753"
+3637884 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr x:coll1_shard2_replica_n2 t:null-36536] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@2cb57640"
+3637909 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3637909 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.CoreContainer Creating SolrCore 'coll1_shard2_replica_n2' using configuration from configset conf1
+3637909 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll1_shard2_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll1_shard2_replica_n2/data/]
+3637911 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3637911 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.c.CoreContainer Creating SolrCore 'coll1_shard2_replica_n4' using configuration from configset conf1
+3637911 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll1_shard2_replica_n4], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll1_shard2_replica_n4/data/]
+3637916 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3637916 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.CoreContainer Creating SolrCore 'coll1_shard1_replica_n6' using configuration from configset conf1
+3637916 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll1_shard1_replica_n6], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll1_shard1_replica_n6/data/]
+3637921 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3637921 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.c.CoreContainer Creating SolrCore 'coll1_shard1_replica_n1' using configuration from configset conf1
+3637921 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll1_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll1_shard1_replica_n1/data/]
+3637963 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3637963 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3637963 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3637963 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3637963 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3637963 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3637963 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3637963 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3637963 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3637963 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3637963 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3637963 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3637980 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3637980 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3637980 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3637981 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3637981 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3637982 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3637982 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3637982 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3637982 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3637982 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3637982 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3637982 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3637982 INFO  (searcherExecutor-29265-thread-1-processing-127.0.0.1:41603_solr coll1_shard1_replica_n6 null-36536 coll1 shard1 core_node8) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3637983 INFO  (searcherExecutor-29262-thread-1-processing-127.0.0.1:41603_solr coll1_shard2_replica_n4 null-36536 coll1 shard2 core_node7) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3637983 INFO  (searcherExecutor-29268-thread-1-processing-127.0.0.1:41603_solr coll1_shard1_replica_n1 null-36536 coll1 shard1 core_node3) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3637984 INFO  (searcherExecutor-29260-thread-1-processing-127.0.0.1:41603_solr coll1_shard2_replica_n2 null-36536 coll1 shard2 core_node5) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3637986 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll1/terms/shard1 to Terms{values={core_node8=0}, version=0} for registerTerm
+3637986 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll1/leaders/shard1
+3637987 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll1/terms/shard1 to Terms{values={core_node3=0, core_node8=0}, version=1} for registerTerm
+3637987 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll1/leaders/shard1
+3637989 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll1/terms/shard2 to Terms{values={core_node7=0}, version=0} for registerTerm
+3637989 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll1/leaders/shard2
+3637990 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll1/terms/shard2 to Terms{values={core_node7=0, core_node5=0}, version=1} for registerTerm
+3637990 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll1/leaders/shard2
+3637999 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3637999 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3637999 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41603/solr/coll1_shard1_replica_n6/
+3638000 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3638000 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3638000 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41603/solr/coll1_shard2_replica_n2/
+3638000 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.u.PeerSync PeerSync: core=coll1_shard1_replica_n6 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll1_shard1_replica_n1/] nUpdates=100
+3638000 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.u.PeerSync PeerSync: core=coll1_shard2_replica_n2 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll1_shard2_replica_n4/] nUpdates=100
+3638001 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.u.PeerSync PeerSync: core=coll1_shard1_replica_n6 url=http://127.0.0.1:41603/solr  DONE. We have no versions. sync failed.
+3638001 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.u.PeerSync PeerSync: core=coll1_shard2_replica_n2 url=http://127.0.0.1:41603/solr  DONE. We have no versions. sync failed.
+3638001 INFO  (qtp1864986869-43738-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+3638001 INFO  (qtp1864986869-43783-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+3638002 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+3638002 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+3638002 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3638002 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3638002 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll1_shard2_replica_n2/: try and ask http://127.0.0.1:41603/solr/coll1_shard2_replica_n4/ to sync
+3638003 INFO  (qtp1864986869-43738-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.u.PeerSync PeerSync: core=coll1_shard2_replica_n4 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll1_shard2_replica_n2/] nUpdates=100
+3638003 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll1_shard1_replica_n6/: try and ask http://127.0.0.1:41603/solr/coll1_shard1_replica_n1/ to sync
+3638004 INFO  (qtp1864986869-43738-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3638004 INFO  (qtp1864986869-43783-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3638004 INFO  (qtp1864986869-43783-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3638004 INFO  (qtp1864986869-43794-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.u.PeerSync PeerSync: core=coll1_shard1_replica_n1 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll1_shard1_replica_n6/] nUpdates=100
+3638004 INFO  (qtp1864986869-43738-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+3638004 INFO  (qtp1864986869-43738-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4 t:null-36536] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:41603/solr/coll1_shard2_replica_n2/&wt=javabin} status=0 QTime=1
+3638005 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll1_shard2_replica_n2/: sync completed with http://127.0.0.1:41603/solr/coll1_shard2_replica_n4
+3638005 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coll1/leaders/shard2/leader after winning as /collections/coll1/leader_elect/shard2/election/72058081470840837-core_node5-n_0000000000
+3638005 INFO  (qtp1864986869-43794-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3638005 INFO  (qtp1864986869-43783-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3638005 INFO  (qtp1864986869-43783-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3638005 INFO  (qtp1864986869-43794-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+3638005 INFO  (qtp1864986869-43794-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1 t:null-36536] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:41603/solr/coll1_shard1_replica_n6/&wt=javabin} status=0 QTime=1
+3638006 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll1_shard1_replica_n6/: sync completed with http://127.0.0.1:41603/solr/coll1_shard1_replica_n1
+3638006 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coll1/leaders/shard1/leader after winning as /collections/coll1/leader_elect/shard1/election/72058081470840837-core_node8-n_0000000000
+3638110 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll1/state.json zxid: -1] for collection [coll1] has occurred - updating... (live nodes size: [1])
+3638111 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41603/solr/coll1_shard1_replica_n6/ shard1
+3638111 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41603/solr/coll1_shard2_replica_n2/ shard2
+3638112 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6 t:null-36536] o.a.s.c.ZkController I am the leader, no recovery necessary
+3638112 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2 t:null-36536] o.a.s.c.ZkController I am the leader, no recovery necessary
+3638129 INFO  (qtp1864986869-43741-null-36536) [n:127.0.0.1:41603_solr t:null-36536] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node5&collection.configName=conf1&newCollection=true&name=coll1_shard2_replica_n2&action=CREATE&numShards=2&collection=coll1&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=246
+3638130 INFO  (qtp1864986869-43742-null-36536) [n:127.0.0.1:41603_solr t:null-36536] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node8&collection.configName=conf1&newCollection=true&name=coll1_shard1_replica_n6&action=CREATE&numShards=2&collection=coll1&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=246
+3638215 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll1/state.json zxid: -1] for collection [coll1] has occurred - updating... (live nodes size: [1])
+3639016 INFO  (qtp1864986869-43739-null-36536) [n:127.0.0.1:41603_solr t:null-36536] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf1&newCollection=true&name=coll1_shard1_replica_n1&action=CREATE&numShards=2&collection=coll1&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=1132
+3639016 INFO  (qtp1864986869-43737-null-36536) [n:127.0.0.1:41603_solr t:null-36536] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node7&collection.configName=conf1&newCollection=true&name=coll1_shard2_replica_n4&action=CREATE&numShards=2&collection=coll1&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=1133
+3639019 INFO  (qtp1864986869-43740-null-36535) [n:127.0.0.1:41603_solr c:coll1 t:null-36535] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+3639101 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll1/state.json zxid: -1] for collection [coll1] has occurred - updating... (live nodes size: [1])
+3639102 INFO  (qtp1864986869-43740-null-36535) [n:127.0.0.1:41603_solr c:coll1 t:null-36535] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf1&name=coll1&nrtReplicas=2&action=CREATE&numShards=2&wt=javabin} status=0 QTime=1339
+3639106 INFO  (OverseerThreadFactory-29249-thread-2) [ c:coll2 t:null-36538] o.a.s.c.a.c.CreateCollectionCmd Create collection coll2
+3639106 INFO  (OverseerThreadFactory-29249-thread-2) [ c:coll2 t:null-36538] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+3639109 INFO  (OverseerThreadFactory-29249-thread-2) [ c:coll2 t:null-36538] o.a.s.c.c.ZkStateReader /collections/coll2/state.json is deleted, stop watching children
+3639210 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/coll2/state.json zxid: -1] for collection [coll2] has occurred - updating... (live nodes size: [1])
+3639211 WARN  (OverseerThreadFactory-29249-thread-2) [ c:coll2 t:null-36538] o.a.s.c.a.c.CreateCollectionCmd Specified number of replicas of 2 on collection coll2 is higher than the number of Solr instances currently live or live and part of your createNodeSet(1). It's unusual to run two replica of the same slice on the same Solr-instance.
+3639214 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll2_shard1_replica_n1",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll2",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3639216 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll2_shard1_replica_n2",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll2",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3639218 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll2_shard2_replica_n4",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll2",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3639219 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll2_shard2_replica_n6",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll2",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3639322 INFO  (zkCallback-29243-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll2/state.json zxid: -1] for collection [coll2] has occurred - updating... (live nodes size: [1])
+3639323 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr x:coll2_shard1_replica_n1 t:null-36538] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@62f44808"
+3639324 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr x:coll2_shard1_replica_n2 t:null-36538] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@458e4724"
+3639324 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr x:coll2_shard2_replica_n6 t:null-36538] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@7ec1ac"
+3639324 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr x:coll2_shard2_replica_n4 t:null-36538] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@1dda9339"
+3639347 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3639348 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.c.CoreContainer Creating SolrCore 'coll2_shard1_replica_n1' using configuration from configset conf1
+3639348 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll2_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll2_shard1_replica_n1/data/]
+3639352 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3639353 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.CoreContainer Creating SolrCore 'coll2_shard1_replica_n2' using configuration from configset conf1
+3639353 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll2_shard1_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll2_shard1_replica_n2/data/]
+3639355 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3639355 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3639355 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3639356 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3639356 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.c.CoreContainer Creating SolrCore 'coll2_shard2_replica_n6' using configuration from configset conf1
+3639356 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll2_shard2_replica_n6], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll2_shard2_replica_n6/data/]
+3639359 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3639359 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.CoreContainer Creating SolrCore 'coll2_shard2_replica_n4' using configuration from configset conf1
+3639359 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll2_shard2_replica_n4], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll2_shard2_replica_n4/data/]
+3639360 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3639360 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3639360 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3639363 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3639363 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3639363 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3639366 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3639366 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3639366 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3639372 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3639372 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3639372 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3639373 INFO  (searcherExecutor-29285-thread-1-processing-127.0.0.1:41603_solr coll2_shard1_replica_n1 null-36538 coll2 shard1 core_node3) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3639375 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll2/terms/shard1 to Terms{values={core_node3=0}, version=0} for registerTerm
+3639375 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll2/leaders/shard1
+3639377 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3639377 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3639377 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3639378 INFO  (searcherExecutor-29287-thread-1-processing-127.0.0.1:41603_solr coll2_shard1_replica_n2 null-36538 coll2 shard1 core_node5) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3639379 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll2/terms/shard1 to Terms{values={core_node3=0, core_node5=0}, version=1} for registerTerm
+3639379 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll2/leaders/shard1
+3639380 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3639380 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3639380 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3639381 INFO  (searcherExecutor-29293-thread-1-processing-127.0.0.1:41603_solr coll2_shard2_replica_n6 null-36538 coll2 shard2 core_node8) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3639383 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3639383 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll2/terms/shard2 to Terms{values={core_node8=0}, version=0} for registerTerm
+3639383 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3639383 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll2/leaders/shard2
+3639383 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3639384 INFO  (searcherExecutor-29296-thread-1-processing-127.0.0.1:41603_solr coll2_shard2_replica_n4 null-36538 coll2 shard2 core_node7) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3639384 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3639385 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3639385 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41603/solr/coll2_shard1_replica_n2/
+3639385 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.u.PeerSync PeerSync: core=coll2_shard1_replica_n2 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll2_shard1_replica_n1/] nUpdates=100
+3639385 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll2/terms/shard2 to Terms{values={core_node7=0, core_node8=0}, version=1} for registerTerm
+3639385 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll2/leaders/shard2
+3639386 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.u.PeerSync PeerSync: core=coll2_shard1_replica_n2 url=http://127.0.0.1:41603/solr  DONE. We have no versions. sync failed.
+3639386 INFO  (qtp1864986869-43739-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+3639386 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+3639386 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3639387 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll2_shard1_replica_n2/: try and ask http://127.0.0.1:41603/solr/coll2_shard1_replica_n1/ to sync
+3639388 INFO  (qtp1864986869-43737-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.u.PeerSync PeerSync: core=coll2_shard1_replica_n1 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll2_shard1_replica_n2/] nUpdates=100
+3639388 INFO  (qtp1864986869-43737-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3639388 INFO  (qtp1864986869-43740-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3639388 INFO  (qtp1864986869-43740-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3639389 INFO  (qtp1864986869-43737-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+3639389 INFO  (qtp1864986869-43737-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1 t:null-36538] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:41603/solr/coll2_shard1_replica_n2/&wt=javabin} status=0 QTime=1
+3639389 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll2_shard1_replica_n2/: sync completed with http://127.0.0.1:41603/solr/coll2_shard1_replica_n1
+3639389 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coll2/leaders/shard1/leader after winning as /collections/coll2/leader_elect/shard1/election/72058081470840837-core_node5-n_0000000000
+3639391 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3639391 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3639391 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41603/solr/coll2_shard2_replica_n4/
+3639392 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.u.PeerSync PeerSync: core=coll2_shard2_replica_n4 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll2_shard2_replica_n6/] nUpdates=100
+3639392 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.u.PeerSync PeerSync: core=coll2_shard2_replica_n4 url=http://127.0.0.1:41603/solr  DONE. We have no versions. sync failed.
+3639393 INFO  (qtp1864986869-43739-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+3639393 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+3639393 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3639393 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll2_shard2_replica_n4/: try and ask http://127.0.0.1:41603/solr/coll2_shard2_replica_n6/ to sync
+3639394 INFO  (qtp1864986869-43740-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.u.PeerSync PeerSync: core=coll2_shard2_replica_n6 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll2_shard2_replica_n4/] nUpdates=100
+3639394 INFO  (qtp1864986869-43740-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3639394 INFO  (qtp1864986869-43737-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3639394 INFO  (qtp1864986869-43737-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3639395 INFO  (qtp1864986869-43740-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+3639395 INFO  (qtp1864986869-43740-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6 t:null-36538] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:41603/solr/coll2_shard2_replica_n4/&wt=javabin} status=0 QTime=1
+3639395 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll2_shard2_replica_n4/: sync completed with http://127.0.0.1:41603/solr/coll2_shard2_replica_n6
+3639395 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coll2/leaders/shard2/leader after winning as /collections/coll2/leader_elect/shard2/election/72058081470840837-core_node7-n_0000000000
+3639498 INFO  (zkCallback-29243-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll2/state.json zxid: -1] for collection [coll2] has occurred - updating... (live nodes size: [1])
+3639498 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41603/solr/coll2_shard1_replica_n2/ shard1
+3639498 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41603/solr/coll2_shard2_replica_n4/ shard2
+3639500 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2 t:null-36538] o.a.s.c.ZkController I am the leader, no recovery necessary
+3639500 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4 t:null-36538] o.a.s.c.ZkController I am the leader, no recovery necessary
+3639516 INFO  (qtp1864986869-43741-null-36538) [n:127.0.0.1:41603_solr t:null-36538] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node7&collection.configName=conf1&newCollection=true&name=coll2_shard2_replica_n4&action=CREATE&numShards=2&collection=coll2&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=192
+3639518 INFO  (qtp1864986869-43794-null-36538) [n:127.0.0.1:41603_solr t:null-36538] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node5&collection.configName=conf1&newCollection=true&name=coll2_shard1_replica_n2&action=CREATE&numShards=2&collection=coll2&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=194
+3639602 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll2/state.json zxid: -1] for collection [coll2] has occurred - updating... (live nodes size: [1])
+3640400 INFO  (qtp1864986869-43783-null-36538) [n:127.0.0.1:41603_solr t:null-36538] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf1&newCollection=true&name=coll2_shard1_replica_n1&action=CREATE&numShards=2&collection=coll2&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=1076
+3640406 INFO  (qtp1864986869-43742-null-36538) [n:127.0.0.1:41603_solr t:null-36538] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node8&collection.configName=conf1&newCollection=true&name=coll2_shard2_replica_n6&action=CREATE&numShards=2&collection=coll2&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=1082
+3640408 INFO  (qtp1864986869-43738-null-36537) [n:127.0.0.1:41603_solr c:coll2 t:null-36537] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+3640492 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll2/state.json zxid: -1] for collection [coll2] has occurred - updating... (live nodes size: [1])
+3640493 INFO  (qtp1864986869-43738-null-36537) [n:127.0.0.1:41603_solr c:coll2 t:null-36537] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf1&name=coll2&nrtReplicas=2&action=CREATE&numShards=2&wt=javabin} status=0 QTime=1389
+3640497 INFO  (OverseerThreadFactory-29249-thread-3) [ c:coll3 t:null-36540] o.a.s.c.a.c.CreateCollectionCmd Create collection coll3
+3640497 INFO  (OverseerThreadFactory-29249-thread-3) [ c:coll3 t:null-36540] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+3640500 INFO  (OverseerThreadFactory-29249-thread-3) [ c:coll3 t:null-36540] o.a.s.c.c.ZkStateReader /collections/coll3/state.json is deleted, stop watching children
+3640601 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/coll3/state.json zxid: -1] for collection [coll3] has occurred - updating... (live nodes size: [1])
+3640602 WARN  (OverseerThreadFactory-29249-thread-3) [ c:coll3 t:null-36540] o.a.s.c.a.c.CreateCollectionCmd Specified number of replicas of 2 on collection coll3 is higher than the number of Solr instances currently live or live and part of your createNodeSet(1). It's unusual to run two replica of the same slice on the same Solr-instance.
+3640604 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll3_shard2_replica_n1",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll3",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3640606 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll3_shard2_replica_n2",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll3",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3640608 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll3_shard1_replica_n4",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll3",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3640610 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll3_shard1_replica_n6",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll3",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3640712 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll3/state.json zxid: -1] for collection [coll3] has occurred - updating... (live nodes size: [1])
+3640713 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr x:coll3_shard2_replica_n1 t:null-36540] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@36cca671"
+3640713 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr x:coll3_shard2_replica_n2 t:null-36540] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@531d7d42"
+3640714 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr x:coll3_shard1_replica_n4 t:null-36540] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@1bc9c5ab"
+3640714 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr x:coll3_shard1_replica_n6 t:null-36540] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@31269a8a"
+3640738 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3640738 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.CoreContainer Creating SolrCore 'coll3_shard1_replica_n4' using configuration from configset conf2
+3640738 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll3_shard1_replica_n4], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll3_shard1_replica_n4/data/]
+3640739 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3640739 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.CoreContainer Creating SolrCore 'coll3_shard2_replica_n1' using configuration from configset conf2
+3640739 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll3_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll3_shard2_replica_n1/data/]
+3640745 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3640745 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.c.CoreContainer Creating SolrCore 'coll3_shard2_replica_n2' using configuration from configset conf2
+3640745 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll3_shard2_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll3_shard2_replica_n2/data/]
+3640750 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3640750 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.c.CoreContainer Creating SolrCore 'coll3_shard1_replica_n6' using configuration from configset conf2
+3640750 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll3_shard1_replica_n6], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll3_shard1_replica_n6/data/]
+3640791 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3640791 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3640791 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3640791 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3640791 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3640792 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3640792 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3640792 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3640792 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3640792 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3640792 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3640792 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3640810 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf2
+3640810 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf2
+3640811 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf2
+3640811 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3640811 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf2
+3640811 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3640811 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf2
+3640812 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf2
+3640812 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf2
+3640812 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3640812 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf2
+3640812 INFO  (searcherExecutor-29315-thread-1-processing-127.0.0.1:41603_solr coll3_shard2_replica_n2 null-36540 coll3 shard2 core_node5) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3640812 INFO  (searcherExecutor-29309-thread-1-processing-127.0.0.1:41603_solr coll3_shard1_replica_n4 null-36540 coll3 shard1 core_node7) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3640812 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3640813 INFO  (searcherExecutor-29311-thread-1-processing-127.0.0.1:41603_solr coll3_shard2_replica_n1 null-36540 coll3 shard2 core_node3) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3640813 INFO  (searcherExecutor-29317-thread-1-processing-127.0.0.1:41603_solr coll3_shard1_replica_n6 null-36540 coll3 shard1 core_node8) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3640815 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll3/terms/shard2 to Terms{values={core_node5=0}, version=0} for registerTerm
+3640815 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll3/leaders/shard2
+3640816 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll3/terms/shard2 to Terms{values={core_node3=0, core_node5=0}, version=1} for registerTerm
+3640816 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll3/leaders/shard2
+3640817 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll3/terms/shard1 to Terms{values={core_node8=0}, version=0} for registerTerm
+3640818 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll3/leaders/shard1
+3640818 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll3/terms/shard1 to Terms{values={core_node7=0, core_node8=0}, version=1} for registerTerm
+3640818 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll3/leaders/shard1
+3640824 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3640824 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3640824 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41603/solr/coll3_shard2_replica_n1/
+3640824 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3640824 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3640824 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41603/solr/coll3_shard1_replica_n4/
+3640824 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.u.PeerSync PeerSync: core=coll3_shard2_replica_n1 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll3_shard2_replica_n2/] nUpdates=100
+3640825 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.u.PeerSync PeerSync: core=coll3_shard1_replica_n4 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll3_shard1_replica_n6/] nUpdates=100
+3640825 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.u.PeerSync PeerSync: core=coll3_shard2_replica_n1 url=http://127.0.0.1:41603/solr  DONE. We have no versions. sync failed.
+3640825 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.u.PeerSync PeerSync: core=coll3_shard1_replica_n4 url=http://127.0.0.1:41603/solr  DONE. We have no versions. sync failed.
+3640825 INFO  (qtp1864986869-43783-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+3640826 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+3640826 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3640826 INFO  (qtp1864986869-43742-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+3640826 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll3_shard2_replica_n1/: try and ask http://127.0.0.1:41603/solr/coll3_shard2_replica_n2/ to sync
+3640826 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+3640826 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3640827 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll3_shard1_replica_n4/: try and ask http://127.0.0.1:41603/solr/coll3_shard1_replica_n6/ to sync
+3640827 INFO  (qtp1864986869-43738-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.u.PeerSync PeerSync: core=coll3_shard2_replica_n2 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll3_shard2_replica_n1/] nUpdates=100
+3640827 INFO  (qtp1864986869-43738-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3640827 INFO  (qtp1864986869-43783-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.u.PeerSync PeerSync: core=coll3_shard1_replica_n6 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll3_shard1_replica_n4/] nUpdates=100
+3640828 INFO  (qtp1864986869-43742-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3640828 INFO  (qtp1864986869-43742-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3640828 INFO  (qtp1864986869-43783-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3640828 INFO  (qtp1864986869-43738-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+3640828 INFO  (qtp1864986869-43738-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2 t:null-36540] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:41603/solr/coll3_shard2_replica_n1/&wt=javabin} status=0 QTime=1
+3640828 INFO  (qtp1864986869-43742-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3640828 INFO  (qtp1864986869-43742-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3640828 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll3_shard2_replica_n1/: sync completed with http://127.0.0.1:41603/solr/coll3_shard2_replica_n2
+3640828 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coll3/leaders/shard2/leader after winning as /collections/coll3/leader_elect/shard2/election/72058081470840837-core_node3-n_0000000000
+3640828 INFO  (qtp1864986869-43783-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+3640828 INFO  (qtp1864986869-43783-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6 t:null-36540] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:41603/solr/coll3_shard1_replica_n4/&wt=javabin} status=0 QTime=1
+3640829 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll3_shard1_replica_n4/: sync completed with http://127.0.0.1:41603/solr/coll3_shard1_replica_n6
+3640829 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coll3/leaders/shard1/leader after winning as /collections/coll3/leader_elect/shard1/election/72058081470840837-core_node7-n_0000000000
+3640933 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll3/state.json zxid: -1] for collection [coll3] has occurred - updating... (live nodes size: [1])
+3640934 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41603/solr/coll3_shard2_replica_n1/ shard2
+3640934 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41603/solr/coll3_shard1_replica_n4/ shard1
+3640935 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4 t:null-36540] o.a.s.c.ZkController I am the leader, no recovery necessary
+3640935 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1 t:null-36540] o.a.s.c.ZkController I am the leader, no recovery necessary
+3640952 INFO  (qtp1864986869-43737-null-36540) [n:127.0.0.1:41603_solr t:null-36540] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf2&newCollection=true&name=coll3_shard2_replica_n1&action=CREATE&numShards=2&collection=coll3&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=238
+3640954 INFO  (qtp1864986869-43741-null-36540) [n:127.0.0.1:41603_solr t:null-36540] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node7&collection.configName=conf2&newCollection=true&name=coll3_shard1_replica_n4&action=CREATE&numShards=2&collection=coll3&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=240
+3641037 INFO  (zkCallback-29243-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll3/state.json zxid: -1] for collection [coll3] has occurred - updating... (live nodes size: [1])
+3641842 INFO  (qtp1864986869-43740-null-36540) [n:127.0.0.1:41603_solr t:null-36540] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node5&collection.configName=conf2&newCollection=true&name=coll3_shard2_replica_n2&action=CREATE&numShards=2&collection=coll3&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=1128
+3641843 INFO  (qtp1864986869-43794-null-36540) [n:127.0.0.1:41603_solr t:null-36540] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node8&collection.configName=conf2&newCollection=true&name=coll3_shard1_replica_n6&action=CREATE&numShards=2&collection=coll3&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=1129
+3641845 INFO  (qtp1864986869-43739-null-36539) [n:127.0.0.1:41603_solr c:coll3 t:null-36539] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+3641926 INFO  (zkCallback-29243-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll3/state.json zxid: -1] for collection [coll3] has occurred - updating... (live nodes size: [1])
+3641927 INFO  (qtp1864986869-43739-null-36539) [n:127.0.0.1:41603_solr c:coll3 t:null-36539] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf2&name=coll3&nrtReplicas=2&action=CREATE&numShards=2&wt=javabin} status=0 QTime=1432
+3641930 INFO  (OverseerThreadFactory-29249-thread-4) [ c:coll4 t:null-36542] o.a.s.c.a.c.CreateCollectionCmd Create collection coll4
+3641930 INFO  (OverseerThreadFactory-29249-thread-4) [ c:coll4 t:null-36542] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+3641934 INFO  (OverseerThreadFactory-29249-thread-4) [ c:coll4 t:null-36542] o.a.s.c.c.ZkStateReader /collections/coll4/state.json is deleted, stop watching children
+3642035 INFO  (zkCallback-29243-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/coll4/state.json zxid: -1] for collection [coll4] has occurred - updating... (live nodes size: [1])
+3642036 WARN  (OverseerThreadFactory-29249-thread-4) [ c:coll4 t:null-36542] o.a.s.c.a.c.CreateCollectionCmd Specified number of replicas of 2 on collection coll4 is higher than the number of Solr instances currently live or live and part of your createNodeSet(1). It's unusual to run two replica of the same slice on the same Solr-instance.
+3642038 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll4_shard2_replica_n1",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll4",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3642040 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll4_shard1_replica_n2",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll4",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3642058 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll4_shard2_replica_n4",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll4",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3642060 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coll4_shard1_replica_n6",
+  "node_name":"127.0.0.1:41603_solr",
+  "base_url":"http://127.0.0.1:41603/solr",
+  "collection":"coll4",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+3642162 INFO  (zkCallback-29243-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll4/state.json zxid: -1] for collection [coll4] has occurred - updating... (live nodes size: [1])
+3642164 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr x:coll4_shard2_replica_n1 t:null-36542] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@428d8cd"
+3642164 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr x:coll4_shard1_replica_n2 t:null-36542] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@9d302ea"
+3642165 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr x:coll4_shard2_replica_n4 t:null-36542] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@50268e83"
+3642165 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr x:coll4_shard1_replica_n6 t:null-36542] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@210de860"
+3642188 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3642188 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.CoreContainer Creating SolrCore 'coll4_shard2_replica_n1' using configuration from configset conf1
+3642188 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll4_shard2_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll4_shard2_replica_n1/data/]
+3642192 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3642192 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.CoreContainer Creating SolrCore 'coll4_shard1_replica_n6' using configuration from configset conf1
+3642192 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll4_shard1_replica_n6], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll4_shard1_replica_n6/data/]
+3642198 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3642198 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.c.CoreContainer Creating SolrCore 'coll4_shard1_replica_n2' using configuration from configset conf1
+3642198 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll4_shard1_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll4_shard1_replica_n2/data/]
+3642202 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+3642202 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.c.CoreContainer Creating SolrCore 'coll4_shard2_replica_n4' using configuration from configset conf1
+3642203 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll4_shard2_replica_n4], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.jersey.JerseyApplicationSharingTest_9C9BD6666393E856-001/tempDir-001/node1/coll4_shard2_replica_n4/data/]
+3642241 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3642241 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3642241 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3642241 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3642241 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3642241 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3642241 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3642241 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3642241 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3642241 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3642241 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3642241 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3642259 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3642259 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3642259 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3642259 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3642259 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3642260 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3642260 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3642260 INFO  (searcherExecutor-29335-thread-1-processing-127.0.0.1:41603_solr coll4_shard1_replica_n6 null-36542 coll4 shard1 core_node8) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3642260 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3642260 INFO  (searcherExecutor-29333-thread-1-processing-127.0.0.1:41603_solr coll4_shard2_replica_n1 null-36542 coll4 shard2 core_node3) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3642260 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3642261 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf1
+3642261 INFO  (searcherExecutor-29341-thread-1-processing-127.0.0.1:41603_solr coll4_shard2_replica_n4 null-36542 coll4 shard2 core_node7) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3642261 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf1
+3642261 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3642262 INFO  (searcherExecutor-29339-thread-1-processing-127.0.0.1:41603_solr coll4_shard1_replica_n2 null-36542 coll4 shard1 core_node5) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3642264 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll4/terms/shard1 to Terms{values={core_node8=0}, version=0} for registerTerm
+3642264 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll4/leaders/shard1
+3642264 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll4/terms/shard1 to Terms{values={core_node8=0, core_node5=0}, version=1} for registerTerm
+3642264 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll4/leaders/shard1
+3642265 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll4/terms/shard2 to Terms{values={core_node7=0}, version=0} for registerTerm
+3642266 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll4/leaders/shard2
+3642266 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coll4/terms/shard2 to Terms{values={core_node7=0, core_node3=0}, version=1} for registerTerm
+3642266 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coll4/leaders/shard2
+3642272 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3642272 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3642272 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41603/solr/coll4_shard1_replica_n6/
+3642272 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+3642272 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+3642272 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41603/solr/coll4_shard2_replica_n1/
+3642272 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.u.PeerSync PeerSync: core=coll4_shard1_replica_n6 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll4_shard1_replica_n2/] nUpdates=100
+3642273 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.u.PeerSync PeerSync: core=coll4_shard2_replica_n1 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll4_shard2_replica_n4/] nUpdates=100
+3642273 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.u.PeerSync PeerSync: core=coll4_shard1_replica_n6 url=http://127.0.0.1:41603/solr  DONE. We have no versions. sync failed.
+3642273 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.u.PeerSync PeerSync: core=coll4_shard2_replica_n1 url=http://127.0.0.1:41603/solr  DONE. We have no versions. sync failed.
+3642273 INFO  (qtp1864986869-43741-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+3642273 INFO  (qtp1864986869-43740-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+3642274 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+3642274 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+3642274 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3642274 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+3642274 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll4_shard2_replica_n1/: try and ask http://127.0.0.1:41603/solr/coll4_shard2_replica_n4/ to sync
+3642274 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll4_shard1_replica_n6/: try and ask http://127.0.0.1:41603/solr/coll4_shard1_replica_n2/ to sync
+3642275 INFO  (qtp1864986869-43794-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.u.PeerSync PeerSync: core=coll4_shard2_replica_n4 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll4_shard2_replica_n1/] nUpdates=100
+3642275 INFO  (qtp1864986869-43739-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.u.PeerSync PeerSync: core=coll4_shard1_replica_n2 url=http://127.0.0.1:41603/solr  START replicas=[http://127.0.0.1:41603/solr/coll4_shard1_replica_n6/] nUpdates=100
+3642275 INFO  (qtp1864986869-43794-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3642276 INFO  (qtp1864986869-43739-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3642276 INFO  (qtp1864986869-43740-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3642276 INFO  (qtp1864986869-43740-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3642276 INFO  (qtp1864986869-43741-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+3642276 INFO  (qtp1864986869-43741-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+3642276 INFO  (qtp1864986869-43794-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+3642276 INFO  (qtp1864986869-43794-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4 t:null-36542] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:41603/solr/coll4_shard2_replica_n1/&wt=javabin} status=0 QTime=1
+3642276 INFO  (qtp1864986869-43739-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+3642276 INFO  (qtp1864986869-43739-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2 t:null-36542] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:41603/solr/coll4_shard1_replica_n6/&wt=javabin} status=0 QTime=1
+3642277 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll4_shard2_replica_n1/: sync completed with http://127.0.0.1:41603/solr/coll4_shard2_replica_n4
+3642277 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.SyncStrategy http://127.0.0.1:41603/solr/coll4_shard1_replica_n6/: sync completed with http://127.0.0.1:41603/solr/coll4_shard1_replica_n2
+3642277 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coll4/leaders/shard1/leader after winning as /collections/coll4/leader_elect/shard1/election/72058081470840837-core_node8-n_0000000000
+3642277 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coll4/leaders/shard2/leader after winning as /collections/coll4/leader_elect/shard2/election/72058081470840837-core_node3-n_0000000000
+3642381 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll4/state.json zxid: -1] for collection [coll4] has occurred - updating... (live nodes size: [1])
+3642382 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41603/solr/coll4_shard2_replica_n1/ shard2
+3642382 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41603/solr/coll4_shard1_replica_n6/ shard1
+3642383 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1 t:null-36542] o.a.s.c.ZkController I am the leader, no recovery necessary
+3642383 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6 t:null-36542] o.a.s.c.ZkController I am the leader, no recovery necessary
+3642400 INFO  (qtp1864986869-43737-null-36542) [n:127.0.0.1:41603_solr t:null-36542] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node8&collection.configName=conf1&newCollection=true&name=coll4_shard1_replica_n6&action=CREATE&numShards=2&collection=coll4&shard=shard1&wt=javabin&replicaType=NRT&property.solr.commitwithin.softcommit=false} status=0 QTime=235
+3642403 INFO  (qtp1864986869-43738-null-36542) [n:127.0.0.1:41603_solr t:null-36542] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=conf1&newCollection=true&name=coll4_shard2_replica_n1&action=CREATE&numShards=2&collection=coll4&shard=shard2&wt=javabin&replicaType=NRT&property.solr.commitwithin.softcommit=false} status=0 QTime=239
+3642486 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll4/state.json zxid: -1] for collection [coll4] has occurred - updating... (live nodes size: [1])
+3643288 INFO  (qtp1864986869-43742-null-36542) [n:127.0.0.1:41603_solr t:null-36542] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node5&collection.configName=conf1&newCollection=true&name=coll4_shard1_replica_n2&action=CREATE&numShards=2&collection=coll4&shard=shard1&wt=javabin&replicaType=NRT&property.solr.commitwithin.softcommit=false} status=0 QTime=1124
+3643289 INFO  (qtp1864986869-43783-null-36542) [n:127.0.0.1:41603_solr t:null-36542] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node7&collection.configName=conf1&newCollection=true&name=coll4_shard2_replica_n4&action=CREATE&numShards=2&collection=coll4&shard=shard2&wt=javabin&replicaType=NRT&property.solr.commitwithin.softcommit=false} status=0 QTime=1125
+3643291 INFO  (qtp1864986869-43813-null-36541) [n:127.0.0.1:41603_solr c:coll4 t:null-36541] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+3643374 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coll4/state.json zxid: -1] for collection [coll4] has occurred - updating... (live nodes size: [1])
+3643375 INFO  (qtp1864986869-43813-null-36541) [n:127.0.0.1:41603_solr c:coll4 t:null-36541] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf1&name=coll4&nrtReplicas=2&action=CREATE&numShards=2&wt=javabin&property.solr.commitwithin.softcommit=false} status=0 QTime=1447
+3643375 INFO  (TEST-JerseyApplicationSharingTest.testMultipleCoresWithSameConfigsetShareApplication-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultipleCoresWithSameConfigsetShareApplication
+3643376 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3643477 INFO  (jetty-closer-29356-thread-1) [] o.e.j.s.Server Stopped oejs.Server@683cff17{STOPPING}[12.1.14,sto=۰]
+3643477 INFO  (jetty-closer-29356-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@5f1d865f{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:۰}
+3643478 INFO  (jetty-closer-29356-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1925165535
+3643478 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:41603_solr
+3643478 INFO  (zkCallback-29243-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+3643479 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ZkController Publish this node as DOWN...
+3643479 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ZkController Publish node=127.0.0.1:41603_solr as DOWN
+3643484 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+3643484 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+3643485 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+3643485 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+3643485 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+3643486 WARN  (zkCallback-29243-thread-2) [] o.a.s.c.LeaderElector Our node is no longer in line to be leader
+3643486 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+3643486 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+3643487 WARN  (zkCallback-29243-thread-2) [] o.a.s.c.LeaderElector Our node is no longer in line to be leader
+3643487 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+3643487 INFO  (coreCloseExecutor-29359-thread-1-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@64a32d68 coll1_shard1_replica_n6
+3643487 INFO  (coreCloseExecutor-29359-thread-2-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7192a76c coll1_shard2_replica_n4
+3643487 INFO  (coreCloseExecutor-29359-thread-3-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5ba9b37c coll1_shard1_replica_n1
+3643487 INFO  (coreCloseExecutor-29359-thread-4-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@6d887c7b coll1_shard2_replica_n2
+3643487 INFO  (coreCloseExecutor-29359-thread-1-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node8 x:coll1_shard1_replica_n6] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643487 INFO  (coreCloseExecutor-29359-thread-2-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node7 x:coll1_shard2_replica_n4] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643488 INFO  (coreCloseExecutor-29359-thread-3-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll1 s:shard1 r:core_node3 x:coll1_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643488 INFO  (coreCloseExecutor-29359-thread-4-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll1 s:shard2 r:core_node5 x:coll1_shard2_replica_n2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643488 INFO  (coreCloseExecutor-29359-thread-5-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@23c94233 coll2_shard1_replica_n1
+3643488 INFO  (coreCloseExecutor-29359-thread-6-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@149f0b30 coll2_shard1_replica_n2
+3643488 INFO  (coreCloseExecutor-29359-thread-5-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node3 x:coll2_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643488 INFO  (coreCloseExecutor-29359-thread-6-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll2 s:shard1 r:core_node5 x:coll2_shard1_replica_n2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643488 INFO  (coreCloseExecutor-29359-thread-7-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@29ffb33b coll2_shard2_replica_n6
+3643488 INFO  (coreCloseExecutor-29359-thread-8-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@16ba62a9 coll2_shard2_replica_n4
+3643488 INFO  (coreCloseExecutor-29359-thread-7-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node8 x:coll2_shard2_replica_n6] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643488 INFO  (coreCloseExecutor-29359-thread-9-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5e6c845a coll3_shard2_replica_n2
+3643489 INFO  (coreCloseExecutor-29359-thread-8-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll2 s:shard2 r:core_node7 x:coll2_shard2_replica_n4] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643489 INFO  (coreCloseExecutor-29359-thread-9-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node5 x:coll3_shard2_replica_n2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643489 INFO  (coreCloseExecutor-29359-thread-10-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@69ea1138 coll3_shard1_replica_n4
+3643489 INFO  (coreCloseExecutor-29359-thread-10-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node7 x:coll3_shard1_replica_n4] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643489 INFO  (coreCloseExecutor-29359-thread-11-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@40670bca coll3_shard2_replica_n1
+3643489 INFO  (coreCloseExecutor-29359-thread-12-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@f89ccdb coll3_shard1_replica_n6
+3643490 INFO  (coreCloseExecutor-29359-thread-11-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll3 s:shard2 r:core_node3 x:coll3_shard2_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643490 INFO  (coreCloseExecutor-29359-thread-12-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll3 s:shard1 r:core_node8 x:coll3_shard1_replica_n6] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643490 INFO  (coreCloseExecutor-29359-thread-13-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@17c62202 coll4_shard1_replica_n6
+3643490 INFO  (coreCloseExecutor-29359-thread-13-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node8 x:coll4_shard1_replica_n6] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643490 INFO  (coreCloseExecutor-29359-thread-14-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@577b622d coll4_shard2_replica_n1
+3643490 INFO  (coreCloseExecutor-29359-thread-15-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@18fc39b1 coll4_shard2_replica_n4
+3643490 INFO  (coreCloseExecutor-29359-thread-14-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node3 x:coll4_shard2_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643491 INFO  (coreCloseExecutor-29359-thread-15-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll4 s:shard2 r:core_node7 x:coll4_shard2_replica_n4] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643491 INFO  (coreCloseExecutor-29359-thread-16-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5a9570e4 coll4_shard1_replica_n2
+3643491 INFO  (coreCloseExecutor-29359-thread-16-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr c:coll4 s:shard1 r:core_node5 x:coll4_shard1_replica_n2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+3643492 INFO  (closeThreadPool-29360-thread-1-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr] o.a.s.c.Overseer Overseer (id=72058081470840837-127.0.0.1:41603_solr-n_0000000000) closing
+3643492 INFO  (OverseerStateUpdate-72058081470840837-127.0.0.1:41603_solr-n_0000000000) [n:127.0.0.1:41603_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:41603_solr
+3643492 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3643493 INFO  (closeThreadPool-29360-thread-2-processing-127.0.0.1:41603_solr) [n:127.0.0.1:41603_solr] o.a.s.c.Overseer Overseer (id=72058081470840837-127.0.0.1:41603_solr-n_0000000000) closing
+3643593 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.a.s.c.Overseer Overseer (id=72058081470840837-127.0.0.1:41603_solr-n_0000000000) closing
+3643594 INFO  (jetty-closer-29356-thread-1) [n:127.0.0.1:41603_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@784b5f0e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@229f1620{STOPPED}}
+3643594 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+3643594 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3643695 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3643796 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	3	/solr/collections/coll3/terms/shard2
+	3	/solr/collections/coll4/terms/shard1
+	3	/solr/collections/coll4/terms/shard2
+	3	/solr/collections/coll2/terms/shard2
+	3	/solr/collections/coll2/terms/shard1
+	3	/solr/collections/coll3/terms/shard1
+	3	/solr/collections/coll1/terms/shard1
+	3	/solr/collections/coll1/terms/shard2
+	2	/solr/clusterprops.json
+	2	/solr/aliases.json
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	8	/solr/collections/coll2/state.json
+	8	/solr/collections/coll4/state.json
+	8	/solr/collections/coll1/state.json
+	8	/solr/collections/coll3/state.json
+
+Maximum concurrent children watches above limit:
+
+	81	/solr/overseer/queue
+	16	/solr/overseer/collection-queue-work
+	10	/solr/collections
+	4	/solr/live_nodes
+	3	/solr/collections/coll3/state.json
+	3	/solr/collections/coll2/state.json
+	3	/solr/collections/coll4/state.json
+	3	/solr/collections/coll1/state.json
+
+3643831 INFO  (SUITE-JerseyApplicationSharingTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-8194 after muting 0 log messages
+]]></system-err>
+</testsuite>

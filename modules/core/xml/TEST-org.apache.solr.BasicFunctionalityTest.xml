@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.BasicFunctionalityTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-19T02:49:54.406Z" hostname="localhost" time="12.69">
+  <properties/>
+  <testcase name="testNonTrivialDeleteByQuery" classname="org.apache.solr.BasicFunctionalityTest" time="1.152"/>
+  <testcase name="testMultipleUpdatesPerAdd" classname="org.apache.solr.BasicFunctionalityTest" time="0.024"/>
+  <testcase name="testClientErrorOnMalformedNumbers" classname="org.apache.solr.BasicFunctionalityTest" time="0.031"/>
+  <testcase name="testDateMath" classname="org.apache.solr.BasicFunctionalityTest" time="0.059"/>
+  <testcase name="testSolrQueryRequestBaseParams" classname="org.apache.solr.BasicFunctionalityTest" time="0.004"/>
+  <testcase name="testSolrParams" classname="org.apache.solr.BasicFunctionalityTest" time="0.003"/>
+  <testcase name="testClientErrorOnMalformedDate" classname="org.apache.solr.BasicFunctionalityTest" time="0.012"/>
+  <testcase name="testPatternReplaceFilter" classname="org.apache.solr.BasicFunctionalityTest" time="0.027"/>
+  <testcase name="testTokenizer" classname="org.apache.solr.BasicFunctionalityTest" time="0.022"/>
+  <testcase name="testSomeStuff" classname="org.apache.solr.BasicFunctionalityTest" time="0.239"/>
+  <testcase name="testAbuseOfSort" classname="org.apache.solr.BasicFunctionalityTest" time="0.027"/>
+  <testcase name="testDocBoost" classname="org.apache.solr.BasicFunctionalityTest" time="0.028"/>
+  <testcase name="testNotLazyField" classname="org.apache.solr.BasicFunctionalityTest" time="0.031"/>
+  <testcase name="testIgnoredFields" classname="org.apache.solr.BasicFunctionalityTest" time="0.038"/>
+  <testcase name="testKeywordTokenizerFactory" classname="org.apache.solr.BasicFunctionalityTest" time="0.027"/>
+  <testcase name="testDefaultFieldValues" classname="org.apache.solr.BasicFunctionalityTest" time="0.03"/>
+  <testcase name="testConfigDefaults" classname="org.apache.solr.BasicFunctionalityTest" time="0.091"/>
+  <testcase name="testHTMLStrip" classname="org.apache.solr.BasicFunctionalityTest" time="0.034"/>
+  <testcase name="testFieldBoost" classname="org.apache.solr.BasicFunctionalityTest" time="0.025"/>
+  <testcase name="testRequestHandlerBaseException" classname="org.apache.solr.BasicFunctionalityTest" time="0.006"/>
+  <testcase name="testLazyField" classname="org.apache.solr.BasicFunctionalityTest" time="0.043"/>
+  <testcase name="testTermVectorFields" classname="org.apache.solr.BasicFunctionalityTest" time="0.083"/>
+  <testcase name="testXMLWriter" classname="org.apache.solr.BasicFunctionalityTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 19, 2026 2:49:54 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+2054 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2065 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2083 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.BasicFunctionalityTest_9C9BD6666393E856-001/data-dir-1-001
+2135 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+2156 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+2275 WARN  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2276 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (true) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2300 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+2477 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2613 WARN  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+2868 WARN  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.D.s.TrieIntField Solr loaded a deprecated plugin/analysis class [solr.TrieIntField]. Please consult documentation how to replace it accordingly.
+2870 WARN  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.D.s.WordDelimiterFilterFactory Solr loaded a deprecated plugin/analysis class [solr.WordDelimiterFilterFactory]. Please consult documentation how to replace it accordingly.
+3085 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+3362 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3380 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+4625 WARN  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+5396 INFO  (coreLoadExecutor-14-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+5415 WARN  (coreLoadExecutor-14-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+5477 INFO  (coreLoadExecutor-14-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+5519 INFO  (coreLoadExecutor-14-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+5735 INFO  (coreLoadExecutor-14-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.BasicFunctionalityTest_9C9BD6666393E856-001/data-dir-1-001/]
+5795 INFO  (coreLoadExecutor-14-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=37, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.7063585051996205]
+10915 INFO  (coreLoadExecutor-14-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+10923 INFO  (coreLoadExecutor-14-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+10923 INFO  (coreLoadExecutor-14-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+10954 INFO  (coreLoadExecutor-14-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=41, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.0]
+11971 INFO  (coreLoadExecutor-14-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+11972 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+11978 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+11978 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+11978 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+11978 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+11983 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+11987 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+11992 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+11996 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+12001 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+12003 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+12125 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+12221 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testNonTrivialDeleteByQuery
+12474 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+12484 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 253
+12711 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101 (1884971184226828288)]} 0 112
+12731 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102 (1884971184328540160)]} 0 0
+12733 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[103 (1884971184329588736)]} 0 0
+12734 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[104 (1884971184331685888)]} 0 0
+12735 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[105 (1884971184332734464)]} 0 0
+12737 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[106 (1884971184333783040)]} 0 0
+12811 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 6 ms
+12811 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 74
+13017 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:[100+TO+110]&qt=&start=0&rows=20&wt=xml} hits=6 status=0 QTime=204
+13059 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&qt=&start=0&rows=20&wt=xml} hits=6 status=0 QTime=7
+13073 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:red&qt=&start=0&rows=20&wt=xml} hits=2 status=0 QTime=3
+13076 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=-text:red&qt=&start=0&rows=20&wt=xml} hits=4 status=0 QTime=2
+13078 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:grape&qt=&start=0&rows=20&wt=xml} hits=2 status=0 QTime=0
+13079 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=-text:grape&qt=&start=0&rows=20&wt=xml} hits=4 status=0 QTime=0
+13081 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=-text:red+-text:grape&qt=&start=0&rows=20&wt=xml} hits=2 status=0 QTime=0
+13089 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!lucene+q.op%3DAND+df%3Dtext}grape+green&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=7
+13100 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=-_val_:"{!lucene+q.op%3DAND+df%3Dtext}grape+green"&qt=&start=0&rows=20&wt=xml} hits=5 status=0 QTime=9
+13196 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=-*:* (-1884971184717561856)} 0 94
+13202 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+13203 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&qt=&start=0&rows=20&wt=xml} hits=6 status=0 QTime=0
+13214 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=-text:grape -text:red (-1884971184824516608)} 0 9
+13224 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 5 ms
+13227 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+13228 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&qt=&start=0&rows=20&wt=xml} hits=4 status=0 QTime=0
+13238 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery={!term f=id}106 (-1884971184851779584)} 0 8
+13241 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13244 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 5
+13245 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&qt=&start=0&rows=20&wt=xml} hits=3 status=0 QTime=0
+13255 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=-_val_:"{!lucene q.op=AND df=text}grape green" (-1884971184869605376)} 0 8
+13258 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13261 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 5
+13262 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13270 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=-text:doesnotexist (-1884971184886382592)} 0 7
+13273 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13275 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+13276 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&qt=&start=0&rows=20&wt=xml} hits=0 status=0 QTime=0
+13276 INFO  (TEST-BasicFunctionalityTest.testNonTrivialDeleteByQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testNonTrivialDeleteByQuery
+13281 INFO  (TEST-BasicFunctionalityTest.testMultipleUpdatesPerAdd-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultipleUpdatesPerAdd
+13282 INFO  (TEST-BasicFunctionalityTest.testMultipleUpdatesPerAdd-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+13282 INFO  (TEST-BasicFunctionalityTest.testMultipleUpdatesPerAdd-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+13290 INFO  (TEST-BasicFunctionalityTest.testMultipleUpdatesPerAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884971184907354112), 2 (1884971184914694144)]} 0 7
+13297 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13300 INFO  (TEST-BasicFunctionalityTest.testMultipleUpdatesPerAdd-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+13301 INFO  (TEST-BasicFunctionalityTest.testMultipleUpdatesPerAdd-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:[0+TO+99]&qt=&start=0&rows=20&wt=xml} hits=2 status=0 QTime=0
+13302 INFO  (TEST-BasicFunctionalityTest.testMultipleUpdatesPerAdd-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultipleUpdatesPerAdd
+13305 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testClientErrorOnMalformedNumbers
+13305 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-2 for ERROR logs matching regex: NOT_A_NUMBER
+13307 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13308 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_ti:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13308 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_ti:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13309 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13309 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tf:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13310 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tf:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13310 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13311 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_td:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13311 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_td:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13311 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13312 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tl:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13312 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tl:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13312 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13313 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_i:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13313 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_i:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13313 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13314 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_f:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13314 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_f:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13314 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13315 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_d:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13315 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_d:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13315 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13315 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_l:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13316 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_l:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13316 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13316 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_i_dv:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13316 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_i_dv:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13317 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13317 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_f_dv:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13317 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_f_dv:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13318 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13318 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_d_dv:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13318 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_d_dv:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13319 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13319 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_l_dv:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13319 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_l_dv:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13320 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13328 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_i_dvo:NOT_A_NUMBER&wt=xml} status=400 QTime=8
+13328 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_i_dvo:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13328 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13329 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_f_dvo:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13329 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_f_dvo:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13330 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13330 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_d_dvo:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13330 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_d_dvo:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13331 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13331 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_l_dvo:NOT_A_NUMBER&wt=xml} status=400 QTime=0
+13331 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_l_dvo:[10+TO+NOT_A_NUMBER]&wt=xml} status=400 QTime=0
+13331 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13332 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13332 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13333 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13333 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-2 after muting 52 log messages
+13333 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedNumbers-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testClientErrorOnMalformedNumbers
+13337 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDateMath
+13337 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+13338 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+13346 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884971184965025792)]} 0 8
+13347 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2 (1884971184973414400)]} 0 0
+13354 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884971184974462976)]} 0 6
+13355 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4 (1884971184981803008)]} 0 0
+13356 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5 (1884971184982851584)]} 0 0
+13357 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884971184983900160)]} 0 0
+13364 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13366 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+13374 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:1976-07-04T12\:08\:56.45Z/SECOND%2B235MILLIS&wt=xml} hits=1 status=0 QTime=6
+13375 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:1976-07-04T12\:08\:56.123Z/MINUTE%2B56SECONDS%2B235MILLIS&wt=xml} hits=1 status=0 QTime=0
+13376 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:"1976-07-04T12:08:56.45Z/SECOND%2B235MILLIS"&wt=xml} hits=1 status=0 QTime=0
+13377 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:"1976-07-04T12:08:56.123Z/MINUTE%2B56SECONDS%2B235MILLIS"&wt=xml} hits=1 status=0 QTime=0
+13378 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!term+f%3Dbday}1976-07-04T12:08:56.45Z/SECOND%2B235MILLIS&wt=xml} hits=1 status=0 QTime=0
+13379 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!term+f%3Dbday}1976-07-04T12:08:56.123Z/MINUTE%2B56SECONDS%2B235MILLIS&wt=xml} hits=1 status=0 QTime=0
+13380 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!term+f%3Dbday}1976-07-04T12:08:56.235Z&wt=xml} hits=1 status=0 QTime=0
+13381 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!term+f%3Dbday}1976-07-04T12:08:56.235Z%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS&wt=xml} hits=1 status=0 QTime=0
+13382 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:"1976-07-04T12:08:56.235Z%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS%2B1SECONDS-1SECONDS"&wt=xml} hits=1 status=0 QTime=0
+13383 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:[*+TO+1976-07-04T12:08:56.235Z/SECOND]&wt=xml} hits=0 status=0 QTime=0
+13384 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:[*+TO+1976-07-04T12:08:56.235Z/SECOND%2B1SECOND]&wt=xml} hits=1 status=0 QTime=0
+13385 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:[1976-07-04T12:08:56.235Z/SECOND+TO+1976-07-04T12:08:56.235Z/SECOND%2B1SECOND]&wt=xml} hits=1 status=0 QTime=0
+13386 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:[1976-07-04T12:08:56.235Z/MINUTE%2B1MINUTE+TO+*]&wt=xml} hits=5 status=0 QTime=0
+13387 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:[*+TO+NOW]&wt=xml} hits=4 status=0 QTime=0
+13388 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:[NOW+TO+*]&wt=xml} hits=2 status=0 QTime=0
+13389 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:[*+TO+NOW-2YEARS]&wt=xml} hits=1 status=0 QTime=0
+13390 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:[NOW%2B1MONTH+TO+*]&wt=xml} hits=1 status=0 QTime=0
+13391 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:[NOW-1MONTH+TO+NOW%2B2HOURS]&wt=xml} hits=4 status=0 QTime=0
+13392 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:[NOW/DAY+TO+NOW/DAY%2B1DAY]&NOW=205369736000&wt=xml} hits=1 status=0 QTime=0
+13393 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bday:[NOW/DAY+TO+NOW/DAY%2B1DAY]&TZ=GMT%2B01&NOW=205369736000&wt=xml} hits=0 status=0 QTime=0
+13393 INFO  (TEST-BasicFunctionalityTest.testDateMath-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDateMath
+13396 INFO  (TEST-BasicFunctionalityTest.testSolrQueryRequestBaseParams-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSolrQueryRequestBaseParams
+13397 INFO  (TEST-BasicFunctionalityTest.testSolrQueryRequestBaseParams-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSolrQueryRequestBaseParams
+13400 INFO  (TEST-BasicFunctionalityTest.testSolrParams-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSolrParams
+13400 INFO  (TEST-BasicFunctionalityTest.testSolrParams-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSolrParams
+13403 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testClientErrorOnMalformedDate
+13403 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-3 for ERROR logs matching regex: NOT_A_DATE
+13404 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13405 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tdt:NOT_A_DATE&wt=xml} status=400 QTime=0
+13405 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tdt:[NOW+TO+NOT_A_DATE]&wt=xml} status=400 QTime=0
+13406 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13406 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tdt1:NOT_A_DATE&wt=xml} status=400 QTime=0
+13406 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tdt1:[NOW+TO+NOT_A_DATE]&wt=xml} status=400 QTime=0
+13406 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13407 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tdtdv:NOT_A_DATE&wt=xml} status=400 QTime=0
+13407 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tdtdv:[NOW+TO+NOT_A_DATE]&wt=xml} status=400 QTime=0
+13407 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13408 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tdtdv1:NOT_A_DATE&wt=xml} status=400 QTime=0
+13408 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_tdtdv1:[NOW+TO+NOT_A_DATE]&wt=xml} status=400 QTime=0
+13408 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13408 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_dt_dv:NOT_A_DATE&wt=xml} status=400 QTime=0
+13409 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_dt_dv:[NOW+TO+NOT_A_DATE]&wt=xml} status=400 QTime=0
+13409 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13409 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_dt_dvo:NOT_A_DATE&wt=xml} status=400 QTime=0
+13409 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_dt_dvo:[NOW+TO+NOT_A_DATE]&wt=xml} status=400 QTime=0
+13410 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13410 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_dt:NOT_A_DATE&wt=xml} status=400 QTime=0
+13410 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_dt:[NOW+TO+NOT_A_DATE]&wt=xml} status=400 QTime=0
+13410 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13411 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_dt1:NOT_A_DATE&wt=xml} status=400 QTime=0
+13411 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=malformed_dt1:[NOW+TO+NOT_A_DATE]&wt=xml} status=400 QTime=0
+13411 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+13411 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-3 after muting 25 log messages
+13411 INFO  (TEST-BasicFunctionalityTest.testClientErrorOnMalformedDate-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testClientErrorOnMalformedDate
+13414 INFO  (TEST-BasicFunctionalityTest.testPatternReplaceFilter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testPatternReplaceFilter
+13424 INFO  (TEST-BasicFunctionalityTest.testPatternReplaceFilter-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884971185045766144)]} 0 9
+13425 INFO  (TEST-BasicFunctionalityTest.testPatternReplaceFilter-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2 (1884971185055203328)]} 0 0
+13432 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13435 INFO  (TEST-BasicFunctionalityTest.testPatternReplaceFilter-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+13436 INFO  (TEST-BasicFunctionalityTest.testPatternReplaceFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=patternreplacefilt:Up&wt=xml} hits=0 status=0 QTime=0
+13437 INFO  (TEST-BasicFunctionalityTest.testPatternReplaceFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=patternreplacefilt:__What_s_Up_Doc_&wt=xml} hits=1 status=0 QTime=0
+13438 INFO  (TEST-BasicFunctionalityTest.testPatternReplaceFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=patternreplacefilt:My__fine_feathered_friend_&wt=xml} hits=1 status=0 QTime=0
+13438 INFO  (TEST-BasicFunctionalityTest.testPatternReplaceFilter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testPatternReplaceFilter
+13442 INFO  (TEST-BasicFunctionalityTest.testTokenizer-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testTokenizer
+13449 INFO  (TEST-BasicFunctionalityTest.testTokenizer-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4055 (1884971185074077696)]} 0 7
+13450 INFO  (TEST-BasicFunctionalityTest.testTokenizer-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4056 (1884971185082466304)]} 0 0
+13456 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13459 INFO  (TEST-BasicFunctionalityTest.testTokenizer-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 8
+13460 INFO  (TEST-BasicFunctionalityTest.testTokenizer-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=patterntok:Hello&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13461 INFO  (TEST-BasicFunctionalityTest.testTokenizer-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=patterntok:Goodbye&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13461 INFO  (TEST-BasicFunctionalityTest.testTokenizer-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testTokenizer
+13464 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSomeStuff
+13510 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=qlkciyopsbgzyvkylsjhchghjrdf&qt=&start=0&rows=20&wt=xml} hits=0 status=0 QTime=0
+13519 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[42 (-1884971185147478016)]} 0 8
+13521 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[42 (1884971185155866624)]} 0 0
+13526 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13538 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 17
+13539 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:42+AND+val_s:aa\;bb&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13540 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:42+AND+val_s:"aa;bb"&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13541 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:42+AND+val_s:aa&qt=&start=0&rows=20&wt=xml} hits=0 status=0 QTime=0
+13548 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[42 (-1884971185178935296)]} 0 6
+13551 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13559 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+13559 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:42&qt=&start=0&rows=20&wt=xml} hits=0 status=0 QTime=0
+13567 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[42 (1884971185197809664)]} 0 6
+13568 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[42 (1884971185205149696)]} 0 0
+13575 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13582 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+13583 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:42&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13590 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[42 (1884971185222975488)]} 0 6
+13591 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[42 (1884971185230315520)]} 0 0
+13597 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13604 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+13605 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:42&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13612 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101 (1884971185244995584)]} 0 6
+13612 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101 (1884971185252335616)]} 0 0
+13613 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[105 (1884971185253384192)]} 0 0
+13614 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102 (1884971185254432768)]} 0 0
+13615 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[103 (1884971185255481344)]} 0 0
+13616 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101 (1884971185255481345)]} 0 0
+13621 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13628 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+13629 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:[100+TO+110]&rows=2147483647&wt=xml} hits=4 status=0 QTime=0
+13630 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:[100+TO+111]&rows=1147483647&wt=xml} hits=4 status=0 QTime=0
+13631 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:[100+TO+110]&qt=&start=0&rows=20&wt=xml} hits=4 status=0 QTime=0
+13638 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[102 (-1884971185273307136)]} 0 6
+13641 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13648 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+13649 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:[100+TO+110]&qt=&start=0&rows=20&wt=xml} hits=3 status=0 QTime=0
+13656 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{delete=[105 (-1884971185292181504)]} 0 6
+13659 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13666 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 10
+13667 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:[100+TO+110]&qt=&start=0&rows=20&wt=xml} hits=2 status=0 QTime=0
+13675 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{deleteByQuery=id:[100 TO 110] (-1884971185311055872)} 0 7
+13677 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13685 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 9
+13685 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:[100+TO+110]&qt=&start=0&rows=20&wt=xml} hits=0 status=0 QTime=0
+13693 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 start rollback{}
+13693 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=44, maxMergedSegmentMB=79.29036140441895, floorSegmentMB=1.1216421127319336, forceMergeDeletesPctAllowed=13.065968804607454, segmentsPerTier=40.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.0, deletesPctAllowed=38.28174179952728, targetSearchConcurrency=10
+13695 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+13695 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.DirectUpdateHandler2 end_rollback
+13695 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{rollback=} 0 9
+13699 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13699 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 4
+13699 INFO  (TEST-BasicFunctionalityTest.testSomeStuff-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSomeStuff
+13703 INFO  (TEST-BasicFunctionalityTest.testAbuseOfSort-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAbuseOfSort
+13710 INFO  (TEST-BasicFunctionalityTest.testAbuseOfSort-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9999991 (1884971185347756032)]} 0 7
+13711 INFO  (TEST-BasicFunctionalityTest.testAbuseOfSort-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9999992 (1884971185356144640)]} 0 0
+13717 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13725 INFO  (TEST-BasicFunctionalityTest.testAbuseOfSort-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+13725 INFO  (TEST-BasicFunctionalityTest.testAbuseOfSort-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-4 for ERROR logs matching regex: sortabuse
+13726 INFO  (TEST-BasicFunctionalityTest.testAbuseOfSort-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&sort=sortabuse_not_uninvertible+asc&wt=xml} status=400 QTime=0
+13727 INFO  (TEST-BasicFunctionalityTest.testAbuseOfSort-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&sort=sortabuse_t+asc&wt=xml} status=400 QTime=0
+13727 INFO  (TEST-BasicFunctionalityTest.testAbuseOfSort-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-4 after muting 4 log messages
+13727 INFO  (TEST-BasicFunctionalityTest.testAbuseOfSort-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAbuseOfSort
+13730 INFO  (TEST-BasicFunctionalityTest.testDocBoost-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDocBoost
+13737 WARN  (TEST-BasicFunctionalityTest.testDocBoost-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.l.XMLLoader Ignoring document boost: 2.0 as index-time boosts are not supported anymore
+13738 INFO  (TEST-BasicFunctionalityTest.testDocBoost-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884971185377116160), 2 (1884971185383407616)]} 0 7
+13743 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13750 INFO  (TEST-BasicFunctionalityTest.testDocBoost-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+13751 INFO  (TEST-BasicFunctionalityTest.testDocBoost-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:hello&qt=&start=0&rows=20&wt=xml} hits=2 status=0 QTime=0
+13754 INFO  (TEST-BasicFunctionalityTest.testDocBoost-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:hello&debugQuery=true&wt=xml} hits=2 status=0 QTime=2
+13754 INFO  (TEST-BasicFunctionalityTest.testDocBoost-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDocBoost
+13758 INFO  (TEST-BasicFunctionalityTest.testNotLazyField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testNotLazyField
+13768 INFO  (TEST-BasicFunctionalityTest.testNotLazyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7777 (1884971185406476288)]} 0 9
+13774 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13783 INFO  (TEST-BasicFunctionalityTest.testNotLazyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+13786 INFO  (TEST-BasicFunctionalityTest.testNotLazyField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:7777&fl=id,title,test_hlt&wt=xml} hits=1 status=0 QTime=2
+13786 INFO  (TEST-BasicFunctionalityTest.testNotLazyField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testNotLazyField
+13789 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testIgnoredFields
+13796 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[42 (1884971185438982144)]} 0 6
+13797 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[43 (1884971185446322176)]} 0 0
+13798 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[44 (1884971185447370752)]} 0 0
+13799 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[45 (1884971185447370753)]} 0 0
+13800 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[46 (1884971185448419328)]} 0 0
+13800 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[47 (1884971185449467904)]} 0 0
+13801 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[48 (1884971185450516480)]} 0 0
+13802 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[49 (1884971185451565056)]} 0 0
+13803 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[50 (1884971185452613632)]} 0 0
+13808 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13816 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 12
+13817 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=bar_ignored:yo+id:42&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13818 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:43&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13819 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:44&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13820 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:45&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13821 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:46&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13821 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:47&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13822 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:48&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13823 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:49&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13824 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:50&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13824 INFO  (TEST-BasicFunctionalityTest.testIgnoredFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testIgnoredFields
+13828 INFO  (TEST-BasicFunctionalityTest.testKeywordTokenizerFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testKeywordTokenizerFactory
+13835 INFO  (TEST-BasicFunctionalityTest.testKeywordTokenizerFactory-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[42 (1884971185478828032)]} 0 7
+13841 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13848 INFO  (TEST-BasicFunctionalityTest.testKeywordTokenizerFactory-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 13
+13849 INFO  (TEST-BasicFunctionalityTest.testKeywordTokenizerFactory-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:42&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13850 INFO  (TEST-BasicFunctionalityTest.testKeywordTokenizerFactory-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=keywordtok:"How+nOw+broWn-ish+C.o.w.+?"&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13851 INFO  (TEST-BasicFunctionalityTest.testKeywordTokenizerFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testKeywordTokenizerFactory
+13854 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDefaultFieldValues
+13854 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+13855 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+13862 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4055 (1884971185507139584)]} 0 6
+13862 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4056 (1884971185514479616)]} 0 0
+13863 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4057 (1884971185515528192)]} 0 0
+13868 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13875 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+13876 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=timestamp:[NOW-10MINUTES+TO+NOW]&qt=&start=0&rows=20&wt=xml} hits=3 status=0 QTime=0
+13877 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=multiDefault:muLti-Default&qt=&start=0&rows=20&wt=xml} hits=2 status=0 QTime=0
+13878 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=multiDefault:a&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13880 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intDefault:42&qt=&start=0&rows=20&wt=xml} hits=2 status=0 QTime=0
+13880 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=intDefault:[3+TO+5]&qt=&start=0&rows=20&wt=xml} hits=1 status=0 QTime=0
+13881 INFO  (TEST-BasicFunctionalityTest.testDefaultFieldValues-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDefaultFieldValues
+13884 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testConfigDefaults
+13891 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[42 (1884971185537548288)]} 0 6
+13892 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[43 (1884971185545936896)]} 0 0
+13893 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[44 (1884971185546985472)]} 0 0
+13894 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[45 (1884971185546985473)]} 0 0
+13895 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[46 (1884971185548034048)]} 0 0
+13895 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[47 (1884971185549082624)]} 0 0
+13903 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13911 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 14
+13912 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:[42+TO+47]&qt=&start=0&rows=20&wt=xml} hits=6 status=0 QTime=0
+13965 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/defaults params={q=id:[42+TO+47]&wt=xml} hits=6 status=0 QTime=51
+13972 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=/defaults params={q=name:Zapp+OR+title:General&wt=xml} hits=2 status=0 QTime=6
+13972 INFO  (TEST-BasicFunctionalityTest.testConfigDefaults-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testConfigDefaults
+13976 INFO  (TEST-BasicFunctionalityTest.testHTMLStrip-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testHTMLStrip
+13991 INFO  (TEST-BasicFunctionalityTest.testHTMLStrip-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[200 (1884971185634017280)]} 0 15
+13992 INFO  (TEST-BasicFunctionalityTest.testHTMLStrip-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[201 (1884971185650794496)]} 0 0
+13998 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 1 ms
+14004 INFO  (TEST-BasicFunctionalityTest.testHTMLStrip-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+14005 INFO  (TEST-BasicFunctionalityTest.testHTMLStrip-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=HTMLwhitetok:A%26#66;C&wt=xml} hits=2 status=0 QTime=0
+14006 INFO  (TEST-BasicFunctionalityTest.testHTMLStrip-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=HTMLwhitetok:%26#65;BC&wt=xml} hits=2 status=0 QTime=0
+14007 INFO  (TEST-BasicFunctionalityTest.testHTMLStrip-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testHTMLStrip
+14010 INFO  (TEST-BasicFunctionalityTest.testFieldBoost-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFieldBoost
+14017 INFO  (TEST-BasicFunctionalityTest.testFieldBoost-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884971185669668864), 2 (1884971185677008896)]} 0 7
+14022 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+14029 INFO  (TEST-BasicFunctionalityTest.testFieldBoost-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 11
+14030 INFO  (TEST-BasicFunctionalityTest.testFieldBoost-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:hello&qt=&start=0&rows=20&wt=xml} hits=2 status=0 QTime=0
+14031 INFO  (TEST-BasicFunctionalityTest.testFieldBoost-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:hello&debugQuery=true&wt=xml} hits=2 status=0 QTime=0
+14031 INFO  (TEST-BasicFunctionalityTest.testFieldBoost-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFieldBoost
+14034 INFO  (TEST-BasicFunctionalityTest.testRequestHandlerBaseException-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRequestHandlerBaseException
+14037 INFO  (TEST-BasicFunctionalityTest.testRequestHandlerBaseException-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={wt=xml} status=500 QTime=0
+14038 INFO  (TEST-BasicFunctionalityTest.testRequestHandlerBaseException-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRequestHandlerBaseException
+14041 INFO  (TEST-BasicFunctionalityTest.testLazyField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testLazyField
+14056 INFO  (TEST-BasicFunctionalityTest.testLazyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7777 (1884971185706369024)]} 0 11
+14061 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+14079 INFO  (TEST-BasicFunctionalityTest.testLazyField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 22
+14080 INFO  (TEST-BasicFunctionalityTest.testLazyField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:7777&fl=id,title&wt=xml} hits=1 status=0 QTime=0
+14080 INFO  (TEST-BasicFunctionalityTest.testLazyField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:7777&fl=id,test_hlt&wt=xml} hits=1 status=0 QTime=0
+14081 INFO  (TEST-BasicFunctionalityTest.testLazyField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testLazyField
+14084 INFO  (TEST-BasicFunctionalityTest.testTermVectorFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testTermVectorFields
+14126 INFO  (TEST-BasicFunctionalityTest.testTermVectorFields-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+14164 INFO  (TEST-BasicFunctionalityTest.testTermVectorFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testTermVectorFields
+14167 INFO  (TEST-BasicFunctionalityTest.testXMLWriter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testXMLWriter
+14168 INFO  (TEST-BasicFunctionalityTest.testXMLWriter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testXMLWriter
+14168 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+14168 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=901585528
+14169 INFO  (coreCloseExecutor-22-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@570045ff collection1
+14170 INFO  (coreCloseExecutor-22-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+déc. 19, 2026 4:50:07 AM io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+AVERTISSEMENT: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+14192 INFO  (SUITE-BasicFunctionalityTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 1 log messages
+]]></system-err>
+</testsuite>

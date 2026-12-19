@@ -1,0 +1,1210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-19T02:59:04.325Z" hostname="localhost" time="5.384">
+  <properties/>
+  <testcase name="testCreateCollectionWithRemnantsWithSetting" classname="org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest" time="1.097"/>
+  <testcase name="testAddReplicaWithRemnantWithSetting" classname="org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest" time="1.426"/>
+  <testcase name="testCreateCollectionWithRemnantsFailsWithoutSetting" classname="org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest" time="0.986"/>
+  <testcase name="testAddReplicaWithRemnantFailsWithoutSetting" classname="org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest" time="0.63"/>
+  <testcase name="testDeleteCoreFailsWhenUnknown" classname="org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest" time="0.639"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[551414 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+551414 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+551424 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/data-dir-53-001
+551424 WARN  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=15 numCloses=15
+551424 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-64 for ERROR logs matching regex: ignore_exception
+551424 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+551427 WARN  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+551427 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+551433 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001
+551435 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+551435 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+551435 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+551458 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+551535 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 37705
+551536 WARN  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551536 WARN  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551536 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+551537 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+551543 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+551543 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551543 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551544 WARN  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551544 WARN  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551544 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+551545 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+551546 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+551546 WARN  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551546 WARN  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551546 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+551546 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551546 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551547 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+551547 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+551548 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551548 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551548 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+551664 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+551664 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+551664 INFO  (jetty-launcher-5019-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+551665 INFO  (jetty-launcher-5019-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+551665 WARN  (jetty-launcher-5019-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@36d4a18f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@788f353c{STOPPED}}. May not be supported in future releases.
+551665 INFO  (jetty-launcher-5019-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+551665 INFO  (jetty-launcher-5019-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@36d4a18f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@788f353c{STARTED}}
+551666 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=46517, zkHost=127.0.0.1:37705/solr}
+551666 ERROR (jetty-launcher-5019-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+551666 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+551666 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+551666 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+551666 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+551666 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T02:59:04.595333280Z
+551666 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+551666 WARN  (jetty-launcher-5019-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551666 WARN  (jetty-launcher-5019-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551666 INFO  (jetty-launcher-5019-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+551667 INFO  (jetty-launcher-5019-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+551668 INFO  (jetty-launcher-5019-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+551668 INFO  (jetty-launcher-5019-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551669 INFO  (jetty-launcher-5019-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551669 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+551769 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+551772 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+551775 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+551782 INFO  (jetty-launcher-5019-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:37705/solr
+551782 WARN  (jetty-launcher-5019-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551783 WARN  (jetty-launcher-5019-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551783 INFO  (jetty-launcher-5019-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+551784 INFO  (jetty-launcher-5019-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+551785 INFO  (jetty-launcher-5019-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+551785 INFO  (jetty-launcher-5019-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551785 INFO  (jetty-launcher-5019-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551785 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+551886 INFO  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+551887 INFO  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+551888 INFO  (jetty-launcher-5019-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+551888 INFO  (jetty-launcher-5019-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551888 INFO  (jetty-launcher-5019-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551901 WARN  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+551903 INFO  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+551906 INFO  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:46517_solr
+551906 INFO  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.a.s.c.Overseer Overseer (id=72057880125374469-127.0.0.1:46517_solr-n_0000000000) starting
+551909 INFO  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:46517_solr
+551909 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:46517_solr
+551911 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+551911 WARN  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+551930 INFO  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1
+551986 INFO  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@36d4a18f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@788f353c{STARTED}}
+551986 INFO  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@327b8dd7{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:46517}
+551986 INFO  (jetty-launcher-5019-thread-1) [n:127.0.0.1:46517_solr] o.e.j.s.Server Started oejs.Server@28d5e9c7{STARTING}[12.1.14,sto=0] @322ms
+551988 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+551988 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:46517_solr
+551988 WARN  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551988 WARN  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+551989 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+551990 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+551991 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+551991 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551991 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+551992 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+551993 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:37705/solr ready
+552005 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testCreateCollectionWithRemnantsWithSetting-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCreateCollectionWithRemnantsWithSetting
+552010 INFO  (OverseerThreadFactory-5041-thread-1) [ c:coreRemnantCreateWithSetting t:null-4706] o.a.s.c.a.c.CreateCollectionCmd Create collection coreRemnantCreateWithSetting
+552010 INFO  (OverseerThreadFactory-5041-thread-1) [ c:coreRemnantCreateWithSetting t:null-4706] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+552013 INFO  (OverseerThreadFactory-5041-thread-1) [ c:coreRemnantCreateWithSetting t:null-4706] o.a.s.c.c.ZkStateReader /collections/coreRemnantCreateWithSetting/state.json is deleted, stop watching children
+552013 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/coreRemnantCreateWithSetting/state.json zxid: -1] for collection [coreRemnantCreateWithSetting] has occurred - updating... (live nodes size: [1])
+552018 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coreRemnantCreateWithSetting_shard1_replica_n1",
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "collection":"coreRemnantCreateWithSetting",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+552121 INFO  (zkCallback-5035-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantCreateWithSetting/state.json zxid: -1] for collection [coreRemnantCreateWithSetting] has occurred - updating... (live nodes size: [1])
+552123 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@77c19143"
+552148 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+552148 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.CoreContainer Creating SolrCore 'coreRemnantCreateWithSetting_shard1_replica_n1' using configuration from configset conf
+552148 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateWithSetting_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateWithSetting_shard1_replica_n1/data/]
+552182 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+552182 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+552182 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+552200 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+552200 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+552200 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+552201 INFO  (searcherExecutor-5052-thread-1-processing-127.0.0.1:46517_solr coreRemnantCreateWithSetting_shard1_replica_n1 null-4706 coreRemnantCreateWithSetting shard1 core_node2) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+552203 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreRemnantCreateWithSetting/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+552203 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coreRemnantCreateWithSetting/leaders/shard1
+552208 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+552208 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+552208 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:46517/solr/coreRemnantCreateWithSetting_shard1_replica_n1/
+552208 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+552208 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.SyncStrategy http://127.0.0.1:46517/solr/coreRemnantCreateWithSetting_shard1_replica_n1/ has no replicas
+552208 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coreRemnantCreateWithSetting/leaders/shard1/leader after winning as /collections/coreRemnantCreateWithSetting/leader_elect/shard1/election/72057880125374469-core_node2-n_0000000000
+552311 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantCreateWithSetting/state.json zxid: -1] for collection [coreRemnantCreateWithSetting] has occurred - updating... (live nodes size: [1])
+552324 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:46517/solr/coreRemnantCreateWithSetting_shard1_replica_n1/ shard1
+552325 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4706] o.a.s.c.ZkController I am the leader, no recovery necessary
+552342 INFO  (qtp308017927-8367-null-4706) [n:127.0.0.1:46517_solr t:null-4706] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=coreRemnantCreateWithSetting_shard1_replica_n1&action=CREATE&numShards=1&collection=coreRemnantCreateWithSetting&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=219
+552344 INFO  (qtp308017927-8364-null-4705) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting t:null-4705] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+552427 INFO  (zkCallback-5035-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantCreateWithSetting/state.json zxid: -1] for collection [coreRemnantCreateWithSetting] has occurred - updating... (live nodes size: [1])
+552428 INFO  (qtp308017927-8364-null-4705) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting t:null-4705] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=coreRemnantCreateWithSetting&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=420
+552428 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testCreateCollectionWithRemnantsWithSetting-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCloudTestCase waitForState (coreRemnantCreateWithSetting): Expected collection to be fully active
+552433 INFO  (OverseerThreadFactory-5041-thread-2) [ c:coreRemnantCreateWithSetting t:null-4708] o.a.s.c.a.c.CollectionHandlingUtils Executing Collection Cmd=action=UNLOAD&deleteInstanceDir=true&deleteDataDir=true, asyncId=null
+552437 INFO  (qtp308017927-8363-null-4708) [n:127.0.0.1:46517_solr x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4708] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@4261890 coreRemnantCreateWithSetting_shard1_replica_n1
+552438 INFO  (qtp308017927-8363-null-4708) [n:127.0.0.1:46517_solr x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4708] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+552471 INFO  (qtp308017927-8363-null-4708) [n:127.0.0.1:46517_solr t:null-4708] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreRemnantCreateWithSetting/terms/shard1 to Terms{values={}, version=1} for removeTerm
+552472 INFO  (qtp308017927-8363-null-4708) [n:127.0.0.1:46517_solr t:null-4708] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=coreRemnantCreateWithSetting_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=39
+552575 INFO  (zkCallback-5035-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDeleted path:/collections/coreRemnantCreateWithSetting/state.json zxid: -1] for collection [coreRemnantCreateWithSetting] has occurred - updating... (live nodes size: [1])
+552582 INFO  (qtp308017927-8362-null-4707) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting t:null-4707] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=coreRemnantCreateWithSetting&action=DELETE&wt=javabin} status=0 QTime=151
+552583 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testCreateCollectionWithRemnantsWithSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.SolrCloudTestCase waitForState (coreRemnantCreateWithSetting): Expected collection deletion
+552583 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testCreateCollectionWithRemnantsWithSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.c.ZkStateReader /collections/coreRemnantCreateWithSetting/state.json is deleted, stop watching children
+552599 INFO  (OverseerThreadFactory-5041-thread-3) [ c:coreRemnantCreateWithSetting t:null-4710] o.a.s.c.a.c.CreateCollectionCmd Create collection coreRemnantCreateWithSetting
+552599 INFO  (OverseerThreadFactory-5041-thread-3) [ c:coreRemnantCreateWithSetting t:null-4710] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+552602 INFO  (OverseerThreadFactory-5041-thread-3) [ c:coreRemnantCreateWithSetting t:null-4710] o.a.s.c.c.ZkStateReader /collections/coreRemnantCreateWithSetting/state.json is deleted, stop watching children
+552703 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/coreRemnantCreateWithSetting/state.json zxid: -1] for collection [coreRemnantCreateWithSetting] has occurred - updating... (live nodes size: [1])
+552709 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coreRemnantCreateWithSetting_shard1_replica_n1",
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "collection":"coreRemnantCreateWithSetting",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+552811 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantCreateWithSetting/state.json zxid: -1] for collection [coreRemnantCreateWithSetting] has occurred - updating... (live nodes size: [1])
+552814 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@60235382"
+552815 WARN  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.CorePropertiesLocator Automatically deleting existing directory at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateWithSetting_shard1_replica_n1] for core [coreRemnantCreateWithSetting_shard1_replica_n1] because solr.cloud.delete.unknown.cores.enabled is true
+552816 ERROR (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.SolrCore Failed to delete data dir for unloaded core: coreRemnantCreateWithSetting_shard1_replica_n1 dir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateWithSetting_shard1_replica_n1/data
+java.nio.file.NoSuchFileException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateWithSetting_shard1_replica_n1/data
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
+	at java.base/sun.nio.fs.UnixFileAttributeViews$Basic.readAttributes(UnixFileAttributeViews.java:55)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.readAttributes(UnixFileSystemProvider.java:171)
+	at java.base/sun.nio.fs.LinuxFileSystemProvider.readAttributes(LinuxFileSystemProvider.java:99)
+	at java.base/java.nio.file.Files.readAttributes(Files.java:1854)
+	at java.base/java.nio.file.FileTreeWalker.getAttributes(FileTreeWalker.java:220)
+	at java.base/java.nio.file.FileTreeWalker.visit(FileTreeWalker.java:277)
+	at java.base/java.nio.file.FileTreeWalker.walk(FileTreeWalker.java:323)
+	at java.base/java.nio.file.Files.walkFileTree(Files.java:2792)
+	at java.base/java.nio.file.Files.walkFileTree(Files.java:2870)
+	at org.apache.commons.io.file.PathUtils.visitFileTree(PathUtils.java:1879)
+	at org.apache.commons.io.file.PathUtils.lambda$deleteDirectory$0(PathUtils.java:604)
+	at org.apache.commons.io.file.PathUtils.withPosixFileAttributes(PathUtils.java:2001)
+	at org.apache.commons.io.file.PathUtils.deleteDirectory(PathUtils.java:603)
+	at org.apache.commons.io.file.PathUtils.deleteDirectory(PathUtils.java:588)
+	at org.apache.solr.core.SolrCore.deleteUnloadedCore(SolrCore.java:3319)
+	at org.apache.solr.core.CorePropertiesLocator.checkForExistingCore(CorePropertiesLocator.java:255)
+	at org.apache.solr.core.CorePropertiesLocator.create(CorePropertiesLocator.java:69)
+	at org.apache.solr.core.CoreContainer.create(CoreContainer.java:1554)
+	at org.apache.solr.handler.admin.api.CreateCore.doCreate(CreateCore.java:102)
+	at org.apache.solr.handler.admin.api.CreateCore.lambda$createCore$0(CreateCore.java:87)
+	at org.apache.solr.handler.admin.api.CoreAdminAPIBase.handlePotentiallyAsynchronousTask(CoreAdminAPIBase.java:95)
+	at org.apache.solr.handler.admin.api.CreateCore.createCore(CreateCore.java:81)
+	at org.apache.solr.handler.admin.CoreAdminOperation.lambda$static$0(CoreAdminOperation.java:81)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:286)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+552855 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+552855 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.CoreContainer Creating SolrCore 'coreRemnantCreateWithSetting_shard1_replica_n1' using configuration from configset conf
+552855 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateWithSetting_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateWithSetting_shard1_replica_n1/data/]
+552861 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+552861 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+552861 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+552879 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+552879 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+552879 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+552880 INFO  (searcherExecutor-5059-thread-1-processing-127.0.0.1:46517_solr coreRemnantCreateWithSetting_shard1_replica_n1 null-4710 coreRemnantCreateWithSetting shard1 core_node2) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+552883 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreRemnantCreateWithSetting/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+552883 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coreRemnantCreateWithSetting/leaders/shard1
+552887 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+552887 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+552887 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:46517/solr/coreRemnantCreateWithSetting_shard1_replica_n1/
+552888 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+552888 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.SyncStrategy http://127.0.0.1:46517/solr/coreRemnantCreateWithSetting_shard1_replica_n1/ has no replicas
+552888 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coreRemnantCreateWithSetting/leaders/shard1/leader after winning as /collections/coreRemnantCreateWithSetting/leader_elect/shard1/election/72057880125374469-core_node2-n_0000000000
+552991 INFO  (zkCallback-5035-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantCreateWithSetting/state.json zxid: -1] for collection [coreRemnantCreateWithSetting] has occurred - updating... (live nodes size: [1])
+552991 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:46517/solr/coreRemnantCreateWithSetting_shard1_replica_n1/ shard1
+552993 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1 t:null-4710] o.a.s.c.ZkController I am the leader, no recovery necessary
+553010 INFO  (qtp308017927-8366-null-4710) [n:127.0.0.1:46517_solr t:null-4710] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=coreRemnantCreateWithSetting_shard1_replica_n1&action=CREATE&numShards=1&collection=coreRemnantCreateWithSetting&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=196
+553011 INFO  (qtp308017927-8365-null-4709) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting t:null-4709] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+553095 INFO  (zkCallback-5035-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantCreateWithSetting/state.json zxid: -1] for collection [coreRemnantCreateWithSetting] has occurred - updating... (live nodes size: [1])
+553095 INFO  (qtp308017927-8365-null-4709) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting t:null-4709] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=coreRemnantCreateWithSetting&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=499
+553096 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testCreateCollectionWithRemnantsWithSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.SolrCloudTestCase waitForState (coreRemnantCreateWithSetting): Expected recreated collection to be fully active
+553097 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testCreateCollectionWithRemnantsWithSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.SolrTestCaseJ4 ###Ending testCreateCollectionWithRemnantsWithSetting
+553102 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testAddReplicaWithRemnantWithSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.SolrTestCaseJ4 ###Starting testAddReplicaWithRemnantWithSetting
+553106 INFO  (OverseerThreadFactory-5041-thread-4) [ c:coreRemnantAddReplicaWithSetting t:null-4712] o.a.s.c.a.c.CreateCollectionCmd Create collection coreRemnantAddReplicaWithSetting
+553106 INFO  (OverseerThreadFactory-5041-thread-4) [ c:coreRemnantAddReplicaWithSetting t:null-4712] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+553109 INFO  (OverseerThreadFactory-5041-thread-4) [ c:coreRemnantAddReplicaWithSetting t:null-4712] o.a.s.c.c.ZkStateReader /collections/coreRemnantAddReplicaWithSetting/state.json is deleted, stop watching children
+553211 INFO  (zkCallback-5035-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/coreRemnantAddReplicaWithSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaWithSetting] has occurred - updating... (live nodes size: [1])
+553216 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coreRemnantAddReplicaWithSetting_shard1_replica_n1",
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "collection":"coreRemnantAddReplicaWithSetting",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+553319 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaWithSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaWithSetting] has occurred - updating... (live nodes size: [1])
+553321 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@3653507b"
+553343 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+553343 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.CoreContainer Creating SolrCore 'coreRemnantAddReplicaWithSetting_shard1_replica_n1' using configuration from configset conf
+553343 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaWithSetting_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaWithSetting_shard1_replica_n1/data/]
+553350 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+553350 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+553350 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+553367 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+553368 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+553368 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+553368 INFO  (searcherExecutor-5065-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n1 null-4712 coreRemnantAddReplicaWithSetting shard1 core_node2) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+553370 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreRemnantAddReplicaWithSetting/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+553371 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coreRemnantAddReplicaWithSetting/leaders/shard1
+553375 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+553375 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+553375 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:46517/solr/coreRemnantAddReplicaWithSetting_shard1_replica_n1/
+553376 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+553376 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.SyncStrategy http://127.0.0.1:46517/solr/coreRemnantAddReplicaWithSetting_shard1_replica_n1/ has no replicas
+553376 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coreRemnantAddReplicaWithSetting/leaders/shard1/leader after winning as /collections/coreRemnantAddReplicaWithSetting/leader_elect/shard1/election/72057880125374469-core_node2-n_0000000000
+553479 INFO  (zkCallback-5035-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaWithSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaWithSetting] has occurred - updating... (live nodes size: [1])
+553480 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:46517/solr/coreRemnantAddReplicaWithSetting_shard1_replica_n1/ shard1
+553481 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4712] o.a.s.c.ZkController I am the leader, no recovery necessary
+553498 INFO  (qtp308017927-8364-null-4712) [n:127.0.0.1:46517_solr t:null-4712] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=coreRemnantAddReplicaWithSetting_shard1_replica_n1&action=CREATE&numShards=1&collection=coreRemnantAddReplicaWithSetting&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=177
+553499 INFO  (qtp308017927-8367-null-4711) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting t:null-4711] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+553583 INFO  (zkCallback-5035-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaWithSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaWithSetting] has occurred - updating... (live nodes size: [1])
+553583 INFO  (qtp308017927-8367-null-4711) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting t:null-4711] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=coreRemnantAddReplicaWithSetting&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=481
+553584 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testAddReplicaWithRemnantWithSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.SolrCloudTestCase waitForState (coreRemnantAddReplicaWithSetting): Expected collection to be fully active
+553632 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantAddReplicaWithSetting s:shard1 t:null-4714] o.a.s.c.a.c.AddReplicaCmd Node Identified 127.0.0.1:46517_solr for creating new replica of shard shard1 for collection coreRemnantAddReplicaWithSetting
+553634 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantAddReplicaWithSetting s:shard1 t:null-4714] o.a.s.c.a.c.AddReplicaCmd Returning CreateReplica command.
+553637 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coreRemnantAddReplicaWithSetting_shard1_replica_n3",
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "collection":"coreRemnantAddReplicaWithSetting",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"addreplica"} 
+553741 INFO  (zkCallback-5035-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaWithSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaWithSetting] has occurred - updating... (live nodes size: [1])
+553743 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@2eced97d"
+553743 WARN  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.CorePropertiesLocator Automatically deleting existing directory at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaWithSetting_shard1_replica_n3] for core [coreRemnantAddReplicaWithSetting_shard1_replica_n3] because solr.cloud.delete.unknown.cores.enabled is true
+553745 ERROR (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.SolrCore Failed to delete data dir for unloaded core: coreRemnantAddReplicaWithSetting_shard1_replica_n3 dir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaWithSetting_shard1_replica_n3/data
+java.nio.file.NoSuchFileException: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaWithSetting_shard1_replica_n3/data
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
+	at java.base/sun.nio.fs.UnixFileAttributeViews$Basic.readAttributes(UnixFileAttributeViews.java:55)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.readAttributes(UnixFileSystemProvider.java:171)
+	at java.base/sun.nio.fs.LinuxFileSystemProvider.readAttributes(LinuxFileSystemProvider.java:99)
+	at java.base/java.nio.file.Files.readAttributes(Files.java:1854)
+	at java.base/java.nio.file.FileTreeWalker.getAttributes(FileTreeWalker.java:220)
+	at java.base/java.nio.file.FileTreeWalker.visit(FileTreeWalker.java:277)
+	at java.base/java.nio.file.FileTreeWalker.walk(FileTreeWalker.java:323)
+	at java.base/java.nio.file.Files.walkFileTree(Files.java:2792)
+	at java.base/java.nio.file.Files.walkFileTree(Files.java:2870)
+	at org.apache.commons.io.file.PathUtils.visitFileTree(PathUtils.java:1879)
+	at org.apache.commons.io.file.PathUtils.lambda$deleteDirectory$0(PathUtils.java:604)
+	at org.apache.commons.io.file.PathUtils.withPosixFileAttributes(PathUtils.java:2001)
+	at org.apache.commons.io.file.PathUtils.deleteDirectory(PathUtils.java:603)
+	at org.apache.commons.io.file.PathUtils.deleteDirectory(PathUtils.java:588)
+	at org.apache.solr.core.SolrCore.deleteUnloadedCore(SolrCore.java:3319)
+	at org.apache.solr.core.CorePropertiesLocator.checkForExistingCore(CorePropertiesLocator.java:255)
+	at org.apache.solr.core.CorePropertiesLocator.create(CorePropertiesLocator.java:69)
+	at org.apache.solr.core.CoreContainer.create(CoreContainer.java:1554)
+	at org.apache.solr.handler.admin.api.CreateCore.doCreate(CreateCore.java:102)
+	at org.apache.solr.handler.admin.api.CreateCore.lambda$createCore$0(CreateCore.java:87)
+	at org.apache.solr.handler.admin.api.CoreAdminAPIBase.handlePotentiallyAsynchronousTask(CoreAdminAPIBase.java:95)
+	at org.apache.solr.handler.admin.api.CreateCore.createCore(CreateCore.java:81)
+	at org.apache.solr.handler.admin.CoreAdminOperation.lambda$static$0(CoreAdminOperation.java:81)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:286)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+553779 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+553779 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.CoreContainer Creating SolrCore 'coreRemnantAddReplicaWithSetting_shard1_replica_n3' using configuration from configset conf
+553779 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaWithSetting_shard1_replica_n3], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaWithSetting_shard1_replica_n3/data/]
+553785 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+553785 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+553785 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+553802 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+553803 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+553803 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+553803 INFO  (searcherExecutor-5071-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+553803 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreRemnantAddReplicaWithSetting/terms/shard1 to Terms{values={core_node2=0, core_node4=0}, version=1} for registerTerm
+553803 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coreRemnantAddReplicaWithSetting/leaders/shard1
+553805 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.ZkController Core needs to recover:coreRemnantAddReplicaWithSetting_shard1_replica_n3
+553805 INFO  (updateExecutor-5027-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.u.DefaultSolrCoreState Running recovery
+553805 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy Starting recovery process. recoveringAfterStartup=true
+553806 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy startupVersions is empty
+553807 INFO  (qtp308017927-8364-null-4714) [n:127.0.0.1:46517_solr t:null-4714] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=0
+553808 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy Begin buffering updates. core=[coreRemnantAddReplicaWithSetting_shard1_replica_n3]
+553809 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.u.UpdateLog Starting to buffer updates. FSUpdateLog{state=ACTIVE, tlog=null}
+553809 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy Publishing state of core [coreRemnantAddReplicaWithSetting_shard1_replica_n3] as recovering, leader is [http://127.0.0.1:46517/solr/coreRemnantAddReplicaWithSetting_shard1_replica_n1/] and I am [http://127.0.0.1:46517/solr/coreRemnantAddReplicaWithSetting_shard1_replica_n3/]
+553809 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy Sending prep recovery command to [http://127.0.0.1:46517/solr]; [WaitForState: action=PREPRECOVERY&core=coreRemnantAddReplicaWithSetting_shard1_replica_n1&nodeName=127.0.0.1:46517_solr&coreNodeName=core_node4&state=recovering&checkLive=true&onlyIfLeader=true&onlyIfLeaderActive=true]
+553810 INFO  (qtp308017927-8367-null-4714) [n:127.0.0.1:46517_solr x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4714] o.a.s.h.a.PrepRecoveryOp Going to wait for coreNodeName: core_node4, state: recovering, checkLive: true, onlyIfLeader: true, onlyIfLeaderActive: true
+553810 INFO  (qtp308017927-8367-null-4714) [n:127.0.0.1:46517_solr t:null-4714] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=coreRemnantAddReplicaWithSetting, shard=shard1, thisCore=coreRemnantAddReplicaWithSetting_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:46517_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "core":"coreRemnantAddReplicaWithSetting_shard1_replica_n3",
+  "state":"down",
+  "type":"NRT",
+  "force_set_state":"false"}
+553810 INFO  (qtp308017927-8367-null-4714) [n:127.0.0.1:46517_solr t:null-4714] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=coreRemnantAddReplicaWithSetting, shard=shard1, thisCore=coreRemnantAddReplicaWithSetting_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:46517_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "core":"coreRemnantAddReplicaWithSetting_shard1_replica_n3",
+  "state":"down",
+  "type":"NRT",
+  "force_set_state":"false"}
+553810 INFO  (qtp308017927-8367-null-4714) [n:127.0.0.1:46517_solr t:null-4714] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=coreRemnantAddReplicaWithSetting, shard=shard1, thisCore=coreRemnantAddReplicaWithSetting_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:46517_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "core":"coreRemnantAddReplicaWithSetting_shard1_replica_n3",
+  "state":"down",
+  "type":"NRT",
+  "force_set_state":"false"}
+553810 INFO  (qtp308017927-8367-null-4714) [n:127.0.0.1:46517_solr t:null-4714] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=coreRemnantAddReplicaWithSetting, shard=shard1, thisCore=coreRemnantAddReplicaWithSetting_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:46517_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "core":"coreRemnantAddReplicaWithSetting_shard1_replica_n3",
+  "state":"down",
+  "type":"NRT",
+  "force_set_state":"false"}
+553821 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr t:null-4714] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&name=coreRemnantAddReplicaWithSetting_shard1_replica_n3&action=CREATE&collection=coreRemnantAddReplicaWithSetting&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=79
+553823 INFO  (qtp308017927-8363-null-4713) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting t:null-4713] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={node=127.0.0.1:46517_solr&action=ADDREPLICA&collection=coreRemnantAddReplicaWithSetting&shard=shard1&type=NRT&wt=javabin} status=0 QTime=196
+553824 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testAddReplicaWithRemnantWithSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.SolrCloudTestCase waitForState (coreRemnantAddReplicaWithSetting): Expected replica addition to finish
+553911 INFO  (zkCallback-5035-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaWithSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaWithSetting] has occurred - updating... (live nodes size: [1])
+553911 INFO  (zkCallback-5048-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaWithSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaWithSetting] has occurred - updating... (live nodes size: [1])
+553912 INFO  (watches-5037-thread-2) [n:127.0.0.1:46517_solr] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=coreRemnantAddReplicaWithSetting, shard=shard1, thisCore=coreRemnantAddReplicaWithSetting_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=recovering, localState=active, nodeName=127.0.0.1:46517_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "core":"coreRemnantAddReplicaWithSetting_shard1_replica_n3",
+  "state":"recovering",
+  "type":"NRT",
+  "force_set_state":"false"}
+553912 INFO  (qtp308017927-8367-null-4714) [n:127.0.0.1:46517_solr t:null-4714] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={nodeName=127.0.0.1:46517_solr&onlyIfLeaderActive=true&core=coreRemnantAddReplicaWithSetting_shard1_replica_n1&coreNodeName=core_node4&action=PREPRECOVERY&checkLive=true&state=recovering&onlyIfLeader=true&wt=javabin} status=0 QTime=102
+554413 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy Attempting to PeerSync from [http://127.0.0.1:46517/solr/coreRemnantAddReplicaWithSetting_shard1_replica_n1/] - recoveringAfterStartup=[true]
+554413 WARN  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.u.PeerSyncWithLeader no frame of reference to tell if we've missed updates
+554413 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy PeerSync Recovery was not successful - trying replication.
+554413 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy Starting Replication Recovery.
+554413 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy Attempting to replicate from core [coreRemnantAddReplicaWithSetting_shard1_replica_n1] on node [http://127.0.0.1:46517/solr].
+554417 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.u.p.DistributedUpdateProcessor Ignoring commit while not ACTIVE - state: BUFFERING replay: false
+554417 INFO  (qtp308017927-8362-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=false&commit=true&softCommit=false&distrib.from=http://127.0.0.1:46517/solr/coreRemnantAddReplicaWithSetting_shard1_replica_n1/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 0
+554418 INFO  (qtp308017927-8366-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4714] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&openSearcher=false&commit=true&softCommit=false&wt=javabin&failOnReadOnly=false}{commit=} 0 4
+554419 INFO  (qtp308017927-8363-null-4714) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1 t:null-4714] o.a.s.c.S.Request path=/replication params={wt=javabin&command=indexversion} status=0 QTime=0
+554419 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.h.IndexFetcher Leader's generation: 1
+554419 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.h.IndexFetcher Leader's version: 0
+554419 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.h.IndexFetcher Follower's generation: 1
+554419 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.h.IndexFetcher Follower's version: 0
+554419 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy No replay needed.
+554419 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy Replication Recovery was successful.
+554419 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy Registering as Active after recovery.
+554420 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy Finished recovery process, successful=[true] msTimeTaken=614.0
+554420 INFO  (recoveryExecutor-5030-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaWithSetting_shard1_replica_n3 null-4714 coreRemnantAddReplicaWithSetting shard1 core_node4) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3 t:null-4714] o.a.s.c.RecoveryStrategy Finished recovery process. recoveringAfterStartup=true msTimeTaken=614.0
+554522 INFO  (zkCallback-5048-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaWithSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaWithSetting] has occurred - updating... (live nodes size: [1])
+554522 INFO  (zkCallback-5035-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaWithSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaWithSetting] has occurred - updating... (live nodes size: [1])
+554523 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testAddReplicaWithRemnantWithSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.SolrTestCaseJ4 ###Ending testAddReplicaWithRemnantWithSetting
+554528 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testCreateCollectionWithRemnantsFailsWithoutSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.SolrTestCaseJ4 ###Starting testCreateCollectionWithRemnantsFailsWithoutSetting
+554531 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4716] o.a.s.c.a.c.CreateCollectionCmd Create collection coreRemnantCreateNoSetting
+554532 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4716] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+554534 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4716] o.a.s.c.c.ZkStateReader /collections/coreRemnantCreateNoSetting/state.json is deleted, stop watching children
+554635 INFO  (zkCallback-5035-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/coreRemnantCreateNoSetting/state.json zxid: -1] for collection [coreRemnantCreateNoSetting] has occurred - updating... (live nodes size: [1])
+554639 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coreRemnantCreateNoSetting_shard1_replica_n1",
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "collection":"coreRemnantCreateNoSetting",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+554742 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantCreateNoSetting/state.json zxid: -1] for collection [coreRemnantCreateNoSetting] has occurred - updating... (live nodes size: [1])
+554744 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@27de08a0"
+554773 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+554773 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.CoreContainer Creating SolrCore 'coreRemnantCreateNoSetting_shard1_replica_n1' using configuration from configset conf
+554773 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateNoSetting_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateNoSetting_shard1_replica_n1/data/]
+554779 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+554779 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+554779 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+554801 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+554801 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+554802 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+554802 INFO  (searcherExecutor-5077-thread-1-processing-127.0.0.1:46517_solr coreRemnantCreateNoSetting_shard1_replica_n1 null-4716 coreRemnantCreateNoSetting shard1 core_node2) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+554805 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreRemnantCreateNoSetting/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+554805 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coreRemnantCreateNoSetting/leaders/shard1
+554811 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+554811 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+554811 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:46517/solr/coreRemnantCreateNoSetting_shard1_replica_n1/
+554811 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+554812 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.SyncStrategy http://127.0.0.1:46517/solr/coreRemnantCreateNoSetting_shard1_replica_n1/ has no replicas
+554812 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coreRemnantCreateNoSetting/leaders/shard1/leader after winning as /collections/coreRemnantCreateNoSetting/leader_elect/shard1/election/72057880125374469-core_node2-n_0000000000
+554915 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantCreateNoSetting/state.json zxid: -1] for collection [coreRemnantCreateNoSetting] has occurred - updating... (live nodes size: [1])
+554916 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:46517/solr/coreRemnantCreateNoSetting_shard1_replica_n1/ shard1
+554917 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting s:shard1 r:core_node2 x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4716] o.a.s.c.ZkController I am the leader, no recovery necessary
+554933 INFO  (qtp308017927-8365-null-4716) [n:127.0.0.1:46517_solr t:null-4716] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=coreRemnantCreateNoSetting_shard1_replica_n1&action=CREATE&numShards=1&collection=coreRemnantCreateNoSetting&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=190
+554935 INFO  (qtp308017927-8367-null-4715) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting t:null-4715] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+555019 INFO  (zkCallback-5035-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantCreateNoSetting/state.json zxid: -1] for collection [coreRemnantCreateNoSetting] has occurred - updating... (live nodes size: [1])
+555020 INFO  (qtp308017927-8367-null-4715) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting t:null-4715] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=coreRemnantCreateNoSetting&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=490
+555020 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testCreateCollectionWithRemnantsFailsWithoutSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.SolrCloudTestCase waitForState (coreRemnantCreateNoSetting): Expected collection to be fully active
+555024 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4718] o.a.s.c.a.c.CollectionHandlingUtils Executing Collection Cmd=action=UNLOAD&deleteInstanceDir=true&deleteDataDir=true, asyncId=null
+555029 INFO  (qtp308017927-8362-null-4718) [n:127.0.0.1:46517_solr x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4718] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@76ad0495 coreRemnantCreateNoSetting_shard1_replica_n1
+555029 INFO  (qtp308017927-8362-null-4718) [n:127.0.0.1:46517_solr x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4718] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+555057 INFO  (qtp308017927-8362-null-4718) [n:127.0.0.1:46517_solr t:null-4718] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreRemnantCreateNoSetting/terms/shard1 to Terms{values={}, version=1} for removeTerm
+555058 INFO  (qtp308017927-8362-null-4718) [n:127.0.0.1:46517_solr t:null-4718] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=coreRemnantCreateNoSetting_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=34
+555161 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDeleted path:/collections/coreRemnantCreateNoSetting/state.json zxid: -1] for collection [coreRemnantCreateNoSetting] has occurred - updating... (live nodes size: [1])
+555167 INFO  (qtp308017927-8364-null-4717) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting t:null-4717] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=coreRemnantCreateNoSetting&action=DELETE&wt=javabin} status=0 QTime=145
+555167 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testCreateCollectionWithRemnantsFailsWithoutSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.SolrCloudTestCase waitForState (coreRemnantCreateNoSetting): Expected collection deletion
+555167 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testCreateCollectionWithRemnantsFailsWithoutSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.c.ZkStateReader /collections/coreRemnantCreateNoSetting/state.json is deleted, stop watching children
+555182 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4720] o.a.s.c.a.c.CreateCollectionCmd Create collection coreRemnantCreateNoSetting
+555182 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4720] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+555184 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4720] o.a.s.c.c.ZkStateReader /collections/coreRemnantCreateNoSetting/state.json is deleted, stop watching children
+555285 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/coreRemnantCreateNoSetting/state.json zxid: -1] for collection [coreRemnantCreateNoSetting] has occurred - updating... (live nodes size: [1])
+555290 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coreRemnantCreateNoSetting_shard1_replica_n1",
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "collection":"coreRemnantCreateNoSetting",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+555392 INFO  (zkCallback-5035-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantCreateNoSetting/state.json zxid: -1] for collection [coreRemnantCreateNoSetting] has occurred - updating... (live nodes size: [1])
+555394 INFO  (qtp308017927-8363-null-4720) [n:127.0.0.1:46517_solr x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4720] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@2ab72920"
+555394 WARN  (qtp308017927-8363-null-4720) [n:127.0.0.1:46517_solr x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4720] o.a.s.c.CorePropertiesLocator Directory at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateNoSetting_shard1_replica_n1] for core[coreRemnantCreateNoSetting_shard1_replica_n1] already exists may prevent create operation.  Set solr.cloud.delete.unknown.cores.enabled=true to delete directory.  (SOLR-18008)
+555399 ERROR (qtp308017927-8363-null-4720) [n:127.0.0.1:46517_solr x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4720] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Error CREATEing SolrCore 'coreRemnantCreateNoSetting_shard1_replica_n1': Could not create a new core in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateNoSetting_shard1_replica_n1 as another core is already defined there
+	at org.apache.solr.core.CoreContainer.create(CoreContainer.java:1601)
+	at org.apache.solr.handler.admin.api.CreateCore.doCreate(CreateCore.java:102)
+	at org.apache.solr.handler.admin.api.CreateCore.lambda$createCore$0(CreateCore.java:87)
+	at org.apache.solr.handler.admin.api.CoreAdminAPIBase.handlePotentiallyAsynchronousTask(CoreAdminAPIBase.java:95)
+	at org.apache.solr.handler.admin.api.CreateCore.createCore(CreateCore.java:81)
+	at org.apache.solr.handler.admin.CoreAdminOperation.lambda$static$0(CoreAdminOperation.java:81)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:286)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.common.SolrException: Could not create a new core in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateNoSetting_shard1_replica_n1 as another core is already defined there
+	at org.apache.solr.core.CorePropertiesLocator.create(CorePropertiesLocator.java:75)
+	at org.apache.solr.core.CoreContainer.create(CoreContainer.java:1554)
+	... 52 more
+555399 INFO  (qtp308017927-8363-null-4720) [n:127.0.0.1:46517_solr x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4720] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=coreRemnantCreateNoSetting_shard1_replica_n1&action=CREATE&numShards=1&collection=coreRemnantCreateNoSetting&shard=shard1&wt=javabin&replicaType=NRT} status=400 QTime=6
+555400 ERROR (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4720] o.a.s.c.a.c.CollectionHandlingUtils Error from shard: http://127.0.0.1:46517/solr
+org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:46517/solr/admin/cores: org.apache.solr.common.SolrException: Error CREATEing SolrCore 'coreRemnantCreateNoSetting_shard1_replica_n1': Could not create a new core in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateNoSetting_shard1_replica_n1 as another core is already defined there
+	at org.apache.solr.client.solrj.impl.HttpSolrClient.processErrorsAndResponse(HttpSolrClient.java:283)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.processErrorsAndResponse(HttpJettySolrClient.java:644)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient$1.lambda$onHeaders$0(HttpJettySolrClient.java:419)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+555400 ERROR (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4720] o.a.s.c.a.c.CollectionHandlingUtils Cleaning up collection [coreRemnantCreateNoSetting].
+555401 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4720] o.a.s.c.a.c.CollectionHandlingUtils Executing Collection Cmd=action=UNLOAD&deleteInstanceDir=true&deleteDataDir=true, asyncId=null
+555402 WARN  (qtp308017927-8365-null-4720) [n:127.0.0.1:46517_solr x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4720] o.a.s.c.CoreContainer Cannot unload non-existent core 'coreRemnantCreateNoSetting_shard1_replica_n1'
+555402 ERROR (qtp308017927-8365-null-4720) [n:127.0.0.1:46517_solr x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4720] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Cannot unload non-existent core [coreRemnantCreateNoSetting_shard1_replica_n1]
+	at org.apache.solr.core.CoreContainer.unloadWithoutCoreOp(CoreContainer.java:2113)
+	at org.apache.solr.core.CoreContainer.unload(CoreContainer.java:2077)
+	at org.apache.solr.handler.admin.api.UnloadCore.lambda$unloadCore$0(UnloadCore.java:68)
+	at org.apache.solr.handler.admin.api.CoreAdminAPIBase.handlePotentiallyAsynchronousTask(CoreAdminAPIBase.java:95)
+	at org.apache.solr.handler.admin.api.UnloadCore.unloadCore(UnloadCore.java:61)
+	at org.apache.solr.handler.admin.CoreAdminOperation.lambda$static$1(CoreAdminOperation.java:98)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:286)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+555402 INFO  (qtp308017927-8365-null-4720) [n:127.0.0.1:46517_solr x:coreRemnantCreateNoSetting_shard1_replica_n1 t:null-4720] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=coreRemnantCreateNoSetting_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=400 QTime=0
+555403 ERROR (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4720] o.a.s.c.a.c.CollectionHandlingUtils Error from shard: http://127.0.0.1:46517/solr
+org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:46517/solr/admin/cores: org.apache.solr.common.SolrException: Cannot unload non-existent core [coreRemnantCreateNoSetting_shard1_replica_n1]
+	at org.apache.solr.client.solrj.impl.HttpSolrClient.processErrorsAndResponse(HttpSolrClient.java:283)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.processErrorsAndResponse(HttpJettySolrClient.java:644)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient$1.lambda$onHeaders$0(HttpJettySolrClient.java:419)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+555506 INFO  (zkCallback-5035-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDeleted path:/collections/coreRemnantCreateNoSetting/state.json zxid: -1] for collection [coreRemnantCreateNoSetting] has occurred - updating... (live nodes size: [1])
+555509 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4720] o.a.s.c.a.c.CreateCollectionCmd Cleaned up artifacts for failed create collection for [coreRemnantCreateNoSetting]
+555509 ERROR (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantCreateNoSetting t:null-4720] o.a.s.c.a.c.CollectionHandlingUtils Collection coreRemnantCreateNoSetting, operation create failed
+org.apache.solr.common.SolrException: Underlying core creation failed while creating collection: coreRemnantCreateNoSetting (org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:46517/solr/admin/cores: org.apache.solr.common.SolrException: Error CREATEing SolrCore 'coreRemnantCreateNoSetting_shard1_replica_n1': Could not create a new core in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateNoSetting_shard1_replica_n1 as another core is already defined there)
+	at org.apache.solr.cloud.api.collections.CreateCollectionCmd.call(CreateCollectionCmd.java:475)
+	at org.apache.solr.cloud.api.collections.CollApiCmds$TraceAwareCommand.call(CollApiCmds.java:272)
+	at org.apache.solr.cloud.api.collections.OverseerCollectionMessageHandler.processMessage(OverseerCollectionMessageHandler.java:138)
+	at org.apache.solr.cloud.OverseerTaskProcessor$Runner.run(OverseerTaskProcessor.java:593)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+555510 ERROR (qtp308017927-8366-null-4719) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting t:null-4719] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Underlying core creation failed while creating collection: coreRemnantCreateNoSetting (org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:46517/solr/admin/cores: org.apache.solr.common.SolrException: Error CREATEing SolrCore 'coreRemnantCreateNoSetting_shard1_replica_n1': Could not create a new core in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantCreateNoSetting_shard1_replica_n1 as another core is already defined there)
+	at org.apache.solr.client.solrj.SolrResponse.getException(SolrResponse.java:56)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleException(AdminAPIBase.java:147)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleAsync(AdminAPIBase.java:179)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleResponse(AdminAPIBase.java:210)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleResponse(AdminAPIBase.java:198)
+	at org.apache.solr.handler.admin.api.CreateCollection.createCollection(CreateCollection.java:109)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$0(CollectionsHandler.java:499)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+555510 INFO  (qtp308017927-8366-null-4719) [n:127.0.0.1:46517_solr c:coreRemnantCreateNoSetting t:null-4719] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=coreRemnantCreateNoSetting&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=400 QTime=331
+555511 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testCreateCollectionWithRemnantsFailsWithoutSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.SolrTestCaseJ4 ###Ending testCreateCollectionWithRemnantsFailsWithoutSetting
+555515 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testAddReplicaWithRemnantFailsWithoutSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.SolrTestCaseJ4 ###Starting testAddReplicaWithRemnantFailsWithoutSetting
+555518 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantAddReplicaNoSetting t:null-4722] o.a.s.c.a.c.CreateCollectionCmd Create collection coreRemnantAddReplicaNoSetting
+555519 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantAddReplicaNoSetting t:null-4722] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+555521 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantAddReplicaNoSetting t:null-4722] o.a.s.c.c.ZkStateReader /collections/coreRemnantAddReplicaNoSetting/state.json is deleted, stop watching children
+555622 INFO  (zkCallback-5035-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/coreRemnantAddReplicaNoSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaNoSetting] has occurred - updating... (live nodes size: [1])
+555626 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coreRemnantAddReplicaNoSetting_shard1_replica_n1",
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "collection":"coreRemnantAddReplicaNoSetting",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+555728 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaNoSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaNoSetting] has occurred - updating... (live nodes size: [1])
+555730 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@355c8c59"
+555756 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+555756 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.CoreContainer Creating SolrCore 'coreRemnantAddReplicaNoSetting_shard1_replica_n1' using configuration from configset conf
+555756 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaNoSetting_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaNoSetting_shard1_replica_n1/data/]
+555762 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+555762 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+555762 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+555781 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+555781 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+555781 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+555782 INFO  (searcherExecutor-5083-thread-1-processing-127.0.0.1:46517_solr coreRemnantAddReplicaNoSetting_shard1_replica_n1 null-4722 coreRemnantAddReplicaNoSetting shard1 core_node2) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+555787 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreRemnantAddReplicaNoSetting/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+555787 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coreRemnantAddReplicaNoSetting/leaders/shard1
+555799 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+555799 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+555799 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:46517/solr/coreRemnantAddReplicaNoSetting_shard1_replica_n1/
+555800 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+555800 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.SyncStrategy http://127.0.0.1:46517/solr/coreRemnantAddReplicaNoSetting_shard1_replica_n1/ has no replicas
+555800 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coreRemnantAddReplicaNoSetting/leaders/shard1/leader after winning as /collections/coreRemnantAddReplicaNoSetting/leader_elect/shard1/election/72057880125374469-core_node2-n_0000000000
+555906 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaNoSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaNoSetting] has occurred - updating... (live nodes size: [1])
+555906 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:46517/solr/coreRemnantAddReplicaNoSetting_shard1_replica_n1/ shard1
+555907 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1 t:null-4722] o.a.s.c.ZkController I am the leader, no recovery necessary
+555925 INFO  (qtp308017927-8362-null-4722) [n:127.0.0.1:46517_solr t:null-4722] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=coreRemnantAddReplicaNoSetting_shard1_replica_n1&action=CREATE&numShards=1&collection=coreRemnantAddReplicaNoSetting&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=195
+555927 INFO  (qtp308017927-8367-null-4721) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting t:null-4721] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+556009 INFO  (zkCallback-5035-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaNoSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaNoSetting] has occurred - updating... (live nodes size: [1])
+556010 INFO  (qtp308017927-8367-null-4721) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting t:null-4721] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=coreRemnantAddReplicaNoSetting&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=494
+556010 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testAddReplicaWithRemnantFailsWithoutSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.SolrCloudTestCase waitForState (coreRemnantAddReplicaNoSetting): Expected collection to be fully active
+556028 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantAddReplicaNoSetting s:shard1 t:null-4724] o.a.s.c.a.c.AddReplicaCmd Node Identified 127.0.0.1:46517_solr for creating new replica of shard shard1 for collection coreRemnantAddReplicaNoSetting
+556029 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantAddReplicaNoSetting s:shard1 t:null-4724] o.a.s.c.a.c.AddReplicaCmd Returning CreateReplica command.
+556031 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coreRemnantAddReplicaNoSetting_shard1_replica_n3",
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "collection":"coreRemnantAddReplicaNoSetting",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"addreplica"} 
+556132 INFO  (zkCallback-5035-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantAddReplicaNoSetting/state.json zxid: -1] for collection [coreRemnantAddReplicaNoSetting] has occurred - updating... (live nodes size: [1])
+556134 INFO  (qtp308017927-8363-null-4724) [n:127.0.0.1:46517_solr x:coreRemnantAddReplicaNoSetting_shard1_replica_n3 t:null-4724] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@59f50a58"
+556134 WARN  (qtp308017927-8363-null-4724) [n:127.0.0.1:46517_solr x:coreRemnantAddReplicaNoSetting_shard1_replica_n3 t:null-4724] o.a.s.c.CorePropertiesLocator Directory at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaNoSetting_shard1_replica_n3] for core[coreRemnantAddReplicaNoSetting_shard1_replica_n3] already exists may prevent create operation.  Set solr.cloud.delete.unknown.cores.enabled=true to delete directory.  (SOLR-18008)
+556138 ERROR (qtp308017927-8363-null-4724) [n:127.0.0.1:46517_solr x:coreRemnantAddReplicaNoSetting_shard1_replica_n3 t:null-4724] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Error CREATEing SolrCore 'coreRemnantAddReplicaNoSetting_shard1_replica_n3': Could not create a new core in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaNoSetting_shard1_replica_n3 as another core is already defined there
+	at org.apache.solr.core.CoreContainer.create(CoreContainer.java:1601)
+	at org.apache.solr.handler.admin.api.CreateCore.doCreate(CreateCore.java:102)
+	at org.apache.solr.handler.admin.api.CreateCore.lambda$createCore$0(CreateCore.java:87)
+	at org.apache.solr.handler.admin.api.CoreAdminAPIBase.handlePotentiallyAsynchronousTask(CoreAdminAPIBase.java:95)
+	at org.apache.solr.handler.admin.api.CreateCore.createCore(CreateCore.java:81)
+	at org.apache.solr.handler.admin.CoreAdminOperation.lambda$static$0(CoreAdminOperation.java:81)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:286)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.common.SolrException: Could not create a new core in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaNoSetting_shard1_replica_n3 as another core is already defined there
+	at org.apache.solr.core.CorePropertiesLocator.create(CorePropertiesLocator.java:75)
+	at org.apache.solr.core.CoreContainer.create(CoreContainer.java:1554)
+	... 52 more
+556139 INFO  (qtp308017927-8363-null-4724) [n:127.0.0.1:46517_solr x:coreRemnantAddReplicaNoSetting_shard1_replica_n3 t:null-4724] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&name=coreRemnantAddReplicaNoSetting_shard1_replica_n3&action=CREATE&collection=coreRemnantAddReplicaNoSetting&shard=shard1&wt=javabin&replicaType=NRT} status=400 QTime=5
+556139 ERROR (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantAddReplicaNoSetting s:shard1 t:null-4724] o.a.s.c.a.c.CollectionHandlingUtils Error from shard: http://127.0.0.1:46517/solr
+org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:46517/solr/admin/cores: org.apache.solr.common.SolrException: Error CREATEing SolrCore 'coreRemnantAddReplicaNoSetting_shard1_replica_n3': Could not create a new core in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaNoSetting_shard1_replica_n3 as another core is already defined there
+	at org.apache.solr.client.solrj.impl.HttpSolrClient.processErrorsAndResponse(HttpSolrClient.java:283)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.processErrorsAndResponse(HttpJettySolrClient.java:644)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient$1.lambda$onHeaders$0(HttpJettySolrClient.java:419)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+556139 ERROR (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantAddReplicaNoSetting s:shard1 t:null-4724] o.a.s.c.a.c.CollectionHandlingUtils Collection coreRemnantAddReplicaNoSetting, operation addreplica failed
+org.apache.solr.common.SolrException: ADDREPLICA failed to create replica
+	at org.apache.solr.cloud.api.collections.CollectionHandlingUtils$ShardRequestTracker.processResponses(CollectionHandlingUtils.java:820)
+	at org.apache.solr.cloud.api.collections.CollectionHandlingUtils$ShardRequestTracker.processResponses(CollectionHandlingUtils.java:796)
+	at org.apache.solr.cloud.api.collections.AddReplicaCmd.lambda$addReplica$1(AddReplicaCmd.java:184)
+	at org.apache.solr.cloud.api.collections.AddReplicaCmd.addReplica(AddReplicaCmd.java:217)
+	at org.apache.solr.cloud.api.collections.AddReplicaCmd.call(AddReplicaCmd.java:80)
+	at org.apache.solr.cloud.api.collections.CollApiCmds$TraceAwareCommand.call(CollApiCmds.java:272)
+	at org.apache.solr.cloud.api.collections.OverseerCollectionMessageHandler.processMessage(OverseerCollectionMessageHandler.java:138)
+	at org.apache.solr.cloud.OverseerTaskProcessor$Runner.run(OverseerTaskProcessor.java:593)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:46517/solr/admin/cores: org.apache.solr.common.SolrException: Error CREATEing SolrCore 'coreRemnantAddReplicaNoSetting_shard1_replica_n3': Could not create a new core in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantAddReplicaNoSetting_shard1_replica_n3 as another core is already defined there
+	at org.apache.solr.client.solrj.impl.HttpSolrClient.processErrorsAndResponse(HttpSolrClient.java:283)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.processErrorsAndResponse(HttpJettySolrClient.java:644)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient$1.lambda$onHeaders$0(HttpJettySolrClient.java:419)
+	... 4 more
+556141 ERROR (qtp308017927-8364-null-4723) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting t:null-4723] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.common.SolrException: ADDREPLICA failed to create replica
+	at org.apache.solr.client.solrj.SolrResponse.getException(SolrResponse.java:56)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleException(AdminAPIBase.java:147)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleAsync(AdminAPIBase.java:179)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleResponse(AdminAPIBase.java:210)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleResponse(AdminAPIBase.java:198)
+	at org.apache.solr.handler.admin.api.CreateReplica.createReplica(CreateReplica.java:92)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$21(CollectionsHandler.java:749)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+556141 INFO  (qtp308017927-8364-null-4723) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting t:null-4723] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={node=127.0.0.1:46517_solr&action=ADDREPLICA&collection=coreRemnantAddReplicaNoSetting&shard=shard1&type=NRT&wt=javabin} status=500 QTime=115
+556141 ERROR (qtp308017927-8364-null-4723) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting t:null-4723] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.common.SolrException: ADDREPLICA failed to create replica
+	at org.apache.solr.client.solrj.SolrResponse.getException(SolrResponse.java:56)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleException(AdminAPIBase.java:147)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleAsync(AdminAPIBase.java:179)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleResponse(AdminAPIBase.java:210)
+	at org.apache.solr.handler.admin.api.AdminAPIBase.submitRemoteMessageAndHandleResponse(AdminAPIBase.java:198)
+	at org.apache.solr.handler.admin.api.CreateReplica.createReplica(CreateReplica.java:92)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.lambda$static$21(CollectionsHandler.java:749)
+	at org.apache.solr.handler.admin.CollectionsHandler$CollectionOperation.execute(CollectionsHandler.java:1085)
+	at org.apache.solr.handler.admin.CollectionsHandler.invokeAction(CollectionsHandler.java:310)
+	at org.apache.solr.handler.admin.CollectionsHandler.handleRequestBody(CollectionsHandler.java:288)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+556142 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testAddReplicaWithRemnantFailsWithoutSetting-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.SolrTestCaseJ4 ###Ending testAddReplicaWithRemnantFailsWithoutSetting
+556146 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testDeleteCoreFailsWhenUnknown-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.SolrTestCaseJ4 ###Starting testDeleteCoreFailsWhenUnknown
+556149 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantDelete t:null-4726] o.a.s.c.a.c.CreateCollectionCmd Create collection coreRemnantDelete
+556150 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantDelete t:null-4726] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+556152 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantDelete t:null-4726] o.a.s.c.c.ZkStateReader /collections/coreRemnantDelete/state.json is deleted, stop watching children
+556253 INFO  (zkCallback-5035-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/coreRemnantDelete/state.json zxid: -1] for collection [coreRemnantDelete] has occurred - updating... (live nodes size: [1])
+556257 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"coreRemnantDelete_shard1_replica_n1",
+  "node_name":"127.0.0.1:46517_solr",
+  "base_url":"http://127.0.0.1:46517/solr",
+  "collection":"coreRemnantDelete",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+556359 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantDelete/state.json zxid: -1] for collection [coreRemnantDelete] has occurred - updating... (live nodes size: [1])
+556360 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@9c1b63d"
+556382 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+556382 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.CoreContainer Creating SolrCore 'coreRemnantDelete_shard1_replica_n1' using configuration from configset conf
+556382 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantDelete_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.DeleteCoreRemnantsOnCreateTest_9C9BD6666393E856-001/tempDir-001/node1/coreRemnantDelete_shard1_replica_n1/data/]
+556388 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+556388 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+556388 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+556405 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+556406 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+556406 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+556406 INFO  (searcherExecutor-5089-thread-1-processing-127.0.0.1:46517_solr coreRemnantDelete_shard1_replica_n1 null-4726 coreRemnantDelete shard1 core_node2) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+556409 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreRemnantDelete/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+556409 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/coreRemnantDelete/leaders/shard1
+556413 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+556413 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+556413 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:46517/solr/coreRemnantDelete_shard1_replica_n1/
+556414 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+556414 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.SyncStrategy http://127.0.0.1:46517/solr/coreRemnantDelete_shard1_replica_n1/ has no replicas
+556414 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/coreRemnantDelete/leaders/shard1/leader after winning as /collections/coreRemnantDelete/leader_elect/shard1/election/72057880125374469-core_node2-n_0000000000
+556517 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantDelete/state.json zxid: -1] for collection [coreRemnantDelete] has occurred - updating... (live nodes size: [1])
+556518 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:46517/solr/coreRemnantDelete_shard1_replica_n1/ shard1
+556518 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr c:coreRemnantDelete s:shard1 r:core_node2 x:coreRemnantDelete_shard1_replica_n1 t:null-4726] o.a.s.c.ZkController I am the leader, no recovery necessary
+556534 INFO  (qtp308017927-8366-null-4726) [n:127.0.0.1:46517_solr t:null-4726] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=coreRemnantDelete_shard1_replica_n1&action=CREATE&numShards=1&collection=coreRemnantDelete&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=174
+556536 INFO  (qtp308017927-8365-null-4725) [n:127.0.0.1:46517_solr c:coreRemnantDelete t:null-4725] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+556620 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/coreRemnantDelete/state.json zxid: -1] for collection [coreRemnantDelete] has occurred - updating... (live nodes size: [1])
+556621 INFO  (qtp308017927-8365-null-4725) [n:127.0.0.1:46517_solr c:coreRemnantDelete t:null-4725] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=coreRemnantDelete&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=473
+556621 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testDeleteCoreFailsWhenUnknown-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.SolrCloudTestCase waitForState (coreRemnantDelete): Expected collection to be fully active
+556625 INFO  (OverseerThreadFactory-5041-thread-5) [ c:coreRemnantDelete t:null-4728] o.a.s.c.a.c.CollectionHandlingUtils Executing Collection Cmd=action=UNLOAD&deleteInstanceDir=true&deleteDataDir=true, asyncId=null
+556629 INFO  (qtp308017927-8367-null-4728) [n:127.0.0.1:46517_solr x:coreRemnantDelete_shard1_replica_n1 t:null-4728] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1d38898 coreRemnantDelete_shard1_replica_n1
+556630 INFO  (qtp308017927-8367-null-4728) [n:127.0.0.1:46517_solr x:coreRemnantDelete_shard1_replica_n1 t:null-4728] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+556657 INFO  (qtp308017927-8367-null-4728) [n:127.0.0.1:46517_solr t:null-4728] o.a.s.c.ZkShardTerms Successful update of terms at /collections/coreRemnantDelete/terms/shard1 to Terms{values={}, version=1} for removeTerm
+556658 INFO  (qtp308017927-8367-null-4728) [n:127.0.0.1:46517_solr t:null-4728] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=coreRemnantDelete_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin} status=0 QTime=32
+556760 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDeleted path:/collections/coreRemnantDelete/state.json zxid: -1] for collection [coreRemnantDelete] has occurred - updating... (live nodes size: [1])
+556766 INFO  (qtp308017927-8362-null-4727) [n:127.0.0.1:46517_solr c:coreRemnantDelete t:null-4727] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=coreRemnantDelete&action=DELETE&wt=javabin} status=0 QTime=143
+556766 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testDeleteCoreFailsWhenUnknown-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.SolrCloudTestCase waitForState (coreRemnantDelete): Expected collection deletion
+556767 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testDeleteCoreFailsWhenUnknown-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.c.c.ZkStateReader /collections/coreRemnantDelete/state.json is deleted, stop watching children
+556779 WARN  (qtp308017927-8363-null-4729) [n:127.0.0.1:46517_solr x:coreRemnantDelete_shard1_replica_n1 t:null-4729] o.a.s.c.CoreContainer Cannot unload non-existent core 'coreRemnantDelete_shard1_replica_n1'
+556779 ERROR (qtp308017927-8363-null-4729) [n:127.0.0.1:46517_solr x:coreRemnantDelete_shard1_replica_n1 t:null-4729] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Cannot unload non-existent core [coreRemnantDelete_shard1_replica_n1]
+	at org.apache.solr.core.CoreContainer.unloadWithoutCoreOp(CoreContainer.java:2113)
+	at org.apache.solr.core.CoreContainer.unload(CoreContainer.java:2077)
+	at org.apache.solr.handler.admin.api.UnloadCore.lambda$unloadCore$0(UnloadCore.java:68)
+	at org.apache.solr.handler.admin.api.CoreAdminAPIBase.handlePotentiallyAsynchronousTask(CoreAdminAPIBase.java:95)
+	at org.apache.solr.handler.admin.api.UnloadCore.unloadCore(UnloadCore.java:61)
+	at org.apache.solr.handler.admin.CoreAdminOperation.lambda$static$1(CoreAdminOperation.java:98)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:286)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:774)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+556779 INFO  (qtp308017927-8363-null-4729) [n:127.0.0.1:46517_solr x:coreRemnantDelete_shard1_replica_n1 t:null-4729] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=coreRemnantDelete_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&indexInfo=true&wt=json&deleteIndex=true} status=400 QTime=0
+556780 INFO  (TEST-DeleteCoreRemnantsOnCreateTest.testDeleteCoreFailsWhenUnknown-seed#[9C9BD6666393E856]) [n:127.0.0.1:46517_solr] o.a.s.SolrTestCaseJ4 ###Ending testDeleteCoreFailsWhenUnknown
+556781 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+556882 INFO  (jetty-closer-5094-thread-1-processing-127.0.0.1:46517_solr) [] o.e.j.s.Server Stopped oejs.Server@28d5e9c7{STOPPING}[12.1.14,sto=0]
+556883 INFO  (jetty-closer-5094-thread-1-processing-127.0.0.1:46517_solr) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@327b8dd7{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+556883 INFO  (jetty-closer-5094-thread-1-processing-127.0.0.1:46517_solr) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=467225162
+556883 INFO  (jetty-closer-5094-thread-1-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:46517_solr
+556884 INFO  (zkCallback-5035-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+556884 INFO  (jetty-closer-5094-thread-1-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr] o.a.s.c.ZkController Publish this node as DOWN...
+556884 INFO  (jetty-closer-5094-thread-1-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr] o.a.s.c.ZkController Publish node=127.0.0.1:46517_solr as DOWN
+556886 INFO  (jetty-closer-5094-thread-1-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+556886 WARN  (zkCallback-5035-thread-1) [] o.a.s.c.LeaderElector Our node is no longer in line to be leader
+556888 INFO  (coreCloseExecutor-5097-thread-1-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@442d068 coreRemnantCreateWithSetting_shard1_replica_n1
+556888 INFO  (coreCloseExecutor-5097-thread-2-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@67b1c995 coreRemnantAddReplicaWithSetting_shard1_replica_n1
+556888 INFO  (coreCloseExecutor-5097-thread-3-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5a6d0a5a coreRemnantAddReplicaWithSetting_shard1_replica_n3
+556888 INFO  (coreCloseExecutor-5097-thread-4-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@514b54cd coreRemnantAddReplicaNoSetting_shard1_replica_n1
+556888 INFO  (coreCloseExecutor-5097-thread-2-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaWithSetting_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+556888 INFO  (coreCloseExecutor-5097-thread-3-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaWithSetting s:shard1 r:core_node4 x:coreRemnantAddReplicaWithSetting_shard1_replica_n3] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+556888 INFO  (coreCloseExecutor-5097-thread-1-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr c:coreRemnantCreateWithSetting s:shard1 r:core_node2 x:coreRemnantCreateWithSetting_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+556888 INFO  (coreCloseExecutor-5097-thread-4-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr c:coreRemnantAddReplicaNoSetting s:shard1 r:core_node2 x:coreRemnantAddReplicaNoSetting_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+556889 INFO  (closeThreadPool-5098-thread-1-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr] o.a.s.c.Overseer Overseer (id=72057880125374469-127.0.0.1:46517_solr-n_0000000000) closing
+556889 INFO  (OverseerStateUpdate-72057880125374469-127.0.0.1:46517_solr-n_0000000000) [n:127.0.0.1:46517_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:46517_solr
+556890 INFO  (closeThreadPool-5098-thread-2-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr] o.a.s.c.Overseer Overseer (id=72057880125374469-127.0.0.1:46517_solr-n_0000000000) closing
+556890 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+556991 INFO  (jetty-closer-5094-thread-1-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr] o.a.s.c.Overseer Overseer (id=72057880125374469-127.0.0.1:46517_solr-n_0000000000) closing
+556991 INFO  (jetty-closer-5094-thread-1-processing-127.0.0.1:46517_solr) [n:127.0.0.1:46517_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@36d4a18f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@788f353c{STOPPED}}
+556992 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [n:127.0.0.1:46517_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+556992 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+557092 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+557193 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	5	/solr/collections/coreRemnantCreateNoSetting/state.json
+	5	/solr/collections/coreRemnantCreateWithSetting/terms/shard1
+	4	/solr/collections/coreRemnantCreateWithSetting/state.json
+	3	/solr/collections/coreRemnantCreateNoSetting/terms/shard1
+	3	/solr/collections/coreRemnantDelete/terms/shard1
+	3	/solr/collections/coreRemnantDelete/state.json
+	3	/solr/collections/coreRemnantAddReplicaWithSetting/terms/shard1
+	2	/solr/collections/coreRemnantAddReplicaNoSetting/terms/shard1
+	2	/solr/aliases.json
+	2	/solr/configs/conf
+	2	/solr/clusterprops.json
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	14	/solr/collections/coreRemnantCreateWithSetting/state.json
+	13	/solr/collections/coreRemnantAddReplicaWithSetting/state.json
+	11	/solr/collections/coreRemnantCreateNoSetting/state.json
+	8	/solr/collections/coreRemnantAddReplicaNoSetting/state.json
+	7	/solr/collections/coreRemnantDelete/state.json
+
+Maximum concurrent children watches above limit:
+
+	80	/solr/overseer/queue
+	45	/solr/overseer/collection-queue-work
+	24	/solr/collections
+	6	/solr/collections/coreRemnantCreateWithSetting/state.json
+	5	/solr/collections/coreRemnantCreateNoSetting/state.json
+	4	/solr/live_nodes
+	4	/solr/collections/coreRemnantAddReplicaWithSetting/state.json
+	3	/solr/collections/coreRemnantAddReplicaNoSetting/state.json
+	3	/solr/collections/coreRemnantDelete/state.json
+
+557225 INFO  (SUITE-DeleteCoreRemnantsOnCreateTest-seed#[9C9BD6666393E856]-worker) [n:127.0.0.1:46517_solr] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-64 after muting 0 log messages
+]]></system-err>
+</testsuite>

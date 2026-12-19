@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.search.TestFiltersQueryCaching" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:43:17.900Z" hostname="localhost" time="2.73">
+  <properties/>
+  <testcase name="testRecursiveFilter" classname="org.apache.solr.search.TestFiltersQueryCaching" time="1.747"/>
+  <testcase name="testAbsentParams" classname="org.apache.solr.search.TestFiltersQueryCaching" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[3204985 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+3204986 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+3204996 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestFiltersQueryCaching_9C9BD6666393E856-001/data-dir-512-001
+3204996 WARN  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=7 numCloses=7
+3204996 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-590 for ERROR logs matching regex: ignore_exception
+3204997 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+3204999 WARN  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3204999 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+3204999 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+3205006 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3205028 WARN  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3205081 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+3205128 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+3205128 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3205389 WARN  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+3205400 INFO  (coreLoadExecutor-34294-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3205416 WARN  (coreLoadExecutor-34294-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3205468 INFO  (coreLoadExecutor-34294-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+3205513 INFO  (coreLoadExecutor-34294-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3205513 INFO  (coreLoadExecutor-34294-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestFiltersQueryCaching_9C9BD6666393E856-001/data-dir-512-001/]
+3205513 INFO  (coreLoadExecutor-34294-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=20, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0]
+3205551 INFO  (coreLoadExecutor-34294-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+3205551 INFO  (coreLoadExecutor-34294-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3205551 INFO  (coreLoadExecutor-34294-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3205563 INFO  (coreLoadExecutor-34294-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=12, maxMergedSegmentMB=17.64462661743164, floorSegmentMB=0.8494453430175781, forceMergeDeletesPctAllowed=11.6600972534188, segmentsPerTier=41.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.38012005718291364, deletesPctAllowed=36.66136517202435, targetSearchConcurrency=14
+3205883 INFO  (coreLoadExecutor-34294-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3205884 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3205889 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3205889 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3205889 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3205889 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3205893 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3205897 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3205900 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3205904 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3205908 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3205909 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3205927 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+3205934 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0 (1884974532637229056)]} 0 6
+3205935 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[1 (1884974532645617664)]} 0 0
+3205935 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[2 (1884974532645617665)]} 0 0
+3205936 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[3 (1884974532646666240)]} 0 0
+3205936 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[4 (1884974532646666241)]} 0 0
+3205936 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5 (1884974532646666242)]} 0 0
+3205937 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[6 (1884974532647714816)]} 0 0
+3205937 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[7 (1884974532647714817)]} 0 0
+3205938 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[8 (1884974532647714818)]} 0 0
+3205938 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[9 (1884974532648763392)]} 0 0
+3205938 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10 (1884974532648763393)]} 0 0
+3205939 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[11 (1884974532649811968)]} 0 0
+3205939 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[12 (1884974532649811969)]} 0 0
+3205939 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[13 (1884974532649811970)]} 0 0
+3205940 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[14 (1884974532650860544)]} 0 0
+3205940 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[15 (1884974532650860545)]} 0 0
+3205940 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[16 (1884974532650860546)]} 0 0
+3205941 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[17 (1884974532651909120)]} 0 0
+3205941 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[18 (1884974532651909121)]} 0 0
+3205942 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[19 (1884974532651909122)]} 0 0
+3205944 INFO  (searcherExecutor-34296-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3205948 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 6
+3205952 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRecursiveFilter
+3205959 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3205975 WARN  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3206026 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+3206069 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3206070 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestFiltersQueryCaching_9C9BD6666393E856-001/data-dir-512-001/]
+3206079 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3206079 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3206103 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3206104 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3206104 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=30, maxMergedSegmentMB=95.57847118377686, floorSegmentMB=0.9447641372680664, forceMergeDeletesPctAllowed=8.630444755094711, segmentsPerTier=34.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.2689188688276075, deletesPctAllowed=49.66258448245982, targetSearchConcurrency=4
+3206104 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3206108 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3206108 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3206108 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3206108 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3206111 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3206115 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3206119 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3206123 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3206127 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3206128 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3206129 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@6269cfd4 collection1
+3206129 INFO  (searcherExecutor-34302-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3206130 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!term+f%3Dfield_s+v%3D'd0'}&indent=true&wt=xml} hits=1 status=0 QTime=0
+3206147 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3206163 WARN  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3206214 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+3206262 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3206262 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestFiltersQueryCaching_9C9BD6666393E856-001/data-dir-512-001/]
+3206271 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3206271 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3206297 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3206297 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3206297 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=26, maxMergedSegmentMB=77.2781400680542, floorSegmentMB=0.32738590240478516, forceMergeDeletesPctAllowed=1.5002205414259195, segmentsPerTier=30.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.6287943571626328, deletesPctAllowed=41.732316522792885, targetSearchConcurrency=14
+3206298 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3206301 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3206301 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3206301 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3206301 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3206305 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3206309 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3206313 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3206317 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3206321 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3206321 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3206322 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2adac984 collection1
+3206323 INFO  (searcherExecutor-34307-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3206323 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=filter({!term+f%3Dfield_s+v%3D'd0'})&indent=true&wt=xml} hits=1 status=0 QTime=0
+3206334 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3206366 WARN  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3206419 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+3206464 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3206464 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestFiltersQueryCaching_9C9BD6666393E856-001/data-dir-512-001/]
+3206473 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3206473 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3206499 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3206499 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3206499 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=44, maxMergedSegmentMB=20.894558906555176, floorSegmentMB=2.116482734680176, forceMergeDeletesPctAllowed=11.815705904108711, segmentsPerTier=10.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.7120801363035276, deletesPctAllowed=25.413120040122827, targetSearchConcurrency=19
+3206500 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3206503 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3206503 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3206503 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3206503 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3206507 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3206511 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3206515 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3206518 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3206522 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3206523 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3206523 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5977d30b collection1
+3206524 INFO  (searcherExecutor-34312-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3206525 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq={!cache%3Dfalse}field_s:d0&wt=xml} hits=1 status=0 QTime=0
+3206536 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3206552 WARN  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3206603 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+3206648 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3206648 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestFiltersQueryCaching_9C9BD6666393E856-001/data-dir-512-001/]
+3206657 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3206657 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3206683 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3206683 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3206684 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=36, maxMergedSegmentMB=68.2346134185791, floorSegmentMB=0.7973794937133789, forceMergeDeletesPctAllowed=29.433383803520638, segmentsPerTier=26.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.0, deletesPctAllowed=37.61910897789805, targetSearchConcurrency=8
+3206684 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3206687 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3206687 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3206687 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3206687 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3206691 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3206695 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3206699 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3206702 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3206706 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3206707 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3206708 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@63a4a324 collection1
+3206708 INFO  (searcherExecutor-34317-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3206709 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq={!cache%3Dtrue}field_s:d0&wt=xml} hits=1 status=0 QTime=0
+3206720 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3206741 WARN  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3206793 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+3206838 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3206839 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestFiltersQueryCaching_9C9BD6666393E856-001/data-dir-512-001/]
+3206866 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3206866 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3206892 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3206892 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3206893 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=31, maxMergedSegmentMB=23.444931983947754, floorSegmentMB=1.6286640167236328, forceMergeDeletesPctAllowed=21.0652136688109, segmentsPerTier=13.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.25415557144482737, deletesPctAllowed=40.172671281718706, targetSearchConcurrency=9
+3206893 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3206896 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3206896 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3206896 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3206896 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3206900 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3206904 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3206908 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3206912 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3206916 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3206916 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3206917 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2d677ba3 collection1
+3206918 INFO  (searcherExecutor-34322-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3206918 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq={!cache%3Dfalse}filter(field_s:d0)&wt=xml} hits=1 status=0 QTime=0
+3206930 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3206947 WARN  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3206999 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+3207044 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3207045 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestFiltersQueryCaching_9C9BD6666393E856-001/data-dir-512-001/]
+3207054 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3207054 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3207079 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3207079 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3207079 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=35, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0]
+3207080 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3207083 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3207083 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3207083 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3207083 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3207087 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3207091 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3207095 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3207099 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3207102 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3207103 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3207104 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2b1853e0 collection1
+3207104 INFO  (searcherExecutor-34327-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3207105 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq={!cache%3Dtrue}filter(field_s:d0)&wt=xml} hits=1 status=0 QTime=0
+3207116 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3207131 WARN  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3207183 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+3207228 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3207228 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestFiltersQueryCaching_9C9BD6666393E856-001/data-dir-512-001/]
+3207238 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3207238 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3207264 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3207264 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3207264 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=35, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.2575809965596709]
+3207265 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3207268 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3207268 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3207268 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3207268 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3207272 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3207276 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3207280 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3207284 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3207287 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3207288 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3207289 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1064d714 collection1
+3207289 INFO  (searcherExecutor-34332-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3207290 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq={!term+f%3Dfield_s+v%3D'd0'}&wt=xml} hits=1 status=0 QTime=0
+3207301 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3207316 WARN  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3207369 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+3207414 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3207414 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestFiltersQueryCaching_9C9BD6666393E856-001/data-dir-512-001/]
+3207423 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3207423 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3207448 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3207448 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3207448 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=28, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.7225768239783187]
+3207449 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3207452 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3207452 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3207452 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3207452 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3207456 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3207460 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3207464 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3207467 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3207472 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3207472 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3207473 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@4a735385 collection1
+3207474 INFO  (searcherExecutor-34337-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3207474 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq=filter({!term+f%3Dfield_s+v%3D'd0'})&wt=xml} hits=1 status=0 QTime=0
+3207485 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+3207501 WARN  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+3207554 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema example/1.7 with uniqueid field id
+3207599 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+3207600 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.search.TestFiltersQueryCaching_9C9BD6666393E856-001/data-dir-512-001/]
+3207608 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+3207608 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+3207634 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+3207634 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+3207635 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=25, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.6353225878640878]
+3207635 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+3207638 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+3207639 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+3207639 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+3207639 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+3207643 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+3207647 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+3207651 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+3207655 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+3207659 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+3207660 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3207661 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3fd200f0 collection1
+3207661 INFO  (searcherExecutor-34342-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+3207662 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq={!bool+cache%3Dfalse+should%3D$ftq+should%3D$ftq2}&ftq=filter({!term+f%3Dfield_s+v%3D'd0'})&ftq2=filter({!term+f%3Dfield_s+v%3D'd1'})&wt=xml} hits=2 status=0 QTime=0
+3207666 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq=filter({!term+f%3Dfield_s+v%3D'd0'})&wt=xml} hits=1 status=0 QTime=0
+3207674 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq=filter({!term+f%3Dfield_s+v%3D'd1'})&wt=xml} hits=1 status=0 QTime=0
+3207681 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq={!bool+cache%3Dfalse+should%3D$ftq+should%3D$ftq2}&ftq=filter({!term+f%3Dfield_s+v%3D'd0'})&ftq2=filter({!term+f%3Dfield_s+v%3D'd1'})&cursorMark=*&sort=id+asc&wt=xml} hits=2 status=0 QTime=0
+3207688 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq={!bool+should%3D$ftq+should%3D$ftq2}&ftq=filter({!term+f%3Dfield_s+v%3D'd0'})&ftq2=filter({!term+f%3Dfield_s+v%3D'd1'})&cursorMark=*&sort=id+asc&wt=xml} hits=2 status=0 QTime=0
+3207695 INFO  (TEST-TestFiltersQueryCaching.testRecursiveFilter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRecursiveFilter
+3207699 INFO  (TEST-TestFiltersQueryCaching.testAbsentParams-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testAbsentParams
+3207699 INFO  (TEST-TestFiltersQueryCaching.testAbsentParams-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq={!filters+param%3D$fqs}&wt=xml} hits=20 status=0 QTime=0
+3207700 INFO  (TEST-TestFiltersQueryCaching.testAbsentParams-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq={!filters+param%3D$fqs}&fqs={!term+f%3Dfield_s+v%3D'd0'}&wt=xml} hits=1 status=0 QTime=0
+3207701 INFO  (TEST-TestFiltersQueryCaching.testAbsentParams-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=*:*&indent=true&fq={!filters+param%3D$fqs}&fqs=&wt=xml} hits=20 status=0 QTime=0
+3207701 INFO  (TEST-TestFiltersQueryCaching.testAbsentParams-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testAbsentParams
+3207701 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+3207701 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1733241079
+3207701 INFO  (coreCloseExecutor-34347-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7c135bf0 collection1
+3207701 INFO  (coreCloseExecutor-34347-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Dec 19, 2026 2:43:20 PM io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+3207704 INFO  (SUITE-TestFiltersQueryCaching-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-590 after muting 0 log messages
+]]></system-err>
+</testsuite>

@@ -1,0 +1,594 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.ZookeeperInfoHandlerTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:24:16.506Z" hostname="localhost" time="1.623">
+  <properties/>
+  <testcase name="testNormalizePath" classname="org.apache.solr.handler.admin.ZookeeperInfoHandlerTest" time="0.004"/>
+  <testcase name="testZkGraphResponseBuilderWithDetailParameter" classname="org.apache.solr.handler.admin.ZookeeperInfoHandlerTest" time="0.126"/>
+  <testcase name="testZkInfoHandlerForcesJsonResponse" classname="org.apache.solr.handler.admin.ZookeeperInfoHandlerTest" time="0.092"/>
+  <testcase name="testZkInfoHandlerGraphView" classname="org.apache.solr.handler.admin.ZookeeperInfoHandlerTest" time="0.091"/>
+  <testcase name="testZkGraphResponseBuilderWithPagination" classname="org.apache.solr.handler.admin.ZookeeperInfoHandlerTest" time="0.376"/>
+  <testcase name="testZkInfoHandlerDetailView" classname="org.apache.solr.handler.admin.ZookeeperInfoHandlerTest" time="0.047"/>
+  <testcase name="testZkGraphResponseBuilderWithNameFilter" classname="org.apache.solr.handler.admin.ZookeeperInfoHandlerTest" time="0.265"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2063615 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2063615 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2063624 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/data-dir-216-001
+2063624 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-256 for ERROR logs matching regex: ignore_exception
+2063625 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=true
+2063628 WARN  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2063628 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2063632 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001
+2063634 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+2063635 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+2063635 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+2063659 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+2063735 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 42937
+2063735 WARN  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2063735 WARN  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2063736 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2063737 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2063743 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2063743 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2063743 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2063744 WARN  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2063744 WARN  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2063744 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2063745 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2063745 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2063745 WARN  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2063745 WARN  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2063746 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2063746 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2063746 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2063746 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2063747 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2063747 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2063747 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2063748 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2063864 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2063864 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2063864 INFO  (jetty-launcher-24902-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2063865 INFO  (jetty-launcher-24902-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2063865 WARN  (jetty-launcher-24902-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@76053c8e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@727b5c08{STOPPED}}. May not be supported in future releases.
+2063866 INFO  (jetty-launcher-24902-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2063866 INFO  (jetty-launcher-24902-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@76053c8e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@727b5c08{STARTED}}
+2063866 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=42809, zkHost=127.0.0.1:42937/solr}
+2063866 ERROR (jetty-launcher-24902-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2063866 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2063866 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2063866 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+2063866 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2063866 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:24:16.795670158Z
+2063866 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+2063866 WARN  (jetty-launcher-24902-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2063866 WARN  (jetty-launcher-24902-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2063867 INFO  (jetty-launcher-24902-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2063868 INFO  (jetty-launcher-24902-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2063868 INFO  (jetty-launcher-24902-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2063868 INFO  (jetty-launcher-24902-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2063868 INFO  (jetty-launcher-24902-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2063869 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2063969 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+2063972 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+2063975 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2063982 INFO  (jetty-launcher-24902-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:42937/solr
+2063982 WARN  (jetty-launcher-24902-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2063982 WARN  (jetty-launcher-24902-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2063982 INFO  (jetty-launcher-24902-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2063983 INFO  (jetty-launcher-24902-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2063984 INFO  (jetty-launcher-24902-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2063984 INFO  (jetty-launcher-24902-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2063984 INFO  (jetty-launcher-24902-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2063984 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2064085 INFO  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+2064086 INFO  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2064086 INFO  (jetty-launcher-24902-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2064087 INFO  (jetty-launcher-24902-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2064087 INFO  (jetty-launcher-24902-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2064098 WARN  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+2064100 INFO  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+2064105 INFO  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:42809_solr
+2064106 INFO  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.a.s.c.Overseer Overseer (id=72057979229175813-127.0.0.1:42809_solr-n_0000000000) starting
+2064108 INFO  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:42809_solr
+2064108 INFO  (OverseerStateUpdate-72057979229175813-127.0.0.1:42809_solr-n_0000000000) [n:127.0.0.1:42809_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:42809_solr
+2064109 INFO  (OverseerStateUpdate-72057979229175813-127.0.0.1:42809_solr-n_0000000000) [n:127.0.0.1:42809_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2064110 WARN  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2064134 INFO  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1
+2064185 INFO  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@76053c8e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@727b5c08{STARTED}}
+2064186 INFO  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@4608b74{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:๔๒๘๐๙}
+2064186 INFO  (jetty-launcher-24902-thread-1) [n:127.0.0.1:42809_solr] o.e.j.s.Server Started oejs.Server@57571ba6{STARTING}[12.1.14,sto=๐] @321ms
+2064187 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+2064187 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:42809_solr
+2064187 WARN  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2064187 WARN  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+2064188 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+2064188 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+2064189 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+2064189 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2064189 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+2064190 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+2064191 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:42937/solr ready
+2064203 INFO  (TEST-ZookeeperInfoHandlerTest.testNormalizePath-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testNormalizePath
+2064203 INFO  (TEST-ZookeeperInfoHandlerTest.testNormalizePath-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testNormalizePath
+2064206 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithDetailParameter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testZkGraphResponseBuilderWithDetailParameter
+2064209 INFO  (qtp571828316-38689-null-25915) [n:127.0.0.1:42809_solr c:zkgraph_detail_test t:null-25915] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+2064211 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-1-processing-127.0.0.1:42809_solr null-25915 zkgraph_detail_test) [n:127.0.0.1:42809_solr c:zkgraph_detail_test t:null-25916] o.a.s.c.a.c.CreateCollectionCmd Create collection zkgraph_detail_test
+2064211 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-1-processing-127.0.0.1:42809_solr null-25915 zkgraph_detail_test) [n:127.0.0.1:42809_solr c:zkgraph_detail_test t:null-25916] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2064216 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-1-processing-127.0.0.1:42809_solr null-25915 zkgraph_detail_test) [n:127.0.0.1:42809_solr c:zkgraph_detail_test t:null-25916] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"zkgraph_detail_test_shard1_replica_n1",
+  "node_name":"127.0.0.1:42809_solr",
+  "base_url":"http://127.0.0.1:42809/solr",
+  "collection":"zkgraph_detail_test",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2064219 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@60d88fcb"
+2064243 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2064243 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.CoreContainer Creating SolrCore 'zkgraph_detail_test_shard1_replica_n1' using configuration from configset conf
+2064243 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkgraph_detail_test_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkgraph_detail_test_shard1_replica_n1/data/]
+2064276 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2064276 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2064276 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2064295 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+2064295 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+2064295 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2064296 INFO  (searcherExecutor-24937-thread-1-processing-127.0.0.1:42809_solr zkgraph_detail_test_shard1_replica_n1 null-25916 zkgraph_detail_test shard1 core_node2) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2064298 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.ZkShardTerms Successful update of terms at /collections/zkgraph_detail_test/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2064298 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/zkgraph_detail_test/leaders/shard1
+2064303 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2064303 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2064303 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:42809/solr/zkgraph_detail_test_shard1_replica_n1/
+2064303 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2064303 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.SyncStrategy http://127.0.0.1:42809/solr/zkgraph_detail_test_shard1_replica_n1/ has no replicas
+2064303 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/zkgraph_detail_test/leaders/shard1/leader after winning as /collections/zkgraph_detail_test/leader_elect/shard1/election/72057979229175813-core_node2-n_0000000000
+2064305 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:42809/solr/zkgraph_detail_test_shard1_replica_n1/ shard1
+2064306 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1 t:null-25916] o.a.s.c.ZkController I am the leader, no recovery necessary
+2064324 INFO  (qtp571828316-38692-null-25916) [n:127.0.0.1:42809_solr t:null-25916] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=zkgraph_detail_test_shard1_replica_n1&action=CREATE&numShards=1&collection=zkgraph_detail_test&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=105
+2064325 INFO  (qtp571828316-38689-null-25915) [n:127.0.0.1:42809_solr c:zkgraph_detail_test t:null-25915] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2064325 INFO  (qtp571828316-38689-null-25915) [n:127.0.0.1:42809_solr c:zkgraph_detail_test t:null-25915] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=zkgraph_detail_test&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=117
+2064325 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithDetailParameter-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: zkgraph_detail_test
+2064328 INFO  (qtp571828316-38687-null-25917) [n:127.0.0.1:42809_solr t:null-25917] o.a.s.s.HttpSolrCall [admin] path=/admin/zookeeper params={view=graph&detail=true&wt=json} status=0 QTime=2
+2064329 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithDetailParameter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testZkGraphResponseBuilderWithDetailParameter
+2064333 INFO  (TEST-ZookeeperInfoHandlerTest.testZkInfoHandlerForcesJsonResponse-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testZkInfoHandlerForcesJsonResponse
+2064334 INFO  (qtp571828316-38688-null-25918) [n:127.0.0.1:42809_solr c:zkinfo_wt_test t:null-25918] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+2064336 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-2-processing-127.0.0.1:42809_solr null-25918 zkinfo_wt_test) [n:127.0.0.1:42809_solr c:zkinfo_wt_test t:null-25919] o.a.s.c.a.c.CreateCollectionCmd Create collection zkinfo_wt_test
+2064336 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-2-processing-127.0.0.1:42809_solr null-25918 zkinfo_wt_test) [n:127.0.0.1:42809_solr c:zkinfo_wt_test t:null-25919] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2064341 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-2-processing-127.0.0.1:42809_solr null-25918 zkinfo_wt_test) [n:127.0.0.1:42809_solr c:zkinfo_wt_test t:null-25919] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"zkinfo_wt_test_shard1_replica_n1",
+  "node_name":"127.0.0.1:42809_solr",
+  "base_url":"http://127.0.0.1:42809/solr",
+  "collection":"zkinfo_wt_test",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2064343 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@3899d5cd"
+2064365 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2064365 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.CoreContainer Creating SolrCore 'zkinfo_wt_test_shard1_replica_n1' using configuration from configset conf
+2064365 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkinfo_wt_test_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkinfo_wt_test_shard1_replica_n1/data/]
+2064371 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2064371 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2064371 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2064390 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+2064390 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+2064390 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2064391 INFO  (searcherExecutor-24944-thread-1-processing-127.0.0.1:42809_solr zkinfo_wt_test_shard1_replica_n1 null-25919 zkinfo_wt_test shard1 core_node2) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2064393 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.ZkShardTerms Successful update of terms at /collections/zkinfo_wt_test/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2064393 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/zkinfo_wt_test/leaders/shard1
+2064397 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2064397 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2064397 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:42809/solr/zkinfo_wt_test_shard1_replica_n1/
+2064398 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2064398 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.SyncStrategy http://127.0.0.1:42809/solr/zkinfo_wt_test_shard1_replica_n1/ has no replicas
+2064398 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/zkinfo_wt_test/leaders/shard1/leader after winning as /collections/zkinfo_wt_test/leader_elect/shard1/election/72057979229175813-core_node2-n_0000000000
+2064400 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:42809/solr/zkinfo_wt_test_shard1_replica_n1/ shard1
+2064400 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1 t:null-25919] o.a.s.c.ZkController I am the leader, no recovery necessary
+2064418 INFO  (qtp571828316-38690-null-25919) [n:127.0.0.1:42809_solr t:null-25919] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=zkinfo_wt_test_shard1_replica_n1&action=CREATE&numShards=1&collection=zkinfo_wt_test&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=75
+2064419 INFO  (qtp571828316-38688-null-25918) [n:127.0.0.1:42809_solr c:zkinfo_wt_test t:null-25918] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2064419 INFO  (qtp571828316-38688-null-25918) [n:127.0.0.1:42809_solr c:zkinfo_wt_test t:null-25918] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=zkinfo_wt_test&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=85
+2064419 INFO  (TEST-ZookeeperInfoHandlerTest.testZkInfoHandlerForcesJsonResponse-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: zkinfo_wt_test
+2064420 INFO  (qtp571828316-38691-null-25920) [n:127.0.0.1:42809_solr t:null-25920] o.a.s.s.HttpSolrCall [admin] path=/admin/zookeeper params={view=graph&wt=json} status=0 QTime=0
+2064421 INFO  (TEST-ZookeeperInfoHandlerTest.testZkInfoHandlerForcesJsonResponse-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testZkInfoHandlerForcesJsonResponse
+2064425 INFO  (TEST-ZookeeperInfoHandlerTest.testZkInfoHandlerGraphView-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testZkInfoHandlerGraphView
+2064426 INFO  (qtp571828316-38692-null-25921) [n:127.0.0.1:42809_solr c:zkinfo_test_collection t:null-25921] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+2064428 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-3-processing-127.0.0.1:42809_solr null-25921 zkinfo_test_collection) [n:127.0.0.1:42809_solr c:zkinfo_test_collection t:null-25922] o.a.s.c.a.c.CreateCollectionCmd Create collection zkinfo_test_collection
+2064428 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-3-processing-127.0.0.1:42809_solr null-25921 zkinfo_test_collection) [n:127.0.0.1:42809_solr c:zkinfo_test_collection t:null-25922] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2064432 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-3-processing-127.0.0.1:42809_solr null-25921 zkinfo_test_collection) [n:127.0.0.1:42809_solr c:zkinfo_test_collection t:null-25922] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"zkinfo_test_collection_shard1_replica_n1",
+  "node_name":"127.0.0.1:42809_solr",
+  "base_url":"http://127.0.0.1:42809/solr",
+  "collection":"zkinfo_test_collection",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2064434 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@3317e5b"
+2064457 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2064457 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.CoreContainer Creating SolrCore 'zkinfo_test_collection_shard1_replica_n1' using configuration from configset conf
+2064457 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkinfo_test_collection_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkinfo_test_collection_shard1_replica_n1/data/]
+2064463 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2064463 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2064463 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2064481 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+2064481 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+2064481 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2064482 INFO  (searcherExecutor-24950-thread-1-processing-127.0.0.1:42809_solr zkinfo_test_collection_shard1_replica_n1 null-25922 zkinfo_test_collection shard1 core_node2) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2064484 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.ZkShardTerms Successful update of terms at /collections/zkinfo_test_collection/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2064484 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/zkinfo_test_collection/leaders/shard1
+2064489 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2064489 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2064489 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:42809/solr/zkinfo_test_collection_shard1_replica_n1/
+2064489 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2064489 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.SyncStrategy http://127.0.0.1:42809/solr/zkinfo_test_collection_shard1_replica_n1/ has no replicas
+2064490 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/zkinfo_test_collection/leaders/shard1/leader after winning as /collections/zkinfo_test_collection/leader_elect/shard1/election/72057979229175813-core_node2-n_0000000000
+2064491 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:42809/solr/zkinfo_test_collection_shard1_replica_n1/ shard1
+2064492 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1 t:null-25922] o.a.s.c.ZkController I am the leader, no recovery necessary
+2064509 INFO  (qtp571828316-38689-null-25922) [n:127.0.0.1:42809_solr t:null-25922] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=zkinfo_test_collection_shard1_replica_n1&action=CREATE&numShards=1&collection=zkinfo_test_collection&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=75
+2064510 INFO  (qtp571828316-38692-null-25921) [n:127.0.0.1:42809_solr c:zkinfo_test_collection t:null-25921] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2064510 INFO  (qtp571828316-38692-null-25921) [n:127.0.0.1:42809_solr c:zkinfo_test_collection t:null-25921] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=zkinfo_test_collection&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=85
+2064511 INFO  (TEST-ZookeeperInfoHandlerTest.testZkInfoHandlerGraphView-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: zkinfo_test_collection
+2064512 INFO  (qtp571828316-38687-null-25923) [n:127.0.0.1:42809_solr t:null-25923] o.a.s.s.HttpSolrCall [admin] path=/admin/zookeeper params={view=graph&wt=json} status=0 QTime=0
+2064512 INFO  (TEST-ZookeeperInfoHandlerTest.testZkInfoHandlerGraphView-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testZkInfoHandlerGraphView
+2064516 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithPagination-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testZkGraphResponseBuilderWithPagination
+2064518 INFO  (qtp571828316-38690-null-25924) [n:127.0.0.1:42809_solr c:zkgraph_collection_a t:null-25924] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+2064519 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-4-processing-127.0.0.1:42809_solr null-25924 zkgraph_collection_a) [n:127.0.0.1:42809_solr c:zkgraph_collection_a t:null-25925] o.a.s.c.a.c.CreateCollectionCmd Create collection zkgraph_collection_a
+2064520 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-4-processing-127.0.0.1:42809_solr null-25924 zkgraph_collection_a) [n:127.0.0.1:42809_solr c:zkgraph_collection_a t:null-25925] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2064524 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-4-processing-127.0.0.1:42809_solr null-25924 zkgraph_collection_a) [n:127.0.0.1:42809_solr c:zkgraph_collection_a t:null-25925] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"zkgraph_collection_a_shard1_replica_n1",
+  "node_name":"127.0.0.1:42809_solr",
+  "base_url":"http://127.0.0.1:42809/solr",
+  "collection":"zkgraph_collection_a",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2064526 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@523bac99"
+2064549 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2064549 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.CoreContainer Creating SolrCore 'zkgraph_collection_a_shard1_replica_n1' using configuration from configset conf
+2064549 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkgraph_collection_a_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkgraph_collection_a_shard1_replica_n1/data/]
+2064568 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2064568 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2064568 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2064585 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+2064585 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+2064585 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2064586 INFO  (searcherExecutor-24956-thread-1-processing-127.0.0.1:42809_solr zkgraph_collection_a_shard1_replica_n1 null-25925 zkgraph_collection_a shard1 core_node2) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2064588 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.ZkShardTerms Successful update of terms at /collections/zkgraph_collection_a/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2064588 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/zkgraph_collection_a/leaders/shard1
+2064593 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2064593 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2064593 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:42809/solr/zkgraph_collection_a_shard1_replica_n1/
+2064593 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2064593 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.SyncStrategy http://127.0.0.1:42809/solr/zkgraph_collection_a_shard1_replica_n1/ has no replicas
+2064593 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/zkgraph_collection_a/leaders/shard1/leader after winning as /collections/zkgraph_collection_a/leader_elect/shard1/election/72057979229175813-core_node2-n_0000000000
+2064595 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:42809/solr/zkgraph_collection_a_shard1_replica_n1/ shard1
+2064596 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1 t:null-25925] o.a.s.c.ZkController I am the leader, no recovery necessary
+2064620 INFO  (qtp571828316-38688-null-25925) [n:127.0.0.1:42809_solr t:null-25925] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=zkgraph_collection_a_shard1_replica_n1&action=CREATE&numShards=1&collection=zkgraph_collection_a&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=93
+2064620 INFO  (qtp571828316-38690-null-25924) [n:127.0.0.1:42809_solr c:zkgraph_collection_a t:null-25924] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2064621 INFO  (qtp571828316-38690-null-25924) [n:127.0.0.1:42809_solr c:zkgraph_collection_a t:null-25924] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=zkgraph_collection_a&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=103
+2064621 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithPagination-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: zkgraph_collection_a
+2064622 INFO  (qtp571828316-38691-null-25926) [n:127.0.0.1:42809_solr c:zkgraph_collection_b t:null-25926] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+2064624 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25926 zkgraph_collection_b) [n:127.0.0.1:42809_solr c:zkgraph_collection_b t:null-25927] o.a.s.c.a.c.CreateCollectionCmd Create collection zkgraph_collection_b
+2064624 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25926 zkgraph_collection_b) [n:127.0.0.1:42809_solr c:zkgraph_collection_b t:null-25927] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2064629 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25926 zkgraph_collection_b) [n:127.0.0.1:42809_solr c:zkgraph_collection_b t:null-25927] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"zkgraph_collection_b_shard1_replica_n1",
+  "node_name":"127.0.0.1:42809_solr",
+  "base_url":"http://127.0.0.1:42809/solr",
+  "collection":"zkgraph_collection_b",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2064631 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@38ff96ff"
+2064653 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2064653 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.CoreContainer Creating SolrCore 'zkgraph_collection_b_shard1_replica_n1' using configuration from configset conf
+2064653 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkgraph_collection_b_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkgraph_collection_b_shard1_replica_n1/data/]
+2064658 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2064658 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2064658 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2064677 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+2064677 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+2064677 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2064678 INFO  (searcherExecutor-24962-thread-1-processing-127.0.0.1:42809_solr zkgraph_collection_b_shard1_replica_n1 null-25927 zkgraph_collection_b shard1 core_node2) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2064680 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.ZkShardTerms Successful update of terms at /collections/zkgraph_collection_b/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2064680 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/zkgraph_collection_b/leaders/shard1
+2064684 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2064685 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2064685 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:42809/solr/zkgraph_collection_b_shard1_replica_n1/
+2064685 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2064685 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.SyncStrategy http://127.0.0.1:42809/solr/zkgraph_collection_b_shard1_replica_n1/ has no replicas
+2064685 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/zkgraph_collection_b/leaders/shard1/leader after winning as /collections/zkgraph_collection_b/leader_elect/shard1/election/72057979229175813-core_node2-n_0000000000
+2064687 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:42809/solr/zkgraph_collection_b_shard1_replica_n1/ shard1
+2064688 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1 t:null-25927] o.a.s.c.ZkController I am the leader, no recovery necessary
+2064707 INFO  (qtp571828316-38689-null-25927) [n:127.0.0.1:42809_solr t:null-25927] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=zkgraph_collection_b_shard1_replica_n1&action=CREATE&numShards=1&collection=zkgraph_collection_b&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=76
+2064708 INFO  (qtp571828316-38691-null-25926) [n:127.0.0.1:42809_solr c:zkgraph_collection_b t:null-25926] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2064708 INFO  (qtp571828316-38691-null-25926) [n:127.0.0.1:42809_solr c:zkgraph_collection_b t:null-25926] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=zkgraph_collection_b&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=86
+2064708 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithPagination-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: zkgraph_collection_b
+2064710 INFO  (qtp571828316-38692-null-25928) [n:127.0.0.1:42809_solr c:zkgraph_collection_c t:null-25928] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+2064712 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25928 zkgraph_collection_c) [n:127.0.0.1:42809_solr c:zkgraph_collection_c t:null-25929] o.a.s.c.a.c.CreateCollectionCmd Create collection zkgraph_collection_c
+2064712 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25928 zkgraph_collection_c) [n:127.0.0.1:42809_solr c:zkgraph_collection_c t:null-25929] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2064716 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25928 zkgraph_collection_c) [n:127.0.0.1:42809_solr c:zkgraph_collection_c t:null-25929] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"zkgraph_collection_c_shard1_replica_n1",
+  "node_name":"127.0.0.1:42809_solr",
+  "base_url":"http://127.0.0.1:42809/solr",
+  "collection":"zkgraph_collection_c",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2064718 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@366c6ba8"
+2064741 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2064741 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.CoreContainer Creating SolrCore 'zkgraph_collection_c_shard1_replica_n1' using configuration from configset conf
+2064741 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkgraph_collection_c_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkgraph_collection_c_shard1_replica_n1/data/]
+2064747 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2064747 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2064747 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2064767 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+2064767 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+2064767 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2064767 INFO  (searcherExecutor-24968-thread-1-processing-127.0.0.1:42809_solr zkgraph_collection_c_shard1_replica_n1 null-25929 zkgraph_collection_c shard1 core_node2) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2064770 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.ZkShardTerms Successful update of terms at /collections/zkgraph_collection_c/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2064770 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/zkgraph_collection_c/leaders/shard1
+2064774 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2064774 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2064774 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:42809/solr/zkgraph_collection_c_shard1_replica_n1/
+2064774 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2064775 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.SyncStrategy http://127.0.0.1:42809/solr/zkgraph_collection_c_shard1_replica_n1/ has no replicas
+2064775 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/zkgraph_collection_c/leaders/shard1/leader after winning as /collections/zkgraph_collection_c/leader_elect/shard1/election/72057979229175813-core_node2-n_0000000000
+2064777 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:42809/solr/zkgraph_collection_c_shard1_replica_n1/ shard1
+2064777 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1 t:null-25929] o.a.s.c.ZkController I am the leader, no recovery necessary
+2064796 INFO  (qtp571828316-38687-null-25929) [n:127.0.0.1:42809_solr t:null-25929] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=zkgraph_collection_c_shard1_replica_n1&action=CREATE&numShards=1&collection=zkgraph_collection_c&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=77
+2064796 INFO  (qtp571828316-38692-null-25928) [n:127.0.0.1:42809_solr c:zkgraph_collection_c t:null-25928] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2064796 INFO  (qtp571828316-38692-null-25928) [n:127.0.0.1:42809_solr c:zkgraph_collection_c t:null-25928] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=zkgraph_collection_c&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=87
+2064797 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithPagination-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: zkgraph_collection_c
+2064798 INFO  (qtp571828316-38688-null-25930) [n:127.0.0.1:42809_solr c:zkgraph_collection_d t:null-25930] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+2064800 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25930 zkgraph_collection_d) [n:127.0.0.1:42809_solr c:zkgraph_collection_d t:null-25931] o.a.s.c.a.c.CreateCollectionCmd Create collection zkgraph_collection_d
+2064800 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25930 zkgraph_collection_d) [n:127.0.0.1:42809_solr c:zkgraph_collection_d t:null-25931] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2064804 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25930 zkgraph_collection_d) [n:127.0.0.1:42809_solr c:zkgraph_collection_d t:null-25931] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"zkgraph_collection_d_shard1_replica_n1",
+  "node_name":"127.0.0.1:42809_solr",
+  "base_url":"http://127.0.0.1:42809/solr",
+  "collection":"zkgraph_collection_d",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2064806 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@77f665f"
+2064829 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2064830 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.CoreContainer Creating SolrCore 'zkgraph_collection_d_shard1_replica_n1' using configuration from configset conf
+2064830 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkgraph_collection_d_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/zkgraph_collection_d_shard1_replica_n1/data/]
+2064835 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2064835 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2064835 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2064856 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+2064856 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+2064856 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2064857 INFO  (searcherExecutor-24974-thread-1-processing-127.0.0.1:42809_solr zkgraph_collection_d_shard1_replica_n1 null-25931 zkgraph_collection_d shard1 core_node2) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2064859 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.ZkShardTerms Successful update of terms at /collections/zkgraph_collection_d/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2064859 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/zkgraph_collection_d/leaders/shard1
+2064864 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2064864 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2064864 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:42809/solr/zkgraph_collection_d_shard1_replica_n1/
+2064864 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2064864 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.SyncStrategy http://127.0.0.1:42809/solr/zkgraph_collection_d_shard1_replica_n1/ has no replicas
+2064864 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/zkgraph_collection_d/leaders/shard1/leader after winning as /collections/zkgraph_collection_d/leader_elect/shard1/election/72057979229175813-core_node2-n_0000000000
+2064866 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:42809/solr/zkgraph_collection_d_shard1_replica_n1/ shard1
+2064867 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1 t:null-25931] o.a.s.c.ZkController I am the leader, no recovery necessary
+2064885 INFO  (qtp571828316-38690-null-25931) [n:127.0.0.1:42809_solr t:null-25931] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=zkgraph_collection_d_shard1_replica_n1&action=CREATE&numShards=1&collection=zkgraph_collection_d&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=79
+2064886 INFO  (qtp571828316-38688-null-25930) [n:127.0.0.1:42809_solr c:zkgraph_collection_d t:null-25930] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2064886 INFO  (qtp571828316-38688-null-25930) [n:127.0.0.1:42809_solr c:zkgraph_collection_d t:null-25930] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=zkgraph_collection_d&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=88
+2064886 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithPagination-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: zkgraph_collection_d
+2064888 INFO  (qtp571828316-38689-null-25932) [n:127.0.0.1:42809_solr t:null-25932] o.a.s.s.HttpSolrCall [admin] path=/admin/zookeeper params={view=graph&start=0&rows=2&wt=json} status=0 QTime=0
+2064888 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithPagination-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testZkGraphResponseBuilderWithPagination
+2064892 INFO  (TEST-ZookeeperInfoHandlerTest.testZkInfoHandlerDetailView-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testZkInfoHandlerDetailView
+2064934 INFO  (qtp571828316-38691-null-25933) [n:127.0.0.1:42809_solr t:null-25933] o.a.s.s.HttpSolrCall [admin] path=/admin/zookeeper params={path=/&detail=true&wt=json} status=0 QTime=41
+2064935 INFO  (TEST-ZookeeperInfoHandlerTest.testZkInfoHandlerDetailView-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testZkInfoHandlerDetailView
+2064939 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithNameFilter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testZkGraphResponseBuilderWithNameFilter
+2064941 INFO  (qtp571828316-38687-null-25934) [n:127.0.0.1:42809_solr c:filter_test_alpha t:null-25934] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+2064943 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25934 filter_test_alpha) [n:127.0.0.1:42809_solr c:filter_test_alpha t:null-25935] o.a.s.c.a.c.CreateCollectionCmd Create collection filter_test_alpha
+2064943 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25934 filter_test_alpha) [n:127.0.0.1:42809_solr c:filter_test_alpha t:null-25935] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2064947 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25934 filter_test_alpha) [n:127.0.0.1:42809_solr c:filter_test_alpha t:null-25935] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"filter_test_alpha_shard1_replica_n1",
+  "node_name":"127.0.0.1:42809_solr",
+  "base_url":"http://127.0.0.1:42809/solr",
+  "collection":"filter_test_alpha",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2064950 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@100c9b8f"
+2064973 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2064973 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.CoreContainer Creating SolrCore 'filter_test_alpha_shard1_replica_n1' using configuration from configset conf
+2064973 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/filter_test_alpha_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/filter_test_alpha_shard1_replica_n1/data/]
+2064978 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2064978 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2064978 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2064996 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+2064996 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+2064996 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2064996 INFO  (searcherExecutor-24980-thread-1-processing-127.0.0.1:42809_solr filter_test_alpha_shard1_replica_n1 null-25935 filter_test_alpha shard1 core_node2) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2064999 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.ZkShardTerms Successful update of terms at /collections/filter_test_alpha/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2064999 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/filter_test_alpha/leaders/shard1
+2065003 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2065003 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2065003 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:42809/solr/filter_test_alpha_shard1_replica_n1/
+2065003 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2065003 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.SyncStrategy http://127.0.0.1:42809/solr/filter_test_alpha_shard1_replica_n1/ has no replicas
+2065004 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/filter_test_alpha/leaders/shard1/leader after winning as /collections/filter_test_alpha/leader_elect/shard1/election/72057979229175813-core_node2-n_0000000000
+2065005 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:42809/solr/filter_test_alpha_shard1_replica_n1/ shard1
+2065006 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1 t:null-25935] o.a.s.c.ZkController I am the leader, no recovery necessary
+2065024 INFO  (qtp571828316-38692-null-25935) [n:127.0.0.1:42809_solr t:null-25935] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=filter_test_alpha_shard1_replica_n1&action=CREATE&numShards=1&collection=filter_test_alpha&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=74
+2065025 INFO  (qtp571828316-38687-null-25934) [n:127.0.0.1:42809_solr c:filter_test_alpha t:null-25934] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2065025 INFO  (qtp571828316-38687-null-25934) [n:127.0.0.1:42809_solr c:filter_test_alpha t:null-25934] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=filter_test_alpha&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=84
+2065025 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithNameFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: filter_test_alpha
+2065027 INFO  (qtp571828316-38690-null-25936) [n:127.0.0.1:42809_solr c:filter_test_beta t:null-25936] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+2065029 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25936 filter_test_beta) [n:127.0.0.1:42809_solr c:filter_test_beta t:null-25937] o.a.s.c.a.c.CreateCollectionCmd Create collection filter_test_beta
+2065029 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25936 filter_test_beta) [n:127.0.0.1:42809_solr c:filter_test_beta t:null-25937] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2065033 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25936 filter_test_beta) [n:127.0.0.1:42809_solr c:filter_test_beta t:null-25937] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"filter_test_beta_shard1_replica_n1",
+  "node_name":"127.0.0.1:42809_solr",
+  "base_url":"http://127.0.0.1:42809/solr",
+  "collection":"filter_test_beta",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2065035 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@7685edf2"
+2065061 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2065061 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.CoreContainer Creating SolrCore 'filter_test_beta_shard1_replica_n1' using configuration from configset conf
+2065061 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/filter_test_beta_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/filter_test_beta_shard1_replica_n1/data/]
+2065066 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2065067 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2065067 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2065084 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+2065084 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+2065084 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2065085 INFO  (searcherExecutor-24986-thread-1-processing-127.0.0.1:42809_solr filter_test_beta_shard1_replica_n1 null-25937 filter_test_beta shard1 core_node2) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2065087 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.ZkShardTerms Successful update of terms at /collections/filter_test_beta/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2065087 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/filter_test_beta/leaders/shard1
+2065091 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2065091 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2065091 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:42809/solr/filter_test_beta_shard1_replica_n1/
+2065091 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2065092 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.SyncStrategy http://127.0.0.1:42809/solr/filter_test_beta_shard1_replica_n1/ has no replicas
+2065092 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/filter_test_beta/leaders/shard1/leader after winning as /collections/filter_test_beta/leader_elect/shard1/election/72057979229175813-core_node2-n_0000000000
+2065094 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:42809/solr/filter_test_beta_shard1_replica_n1/ shard1
+2065094 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1 t:null-25937] o.a.s.c.ZkController I am the leader, no recovery necessary
+2065111 INFO  (qtp571828316-38688-null-25937) [n:127.0.0.1:42809_solr t:null-25937] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=filter_test_beta_shard1_replica_n1&action=CREATE&numShards=1&collection=filter_test_beta&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=76
+2065112 INFO  (qtp571828316-38690-null-25936) [n:127.0.0.1:42809_solr c:filter_test_beta t:null-25936] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2065112 INFO  (qtp571828316-38690-null-25936) [n:127.0.0.1:42809_solr c:filter_test_beta t:null-25936] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=filter_test_beta&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=86
+2065113 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithNameFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: filter_test_beta
+2065114 INFO  (qtp571828316-38689-null-25938) [n:127.0.0.1:42809_solr c:other_collection t:null-25938] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+2065116 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25938 other_collection) [n:127.0.0.1:42809_solr c:other_collection t:null-25939] o.a.s.c.a.c.CreateCollectionCmd Create collection other_collection
+2065116 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25938 other_collection) [n:127.0.0.1:42809_solr c:other_collection t:null-25939] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+2065120 INFO  (DistributedCollectionApiCommandExecutor-24923-thread-5-processing-127.0.0.1:42809_solr null-25938 other_collection) [n:127.0.0.1:42809_solr c:other_collection t:null-25939] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"other_collection_shard1_replica_n1",
+  "node_name":"127.0.0.1:42809_solr",
+  "base_url":"http://127.0.0.1:42809/solr",
+  "collection":"other_collection",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+2065122 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@1da202f2"
+2065144 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+2065144 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.CoreContainer Creating SolrCore 'other_collection_shard1_replica_n1' using configuration from configset conf
+2065144 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/other_collection_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.ZookeeperInfoHandlerTest_9C9BD6666393E856-001/tempDir-001/node1/other_collection_shard1_replica_n1/data/]
+2065149 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2065149 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2065149 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2065168 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+2065168 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+2065169 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2065169 INFO  (searcherExecutor-24992-thread-1-processing-127.0.0.1:42809_solr other_collection_shard1_replica_n1 null-25939 other_collection shard1 core_node2) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2065171 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.ZkShardTerms Successful update of terms at /collections/other_collection/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+2065171 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/other_collection/leaders/shard1
+2065176 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+2065176 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+2065176 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:42809/solr/other_collection_shard1_replica_n1/
+2065177 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+2065177 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.SyncStrategy http://127.0.0.1:42809/solr/other_collection_shard1_replica_n1/ has no replicas
+2065177 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/other_collection/leaders/shard1/leader after winning as /collections/other_collection/leader_elect/shard1/election/72057979229175813-core_node2-n_0000000000
+2065179 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:42809/solr/other_collection_shard1_replica_n1/ shard1
+2065180 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1 t:null-25939] o.a.s.c.ZkController I am the leader, no recovery necessary
+2065197 INFO  (qtp571828316-38691-null-25939) [n:127.0.0.1:42809_solr t:null-25939] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=other_collection_shard1_replica_n1&action=CREATE&numShards=1&collection=other_collection&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=75
+2065198 INFO  (qtp571828316-38689-null-25938) [n:127.0.0.1:42809_solr c:other_collection t:null-25938] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+2065198 INFO  (qtp571828316-38689-null-25938) [n:127.0.0.1:42809_solr c:other_collection t:null-25938] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=other_collection&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=84
+2065199 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithNameFilter-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: other_collection
+2065200 INFO  (qtp571828316-38692-null-25940) [n:127.0.0.1:42809_solr t:null-25940] o.a.s.s.HttpSolrCall [admin] path=/admin/zookeeper params={filter=filter_test*&view=graph&filterType=name&wt=json} status=0 QTime=0
+2065200 INFO  (TEST-ZookeeperInfoHandlerTest.testZkGraphResponseBuilderWithNameFilter-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testZkGraphResponseBuilderWithNameFilter
+2065201 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2065302 INFO  (jetty-closer-24997-thread-1) [] o.e.j.s.Server Stopped oejs.Server@57571ba6{STOPPING}[12.1.14,sto=๐]
+2065302 INFO  (jetty-closer-24997-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@4608b74{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:๐}
+2065303 INFO  (jetty-closer-24997-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=424833647
+2065303 INFO  (jetty-closer-24997-thread-1) [n:127.0.0.1:42809_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:42809_solr
+2065303 INFO  (zkCallback-24918-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+2065304 INFO  (jetty-closer-24997-thread-1) [n:127.0.0.1:42809_solr] o.a.s.c.ZkController Publish this node as DOWN...
+2065304 INFO  (jetty-closer-24997-thread-1) [n:127.0.0.1:42809_solr] o.a.s.c.ZkController Publish node=127.0.0.1:42809_solr as DOWN
+2065305 INFO  (zkCallback-24918-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/zkgraph_detail_test/state.json zxid: -1] for collection [zkgraph_detail_test] has occurred - updating... (live nodes size: [0])
+2065305 INFO  (zkCallback-24918-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/zkinfo_wt_test/state.json zxid: -1] for collection [zkinfo_wt_test] has occurred - updating... (live nodes size: [0])
+2065306 INFO  (zkCallback-24918-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/zkgraph_collection_d/state.json zxid: -1] for collection [zkgraph_collection_d] has occurred - updating... (live nodes size: [0])
+2065307 INFO  (zkCallback-24918-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/filter_test_beta/state.json zxid: -1] for collection [filter_test_beta] has occurred - updating... (live nodes size: [0])
+2065307 INFO  (zkCallback-24918-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/zkgraph_collection_c/state.json zxid: -1] for collection [zkgraph_collection_c] has occurred - updating... (live nodes size: [0])
+2065308 INFO  (zkCallback-24918-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/other_collection/state.json zxid: -1] for collection [other_collection] has occurred - updating... (live nodes size: [0])
+2065308 INFO  (zkCallback-24918-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/zkgraph_collection_b/state.json zxid: -1] for collection [zkgraph_collection_b] has occurred - updating... (live nodes size: [0])
+2065309 INFO  (zkCallback-24918-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/zkgraph_collection_a/state.json zxid: -1] for collection [zkgraph_collection_a] has occurred - updating... (live nodes size: [0])
+2065310 INFO  (zkCallback-24918-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/filter_test_alpha/state.json zxid: -1] for collection [filter_test_alpha] has occurred - updating... (live nodes size: [0])
+2065310 INFO  (zkCallback-24918-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/zkinfo_test_collection/state.json zxid: -1] for collection [zkinfo_test_collection] has occurred - updating... (live nodes size: [0])
+2065315 INFO  (coreCloseExecutor-25000-thread-1-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@6a20e4bb zkgraph_detail_test_shard1_replica_n1
+2065315 INFO  (coreCloseExecutor-25000-thread-2-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@79a4dff6 zkinfo_wt_test_shard1_replica_n1
+2065315 INFO  (coreCloseExecutor-25000-thread-1-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkgraph_detail_test s:shard1 r:core_node2 x:zkgraph_detail_test_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2065315 INFO  (coreCloseExecutor-25000-thread-2-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkinfo_wt_test s:shard1 r:core_node2 x:zkinfo_wt_test_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2065315 INFO  (coreCloseExecutor-25000-thread-4-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5183593b zkgraph_collection_a_shard1_replica_n1
+2065316 INFO  (coreCloseExecutor-25000-thread-3-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@420c7460 zkinfo_test_collection_shard1_replica_n1
+2065316 INFO  (coreCloseExecutor-25000-thread-4-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkgraph_collection_a s:shard1 r:core_node2 x:zkgraph_collection_a_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2065316 INFO  (coreCloseExecutor-25000-thread-3-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkinfo_test_collection s:shard1 r:core_node2 x:zkinfo_test_collection_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2065316 INFO  (coreCloseExecutor-25000-thread-5-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@579f4bab zkgraph_collection_b_shard1_replica_n1
+2065316 INFO  (coreCloseExecutor-25000-thread-6-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@27ecb40e zkgraph_collection_c_shard1_replica_n1
+2065316 INFO  (coreCloseExecutor-25000-thread-5-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkgraph_collection_b s:shard1 r:core_node2 x:zkgraph_collection_b_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2065316 INFO  (coreCloseExecutor-25000-thread-7-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@661ae3e zkgraph_collection_d_shard1_replica_n1
+2065316 INFO  (coreCloseExecutor-25000-thread-6-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkgraph_collection_c s:shard1 r:core_node2 x:zkgraph_collection_c_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2065316 INFO  (coreCloseExecutor-25000-thread-7-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:zkgraph_collection_d s:shard1 r:core_node2 x:zkgraph_collection_d_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2065316 INFO  (coreCloseExecutor-25000-thread-8-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@28e0003 filter_test_alpha_shard1_replica_n1
+2065316 INFO  (coreCloseExecutor-25000-thread-8-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:filter_test_alpha s:shard1 r:core_node2 x:filter_test_alpha_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2065317 INFO  (coreCloseExecutor-25000-thread-9-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1bb46b9 filter_test_beta_shard1_replica_n1
+2065317 INFO  (coreCloseExecutor-25000-thread-9-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:filter_test_beta s:shard1 r:core_node2 x:filter_test_beta_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2065317 INFO  (coreCloseExecutor-25000-thread-10-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7b510294 other_collection_shard1_replica_n1
+2065318 INFO  (coreCloseExecutor-25000-thread-10-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr c:other_collection s:shard1 r:core_node2 x:other_collection_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+2065319 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2065319 INFO  (closeThreadPool-25001-thread-2-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr] o.a.s.c.Overseer Overseer (id=72057979229175813-127.0.0.1:42809_solr-n_0000000000) closing
+2065319 INFO  (OverseerStateUpdate-72057979229175813-127.0.0.1:42809_solr-n_0000000000) [n:127.0.0.1:42809_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:42809_solr
+2065319 INFO  (closeThreadPool-25001-thread-1-processing-127.0.0.1:42809_solr) [n:127.0.0.1:42809_solr] o.a.s.c.Overseer Overseer (id=72057979229175813-127.0.0.1:42809_solr-n_0000000000) closing
+2065420 INFO  (jetty-closer-24997-thread-1) [n:127.0.0.1:42809_solr] o.a.s.c.Overseer Overseer (id=72057979229175813-127.0.0.1:42809_solr-n_0000000000) closing
+2065420 INFO  (jetty-closer-24997-thread-1) [n:127.0.0.1:42809_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@76053c8e{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@727b5c08{STOPPED}}
+2065420 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+2065421 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2065521 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+2065622 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	2	/solr/collections/zkgraph_collection_b/terms/shard1
+	2	/solr/collections/zkgraph_collection_d/terms/shard1
+	2	/solr/collections/filter_test_alpha/terms/shard1
+	2	/solr/collections/zkgraph_collection_c/terms/shard1
+	2	/solr/collections/zkinfo_test_collection/terms/shard1
+	2	/solr/clusterprops.json
+	2	/solr/collections/zkgraph_detail_test/terms/shard1
+	2	/solr/aliases.json
+	2	/solr/collections/zkinfo_wt_test/terms/shard1
+	2	/solr/collections/other_collection/terms/shard1
+	2	/solr/collections/filter_test_beta/terms/shard1
+	2	/solr/collections/zkgraph_collection_a/terms/shard1
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	2	/solr/collections/other_collection/state.json
+	2	/solr/collections/zkgraph_collection_b/state.json
+	2	/solr/collections/zkgraph_collection_c/state.json
+	2	/solr/collections/zkinfo_test_collection/state.json
+	2	/solr/collections/zkinfo_wt_test/state.json
+	2	/solr/collections/filter_test_alpha/state.json
+	2	/solr/collections/zkgraph_collection_a/state.json
+	2	/solr/collections/zkgraph_collection_d/state.json
+	2	/solr/collections/filter_test_beta/state.json
+	2	/solr/collections/zkgraph_detail_test/state.json
+
+Maximum concurrent children watches above limit:
+
+	27	/solr/collections
+	4	/solr/live_nodes
+
+2065658 INFO  (SUITE-ZookeeperInfoHandlerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-256 after muting 0 log messages
+]]></system-err>
+</testsuite>

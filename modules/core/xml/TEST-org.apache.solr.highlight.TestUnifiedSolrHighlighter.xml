@@ -1,0 +1,587 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.highlight.TestUnifiedSolrHighlighter" tests="33" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:36:02.840Z" hostname="localhost" time="2.296">
+  <properties/>
+  <testcase name="testBreakIteratorWord" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.01"/>
+  <testcase name="testTagsPerField" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.02"/>
+  <testcase name="testFragsize" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.014"/>
+  <testcase name="testSimple" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.008"/>
+  <testcase name="testQueryFieldPatternComprehensive" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.026"/>
+  <testcase name="testDifferentField" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.009"/>
+  <testcase name="testRequireFieldMatchWithQueryFieldPattern" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.012"/>
+  <testcase name="testMultiTermQueryEnabledByDefault" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.018"/>
+  <testcase name="testMultipleSnippetsReturned" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.011"/>
+  <testcase name="testDefaultSummary" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.009"/>
+  <testcase name="testQueryFieldPatternIndexedNotStored" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.013"/>
+  <testcase name="testMultiTermQueryCanBeDisabled" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.021"/>
+  <testcase name="testTags" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.009"/>
+  <testcase name="testQueryFieldPatternMinimal" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.01"/>
+  <testcase name="testBreakIteratorWhole" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.012"/>
+  <testcase name="testEncoder" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.011"/>
+  <testcase name="testTwoFields" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.01"/>
+  <testcase name="testSurroundQParser" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.02"/>
+  <testcase name="testStrictPhrasesEnabledByDefault" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.013"/>
+  <testcase name="testUsingSimplePrePostTagsPerField" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.008"/>
+  <testcase name="testUsingSimplePrePostTags" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.008"/>
+  <testcase name="testRangeQuery" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.008"/>
+  <testcase name="testMultipleFieldsViaWildcard" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.009"/>
+  <testcase name="testStrictPhrasesCanBeDisabled" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.011"/>
+  <testcase name="testWeightMatchesDisabled" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.012"/>
+  <testcase name="testImpossibleOffsetSource" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.018"/>
+  <testcase name="testRequireFieldMatch" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.008"/>
+  <testcase name="testBreakIteratorCustom" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.017"/>
+  <testcase name="testEmptySnippet" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.008"/>
+  <testcase name="testDontReturnEmptyHighlights" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.011"/>
+  <testcase name="testPassageSort" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.014"/>
+  <testcase name="testComplexPhraseQParser" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.008"/>
+  <testcase name="testPagination" classname="org.apache.solr.highlight.TestUnifiedSolrHighlighter" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2769927 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2769927 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2769980 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.highlight.TestUnifiedSolrHighlighter_9C9BD6666393E856-001/data-dir-301-001
+2769980 WARN  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=72 numCloses=72
+2769980 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-342 for ERROR logs matching regex: ignore_exception
+2769981 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+2769983 WARN  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2769984 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2769984 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+2769995 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2770075 WARN  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+2770104 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema unifiedhighlight/1.6 with uniqueid field id
+2770107 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2770107 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+2771688 WARN  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2771697 INFO  (coreLoadExecutor-30025-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2771714 WARN  (coreLoadExecutor-30025-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+2771717 INFO  (coreLoadExecutor-30025-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema unifiedhighlight/1.6 with uniqueid field id
+2771718 INFO  (coreLoadExecutor-30025-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+2771718 INFO  (coreLoadExecutor-30025-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.highlight.TestUnifiedSolrHighlighter_9C9BD6666393E856-001/data-dir-301-001/]
+2771718 INFO  (coreLoadExecutor-30025-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=49, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.0]
+2771756 INFO  (coreLoadExecutor-30025-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2771756 INFO  (coreLoadExecutor-30025-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2771756 INFO  (coreLoadExecutor-30025-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=42, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0]
+2771757 WARN  (coreLoadExecutor-30025-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+2771757 INFO  (coreLoadExecutor-30025-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2771757 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771801 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+2771804 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWord-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBreakIteratorWord
+2771805 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWord-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771805 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWord-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771805 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWord-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771807 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWord-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771809 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771809 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWord-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771811 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWord-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.bs.type=WORD&hl.fragsize=-1&hl.method=unified&wt=xml} hits=2 status=0 QTime=1
+2771812 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWord-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBreakIteratorWord
+2771815 INFO  (TEST-TestUnifiedSolrHighlighter.testTagsPerField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testTagsPerField
+2771815 INFO  (TEST-TestUnifiedSolrHighlighter.testTagsPerField-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771815 INFO  (TEST-TestUnifiedSolrHighlighter.testTagsPerField-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771816 INFO  (TEST-TestUnifiedSolrHighlighter.testTagsPerField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771816 INFO  (TEST-TestUnifiedSolrHighlighter.testTagsPerField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771819 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771819 INFO  (TEST-TestUnifiedSolrHighlighter.testTagsPerField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771820 INFO  (TEST-TestUnifiedSolrHighlighter.testTagsPerField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+text3:document&sort=id+asc&hl=true&hl.fl=text,text3&f.text3.hl.tag.pre=[&f.text3.hl.tag.post=]&hl.method=unified&wt=xml} hits=2 status=0 QTime=1
+2771832 INFO  (TEST-TestUnifiedSolrHighlighter.testTagsPerField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testTagsPerField
+2771835 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFragsize
+2771836 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771836 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771836 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771837 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771839 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771839 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771840 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771840 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771840 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[10]} 0 0
+2771843 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771843 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771844 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:seventy&hl=true&hl.method=unified&hl.fragAlignRatio=0.5&hl.fragsizeIsMinimum=true&wt=xml} hits=1 status=0 QTime=0
+2771844 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:seventy&hl=true&hl.method=unified&hl.fragAlignRatio=0.5&hl.fragsizeIsMinimum=true&hl.fragsize=60&wt=xml} hits=1 status=0 QTime=0
+2771845 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:seventy&hl=true&hl.method=unified&hl.fragAlignRatio=0.5&hl.fragsizeIsMinimum=false&wt=xml} hits=1 status=0 QTime=0
+2771846 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:seventy&hl=true&hl.method=unified&hl.fragAlignRatio=0.5&hl.fragsize=90&hl.fragsizeIsMinimum=false&wt=xml} hits=1 status=0 QTime=0
+2771846 INFO  (TEST-TestUnifiedSolrHighlighter.testFragsize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFragsize
+2771850 INFO  (TEST-TestUnifiedSolrHighlighter.testSimple-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSimple
+2771850 INFO  (TEST-TestUnifiedSolrHighlighter.testSimple-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771850 INFO  (TEST-TestUnifiedSolrHighlighter.testSimple-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771850 INFO  (TEST-TestUnifiedSolrHighlighter.testSimple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771851 INFO  (TEST-TestUnifiedSolrHighlighter.testSimple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771853 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771853 INFO  (TEST-TestUnifiedSolrHighlighter.testSimple-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771854 INFO  (TEST-TestUnifiedSolrHighlighter.testSimple-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771854 INFO  (TEST-TestUnifiedSolrHighlighter.testSimple-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSimple
+2771858 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testQueryFieldPatternComprehensive
+2771858 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771858 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771858 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771859 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771861 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771861 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771862 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&hl=true&hl.fl=text&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771863 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771865 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text2&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771866 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text3&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771867 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text&hl.requireFieldMatch=true&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771868 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text2&hl.requireFieldMatch=true&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771869 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text3&hl.requireFieldMatch=true&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771871 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text&hl.queryFieldPattern=text2&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=1
+2771872 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text&hl.queryFieldPattern=text3&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771873 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text2&hl.queryFieldPattern=text&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771874 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text2&hl.queryFieldPattern=text3&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771875 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text3&hl.queryFieldPattern=text&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771877 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text3&hl.queryFieldPattern=text2&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771878 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text&hl.queryFieldPattern=text2,text3&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771879 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text2&hl.queryFieldPattern=text,text3&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771880 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text3&hl.queryFieldPattern=text,text2&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771880 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternComprehensive-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testQueryFieldPatternComprehensive
+2771884 INFO  (TEST-TestUnifiedSolrHighlighter.testDifferentField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDifferentField
+2771884 INFO  (TEST-TestUnifiedSolrHighlighter.testDifferentField-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771884 INFO  (TEST-TestUnifiedSolrHighlighter.testDifferentField-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771884 INFO  (TEST-TestUnifiedSolrHighlighter.testDifferentField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771885 INFO  (TEST-TestUnifiedSolrHighlighter.testDifferentField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771887 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771887 INFO  (TEST-TestUnifiedSolrHighlighter.testDifferentField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771889 INFO  (TEST-TestUnifiedSolrHighlighter.testDifferentField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text3:document&sort=id+asc&hl=true&hl.fl=text3&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771889 INFO  (TEST-TestUnifiedSolrHighlighter.testDifferentField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDifferentField
+2771893 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatchWithQueryFieldPattern-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRequireFieldMatchWithQueryFieldPattern
+2771893 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatchWithQueryFieldPattern-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771893 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatchWithQueryFieldPattern-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771894 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatchWithQueryFieldPattern-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771894 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatchWithQueryFieldPattern-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771896 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771897 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatchWithQueryFieldPattern-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771898 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatchWithQueryFieldPattern-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text,text2,text3&hl.queryFieldPattern=text,text2,text3&hl.requireFieldMatch=false&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=1
+2771900 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatchWithQueryFieldPattern-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text3:crappier&hl=true&hl.fl=text,text2,text3&hl.queryFieldPattern=text,text2,text3&hl.requireFieldMatch=true&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=1
+2771901 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatchWithQueryFieldPattern-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRequireFieldMatchWithQueryFieldPattern
+2771904 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiTermQueryEnabledByDefault
+2771904 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771904 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771905 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771905 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771908 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771908 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771908 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771908 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771909 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771911 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771911 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771919 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:av*&sort=id+asc&hl=true&hl.method=unified&wt=xml} hits=1 status=0 QTime=7
+2771919 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiTermQueryEnabledByDefault
+2771922 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultipleSnippetsReturned
+2771923 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771923 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771923 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771923 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771926 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771926 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771926 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771926 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771927 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771929 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771929 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771930 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.snippets=2&hl.bs.type=SENTENCE&hl.fragsize=-1&hl.method=unified&wt=xml} hits=1 status=0 QTime=0
+2771931 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleSnippetsReturned-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultipleSnippetsReturned
+2771934 INFO  (TEST-TestUnifiedSolrHighlighter.testDefaultSummary-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDefaultSummary
+2771934 INFO  (TEST-TestUnifiedSolrHighlighter.testDefaultSummary-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771934 INFO  (TEST-TestUnifiedSolrHighlighter.testDefaultSummary-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771934 INFO  (TEST-TestUnifiedSolrHighlighter.testDefaultSummary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771935 INFO  (TEST-TestUnifiedSolrHighlighter.testDefaultSummary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771937 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771937 INFO  (TEST-TestUnifiedSolrHighlighter.testDefaultSummary-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771939 INFO  (TEST-TestUnifiedSolrHighlighter.testDefaultSummary-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:one+OR+*:*&sort=id+asc&hl=true&hl.defaultSummary=true&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771939 INFO  (TEST-TestUnifiedSolrHighlighter.testDefaultSummary-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDefaultSummary
+2771943 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternIndexedNotStored-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testQueryFieldPatternIndexedNotStored
+2771943 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternIndexedNotStored-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771943 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternIndexedNotStored-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771943 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternIndexedNotStored-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771944 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternIndexedNotStored-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771946 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771946 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternIndexedNotStored-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771948 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternIndexedNotStored-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text2_indexed_not_stored:crappier&hl=true&hl.fl=text3&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771949 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternIndexedNotStored-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text2_indexed_not_stored:crappier&hl=true&hl.fl=text3&hl.queryFieldPattern=text,text2&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771950 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternIndexedNotStored-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text2_indexed_not_stored:crappier&hl=true&hl.fl=text3&hl.queryFieldPattern=text,text2_indexed_not_stored&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771952 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternIndexedNotStored-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text2_indexed_not_stored:crappier&hl=true&hl.fl=text3&hl.queryFieldPattern=text2*&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=1
+2771952 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternIndexedNotStored-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testQueryFieldPatternIndexedNotStored
+2771955 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiTermQueryCanBeDisabled
+2771955 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771956 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771956 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771956 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771969 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771969 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771969 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771969 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771970 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771972 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771972 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771973 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:av*&sort=id+asc&hl=true&hl.highlightMultiTerm=false&hl.method=unified&wt=xml} hits=1 status=0 QTime=1
+2771974 INFO  (TEST-TestUnifiedSolrHighlighter.testMultiTermQueryCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiTermQueryCanBeDisabled
+2771977 INFO  (TEST-TestUnifiedSolrHighlighter.testTags-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testTags
+2771977 INFO  (TEST-TestUnifiedSolrHighlighter.testTags-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771977 INFO  (TEST-TestUnifiedSolrHighlighter.testTags-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771978 INFO  (TEST-TestUnifiedSolrHighlighter.testTags-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771978 INFO  (TEST-TestUnifiedSolrHighlighter.testTags-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771980 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771980 INFO  (TEST-TestUnifiedSolrHighlighter.testTags-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771981 INFO  (TEST-TestUnifiedSolrHighlighter.testTags-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.tag.pre=[&hl.tag.post=]&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771982 INFO  (TEST-TestUnifiedSolrHighlighter.testTags-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testTags
+2771985 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternMinimal-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testQueryFieldPatternMinimal
+2771985 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternMinimal-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771985 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternMinimal-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771986 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternMinimal-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771986 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternMinimal-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771988 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771989 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternMinimal-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771990 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternMinimal-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text2:crappier&hl=true&hl.fl=text3&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771991 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternMinimal-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text2:crappier&hl=true&hl.fl=text3&hl.requireFieldMatch=true&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771992 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternMinimal-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:crappy+OR+text2:crappier&hl=true&hl.fl=text3&hl.queryFieldPattern=text&sort=id+asc&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2771992 INFO  (TEST-TestUnifiedSolrHighlighter.testQueryFieldPatternMinimal-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testQueryFieldPatternMinimal
+2771995 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWhole-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBreakIteratorWhole
+2771996 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWhole-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2771996 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWhole-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2771996 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWhole-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2771996 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWhole-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2771999 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2771999 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWhole-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2771999 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWhole-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[103]} 0 0
+2772002 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772002 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWhole-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772003 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWhole-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.bs.type=WHOLE&hl.fragsize=-1&hl.method=unified&wt=xml} hits=3 status=0 QTime=0
+2772004 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWhole-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.fragsize=0&hl.method=unified&wt=xml} hits=3 status=0 QTime=0
+2772004 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorWhole-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBreakIteratorWhole
+2772007 INFO  (TEST-TestUnifiedSolrHighlighter.testEncoder-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testEncoder
+2772008 INFO  (TEST-TestUnifiedSolrHighlighter.testEncoder-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772008 INFO  (TEST-TestUnifiedSolrHighlighter.testEncoder-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772008 INFO  (TEST-TestUnifiedSolrHighlighter.testEncoder-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772008 INFO  (TEST-TestUnifiedSolrHighlighter.testEncoder-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772011 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772011 INFO  (TEST-TestUnifiedSolrHighlighter.testEncoder-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772011 INFO  (TEST-TestUnifiedSolrHighlighter.testEncoder-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[103]} 0 0
+2772014 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772014 INFO  (TEST-TestUnifiedSolrHighlighter.testEncoder-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772015 INFO  (TEST-TestUnifiedSolrHighlighter.testEncoder-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.encoder=html&hl.method=unified&wt=xml} hits=3 status=0 QTime=0
+2772015 INFO  (TEST-TestUnifiedSolrHighlighter.testEncoder-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testEncoder
+2772019 INFO  (TEST-TestUnifiedSolrHighlighter.testTwoFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testTwoFields
+2772019 INFO  (TEST-TestUnifiedSolrHighlighter.testTwoFields-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772019 INFO  (TEST-TestUnifiedSolrHighlighter.testTwoFields-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772020 INFO  (TEST-TestUnifiedSolrHighlighter.testTwoFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772020 INFO  (TEST-TestUnifiedSolrHighlighter.testTwoFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772023 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772023 INFO  (TEST-TestUnifiedSolrHighlighter.testTwoFields-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772024 INFO  (TEST-TestUnifiedSolrHighlighter.testTwoFields-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+text3:document&sort=id+asc&hl=true&hl.fl=text,text3&hl.method=unified&wt=xml} hits=2 status=0 QTime=1
+2772025 INFO  (TEST-TestUnifiedSolrHighlighter.testTwoFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testTwoFields
+2772028 INFO  (TEST-TestUnifiedSolrHighlighter.testSurroundQParser-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSurroundQParser
+2772029 INFO  (TEST-TestUnifiedSolrHighlighter.testSurroundQParser-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772029 INFO  (TEST-TestUnifiedSolrHighlighter.testSurroundQParser-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772029 INFO  (TEST-TestUnifiedSolrHighlighter.testSurroundQParser-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772029 INFO  (TEST-TestUnifiedSolrHighlighter.testSurroundQParser-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772032 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772032 INFO  (TEST-TestUnifiedSolrHighlighter.testSurroundQParser-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772045 INFO  (TEST-TestUnifiedSolrHighlighter.testSurroundQParser-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!surround+df%3Dtext}2w(second,+document)&hl=true&hl.fl=text&hl.method=unified&wt=xml} hits=1 status=0 QTime=12
+2772045 INFO  (TEST-TestUnifiedSolrHighlighter.testSurroundQParser-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSurroundQParser
+2772049 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testStrictPhrasesEnabledByDefault
+2772049 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772049 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772049 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772050 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772052 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772052 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772053 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772053 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772053 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772055 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772055 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772058 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:"strict+phrases"&sort=id+asc&hl=true&hl.method=unified&wt=xml} hits=1 status=0 QTime=2
+2772058 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesEnabledByDefault-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testStrictPhrasesEnabledByDefault
+2772062 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTagsPerField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testUsingSimplePrePostTagsPerField
+2772062 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTagsPerField-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772062 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTagsPerField-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772062 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTagsPerField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772063 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTagsPerField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772065 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772065 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTagsPerField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772066 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTagsPerField-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&f.text.hl.simple.pre=[&f.text.hl.simple.post=]&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2772066 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTagsPerField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testUsingSimplePrePostTagsPerField
+2772070 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTags-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testUsingSimplePrePostTags
+2772070 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTags-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772070 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTags-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772070 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTags-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772071 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTags-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772073 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772073 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTags-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772074 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTags-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.simple.pre=[&hl.simple.post=]&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2772074 INFO  (TEST-TestUnifiedSolrHighlighter.testUsingSimplePrePostTags-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testUsingSimplePrePostTags
+2772078 INFO  (TEST-TestUnifiedSolrHighlighter.testRangeQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRangeQuery
+2772078 INFO  (TEST-TestUnifiedSolrHighlighter.testRangeQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772078 INFO  (TEST-TestUnifiedSolrHighlighter.testRangeQuery-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772078 INFO  (TEST-TestUnifiedSolrHighlighter.testRangeQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772079 INFO  (TEST-TestUnifiedSolrHighlighter.testRangeQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772081 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772081 INFO  (TEST-TestUnifiedSolrHighlighter.testRangeQuery-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772082 INFO  (TEST-TestUnifiedSolrHighlighter.testRangeQuery-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:101&hl=true&hl.q=text:[dob+TO+doe]&hl.method=unified&wt=xml} hits=1 status=0 QTime=0
+2772082 INFO  (TEST-TestUnifiedSolrHighlighter.testRangeQuery-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRangeQuery
+2772085 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleFieldsViaWildcard-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultipleFieldsViaWildcard
+2772086 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleFieldsViaWildcard-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772086 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleFieldsViaWildcard-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772086 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleFieldsViaWildcard-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772086 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleFieldsViaWildcard-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772089 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772089 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleFieldsViaWildcard-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772090 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleFieldsViaWildcard-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+text3:document&sort=id+asc&hl=true&hl.fl=text3*,text&hl.method=unified&wt=xml} hits=2 status=0 QTime=1
+2772091 INFO  (TEST-TestUnifiedSolrHighlighter.testMultipleFieldsViaWildcard-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultipleFieldsViaWildcard
+2772094 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testStrictPhrasesCanBeDisabled
+2772094 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772094 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772095 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772095 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772097 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772098 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772098 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772098 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772098 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772101 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772101 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772102 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:"strict+phrases"&sort=id+asc&hl=true&hl.usePhraseHighlighter=false&hl.method=unified&wt=xml} hits=1 status=0 QTime=1
+2772102 INFO  (TEST-TestUnifiedSolrHighlighter.testStrictPhrasesCanBeDisabled-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testStrictPhrasesCanBeDisabled
+2772105 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testWeightMatchesDisabled
+2772106 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772106 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772106 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772106 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772109 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772109 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772109 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772109 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772110 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772112 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772112 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772114 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:"alpha+bravo"&hl=true&hl.weightMatches=false&hl.method=unified&wt=xml} hits=1 status=0 QTime=2
+2772115 INFO  (TEST-TestUnifiedSolrHighlighter.testWeightMatchesDisabled-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testWeightMatchesDisabled
+2772118 INFO  (TEST-TestUnifiedSolrHighlighter.testImpossibleOffsetSource-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testImpossibleOffsetSource
+2772118 INFO  (TEST-TestUnifiedSolrHighlighter.testImpossibleOffsetSource-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772118 INFO  (TEST-TestUnifiedSolrHighlighter.testImpossibleOffsetSource-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772119 INFO  (TEST-TestUnifiedSolrHighlighter.testImpossibleOffsetSource-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772119 INFO  (TEST-TestUnifiedSolrHighlighter.testImpossibleOffsetSource-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772121 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772121 INFO  (TEST-TestUnifiedSolrHighlighter.testImpossibleOffsetSource-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772123 ERROR (TEST-TestUnifiedSolrHighlighter.testImpossibleOffsetSource-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Server exception
+java.lang.IllegalArgumentException: field 'text2' was indexed without offsets, cannot highlight
+	at org.apache.lucene.search.uhighlight.FieldHighlighter.highlightOffsetsEnums(FieldHighlighter.java:160)
+	at org.apache.lucene.search.uhighlight.FieldHighlighter.highlightFieldForDoc(FieldHighlighter.java:86)
+	at org.apache.lucene.search.uhighlight.UnifiedHighlighter.highlightFieldsAsObjects(UnifiedHighlighter.java:988)
+	at org.apache.lucene.search.uhighlight.UnifiedHighlighter.highlightFields(UnifiedHighlighter.java:858)
+	at org.apache.solr.highlight.UnifiedSolrHighlighter.doHighlighting(UnifiedSolrHighlighter.java:171)
+	at org.apache.solr.handler.component.HighlightComponent.process(HighlightComponent.java:162)
+	at org.apache.solr.handler.component.SearchHandler.processComponentsLocal(SearchHandler.java:487)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:415)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:333)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:313)
+	at org.apache.solr.highlight.TestUnifiedSolrHighlighter.lambda$testImpossibleOffsetSource$0(TestUnifiedSolrHighlighter.java:90)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.highlight.TestUnifiedSolrHighlighter.testImpossibleOffsetSource(TestUnifiedSolrHighlighter.java:87)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2772133 INFO  (TEST-TestUnifiedSolrHighlighter.testImpossibleOffsetSource-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text2:document&hl.offsetSource=postings&hl.fl=text2&sort=id+asc&hl=true&hl.method=unified&wt=xml} hits=2 status=500 QTime=11
+2772133 INFO  (TEST-TestUnifiedSolrHighlighter.testImpossibleOffsetSource-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testImpossibleOffsetSource
+2772136 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatch-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRequireFieldMatch
+2772136 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatch-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772137 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatch-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772137 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatch-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772137 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatch-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772140 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772140 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatch-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772141 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatch-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:101&hl=true&hl.q=text:document&hl.fl=text3&hl.method=unified&wt=xml} hits=1 status=0 QTime=0
+2772141 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatch-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=id:101&hl=true&hl.q=text:document&hl.fl=text3&hl.requireFieldMatch=true&hl.method=unified&wt=xml} hits=1 status=0 QTime=0
+2772142 INFO  (TEST-TestUnifiedSolrHighlighter.testRequireFieldMatch-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRequireFieldMatch
+2772145 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBreakIteratorCustom
+2772145 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772145 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772145 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772146 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772148 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772148 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772149 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[103]} 0 0
+2772149 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[104]} 0 0
+2772152 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772152 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772153 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.method=unified&hl.bs.type=SEPARATOR&hl.bs.separator=#&hl.fragAlignRatio=0.5&hl.fragsize=-1&wt=xml} hits=4 status=0 QTime=0
+2772154 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.method=unified&hl.bs.type=SEPARATOR&hl.bs.separator=#&hl.fragAlignRatio=0.5&hl.fragsize=-1&wt=xml} hits=4 status=0 QTime=0
+2772155 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.method=unified&hl.bs.type=SEPARATOR&hl.bs.separator=#&hl.fragAlignRatio=0.5&hl.fragsize=70&hl.fragsizeIsMinimum=true&wt=xml} hits=4 status=0 QTime=0
+2772156 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.method=unified&hl.bs.type=SEPARATOR&hl.bs.separator=#&hl.fragAlignRatio=0.5&hl.fragsize=70&hl.fragsizeIsMinimum=false&wt=xml} hits=4 status=0 QTime=0
+2772157 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.method=unified&hl.bs.type=SEPARATOR&hl.bs.separator=#&hl.fragAlignRatio=0.5&hl.fragsize=90&hl.fragsizeIsMinimum=false&wt=xml} hits=4 status=0 QTime=0
+2772158 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&hl.method=unified&hl.bs.type=SEPARATOR&hl.bs.separator=#&hl.fragAlignRatio=0.5&hl.fragsize=100&hl.fragsizeIsMinimum=false&wt=xml} hits=4 status=0 QTime=0
+2772158 INFO  (TEST-TestUnifiedSolrHighlighter.testBreakIteratorCustom-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBreakIteratorCustom
+2772162 INFO  (TEST-TestUnifiedSolrHighlighter.testEmptySnippet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testEmptySnippet
+2772162 INFO  (TEST-TestUnifiedSolrHighlighter.testEmptySnippet-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772162 INFO  (TEST-TestUnifiedSolrHighlighter.testEmptySnippet-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772162 INFO  (TEST-TestUnifiedSolrHighlighter.testEmptySnippet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772163 INFO  (TEST-TestUnifiedSolrHighlighter.testEmptySnippet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772165 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772165 INFO  (TEST-TestUnifiedSolrHighlighter.testEmptySnippet-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772166 INFO  (TEST-TestUnifiedSolrHighlighter.testEmptySnippet-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:one+OR+*:*&sort=id+asc&hl=true&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2772166 INFO  (TEST-TestUnifiedSolrHighlighter.testEmptySnippet-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testEmptySnippet
+2772170 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDontReturnEmptyHighlights
+2772170 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772170 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772170 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772171 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772173 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772173 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772174 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772174 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772174 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[103]} 0 0
+2772176 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772176 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772177 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document+OR+text2:document&hl=true&hl=true&hl.fl=text,+text2&sort=id+asc&hl.method=unified&wt=xml} hits=1 status=0 QTime=0
+2772177 INFO  (TEST-TestUnifiedSolrHighlighter.testDontReturnEmptyHighlights-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDontReturnEmptyHighlights
+2772181 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testPassageSort
+2772181 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772181 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772181 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772182 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772184 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772184 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772184 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772184 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772185 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772187 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772187 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772188 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&hl=true&hl.snippets=2&hl.bs.type=SENTENCE&hl.fragsize=-1&hl.method=unified&wt=xml} hits=1 status=0 QTime=0
+2772189 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&hl=true&hl.snippets=2&hl.bs.type=SENTENCE&hl.fragsize=-1&hl.passageSort=score&hl.method=unified&wt=xml} hits=1 status=0 QTime=1
+2772190 ERROR (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Invalid hl.passageSort value: 'bogus'
+	at org.apache.solr.highlight.UnifiedSolrHighlighter$SolrExtendedUnifiedHighlighter.getPassageSortComparator(UnifiedSolrHighlighter.java:353)
+	at org.apache.lucene.search.uhighlight.UnifiedHighlighter.getFieldHighlighter(UnifiedHighlighter.java:1140)
+	at org.apache.lucene.search.uhighlight.UnifiedHighlighter.highlightFieldsAsObjects(UnifiedHighlighter.java:924)
+	at org.apache.lucene.search.uhighlight.UnifiedHighlighter.highlightFields(UnifiedHighlighter.java:858)
+	at org.apache.solr.highlight.UnifiedSolrHighlighter.doHighlighting(UnifiedSolrHighlighter.java:171)
+	at org.apache.solr.handler.component.HighlightComponent.process(HighlightComponent.java:162)
+	at org.apache.solr.handler.component.SearchHandler.processComponentsLocal(SearchHandler.java:487)
+	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:415)
+	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:333)
+	at org.apache.solr.util.TestHarness.query(TestHarness.java:313)
+	at org.apache.solr.highlight.TestUnifiedSolrHighlighter.lambda$testPassageSort$1(TestUnifiedSolrHighlighter.java:189)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.highlight.TestUnifiedSolrHighlighter.testPassageSort(TestUnifiedSolrHighlighter.java:187)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2772191 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&hl=true&hl.passageSort=bogus&hl.method=unified&wt=xml} hits=1 status=400 QTime=0
+2772191 INFO  (TEST-TestUnifiedSolrHighlighter.testPassageSort-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testPassageSort
+2772194 INFO  (TEST-TestUnifiedSolrHighlighter.testComplexPhraseQParser-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testComplexPhraseQParser
+2772194 INFO  (TEST-TestUnifiedSolrHighlighter.testComplexPhraseQParser-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772194 INFO  (TEST-TestUnifiedSolrHighlighter.testComplexPhraseQParser-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772195 INFO  (TEST-TestUnifiedSolrHighlighter.testComplexPhraseQParser-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772195 INFO  (TEST-TestUnifiedSolrHighlighter.testComplexPhraseQParser-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772197 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772197 INFO  (TEST-TestUnifiedSolrHighlighter.testComplexPhraseQParser-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772199 INFO  (TEST-TestUnifiedSolrHighlighter.testComplexPhraseQParser-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q={!complexphrase+df%3Dtext}("sec*+doc*")&hl=true&hl.fl=text&hl.method=unified&wt=xml} hits=1 status=0 QTime=1
+2772199 INFO  (TEST-TestUnifiedSolrHighlighter.testComplexPhraseQParser-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testComplexPhraseQParser
+2772202 INFO  (TEST-TestUnifiedSolrHighlighter.testPagination-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testPagination
+2772202 INFO  (TEST-TestUnifiedSolrHighlighter.testPagination-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+2772203 INFO  (TEST-TestUnifiedSolrHighlighter.testPagination-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:*} 0 0
+2772203 INFO  (TEST-TestUnifiedSolrHighlighter.testPagination-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[101]} 0 0
+2772203 INFO  (TEST-TestUnifiedSolrHighlighter.testPagination-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[102]} 0 0
+2772205 INFO  (searcherExecutor-30027-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2772206 INFO  (TEST-TestUnifiedSolrHighlighter.testPagination-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 2
+2772206 INFO  (TEST-TestUnifiedSolrHighlighter.testPagination-seed#[9C9BD6666393E856]) [] o.a.s.c.S.Request path=null params={q=text:document&sort=id+asc&hl=true&rows=1&start=1&hl.method=unified&wt=xml} hits=2 status=0 QTime=0
+2772207 INFO  (TEST-TestUnifiedSolrHighlighter.testPagination-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testPagination
+2772207 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+2772207 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=523752714
+2772207 INFO  (coreCloseExecutor-30032-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5a3d1d9e collection1
+2772207 INFO  (coreCloseExecutor-30032-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+Dec 19, 2026 12:36:05 PM io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2772210 INFO  (SUITE-TestUnifiedSolrHighlighter-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-342 after muting 0 log messages
+]]></system-err>
+</testsuite>

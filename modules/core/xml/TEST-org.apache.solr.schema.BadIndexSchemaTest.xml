@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.schema.BadIndexSchemaTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:38:22.556Z" hostname="localhost" time="4.415">
+  <properties/>
+  <testcase name="testDefaultOperatorBanned" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.067"/>
+  <testcase name="testSevereErrorsForDuplicateFields" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.034"/>
+  <testcase name="testMultivaluedCurrency" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.093"/>
+  <testcase name="testDocValuesUnsupported" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.033"/>
+  <testcase name="testSevereErrorsForDuplicateFieldType" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.033"/>
+  <testcase name="testCurrencyOERNoRates" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.033"/>
+  <testcase name="testCurrencyBogusSuffixes" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.121"/>
+  <testcase name="testSimDefaultFieldTypeDoesNotExist" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.581"/>
+  <testcase name="testSevereErrorsForInvalidFieldOptions" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.149"/>
+  <testcase name="testSevereErrorsForUnsupportedAttributesOnDynamicField" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.063"/>
+  <testcase name="testSimDefaultFieldTypeHasNoExplicitSim" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.798"/>
+  <testcase name="testPerFieldtypeSimButNoSchemaSimFactory" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.05"/>
+  <testcase name="testBogusAnalysisParameters" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.034"/>
+  <testcase name="testCurrencyBogusCode" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.068"/>
+  <testcase name="testRootTypeMissmatchWithUniqueKey" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.033"/>
+  <testcase name="testSevereErrorsForDuplicateDynamicField" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.035"/>
+  <testcase name="testSevereErrorsForUnexpectedAnalyzer" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.064"/>
+  <testcase name="testDateRangeFieldWithInvalidOptions" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.065"/>
+  <testcase name="testPerFieldtypePostingsFormatButNoSchemaCodecFactory" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.498"/>
+  <testcase name="testRootTypeDynamicMissmatchWithUniqueKey" classname="org.apache.solr.schema.BadIndexSchemaTest" time="1.127"/>
+  <testcase name="testSchemaWithDefaultSearchField" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.035"/>
+  <testcase name="testSweetSpotSimBadConfig" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.142"/>
+  <testcase name="testBogusParameters" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.034"/>
+  <testcase name="testUniqueKeyRules" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.12"/>
+  <testcase name="testCurrencyMissingSuffixes" classname="org.apache.solr.schema.BadIndexSchemaTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2909647 INFO  (SUITE-BadIndexSchemaTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2909647 INFO  (SUITE-BadIndexSchemaTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2909657 INFO  (SUITE-BadIndexSchemaTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-340-001
+2909657 WARN  (SUITE-BadIndexSchemaTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=11 numCloses=11
+2909657 INFO  (SUITE-BadIndexSchemaTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-413 for ERROR logs matching regex: ignore_exception
+2909657 INFO  (SUITE-BadIndexSchemaTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+2909664 WARN  (SUITE-BadIndexSchemaTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2909664 INFO  (SUITE-BadIndexSchemaTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2909667 INFO  (TEST-BadIndexSchemaTest.testDefaultOperatorBanned-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDefaultOperatorBanned
+2909667 INFO  (TEST-BadIndexSchemaTest.testDefaultOperatorBanned-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-414 for ERROR logs matching regex: \Qdefault operator in schema (solrQueryParser/@defaultOperator) not supported\E
+2909668 INFO  (TEST-BadIndexSchemaTest.testDefaultOperatorBanned-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2909674 INFO  (TEST-BadIndexSchemaTest.testDefaultOperatorBanned-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2909731 INFO  (TEST-BadIndexSchemaTest.testDefaultOperatorBanned-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-414 after muting 0 log messages
+2909731 INFO  (TEST-BadIndexSchemaTest.testDefaultOperatorBanned-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDefaultOperatorBanned
+2909735 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSevereErrorsForDuplicateFields
+2909735 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFields-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-415 for ERROR logs matching regex: \QfAgain\E
+2909735 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2909741 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFields-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2909762 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-341-001
+2909765 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFields-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-415 after muting 0 log messages
+2909765 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFields-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSevereErrorsForDuplicateFields
+2909769 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultivaluedCurrency
+2909769 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-416 for ERROR logs matching regex: \Qtypes can not be multiValued: currency\E
+2909769 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2909775 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2909795 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-342-001
+2909798 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-416 after muting 0 log messages
+2909798 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-417 for ERROR logs matching regex: \Qfields can not be multiValued: money\E
+2909799 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2909805 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2909825 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-343-001
+2909828 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-417 after muting 0 log messages
+2909828 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-418 for ERROR logs matching regex: \Qfields can not be multiValued: *_c\E
+2909828 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2909834 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2909854 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-344-001
+2909857 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-418 after muting 0 log messages
+2909858 INFO  (TEST-BadIndexSchemaTest.testMultivaluedCurrency-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultivaluedCurrency
+2909861 INFO  (TEST-BadIndexSchemaTest.testDocValuesUnsupported-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDocValuesUnsupported
+2909862 INFO  (TEST-BadIndexSchemaTest.testDocValuesUnsupported-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-419 for ERROR logs matching regex: \Qdoes not support doc values\E
+2909862 INFO  (TEST-BadIndexSchemaTest.testDocValuesUnsupported-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2909868 INFO  (TEST-BadIndexSchemaTest.testDocValuesUnsupported-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2909887 INFO  (TEST-BadIndexSchemaTest.testDocValuesUnsupported-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-345-001
+2909891 INFO  (TEST-BadIndexSchemaTest.testDocValuesUnsupported-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-419 after muting 0 log messages
+2909891 INFO  (TEST-BadIndexSchemaTest.testDocValuesUnsupported-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDocValuesUnsupported
+2909894 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFieldType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSevereErrorsForDuplicateFieldType
+2909894 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFieldType-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-420 for ERROR logs matching regex: \QftAgain\E
+2909895 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFieldType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2909901 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFieldType-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2909921 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFieldType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-346-001
+2909924 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFieldType-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-420 after muting 0 log messages
+2909924 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateFieldType-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSevereErrorsForDuplicateFieldType
+2909928 INFO  (TEST-BadIndexSchemaTest.testCurrencyOERNoRates-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCurrencyOERNoRates
+2909928 INFO  (TEST-BadIndexSchemaTest.testCurrencyOERNoRates-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-421 for ERROR logs matching regex: \QratesFileLocation\E
+2909929 INFO  (TEST-BadIndexSchemaTest.testCurrencyOERNoRates-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2909934 INFO  (TEST-BadIndexSchemaTest.testCurrencyOERNoRates-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2909954 INFO  (TEST-BadIndexSchemaTest.testCurrencyOERNoRates-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-347-001
+2909957 INFO  (TEST-BadIndexSchemaTest.testCurrencyOERNoRates-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-421 after muting 0 log messages
+2909958 INFO  (TEST-BadIndexSchemaTest.testCurrencyOERNoRates-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCurrencyOERNoRates
+2909961 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCurrencyBogusSuffixes
+2909961 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-422 for ERROR logs matching regex: \QUndefined dynamic field for codeStrSuffix\E
+2909962 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2909968 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2909987 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-348-001
+2909991 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-422 after muting 0 log messages
+2909991 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-423 for ERROR logs matching regex: \QUndefined dynamic field for amountLongSuffix\E
+2909991 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2909997 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910017 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-349-001
+2910019 WARN  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema no uniqueKey specified in schema.
+2910020 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-423 after muting 0 log messages
+2910020 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-424 for ERROR logs matching regex: \QDynamic field for codeStrSuffix="_l" must have type class of (or extending) StrField\E
+2910020 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2910026 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910046 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-350-001
+2910049 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-424 after muting 0 log messages
+2910049 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-425 for ERROR logs matching regex: \QDynamic field for amountLongSuffix="_s" must have type class extending LongValueFieldType\E
+2910049 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2910055 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910075 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-351-001
+2910079 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-425 after muting 0 log messages
+2910079 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCurrencyBogusSuffixes
+2910082 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSimDefaultFieldTypeDoesNotExist
+2910083 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-426 for ERROR logs matching regex: \Qft-does-not-exist\E
+2910083 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2910089 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910109 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-352-001
+2910120 WARN  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema no uniqueKey specified in schema.
+2910121 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema bad-schema-sim-global-vs-ft-mismatch/1.7 with uniqueid field null
+2910133 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2910133 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+2910585 WARN  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2910595 INFO  (coreLoadExecutor-31450-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910614 WARN  (coreLoadExecutor-31450-thread-1) [ x:collection1] o.a.s.s.IndexSchema no uniqueKey specified in schema.
+2910614 INFO  (coreLoadExecutor-31450-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema bad-schema-sim-global-vs-ft-mismatch/1.7 with uniqueid field null
+2910614 INFO  (coreLoadExecutor-31450-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+2910614 INFO  (coreLoadExecutor-31450-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-352-001/]
+2910615 INFO  (coreLoadExecutor-31450-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3749d797 collection1
+2910658 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+2910658 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-426 after muting 1 log messages
+2910658 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+2910658 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=660046859
+]]>&#x1e904;<![CDATA[]]>&#x1e92e;<![CDATA[]]>&#x1e931;<![CDATA[]]>&#x1e93c;<![CDATA[]]>&#x1e92e;<![CDATA[ 19, 2026 10:38:23 ]]>&#x1e900;<![CDATA[]]>&#x1e90e;<![CDATA[ io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2910660 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeDoesNotExist-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSimDefaultFieldTypeDoesNotExist
+2910664 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSevereErrorsForInvalidFieldOptions
+2910664 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-427 for ERROR logs matching regex: \Qbad_field\E
+2910664 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2910670 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910691 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-353-001
+2910694 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-427 after muting 0 log messages
+2910694 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-428 for ERROR logs matching regex: \Qbad_field\E
+2910695 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2910701 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910721 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-354-001
+2910724 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-428 after muting 0 log messages
+2910724 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-429 for ERROR logs matching regex: \Qbad_field\E
+2910724 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2910730 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910750 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-355-001
+2910752 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-429 after muting 0 log messages
+2910753 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-430 for ERROR logs matching regex: \Qbad_field\E
+2910753 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2910758 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910778 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-356-001
+2910781 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-430 after muting 0 log messages
+2910781 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-431 for ERROR logs matching regex: \Qbad_field\E
+2910781 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2910787 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910806 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-357-001
+2910809 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-431 after muting 0 log messages
+2910809 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForInvalidFieldOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSevereErrorsForInvalidFieldOptions
+2910813 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSevereErrorsForUnsupportedAttributesOnDynamicField
+2910813 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-432 for ERROR logs matching regex: \Qdefault\E
+2910814 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2910819 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910839 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-358-001
+2910842 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-432 after muting 0 log messages
+2910842 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-433 for ERROR logs matching regex: \Qrequired\E
+2910842 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2910848 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910870 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-359-001
+2910873 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-433 after muting 0 log messages
+2910873 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnsupportedAttributesOnDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSevereErrorsForUnsupportedAttributesOnDynamicField
+2910877 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSimDefaultFieldTypeHasNoExplicitSim
+2910877 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-434 for ERROR logs matching regex: \Qft-has-no-sim\E
+2910877 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2910883 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2910904 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-360-001
+2910906 WARN  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema no uniqueKey specified in schema.
+2910907 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema bad-schema-sim-global-vs-ft-mismatch/1.7 with uniqueid field null
+2910907 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+2911594 WARN  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2911604 INFO  (coreLoadExecutor-31466-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2911625 WARN  (coreLoadExecutor-31466-thread-1) [ x:collection1] o.a.s.s.IndexSchema no uniqueKey specified in schema.
+2911625 INFO  (coreLoadExecutor-31466-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema bad-schema-sim-global-vs-ft-mismatch/1.7 with uniqueid field null
+2911626 INFO  (coreLoadExecutor-31466-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+2911626 INFO  (coreLoadExecutor-31466-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-360-001/]
+2911626 INFO  (coreLoadExecutor-31466-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3e040c39 collection1
+2911669 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+2911669 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-434 after muting 1 log messages
+2911669 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+2911669 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1964157735
+]]>&#x1e904;<![CDATA[]]>&#x1e92e;<![CDATA[]]>&#x1e931;<![CDATA[]]>&#x1e93c;<![CDATA[]]>&#x1e92e;<![CDATA[ 19, 2026 10:38:24 ]]>&#x1e900;<![CDATA[]]>&#x1e90e;<![CDATA[ io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2911671 INFO  (TEST-BadIndexSchemaTest.testSimDefaultFieldTypeHasNoExplicitSim-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSimDefaultFieldTypeHasNoExplicitSim
+2911674 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypeSimButNoSchemaSimFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testPerFieldtypeSimButNoSchemaSimFactory
+2911674 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypeSimButNoSchemaSimFactory-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-435 for ERROR logs matching regex: \Qglobal similarity does not support it\E
+2911675 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypeSimButNoSchemaSimFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2911681 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypeSimButNoSchemaSimFactory-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2911702 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypeSimButNoSchemaSimFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-361-001
+2911721 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypeSimButNoSchemaSimFactory-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-435 after muting 1 log messages
+2911721 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypeSimButNoSchemaSimFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testPerFieldtypeSimButNoSchemaSimFactory
+2911724 INFO  (TEST-BadIndexSchemaTest.testBogusAnalysisParameters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBogusAnalysisParameters
+2911725 INFO  (TEST-BadIndexSchemaTest.testBogusAnalysisParameters-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-436 for ERROR logs matching regex: \QUnknown parameters\E
+2911725 INFO  (TEST-BadIndexSchemaTest.testBogusAnalysisParameters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2911731 INFO  (TEST-BadIndexSchemaTest.testBogusAnalysisParameters-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2911751 INFO  (TEST-BadIndexSchemaTest.testBogusAnalysisParameters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-362-001
+2911754 INFO  (TEST-BadIndexSchemaTest.testBogusAnalysisParameters-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-436 after muting 0 log messages
+2911754 INFO  (TEST-BadIndexSchemaTest.testBogusAnalysisParameters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBogusAnalysisParameters
+2911758 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCurrencyBogusCode
+2911758 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-437 for ERROR logs matching regex: \QHOSS\E
+2911759 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2911765 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2911786 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-363-001
+2911789 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-437 after muting 0 log messages
+2911789 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-438 for ERROR logs matching regex: \QHOSS\E
+2911789 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2911796 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2911817 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-364-001
+2911820 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema bad-schema-currencyfieldtype-ft-bogus-code-in-xml/1.7 with uniqueid field id
+2911823 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-438 after muting 0 log messages
+2911823 INFO  (TEST-BadIndexSchemaTest.testCurrencyBogusCode-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCurrencyBogusCode
+2911827 INFO  (TEST-BadIndexSchemaTest.testRootTypeMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRootTypeMissmatchWithUniqueKey
+2911827 INFO  (TEST-BadIndexSchemaTest.testRootTypeMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-439 for ERROR logs matching regex: \Qusing the exact same fieldType as the uniqueKey field (id) uses: string1\E
+2911827 INFO  (TEST-BadIndexSchemaTest.testRootTypeMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2911833 INFO  (TEST-BadIndexSchemaTest.testRootTypeMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2911853 INFO  (TEST-BadIndexSchemaTest.testRootTypeMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-365-001
+2911856 INFO  (TEST-BadIndexSchemaTest.testRootTypeMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-439 after muting 1 log messages
+2911856 INFO  (TEST-BadIndexSchemaTest.testRootTypeMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRootTypeMissmatchWithUniqueKey
+2911860 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSevereErrorsForDuplicateDynamicField
+2911860 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-440 for ERROR logs matching regex: \Q_twice\E
+2911860 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2911866 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2911887 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-366-001
+2911891 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-440 after muting 0 log messages
+2911891 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForDuplicateDynamicField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSevereErrorsForDuplicateDynamicField
+2911895 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSevereErrorsForUnexpectedAnalyzer
+2911895 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-441 for ERROR logs matching regex: \QStrField (bad_type)\E
+2911895 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2911901 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2911922 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-367-001
+2911925 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-441 after muting 0 log messages
+2911925 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-442 for ERROR logs matching regex: \Qbad_type\E
+2911926 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2911932 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2911951 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-368-001
+2911954 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-442 after muting 0 log messages
+2911954 INFO  (TEST-BadIndexSchemaTest.testSevereErrorsForUnexpectedAnalyzer-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSevereErrorsForUnexpectedAnalyzer
+2911958 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDateRangeFieldWithInvalidOptions
+2911959 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-443 for ERROR logs matching regex: \QFieldType DateRangeField is incompatible with omitNorms=false\E
+2911959 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2911965 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2911985 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-369-001
+2911988 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-443 after muting 0 log messages
+2911988 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-444 for ERROR logs matching regex: \Qdaterange_field of type DateRangeField is incompatible with omitNorms=false\E
+2911988 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2911994 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2912016 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-370-001
+2912019 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-444 after muting 0 log messages
+2912019 INFO  (TEST-BadIndexSchemaTest.testDateRangeFieldWithInvalidOptions-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDateRangeFieldWithInvalidOptions
+2912023 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testPerFieldtypePostingsFormatButNoSchemaCodecFactory
+2912023 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-445 for ERROR logs matching regex: \Qcodec does not support\E
+2912029 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2912035 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2912055 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-371-001
+2912057 WARN  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema no uniqueKey specified in schema.
+2912057 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema bad-schema-codec-global-vs-ft-mismatch/1.7 with uniqueid field null
+2912058 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+2912372 WARN  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2912382 INFO  (coreLoadExecutor-31482-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2912401 WARN  (coreLoadExecutor-31482-thread-1) [ x:collection1] o.a.s.s.IndexSchema no uniqueKey specified in schema.
+2912401 INFO  (coreLoadExecutor-31482-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema bad-schema-codec-global-vs-ft-mismatch/1.7 with uniqueid field null
+2912401 INFO  (coreLoadExecutor-31482-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+2912401 INFO  (coreLoadExecutor-31482-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-371-001/]
+2912471 INFO  (coreLoadExecutor-31482-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3db40f34 collection1
+2912516 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+2912516 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-445 after muting 2 log messages
+2912516 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+2912516 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1010763325
+]]>&#x1e904;<![CDATA[]]>&#x1e92e;<![CDATA[]]>&#x1e931;<![CDATA[]]>&#x1e93c;<![CDATA[]]>&#x1e92e;<![CDATA[ 19, 2026 10:38:25 ]]>&#x1e900;<![CDATA[]]>&#x1e90e;<![CDATA[ io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2912517 INFO  (TEST-BadIndexSchemaTest.testPerFieldtypePostingsFormatButNoSchemaCodecFactory-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testPerFieldtypePostingsFormatButNoSchemaCodecFactory
+2912521 INFO  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testRootTypeDynamicMissmatchWithUniqueKey
+2912521 INFO  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2912529 INFO  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2912545 WARN  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+2912551 INFO  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-372-001
+2912554 INFO  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.s.IndexSchema Loaded schema bad-schema-uniquekey-diff-type-dynamic-root/1.7 with uniqueid field id
+2912554 INFO  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+2913197 WARN  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2913207 INFO  (coreLoadExecutor-31498-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2913224 WARN  (coreLoadExecutor-31498-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+2913227 INFO  (coreLoadExecutor-31498-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema bad-schema-uniquekey-diff-type-dynamic-root/1.7 with uniqueid field id
+2913227 INFO  (coreLoadExecutor-31498-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+2913227 INFO  (coreLoadExecutor-31498-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-372-001/]
+2913228 INFO  (coreLoadExecutor-31498-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=13, maxMergedSegmentMB=53.79696846008301, floorSegmentMB=1.4273557662963867, forceMergeDeletesPctAllowed=23.63587011340147, segmentsPerTier=14.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.4878161863916709, deletesPctAllowed=43.68527039620487, targetSearchConcurrency=14
+2913263 INFO  (coreLoadExecutor-31498-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2913263 INFO  (coreLoadExecutor-31498-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2913263 INFO  (coreLoadExecutor-31498-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2913282 INFO  (coreLoadExecutor-31498-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=32, maxMergedSegmentMB=11.346623420715332, floorSegmentMB=0.22643756866455078, forceMergeDeletesPctAllowed=24.775065456557112, segmentsPerTier=22.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.3182154622293665, deletesPctAllowed=29.18224274126198, targetSearchConcurrency=6
+2913599 INFO  (coreLoadExecutor-31498-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2913599 INFO  (searcherExecutor-31500-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2913603 INFO  (searcherExecutor-31500-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+2913603 INFO  (searcherExecutor-31500-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+2913603 INFO  (searcherExecutor-31500-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+2913603 INFO  (searcherExecutor-31500-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+2913607 INFO  (searcherExecutor-31500-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+2913611 INFO  (searcherExecutor-31500-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+2913615 INFO  (searcherExecutor-31500-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+2913619 INFO  (searcherExecutor-31500-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+2913623 INFO  (searcherExecutor-31500-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+2913624 INFO  (searcherExecutor-31500-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2913641 INFO  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore end
+2913642 INFO  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{} 0 0
+2913642 ERROR (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Unable to index docs with children: the schema must include definitions for both a uniqueKey field and the '_root_' field, using the exact same fieldType
+	at org.apache.solr.update.DocumentBuilder.unexpectedNestedDocException(DocumentBuilder.java:405)
+	at org.apache.solr.update.DocumentBuilder.toDocument(DocumentBuilder.java:129)
+	at org.apache.solr.update.AddUpdateCommand.makeLuceneDocs(AddUpdateCommand.java:213)
+	at org.apache.solr.update.DirectUpdateHandler2.updateDocOrDocValues(DirectUpdateHandler2.java:1247)
+	at org.apache.solr.update.DirectUpdateHandler2.doNormalUpdate(DirectUpdateHandler2.java:557)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc0(DirectUpdateHandler2.java:512)
+	at org.apache.solr.update.DirectUpdateHandler2.addDoc(DirectUpdateHandler2.java:441)
+	at org.apache.solr.update.processor.RunUpdateProcessorFactory$RunUpdateProcessor.processAdd(RunUpdateProcessorFactory.java:76)
+	at org.apache.solr.update.processor.UpdateRequestProcessor.processAdd(UpdateRequestProcessor.java:54)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.doLocalAdd(DistributedUpdateProcessor.java:274)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.doVersionAdd(DistributedUpdateProcessor.java:520)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.lambda$versionAdd$0(DistributedUpdateProcessor.java:361)
+	at org.apache.solr.update.UpdateLocks.runWithLockInternal(UpdateLocks.java:158)
+	at org.apache.solr.update.UpdateLocks.runWithLock(UpdateLocks.java:100)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.versionAdd(DistributedUpdateProcessor.java:346)
+	at org.apache.solr.update.processor.DistributedUpdateProcessor.processAdd(DistributedUpdateProcessor.java:240)
+	at org.apache.solr.update.processor.LogUpdateProcessorFactory$LogUpdateProcessor.processAdd(LogUpdateProcessorFactory.java:112)
+	at org.apache.solr.handler.loader.XMLLoader.processUpdate(XMLLoader.java:193)
+	at org.apache.solr.handler.loader.XMLLoader.load(XMLLoader.java:122)
+	at org.apache.solr.handler.UpdateRequestHandler$1.load(UpdateRequestHandler.java:99)
+	at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:99)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+	at org.apache.solr.client.solrj.embedded.EmbeddedSolrServer.request(EmbeddedSolrServer.java:227)
+	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+	at org.apache.solr.util.TestHarness.update(TestHarness.java:273)
+	at org.apache.solr.util.BaseTestHarness.checkUpdateStatus(BaseTestHarness.java:270)
+	at org.apache.solr.util.BaseTestHarness.validateErrorUpdate(BaseTestHarness.java:252)
+	at org.apache.solr.SolrTestCaseJ4.checkUpdateU(SolrTestCaseJ4.java:797)
+	at org.apache.solr.SolrTestCaseJ4.assertFailedU(SolrTestCaseJ4.java:786)
+	at org.apache.solr.schema.BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey(BadIndexSchemaTest.java:134)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2913642 INFO  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+2913642 INFO  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1259084269
+2913642 INFO  (coreCloseExecutor-31506-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@29566ca6 collection1
+2913643 INFO  (coreCloseExecutor-31506-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+]]>&#x1e904;<![CDATA[]]>&#x1e92e;<![CDATA[]]>&#x1e931;<![CDATA[]]>&#x1e93c;<![CDATA[]]>&#x1e92e;<![CDATA[ 19, 2026 10:38:26 ]]>&#x1e900;<![CDATA[]]>&#x1e90e;<![CDATA[ io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2913644 INFO  (TEST-BadIndexSchemaTest.testRootTypeDynamicMissmatchWithUniqueKey-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testRootTypeDynamicMissmatchWithUniqueKey
+2913648 INFO  (TEST-BadIndexSchemaTest.testSchemaWithDefaultSearchField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSchemaWithDefaultSearchField
+2913648 INFO  (TEST-BadIndexSchemaTest.testSchemaWithDefaultSearchField-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-446 for ERROR logs matching regex: \QSetting defaultSearchField in schema not supported since Solr 7\E
+2913649 INFO  (TEST-BadIndexSchemaTest.testSchemaWithDefaultSearchField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2913655 INFO  (TEST-BadIndexSchemaTest.testSchemaWithDefaultSearchField-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2913676 INFO  (TEST-BadIndexSchemaTest.testSchemaWithDefaultSearchField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-373-001
+2913679 INFO  (TEST-BadIndexSchemaTest.testSchemaWithDefaultSearchField-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-446 after muting 0 log messages
+2913679 INFO  (TEST-BadIndexSchemaTest.testSchemaWithDefaultSearchField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSchemaWithDefaultSearchField
+2913683 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSweetSpotSimBadConfig
+2913683 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-447 for ERROR logs matching regex: \QCan not mix\E
+2913684 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2913690 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2913710 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-374-001
+2913730 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-447 after muting 0 log messages
+2913730 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-448 for ERROR logs matching regex: \QOverriding default baselineTf\E
+2913730 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2913736 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2913757 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-375-001
+2913760 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-448 after muting 0 log messages
+2913760 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-449 for ERROR logs matching regex: \QOverriding default hyperbolicTf\E
+2913761 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2913767 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2913788 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-376-001
+2913791 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-449 after muting 0 log messages
+2913791 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-450 for ERROR logs matching regex: \QOverriding default lengthNorm\E
+2913792 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2913798 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2913818 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-377-001
+2913822 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-450 after muting 0 log messages
+2913822 INFO  (TEST-BadIndexSchemaTest.testSweetSpotSimBadConfig-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSweetSpotSimBadConfig
+2913826 INFO  (TEST-BadIndexSchemaTest.testBogusParameters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testBogusParameters
+2913826 INFO  (TEST-BadIndexSchemaTest.testBogusParameters-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-451 for ERROR logs matching regex: \QInvalid field property\E
+2913826 INFO  (TEST-BadIndexSchemaTest.testBogusParameters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2913832 INFO  (TEST-BadIndexSchemaTest.testBogusParameters-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2913852 INFO  (TEST-BadIndexSchemaTest.testBogusParameters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-378-001
+2913855 INFO  (TEST-BadIndexSchemaTest.testBogusParameters-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-451 after muting 0 log messages
+2913855 INFO  (TEST-BadIndexSchemaTest.testBogusParameters-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testBogusParameters
+2913859 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testUniqueKeyRules
+2913859 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-452 for ERROR logs matching regex: \Qcan not be the dest of a copyField\E
+2913860 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2913866 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2913886 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-379-001
+2913889 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-452 after muting 1 log messages
+2913889 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-453 for ERROR logs matching regex: \Qcan not be configured with a default value\E
+2913889 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2913895 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2913915 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-380-001
+2913918 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-453 after muting 1 log messages
+2913918 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-454 for ERROR logs matching regex: \Qcan not be configured to be multivalued\E
+2913919 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2913925 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2913944 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-381-001
+2913947 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-454 after muting 1 log messages
+2913947 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-455 for ERROR logs matching regex: \Qcan not be configured to use a Points based FieldType\E
+2913948 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2913953 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2913973 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-382-001
+2913976 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-455 after muting 1 log messages
+2913976 INFO  (TEST-BadIndexSchemaTest.testUniqueKeyRules-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testUniqueKeyRules
+2913979 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testCurrencyMissingSuffixes
+2913979 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-456 for ERROR logs matching regex: \QMissing required param codeStrSuffix\E
+2913980 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2913986 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2914005 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-383-001
+2914008 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-456 after muting 0 log messages
+2914009 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-457 for ERROR logs matching regex: \QMissing required param amountLongSuffix\E
+2914009 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ####initCore
+2914015 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2914039 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.schema.BadIndexSchemaTest_9C9BD6666393E856-001/data-dir-384-001
+2914042 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-457 after muting 0 log messages
+2914042 INFO  (TEST-BadIndexSchemaTest.testCurrencyMissingSuffixes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testCurrencyMissingSuffixes
+2914043 INFO  (SUITE-BadIndexSchemaTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-413 after muting 0 log messages
+]]></system-err>
+</testsuite>

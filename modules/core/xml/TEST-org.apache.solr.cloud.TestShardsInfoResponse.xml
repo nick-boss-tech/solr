@@ -1,0 +1,419 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.TestShardsInfoResponse" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:16:03.267Z" hostname="localhost" time="1.286">
+  <properties/>
+  <testcase name="searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys" classname="org.apache.solr.cloud.TestShardsInfoResponse" time="0.671"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[1583768 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1583768 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+1583778 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/data-dir-103-001
+1583778 WARN  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=6 numCloses=6
+1583778 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7805 for ERROR logs matching regex: ignore_exception
+1583779 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+1583781 WARN  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+1583781 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+1583786 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 3 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001
+1583787 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1583788 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1583788 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1583812 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1583888 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 35927
+1583888 WARN  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1583888 WARN  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1583889 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1583889 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1583895 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1583896 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1583896 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1583896 WARN  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1583897 WARN  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1583897 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1583897 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1583898 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1583898 WARN  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1583898 WARN  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1583898 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1583898 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1583899 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1583899 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1583900 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1583900 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1583900 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1583900 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1584018 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+1584018 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+1584019 INFO  (jetty-launcher-14991-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+1584019 INFO  (jetty-launcher-14991-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+1584019 WARN  (jetty-launcher-14991-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@3c34c05a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@3c8a6f9a{STOPPED}}. May not be supported in future releases.
+1584020 INFO  (jetty-launcher-14991-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+1584020 INFO  (jetty-launcher-14991-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@3c34c05a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3c8a6f9a{STARTED}}
+1584020 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=45435, zkHost=127.0.0.1:35927/solr}
+1584020 ERROR (jetty-launcher-14991-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+1584020 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+1584020 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+1584020 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+1584020 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+1584020 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:16:03.533688692Z
+1584020 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+1584020 WARN  (jetty-launcher-14991-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584020 WARN  (jetty-launcher-14991-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584021 INFO  (jetty-launcher-14991-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1584021 INFO  (jetty-launcher-14991-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1584022 INFO  (jetty-launcher-14991-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1584022 INFO  (jetty-launcher-14991-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584023 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+1584023 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+1584023 INFO  (jetty-launcher-14991-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584023 INFO  (jetty-launcher-14991-thread-2) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+1584023 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1584023 INFO  (jetty-launcher-14991-thread-2) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+1584024 WARN  (jetty-launcher-14991-thread-2) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@48dfab3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@2ce0c33{STOPPED}}. May not be supported in future releases.
+1584024 INFO  (jetty-launcher-14991-thread-2) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+1584024 INFO  (jetty-launcher-14991-thread-2) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@48dfab3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2ce0c33{STARTED}}
+1584024 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=41473, zkHost=127.0.0.1:35927/solr}
+1584024 ERROR (jetty-launcher-14991-thread-2) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+1584024 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+1584024 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+1584024 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+1584024 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+1584024 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:16:03.537797053Z
+1584024 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+1584024 WARN  (jetty-launcher-14991-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584025 WARN  (jetty-launcher-14991-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584025 INFO  (jetty-launcher-14991-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1584026 INFO  (jetty-launcher-14991-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1584026 INFO  (jetty-launcher-14991-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1584026 INFO  (jetty-launcher-14991-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584026 INFO  (jetty-launcher-14991-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584027 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1584027 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+1584027 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+1584027 INFO  (jetty-launcher-14991-thread-3) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+1584028 INFO  (jetty-launcher-14991-thread-3) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+1584028 WARN  (jetty-launcher-14991-thread-3) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@69d76911{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@25c0b4b3{STOPPED}}. May not be supported in future releases.
+1584029 INFO  (jetty-launcher-14991-thread-3) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+1584029 INFO  (jetty-launcher-14991-thread-3) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@69d76911{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@25c0b4b3{STARTED}}
+1584029 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=33637, zkHost=127.0.0.1:35927/solr}
+1584029 ERROR (jetty-launcher-14991-thread-3) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+1584029 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+1584029 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+1584029 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+1584029 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+1584029 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:16:03.542376401Z
+1584029 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node3 (source: servlet config: solr.solr.home)
+1584029 WARN  (jetty-launcher-14991-thread-3) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584029 WARN  (jetty-launcher-14991-thread-3) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584029 INFO  (jetty-launcher-14991-thread-3) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1584030 INFO  (jetty-launcher-14991-thread-3) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1584031 INFO  (jetty-launcher-14991-thread-3-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1584031 INFO  (jetty-launcher-14991-thread-3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584031 INFO  (jetty-launcher-14991-thread-3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584031 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1584123 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node1/solr.xml
+1584127 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+1584127 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node2/solr.xml
+1584130 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+1584131 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1584132 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node3/solr.xml
+1584134 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+1584138 INFO  (jetty-launcher-14991-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:35927/solr
+1584138 WARN  (jetty-launcher-14991-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584138 WARN  (jetty-launcher-14991-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584138 INFO  (jetty-launcher-14991-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1584139 INFO  (jetty-launcher-14991-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1584140 INFO  (jetty-launcher-14991-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1584140 INFO  (jetty-launcher-14991-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584140 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1584141 INFO  (jetty-launcher-14991-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584141 INFO  (jetty-launcher-14991-thread-2) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:35927/solr
+1584141 WARN  (jetty-launcher-14991-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584141 WARN  (jetty-launcher-14991-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584141 INFO  (jetty-launcher-14991-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1584142 INFO  (jetty-launcher-14991-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1584143 INFO  (jetty-launcher-14991-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1584143 INFO  (jetty-launcher-14991-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584143 INFO  (jetty-launcher-14991-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584144 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1584144 INFO  (jetty-launcher-14991-thread-3) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:35927/solr
+1584144 WARN  (jetty-launcher-14991-thread-3) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584144 WARN  (jetty-launcher-14991-thread-3) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584145 INFO  (jetty-launcher-14991-thread-3) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1584146 INFO  (jetty-launcher-14991-thread-3) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1584146 INFO  (jetty-launcher-14991-thread-3-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1584146 INFO  (jetty-launcher-14991-thread-3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584146 INFO  (jetty-launcher-14991-thread-3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584146 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1584242 INFO  (jetty-launcher-14991-thread-1) [n:127.0.0.1:45435_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1584243 INFO  (jetty-launcher-14991-thread-1) [n:127.0.0.1:45435_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1584243 INFO  (jetty-launcher-14991-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1584244 INFO  (jetty-launcher-14991-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584244 INFO  (jetty-launcher-14991-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584244 INFO  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1584245 INFO  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1584246 INFO  (jetty-launcher-14991-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1584246 INFO  (jetty-launcher-14991-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584246 INFO  (jetty-launcher-14991-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584248 INFO  (jetty-launcher-14991-thread-3) [n:127.0.0.1:33637_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1584248 INFO  (jetty-launcher-14991-thread-3) [n:127.0.0.1:33637_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1584249 INFO  (jetty-launcher-14991-thread-3-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1584250 INFO  (jetty-launcher-14991-thread-3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584250 INFO  (jetty-launcher-14991-thread-3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584257 WARN  (jetty-launcher-14991-thread-1) [n:127.0.0.1:45435_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1584257 WARN  (jetty-launcher-14991-thread-3) [n:127.0.0.1:33637_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1584257 WARN  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1584259 INFO  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1584259 INFO  (jetty-launcher-14991-thread-1) [n:127.0.0.1:45435_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1584259 INFO  (jetty-launcher-14991-thread-3) [n:127.0.0.1:33637_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1584263 INFO  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:41473_solr
+1584263 INFO  (jetty-launcher-14991-thread-1) [n:127.0.0.1:45435_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:45435_solr
+1584263 INFO  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.a.s.c.Overseer Overseer (id=72057946902429706-127.0.0.1:41473_solr-n_0000000000) starting
+1584263 INFO  (jetty-launcher-14991-thread-3) [n:127.0.0.1:33637_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:33637_solr
+1584264 INFO  (zkCallback-15041-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+1584264 INFO  (zkCallback-15035-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+1584264 INFO  (zkCallback-15038-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+1584266 WARN  (jetty-launcher-14991-thread-3) [n:127.0.0.1:33637_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1584266 INFO  (OverseerStateUpdate-72057946902429706-127.0.0.1:41473_solr-n_0000000000) [n:127.0.0.1:41473_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:41473_solr
+1584266 WARN  (jetty-launcher-14991-thread-1) [n:127.0.0.1:45435_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1584267 INFO  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.a.s.c.ZkController Publish node=127.0.0.1:41473_solr as DOWN
+1584268 INFO  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:41473_solr
+1584269 INFO  (zkCallback-15035-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (3)
+1584269 INFO  (zkCallback-15041-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (3)
+1584269 INFO  (zkCallback-15038-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (3)
+1584271 WARN  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1584276 INFO  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node2
+1584288 INFO  (jetty-launcher-14991-thread-3) [n:127.0.0.1:33637_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node3
+1584289 INFO  (jetty-launcher-14991-thread-1) [n:127.0.0.1:45435_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node1
+1584351 INFO  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@48dfab3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2ce0c33{STARTED}}
+1584351 INFO  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@60ef4404{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:٤١٤٧٣}
+1584351 INFO  (jetty-launcher-14991-thread-2) [n:127.0.0.1:41473_solr] o.e.j.s.Server Started oejs.Server@36a6e3a2{STARTING}[12.1.14,sto=٠] @328ms
+1584354 INFO  (jetty-launcher-14991-thread-1) [n:127.0.0.1:45435_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@3c34c05a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3c8a6f9a{STARTED}}
+1584354 INFO  (jetty-launcher-14991-thread-1) [n:127.0.0.1:45435_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@44cf87d0{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:٤٥٤٣٥}
+1584354 INFO  (jetty-launcher-14991-thread-1) [n:127.0.0.1:45435_solr] o.e.j.s.Server Started oejs.Server@3dc68a9a{STARTING}[12.1.14,sto=٠] @335ms
+1584354 INFO  (jetty-launcher-14991-thread-3) [n:127.0.0.1:33637_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@69d76911{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@25c0b4b3{STARTED}}
+1584354 INFO  (jetty-launcher-14991-thread-3) [n:127.0.0.1:33637_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@55067656{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:٣٣٦٣٧}
+1584354 INFO  (jetty-launcher-14991-thread-3) [n:127.0.0.1:33637_solr] o.e.j.s.Server Started oejs.Server@4ded14bf{STARTING}[12.1.14,sto=٠] @326ms
+1584356 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=3
+1584356 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:41473_solr
+1584356 WARN  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584356 WARN  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1584356 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1584357 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1584358 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1584358 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584358 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1584359 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (3)
+1584359 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:35927/solr ready
+1584359 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:45435_solr
+1584359 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:33637_solr
+1584373 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys
+1584377 INFO  (OverseerThreadFactory-15051-thread-1) [ c:collection t:null-20506] o.a.s.c.a.c.CreateCollectionCmd Create collection collection
+1584377 INFO  (OverseerThreadFactory-15051-thread-1) [ c:collection t:null-20506] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+1584380 INFO  (OverseerThreadFactory-15051-thread-1) [ c:collection t:null-20506] o.a.s.c.c.ZkStateReader /collections/collection/state.json is deleted, stop watching children
+1584380 INFO  (zkCallback-15038-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/collection/state.json zxid: -1] for collection [collection] has occurred - updating... (live nodes size: [3])
+1584384 INFO  (OverseerStateUpdate-72057946902429706-127.0.0.1:41473_solr-n_0000000000) [n:127.0.0.1:41473_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"collection_shard3_replica_n1",
+  "node_name":"127.0.0.1:33637_solr",
+  "base_url":"http://127.0.0.1:33637/solr",
+  "collection":"collection",
+  "shard":"shard3",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+1584385 INFO  (OverseerStateUpdate-72057946902429706-127.0.0.1:41473_solr-n_0000000000) [n:127.0.0.1:41473_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"collection_shard2_replica_n2",
+  "node_name":"127.0.0.1:45435_solr",
+  "base_url":"http://127.0.0.1:45435/solr",
+  "collection":"collection",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+1584387 INFO  (OverseerStateUpdate-72057946902429706-127.0.0.1:41473_solr-n_0000000000) [n:127.0.0.1:41473_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"collection_shard1_replica_n4",
+  "node_name":"127.0.0.1:41473_solr",
+  "base_url":"http://127.0.0.1:41473/solr",
+  "collection":"collection",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+1584488 INFO  (zkCallback-15038-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection/state.json zxid: -1] for collection [collection] has occurred - updating... (live nodes size: [3])
+1584490 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr x:collection_shard3_replica_n1 t:null-20506] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@3f34c4f2"
+1584491 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr x:collection_shard1_replica_n4 t:null-20506] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@4ea37395"
+1584491 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr x:collection_shard2_replica_n2 t:null-20506] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@43b2e5a7"
+1584514 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+1584514 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.CoreContainer Creating SolrCore 'collection_shard3_replica_n1' using configuration from configset cloud-minimal
+1584515 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node3/collection_shard3_replica_n1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node3/collection_shard3_replica_n1/data/]
+1584516 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+1584516 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.CoreContainer Creating SolrCore 'collection_shard1_replica_n4' using configuration from configset cloud-minimal
+1584516 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node2/collection_shard1_replica_n4], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node2/collection_shard1_replica_n4/data/]
+1584517 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+1584517 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.CoreContainer Creating SolrCore 'collection_shard2_replica_n2' using configuration from configset cloud-minimal
+1584517 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node1/collection_shard2_replica_n2], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestShardsInfoResponse_9C9BD6666393E856-001/tempDir-001/node1/collection_shard2_replica_n2/data/]
+1584550 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1584550 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1584550 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1584552 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1584552 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1584552 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1584554 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1584554 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1584554 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1584570 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/cloud-minimal
+1584570 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/cloud-minimal
+1584570 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1584571 INFO  (searcherExecutor-15069-thread-1-processing-127.0.0.1:33637_solr collection_shard3_replica_n1 null-20506 collection shard3 core_node3) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1584571 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/cloud-minimal
+1584571 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/cloud-minimal
+1584572 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1584572 INFO  (searcherExecutor-15072-thread-1-processing-127.0.0.1:41473_solr collection_shard1_replica_n4 null-20506 collection shard1 core_node6) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1584572 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/cloud-minimal
+1584573 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/cloud-minimal
+1584573 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1584573 INFO  (searcherExecutor-15074-thread-1-processing-127.0.0.1:45435_solr collection_shard2_replica_n2 null-20506 collection shard2 core_node5) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1584574 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection/terms/shard3 to Terms{values={core_node3=0}, version=0} for registerTerm
+1584574 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection/leaders/shard3
+1584574 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection/terms/shard1 to Terms{values={core_node6=0}, version=0} for registerTerm
+1584574 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection/leaders/shard1
+1584576 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection/terms/shard2 to Terms{values={core_node5=0}, version=0} for registerTerm
+1584576 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/collection/leaders/shard2
+1584580 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+1584580 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+1584580 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:45435/solr/collection_shard2_replica_n2/
+1584580 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+1584580 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+1584580 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:33637/solr/collection_shard3_replica_n1/
+1584580 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+1584580 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+1584580 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41473/solr/collection_shard1_replica_n4/
+1584581 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+1584581 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+1584581 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+1584581 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.SyncStrategy http://127.0.0.1:41473/solr/collection_shard1_replica_n4/ has no replicas
+1584581 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection/leaders/shard1/leader after winning as /collections/collection/leader_elect/shard1/election/72057946902429706-core_node6-n_0000000000
+1584581 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.SyncStrategy http://127.0.0.1:45435/solr/collection_shard2_replica_n2/ has no replicas
+1584581 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection/leaders/shard2/leader after winning as /collections/collection/leader_elect/shard2/election/72057946902429705-core_node5-n_0000000000
+1584581 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.SyncStrategy http://127.0.0.1:33637/solr/collection_shard3_replica_n1/ has no replicas
+1584581 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/collection/leaders/shard3/leader after winning as /collections/collection/leader_elect/shard3/election/72057946902429707-core_node3-n_0000000000
+1584685 INFO  (zkCallback-15041-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection/state.json zxid: -1] for collection [collection] has occurred - updating... (live nodes size: [3])
+1584685 INFO  (zkCallback-15035-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection/state.json zxid: -1] for collection [collection] has occurred - updating... (live nodes size: [3])
+1584685 INFO  (zkCallback-15038-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection/state.json zxid: -1] for collection [collection] has occurred - updating... (live nodes size: [3])
+1584685 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:33637/solr/collection_shard3_replica_n1/ shard3
+1584686 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:45435/solr/collection_shard2_replica_n2/ shard2
+1584686 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41473/solr/collection_shard1_replica_n4/ shard1
+1584686 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20506] o.a.s.c.ZkController I am the leader, no recovery necessary
+1584687 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20506] o.a.s.c.ZkController I am the leader, no recovery necessary
+1584687 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20506] o.a.s.c.ZkController I am the leader, no recovery necessary
+1584703 INFO  (qtp2018896884-24495-null-20506) [n:127.0.0.1:33637_solr t:null-20506] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=cloud-minimal&newCollection=true&name=collection_shard3_replica_n1&action=CREATE&numShards=3&collection=collection&shard=shard3&wt=javabin&replicaType=NRT} status=0 QTime=213
+1584704 INFO  (qtp1540139937-24482-null-20506) [n:127.0.0.1:41473_solr t:null-20506] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node6&collection.configName=cloud-minimal&newCollection=true&name=collection_shard1_replica_n4&action=CREATE&numShards=3&collection=collection&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=214
+1584705 INFO  (qtp1980384182-24472-null-20506) [n:127.0.0.1:45435_solr t:null-20506] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node5&collection.configName=cloud-minimal&newCollection=true&name=collection_shard2_replica_n2&action=CREATE&numShards=3&collection=collection&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=213
+1584706 INFO  (qtp1980384182-24469-null-20505) [n:127.0.0.1:45435_solr c:collection t:null-20505] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+1584790 INFO  (zkCallback-15041-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection/state.json zxid: -1] for collection [collection] has occurred - updating... (live nodes size: [3])
+1584790 INFO  (zkCallback-15038-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection/state.json zxid: -1] for collection [collection] has occurred - updating... (live nodes size: [3])
+1584790 INFO  (zkCallback-15035-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection/state.json zxid: -1] for collection [collection] has occurred - updating... (live nodes size: [3])
+1584790 INFO  (qtp1980384182-24469-null-20505) [n:127.0.0.1:45435_solr c:collection t:null-20505] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=cloud-minimal&name=collection&nrtReplicas=1&action=CREATE&numShards=3&wt=javabin} status=0 QTime=416
+1584803 INFO  (qtp2018896884-24498-null-20509) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20509] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection/terms/shard3 to Terms{values={core_node3=1}, version=1} for ensureHighestTermsAreNotZero
+1584803 INFO  (qtp2018896884-24498-null-20509) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20509] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=collection:3&wt=javabin}{add=[5 (1884972818688376832), 17 (1884972818695716864), 18 (1884972818695716865), 19 (1884972818695716866), 21 (1884972818695716867), 23 (1884972818695716868), 25 (1884972818695716869), 29 (1884972818695716870), 30 (1884972818695716871), 33 (1884972818695716872), ... (28 adds)]} 0 10
+1584803 INFO  (qtp1540139937-24485-null-20508) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20508] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection/terms/shard1 to Terms{values={core_node6=1}, version=1} for ensureHighestTermsAreNotZero
+1584804 INFO  (qtp1540139937-24485-null-20508) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20508] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=collection:3&wt=javabin}{add=[0 (1884972818688376832), 1 (1884972818694668288), 8 (1884972818695716864), 10 (1884972818695716865), 11 (1884972818695716866), 13 (1884972818695716867), 14 (1884972818695716868), 16 (1884972818695716869), 24 (1884972818695716870), 27 (1884972818695716871), ... (38 adds)]} 0 10
+1584804 INFO  (qtp1980384182-24467-null-20507) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20507] o.a.s.c.ZkShardTerms Successful update of terms at /collections/collection/terms/shard2 to Terms{values={core_node5=1}, version=1} for ensureHighestTermsAreNotZero
+1584804 INFO  (qtp1980384182-24467-null-20507) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20507] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=collection:3&wt=javabin}{add=[2 (1884972818687328256), 3 (1884972818695716864), 4 (1884972818695716865), 6 (1884972818695716866), 7 (1884972818696765440), 9 (1884972818696765441), 12 (1884972818696765442), 15 (1884972818696765443), 20 (1884972818696765444), 22 (1884972818696765445), ... (34 adds)]} 0 11
+1584807 INFO  (searcherExecutor-15069-thread-1-processing-127.0.0.1:33637_solr collection_shard3_replica_n1 null-20510 collection shard3 core_node3) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20510] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1584808 INFO  (searcherExecutor-15074-thread-1-processing-127.0.0.1:45435_solr collection_shard2_replica_n2 null-20510 collection shard2 core_node5) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20510] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1584808 INFO  (searcherExecutor-15072-thread-1-processing-127.0.0.1:41473_solr collection_shard1_replica_n4 null-20510 collection shard1 core_node6) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20510] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1584812 INFO  (qtp1540139937-24482-null-20510) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4 t:null-20510] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:33637/solr/collection_shard3_replica_n1/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 5
+1584813 INFO  (qtp1980384182-24471-null-20510) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20510] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:33637/solr/collection_shard3_replica_n1/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 7
+1584814 INFO  (qtp2018896884-24493-null-20510) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1 t:null-20510] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=collection:3&commit=true&wt=javabin}{commit=} 0 9
+1584814 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Stopped oejs.Server@36a6e3a2{STOPPING}[12.1.14,sto=٠]
+1584815 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@60ef4404{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:٠}
+1584815 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=782369510
+1584815 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [n:127.0.0.1:41473_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:41473_solr
+1584815 INFO  (zkCallback-15041-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (2)
+1584816 INFO  (zkCallback-15038-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (2)
+1584816 INFO  (zkCallback-15035-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (2)
+1584816 INFO  (zkCallback-15064-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (2)
+1584816 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [n:127.0.0.1:41473_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1584816 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [n:127.0.0.1:41473_solr] o.a.s.c.ZkController Publish node=127.0.0.1:41473_solr as DOWN
+1584818 INFO  (coreCloseExecutor-15092-thread-1-processing-127.0.0.1:41473_solr) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@445b18e5 collection_shard1_replica_n4
+1584818 INFO  (coreCloseExecutor-15092-thread-1-processing-127.0.0.1:41473_solr) [n:127.0.0.1:41473_solr c:collection s:shard1 r:core_node6 x:collection_shard1_replica_n4] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+1584820 INFO  (closeThreadPool-15093-thread-1-processing-127.0.0.1:41473_solr) [n:127.0.0.1:41473_solr] o.a.s.c.Overseer Overseer (id=72057946902429706-127.0.0.1:41473_solr-n_0000000000) closing
+1584820 INFO  (OverseerStateUpdate-72057946902429706-127.0.0.1:41473_solr-n_0000000000) [n:127.0.0.1:41473_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:41473_solr
+1584821 INFO  (closeThreadPool-15093-thread-2-processing-127.0.0.1:41473_solr) [n:127.0.0.1:41473_solr] o.a.s.c.Overseer Overseer (id=72057946902429706-127.0.0.1:41473_solr-n_0000000000) closing
+1584821 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1584821 INFO  (zkCallback-15035-thread-2) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:45435_solr
+1584822 INFO  (zkCallback-15035-thread-2) [n:127.0.0.1:45435_solr] o.a.s.c.Overseer Overseer (id=72057946902429705-127.0.0.1:45435_solr-n_0000000001) starting
+1584823 INFO  (OverseerStateUpdate-72057946902429705-127.0.0.1:45435_solr-n_0000000001) [n:127.0.0.1:45435_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:45435_solr
+1584827 INFO  (zkCallback-15035-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection/state.json zxid: -1] for collection [collection] has occurred - updating... (live nodes size: [2])
+1584827 INFO  (zkCallback-15041-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection/state.json zxid: -1] for collection [collection] has occurred - updating... (live nodes size: [2])
+1584922 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [n:127.0.0.1:41473_solr] o.a.s.c.Overseer Overseer (id=72057946902429706-127.0.0.1:41473_solr-n_0000000000) closing
+1584922 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [n:127.0.0.1:41473_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@48dfab3{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@2ce0c33{STOPPED}}
+1584922 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster Cannot wait for Jetty with null node name
+1584923 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [] o.e.j.s.Server Stopped oejs.Server@4ded14bf{STOPPING}[12.1.14,sto=٠]
+1584923 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@55067656{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:٠}
+1584923 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1940458137
+1584923 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [n:127.0.0.1:33637_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:33637_solr
+1584924 INFO  (zkCallback-15035-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1584924 INFO  (zkCallback-15041-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1584924 INFO  (zkCallback-15064-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1584924 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [n:127.0.0.1:33637_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1584924 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [n:127.0.0.1:33637_solr] o.a.s.c.ZkController Publish node=127.0.0.1:33637_solr as DOWN
+1584926 INFO  (coreCloseExecutor-15098-thread-1-processing-127.0.0.1:33637_solr) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@417466b1 collection_shard3_replica_n1
+1584926 INFO  (coreCloseExecutor-15098-thread-1-processing-127.0.0.1:33637_solr) [n:127.0.0.1:33637_solr c:collection s:shard3 r:core_node3 x:collection_shard3_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+1584928 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1585026 INFO  (zkCallback-15035-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/collection/state.json zxid: -1] for collection [collection] has occurred - updating... (live nodes size: [1])
+1585029 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [n:127.0.0.1:33637_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@69d76911{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@25c0b4b3{STOPPED}}
+1585030 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [] o.a.s.c.MiniSolrCloudCluster Cannot wait for Jetty with null node name
+1585032 INFO  (qtp1980384182-24471-null-20511) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20511] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection:3&shards.purpose=16388&fl=id&fl=score&start=0&fsv=true&shards.info=true&rows=1&q=*:*&shards.tolerant=true&omitHeader=false&NOW=1797650164543&isShard=true&wt=javabin} hits=34 status=0 QTime=0
+1585034 INFO  (qtp1980384182-24472-null-20511) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20511] o.a.s.c.S.Request path=/select params={distrib=false&df=text&_stateVer_=collection:3&shards.purpose=64&shards.info=true&rows=1&q=*:*&shards.tolerant=true&omitHeader=false&NOW=1797650164543&isShard=true&ids=2&wt=javabin} status=0 QTime=0
+1585034 INFO  (qtp1980384182-24467-null-20511) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2 t:null-20511] o.a.s.c.S.Request path=/select params={q=*:*&_stateVer_=collection:3&shards.tolerant=true&shards.info=true&rows=1&wt=javabin} hits=34 status=0 QTime=3
+1585041 INFO  (TEST-TestShardsInfoResponse.searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending searchingWithShardsInfoMustNotReturnEmptyOrDuplicateKeys
+1585041 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1585143 INFO  (jetty-closer-15100-thread-1) [] o.e.j.s.Server Stopped oejs.Server@3dc68a9a{STOPPING}[12.1.14,sto=٠]
+1585143 INFO  (jetty-closer-15100-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@44cf87d0{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:٠}
+1585143 INFO  (jetty-closer-15100-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=135076532
+1585143 INFO  (jetty-closer-15100-thread-1) [n:127.0.0.1:45435_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:45435_solr
+1585144 INFO  (zkCallback-15035-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1585144 INFO  (jetty-closer-15100-thread-1) [n:127.0.0.1:45435_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1585144 INFO  (jetty-closer-15100-thread-1) [n:127.0.0.1:45435_solr] o.a.s.c.ZkController Publish node=127.0.0.1:45435_solr as DOWN
+1585146 INFO  (coreCloseExecutor-15103-thread-1-processing-127.0.0.1:45435_solr) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3d8eb2d3 collection_shard2_replica_n2
+1585146 INFO  (coreCloseExecutor-15103-thread-1-processing-127.0.0.1:45435_solr) [n:127.0.0.1:45435_solr c:collection s:shard2 r:core_node5 x:collection_shard2_replica_n2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+1585148 INFO  (closeThreadPool-15104-thread-1-processing-127.0.0.1:45435_solr) [n:127.0.0.1:45435_solr] o.a.s.c.Overseer Overseer (id=72057946902429705-127.0.0.1:45435_solr-n_0000000001) closing
+1585148 INFO  (OverseerStateUpdate-72057946902429705-127.0.0.1:45435_solr-n_0000000001) [n:127.0.0.1:45435_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:45435_solr
+1585148 INFO  (closeThreadPool-15104-thread-2-processing-127.0.0.1:45435_solr) [n:127.0.0.1:45435_solr] o.a.s.c.Overseer Overseer (id=72057946902429705-127.0.0.1:45435_solr-n_0000000001) closing
+1585148 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1585249 INFO  (jetty-closer-15100-thread-1) [n:127.0.0.1:45435_solr] o.a.s.c.Overseer Overseer (id=72057946902429705-127.0.0.1:45435_solr-n_0000000001) closing
+1585250 INFO  (jetty-closer-15100-thread-1) [n:127.0.0.1:45435_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@3c34c05a{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@3c8a6f9a{STOPPED}}
+1585250 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1585250 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1585351 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1585451 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	4	/solr/aliases.json
+	4	/solr/clusterprops.json
+	3	/solr/collections/collection/terms/shard3
+	3	/solr/collections/collection/terms/shard1
+	3	/solr/packages.json
+	3	/solr/collections/collection/terms/shard2
+	3	/solr/configs/cloud-minimal
+	3	/solr/security.json
+	3	/solr/collections/collection/collectionprops.json
+
+Maximum concurrent data watches above limit:
+
+	26	/zookeeper/config
+	18	/solr/collections/collection/state.json
+
+Maximum concurrent children watches above limit:
+
+	21	/solr/overseer/queue
+	18	/solr/live_nodes
+	8	/solr/collections
+	7	/solr/collections/collection/state.json
+	6	/solr/overseer/collection-queue-work
+
+1585491 INFO  (SUITE-TestShardsInfoResponse-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7805 after muting 0 log messages
+]]></system-err>
+</testsuite>

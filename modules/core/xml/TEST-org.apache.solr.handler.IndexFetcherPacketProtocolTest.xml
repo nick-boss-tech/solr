@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.IndexFetcherPacketProtocolTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:21:09.957Z" hostname="localhost" time="2.199">
+  <properties/>
+  <testcase name="testJustOverOnePacketSize" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.034"/>
+  <testcase name="testExactlyOnePacketSize" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.006"/>
+  <testcase name="testJustUnderOnePacketSize" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.006"/>
+  <testcase name="testArbitrarySize" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.018"/>
+  <testcase name="testLargeFileTriggersBufferBehavior" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.016"/>
+  <testcase name="testChecksumMismatchReturnsError" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.004"/>
+  <testcase name="testSmallFile100Bytes" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.004"/>
+  <testcase name="testMultipleExactPacketSizeFiles" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.057"/>
+  <testcase name="testOneAndHalfPacketSizes" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.008"/>
+  <testcase name="testExactlyThreePacketSizes" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.011"/>
+  <testcase name="testJustUnderTwoPacketSizes" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.008"/>
+  <testcase name="testSmallFile100KB" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.004"/>
+  <testcase name="testExactly63PacketSizes" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.678"/>
+  <testcase name="testSingleByte" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.004"/>
+  <testcase name="testExactlyTwoPacketSizes" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.014"/>
+  <testcase name="testHalfPacketSize" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.005"/>
+  <testcase name="testEmptyFile" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.005"/>
+  <testcase name="testJustOverTwoPacketSizes" classname="org.apache.solr.handler.IndexFetcherPacketProtocolTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[1877044 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1877044 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+1877054 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.IndexFetcherPacketProtocolTest_9C9BD6666393E856-001/data-dir-173-001
+1877054 WARN  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=1 numCloses=1
+1877054 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-223 for ERROR logs matching regex: ignore_exception
+1877058 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=false
+1877061 WARN  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+1877061 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (true) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+1877061 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+1877069 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1877086 WARN  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1877126 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1877160 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1877160 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1877812 WARN  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1877825 INFO  (coreLoadExecutor-23106-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+1877858 WARN  (coreLoadExecutor-23106-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+1877899 INFO  (coreLoadExecutor-23106-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+1877931 INFO  (coreLoadExecutor-23106-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+1877931 INFO  (coreLoadExecutor-23106-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.IndexFetcherPacketProtocolTest_9C9BD6666393E856-001/data-dir-173-001/]
+1877932 INFO  (coreLoadExecutor-23106-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=17, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.1282019787506462]
+1877968 INFO  (coreLoadExecutor-23106-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+1877968 INFO  (coreLoadExecutor-23106-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+1877968 INFO  (coreLoadExecutor-23106-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+1877980 INFO  (coreLoadExecutor-23106-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=34, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.49204180715086643]
+1878295 INFO  (coreLoadExecutor-23106-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+1878295 INFO  (searcherExecutor-23108-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+1878299 INFO  (searcherExecutor-23108-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+1878299 INFO  (searcherExecutor-23108-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+1878299 INFO  (searcherExecutor-23108-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+1878299 INFO  (searcherExecutor-23108-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+1878303 INFO  (searcherExecutor-23108-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+1878307 INFO  (searcherExecutor-23108-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+1878311 INFO  (searcherExecutor-23108-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+1878315 INFO  (searcherExecutor-23108-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+1878319 INFO  (searcherExecutor-23108-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+1878319 INFO  (searcherExecutor-23108-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+1878336 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+1878340 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustOverOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testJustOverOnePacketSize
+1878340 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustOverOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-over-1mb.bin (1048577 bytes)
+1878370 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustOverOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-over-1mb.bin (1048577 bytes)
+1878370 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustOverOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testJustOverOnePacketSize
+1878373 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testExactlyOnePacketSize
+1878373 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-1mb.bin (1048576 bytes)
+1878377 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-1mb.bin (1048576 bytes)
+1878377 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testExactlyOnePacketSize
+1878380 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustUnderOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testJustUnderOnePacketSize
+1878380 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustUnderOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-under-1mb.bin (1048575 bytes)
+1878383 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustUnderOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-under-1mb.bin (1048575 bytes)
+1878383 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustUnderOnePacketSize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testJustUnderOnePacketSize
+1878386 INFO  (TEST-IndexFetcherPacketProtocolTest.testArbitrarySize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testArbitrarySize
+1878386 INFO  (TEST-IndexFetcherPacketProtocolTest.testArbitrarySize-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-arbitrary.bin (1548576 bytes)
+1878401 INFO  (TEST-IndexFetcherPacketProtocolTest.testArbitrarySize-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-arbitrary.bin (1548576 bytes)
+1878401 INFO  (TEST-IndexFetcherPacketProtocolTest.testArbitrarySize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testArbitrarySize
+1878405 INFO  (TEST-IndexFetcherPacketProtocolTest.testLargeFileTriggersBufferBehavior-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testLargeFileTriggersBufferBehavior
+1878405 INFO  (TEST-IndexFetcherPacketProtocolTest.testLargeFileTriggersBufferBehavior-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-large-5mb.bin (5255225 bytes)
+1878417 INFO  (TEST-IndexFetcherPacketProtocolTest.testLargeFileTriggersBufferBehavior-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-large-5mb.bin (5255225 bytes)
+1878417 INFO  (TEST-IndexFetcherPacketProtocolTest.testLargeFileTriggersBufferBehavior-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testLargeFileTriggersBufferBehavior
+1878421 INFO  (TEST-IndexFetcherPacketProtocolTest.testChecksumMismatchReturnsError-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testChecksumMismatchReturnsError
+1878421 ERROR (TEST-IndexFetcherPacketProtocolTest.testChecksumMismatchReturnsError-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcher Checksum not matched between client and server for file: test-checksum-mismatch.bin
+1878421 INFO  (TEST-IndexFetcherPacketProtocolTest.testChecksumMismatchReturnsError-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testChecksumMismatchReturnsError
+1878424 INFO  (TEST-IndexFetcherPacketProtocolTest.testSmallFile100Bytes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSmallFile100Bytes
+1878424 INFO  (TEST-IndexFetcherPacketProtocolTest.testSmallFile100Bytes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-100bytes.bin (100 bytes)
+1878425 INFO  (TEST-IndexFetcherPacketProtocolTest.testSmallFile100Bytes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-100bytes.bin (100 bytes)
+1878425 INFO  (TEST-IndexFetcherPacketProtocolTest.testSmallFile100Bytes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSmallFile100Bytes
+1878428 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultipleExactPacketSizeFiles
+1878428 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-1mb-successive.bin (1048576 bytes)
+1878431 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-1mb-successive.bin (1048576 bytes)
+1878431 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-2mb-successive.bin (2097152 bytes)
+1878436 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-2mb-successive.bin (2097152 bytes)
+1878436 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-3mb-successive.bin (3145728 bytes)
+1878456 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-3mb-successive.bin (3145728 bytes)
+1878456 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-4mb-successive.bin (4194304 bytes)
+1878465 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-4mb-successive.bin (4194304 bytes)
+1878465 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-5mb-successive.bin (5242880 bytes)
+1878482 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-5mb-successive.bin (5242880 bytes)
+1878482 INFO  (TEST-IndexFetcherPacketProtocolTest.testMultipleExactPacketSizeFiles-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultipleExactPacketSizeFiles
+1878486 INFO  (TEST-IndexFetcherPacketProtocolTest.testOneAndHalfPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testOneAndHalfPacketSizes
+1878486 INFO  (TEST-IndexFetcherPacketProtocolTest.testOneAndHalfPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-1.5mb.bin (1572864 bytes)
+1878490 INFO  (TEST-IndexFetcherPacketProtocolTest.testOneAndHalfPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-1.5mb.bin (1572864 bytes)
+1878490 INFO  (TEST-IndexFetcherPacketProtocolTest.testOneAndHalfPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testOneAndHalfPacketSizes
+1878493 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyThreePacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testExactlyThreePacketSizes
+1878493 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyThreePacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-3mb.bin (3145728 bytes)
+1878501 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyThreePacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-3mb.bin (3145728 bytes)
+1878501 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyThreePacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testExactlyThreePacketSizes
+1878504 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustUnderTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testJustUnderTwoPacketSizes
+1878504 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustUnderTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-under-2mb.bin (2097151 bytes)
+1878509 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustUnderTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-under-2mb.bin (2097151 bytes)
+1878509 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustUnderTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testJustUnderTwoPacketSizes
+1878513 INFO  (TEST-IndexFetcherPacketProtocolTest.testSmallFile100KB-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSmallFile100KB
+1878513 INFO  (TEST-IndexFetcherPacketProtocolTest.testSmallFile100KB-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-100kb.bin (102400 bytes)
+1878513 INFO  (TEST-IndexFetcherPacketProtocolTest.testSmallFile100KB-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-100kb.bin (102400 bytes)
+1878513 INFO  (TEST-IndexFetcherPacketProtocolTest.testSmallFile100KB-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSmallFile100KB
+1878517 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactly63PacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testExactly63PacketSizes
+1878517 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactly63PacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-63mb.bin (66060288 bytes)
+1879191 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactly63PacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-63mb.bin (66060288 bytes)
+1879191 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactly63PacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testExactly63PacketSizes
+1879195 INFO  (TEST-IndexFetcherPacketProtocolTest.testSingleByte-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testSingleByte
+1879195 INFO  (TEST-IndexFetcherPacketProtocolTest.testSingleByte-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-1byte.bin (1 bytes)
+1879196 INFO  (TEST-IndexFetcherPacketProtocolTest.testSingleByte-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-1byte.bin (1 bytes)
+1879196 INFO  (TEST-IndexFetcherPacketProtocolTest.testSingleByte-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testSingleByte
+1879199 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testExactlyTwoPacketSizes
+1879199 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-2mb.bin (2097152 bytes)
+1879209 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-2mb.bin (2097152 bytes)
+1879209 INFO  (TEST-IndexFetcherPacketProtocolTest.testExactlyTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testExactlyTwoPacketSizes
+1879213 INFO  (TEST-IndexFetcherPacketProtocolTest.testHalfPacketSize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testHalfPacketSize
+1879213 INFO  (TEST-IndexFetcherPacketProtocolTest.testHalfPacketSize-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-512kb.bin (524288 bytes)
+1879214 INFO  (TEST-IndexFetcherPacketProtocolTest.testHalfPacketSize-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-512kb.bin (524288 bytes)
+1879215 INFO  (TEST-IndexFetcherPacketProtocolTest.testHalfPacketSize-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testHalfPacketSize
+1879218 INFO  (TEST-IndexFetcherPacketProtocolTest.testEmptyFile-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testEmptyFile
+1879218 INFO  (TEST-IndexFetcherPacketProtocolTest.testEmptyFile-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-empty.bin (0 bytes)
+1879218 WARN  (TEST-IndexFetcherPacketProtocolTest.testEmptyFile-seed#[9C9BD6666393E856]) [] o.a.s.h.a.a.ReplicationAPIBase Exception while writing response for params fileName=test-empty.bin cfileName=null tlogFileName=null offset=null len=null compression=false generation=null checksum=true
+java.nio.file.NoSuchFileException: test-empty.bin
+	at org.apache.lucene.store.ByteBuffersDirectory.openInput(ByteBuffersDirectory.java:209)
+	at org.apache.lucene.store.FilterDirectory.openInput(FilterDirectory.java:101)
+	at org.apache.solr.handler.admin.api.ReplicationAPIBase$DirectoryFileStream.write(ReplicationAPIBase.java:447)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.apache.solr.handler.IndexFetcherPacketProtocolTest.serializeFileToPacketStream(IndexFetcherPacketProtocolTest.java:285)
+	at org.apache.solr.handler.IndexFetcherPacketProtocolTest.assertFetchPacketsSuccess(IndexFetcherPacketProtocolTest.java:204)
+	at org.apache.solr.handler.IndexFetcherPacketProtocolTest.testEmptyFile(IndexFetcherPacketProtocolTest.java:109)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1879219 WARN  (TEST-IndexFetcherPacketProtocolTest.testEmptyFile-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcher No content received for file: test-empty.bin
+1879219 INFO  (TEST-IndexFetcherPacketProtocolTest.testEmptyFile-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-empty.bin (0 bytes)
+1879219 INFO  (TEST-IndexFetcherPacketProtocolTest.testEmptyFile-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testEmptyFile
+1879222 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustOverTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testJustOverTwoPacketSizes
+1879222 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustOverTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Testing file transfer: test-over-2mb.bin (2097153 bytes)
+1879227 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustOverTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.h.IndexFetcherPacketProtocolTest Successfully verified transfer of test-over-2mb.bin (2097153 bytes)
+1879227 INFO  (TEST-IndexFetcherPacketProtocolTest.testJustOverTwoPacketSizes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testJustOverTwoPacketSizes
+1879228 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+1879228 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=898371288
+1879229 INFO  (coreCloseExecutor-23114-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@a5aba5b collection1
+1879229 INFO  (coreCloseExecutor-23114-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+de des. 19, 2026 5:21:12 A. M. io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+1879232 INFO  (SUITE-IndexFetcherPacketProtocolTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-223 after muting 0 log messages
+]]></system-err>
+</testsuite>

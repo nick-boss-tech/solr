@@ -1,0 +1,1534 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.ZkControllerTest" tests="13" skipped="2" failures="0" errors="0" timestamp="2026-12-19T03:12:10.258Z" hostname="localhost" time="27.237">
+  <properties/>
+  <testcase name="testTouchConfDir" classname="org.apache.solr.cloud.ZkControllerTest" time="1.229"/>
+  <testcase name="testLiveNodeDataStored" classname="org.apache.solr.cloud.ZkControllerTest" time="1.658"/>
+  <testcase name="testGetHostName" classname="org.apache.solr.cloud.ZkControllerTest" time="2.096"/>
+  <testcase name="testVersionCompatibilityFailsStartup" classname="org.apache.solr.cloud.ZkControllerTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="testOverseerEnabledClusterPropertyRespected" classname="org.apache.solr.cloud.ZkControllerTest" time="0.736"/>
+  <testcase name="testCheckNoOldClusterstate" classname="org.apache.solr.cloud.ZkControllerTest" time="1.909"/>
+  <testcase name="testMinorVersionCompatibilityFailsStartup" classname="org.apache.solr.cloud.ZkControllerTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="testStartupFailsIfLeftoverEphemeralNodeNeverDisappears" classname="org.apache.solr.cloud.ZkControllerTest" time="7.487"/>
+  <testcase name="testReconnectRecoveryRequiresSessionExpiration" classname="org.apache.solr.cloud.ZkControllerTest" time="5.637"/>
+  <testcase name="testStartupWaitsForLeftoverEphemeralNodesToDisappear" classname="org.apache.solr.cloud.ZkControllerTest" time="3.116"/>
+  <testcase name="testOverseerEnabledClusterPropertyTrue" classname="org.apache.solr.cloud.ZkControllerTest" time="1.324"/>
+  <testcase name="testNodeNameUrlConversion" classname="org.apache.solr.cloud.ZkControllerTest" time="0.469"/>
+  <testcase name="testPublishAndWaitForDownStates" classname="org.apache.solr.cloud.ZkControllerTest" time="1.543"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[1337346 INFO  (SUITE-ZkControllerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+1337346 INFO  (SUITE-ZkControllerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+1337356 INFO  (SUITE-ZkControllerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkControllerTest_9C9BD6666393E856-001/data-dir-107-001
+1337356 WARN  (SUITE-ZkControllerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=2 numCloses=2
+1337356 INFO  (SUITE-ZkControllerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-156 for ERROR logs matching regex: ignore_exception
+1337357 INFO  (SUITE-ZkControllerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+1337360 WARN  (SUITE-ZkControllerTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+1337360 INFO  (SUITE-ZkControllerTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.SolrTestCaseJ4.SuppressSSL(bugUrl="None")
+1337364 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testTouchConfDir
+1337368 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1337368 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1337368 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1337376 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1337468 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.s.c.ZkTestServer start zk server on port: 34775
+1337469 WARN  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1337469 WARN  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1337469 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1337470 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1337476 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1337477 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1337477 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1337477 WARN  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1337477 WARN  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1337478 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1337478 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1337479 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1337479 WARN  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1337479 WARN  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1337479 WARN  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1337479 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1337479 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1337479 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1337480 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1337481 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1337481 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1337481 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1337488 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+1337488 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1337947 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1337948 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1337948 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1337949 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1337949 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1337962 WARN  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1337964 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1337967 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8983_solr
+1337968 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931631230979-127.0.0.1:8983_solr-n_0000000000) starting
+1338148 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8983_solr
+1338148 INFO  (OverseerStateUpdate-72057931631230979-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8983_solr
+1338149 INFO  (OverseerStateUpdate-72057931631230979-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1338159 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1338159 INFO  (zkCallback-16172-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1338160 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1338160 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1338161 INFO  (closeThreadPool-16180-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931631230979-127.0.0.1:8983_solr-n_0000000000) closing
+1338161 INFO  (OverseerStateUpdate-72057931631230979-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8983_solr
+1338161 INFO  (closeThreadPool-16180-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931631230979-127.0.0.1:8983_solr-n_0000000000) closing
+1338161 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1338262 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931631230979-127.0.0.1:8983_solr-n_0000000000) closing
+1338263 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1283784087
+1338264 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1338364 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1338365 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1338465 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1338566 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	8	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	3	/solr/live_nodes
+	2	/solr/overseer/queue
+
+1338589 INFO  (TEST-ZkControllerTest.testTouchConfDir-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Ending testTouchConfDir
+1338594 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Starting testLiveNodeDataStored
+1338598 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1338599 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1338599 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1338607 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1338699 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer start zk server on port: 42519
+1338699 WARN  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1338699 WARN  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1338700 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1338701 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1338706 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1338706 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1338706 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1338707 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1338707 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1338707 WARN  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1338707 WARN  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1338708 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1338708 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1338709 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1338709 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1338709 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1338710 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1338710 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1338713 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1339889 DEBUG (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Added new OnReconnect listener org.apache.solr.cloud.ZkController$$Lambda/0x0000001001a4aed8@198e1289
+1339889 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1339890 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1339891 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1339891 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1339891 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1339892 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1339892 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1339904 WARN  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1339905 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/clusterprops.json
+1339905 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1339905 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/collections
+1339906 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/aliases.json
+1339906 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/security.json
+1339907 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1339910 DEBUG (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.LeaderElector Joined leadership election with path: /overseer_elect/election/72057931711905794-127.0.0.1:8983_solr-n_0000000000
+1339910 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8983_solr
+1339911 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931711905794-127.0.0.1:8983_solr-n_0000000000) starting
+1339913 DEBUG (OverseerCollectionConfigSetProcessor-72057931711905794-127.0.0.1:8983_solr-n_0000000000) [] o.a.s.c.OverseerTaskProcessor Process current queue of overseer operations
+1339914 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8983_solr
+1339914 INFO  (OverseerStateUpdate-72057931711905794-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8983_solr
+1339915 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1339915 DEBUG (OverseerCollectionConfigSetProcessor-72057931711905794-127.0.0.1:8983_solr-n_0000000000) [] o.a.s.c.OverseerTaskProcessor Cleaning up running tasks. #Running tasks: 0
+1339915 DEBUG (OverseerCollectionConfigSetProcessor-72057931711905794-127.0.0.1:8983_solr-n_0000000000) [] o.a.s.c.OverseerTaskProcessor RunningTasks: []
+1339915 DEBUG (OverseerCollectionConfigSetProcessor-72057931711905794-127.0.0.1:8983_solr-n_0000000000) [] o.a.s.c.OverseerTaskProcessor BlockedTasks: []
+1339915 DEBUG (OverseerCollectionConfigSetProcessor-72057931711905794-127.0.0.1:8983_solr-n_0000000000) [] o.a.s.c.OverseerTaskQueue Peeking for top 100 elements. ExcludeSet: [],{}
+1339915 INFO  (OverseerStateUpdate-72057931711905794-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1339915 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/collection-queue-work
+1339915 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1339915 DEBUG (OverseerStateUpdate-72057931711905794-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.o.ZkStateWriter Request to write pending updates with updates of length: 0, pending updates of length: 0, writing all pending updates: true
+1339916 DEBUG (OverseerStateUpdate-72057931711905794-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.o.ZkStateWriter Attempted to flush all pending updates, but there are no pending updates
+1339916 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1339916 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1339916 INFO  (zkCallback-16199-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1339917 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1339917 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1339918 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1339918 INFO  (closeThreadPool-16207-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931711905794-127.0.0.1:8983_solr-n_0000000000) closing
+1339918 INFO  (OverseerStateUpdate-72057931711905794-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8983_solr
+1339919 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1339919 INFO  (closeThreadPool-16207-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931711905794-127.0.0.1:8983_solr-n_0000000000) closing
+1340019 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931711905794-127.0.0.1:8983_solr-n_0000000000) closing
+1340020 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1363682986
+1340021 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1340021 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1340122 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1340223 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	3	/solr/live_nodes
+	2	/solr/overseer/queue
+
+1340247 INFO  (TEST-ZkControllerTest.testLiveNodeDataStored-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Ending testLiveNodeDataStored
+1340251 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Starting testGetHostName
+1340258 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1340258 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1340258 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1340266 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1340358 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer start zk server on port: 38581
+1340359 WARN  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1340359 WARN  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1340359 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1340360 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1340366 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1340367 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1340367 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1340368 WARN  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1340368 WARN  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1340368 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1340369 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1340369 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1340370 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1340370 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1340370 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1341986 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1341987 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1341988 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1341989 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1341989 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1342001 WARN  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1342004 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1342008 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8983_solr
+1342009 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931820826626-127.0.0.1:8983_solr-n_0000000000) starting
+1342012 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8983_solr
+1342012 INFO  (OverseerStateUpdate-72057931820826626-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8983_solr
+1342013 INFO  (OverseerStateUpdate-72057931820826626-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1342014 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1342015 INFO  (zkCallback-16226-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1342015 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1342015 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1342016 INFO  (closeThreadPool-16234-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931820826626-127.0.0.1:8983_solr-n_0000000000) closing
+1342017 INFO  (OverseerStateUpdate-72057931820826626-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8983_solr
+1342017 INFO  (closeThreadPool-16234-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931820826626-127.0.0.1:8983_solr-n_0000000000) closing
+1342017 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1342118 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931820826626-127.0.0.1:8983_solr-n_0000000000) closing
+1342118 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.CoreContainer Shutting down CoreContainer instance=426441127
+1342119 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1342119 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1342220 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1342321 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	3	/solr/live_nodes
+	2	/solr/overseer/queue
+
+1342345 INFO  (TEST-ZkControllerTest.testGetHostName-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Ending testGetHostName
+1342349 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Starting testOverseerEnabledClusterPropertyRespected
+1342354 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1342354 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1342354 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1342362 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1342454 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer start zk server on port: 35073
+1342455 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1342455 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1342455 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1342456 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1342461 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1342462 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1342462 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1342463 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1342463 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1342463 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1342464 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1342464 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1342465 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1342465 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1342465 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1342465 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1342465 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1342465 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1342466 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1342466 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1342467 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1342467 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1342476 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1342477 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1342579 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1342731 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1342732 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1342733 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1342733 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1342733 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1342740 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1342741 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+1342747 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8983_solr
+1342748 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931958059011-127.0.0.1:8983_solr-n_0000000000) starting
+1342751 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8983_solr
+1342751 INFO  (OverseerStateUpdate-72057931958059011-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8983_solr
+1342752 INFO  (OverseerStateUpdate-72057931958059011-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1342752 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1342753 INFO  (zkCallback-16255-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1342753 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1342753 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1342754 INFO  (closeThreadPool-16265-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931958059011-127.0.0.1:8983_solr-n_0000000000) closing
+1342754 INFO  (OverseerStateUpdate-72057931958059011-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8983_solr
+1342754 INFO  (closeThreadPool-16265-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931958059011-127.0.0.1:8983_solr-n_0000000000) closing
+1342755 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1342855 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057931958059011-127.0.0.1:8983_solr-n_0000000000) closing
+1342856 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1361540037
+1342857 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1342857 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1342958 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1343059 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	8	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	3	/solr/live_nodes
+
+1343081 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyRespected-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Ending testOverseerEnabledClusterPropertyRespected
+1343085 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Starting testCheckNoOldClusterstate
+1343092 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1344087 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1344088 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1344088 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1344095 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1344188 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer start zk server on port: 41677
+1344188 WARN  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1344189 WARN  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1344189 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1344190 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1344195 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1344196 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344196 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344197 WARN  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1344197 WARN  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1344197 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1344198 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1344199 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1344199 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344199 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344201 INFO  (testCheckNoOldClusterstate--16279-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8984_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1344201 INFO  (testCheckNoOldClusterstate--16279-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1344201 INFO  (testCheckNoOldClusterstate--16279-thread-3-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8985_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1344201 INFO  (testCheckNoOldClusterstate--16279-thread-5-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8987_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1344201 INFO  (testCheckNoOldClusterstate--16279-thread-4-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8986_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1344202 INFO  (testCheckNoOldClusterstate--16279-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8984_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1344203 INFO  (testCheckNoOldClusterstate--16279-thread-4-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8986_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1344203 INFO  (testCheckNoOldClusterstate--16279-thread-2-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1344203 INFO  (testCheckNoOldClusterstate--16279-thread-4-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1344203 INFO  (testCheckNoOldClusterstate--16279-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1344204 INFO  (testCheckNoOldClusterstate--16279-thread-5-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8987_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1344204 INFO  (testCheckNoOldClusterstate--16279-thread-4-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344204 INFO  (testCheckNoOldClusterstate--16279-thread-1-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1344204 INFO  (testCheckNoOldClusterstate--16279-thread-3-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8985_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1344204 INFO  (testCheckNoOldClusterstate--16279-thread-4-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344205 INFO  (testCheckNoOldClusterstate--16279-thread-2-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344205 INFO  (testCheckNoOldClusterstate--16279-thread-2-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344205 INFO  (testCheckNoOldClusterstate--16279-thread-1-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344205 INFO  (testCheckNoOldClusterstate--16279-thread-3-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1344205 INFO  (testCheckNoOldClusterstate--16279-thread-5-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1344205 INFO  (testCheckNoOldClusterstate--16279-thread-1-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344205 INFO  (testCheckNoOldClusterstate--16279-thread-5-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344205 INFO  (testCheckNoOldClusterstate--16279-thread-3-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344206 INFO  (testCheckNoOldClusterstate--16279-thread-3-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344206 INFO  (testCheckNoOldClusterstate--16279-thread-5-processing-127.0.0.1:8983_solr-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1344206 WARN  (testCheckNoOldClusterstate--16279-thread-4-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8986_solr] o.a.s.c.ZkController /clusterstate.json no longer supported starting with Solr 9. Found empty file on Zookeeper, deleting it.
+1344206 WARN  (testCheckNoOldClusterstate--16279-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8984_solr] o.a.s.c.ZkController /clusterstate.json no longer supported starting with Solr 9. Found empty file on Zookeeper, deleting it.
+1344206 WARN  (testCheckNoOldClusterstate--16279-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController /clusterstate.json no longer supported starting with Solr 9. Found empty file on Zookeeper, deleting it.
+1344224 WARN  (testCheckNoOldClusterstate--16279-thread-4-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8986_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1344224 WARN  (testCheckNoOldClusterstate--16279-thread-5-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8987_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1344224 WARN  (testCheckNoOldClusterstate--16279-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1344225 WARN  (testCheckNoOldClusterstate--16279-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8984_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1344225 WARN  (testCheckNoOldClusterstate--16279-thread-3-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8985_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1344227 INFO  (testCheckNoOldClusterstate--16279-thread-4-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8986_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1344228 INFO  (testCheckNoOldClusterstate--16279-thread-5-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8987_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1344228 INFO  (testCheckNoOldClusterstate--16279-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8984_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1344228 INFO  (testCheckNoOldClusterstate--16279-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1344228 INFO  (testCheckNoOldClusterstate--16279-thread-3-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8985_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1344233 INFO  (testCheckNoOldClusterstate--16279-thread-3-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8985_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8985_solr
+1344234 INFO  (testCheckNoOldClusterstate--16279-thread-3-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8985_solr] o.a.s.c.Overseer Overseer (id=72057932071567365-127.0.0.1:8985_solr-n_0000000000) starting
+1344234 INFO  (testCheckNoOldClusterstate--16279-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8983_solr
+1344234 INFO  (testCheckNoOldClusterstate--16279-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8984_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8984_solr
+1344234 INFO  (testCheckNoOldClusterstate--16279-thread-5-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8987_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8987_solr
+1344235 INFO  (testCheckNoOldClusterstate--16279-thread-4-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8986_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8986_solr
+1344236 INFO  (zkCallback-16297-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (4)
+1344236 INFO  (zkCallback-16288-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (4)
+1344236 INFO  (zkCallback-16289-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (4)
+1344236 INFO  (zkCallback-16287-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (4)
+1344236 INFO  (zkCallback-16295-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (4)
+1344238 INFO  (testCheckNoOldClusterstate--16279-thread-3-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8985_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8985_solr as DOWN
+1344238 INFO  (OverseerStateUpdate-72057932071567365-127.0.0.1:8985_solr-n_0000000000) [n:127.0.0.1:8985_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8985_solr
+1344239 INFO  (testCheckNoOldClusterstate--16279-thread-3-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8985_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8985_solr
+1344240 INFO  (zkCallback-16297-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (5)
+1344240 INFO  (zkCallback-16288-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (5)
+1344240 INFO  (zkCallback-16287-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (5)
+1344240 INFO  (zkCallback-16289-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (5)
+1344240 INFO  (zkCallback-16295-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (5)
+1344242 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1344242 INFO  (zkCallback-16297-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (5) -> (4)
+1344242 INFO  (zkCallback-16287-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (5) -> (4)
+1344243 INFO  (zkCallback-16288-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (5) -> (4)
+1344243 INFO  (zkCallback-16295-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (5) -> (4)
+1344243 INFO  (zkCallback-16289-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (5) -> (4)
+1344243 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1344243 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1344244 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1344345 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8984_solr
+1344346 INFO  (zkCallback-16297-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (3)
+1344346 INFO  (zkCallback-16287-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (3)
+1344346 INFO  (zkCallback-16288-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (3)
+1344347 INFO  (zkCallback-16295-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (4) -> (3)
+1344347 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1344347 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8984_solr as DOWN
+1344348 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1344449 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8985_solr
+1344450 INFO  (zkCallback-16297-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (2)
+1344450 INFO  (zkCallback-16288-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (2)
+1344450 INFO  (zkCallback-16295-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (2)
+1344451 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1344451 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8985_solr as DOWN
+1344452 INFO  (closeThreadPool-16317-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932071567365-127.0.0.1:8985_solr-n_0000000000) closing
+1344452 INFO  (OverseerStateUpdate-72057932071567365-127.0.0.1:8985_solr-n_0000000000) [n:127.0.0.1:8985_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8985_solr
+1344452 INFO  (closeThreadPool-16317-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932071567365-127.0.0.1:8985_solr-n_0000000000) closing
+1344452 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1344453 INFO  (zkCallback-16297-thread-1) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8986_solr
+1344453 INFO  (zkCallback-16297-thread-1) [n:127.0.0.1:8986_solr] o.a.s.c.Overseer Overseer (id=72057932071567363-127.0.0.1:8986_solr-n_0000000002) starting
+1344456 INFO  (OverseerStateUpdate-72057932071567363-127.0.0.1:8986_solr-n_0000000002) [n:127.0.0.1:8986_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8986_solr
+1344553 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932071567365-127.0.0.1:8985_solr-n_0000000000) closing
+1344553 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8986_solr
+1344554 INFO  (zkCallback-16288-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1344554 INFO  (zkCallback-16297-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1344554 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1344554 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8986_solr as DOWN
+1344555 INFO  (closeThreadPool-16322-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932071567363-127.0.0.1:8986_solr-n_0000000002) closing
+1344555 INFO  (OverseerStateUpdate-72057932071567363-127.0.0.1:8986_solr-n_0000000002) [n:127.0.0.1:8986_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8986_solr
+1344555 INFO  (closeThreadPool-16322-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932071567363-127.0.0.1:8986_solr-n_0000000002) closing
+1344556 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1344556 INFO  (zkCallback-16288-thread-1) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8987_solr
+1344557 INFO  (zkCallback-16288-thread-1) [n:127.0.0.1:8987_solr] o.a.s.c.Overseer Overseer (id=72057932071567366-127.0.0.1:8987_solr-n_0000000004) starting
+1344559 INFO  (OverseerStateUpdate-72057932071567366-127.0.0.1:8987_solr-n_0000000004) [n:127.0.0.1:8987_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8987_solr
+1344656 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932071567363-127.0.0.1:8986_solr-n_0000000002) closing
+1344656 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8987_solr
+1344657 INFO  (zkCallback-16288-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1344658 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1344658 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8987_solr as DOWN
+1344659 INFO  (closeThreadPool-16327-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932071567366-127.0.0.1:8987_solr-n_0000000004) closing
+1344659 INFO  (OverseerStateUpdate-72057932071567366-127.0.0.1:8987_solr-n_0000000004) [n:127.0.0.1:8987_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8987_solr
+1344659 INFO  (closeThreadPool-16327-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932071567366-127.0.0.1:8987_solr-n_0000000004) closing
+1344659 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1344760 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932071567366-127.0.0.1:8987_solr-n_0000000004) closing
+1344760 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1344861 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1507902522
+1344862 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1344862 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1344963 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	5	/solr/aliases.json
+	5	/solr/security.json
+	5	/solr/clusterprops.json
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	2	/solr/overseer_elect/election/72057932071567365-127.0.0.1:8985_solr-n_0000000000
+	2	/solr/overseer_elect/election/72057932071567363-127.0.0.1:8986_solr-n_0000000002
+
+Maximum concurrent children watches above limit:
+
+	30	/solr/live_nodes
+	10	/solr/overseer/queue
+	5	/solr/collections
+	3	/solr/overseer/collection-queue-work
+
+1344990 INFO  (TEST-ZkControllerTest.testCheckNoOldClusterstate-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Ending testCheckNoOldClusterstate
+1344994 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Starting testStartupFailsIfLeftoverEphemeralNodeNeverDisappears
+1344999 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1345000 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1345000 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1345007 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1345100 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer start zk server on port: 33195
+1345100 WARN  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1345100 WARN  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1345101 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1345101 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1345107 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1345108 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1345108 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1345109 WARN  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1345110 WARN  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1345110 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1345111 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1345111 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1345111 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1345112 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1345112 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1346011 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1346012 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1346013 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1346014 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1346014 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1346026 WARN  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1346028 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1346031 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8983_solr
+1346032 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932131401730-127.0.0.1:8983_solr-n_0000000000) starting
+1346035 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8983_solr
+1346035 INFO  (OverseerStateUpdate-72057932131401730-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8983_solr
+1346036 INFO  (OverseerStateUpdate-72057932131401730-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1346037 WARN  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1346037 WARN  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1346037 WARN  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1346037 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1346038 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1346038 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1346038 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1346039 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1346039 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1346039 INFO  (zkCallback-16346-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1352043 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1352144 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1352145 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1352145 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1352147 INFO  (closeThreadPool-16356-thread-1-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932131401730-127.0.0.1:8983_solr-n_0000000000) closing
+1352147 INFO  (OverseerStateUpdate-72057932131401730-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8983_solr
+1352147 INFO  (closeThreadPool-16356-thread-2-processing-127.0.0.1:8983_solr) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932131401730-127.0.0.1:8983_solr-n_0000000000) closing
+1352147 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1352248 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932131401730-127.0.0.1:8983_solr-n_0000000000) closing
+1352249 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1502702460
+1352250 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1352250 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1352351 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1352452 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	8	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	3	/solr/live_nodes
+	2	/solr/overseer/queue
+
+1352476 INFO  (TEST-ZkControllerTest.testStartupFailsIfLeftoverEphemeralNodeNeverDisappears-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Ending testStartupFailsIfLeftoverEphemeralNodeNeverDisappears
+1352480 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Starting testReconnectRecoveryRequiresSessionExpiration
+1352743 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.t.ZooKeeperServerEmbeddedAdapter Configure ZooKeeperServerEmbeddedAdapter with properties: {localSessionsUpgradingEnabled=false, dataDir=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/DirectoryUtils11721705064645962891, 4lw.commands.whitelist=*, syncLimit=5, server.2=127.0.0.1:43603:34303;127.0.0.1:42357, server.1=127.0.0.1:46719:40303;127.0.0.1:42467, admin.enableServer=false, localSessionsEnabled=false, initLimit=10, clientPort=42467, tickTime=1000, minSessionTimeout=1000, server.3=127.0.0.1:46809:37817;127.0.0.1:41165}
+1352752 WARN  (zkservermainrunner) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1352889 WARN  (QuorumConnectionThread-[myid=1]-2) [] o.a.z.s.q.QuorumCnxManager Cannot open channel to 3 at election address /127.0.0.1:37817
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:542)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:592)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:751)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.initiateConnection(QuorumCnxManager.java:381)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$QuorumConnectionReqThread.run(QuorumCnxManager.java:455)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1352889 WARN  (QuorumConnectionThread-[myid=1]-1) [] o.a.z.s.q.QuorumCnxManager Cannot open channel to 2 at election address /127.0.0.1:34303
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:542)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:592)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:751)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.initiateConnection(QuorumCnxManager.java:381)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$QuorumConnectionReqThread.run(QuorumCnxManager.java:455)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1352918 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.t.ZooKeeperServerEmbeddedAdapter Configure ZooKeeperServerEmbeddedAdapter with properties: {localSessionsUpgradingEnabled=false, dataDir=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/DirectoryUtils16007456066074286490, 4lw.commands.whitelist=*, syncLimit=5, server.2=127.0.0.1:43603:34303;127.0.0.1:42357, server.1=127.0.0.1:46719:40303;127.0.0.1:42467, admin.enableServer=false, localSessionsEnabled=false, initLimit=10, clientPort=42357, tickTime=1000, minSessionTimeout=1000, server.3=127.0.0.1:46809:37817;127.0.0.1:41165}
+1352919 WARN  (zkservermainrunner) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1352980 WARN  (QuorumConnectionThread-[myid=2]-2) [] o.a.z.s.q.QuorumCnxManager Cannot open channel to 3 at election address /127.0.0.1:37817
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:542)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:592)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:751)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.initiateConnection(QuorumCnxManager.java:381)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$QuorumConnectionReqThread.run(QuorumCnxManager.java:455)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1352983 WARN  (QuorumConnectionThread-[myid=1]-3) [] o.a.z.s.q.QuorumCnxManager Cannot open channel to 3 at election address /127.0.0.1:37817
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:542)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:592)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:751)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.initiateConnection(QuorumCnxManager.java:381)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$QuorumConnectionReqThread.run(QuorumCnxManager.java:455)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1353005 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.t.ZooKeeperServerEmbeddedAdapter Configure ZooKeeperServerEmbeddedAdapter with properties: {localSessionsUpgradingEnabled=false, dataDir=/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/DirectoryUtils2766656053630393822, 4lw.commands.whitelist=*, syncLimit=5, server.2=127.0.0.1:43603:34303;127.0.0.1:42357, server.1=127.0.0.1:46719:40303;127.0.0.1:42467, admin.enableServer=false, localSessionsEnabled=false, initLimit=10, clientPort=41165, tickTime=1000, minSessionTimeout=1000, server.3=127.0.0.1:46809:37817;127.0.0.1:41165}
+1353006 WARN  (zkservermainrunner) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1353061 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1353744 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1353745 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1353746 WARN  (QuorumPeer[myid=1](plain=127.0.0.1:42467)(secure=disabled)) [] o.a.z.s.q.Learner Got zxid 0x100000001 expected 0x1
+1353746 WARN  (QuorumPeer[myid=2](plain=127.0.0.1:42357)(secure=disabled)) [] o.a.z.s.q.Learner Got zxid 0x100000001 expected 0x1
+1353752 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1353757 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {server.2=127.0.0.1:43603:34303:participant;127.0.0.1:42357, server.1=127.0.0.1:46719:40303:participant;127.0.0.1:42467, server.3=127.0.0.1:46809:37817:participant;127.0.0.1:41165, version=0}
+1353757 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {server.2=127.0.0.1:43603:34303:participant;127.0.0.1:42357, server.1=127.0.0.1:46719:40303:participant;127.0.0.1:42467, server.3=127.0.0.1:46809:37817:participant;127.0.0.1:41165, version=0}
+1353778 WARN  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1353780 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1353786 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8983_solr
+1353788 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=216173120751665152-127.0.0.1:8983_solr-n_0000000000) starting
+1353792 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8983_solr
+1353792 INFO  (OverseerStateUpdate-216173120751665152-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8983_solr
+1353795 INFO  (OverseerStateUpdate-216173120751665152-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1353799 WARN  (LearnerCnxAcceptorHandler-/127.0.0.1:46809) [] o.a.z.s.q.Leader Exception while shutting down acceptor.
+java.net.SocketException: Socket closed
+	at java.base/sun.nio.ch.NioSocketImpl.endAccept(NioSocketImpl.java:682)
+	at java.base/sun.nio.ch.NioSocketImpl.accept(NioSocketImpl.java:755)
+	at java.base/java.net.ServerSocket.implAccept(ServerSocket.java:698)
+	at java.base/java.net.ServerSocket.platformImplAccept(ServerSocket.java:663)
+	at java.base/java.net.ServerSocket.implAccept(ServerSocket.java:639)
+	at java.base/java.net.ServerSocket.implAccept(ServerSocket.java:585)
+	at java.base/java.net.ServerSocket.accept(ServerSocket.java:543)
+	at org.apache.zookeeper.server.quorum.Leader$LearnerCnxAcceptor$LearnerCnxAcceptorHandler.acceptConnections(Leader.java:566)
+	at org.apache.zookeeper.server.quorum.Leader$LearnerCnxAcceptor$LearnerCnxAcceptorHandler.run(Leader.java:549)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1353799 WARN  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-SendThread(127.0.0.1:41165)) [] o.a.z.ClientCnxn Session 0x300004ed8640000 for server localhost/127.0.0.1:41165, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+EndOfStreamException: Unable to read additional data from server sessionid 0x300004ed8640000, likely server has closed socket
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doIO(ClientCnxnSocketNIO.java:77)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:356)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+1353826 WARN  (QuorumPeer[myid=1](plain=127.0.0.1:42467)(secure=disabled)) [] o.a.z.s.q.Learner Exception when following the leader
+java.io.EOFException
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:210)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.jute.BinaryInputArchive.readInt(BinaryInputArchive.java:98)
+	at org.apache.zookeeper.server.quorum.QuorumPacket.deserialize(QuorumPacket.java:93)
+	at org.apache.jute.BinaryInputArchive.readRecord(BinaryInputArchive.java:136)
+	at org.apache.zookeeper.server.quorum.Learner.readPacket(Learner.java:232)
+	at org.apache.zookeeper.server.quorum.Follower.followLeader(Follower.java:123)
+	at org.apache.zookeeper.server.quorum.QuorumPeer.run(QuorumPeer.java:1555)
+1353826 WARN  (QuorumPeer[myid=2](plain=127.0.0.1:42357)(secure=disabled)) [] o.a.z.s.q.Learner Exception when following the leader
+java.io.EOFException
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:210)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.jute.BinaryInputArchive.readInt(BinaryInputArchive.java:98)
+	at org.apache.zookeeper.server.quorum.QuorumPacket.deserialize(QuorumPacket.java:93)
+	at org.apache.jute.BinaryInputArchive.readRecord(BinaryInputArchive.java:136)
+	at org.apache.zookeeper.server.quorum.Learner.readPacket(Learner.java:232)
+	at org.apache.zookeeper.server.quorum.Follower.followLeader(Follower.java:123)
+	at org.apache.zookeeper.server.quorum.QuorumPeer.run(QuorumPeer.java:1555)
+1353826 ERROR (LearnerHandler-/127.0.0.1:59736) [] o.a.z.s.q.LearnerHandler Unexpected exception in LearnerHandler: 
+java.net.SocketException: Socket closed
+	at java.base/sun.nio.ch.NioSocketImpl.endRead(NioSocketImpl.java:243)
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:323)
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:346)
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:796)
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:1099)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:291)
+	at java.base/java.io.BufferedInputStream.read1(BufferedInputStream.java:347)
+	at java.base/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:208)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.jute.BinaryInputArchive.readInt(BinaryInputArchive.java:98)
+	at org.apache.zookeeper.server.quorum.QuorumPacket.deserialize(QuorumPacket.java:93)
+	at org.apache.jute.BinaryInputArchive.readRecord(BinaryInputArchive.java:136)
+	at org.apache.zookeeper.server.quorum.LearnerHandler.run(LearnerHandler.java:657)
+1353827 ERROR (LearnerHandler-/127.0.0.1:59746) [] o.a.z.s.q.LearnerHandler Unexpected exception in LearnerHandler: 
+java.net.SocketException: Socket closed
+	at java.base/sun.nio.ch.NioSocketImpl.endRead(NioSocketImpl.java:243)
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:323)
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:346)
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:796)
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:1099)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:291)
+	at java.base/java.io.BufferedInputStream.read1(BufferedInputStream.java:347)
+	at java.base/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:208)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.jute.BinaryInputArchive.readInt(BinaryInputArchive.java:98)
+	at org.apache.zookeeper.server.quorum.QuorumPacket.deserialize(QuorumPacket.java:93)
+	at org.apache.jute.BinaryInputArchive.readRecord(BinaryInputArchive.java:136)
+	at org.apache.zookeeper.server.quorum.LearnerHandler.run(LearnerHandler.java:657)
+1353827 WARN  (LearnerHandler-/127.0.0.1:59736) [] o.a.z.s.q.LearnerHandler ******* GOODBYE /127.0.0.1:59736 ********
+1353827 WARN  (LearnerHandler-/127.0.0.1:59746) [] o.a.z.s.q.LearnerHandler ******* GOODBYE /127.0.0.1:59746 ********
+1353827 WARN  (LearnerHandler-/127.0.0.1:59746) [] o.a.z.s.q.LearnerHandler Ignoring unexpected exception
+java.lang.InterruptedException
+	at java.base/java.util.concurrent.locks.ReentrantLock$Sync.lockInterruptibly(ReentrantLock.java:159)
+	at java.base/java.util.concurrent.locks.ReentrantLock.lockInterruptibly(ReentrantLock.java:372)
+	at java.base/java.util.concurrent.LinkedBlockingQueue.put(LinkedBlockingQueue.java:332)
+	at org.apache.zookeeper.server.quorum.LearnerHandler.shutdown(LearnerHandler.java:1048)
+	at org.apache.zookeeper.server.quorum.LearnerHandler.run(LearnerHandler.java:738)
+1353827 WARN  (LearnerHandler-/127.0.0.1:59736) [] o.a.z.s.q.LearnerHandler Ignoring unexpected exception
+java.lang.InterruptedException
+	at java.base/java.util.concurrent.locks.ReentrantLock$Sync.lockInterruptibly(ReentrantLock.java:159)
+	at java.base/java.util.concurrent.locks.ReentrantLock.lockInterruptibly(ReentrantLock.java:372)
+	at java.base/java.util.concurrent.LinkedBlockingQueue.put(LinkedBlockingQueue.java:332)
+	at org.apache.zookeeper.server.quorum.LearnerHandler.shutdown(LearnerHandler.java:1048)
+	at org.apache.zookeeper.server.quorum.LearnerHandler.run(LearnerHandler.java:738)
+1353827 WARN  (QuorumPeer[myid=3](plain=127.0.0.1:41165)(secure=disabled)) [] o.a.z.s.q.QuorumPeer Unexpected exception
+java.lang.InterruptedException
+	at java.base/java.lang.Object.wait0(Native Method)
+	at java.base/java.lang.Object.wait(Object.java:366)
+	at org.apache.zookeeper.server.quorum.Leader.lead(Leader.java:780)
+	at org.apache.zookeeper.server.quorum.QuorumPeer.run(QuorumPeer.java:1568)
+1353827 WARN  (QuorumPeer[myid=3](plain=127.0.0.1:41165)(secure=disabled)) [] o.a.z.s.q.QuorumPeer PeerState set to LOOKING
+1353827 WARN  (QuorumPeer[myid=3](plain=127.0.0.1:41165)(secure=disabled)) [] o.a.z.s.q.QuorumPeer QuorumPeer main thread exited
+1353828 WARN  (RecvWorker:3) [] o.a.z.s.q.QuorumCnxManager Connection broken for id 3, my id = 2
+java.io.EOFException
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:210)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$RecvWorker.run(QuorumCnxManager.java:1387)
+1353828 WARN  (RecvWorker:1) [] o.a.z.s.q.QuorumCnxManager Connection broken for id 1, my id = 3
+java.net.SocketException: Socket closed
+	at java.base/sun.nio.ch.NioSocketImpl.endRead(NioSocketImpl.java:243)
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:323)
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:346)
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:796)
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:1099)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:291)
+	at java.base/java.io.BufferedInputStream.read1(BufferedInputStream.java:347)
+	at java.base/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:208)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$RecvWorker.run(QuorumCnxManager.java:1387)
+1353828 WARN  (RecvWorker:3) [] o.a.z.s.q.QuorumCnxManager Connection broken for id 3, my id = 1
+java.io.EOFException
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:210)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$RecvWorker.run(QuorumCnxManager.java:1387)
+1353828 WARN  (SendWorker:1) [] o.a.z.s.q.QuorumCnxManager Interrupted while waiting for message on queue
+java.lang.InterruptedException
+	at java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1804)
+	at org.apache.zookeeper.util.CircularBlockingQueue.poll(CircularBlockingQueue.java:105)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.pollSendQueue(QuorumCnxManager.java:1450)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.access$900(QuorumCnxManager.java:99)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$SendWorker.run(QuorumCnxManager.java:1274)
+1353828 WARN  (RecvWorker:3) [] o.a.z.s.q.QuorumCnxManager Interrupting SendWorker thread from RecvWorker. sid: 3. myId: 1
+1353828 WARN  (SendWorker:1) [] o.a.z.s.q.QuorumCnxManager Send worker leaving thread id 1 my id = 3
+1353828 WARN  (RecvWorker:2) [] o.a.z.s.q.QuorumCnxManager Connection broken for id 2, my id = 3
+java.net.SocketException: Socket closed
+	at java.base/sun.nio.ch.NioSocketImpl.endRead(NioSocketImpl.java:243)
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:323)
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:346)
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:796)
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:1099)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:291)
+	at java.base/java.io.BufferedInputStream.read1(BufferedInputStream.java:347)
+	at java.base/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:208)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$RecvWorker.run(QuorumCnxManager.java:1387)
+1353828 WARN  (RecvWorker:2) [] o.a.z.s.q.QuorumCnxManager Interrupting SendWorker thread from RecvWorker. sid: 2. myId: 3
+1353828 WARN  (RecvWorker:1) [] o.a.z.s.q.QuorumCnxManager Interrupting SendWorker thread from RecvWorker. sid: 1. myId: 3
+1353828 WARN  (SendWorker:2) [] o.a.z.s.q.QuorumCnxManager Interrupted while waiting for message on queue
+java.lang.InterruptedException
+	at java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1804)
+	at org.apache.zookeeper.util.CircularBlockingQueue.poll(CircularBlockingQueue.java:105)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.pollSendQueue(QuorumCnxManager.java:1450)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.access$900(QuorumCnxManager.java:99)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$SendWorker.run(QuorumCnxManager.java:1274)
+1353829 WARN  (SendWorker:2) [] o.a.z.s.q.QuorumCnxManager Send worker leaving thread id 2 my id = 3
+1353828 WARN  (RecvWorker:3) [] o.a.z.s.q.QuorumCnxManager Interrupting SendWorker thread from RecvWorker. sid: 3. myId: 2
+1353829 WARN  (SendWorker:3) [] o.a.z.s.q.QuorumCnxManager Interrupted while waiting for message on queue
+java.lang.InterruptedException
+	at java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1804)
+	at org.apache.zookeeper.util.CircularBlockingQueue.poll(CircularBlockingQueue.java:105)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.pollSendQueue(QuorumCnxManager.java:1450)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.access$900(QuorumCnxManager.java:99)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$SendWorker.run(QuorumCnxManager.java:1274)
+1353829 WARN  (SendWorker:3) [] o.a.z.s.q.QuorumCnxManager Interrupted while waiting for message on queue
+java.lang.InterruptedException
+	at java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1804)
+	at org.apache.zookeeper.util.CircularBlockingQueue.poll(CircularBlockingQueue.java:105)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.pollSendQueue(QuorumCnxManager.java:1450)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.access$900(QuorumCnxManager.java:99)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$SendWorker.run(QuorumCnxManager.java:1274)
+1353829 WARN  (SendWorker:3) [] o.a.z.s.q.QuorumCnxManager Send worker leaving thread id 3 my id = 2
+1353829 WARN  (SendWorker:3) [] o.a.z.s.q.QuorumCnxManager Send worker leaving thread id 3 my id = 1
+1353849 WARN  (QuorumPeer[myid=1](plain=127.0.0.1:42467)(secure=disabled)) [] o.a.z.s.q.QuorumPeer PeerState set to LOOKING
+1353850 WARN  (QuorumConnectionThread-[myid=1]-3) [] o.a.z.s.q.QuorumCnxManager Cannot open channel to 3 at election address /127.0.0.1:37817
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:542)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:592)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:751)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.initiateConnection(QuorumCnxManager.java:381)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$QuorumConnectionReqThread.run(QuorumCnxManager.java:455)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1353851 WARN  (QuorumPeer[myid=2](plain=127.0.0.1:42357)(secure=disabled)) [] o.a.z.s.q.QuorumPeer PeerState set to LOOKING
+1353852 WARN  (QuorumConnectionThread-[myid=2]-3) [] o.a.z.s.q.QuorumCnxManager Cannot open channel to 3 at election address /127.0.0.1:37817
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:542)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:592)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:751)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.initiateConnection(QuorumCnxManager.java:381)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$QuorumConnectionReqThread.run(QuorumCnxManager.java:455)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1353852 WARN  (QuorumConnectionThread-[myid=1]-3) [] o.a.z.s.q.QuorumCnxManager Cannot open channel to 3 at election address /127.0.0.1:37817
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:542)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:592)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:751)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.initiateConnection(QuorumCnxManager.java:381)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$QuorumConnectionReqThread.run(QuorumCnxManager.java:455)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1353900 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.ConnectionState Connection string changed to: 127.0.0.1:42357,127.0.0.1:42467,127.0.0.1:41165
+1353900 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: SUSPENDED
+1354502 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: RECONNECTED
+1354503 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {server.2=127.0.0.1:43603:34303:participant;127.0.0.1:42357, server.1=127.0.0.1:46719:40303:participant;127.0.0.1:42467, server.3=127.0.0.1:46809:37817:participant;127.0.0.1:41165, version=0}
+1354638 WARN  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.ConnectionState Session expired event received
+1354638 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: LOST
+1354638 INFO  (zkConnectionListenerCallback-16370-thread-1) [] o.a.s.c.Overseer Overseer (id=216173120751665152-127.0.0.1:8983_solr-n_0000000000) closing
+1354639 INFO  (OverseerStateUpdate-216173120751665152-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8983_solr
+1354639 WARN  (QuorumPeer[myid=1](plain=127.0.0.1:42467)(secure=disabled)) [] o.a.z.s.q.Learner Got zxid 0x200000001 expected 0x1
+1354640 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: RECONNECTED
+1354640 INFO  (zkConnectionListenerCallback-16370-thread-1) [] o.a.s.c.ZkController ZooKeeper session re-connected ... refreshing core states after session expiration.
+1354640 INFO  (zkConnectionListenerCallback-16370-thread-1) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1354641 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {server.2=127.0.0.1:43603:34303:participant;127.0.0.1:42357, server.1=127.0.0.1:46719:40303:participant;127.0.0.1:42467, server.3=127.0.0.1:46809:37817:participant;127.0.0.1:41165, version=0}
+1354641 WARN  (OverseerExitThread) [] o.a.s.c.Overseer I (id=216173120751665152-127.0.0.1:8983_solr-n_0000000000) am exiting, but I'm still the leader
+1354642 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=216173120751665152-127.0.0.1:8983_solr-n_0000000000) closing
+1354642 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=216173120751665152-127.0.0.1:8983_solr-n_0000000000) closing
+1354643 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=216173120751665152-127.0.0.1:8983_solr-n_0000000000) closing
+1354643 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=216173120751665152-127.0.0.1:8983_solr-n_0000000000) closing
+1354644 INFO  (OverseerExitThread) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8983_solr
+1354644 INFO  (zkConnectionListenerCallback-16370-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1354644 INFO  (OverseerExitThread) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) starting
+1354647 INFO  (zkConnectionListenerCallback-16370-thread-1) [] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) closing
+1354647 INFO  (OverseerCollectionConfigSetProcessor-144115526763675648-127.0.0.1:8983_solr-n_0000000001) [] o.a.s.c.OverseerTaskProcessor According to ZK I (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) am no longer a leader. propsId=null
+1354647 INFO  (OverseerStateUpdate-144115526763675648-127.0.0.1:8983_solr-n_0000000001) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer According to ZK I (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) am no longer a leader. propsId=null
+1354647 INFO  (OverseerStateUpdate-144115526763675648-127.0.0.1:8983_solr-n_0000000001) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8983_solr
+1354647 INFO  (OverseerStateUpdate-144115526763675648-127.0.0.1:8983_solr-n_0000000001) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8983_solr
+1354648 INFO  (zkConnectionListenerCallback-16370-thread-1) [] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) closing
+1354648 WARN  (OverseerExitThread) [] o.a.s.c.Overseer I (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) am exiting, but I'm still the leader
+1354648 INFO  (zkConnectionListenerCallback-16370-thread-1) [] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) closing
+1354649 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) closing
+1354649 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) closing
+1354649 INFO  (zkConnectionListenerCallback-16370-thread-1) [] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) closing
+1354649 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) closing
+1354649 INFO  (zkConnectionListenerCallback-16370-thread-1) [] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1354650 INFO  (OverseerExitThread) [] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000001) closing
+1354650 WARN  (OverseerExitThread) [] o.a.s.c.LeaderElector Deleting duplicate registration: /overseer_elect/election/144115526763675648-127.0.0.1:8983_solr-n_0000000002
+1354651 INFO  (OverseerExitThread) [] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8983_solr
+1354651 INFO  (zkConnectionListenerCallback-16370-thread-1) [] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8983_solr
+1354652 INFO  (OverseerExitThread) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000003) starting
+1354653 INFO  (zkCallback-16371-thread-5) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1354655 INFO  (OverseerStateUpdate-144115526763675648-127.0.0.1:8983_solr-n_0000000003) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8983_solr
+1354842 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1354843 INFO  (zkCallback-16371-thread-5) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1354844 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1354844 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1354846 INFO  (closeThreadPool-16382-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000003) closing
+1354846 INFO  (OverseerStateUpdate-144115526763675648-127.0.0.1:8983_solr-n_0000000003) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8983_solr
+1354846 INFO  (closeThreadPool-16382-thread-2-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000003) closing
+1354846 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1354947 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=144115526763675648-127.0.0.1:8983_solr-n_0000000003) closing
+1354948 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.CoreContainer Shutting down CoreContainer instance=498973990
+1354949 ERROR (LearnerHandler-/127.0.0.1:41488) [] o.a.z.s.q.LearnerHandler Unexpected exception in LearnerHandler: 
+java.io.EOFException
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:210)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.jute.BinaryInputArchive.readInt(BinaryInputArchive.java:98)
+	at org.apache.zookeeper.server.quorum.QuorumPacket.deserialize(QuorumPacket.java:93)
+	at org.apache.jute.BinaryInputArchive.readRecord(BinaryInputArchive.java:136)
+	at org.apache.zookeeper.server.quorum.LearnerHandler.run(LearnerHandler.java:657)
+1354949 WARN  (QuorumPeer[myid=1](plain=127.0.0.1:42467)(secure=disabled)) [] o.a.z.s.q.Learner Exception when following the leader
+java.net.SocketException: Socket closed
+	at java.base/sun.nio.ch.NioSocketImpl.endRead(NioSocketImpl.java:243)
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:323)
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:346)
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:796)
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:1099)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:291)
+	at java.base/java.io.BufferedInputStream.read1(BufferedInputStream.java:347)
+	at java.base/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:208)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.jute.BinaryInputArchive.readInt(BinaryInputArchive.java:98)
+	at org.apache.zookeeper.server.quorum.QuorumPacket.deserialize(QuorumPacket.java:93)
+	at org.apache.jute.BinaryInputArchive.readRecord(BinaryInputArchive.java:136)
+	at org.apache.zookeeper.server.quorum.Learner.readPacket(Learner.java:232)
+	at org.apache.zookeeper.server.quorum.Follower.followLeader(Follower.java:123)
+	at org.apache.zookeeper.server.quorum.QuorumPeer.run(QuorumPeer.java:1555)
+1354949 WARN  (LearnerHandler-/127.0.0.1:41488) [] o.a.z.s.q.LearnerHandler ******* GOODBYE /127.0.0.1:41488 ********
+1354958 WARN  (QuorumPeer[myid=1](plain=127.0.0.1:42467)(secure=disabled)) [] o.a.z.s.q.QuorumPeer PeerState set to LOOKING
+1354958 WARN  (QuorumPeer[myid=1](plain=127.0.0.1:42467)(secure=disabled)) [] o.a.z.s.q.QuorumPeer QuorumPeer main thread exited
+1354958 WARN  (SendWorker:2) [] o.a.z.s.q.QuorumCnxManager Interrupted while waiting for message on queue
+java.lang.InterruptedException
+	at java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1804)
+	at org.apache.zookeeper.util.CircularBlockingQueue.poll(CircularBlockingQueue.java:105)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.pollSendQueue(QuorumCnxManager.java:1450)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.access$900(QuorumCnxManager.java:99)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$SendWorker.run(QuorumCnxManager.java:1274)
+1354958 WARN  (RecvWorker:2) [] o.a.z.s.q.QuorumCnxManager Connection broken for id 2, my id = 1
+java.net.SocketException: Socket closed
+	at java.base/sun.nio.ch.NioSocketImpl.endRead(NioSocketImpl.java:243)
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:323)
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:346)
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:796)
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:1099)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:291)
+	at java.base/java.io.BufferedInputStream.read1(BufferedInputStream.java:347)
+	at java.base/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:208)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$RecvWorker.run(QuorumCnxManager.java:1387)
+1354959 WARN  (SendWorker:2) [] o.a.z.s.q.QuorumCnxManager Send worker leaving thread id 2 my id = 1
+1354958 WARN  (RecvWorker:1) [] o.a.z.s.q.QuorumCnxManager Connection broken for id 1, my id = 2
+java.io.EOFException
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:210)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$RecvWorker.run(QuorumCnxManager.java:1387)
+1354959 WARN  (RecvWorker:1) [] o.a.z.s.q.QuorumCnxManager Interrupting SendWorker thread from RecvWorker. sid: 1. myId: 2
+1354959 WARN  (SendWorker:1) [] o.a.z.s.q.QuorumCnxManager Interrupted while waiting for message on queue
+java.lang.InterruptedException
+	at java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1804)
+	at org.apache.zookeeper.util.CircularBlockingQueue.poll(CircularBlockingQueue.java:105)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.pollSendQueue(QuorumCnxManager.java:1450)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager.access$900(QuorumCnxManager.java:99)
+	at org.apache.zookeeper.server.quorum.QuorumCnxManager$SendWorker.run(QuorumCnxManager.java:1274)
+1354959 WARN  (SendWorker:1) [] o.a.z.s.q.QuorumCnxManager Send worker leaving thread id 1 my id = 2
+1354959 WARN  (RecvWorker:2) [] o.a.z.s.q.QuorumCnxManager Interrupting SendWorker thread from RecvWorker. sid: 2. myId: 1
+1354997 WARN  (LearnerCnxAcceptorHandler-/127.0.0.1:43603) [] o.a.z.s.q.Leader Exception while shutting down acceptor.
+java.net.SocketException: Socket closed
+	at java.base/sun.nio.ch.NioSocketImpl.endAccept(NioSocketImpl.java:682)
+	at java.base/sun.nio.ch.NioSocketImpl.accept(NioSocketImpl.java:755)
+	at java.base/java.net.ServerSocket.implAccept(ServerSocket.java:698)
+	at java.base/java.net.ServerSocket.platformImplAccept(ServerSocket.java:663)
+	at java.base/java.net.ServerSocket.implAccept(ServerSocket.java:639)
+	at java.base/java.net.ServerSocket.implAccept(ServerSocket.java:585)
+	at java.base/java.net.ServerSocket.accept(ServerSocket.java:543)
+	at org.apache.zookeeper.server.quorum.Leader$LearnerCnxAcceptor$LearnerCnxAcceptorHandler.acceptConnections(Leader.java:566)
+	at org.apache.zookeeper.server.quorum.Leader$LearnerCnxAcceptor$LearnerCnxAcceptorHandler.run(Leader.java:549)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1355007 WARN  (QuorumPeer[myid=2](plain=127.0.0.1:42357)(secure=disabled)) [] o.a.z.s.q.QuorumPeer Unexpected exception
+java.lang.InterruptedException
+	at java.base/java.lang.Object.wait0(Native Method)
+	at java.base/java.lang.Object.wait(Object.java:366)
+	at org.apache.zookeeper.server.quorum.Leader.lead(Leader.java:780)
+	at org.apache.zookeeper.server.quorum.QuorumPeer.run(QuorumPeer.java:1568)
+1355007 WARN  (QuorumPeer[myid=2](plain=127.0.0.1:42357)(secure=disabled)) [] o.a.z.s.q.QuorumPeer PeerState set to LOOKING
+1355007 WARN  (QuorumPeer[myid=2](plain=127.0.0.1:42357)(secure=disabled)) [] o.a.z.s.q.QuorumPeer QuorumPeer main thread exited
+1358114 INFO  (TEST-ZkControllerTest.testReconnectRecoveryRequiresSessionExpiration-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Ending testReconnectRecoveryRequiresSessionExpiration
+1358118 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Starting testStartupWaitsForLeftoverEphemeralNodesToDisappear
+1358123 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1358123 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1358123 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1358131 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1358223 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer start zk server on port: 32781
+1358224 WARN  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1358224 WARN  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1358225 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1358225 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1358231 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1358232 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1358234 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1358234 WARN  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1358234 WARN  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1358235 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1358235 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1358236 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1358236 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1358237 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1358239 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1359765 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1359766 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1359767 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1359767 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1359767 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1359781 WARN  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1359783 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1359787 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8983_solr
+1359787 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932991561730-127.0.0.1:8983_solr-n_0000000000) starting
+1359790 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8983_solr
+1359790 INFO  (OverseerStateUpdate-72057932991561730-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8983_solr
+1359791 INFO  (OverseerStateUpdate-72057932991561730-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1359792 WARN  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1359792 WARN  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1359792 WARN  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1359792 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1359793 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1359794 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1359794 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1359794 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1359794 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1359795 INFO  (zkCallback-16401-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1360797 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1360898 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1360899 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1360899 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1360900 INFO  (closeThreadPool-16411-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932991561730-127.0.0.1:8983_solr-n_0000000000) closing
+1360900 INFO  (OverseerStateUpdate-72057932991561730-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8983_solr
+1360901 INFO  (closeThreadPool-16411-thread-2-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932991561730-127.0.0.1:8983_solr-n_0000000000) closing
+1360901 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1361001 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057932991561730-127.0.0.1:8983_solr-n_0000000000) closing
+1361002 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1370521107
+1361003 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1361003 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1361104 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1361204 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	8	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	3	/solr/live_nodes
+	2	/solr/overseer/queue
+
+1361230 INFO  (TEST-ZkControllerTest.testStartupWaitsForLeftoverEphemeralNodesToDisappear-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Ending testStartupWaitsForLeftoverEphemeralNodesToDisappear
+1361234 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Starting testOverseerEnabledClusterPropertyTrue
+1361240 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1361240 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1361240 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1361247 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1361340 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer start zk server on port: 39497
+1361340 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1361340 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1361341 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1361342 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1361347 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1361347 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1361348 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1361348 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1361348 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1361348 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1361349 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1361350 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1361350 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1361350 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1361350 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1361350 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1361350 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1361350 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1361351 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1361351 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1361352 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1361352 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1361361 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1361362 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1361463 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1362208 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1362209 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1362210 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1362210 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1362210 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1362216 WARN  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1362218 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1362221 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:8983_solr
+1362222 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057933195902979-127.0.0.1:8983_solr-n_0000000000) starting
+1362224 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8983_solr
+1362225 INFO  (OverseerStateUpdate-72057933195902979-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:8983_solr
+1362226 INFO  (OverseerStateUpdate-72057933195902979-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1362226 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1362227 INFO  (zkCallback-16432-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1362227 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1362227 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1362228 INFO  (closeThreadPool-16440-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057933195902979-127.0.0.1:8983_solr-n_0000000000) closing
+1362228 INFO  (OverseerStateUpdate-72057933195902979-127.0.0.1:8983_solr-n_0000000000) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:8983_solr
+1362228 INFO  (closeThreadPool-16440-thread-2-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057933195902979-127.0.0.1:8983_solr-n_0000000000) closing
+1362229 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1362329 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.Overseer Overseer (id=72057933195902979-127.0.0.1:8983_solr-n_0000000000) closing
+1362330 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1840397433
+1362331 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1362331 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1362432 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1362533 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	8	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	3	/solr/live_nodes
+	2	/solr/overseer/queue
+
+1362554 INFO  (TEST-ZkControllerTest.testOverseerEnabledClusterPropertyTrue-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Ending testOverseerEnabledClusterPropertyTrue
+1362558 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Starting testNodeNameUrlConversion
+1362568 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1362568 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1362568 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1362576 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1362668 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer start zk server on port: 43563
+1362669 WARN  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1362669 WARN  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1362669 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1362670 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1362678 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1362679 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1362679 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1362680 WARN  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1362680 WARN  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1362680 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1362681 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1362681 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1362681 WARN  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1362681 WARN  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1362681 WARN  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.CuratorZookeeperClient session timeout [10000] is less than connection timeout [15000]
+1362682 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1362682 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1362682 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1362682 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1362683 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1362683 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1362683 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1362694 WARN  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1362698 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1362799 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1362799 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1362899 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1363000 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	2	/solr/aliases.json
+	2	/solr/security.json
+
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+	2	/solr/clusterprops.json
+
+Maximum concurrent children watches above limit:
+
+	2	/solr/live_nodes
+	2	/solr/collections
+
+1363023 INFO  (TEST-ZkControllerTest.testNodeNameUrlConversion-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Ending testNodeNameUrlConversion
+1363028 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Starting testPublishAndWaitForDownStates
+1363040 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkControllerTest_9C9BD6666393E856-001/tempDir-002
+1363041 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+1363042 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+1363042 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+1363066 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+1363142 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer start zk server on port: 35207
+1363142 WARN  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363142 WARN  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363143 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1363143 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1363152 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1363152 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363152 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363152 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363152 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363153 WARN  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363153 WARN  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363153 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1363154 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1363154 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1363155 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363155 WARN  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363155 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363155 WARN  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363155 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1363155 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363155 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363156 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1363156 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1363156 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363156 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363157 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363157 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363157 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1363273 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+1363273 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+1363273 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+1363274 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+1363274 WARN  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@32aa6f4f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@4bc632c5{STOPPED}}. May not be supported in future releases.
+1363275 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+1363275 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@32aa6f4f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@4bc632c5{STARTED}}
+1363275 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=36257, zkHost=127.0.0.1:35207/solr}
+1363275 ERROR (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+1363275 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+1363275 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+1363275 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+1363275 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+1363275 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:12:36.204710375Z
+1363275 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkControllerTest_9C9BD6666393E856-001/tempDir-002/node1 (source: servlet config: solr.solr.home)
+1363275 WARN  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363275 WARN  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363276 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1363277 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1363277 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1363277 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363278 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363278 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363278 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363278 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1363379 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkControllerTest_9C9BD6666393E856-001/tempDir-002/node1/solr.xml
+1363382 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+1363391 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:35207/solr
+1363391 WARN  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363391 WARN  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363392 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+1363392 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1363393 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1363393 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363393 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363393 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363393 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363393 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1363494 DEBUG (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.a.s.c.ZkController Added new OnReconnect listener org.apache.solr.cloud.ZkController$$Lambda/0x0000001001a4aed8@9c705b8
+1363494 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1363495 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1363496 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1363496 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363496 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363496 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363496 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363508 WARN  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1363508 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/clusterprops.json
+1363509 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1363509 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/collections
+1363509 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/aliases.json
+1363510 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/security.json
+1363510 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1363513 DEBUG (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.a.s.c.LeaderElector Joined leadership election with path: /overseer_elect/election/72057933314850821-127.0.0.1:36257_solr-n_0000000000
+1363514 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:36257_solr
+1363514 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.a.s.c.Overseer Overseer (id=72057933314850821-127.0.0.1:36257_solr-n_0000000000) starting
+1363516 DEBUG (OverseerCollectionConfigSetProcessor-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [] o.a.s.c.OverseerTaskProcessor Process current queue of overseer operations
+1363517 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:36257_solr
+1363517 INFO  (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:36257_solr
+1363518 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1363518 DEBUG (OverseerCollectionConfigSetProcessor-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [] o.a.s.c.OverseerTaskProcessor Cleaning up running tasks. #Running tasks: 0
+1363518 DEBUG (OverseerCollectionConfigSetProcessor-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [] o.a.s.c.OverseerTaskProcessor RunningTasks: []
+1363518 DEBUG (OverseerCollectionConfigSetProcessor-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [] o.a.s.c.OverseerTaskProcessor BlockedTasks: []
+1363518 DEBUG (OverseerCollectionConfigSetProcessor-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [] o.a.s.c.OverseerTaskQueue Peeking for top 100 elements. ExcludeSet: [],{}
+1363518 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/collection-queue-work
+1363518 INFO  (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1363518 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1363519 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter Request to write pending updates with updates of length: 0, pending updates of length: 0, writing all pending updates: true
+1363519 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter Attempted to flush all pending updates, but there are no pending updates
+1363519 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/packages.json
+1363519 WARN  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+1363543 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ZkControllerTest_9C9BD6666393E856-001/tempDir-002/node1
+1363604 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@32aa6f4f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@4bc632c5{STARTED}}
+1363605 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@54267a5c{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:36257}
+1363605 INFO  (jetty-launcher-16458-thread-1-processing-127.0.0.1:8983_solr 3) [n:127.0.0.1:36257_solr] o.e.j.s.Server Started oejs.Server@13ec5ef4{STARTING}[12.1.14,sto=0] @331ms
+1363606 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+1363606 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:36257_solr
+1363606 WARN  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363606 WARN  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+1363607 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1363607 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1363608 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1363608 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363608 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363608 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363609 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363609 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/clusterprops.json
+1363609 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1363609 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1363609 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/collections
+1363610 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/aliases.json
+1363610 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:35207/solr ready
+1363611 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+1363777 DEBUG (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Added new OnReconnect listener org.apache.solr.cloud.ZkController$$Lambda/0x0000001001a4aed8@6362c292
+1363777 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+1363778 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+1363779 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+1363779 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363779 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /zookeeper/config
+1363780 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363780 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+1363783 WARN  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+1363784 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/clusterprops.json
+1363784 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1363784 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+1363784 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/collections
+1363785 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/aliases.json
+1363785 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: create/delete: /solr/security.json
+1363786 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+1363788 DEBUG (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.LeaderElector Joined leadership election with path: /overseer_elect/election/72057933314850823-127.0.0.1:8983_solr-n_0000000001
+1363788 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /solr/overseer_elect/election/72057933314850821-127.0.0.1:36257_solr-n_0000000000
+1363789 DEBUG (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.LeaderElector Watching path /overseer_elect/election/72057933314850821-127.0.0.1:36257_solr-n_0000000000 to know if I could be the leader
+1363789 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1363790 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:8983_solr
+1363790 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1363790 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1363791 INFO  (zkCallback-16474-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1363791 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1363791 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.Overseer processMessage: queueSize: 1, message = {
+  "node_name":"127.0.0.1:8983_solr",
+  "operation":"downnode"}
+1363791 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1363791 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.NodeMutator DownNode state invoked for node: 127.0.0.1:8983_solr
+1363791 INFO  (zkCallback-16487-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1363791 INFO  (zkCallback-16503-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+1363792 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/collections
+1363792 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/collections
+1363792 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/collections
+1363793 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1363794 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.Overseer processMessage: queueSize: 2, message = {
+  "node_name":"127.0.0.1:8983_solr",
+  "name":"testPublishAndWaitForDownStates",
+  "numShards":"1",
+  "operation":"create"}
+1363794 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ClusterStateMutator building a new cName: testPublishAndWaitForDownStates
+1363794 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter Request to write pending updates with updates of length: 1, pending updates of length: 1, writing all pending updates: true
+1363794 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter going to create_collection /collections/testPublishAndWaitForDownStates/state.json
+1363795 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1363795 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/collections/testPublishAndWaitForDownStates/state.json
+1363796 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.Overseer processMessage: queueSize: 3, message = {
+  "node_name":"non_existent_host:1_",
+  "core":"testPublishAndWaitForDownStates",
+  "collection":"testPublishAndWaitForDownStates",
+  "shard":"shard1",
+  "state":"active",
+  "operation":"addreplica"}
+1363796 INFO  (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "node_name":"non_existent_host:1_",
+  "core":"testPublishAndWaitForDownStates",
+  "collection":"testPublishAndWaitForDownStates",
+  "shard":"shard1",
+  "state":"active",
+  "operation":"addreplica"} 
+1363796 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /solr/collections/testPublishAndWaitForDownStates/state.json
+1363797 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.SliceMutator Old Slice: shard1:{
+  "range":"80000000-7fffffff",
+  "replicas":{},
+  "state":"active"}
+1363798 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.SliceMutator New Slice: shard1:{
+  "range":"80000000-7fffffff",
+  "replicas":{"core_node1":{
+      "core":"testPublishAndWaitForDownStates",
+      "node_name":"non_existent_host:1_",
+      "type":"NRT",
+      "state":"active",
+      "force_set_state":"false",
+      "base_url":"http://non_existent_host:1/solr"}},
+  "state":"active"}
+1363798 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.Overseer processMessage: queueSize: 3, message = {
+  "node_name":"non_existent_host:2_",
+  "core":"testPublishAndWaitForDownStates",
+  "collection":"testPublishAndWaitForDownStates",
+  "shard":"shard1",
+  "state":"down",
+  "operation":"addreplica"}
+1363798 INFO  (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "node_name":"non_existent_host:2_",
+  "core":"testPublishAndWaitForDownStates",
+  "collection":"testPublishAndWaitForDownStates",
+  "shard":"shard1",
+  "state":"down",
+  "operation":"addreplica"} 
+1363799 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.SliceMutator Old Slice: shard1:{
+  "range":"80000000-7fffffff",
+  "replicas":{"core_node1":{
+      "core":"testPublishAndWaitForDownStates",
+      "node_name":"non_existent_host:1_",
+      "type":"NRT",
+      "state":"active",
+      "force_set_state":"false",
+      "base_url":"http://non_existent_host:1/solr"}},
+  "state":"active"}
+1363799 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.SliceMutator New Slice: shard1:{
+  "range":"80000000-7fffffff",
+  "replicas":{
+    "core_node1":{
+      "core":"testPublishAndWaitForDownStates",
+      "node_name":"non_existent_host:1_",
+      "type":"NRT",
+      "state":"active",
+      "force_set_state":"false",
+      "base_url":"http://non_existent_host:1/solr"},
+    "core_node2":{
+      "core":"testPublishAndWaitForDownStates",
+      "node_name":"non_existent_host:2_",
+      "type":"NRT",
+      "state":"down",
+      "force_set_state":"false",
+      "base_url":"http://non_existent_host:2/solr"}},
+  "state":"active"}
+1363799 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.Overseer processMessage: queueSize: 3, message = {
+  "node_name":"127.0.0.1:8983_solr",
+  "core":"testPublishAndWaitForDownStates-not-on-disk",
+  "collection":"testPublishAndWaitForDownStates",
+  "shard":"shard1",
+  "state":"active",
+  "operation":"addreplica"}
+1363799 INFO  (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.SliceMutator createReplica() {
+  "node_name":"127.0.0.1:8983_solr",
+  "core":"testPublishAndWaitForDownStates-not-on-disk",
+  "collection":"testPublishAndWaitForDownStates",
+  "shard":"shard1",
+  "state":"active",
+  "operation":"addreplica"} 
+1363800 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.SliceMutator Old Slice: shard1:{
+  "range":"80000000-7fffffff",
+  "replicas":{
+    "core_node1":{
+      "core":"testPublishAndWaitForDownStates",
+      "node_name":"non_existent_host:1_",
+      "type":"NRT",
+      "state":"active",
+      "force_set_state":"false",
+      "base_url":"http://non_existent_host:1/solr"},
+    "core_node2":{
+      "core":"testPublishAndWaitForDownStates",
+      "node_name":"non_existent_host:2_",
+      "type":"NRT",
+      "state":"down",
+      "force_set_state":"false",
+      "base_url":"http://non_existent_host:2/solr"}},
+  "state":"active"}
+1363800 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.SliceMutator New Slice: shard1:{
+  "range":"80000000-7fffffff",
+  "replicas":{
+    "core_node1":{
+      "core":"testPublishAndWaitForDownStates",
+      "node_name":"non_existent_host:1_",
+      "type":"NRT",
+      "state":"active",
+      "force_set_state":"false",
+      "base_url":"http://non_existent_host:1/solr"},
+    "core_node2":{
+      "core":"testPublishAndWaitForDownStates",
+      "node_name":"non_existent_host:2_",
+      "type":"NRT",
+      "state":"down",
+      "force_set_state":"false",
+      "base_url":"http://non_existent_host:2/solr"},
+    "core_node3":{
+      "core":"testPublishAndWaitForDownStates-not-on-disk",
+      "node_name":"127.0.0.1:8983_solr",
+      "type":"NRT",
+      "state":"active",
+      "force_set_state":"false",
+      "base_url":"http://127.0.0.1:8983/solr"}},
+  "state":"active"}
+1363900 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter Request to write pending updates with updates of length: 1, pending updates of length: 1, writing all pending updates: true
+1363901 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter going to update_collection /collections/testPublishAndWaitForDownStates/state.json version: 0
+1363901 INFO  (zkCallback-16503-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testPublishAndWaitForDownStates/state.json zxid: -1] for collection [testPublishAndWaitForDownStates] has occurred - updating... (live nodes size: [2])
+1363901 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /solr/collections/testPublishAndWaitForDownStates/state.json
+1363902 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1363902 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1363903 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/collections/testPublishAndWaitForDownStates/state.json
+1363903 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1363904 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.Overseer processMessage: queueSize: 1, message = {
+  "node_name":"127.0.0.1:8983_solr",
+  "operation":"downnode"}
+1363904 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.NodeMutator DownNode state invoked for node: 127.0.0.1:8983_solr
+1363904 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.NodeMutator Update replica state for core_node3:{
+  "node_name":"127.0.0.1:8983_solr",
+  "base_url":"http://127.0.0.1:8983/solr",
+  "core":"testPublishAndWaitForDownStates-not-on-disk",
+  "state":"active",
+  "force_set_state":"false",
+  "type":"NRT"} to down
+1363904 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /solr/collections/testPublishAndWaitForDownStates/state.json
+1364004 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter Request to write pending updates with updates of length: 1, pending updates of length: 1, writing all pending updates: true
+1364004 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter going to update_collection /collections/testPublishAndWaitForDownStates/state.json version: 1
+1364005 INFO  (zkCallback-16503-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testPublishAndWaitForDownStates/state.json zxid: -1] for collection [testPublishAndWaitForDownStates] has occurred - updating... (live nodes size: [2])
+1364005 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: data: /solr/collections/testPublishAndWaitForDownStates/state.json
+1364005 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1364015 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:8983_solr
+1364016 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1364016 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1364016 INFO  (zkCallback-16503-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1364016 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1364016 INFO  (zkCallback-16487-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1364016 INFO  (zkCallback-16474-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (1)
+1364017 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish this node as DOWN...
+1364017 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkController Publish node=127.0.0.1:8983_solr as DOWN
+1364018 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1364019 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.Overseer processMessage: queueSize: 1, message = {
+  "node_name":"127.0.0.1:8983_solr",
+  "operation":"downnode"}
+1364019 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.NodeMutator DownNode state invoked for node: 127.0.0.1:8983_solr
+1364019 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1364119 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter Request to write pending updates with updates of length: 0, pending updates of length: 0, writing all pending updates: true
+1364119 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter Attempted to flush all pending updates, but there are no pending updates
+1364120 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1364120 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1361085112
+1364121 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1364222 INFO  (jetty-closer-16510-thread-1-processing-127.0.0.1:8983_solr 3) [] o.e.j.s.Server Stopped oejs.Server@13ec5ef4{STOPPING}[12.1.14,sto=0]
+1364222 INFO  (jetty-closer-16510-thread-1-processing-127.0.0.1:8983_solr 3) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@54267a5c{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+1364222 INFO  (jetty-closer-16510-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=472467021
+1364222 INFO  (jetty-closer-16510-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:36257_solr
+1364223 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/live_nodes
+1364223 INFO  (zkCallback-16474-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+1364224 INFO  (jetty-closer-16510-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.ZkController Publish this node as DOWN...
+1364224 INFO  (jetty-closer-16510-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.ZkController Publish node=127.0.0.1:36257_solr as DOWN
+1364225 DEBUG (SyncThread:0) [] o.a.s.c.ZkTestServer Watch added: children: /solr/overseer/queue
+1364225 INFO  (closeThreadPool-16513-thread-1) [] o.a.s.c.Overseer Overseer (id=72057933314850821-127.0.0.1:36257_solr-n_0000000000) closing
+1364225 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.Overseer processMessage: queueSize: 1, message = {
+  "node_name":"127.0.0.1:36257_solr",
+  "operation":"downnode"}
+1364226 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.NodeMutator DownNode state invoked for node: 127.0.0.1:36257_solr
+1364226 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter Request to write pending updates with updates of length: 0, pending updates of length: 0, writing all pending updates: true
+1364226 DEBUG (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.o.ZkStateWriter Attempted to flush all pending updates, but there are no pending updates
+1364226 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1364226 INFO  (OverseerStateUpdate-72057933314850821-127.0.0.1:36257_solr-n_0000000000) [n:127.0.0.1:36257_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:36257_solr
+1364226 INFO  (closeThreadPool-16513-thread-2) [] o.a.s.c.Overseer Overseer (id=72057933314850821-127.0.0.1:36257_solr-n_0000000000) closing
+1364326 INFO  (jetty-closer-16510-thread-1-processing-127.0.0.1:8983_solr 3) [] o.a.s.c.Overseer Overseer (id=72057933314850821-127.0.0.1:36257_solr-n_0000000000) closing
+1364331 INFO  (jetty-closer-16510-thread-1-processing-127.0.0.1:8983_solr 3) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@32aa6f4f{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@4bc632c5{STOPPED}}
+1364331 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1364331 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1364432 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+1364532 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	3	/solr/aliases.json
+	3	/solr/clusterprops.json
+	2	/solr/security.json
+
+Maximum concurrent data watches above limit:
+
+	16	/zookeeper/config
+	4	/solr/collections/testPublishAndWaitForDownStates/state.json
+
+Maximum concurrent children watches above limit:
+
+	11	/solr/live_nodes
+	10	/solr/overseer/queue
+	6	/solr/collections
+	2	/solr/collections/testPublishAndWaitForDownStates/state.json
+
+1364565 INFO  (TEST-ZkControllerTest.testPublishAndWaitForDownStates-seed#[9C9BD6666393E856]) [n:127.0.0.1:8983_solr] o.a.s.SolrTestCaseJ4 ###Ending testPublishAndWaitForDownStates
+1364567 INFO  (SUITE-ZkControllerTest-seed#[9C9BD6666393E856]-worker) [n:127.0.0.1:8983_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+1364568 INFO  (SUITE-ZkControllerTest-seed#[9C9BD6666393E856]-worker) [n:127.0.0.1:8983_solr] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-156 after muting 0 log messages
+]]></system-err>
+</testsuite>

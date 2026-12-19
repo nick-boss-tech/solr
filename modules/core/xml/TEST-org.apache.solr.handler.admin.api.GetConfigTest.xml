@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.api.GetConfigTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:33:16.541Z" hostname="localhost" time="1.547">
+  <properties/>
+  <testcase name="testGetConfigComponentFilteredByNameFromCore" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.014"/>
+  <testcase name="testGetZnodeVersionFromCore" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.01"/>
+  <testcase name="testGetConfigFromCore" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.009"/>
+  <testcase name="testGetConfigComponentFilteredByNameOmitsPackageInfoByDefault" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.007"/>
+  <testcase name="testGetRequestHandlersOmitsExpandedParamsByDefault" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.007"/>
+  <testcase name="testGetConfigComponentByUnknownNameReturnsNotFound" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.009"/>
+  <testcase name="testGetConfigComponentFilteredByNameForOtherMigratedComponents" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.007"/>
+  <testcase name="testGetConfigComponentSectionShapes" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.011"/>
+  <testcase name="testGetConfigComponentRejectsOldSingularPaths" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.022"/>
+  <testcase name="testGetOverlayFromCore" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.008"/>
+  <testcase name="testGetRequestHandlersFilteredByNameFromCore" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.006"/>
+  <testcase name="testGetConfigComponentFromCore" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.039"/>
+  <testcase name="testGetRequestHandlersByUnknownNameReturnsNotFound" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.008"/>
+  <testcase name="testGetRequestHandlersExpandParamsTrue" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.022"/>
+  <testcase name="testGetRequestHandlersFromCore" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.008"/>
+  <testcase name="testGetConfigComponentByNameOnListSectionReturnsNotFound" classname="org.apache.solr.handler.admin.api.GetConfigTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2617049 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2617060 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2617060 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2617060 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2617061 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2617061 WARN  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@59a7a8b1{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@48771886{STOPPED}}. May not be supported in future releases.
+2617061 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/
+2617061 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@59a7a8b1{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@48771886{STARTED}}
+2617062 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=34167}
+2617062 ERROR (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2617062 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2617062 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+2617062 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+2617062 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r6-complete-clone/solr
+2617062 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T03:33:16.575306188Z
+2617062 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.GetConfigTest_9C9BD6666393E856-001/tempDir-001 (source: servlet config: solr.solr.home)
+2617064 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+2617064 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r6-complete-clone/solr/server/solr/solr.xml
+2617080 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2618040 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Allowing use of paths: [/workspace/gates/solrj-r6-complete-clone/solr/server/solr]
+2618050 WARN  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2618057 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.GetConfigTest_9C9BD6666393E856-001/tempDir-001
+2618137 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@59a7a8b1{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@48771886{STARTED}}
+2618137 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@4363f1dc{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:34167}
+2618137 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Started oejs.Server@930e091{STARTING}[12.1.14,sto=0] @1077ms
+2618137 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.SolrJettyTestRule Jetty Assigned Port#34167
+2618157 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [ x:configApiTestCore] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+2618196 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [ x:configApiTestCore] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+2618196 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [ x:configApiTestCore] o.a.s.c.CoreContainer Creating SolrCore 'configApiTestCore' using configuration from configset /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default
+2618196 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [ x:configApiTestCore] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.GetConfigTest_9C9BD6666393E856-001/tempDir-001/configApiTestCore], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.GetConfigTest_9C9BD6666393E856-001/tempDir-001/configApiTestCore/data/]
+2618332 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [ x:configApiTestCore] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2618333 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [ x:configApiTestCore] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+2618333 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [ x:configApiTestCore] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+2618362 WARN  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [ x:configApiTestCore] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+2618362 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [ x:configApiTestCore] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2618363 INFO  (searcherExecutor-24236-thread-1-processing-configApiTestCore) [ x:configApiTestCore] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2618363 INFO  (searcherExecutor-24236-thread-1-processing-configApiTestCore) [ x:configApiTestCore] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2618388 INFO  (qtp42648454-36933-null-26290) [ x:configApiTestCore t:null-26290] o.a.s.c.S.Request method=GET path= query-params={meta=true&wt=json} entity={} status=0 QTime=2
+2618398 INFO  (qtp42648454-36934-null-26291) [ x:configApiTestCore t:null-26291] o.a.s.h.SolrConfigHandler isStale false , resourceloader org.apache.solr.core.SolrResourceLoader
+2618398 INFO  (qtp42648454-36934-null-26291) [ x:configApiTestCore t:null-26291] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2618408 INFO  (qtp42648454-36935-null-26292) [ x:configApiTestCore t:null-26292] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618416 INFO  (qtp42648454-36936-null-26293) [ x:configApiTestCore t:null-26293] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618424 INFO  (qtp42648454-36931-null-26294) [ x:configApiTestCore t:null-26294] o.a.s.c.S.Request method=GET path= query-params={componentName=/admin/luke&wt=json} entity={} status=0 QTime=0
+2618431 ERROR (qtp42648454-36932-null-26295) [ x:configApiTestCore t:null-26295] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: doesNotExist not found in config section searchComponents
+	at org.apache.solr.handler.admin.api.GetConfig.filterByComponentName(GetConfig.java:287)
+	at org.apache.solr.handler.admin.api.GetConfig.getConfigComponentByName(GetConfig.java:251)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.executeCoreRequest(V2HttpCall.java:431)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2618432 INFO  (qtp42648454-36932-null-26295) [ x:configApiTestCore t:null-26295] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=404 QTime=1
+2618439 INFO  (qtp42648454-36933-null-26296) [ x:configApiTestCore t:null-26296] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618446 INFO  (qtp42648454-36934-null-26297) [ x:configApiTestCore t:null-26297] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618447 INFO  (qtp42648454-36935-null-26298) [ x:configApiTestCore t:null-26298] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618449 INFO  (qtp42648454-36936-null-26299) [ x:configApiTestCore t:null-26299] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618450 INFO  (qtp42648454-36931-null-26300) [ x:configApiTestCore t:null-26300] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618459 INFO  (qtp42648454-36932-null-26301) [ t:null-26301] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/searchComponent query-params={wt=json} entity={} status=404 QTime=1
+2618460 INFO  (qtp42648454-36933-null-26302) [ t:null-26302] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/queryResponseWriter query-params={wt=json} entity={} status=404 QTime=0
+2618462 INFO  (qtp42648454-36934-null-26303) [ t:null-26303] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/listener query-params={wt=json} entity={} status=404 QTime=0
+2618464 INFO  (qtp42648454-36935-null-26304) [ t:null-26304] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/queryParser query-params={wt=json} entity={} status=404 QTime=0
+2618465 INFO  (qtp42648454-36936-null-26305) [ t:null-26305] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/valueSourceParser query-params={wt=json} entity={} status=404 QTime=0
+2618467 INFO  (qtp42648454-36931-null-26306) [ t:null-26306] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/transformer query-params={wt=json} entity={} status=404 QTime=0
+2618468 INFO  (qtp42648454-36932-null-26307) [ t:null-26307] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/updateProcessor query-params={wt=json} entity={} status=404 QTime=0
+2618470 INFO  (qtp42648454-36933-null-26308) [ t:null-26308] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/queryConverter query-params={wt=json} entity={} status=404 QTime=0
+2618471 INFO  (qtp42648454-36934-null-26309) [ t:null-26309] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/expressible query-params={wt=json} entity={} status=404 QTime=0
+2618472 INFO  (qtp42648454-36935-null-26310) [ t:null-26310] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/cache query-params={wt=json} entity={} status=404 QTime=0
+2618480 INFO  (qtp42648454-36936-null-26311) [ x:configApiTestCore t:null-26311] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+2618488 INFO  (qtp42648454-36931-null-26312) [ x:configApiTestCore t:null-26312] o.a.s.c.S.Request method=GET path= query-params={componentName=/select&wt=json} entity={} status=0 QTime=0
+2618495 INFO  (qtp42648454-36932-null-26313) [ x:configApiTestCore t:null-26313] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618496 INFO  (qtp42648454-36933-null-26314) [ x:configApiTestCore t:null-26314] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618497 INFO  (qtp42648454-36934-null-26315) [ x:configApiTestCore t:null-26315] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618498 INFO  (qtp42648454-36935-null-26316) [ x:configApiTestCore t:null-26316] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618500 INFO  (qtp42648454-36936-null-26317) [ x:configApiTestCore t:null-26317] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618501 INFO  (qtp42648454-36931-null-26318) [ x:configApiTestCore t:null-26318] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618502 INFO  (qtp42648454-36932-null-26319) [ x:configApiTestCore t:null-26319] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618503 INFO  (qtp42648454-36933-null-26320) [ x:configApiTestCore t:null-26320] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618504 INFO  (qtp42648454-36934-null-26321) [ x:configApiTestCore t:null-26321] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618505 INFO  (qtp42648454-36935-null-26322) [ x:configApiTestCore t:null-26322] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618506 INFO  (qtp42648454-36936-null-26323) [ x:configApiTestCore t:null-26323] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618508 INFO  (qtp42648454-36931-null-26324) [ x:configApiTestCore t:null-26324] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618509 INFO  (qtp42648454-36932-null-26325) [ x:configApiTestCore t:null-26325] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618510 INFO  (qtp42648454-36933-null-26326) [ x:configApiTestCore t:null-26326] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618511 INFO  (qtp42648454-36934-null-26327) [ x:configApiTestCore t:null-26327] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618512 INFO  (qtp42648454-36935-null-26328) [ x:configApiTestCore t:null-26328] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618513 INFO  (qtp42648454-36936-null-26329) [ x:configApiTestCore t:null-26329] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618514 INFO  (qtp42648454-36931-null-26330) [ x:configApiTestCore t:null-26330] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618516 INFO  (qtp42648454-36932-null-26331) [ x:configApiTestCore t:null-26331] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618517 INFO  (qtp42648454-36933-null-26332) [ x:configApiTestCore t:null-26332] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618518 INFO  (qtp42648454-36934-null-26333) [ x:configApiTestCore t:null-26333] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618519 INFO  (qtp42648454-36935-null-26334) [ x:configApiTestCore t:null-26334] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618521 INFO  (qtp42648454-36936-null-26335) [ x:configApiTestCore t:null-26335] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618522 INFO  (qtp42648454-36931-null-26336) [ x:configApiTestCore t:null-26336] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618523 INFO  (qtp42648454-36932-null-26337) [ x:configApiTestCore t:null-26337] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618524 INFO  (qtp42648454-36933-null-26338) [ x:configApiTestCore t:null-26338] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618526 INFO  (qtp42648454-36934-null-26339) [ x:configApiTestCore t:null-26339] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618527 INFO  (qtp42648454-36935-null-26340) [ x:configApiTestCore t:null-26340] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618534 ERROR (qtp42648454-36936-null-26341) [ x:configApiTestCore t:null-26341] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: /randomHandler not found in config section requestHandlers
+	at org.apache.solr.handler.admin.api.GetConfig.filterByComponentName(GetConfig.java:287)
+	at org.apache.solr.handler.admin.api.GetConfig.getRequestHandler(GetConfig.java:224)
+	at org.apache.solr.handler.admin.api.GetConfig.getRequestHandler(GetConfig.java:209)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.executeCoreRequest(V2HttpCall.java:431)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2618534 INFO  (qtp42648454-36936-null-26341) [ x:configApiTestCore t:null-26341] o.a.s.c.S.Request method=GET path= query-params={componentName=/randomHandler&wt=json} entity={} status=404 QTime=1
+2618557 INFO  (qtp42648454-36931-null-26342) [ x:configApiTestCore t:null-26342] o.a.s.c.S.Request method=GET path= query-params={componentName=/admin/luke&expandParams=true&wt=json} entity={} status=0 QTime=15
+2618564 INFO  (qtp42648454-36932-null-26343) [ x:configApiTestCore t:null-26343] o.a.s.c.S.Request method=GET path= query-params={wt=json} entity={} status=0 QTime=0
+2618571 INFO  (qtp42648454-36933-null-26344) [ t:null-26344] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/listeners/random query-params={wt=json} entity={} status=404 QTime=0
+2618572 INFO  (qtp42648454-36934-null-26345) [ t:null-26345] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/initParams/random query-params={wt=json} entity={} status=404 QTime=0
+2618574 INFO  (qtp42648454-36935-null-26346) [ t:null-26346] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/updateRequestProcessorChain/random query-params={wt=json} entity={} status=404 QTime=0
+2618575 INFO  (qtp42648454-36936-null-26347) [ t:null-26347] o.a.s.c.S.Request method=GET path=/cores/configApiTestCore/config/circuitBreaker/random query-params={wt=json} entity={} status=404 QTime=0
+2618577 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.Server Stopped oejs.Server@930e091{STOPPING}[12.1.14,sto=0]
+2618577 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@4363f1dc{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+2618578 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=2126709579
+2618578 INFO  (coreCloseExecutor-24243-thread-1) [ x:configApiTestCore] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2a630a92 configApiTestCore
+2618578 INFO  (coreCloseExecutor-24243-thread-1) [ x:configApiTestCore] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+]]>&#x1e904;<![CDATA[]]>&#x1e92e;<![CDATA[]]>&#x1e931;<![CDATA[]]>&#x1e93c;<![CDATA[]]>&#x1e92e;<![CDATA[ 19, 2026 3:33:18 ]]>&#x1e900;<![CDATA[]]>&#x1e90e;<![CDATA[ io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2618624 INFO  (SUITE-GetConfigTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@59a7a8b1{/solr,/solr,b=file:///workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@48771886{STOPPED}}
+]]></system-err>
+</testsuite>

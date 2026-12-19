@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.StatsReloadRaceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:32:53.514Z" hostname="localhost" time="3.569">
+  <properties/>
+  <testcase name="testParallelReloadAndStats" classname="org.apache.solr.handler.admin.StatsReloadRaceTest" time="0.399"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2594036 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+2594036 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2594046 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.StatsReloadRaceTest_9C9BD6666393E856-001/data-dir-194-001
+2594046 WARN  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=1 numCloses=1
+2594046 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-7892 for ERROR logs matching regex: ignore_exception
+2594047 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+2594049 WARN  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2594049 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2594049 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+2594059 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2594078 WARN  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+2594125 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+2594163 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2594163 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+2596556 WARN  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+2596569 INFO  (coreLoadExecutor-23880-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2596589 WARN  (coreLoadExecutor-23880-thread-1) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+2596638 INFO  (coreLoadExecutor-23880-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+2596676 INFO  (coreLoadExecutor-23880-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+2596677 INFO  (coreLoadExecutor-23880-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.StatsReloadRaceTest_9C9BD6666393E856-001/data-dir-194-001/]
+2596677 INFO  (coreLoadExecutor-23880-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=11, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.0]
+2596741 INFO  (coreLoadExecutor-23880-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+2596741 INFO  (coreLoadExecutor-23880-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2596741 INFO  (coreLoadExecutor-23880-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2596754 INFO  (coreLoadExecutor-23880-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=18, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.0]
+2597082 INFO  (coreLoadExecutor-23880-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2597083 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2597088 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+2597088 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+2597088 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+2597088 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+2597092 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+2597096 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+2597100 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+2597104 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+2597108 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+2597109 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2597153 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+2597161 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[0 (1884973880223727616), 1 (1884973880231067648), 2 (1884973880231067649), 3 (1884973880231067650), 4 (1884973880231067651), 5 (1884973880231067652), 6 (1884973880232116224), 7 (1884973880232116225), 8 (1884973880232116226), 9 (1884973880232116227), ... (12 adds)]} 0 8
+2597168 INFO  (searcherExecutor-23882-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2597171 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 8
+2597178 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testParallelReloadAndStats
+2597179 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597180 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597187 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2597190 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597195 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597195 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597199 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597203 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597204 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597206 WARN  (parallelCoreAdminAPIBaseExecutor-23878-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+2597208 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597208 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597212 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597216 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597220 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597225 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597229 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597233 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597238 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597242 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597243 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597243 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597243 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597244 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597248 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597252 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597253 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597253 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597257 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597259 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+2597262 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597266 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597270 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597271 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597271 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597275 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597276 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597280 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597280 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597280 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597285 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597285 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597285 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597290 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597290 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597294 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+2597295 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.StatsReloadRaceTest_9C9BD6666393E856-001/data-dir-194-001/]
+2597295 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597301 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597301 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597308 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2597308 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2597308 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597337 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2597337 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2597338 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=46, maxMergedSegmentMB=55.88323402404785, floorSegmentMB=1.8262176513671875, forceMergeDeletesPctAllowed=27.832984384158156, segmentsPerTier=25.0, maxCFSSegmentSizeMB=0.9137821197509766, noCFSRatio=0.8571499893363135, deletesPctAllowed=45.93234257420698, targetSearchConcurrency=8
+2597338 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+2597341 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+2597341 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+2597341 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+2597341 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+2597345 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+2597349 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+2597353 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+2597357 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+2597361 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+2597362 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2597364 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 1
+2597364 INFO  (searcherExecutor-23888-thread-1-processing-1 collection1 reload) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2597371 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@176fe2b6 collection1
+2597375 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597376 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597376 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597380 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-2-processing-2 collection1 reload) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+2597380 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597384 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597384 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597388 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597388 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597392 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597393 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597393 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597393 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597394 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597394 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597394 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597394 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597395 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597395 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597395 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597395 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597411 WARN  (parallelCoreAdminAPIBaseExecutor-23878-thread-2-processing-2 collection1 reload) [ x:collection1] o.a.s.c.SolrConfig solrconfig.xml: <boolTofilterOptimizer> is currently not implemented and has no effect.
+2597411 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597411 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597412 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597412 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597416 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597417 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597417 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597421 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597425 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597425 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597429 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597429 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597430 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597434 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597434 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597434 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597438 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597439 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597443 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597447 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597447 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597447 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597448 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597452 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597452 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597458 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597458 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597463 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-2-processing-2 collection1 reload) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+2597463 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597467 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597467 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597468 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597468 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597472 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597472 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597473 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597473 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597477 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597477 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597477 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597478 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597481 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597482 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597482 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597482 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597483 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597483 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597483 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597487 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597491 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597491 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597491 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597491 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597492 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597496 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597497 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-2-processing-2 collection1 reload) [ x:collection1] o.a.s.c.CoreContainer Reloading SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+2597497 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-2-processing-2 collection1 reload) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.StatsReloadRaceTest_9C9BD6666393E856-001/data-dir-194-001/]
+2597499 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597505 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597509 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-2-processing-2 collection1 reload) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+2597509 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-2-processing-2 collection1 reload) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+2597536 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-2-processing-2 collection1 reload) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+2597536 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+2597536 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-2-processing-2 collection1 reload) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=46, maxMergedSegmentMB=55.88323402404785, floorSegmentMB=1.8262176513671875, forceMergeDeletesPctAllowed=27.832984384158156, segmentsPerTier=25.0, maxCFSSegmentSizeMB=0.9137821197509766, noCFSRatio=0.8571499893363135, deletesPctAllowed=45.93234257420698, targetSearchConcurrency=8
+2597537 INFO  (parallelCoreAdminAPIBaseExecutor-23878-thread-2-processing-2 collection1 reload) [ x:collection1] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+2597540 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: direct
+2597540 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: directMQF2
+2597540 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: wordbreak
+2597540 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: multipleFields
+2597544 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: jarowinkler
+2597548 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: external
+2597553 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: freq
+2597557 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: fqcn
+2597561 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: perDict
+2597562 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2597563 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.h.a.CoreAdminOperation Checking request status for : 2
+2597564 INFO  (searcherExecutor-23893-thread-1-processing-2 collection1 reload) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+2597570 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@4f1db91f collection1
+2597570 INFO  (TEST-StatsReloadRaceTest.testParallelReloadAndStats-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testParallelReloadAndStats
+2597570 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+2597570 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=2025165585
+2597571 INFO  (coreCloseExecutor-23898-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@54eff968 collection1
+2597571 INFO  (coreCloseExecutor-23898-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+12月 18, 2026 10:32:57 下午 io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+警告: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+2597576 INFO  (SUITE-StatsReloadRaceTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-7892 after muting 0 log messages
+]]></system-err>
+</testsuite>

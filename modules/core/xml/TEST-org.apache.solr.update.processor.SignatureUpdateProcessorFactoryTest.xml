@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.update.processor.SignatureUpdateProcessorFactoryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-19T03:58:39.282Z" hostname="localhost" time="14.5">
+  <properties/>
+  <testcase name="testFailNonIndexedSigWithOverwriteDupes" classname="org.apache.solr.update.processor.SignatureUpdateProcessorFactoryTest" time="0.027"/>
+  <testcase name="testNonIndexedSignatureField" classname="org.apache.solr.update.processor.SignatureUpdateProcessorFactoryTest" time="0.364"/>
+  <testcase name="testDupeAllFieldsDetection" classname="org.apache.solr.update.processor.SignatureUpdateProcessorFactoryTest" time="0.408"/>
+  <testcase name="testDupeDetection" classname="org.apache.solr.update.processor.SignatureUpdateProcessorFactoryTest" time="1.789"/>
+  <testcase name="testNonStringFieldsValues" classname="org.apache.solr.update.processor.SignatureUpdateProcessorFactoryTest" time="0.638"/>
+  <testcase name="testMultiThreaded" classname="org.apache.solr.update.processor.SignatureUpdateProcessorFactoryTest" time="10.285"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[4126369 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r6-complete-clone/solr/server/solr/configsets/_default/conf'
+4126369 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+4126378 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.processor.SignatureUpdateProcessorFactoryTest_9C9BD6666393E856-001/data-dir-673-001
+4126378 WARN  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=19 numCloses=19
+4126378 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1128 for ERROR logs matching regex: ignore_exception
+4126379 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=false
+4126380 WARN  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r6-complete-clone/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+4126380 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+4126380 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore
+4126389 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+4126465 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.s.IndexSchema Loaded schema test/1.6 with uniqueid field id
+4126519 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+4126519 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+4127054 WARN  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+4127064 INFO  (coreLoadExecutor-42798-thread-1) [ x:collection1] o.a.s.c.SolrResourceLoader Added lib dirs to classloader: [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib, /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/lib/classes]
+4127130 INFO  (coreLoadExecutor-42798-thread-1) [ x:collection1] o.a.s.s.IndexSchema Loaded schema test/1.6 with uniqueid field id
+4127174 INFO  (coreLoadExecutor-42798-thread-1) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from instancedir /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1
+4127174 INFO  (coreLoadExecutor-42798-thread-1) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1], dataDir=[/workspace/gates/solrj-r6-complete-clone/solr/core/build/tmp/tests-tmp/org.apache.solr.update.processor.SignatureUpdateProcessorFactoryTest_9C9BD6666393E856-001/data-dir-673-001/]
+4127193 INFO  (coreLoadExecutor-42798-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogDocMergePolicy: [LogDocMergePolicy: minMergeSize=1000, mergeFactor=34, maxMergeSize=9223372036854775807, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=true, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.0]
+4127281 INFO  (coreLoadExecutor-42798-thread-1) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+4127281 INFO  (coreLoadExecutor-42798-thread-1) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+4127281 INFO  (coreLoadExecutor-42798-thread-1) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+4127295 INFO  (coreLoadExecutor-42798-thread-1) [ x:collection1] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.LogByteSizeMergePolicy: [LogByteSizeMergePolicy: minMergeSize=16777216, mergeFactor=29, maxMergeSize=2147483648, maxMergeSizeForForcedMerge=9223372036854775807, calibrateSizeByDeletes=false, maxMergeDocs=2147483647, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.36440270318206536]
+4127300 WARN  (coreLoadExecutor-42798-thread-1) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /workspace/gates/solrj-r6-complete-clone/solr/core/build/resources/test/solr/collection1/conf ; switching to use InMemory storage instead.
+4127301 INFO  (coreLoadExecutor-42798-thread-1) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+4127301 INFO  (searcherExecutor-42800-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4127342 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ####initCore end
+4127346 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testFailNonIndexedSigWithOverwriteDupes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testFailNonIndexedSigWithOverwriteDupes
+4127346 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testFailNonIndexedSigWithOverwriteDupes-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4127346 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testFailNonIndexedSigWithOverwriteDupes-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+4127369 INFO  (searcherExecutor-42800-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4127369 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testFailNonIndexedSigWithOverwriteDupes-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 22
+4127370 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testFailNonIndexedSigWithOverwriteDupes-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testFailNonIndexedSigWithOverwriteDupes
+4127373 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testNonIndexedSignatureField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testNonIndexedSignatureField
+4127373 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testNonIndexedSignatureField-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4127374 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testNonIndexedSignatureField-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+4127398 INFO  (searcherExecutor-42800-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4127398 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testNonIndexedSignatureField-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 23
+4127730 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4127734 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testNonIndexedSignatureField-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testNonIndexedSignatureField
+4127737 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testDupeAllFieldsDetection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDupeAllFieldsDetection
+4127737 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testDupeAllFieldsDetection-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4127738 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testDupeAllFieldsDetection-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+4127762 INFO  (searcherExecutor-42800-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4127840 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testDupeAllFieldsDetection-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 101
+4128139 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4128142 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testDupeAllFieldsDetection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDupeAllFieldsDetection
+4128145 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testDupeDetection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testDupeDetection
+4128146 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testDupeDetection-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4128146 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testDupeDetection-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+4128170 INFO  (searcherExecutor-42800-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4128249 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testDupeDetection-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 102
+4128538 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4128835 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4129216 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4129243 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testDupeDetection-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{add=[5a (1884975500780109824)]} 0 23
+4129553 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4129927 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4129931 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testDupeDetection-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testDupeDetection
+4129934 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testNonStringFieldsValues-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testNonStringFieldsValues
+4129934 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testNonStringFieldsValues-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4129935 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testNonStringFieldsValues-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+4129958 INFO  (searcherExecutor-42800-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4130255 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testNonStringFieldsValues-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 320
+4130565 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4130569 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testNonStringFieldsValues-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testNonStringFieldsValues
+4130572 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testMultiThreaded-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiThreaded
+4130572 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testMultiThreaded-seed#[9C9BD6666393E856]) [] o.a.s.u.DirectUpdateHandler2 REMOVING ALL DOCUMENTS FROM INDEX
+4130573 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testMultiThreaded-seed#[9C9BD6666393E856]) [] o.a.s.u.p.LogUpdateProcessorFactory {deleteByQuery=*:* (-9223372036854775807)} 0 0
+4130595 INFO  (searcherExecutor-42800-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4130676 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testMultiThreaded-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 103
+4131271 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4131664 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4132006 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4132343 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4132675 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4133006 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4133338 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4133678 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4134006 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4134348 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4134682 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4135022 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4135361 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4135696 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4136030 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4136364 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4136698 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4137101 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4137444 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4137798 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4138160 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4138520 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4138856 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4139199 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4139545 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4139887 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4140226 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4140573 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4140844 INFO  (searcherExecutor-42800-thread-1) [] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+4140853 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testMultiThreaded-seed#[9C9BD6666393E856]) [ x:collection1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={{params(wt=xml),defaults(wt=xml)}}{commit=} 0 0
+4140854 INFO  (TEST-SignatureUpdateProcessorFactoryTest.testMultiThreaded-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiThreaded
+4140854 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.SolrTestCaseJ4 ###deleteCore
+4140854 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1930362694
+4140854 INFO  (coreCloseExecutor-42806-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@29a5a275 collection1
+4140854 INFO  (coreCloseExecutor-42806-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+дец 19, 2026 11:58:53 AM io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+4140870 INFO  (SUITE-SignatureUpdateProcessorFactoryTest-seed#[9C9BD6666393E856]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1128 after muting 0 log messages
+]]></system-err>
+</testsuite>
