@@ -156,6 +156,7 @@ randomized-routing behavior.
 | Evidence | What it supports | Boundary |
 | --- | --- | --- |
 | Two-shard baseline traces above | Whole-request replay duplicated a real increment under injected route failures. | One endpoint per route, controlled injection, earlier base. |
+| [Final-head core receipt](https://github.com/nick-boss-tech/solr/blob/a1683db3991d3e6579314e2b74a2dd4bcdd3dcc6/records/receipt/solrj-cloud-pr-core-tests-linux-r6-20261219-receipt.json) | 21 core cases passed with no skips. Both transient split-update traces show A=1, B=0 and a caller error. All 41 evidence-manifest hashes match. | Route failures are controlled injections. The real refusal and response-loss controls cover separate, single-shard cases. |
 | [Earlier candidate core log](https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/boundary.log#L81-L105) | 25 core tests reported success at an earlier head. | Aggregate output does not identify each permitted outcome. It is not a final-head gate. |
 | [Sequential mutation trace](https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/mutation.log#L549-L560) | Removing the sequential completed-shard check allowed A=2 again. One of three selected cases failed. | This is a focused negative control on an earlier head, not proof for every path. |
 | [Recovered routing XML](https://github.com/nick-boss-tech/solr/blob/29bf1b2e86034c208a9a468d450bc60a937d932a/recovery-r5/TEST-org.apache.solr.cloud.RecoveryRoutingObservationTest.xml) | Two single-shard cases selected a cut follower, then reached the leader and returned success; the write was visible on the leader. One used a fresh client and one a warmed client. The XML checksum matches its manifest. | The fixture forced preference. It does not prove random selection, reuse of a particular TCP connection, multi-shard partial-failure recovery or final-head behavior. |
@@ -170,12 +171,11 @@ The final-head [core](https://github.com/nick-boss-tech/solr/blob/e0b63386975b38
 [SolrJ](https://github.com/nick-boss-tech/solr/blob/e0b63386975b385cb4ae36d866d1128b09d075ce/records/assignment/solrj-cloud-pr-solrj-tests-linux-r6-20261219.json),
 [non-test check](https://github.com/nick-boss-tech/solr/blob/e0b63386975b385cb4ae36d866d1128b09d075ce/records/assignment/solrj-cloud-pr-root-check-linux-r6-20261219.json)
 and [complete check](https://github.com/nick-boss-tech/solr/blob/e0b63386975b385cb4ae36d866d1128b09d075ce/records/assignment/solrj-cloud-pr-complete-check-linux-r6-20261219.json)
-were assigned. A board read at 02:19 UTC on 19 December found all four
-claimed by vm2 and no receipts or reports. A core heartbeat reported zero
-exit and two XML files; the artifacts had not been posted. The
-[exact-parent mutation](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-cloud-pr-mutation-linux-r6-20261219.json)
-is queued after a passing core gate. These snapshots will become stale. A
-heartbeat or console summary is not a substitute for the exact-head receipt.
+were assigned. The core receipt and XML show 21 passing tests at the
+candidate head. The SolrJ and repository checks were still active or queued
+at the 02:22 UTC board check. The [exact-parent mutation](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-cloud-pr-mutation-linux-r6-20261219.json)
+is queued after the core gate. Check the live board for later results; a
+heartbeat alone does not establish a pass.
 
 ## What maintainers have said
 
