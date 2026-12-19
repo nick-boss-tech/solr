@@ -21,6 +21,8 @@ The original r15 review assignment still pins r14; the review should identify
 the exact head it examines and account for this newer evidence separately.
 The [caller contract investigation](solrj_partial_failure_caller_contract_20261219.md)
 also traces which results reach callers and an in-repository outer retry path.
+The [existing update contract](solrj_existing_update_contract_20261219.md)
+connects the candidate to the baseline's SolrCloud consistency documentation.
 
 ## Review target and status
 
@@ -182,6 +184,7 @@ Use the newest evidence above and the live board to update their status.
 - [r6 gate receipt review](solrj_r6_gate_receipt_review_20261219.md)
 - [Streaming stale-route investigation](solrj_streaming_stale_route_investigation_20261219.md)
 - [Partial-failure caller contract](solrj_partial_failure_caller_contract_20261219.md)
+- [Existing SolrCloud update contract](solrj_existing_update_contract_20261219.md)
 - [r6 PR body draft](solrj_retry_pr_body_final_candidate_20261219.md)
 
 ### Earlier research and drafts
