@@ -18,6 +18,7 @@ package org.apache.solr.cloud;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Locale;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
@@ -118,6 +119,7 @@ public class RecoveryRoutingObservationTest extends RecoveryAfterSoftCommitTest 
         SolrDocument observed = readLeaderDirectly(leader, id);
         List<URI> attempts = List.copyOf(traffic.attempts);
         System.out.printf(
+            Locale.ROOT,
             "RECOVERY_OBSERVATION leaderFirst=%s fresh=%s cut=%s id=%s expectedFirst=%s "
                 + "attempts=%s additionalAttempts=%d callerFailure=%s leaderRtg=%s%n",
             leaderFirst,

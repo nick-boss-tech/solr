@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.nio.channels.ClosedChannelException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -249,8 +250,10 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
                 .anyMatch(error -> SolrException.hasCause(error, RequestNotSentException.class)));
         // The order in which the futures are collected can differ from completion order.
         System.out.printf(
+            Locale.ROOT,
             "ROUTE_THROWABLES primary=%s secondary=%s%n",
-            first.getClass().getName(), second.getClass().getName());
+            first.getClass().getName(),
+            second.getClass().getName());
       }
 
       if (failureType == Failure.INVALID_STATE || failureType == Failure.NOT_FOUND) {
@@ -259,8 +262,11 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
                 "State lookup after the first fault",
                 () -> wrapper.provider.reads.get() > wrapper.readsAtFirstFault.get());
         System.out.printf(
+            Locale.ROOT,
             "ROUTE_STATE_READS fault=%s atFirstFault=%d afterFailure=%d%n",
-            failureType, wrapper.readsAtFirstFault.get(), wrapper.provider.reads.get());
+            failureType,
+            wrapper.readsAtFirstFault.get(),
+            wrapper.provider.reads.get());
       }
 
       // A fresh request on this same client must remain usable after the state error.
@@ -538,8 +544,14 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       Object id =
           update.getDocuments() == null ? "-" : update.getDocuments().get(0).getFieldValue("id");
       System.out.printf(
+          Locale.ROOT,
           "ROUTE_ATTEMPT timeNs=%d fault=%s id=%s endpoints=%s attempt=%d outcome=%s%n",
-          System.nanoTime(), failureType, id, route.getEndpoints(), attempt, outcome);
+          System.nanoTime(),
+          failureType,
+          id,
+          route.getEndpoints(),
+          attempt,
+          outcome);
     }
 
     @Override
