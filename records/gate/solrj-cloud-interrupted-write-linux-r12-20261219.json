@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "032badad9caf8446bcbbe0101ace0372bc626275",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 718d97b75e7d6bf69f1148ce0eab3ecdb141e7eb && test \"$(git rev-parse HEAD^)\" = 032badad9caf8446bcbbe0101ace0372bc626275 && test -z \"$(git status --porcelain)\"",
+    "test \"$(git diff --name-only 032badad9caf8446bcbbe0101ace0372bc626275 718d97b75e7d6bf69f1148ce0eab3ecdb141e7eb)\" = solr/core/src/test/org/apache/solr/cloud/ReplicaFailoverSafetyTest.java && git diff --exit-code 032badad9caf8446bcbbe0101ace0372bc626275 718d97b75e7d6bf69f1148ce0eab3ecdb141e7eb -- solr/solrj/src/java solr/core/src/java",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest.testInterruptedParallelWriteMayFinishWithoutReplay --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest.testParallelWriteWithHeldRoutesCompletesNormally -Ptests.ssl=false -Ptests.seed=5EEDC0DE11111111 -Ptests.maxfailures=30 --no-build-cache",
+    "./gradlew :solr:core:spotlessJavaCheck --no-build-cache",
+    "git status --short && git diff --exit-code HEAD --"
+  ],
+  "created_utc": "2026-12-19T18:01:05Z",
+  "environment": "Authorized Linux gate host with JDK 21, loopback networking and writable operator-owned scratch; isolated exact-head checkout. On a resident iebdev22 lane verify exact host/path, tools and mounts before execution. No dbmaint11 or shared Solr maintenance tree. Use the host lock, serialize behind active diagnostics and other developer gates.",
+  "id": "solrj-cloud-interrupted-write-linux-r12-20261219",
+  "job": "solrj-cloud-interrupted-write-linux-r12-20261219",
+  "origin": "solrj-cloud-interrupted-write-dev-r12-20261219",
+  "phase": "Verify interrupted parallel Cloud writes at real shard leaders",
+  "requirements": [
+    "Claim after checking the board and host for duplicate executors and current jobs, including r13 and the repeat-refresh Linux gate. Clone/fetch the fork and prepare an isolated clean checkout of solrj-cloud-interrupted-write-r12 at 718d97b75e7d6bf69f1148ce0eab3ecdb141e7eb, direct child of 032badad9caf8446bcbbe0101ace0372bc626275. Preflight exact head, parent, clean status and only the named test file differs. Stop and report preflight or unsafe environment failure.",
+    "Run listed commands sequentially with exact commands, exits, timestamps, host/JDK, working directory, settings, fresh XML, OUTPUT and separate stdout/stderr preserved before later invocations overwrite output. Record all skips and unrun legs. Heartbeat each leg and every five minutes with a lease at most 30 minutes. Continue independent legs after a test assertion fails; do not mask, silently retry, edit source or run source-changing formatting.",
+    "The full ReplicaFailoverSafetyTest has seven expected cases, including testInterruptedParallelWriteMayFinishWithoutReplay and testParallelWriteWithHeldRoutesCompletesNormally. Expect no failures, errors or skips. Retain existing refusal, lost-response, any-replica and first-route-503 tests; capture FAILOVER_* lines and XML. Save failure stacks and setup issues separately.",
+    "Each new test uses real HTTP to shard leaders. The fixture intercepts a real successful shard1 reply at the LB boundary after HTTP completion; shard2's submitted worker is held at the LB boundary before its HTTP send. These are controlled client-side seams, not a network response-loss test. The interrupted caller must return with an InterruptedException in the cause chain and its flag set before either route is released, while direct distributed=false leader counters are shard1=1, shard2=0 and exactly one HTTP attempt exists. After release both original routes must finish with counters 1/1, two route calls and two HTTP attempts, no hidden replay; a distinct follow-up must succeed with counters 1/1 and one additional request per shard. The uninterrupted case must wait for release and succeed with the same per-shard outcomes. Capture the three FAILOVER_INTERRUPT phase records, endpoint lists, attempt outcomes and full exception chain in both modes.",
+    "Run both new methods once more under the second pinned seed; expect 2/2, no skips, and preserve new output separately. This gives another class ordering/randomized environment sample, not a statistical guarantee or proof of every interruption race. Record the test's exact barrier ordering and whether an assertion, setup problem or timeout prevented it from being reached.",
+    "Run scoped core spotlessJavaCheck without source repair. Publish evidence-solrj-cloud-interrupted-write-linux-r12-20261219 on the fork with per-leg evidence and SHA-256 manifest excluding itself; verify full remote evidence commit and manifest, then post canonical receipt and report with immutable links and every command outcome. This does not replace the final integrated-head mutation, full repository or Linux PR gate. No Windows Gradle, UI, Antora, root check, promotion, upstream writes or public messages."
+  ],
+  "source": {
+    "branch": "solrj-cloud-interrupted-write-r12",
+    "head": "718d97b75e7d6bf69f1148ce0eab3ecdb141e7eb",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
