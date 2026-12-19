@@ -1,0 +1,18 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-19T00:31:15Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/blob/41e6855962a0cda92d3ce87a9cfc2935fd71f82d/recovery-20261218/shutdown503.log#L52-L79",
+    "https://github.com/nick-boss-tech/solr/commit/4beae8e6ecc3636be1d775b514ab8ec27e92f67e",
+    "https://github.com/nick-boss-tech/solr/commit/9464ce4377e174bf5148049df0f658d0407dff17",
+    "https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-real-shutdown-503-linux-r5-20261219.json",
+    "https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-real-shutdown-503-baseline-linux-r5-20261219.json"
+  ],
+  "id": "solrj-shutdown-503-compile-repair-dev-r5-20261219",
+  "job": "solrj-shutdown-503-compile-repair-dev-r5-20261219",
+  "limits": "No Windows compile or Gradle. The import is source-verified only. Real 503 behavior, fixture timing, full compilation and the remaining candidate design questions await Linux evidence.",
+  "notes": "# Graceful shutdown test compilation repair\n\nThe [Linux log](https://github.com/nick-boss-tech/solr/blob/41e6855962a0cda92d3ce87a9cfc2935fd71f82d/recovery-20261218/shutdown503.log#L52-L79) shows `compileTestJava` failed before either test ran. The test imported `org.eclipse.jetty.io.Connection`, but `Request.getConnection()` returns `org.eclipse.jetty.client.Connection`. I confirmed the return type in the cached Jetty 12.1.14 API and in the existing delivery fixture.\n\n[Candidate repair](https://github.com/nick-boss-tech/solr/commit/4beae8e6ecc3636be1d775b514ab8ec27e92f67e) and [baseline repair](https://github.com/nick-boss-tech/solr/commit/9464ce4377e174bf5148049df0f658d0407dff17) each change only that import. Remote source contents are identical across the two revisions. The existing branches and their pinned heads were not changed. Standalone Google Java Format and git diff --check passed. No Windows compilation, Gradle or test run occurred.\n\nThe [candidate Linux gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-real-shutdown-503-linux-r5-20261219.json) reruns both methods on `4beae8e6ecc3636be1d775b514ab8ec27e92f67e`. The [baseline gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-real-shutdown-503-baseline-linux-r5-20261219.json) runs only after the candidate establishes a real HTTP 503 with the required lifecycle evidence. Both jobs require per-test XML and event output. The old baseline was retired unrun, with an explicit not-run receipt; it has no observed result.\n\nThe separate [routing observation log](https://github.com/nick-boss-tech/solr/blob/7114a74886fdfa30342feac5d646678db32d5452/recovery-20261218/routing-obs.log#L55-L76) reports eight successful tests and lists all eight methods, while the report says zero skips. The published log lacks the requested per-case event traces and XML. A passing cut case can report a caller error and therefore does not by itself establish recovery.\n",
+  "summary": "Repaired the wrong Jetty Connection import on separate, matching candidate and baseline test branches; posted exact-head Linux gates. No shutdown tests have run on the repaired heads.",
+  "type": "report",
+  "verdict": "source-ready-linux-pending"
+}
