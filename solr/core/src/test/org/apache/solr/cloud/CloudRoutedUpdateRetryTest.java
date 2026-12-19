@@ -343,13 +343,16 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
         "route_window_"
             + (parallel ? "p" : "s")
             + (moveOne ? "_move" : masked ? "_masked" : "_seen");
-    try (AutoCloseable cleanup =
-        () -> {
-          if (CollectionAdminRequest.listCollections(cluster.getSolrClient()).contains(name)) {
-            CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
-          }
-        }) {
-      exerciseRouteChangeAfterSelection(name, mode, parallel, masked, moveOne);
+    record TestCollection(String name) implements AutoCloseable {
+      @Override
+      public void close() throws IOException, SolrServerException {
+        if (CollectionAdminRequest.listCollections(cluster.getSolrClient()).contains(name)) {
+          CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
+        }
+      }
+    }
+    try (var collection = new TestCollection(name)) {
+      exerciseRouteChangeAfterSelection(collection.name(), mode, parallel, masked, moveOne);
     }
   }
 
