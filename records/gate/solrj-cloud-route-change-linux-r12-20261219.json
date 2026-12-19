@@ -1,0 +1,33 @@
+{
+  "author_host": "windows-codex",
+  "base": "032badad9caf8446bcbbe0101ace0372bc626275",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = ef3dfdfc100ff85bc35e7bc35053287d328a3d38 && test \"$(git rev-parse HEAD^)\" = 032badad9caf8446bcbbe0101ace0372bc626275 && test -z \"$(git status --porcelain)\"",
+    "test \"$(git diff --name-only 032badad9caf8446bcbbe0101ace0372bc626275 ef3dfdfc100ff85bc35e7bc35053287d328a3d38)\" = solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java && git diff --exit-code 032badad9caf8446bcbbe0101ace0372bc626275 ef3dfdfc100ff85bc35e7bc35053287d328a3d38 -- solr/solrj/src/java solr/core/src/java",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialRecreationAfterRoutesSelected --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelRecreationAfterRoutesSelected --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialRecreationWithMaskedInvalidation --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelRecreationWithMaskedInvalidation --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialLeaderMoveAfterRoutesSelected --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelLeaderMoveAfterRoutesSelected -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "./gradlew :solr:core:spotlessJavaCheck --no-build-cache",
+    "git status --short && git diff --exit-code HEAD --"
+  ],
+  "created_utc": "2026-12-19T18:24:11Z",
+  "environment": "Authorized Linux gate host with JDK 21, loopback networking and isolated writable operator-owned scratch. For resident iebdev22 verify exact host/path, needed tools and mounts first. No dbmaint11, sybasesa lane or shared Solr maintenance tree. Use the host lock and serialize behind active r13, repeat-refresh, interrupted-write and other development gates.",
+  "id": "solrj-cloud-route-change-linux-r12-20261219",
+  "job": "solrj-cloud-route-change-linux-r12-20261219",
+  "origin": "solrj-cloud-route-change-dev-r12-20261219",
+  "phase": "Observe route changes between selection and send",
+  "requirements": [
+    "Claim after inspecting live board and host for duplicate executors and active jobs. Prepare a fresh clean fork checkout of solrj-cloud-route-change-r12 at ef3dfdfc100ff85bc35e7bc35053287d328a3d38, direct child of 032badad9caf8446bcbbe0101ace0372bc626275. Preflight exact head, parent, clean status and only CloudRoutedUpdateRetryTest.java changed. Check Java, Gradle dependencies, loopback, disk and memory. Stop and report preflight or unsafe setup issues.",
+    "Run listed commands sequentially with exact head, commands, exits, timestamps, host/JDK, working directory, settings, separate stdout/stderr, all fresh XML and OUTPUT files copied to per-leg evidence before another run. Continue independent legs after assertion failures, but distinguish setup, harness, formatting, skipped and unrun legs. No source edits, retries without reporting, masked exits or automatic formatter repair. Heartbeat per leg and every five minutes with a lease at most 30 minutes.",
+    "The first test leg selects six new methods, expected 6/6 with no skips. The test-only UpdateRequest seam records the full old route map and blocks before Cloud submits either route. A separate client recreates the collection or moves shard1 to the other node, and the writer remains open. Both sequential and parallel modes run. For recreation, one pair uses the real provider's observed delete/recreate events; another pair explicitly masks the cache's stale-reference signal while the real watcher still observes the events. This is a simulated delayed cache signal, not evidence of a missed ZooKeeper event.",
+    "Capture all ROUTE_WINDOW selected, original, routeFailure and follow-up lines, actual selected/attempted/HTTP endpoints, caller exception chains and distributed=false direct leader counters. Recreation tests read 0/0 from old leaders before deletion, then seed the new generation; do not infer anything about deleted data from new-generation counters. Original write may fail; it must not show whole-batch replay, duplicate HTTP routes or counters above 1. A distinct follow-up must apply once per leader and not change original counters.",
+    "Leader-move tests commit and retain the same collection data, move only shard1 and check its leader URL changes while shard2's remains unchanged. Verify the writer's provider observed the new leader, and the preexisting original documents survived. In parallel mode the unchanged shard must apply once; record whether the moved route failed or succeeded and whether the result is a partial success. Do not claim a partial failure if both succeeded. After convergence, the distinct follow-up must succeed with counters 1/1. For any failed assertion, preserve traces and distinguish a real behavior finding from a setup, selection, watcher, move, timeout or fixture problem.",
+    "Run the full CloudRoutedUpdateRetryTest next, expecting 25 cases including existing recreation-before-selection, partial 404, both-applied 404, unsent and no-replay controls. The expanded real-cluster suite may reveal a timeout or resource issue; report it as such, with fresh XML and evidence, not as a passing result or automatically as a production regression. Run scoped core spotlessJavaCheck without repair.",
+    "Publish evidence-solrj-cloud-route-change-linux-r12-20261219 on the fork with per-leg logs, XML/OUTPUT, all route traces and SHA-256 manifest excluding itself; verify full remote evidence commit and manifest, then post canonical receipt and report with immutable links and every command outcome. No Windows Gradle, UI, Antora, root check, source changes, upstream writes, public messages or promotion. Neither this gate nor the r8 tests replace final integrated-head mutation and full repository checks."
+  ],
+  "source": {
+    "branch": "solrj-cloud-route-change-r12",
+    "head": "ef3dfdfc100ff85bc35e7bc35053287d328a3d38",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
