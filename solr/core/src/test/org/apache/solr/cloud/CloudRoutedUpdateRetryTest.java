@@ -17,14 +17,20 @@
 package org.apache.solr.cloud;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.channels.ClosedChannelException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.apache.solr.SolrTestCaseJ4.SuppressSSL;
@@ -35,6 +41,7 @@ import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.apache.solr.client.solrj.impl.LBSolrClient;
 import org.apache.solr.client.solrj.impl.ZkClientClusterStateProvider;
 import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
+import org.apache.solr.client.solrj.jetty.HttpListenerFactory.RequestResponseListener;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrDocument;
@@ -42,10 +49,15 @@ import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
+import org.apache.solr.common.cloud.DocRouter;
+import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.params.CommonParams;
 import org.apache.solr.common.params.ModifiableSolrParams;
+import org.apache.solr.common.util.ExecutorUtil;
+import org.apache.solr.common.util.SolrNamedThreadFactory;
 import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.util.TimeOut;
+import org.eclipse.jetty.client.Request;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -154,10 +166,14 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
   }
 
   private static Map<String, String> idsForTwoShards(DocCollection collection) {
+    return idsForTwoShards(collection, 1000);
+  }
+
+  private static Map<String, String> idsForTwoShards(DocCollection collection, int firstId) {
     Map<String, String> idsByShard = new HashMap<>();
     for (int i = 0; i < 100 && idsByShard.size() < 2; i++) {
       // The collection1 test schema copies id to numeric fields.
-      String id = Integer.toString(1000 + i);
+      String id = Integer.toString(firstId + i);
       String shard =
           collection.getRouter().getTargetSlice(id, null, null, null, collection).getName();
       idsByShard.putIfAbsent(shard, id);
@@ -287,6 +303,316 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
         assertEquals(1, counters.get(shard).intValue());
       }
     }
+  }
+
+  @Test
+  public void testSequentialRecreationAfterRoutesSelected() throws Exception {
+    assertRouteChangeAfterSelection(false, false, false);
+  }
+
+  @Test
+  public void testParallelRecreationAfterRoutesSelected() throws Exception {
+    assertRouteChangeAfterSelection(true, false, false);
+  }
+
+  @Test
+  public void testSequentialRecreationWithMaskedInvalidation() throws Exception {
+    assertRouteChangeAfterSelection(false, true, false);
+  }
+
+  @Test
+  public void testParallelRecreationWithMaskedInvalidation() throws Exception {
+    assertRouteChangeAfterSelection(true, true, false);
+  }
+
+  @Test
+  public void testSequentialLeaderMoveAfterRoutesSelected() throws Exception {
+    assertRouteChangeAfterSelection(false, false, true);
+  }
+
+  @Test
+  public void testParallelLeaderMoveAfterRoutesSelected() throws Exception {
+    assertRouteChangeAfterSelection(true, false, true);
+  }
+
+  private void assertRouteChangeAfterSelection(boolean parallel, boolean masked, boolean moveOne)
+      throws Exception {
+    String mode =
+        moveOne ? "leader-move" : masked ? "simulated-cache-signal-mask" : "watcher-observed";
+    String name =
+        "route_window_"
+            + (parallel ? "p" : "s")
+            + (moveOne ? "_move" : masked ? "_masked" : "_seen");
+    try (AutoCloseable cleanup =
+        () -> {
+          if (CollectionAdminRequest.listCollections(cluster.getSolrClient()).contains(name)) {
+            CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
+          }
+        }) {
+      exerciseRouteChangeAfterSelection(name, mode, parallel, masked, moveOne);
+    }
+  }
+
+  private void exerciseRouteChangeAfterSelection(
+      String name, String mode, boolean parallel, boolean masked, boolean moveOne)
+      throws Exception {
+    DocCollection oldCollection = createOnNode(name, 0);
+    Map<String, String> originalIds = idsForTwoShards(oldCollection, 3100);
+    Map<String, String> followUpIds = idsForTwoShards(oldCollection, 4100);
+    seedOnLeaders(oldCollection, originalIds);
+    seedOnLeaders(oldCollection, followUpIds);
+    cluster.getSolrClient().commit(name);
+
+    var provider = new WindowStateProvider(cluster.getZkServer().getZkAddress(), name, masked);
+    var lbRef = new AtomicReference<WindowRouteClient>();
+    var httpAttempts = new ConcurrentLinkedQueue<String>();
+    ExecutorService executor =
+        ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("route-window"));
+    var update = new PausedRoutesUpdate(originalIds);
+    try (CloudSolrClient writer =
+        new CloudSolrClient.Builder(provider) {
+          @Override
+          protected LBSolrClient createOrGetLbClient(HttpSolrClient http) {
+            var lb = new WindowRouteClient(super.createOrGetLbClient(http));
+            lbRef.set(lb);
+            return lb;
+          }
+        }.withDefaultCollection(name)
+            .withHttpClientBuilder(
+                new HttpJettySolrClient.Builder()
+                    .withListenerFactories(List.of(() -> recordingListener(httpAttempts))))
+            .sendUpdatesOnlyToShardLeaders()
+            .sendDirectUpdatesToShardLeadersOnly()
+            .withParallelUpdates(parallel)
+            .build()) {
+      assertNotNull(writer.getById(name, originalIds.get("shard1")));
+      var originalRef = provider.firstSource.get();
+      var visibleRef = provider.firstWrapper.get();
+      assertNotNull("Expected a provider reference", originalRef);
+      assertNotNull(visibleRef);
+      assertTrue("Expected a lazy collection reference", originalRef.isLazilyLoaded());
+      WindowRouteClient lb = lbRef.get();
+      assertNotNull(lb);
+      Future<Exception> pending = null;
+      try {
+        pending =
+            executor.submit(
+                () -> {
+                  try {
+                    writer.request(update, name);
+                    return null;
+                  } catch (Exception e) {
+                    return e;
+                  }
+                });
+        assertTrue("Routes were not selected", update.selected.await(45, TimeUnit.SECONDS));
+        assertFalse("No original route should have been sent", pending.isDone());
+        assertTrue("No original LB route before release", lb.targets.isEmpty());
+        assertTrue("No original HTTP request before release", httpAttempts.isEmpty());
+        Set<String> oldTargets = leaderUrls(oldCollection);
+        assertEquals(
+            "Both routes were chosen from the old state", oldTargets, update.targets.get());
+        Map<String, Integer> beforeChange = leaderCounters(oldCollection, originalIds);
+        assertEquals(Map.of("shard1", 0, "shard2", 0), beforeChange);
+
+        DocCollection current;
+        if (moveOne) {
+          Replica oldLeader = oldCollection.getLeader("shard1");
+          var move =
+              CollectionAdminRequest.moveReplica(
+                  name, oldLeader.getName(), cluster.getJettySolrRunner(1).getNodeName());
+          move.setInPlaceMove(false);
+          move.process(cluster.getSolrClient());
+          new TimeOut(60, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+              .waitFor(
+                  "Moved shard did not acquire its new leader",
+                  () -> {
+                    var state = getCollectionState(name);
+                    var leader = state == null ? null : state.getLeader("shard1");
+                    return leader != null && !oldLeader.getNodeName().equals(leader.getNodeName());
+                  });
+          cluster.waitForActiveCollection(name, 2, 2);
+          current = getCollectionState(name);
+          assertNotEquals(leaderUrl(oldCollection, "shard1"), leaderUrl(current, "shard1"));
+          assertEquals(leaderUrl(oldCollection, "shard2"), leaderUrl(current, "shard2"));
+          new TimeOut(60, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+              .waitFor(
+                  "Writer's provider did not observe the new leader",
+                  () -> {
+                    var ref = provider.getState(name);
+                    var state = ref == null ? null : ref.get();
+                    var leader = state == null ? null : state.getLeader("shard1");
+                    return leader != null && !oldLeader.getNodeName().equals(leader.getNodeName());
+                  });
+          assertEquals(
+              "The move must preserve the seeded documents",
+              beforeChange,
+              leaderCounters(current, originalIds));
+        } else {
+          CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
+          new TimeOut(45, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+              .waitFor(
+                  "Writer's provider did not observe deletion",
+                  () -> provider.getClusterState().getCollectionRef(name) == null);
+          assertTrue("The original provider reference should be stale", originalRef.isKnownStale());
+          assertEquals(
+              "Mask applies only to the simulated delayed signal",
+              !masked,
+              visibleRef.isKnownStale());
+          current = createOnNode(name, 1);
+          new TimeOut(45, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+              .waitFor(
+                  "Writer's provider did not observe recreation",
+                  () -> provider.getClusterState().getCollectionRef(name) != null);
+          assertNotSame(originalRef, provider.getClusterState().getCollectionRef(name));
+          for (String shard : originalIds.keySet()) {
+            assertNotEquals(leaderUrl(oldCollection, shard), leaderUrl(current, shard));
+          }
+          seedOnLeaders(current, originalIds);
+          seedOnLeaders(current, followUpIds);
+        }
+
+        System.out.println(
+            "ROUTE_WINDOW phase=selected mode="
+                + mode
+                + " parallel="
+                + parallel
+                + " old="
+                + oldTargets
+                + " selected="
+                + update.targets.get()
+                + " current="
+                + leaderUrls(current)
+                + " providerOldRefStale="
+                + originalRef.isKnownStale()
+                + " cacheSignalStale="
+                + visibleRef.isKnownStale()
+                + " oldCountersBeforeChange="
+                + beforeChange);
+        update.release.countDown();
+        Exception failure = pending.get(90, TimeUnit.SECONDS);
+        Map<String, Integer> afterOriginal = leaderCounters(current, originalIds);
+        List<String> originalTargets = List.copyOf(lb.targets);
+        List<String> originalHttp = List.copyOf(httpAttempts);
+        System.out.println(
+            "ROUTE_WINDOW phase=original mode="
+                + mode
+                + " parallel="
+                + parallel
+                + " selected="
+                + update.targets.get()
+                + " attempts="
+                + originalTargets
+                + " http="
+                + originalHttp
+                + " outcomes="
+                + lb.outcomes
+                + " counters="
+                + afterOriginal
+                + " failure="
+                + failure);
+        if (failure != null) failure.printStackTrace(System.out);
+        if (failure instanceof CloudSolrClient.RouteException routeFailure) {
+          for (var routeError : routeFailure.getThrowables()) {
+            System.out.println("ROUTE_WINDOW routeFailure=" + routeError.getKey());
+            routeError.getValue().printStackTrace(System.out);
+          }
+        }
+        assertEquals("A whole-batch replay would select routes again", 1, update.selections.get());
+        assertTrue("Original must attempt at least one route", !originalTargets.isEmpty());
+        assertTrue(
+            "No original route may be attempted more than once", originalTargets.size() <= 2);
+        assertEquals(originalTargets.size(), new HashSet<>(originalTargets).size());
+        assertTrue(
+            "Original attempts must use selected endpoints",
+            oldTargets.containsAll(originalTargets));
+        assertFalse("An original HTTP attempt must be observed", originalHttp.isEmpty());
+        assertTrue("HTTP must not silently replay routes", originalHttp.size() <= 2);
+        Set<String> httpPaths = new HashSet<>();
+        for (String attempt : originalHttp) httpPaths.add(URI.create(attempt).getPath());
+        assertEquals(
+            "An HTTP route must not be attempted twice", originalHttp.size(), httpPaths.size());
+        for (String path : httpPaths) {
+          assertTrue(
+              "HTTP attempt did not use a selected endpoint: " + path,
+              oldTargets.stream()
+                  .anyMatch(target -> (URI.create(target).getPath() + "/update").equals(path)));
+        }
+        for (int value : afterOriginal.values()) {
+          assertTrue("No shard may apply an increment twice", value >= 0 && value <= 1);
+        }
+        if (moveOne && parallel) {
+          assertEquals(
+              "The unchanged shard should apply once", 1, afterOriginal.get("shard2").intValue());
+        }
+
+        provider.maskInvalidation.set(false);
+        lb.targets.clear();
+        lb.outcomes.clear();
+        httpAttempts.clear();
+        writer.request(incrementRequest(followUpIds), name);
+        Map<String, Integer> afterFollowUp = leaderCounters(current, followUpIds);
+        System.out.println(
+            "ROUTE_WINDOW phase=follow-up attempts="
+                + lb.targets
+                + " http="
+                + httpAttempts
+                + " counters="
+                + afterFollowUp);
+        assertEquals(Map.of("shard1", 1, "shard2", 1), afterFollowUp);
+        assertEquals(
+            "Follow-up must not replay the original write",
+            afterOriginal,
+            leaderCounters(current, originalIds));
+      } finally {
+        update.release.countDown();
+        provider.maskInvalidation.set(false);
+        if (pending != null && !pending.isDone()) pending.cancel(true);
+      }
+    } finally {
+      update.release.countDown();
+      ExecutorUtil.shutdownAndAwaitTermination(executor);
+    }
+  }
+
+  private static Set<String> leaderUrls(DocCollection collection) {
+    Set<String> urls = new HashSet<>();
+    for (String shard : List.of("shard1", "shard2")) urls.add(leaderUrl(collection, shard));
+    return urls;
+  }
+
+  private static String leaderUrl(DocCollection collection, String shard) {
+    Replica leader = collection.getLeader(shard);
+    assertNotNull(leader);
+    return leader.getBaseUrl() + "/" + leader.getCoreName();
+  }
+
+  private static void seedOnLeaders(DocCollection collection, Map<String, String> ids)
+      throws Exception {
+    for (var entry : ids.entrySet()) {
+      var leader = cluster.getSolrClient(collection.getLeader(entry.getKey()));
+      leader.add(new SolrInputDocument("id", entry.getValue(), "counter_i", 0));
+    }
+  }
+
+  private static Map<String, Integer> leaderCounters(
+      DocCollection collection, Map<String, String> ids) throws Exception {
+    Map<String, Integer> counters = new HashMap<>();
+    for (var entry : ids.entrySet()) {
+      counters.put(entry.getKey(), leaderCounter(collection, entry.getKey(), entry.getValue()));
+    }
+    return counters;
+  }
+
+  private static RequestResponseListener recordingListener(ConcurrentLinkedQueue<String> attempts) {
+    return new RequestResponseListener() {
+      @Override
+      public void onQueued(Request request) {
+        if (request.getURI().getPath().endsWith("/update")) {
+          attempts.add(request.getURI().toString());
+        }
+      }
+    };
   }
 
   private static DocCollection createOnNode(String name, int node) throws Exception {
@@ -524,6 +850,127 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
         .sendDirectUpdatesToShardLeadersOnly()
         .withParallelUpdates(parallel)
         .build();
+  }
+
+  /** Records a complete route map and pauses before Cloud submits either route. */
+  private static class PausedRoutesUpdate extends UpdateRequest {
+    final CountDownLatch selected = new CountDownLatch(1);
+    final CountDownLatch release = new CountDownLatch(1);
+    final AtomicReference<Set<String>> targets = new AtomicReference<>();
+    final AtomicInteger selections = new AtomicInteger();
+
+    PausedRoutesUpdate(Map<String, String> ids) {
+      for (String id : ids.values()) {
+        add(new SolrInputDocument("id", id, "counter_i", Map.of("inc", 1)));
+      }
+    }
+
+    @Override
+    public Map<String, LBSolrClient.Req> getRoutesToCollection(
+        DocRouter router,
+        DocCollection collection,
+        Map<String, List<String>> urlMap,
+        ModifiableSolrParams params,
+        String idField) {
+      Map<String, LBSolrClient.Req> routes =
+          super.getRoutesToCollection(router, collection, urlMap, params, idField);
+      if (selections.incrementAndGet() == 1) {
+        if (routes == null) throw new IllegalStateException("Expected a routed update");
+        Set<String> selectedTargets = new HashSet<>();
+        for (var route : routes.values()) selectedTargets.add(route.getEndpoints().get(0).getUrl());
+        targets.set(selectedTargets);
+        selected.countDown();
+        try {
+          if (!release.await(300, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Route gate timed out");
+          }
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          throw new IllegalStateException("Route gate interrupted", e);
+        }
+      }
+      return routes;
+    }
+  }
+
+  /** Mask only the cache's stale-reference signal; the real ZooKeeper watcher still runs. */
+  private static class WindowStateProvider extends ZkClientClusterStateProvider {
+    final String name;
+    final AtomicBoolean maskInvalidation;
+    final AtomicReference<ClusterState.CollectionRef> firstSource = new AtomicReference<>();
+    final AtomicReference<ClusterState.CollectionRef> firstWrapper = new AtomicReference<>();
+
+    WindowStateProvider(String zkHost, String name, boolean masked) {
+      super(zkHost);
+      this.name = name;
+      this.maskInvalidation = new AtomicBoolean(masked);
+    }
+
+    @Override
+    public ClusterState.CollectionRef getState(String collection) {
+      ClusterState.CollectionRef source = super.getState(collection);
+      if (source == null || !name.equals(collection)) return source;
+      ClusterState.CollectionRef wrapper =
+          new ClusterState.CollectionRef(null) {
+            @Override
+            public DocCollection get() {
+              return source.get();
+            }
+
+            @Override
+            public boolean isLazilyLoaded() {
+              return source.isLazilyLoaded();
+            }
+
+            @Override
+            public boolean isKnownStale() {
+              return !maskInvalidation.get() && source.isKnownStale();
+            }
+          };
+      firstSource.compareAndSet(null, source);
+      firstWrapper.compareAndSet(null, wrapper);
+      return wrapper;
+    }
+  }
+
+  private static class WindowRouteClient extends LBSolrClient {
+    final LBSolrClient delegate;
+    final ConcurrentLinkedQueue<String> targets = new ConcurrentLinkedQueue<>();
+    final ConcurrentLinkedQueue<String> outcomes = new ConcurrentLinkedQueue<>();
+
+    WindowRouteClient(LBSolrClient delegate) {
+      super(List.of());
+      this.delegate = delegate;
+    }
+
+    @Override
+    public Rsp request(Req route) throws SolrServerException, IOException {
+      if (!(route.getRequest() instanceof UpdateRequest)) return delegate.request(route);
+      String target = route.getEndpoints().get(0).getUrl();
+      targets.add(target);
+      try {
+        Rsp response = delegate.request(route);
+        outcomes.add(target + " success");
+        return response;
+      } catch (SolrServerException | IOException | RuntimeException e) {
+        outcomes.add(target + " failure=" + e);
+        throw e;
+      }
+    }
+
+    @Override
+    protected HttpSolrClient getClient(Endpoint endpoint) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void close() {
+      try {
+        delegate.close();
+      } finally {
+        super.close();
+      }
+    }
   }
 
   private static class CountingStateProvider extends ZkClientClusterStateProvider {
