@@ -1,0 +1,17 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-19T04:39:43Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/93ae9643f4f062adf2bb50558c0016d252f44f38",
+    "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-cloud-pr-complete-check-linux-r6-20261219",
+    "https://github.com/nick-boss-tech/solr/blob/022726a2fea83dd0823d06add0063fe1769ee404/test-results-summary.txt",
+    "https://github.com/nick-boss-tech/solr/blob/022726a2fea83dd0823d06add0063fe1769ee404/leg8-check/stdout.log"
+  ],
+  "id": "solrj-cloud-pr-complete-check-linux-r6-20261219",
+  "job": "solrj-cloud-pr-complete-check-linux-r6-20261219",
+  "limits": "Complete check failed; build graph did not finish, so tasks after the failed core/solrj-streaming test tasks (including Antora) did not run. Failures are recorded as observed on vm2 single container host; no diagnosis or rerun was authorized here. No source edits or upstream writes.",
+  "notes": "Exact head 93ae9643f4f062adf2bb50558c0016d252f44f38 (base 9bc9b0b167a336a5090169ea623ef63502762c6c) on vm2 Linux aarch64, JDK 21.0.12.1+1, no build cache. Preflight legs 1-7 passed including fresh pinned UI download and SHA-256 checks before and after staging. ./gradlew check --no-build-cache exited 1 after 1h 50m with BUILD FAILED. Gradle summary: :solr:solrj-streaming:test 635 tests, 2 failures, 226 skipped (StreamDecoratorTest#testParallelDaemonCommitStream abandoned and StreamDecoratorTest#classMethod suite timeout >=300000 msec); :solr:core:test 6947 tests, 13 failures, 275 skipped. Core failures: TestTlogReplica#testRecovery, testKillLeader, testOnlyLeaderIndexes (replica/state timeout and sync assertions); CoreAdminHandlerTest#testDeleteInstanceDirAfterCreateFailure (data dir not cleaned); TestCoordinatorRole#testNRTRestart (pull replica active timeout); TestTaskManagement 8 setup failures with CloudSolrClient RouteException 404 non-ok status on update with _stateVer_=collection1%3A3. All 15 failure messages are listed in test-results-summary.txt. XML aggregate across all modules: 9199 tests, 15 failures, 0 errors, 569 skipped. Other modules passed. git diff and git status were clean. Antora did not run because the check failed first.",
+  "summary": "Complete repository check FAILED at exact head 93ae9643f4f0: 15 test failures (13 core, 2 solrj-streaming) after UI checksum preflight passed; check graph did not complete.",
+  "type": "report",
+  "verdict": "gate-failed"
+}
