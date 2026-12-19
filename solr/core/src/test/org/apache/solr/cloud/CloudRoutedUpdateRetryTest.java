@@ -591,7 +591,9 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       throws Exception {
     for (var entry : ids.entrySet()) {
       var leader = cluster.getSolrClient(collection.getLeader(entry.getKey()));
-      leader.add(new SolrInputDocument("id", entry.getValue(), "counter_i", 0));
+      SolrInputDocument initial = new SolrInputDocument("id", entry.getValue());
+      initial.setField("counter_i", 0);
+      leader.add(initial);
     }
   }
 
@@ -861,7 +863,9 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
 
     PausedRoutesUpdate(Map<String, String> ids) {
       for (String id : ids.values()) {
-        add(new SolrInputDocument("id", id, "counter_i", Map.of("inc", 1)));
+        SolrInputDocument increment = new SolrInputDocument("id", id);
+        increment.setField("counter_i", Map.of("inc", 1));
+        add(increment);
       }
     }
 
