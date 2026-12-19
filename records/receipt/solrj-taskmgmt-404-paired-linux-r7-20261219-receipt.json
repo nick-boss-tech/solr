@@ -1,0 +1,65 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-19T05:49:11Z",
+  "base": "9bc9b0b167a336a5090169ea623ef63502762c6c",
+  "evidence_branch": "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-taskmgmt-404-paired-linux-r7-20261219",
+  "evidence_commit": "e0bd60704bda606a740ebb1e78edae0f6144c618",
+  "exclusions": [],
+  "head": "93ae9643f4f062adf2bb50558c0016d252f44f38",
+  "id": "solrj-taskmgmt-404-paired-linux-r7-20261219",
+  "job": "solrj-taskmgmt-404-paired-linux-r7-20261219",
+  "legs": [
+    {
+      "command": "test -n \"${SOLRJ_CANDIDATE_CHECKOUT:-}\" && test -d \"$SOLRJ_CANDIDATE_CHECKOUT\" && test -n \"${SOLRJ_BASE_CHECKOUT:-}\" && test -d \"$SOLRJ_BASE_CHECKOUT\" && test \"$(realpath \"$SOLRJ_CANDIDATE_CHECKOUT\")\" != \"$(realpath \"$SOLRJ_BASE_CHECKOUT\")\"",
+      "exit_code": 0,
+      "name": "distinct fresh checkouts",
+      "notes": "Candidate /workspace/gates/solrj-r7-candidate and base /workspace/gates/solrj-r7-base both exist and resolve to distinct paths."
+    },
+    {
+      "command": "test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" rev-parse HEAD)\" = 93ae9643f4f062adf2bb50558c0016d252f44f38 && test -z \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --porcelain)\"",
+      "exit_code": 0,
+      "name": "candidate exact head and clean status",
+      "notes": "Candidate checkout HEAD 93ae9643f4f062adf2bb50558c0016d252f44f38, clean porcelain status."
+    },
+    {
+      "command": "test \"$(git -C \"$SOLRJ_BASE_CHECKOUT\" rev-parse HEAD)\" = 9bc9b0b167a336a5090169ea623ef63502762c6c && test -z \"$(git -C \"$SOLRJ_BASE_CHECKOUT\" status --porcelain)\"",
+      "exit_code": 0,
+      "name": "base exact head and clean status",
+      "notes": "Base checkout HEAD 9bc9b0b167a336a5090169ea623ef63502762c6c, clean porcelain status."
+    },
+    {
+      "command": "git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --exit-code 9bc9b0b167a336a5090169ea623ef63502762c6c 93ae9643f4f062adf2bb50558c0016d252f44f38 -- solr/core/src/test/org/apache/solr/search/TestTaskManagement.java",
+      "exit_code": 0,
+      "name": "TestTaskManagement source unchanged",
+      "notes": "git diff --exit-code over solr/core/src/test/org/apache/solr/search/TestTaskManagement.java between exact base and candidate returned 0."
+    },
+    {
+      "command": "git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff 9bc9b0b167a336a5090169ea623ef63502762c6c 93ae9643f4f062adf2bb50558c0016d252f44f38 -- solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java",
+      "exit_code": 0,
+      "name": "CloudSolrClient candidate diff captured",
+      "notes": "Standard git diff exited 0; 8733-byte diff in leg5-cloudsolrclient-diff/stdout.log."
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 1,
+      "name": "candidate TestTaskManagement test",
+      "notes": "Candidate leg exited 1 after 6m29s: 9 tests, 5 failures, 0 errors, 0 skipped (XML timestamp 2026-12-19T05:36:36.905Z). Failures are TestTaskManagement.setUp:102 RouteException HTTP 404 during multi-document update on stale routes: testCheckSpecificQueryStatus_Active, testCrossShardTaskCancellationVisibilityV2, testCheckSpecificQueryStatus_Inactive, testCrossShardTaskStatusVisibility, testCrossShardTaskCancellationVisibility. Passed: testCheckSpecificQueryStatus, testListCancellableQueries, testNonExistentQuery, testCancellationQuery. Candidate XML system-err has 10 HttpSolrCall status=404 lines and 0 stale-state retry warnings."
+    },
+    {
+      "command": "cd \"$SOLRJ_BASE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 0,
+      "name": "base TestTaskManagement test",
+      "notes": "Base leg exited 0 after 6m18s: 9 tests, 0 failures, 0 errors, 0 skipped (XML timestamp 2026-12-19T05:43:37.501Z). Base XML system-err has 8 HttpSolrCall status=404 lines and 4 stale-state retry warnings (\"Re-trying request to collection(s) [collection1] after stale state error from server\"); updates succeeded after refresh."
+    },
+    {
+      "command": "git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --short && git -C \"$SOLRJ_BASE_CHECKOUT\" status --short",
+      "exit_code": 0,
+      "name": "post-run git status both checkouts",
+      "notes": "Both checkouts clean after runs; no stdout."
+    }
+  ],
+  "notes": "Paired diagnostic on vm2 (Linux aarch64, JDK 21.0.12.1+1, 4 CPUs, 7.8 GiB RAM), serialized Gradle via host lock, fresh isolated clean checkouts at candidate 93ae9643f4f062adf2bb50558c0016d252f44f38 and exact parent 9bc9b0b167a336a5090169ea623ef63502762c6c. Both legs ran the same command with seed 9C9BD6666393E856, locale kam, timezone America/Atka, UTF-8, ssl=true, maxfailures=30, no build cache; forcing SSL and selecting one class differ from the original randomized full-suite check and this is not an identical full-build reproduction. Candidate leg failed 5 of 9 tests in setUp with CloudSolrClient RouteException 404; base leg passed 9 of 9. Original r6 full-check XML preserved in evidence had 8 setup failures with the same directUpdate(CloudSolrClient.java:434) -> requestWithRetryOnStaleState -> setUp:102 stack. No source edits, assertion weakening, Windows Gradle, upstream writes or public messages. Evidence branch remote commit and SHA-256 manifest (excluding itself) verified.",
+  "summary": "Candidate 9 tests / 5 setup 404 failures; exact parent 9 tests / 0 failures. Forced SSL and single-class selection; diagnostic comparison only.",
+  "type": "receipt",
+  "verdict": "paired-diagnostic-complete"
+}
