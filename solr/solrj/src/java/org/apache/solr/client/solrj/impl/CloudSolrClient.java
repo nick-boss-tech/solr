@@ -351,6 +351,10 @@ public abstract class CloudSolrClient extends SolrClient {
     }
 
     DocCollection col = getDocCollection(collection, null);
+    if (col == null) {
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST, "Collection not found: " + collection);
+    }
 
     DocRouter router = col.getRouter();
 
@@ -903,11 +907,8 @@ public abstract class CloudSolrClient extends SolrClient {
         for (DocCollection ext : requestedCollections) {
           DocCollection latestStateFromZk = getDocCollection(ext.getName(), null);
           if (latestStateFromZk.getZNodeVersion() != ext.getZNodeVersion()) {
-            // looks like we couldn't reach the server because the state was stale == retry
+            // getDocCollection already cached the state with its source reference.
             stateWasStale = true;
-            // we just pulled state from ZK, so update the cache so that the retry uses it
-            collectionStateCache.put(
-                ext.getName(), new ExpiringCachedDocCollection(latestStateFromZk));
           }
         }
       }
@@ -1288,25 +1289,28 @@ public abstract class CloudSolrClient extends SolrClient {
 
   private DocCollection loadDocCollection(String collection) {
     ClusterState.CollectionRef ref = getCollectionRef(collection);
-    if (ref == null) {
-      collectionStateCache.remove(collection);
-      return null;
+    DocCollection fetchedCol = ref == null ? null : ref.get();
+    if (ref != null && ref.isKnownStale()) {
+      // The collection changed while this shared refresh was running. Re-read once before
+      // publishing the result, even if the replacement happens to have the same version.
+      ref = getCollectionRef(collection);
+      fetchedCol = ref == null ? null : ref.get();
     }
-
-    DocCollection fetchedCol = ref.get();
     if (fetchedCol == null) {
       collectionStateCache.remove(collection);
       return null;
     }
 
     ExpiringCachedDocCollection existing = collectionStateCache.peek(collection);
-    if (existing != null && existing.cached.getZNodeVersion() == fetchedCol.getZNodeVersion()) {
+    if (existing != null
+        && !existing.source.isKnownStale()
+        && existing.cached.getZNodeVersion() == fetchedCol.getZNodeVersion()) {
       existing.setRetriedAt();
       existing.maybeStale = false;
       return existing.cached;
     }
 
-    collectionStateCache.put(collection, new ExpiringCachedDocCollection(fetchedCol));
+    collectionStateCache.put(collection, new ExpiringCachedDocCollection(fetchedCol, ref));
     return fetchedCol;
   }
 
@@ -1741,7 +1745,7 @@ public abstract class CloudSolrClient extends SolrClient {
         return null;
       }
       if (val.isExpired(timeToLiveMs)) {
-        super.remove(key);
+        super.remove(key, val);
         return null;
       }
       hits.incrementAndGet();
@@ -1763,7 +1767,7 @@ public abstract class CloudSolrClient extends SolrClient {
       try {
         for (Entry<String, ExpiringCachedDocCollection> e : entrySet()) {
           if (e.getValue().isExpired(timeToLiveMs)) {
-            super.remove(e.getKey());
+            super.remove(e.getKey(), e.getValue());
           }
         }
       } finally {
@@ -1866,20 +1870,23 @@ public abstract class CloudSolrClient extends SolrClient {
 
   class ExpiringCachedDocCollection {
     final DocCollection cached;
+    final ClusterState.CollectionRef source;
     final long cachedAtNano;
     // This is the time at which the collection is retried and got the same old version
     volatile long retriedAtNano = -1;
     // flag that suggests that this is potentially to be rechecked
     volatile boolean maybeStale = false;
 
-    ExpiringCachedDocCollection(DocCollection cached) {
+    ExpiringCachedDocCollection(DocCollection cached, ClusterState.CollectionRef source) {
       this.cached = cached;
+      this.source = source;
       this.cachedAtNano = System.nanoTime();
     }
 
     boolean isExpired(long timeToLiveMs) {
-      return (System.nanoTime() - cachedAtNano)
-          > TimeUnit.NANOSECONDS.convert(timeToLiveMs, TimeUnit.MILLISECONDS);
+      return source.isKnownStale()
+          || (System.nanoTime() - cachedAtNano)
+              > TimeUnit.NANOSECONDS.convert(timeToLiveMs, TimeUnit.MILLISECONDS);
     }
 
     boolean shouldRetry() {
