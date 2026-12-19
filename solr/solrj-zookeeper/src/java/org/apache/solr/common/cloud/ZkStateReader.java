@@ -790,6 +790,14 @@ public class ZkStateReader implements SolrCloseable {
     }
 
     @Override
+    public boolean isKnownStale() {
+      // The collections watcher retains this object until the name disappears or is watched
+      // eagerly. A collection created again under the same name can reuse the znode version.
+      ClusterState current = clusterState;
+      return current != null && current.getCollectionRef(collName) != this;
+    }
+
+    @Override
     public String toString() {
       return "LazyCollectionRef(" + collName + ")";
     }

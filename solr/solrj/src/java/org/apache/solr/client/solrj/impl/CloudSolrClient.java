@@ -21,6 +21,7 @@ import static org.apache.solr.common.params.CommonParams.ID;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
+import java.net.ConnectException;
 import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
@@ -87,6 +88,11 @@ import org.slf4j.MDC;
  * the correct shards. It uses {@link LBSolrClient} as well, thus offering fail-over abilities if a
  * core or node becomes unavailable. It's able to know where to route requests due to its knowledge
  * of the SolrCloud "cluster state".
+ *
+ * <p>An update split across shards can partly succeed. This client may report a failure instead of
+ * replaying the entire request when a route or a later commit or delete-by-query fails. For
+ * example, a split update can fail on a 503 response before any shard is known to have succeeded.
+ * Retrying the request in application code can repeat changes that already took effect.
  */
 public abstract class CloudSolrClient extends SolrClient {
 
@@ -239,6 +245,75 @@ public abstract class CloudSolrClient extends SolrClient {
     return parallelUpdates;
   }
 
+  // Carry the replay decision across sendRequest without changing the caller's exception.
+  private static final class RoutedUpdateFailure extends SolrServerException {
+    private static final long serialVersionUID = 1L;
+
+    RoutedUpdateFailure(Exception cause) {
+      super(cause);
+    }
+  }
+
+  private static boolean routeWasNotSent(LBSolrClient.Req route, Throwable failure) {
+    // The LB reports only its last failure. With several endpoints, that does not describe
+    // earlier attempts. Endpoint failover within the LB is independent of Cloud batch replay.
+    if (route.getEndpoints().size() != 1 || SolrException.hasCause(failure, SolrException.class)) {
+      return false;
+    }
+    Throwable cause = SolrException.getRootCause(failure);
+    return cause instanceof ConnectException
+        || cause instanceof UnknownHostException
+        || SolrException.hasCause(failure, RequestNotSentException.class);
+  }
+
+  private static boolean allRoutesUnsent(
+      Map<String, ? extends LBSolrClient.Req> routes, NamedList<Throwable> failures) {
+    if (failures.size() != routes.size()) {
+      return false;
+    }
+    for (var failure : failures) {
+      if (!routeWasNotSent(routes.get(failure.getKey()), failure.getValue())) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private void refreshAfterRoutedFailure(List<DocCollection> collections, Throwable failure) {
+    // Any failed shard can signal stale state, regardless of which cause the caller sees first.
+    boolean invalidate = false;
+    boolean refresh = false;
+    List<Throwable> errors = new ArrayList<>();
+    if (failure instanceof RouteException routes) {
+      routes.getThrowables().forEach((url, error) -> errors.add(error));
+    } else {
+      errors.add(failure);
+    }
+    for (Throwable error : errors) {
+      if (SolrException.getRootCause(error) instanceof SolrException se) {
+        invalidate |= se.code() == 404 || se.code() == SolrException.ErrorCode.INVALID_STATE.code;
+        refresh |= se.code() == 503;
+      }
+      refresh |= wasCommError(error);
+    }
+    for (DocCollection collection : collections) {
+      String name = collection.getName();
+      if (invalidate) {
+        collectionStateCache.remove(name);
+        triggerCollectionRefresh(name);
+      } else if (refresh) {
+        refreshIfOutsideBackoff(name, collectionStateCache.peek(name));
+      }
+    }
+  }
+
+  private void refreshIfOutsideBackoff(String name, ExpiringCachedDocCollection entry) {
+    if (entry == null
+        || (entry.markMaybeStaleIfOutsideBackoff(retryExpiryTimeNano) && entry.shouldRetry())) {
+      triggerCollectionRefresh(name);
+    }
+  }
+
   @SuppressWarnings({"unchecked"})
   private NamedList<Object> directUpdate(UpdateRequest request, String collection)
       throws SolrServerException {
@@ -276,6 +351,10 @@ public abstract class CloudSolrClient extends SolrClient {
     }
 
     DocCollection col = getDocCollection(collection, null);
+    if (col == null) {
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST, "Collection not found: " + collection);
+    }
 
     DocRouter router = col.getRouter();
 
@@ -343,7 +422,8 @@ public abstract class CloudSolrClient extends SolrClient {
           shardResponses.add(url, responseFuture.get());
         } catch (InterruptedException e) {
           Thread.currentThread().interrupt();
-          throw new RuntimeException(e);
+          // Submitted routes can still finish after this thread stops waiting.
+          throw new RoutedUpdateFailure(e);
         } catch (ExecutionException e) {
           exceptions.add(url, e.getCause());
         }
@@ -351,12 +431,15 @@ public abstract class CloudSolrClient extends SolrClient {
 
       if (exceptions.size() > 0) {
         Throwable firstException = exceptions.getVal(0);
-        if (firstException instanceof SolrException e) {
-          throw getRouteException(
-              SolrException.ErrorCode.getErrorCode(e.code()), exceptions, routes);
-        } else {
-          throw getRouteException(SolrException.ErrorCode.SERVER_ERROR, exceptions, routes);
+        SolrException.ErrorCode code =
+            firstException instanceof SolrException e
+                ? SolrException.ErrorCode.getErrorCode(e.code())
+                : SolrException.ErrorCode.SERVER_ERROR;
+        RouteException failure = getRouteException(code, exceptions, routes);
+        if (routes.size() > 1 && !allRoutesUnsent(routes, exceptions)) {
+          throw new RoutedUpdateFailure(failure);
         }
+        throw failure;
       }
     } else {
       for (Map.Entry<String, ? extends LBSolrClient.Req> entry : routes.entrySet()) {
@@ -366,11 +449,13 @@ public abstract class CloudSolrClient extends SolrClient {
           NamedList<Object> rsp = getLbClient().request(lbRequest).getResponse();
           shardResponses.add(url, rsp);
         } catch (Exception e) {
-          if (e instanceof SolrException) {
-            throw (SolrException) e;
-          } else {
-            throw new SolrServerException(e);
+          if (routes.size() > 1 && (shardResponses.size() > 0 || !routeWasNotSent(lbRequest, e))) {
+            throw new RoutedUpdateFailure(e);
           }
+          if (e instanceof SolrException se) {
+            throw se;
+          }
+          throw new SolrServerException(e);
         }
       }
     }
@@ -405,8 +490,9 @@ public abstract class CloudSolrClient extends SolrClient {
         LBSolrClient.Rsp rsp = getLbClient().request(req);
         shardResponses.add(endpoints.get(0).toString(), rsp.getResponse());
       } catch (Exception e) {
-        throw new SolrException(
-            SolrException.ErrorCode.SERVER_ERROR, endpoints.get(0).toString(), e);
+        throw new RoutedUpdateFailure(
+            new SolrException(
+                SolrException.ErrorCode.SERVER_ERROR, endpoints.get(0).toString(), e));
       }
     }
 
@@ -703,6 +789,15 @@ public abstract class CloudSolrClient extends SolrClient {
           getDocCollection((String) e.getKey(), ((Number) e.getValue()).intValue());
         }
       }
+    } catch (RoutedUpdateFailure blocked) {
+      Throwable failure = blocked.getCause();
+      if (requestedCollections != null) {
+        refreshAfterRoutedFailure(requestedCollections, failure);
+      }
+      if (failure instanceof SolrException se) {
+        throw se;
+      }
+      throw new SolrServerException(failure);
     } catch (Exception exc) {
 
       Throwable rootCause = SolrException.getRootCause(exc);
@@ -742,18 +837,10 @@ public abstract class CloudSolrClient extends SolrClient {
           for (DocCollection ext : requestedCollections) {
             String name = ext.getName();
             ExpiringCachedDocCollection cacheEntry = collectionStateCache.peek(name);
-            if (cacheEntry != null) {
-              if (wasCommError) {
-                cacheEntry.maybeStale = true;
-              } else {
-                boolean markedStale =
-                    cacheEntry.markMaybeStaleIfOutsideBackoff(retryExpiryTimeNano);
-                if (markedStale && cacheEntry.shouldRetry()) {
-                  triggerCollectionRefresh(name);
-                }
-              }
+            if (cacheEntry != null && wasCommError) {
+              cacheEntry.maybeStale = true;
             } else {
-              triggerCollectionRefresh(name);
+              refreshIfOutsideBackoff(name, cacheEntry);
             }
           }
         }
@@ -820,11 +907,8 @@ public abstract class CloudSolrClient extends SolrClient {
         for (DocCollection ext : requestedCollections) {
           DocCollection latestStateFromZk = getDocCollection(ext.getName(), null);
           if (latestStateFromZk.getZNodeVersion() != ext.getZNodeVersion()) {
-            // looks like we couldn't reach the server because the state was stale == retry
+            // getDocCollection already cached the state with its source reference.
             stateWasStale = true;
-            // we just pulled state from ZK, so update the cache so that the retry uses it
-            collectionStateCache.put(
-                ext.getName(), new ExpiringCachedDocCollection(latestStateFromZk));
           }
         }
       }
@@ -1151,7 +1235,7 @@ public abstract class CloudSolrClient extends SolrClient {
       }
       // Keep routing on the last known state; retry after another TTL.
       if (collectionStateCache.replace(
-          collection, cacheEntry, new ExpiringCachedDocCollection(cached))) {
+          collection, cacheEntry, new ExpiringCachedDocCollection(cached, cacheEntry.source))) {
         log.warn(
             "Failed to refresh state for collection {}. Using the last known state (znode version {})",
             collection,
@@ -1218,12 +1302,13 @@ public abstract class CloudSolrClient extends SolrClient {
 
   private DocCollection loadDocCollection(String collection) {
     ClusterState.CollectionRef ref = getCollectionRef(collection);
-    if (ref == null) {
-      collectionStateCache.remove(collection);
-      return null;
+    DocCollection fetchedCol = ref == null ? null : ref.get();
+    if (ref != null && ref.isKnownStale()) {
+      // The collection changed while this shared refresh was running. Re-read once before
+      // publishing the result, even if the replacement happens to have the same version.
+      ref = getCollectionRef(collection);
+      fetchedCol = ref == null ? null : ref.get();
     }
-
-    DocCollection fetchedCol = ref.get();
     if (fetchedCol == null) {
       collectionStateCache.remove(collection);
       return null;
@@ -1238,7 +1323,7 @@ public abstract class CloudSolrClient extends SolrClient {
       return existing.cached;
     }
 
-    collectionStateCache.put(collection, new ExpiringCachedDocCollection(fetchedCol));
+    collectionStateCache.put(collection, new ExpiringCachedDocCollection(fetchedCol, ref));
     return fetchedCol;
   }
 
@@ -1674,7 +1759,7 @@ public abstract class CloudSolrClient extends SolrClient {
         return null;
       }
       if (val.isExpired(timeToLiveMs)) {
-        super.remove(key);
+        super.remove(key, val);
         return null;
       }
       hits.incrementAndGet();
@@ -1696,7 +1781,7 @@ public abstract class CloudSolrClient extends SolrClient {
       try {
         for (Entry<String, ExpiringCachedDocCollection> e : entrySet()) {
           if (e.getValue().isExpired(timeToLiveMs)) {
-            super.remove(e.getKey());
+            super.remove(e.getKey(), e.getValue());
           }
         }
       } finally {
@@ -1799,20 +1884,23 @@ public abstract class CloudSolrClient extends SolrClient {
 
   class ExpiringCachedDocCollection {
     final DocCollection cached;
+    final ClusterState.CollectionRef source;
     final long cachedAtNano;
     // This is the time at which the collection is retried and got the same old version
     volatile long retriedAtNano = -1;
     // flag that suggests that this is potentially to be rechecked
     volatile boolean maybeStale = false;
 
-    ExpiringCachedDocCollection(DocCollection cached) {
+    ExpiringCachedDocCollection(DocCollection cached, ClusterState.CollectionRef source) {
       this.cached = cached;
+      this.source = source;
       this.cachedAtNano = System.nanoTime();
     }
 
     boolean isExpired(long timeToLiveMs) {
-      return (System.nanoTime() - cachedAtNano)
-          > TimeUnit.NANOSECONDS.convert(timeToLiveMs, TimeUnit.MILLISECONDS);
+      return source.isKnownStale()
+          || (System.nanoTime() - cachedAtNano)
+              > TimeUnit.NANOSECONDS.convert(timeToLiveMs, TimeUnit.MILLISECONDS);
     }
 
     boolean shouldRetry() {

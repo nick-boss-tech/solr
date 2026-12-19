@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.SocketException;
+import java.nio.channels.ClosedChannelException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,6 +37,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -47,6 +49,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.client.solrj.RequestNotSentException;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
@@ -142,6 +145,223 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
       int fetchCount = refs.get(collName).getCount();
       assertTrue("Expected 1 or 2 fetches, got " + fetchCount, fetchCount >= 1 && fetchCount <= 2);
     }
+  }
+
+  public void testTransientSecondRouteFailureReturnsPartialFailure() throws Exception {
+    var lb = mock(LBSolrClient.class);
+    var failure = new RequestNotSentException("second route unsent", new IOException());
+    when(lb.request(any(LBSolrClient.Req.class)))
+        .thenReturn(routeSuccess())
+        .thenThrow(failure)
+        .thenReturn(routeSuccess());
+    try (var client = routedClient(lb, false, true)) {
+      var error = expectThrows(SolrServerException.class, () -> client.request(splitUpdate()));
+      assertSame(failure, error.getCause());
+      verify(lb, times(2)).request(any(LBSolrClient.Req.class));
+    }
+  }
+
+  public void testAllParallelRoutesUnsentCanRecover() throws Exception {
+    var lb = mock(LBSolrClient.class);
+    when(lb.request(any(LBSolrClient.Req.class)))
+        .thenThrow(new ConnectException("first connection refused"))
+        .thenThrow(new RequestNotSentException("second route unsent", new IOException()))
+        .thenReturn(routeSuccess());
+    try (var client = routedClient(lb, true, true)) {
+      assertNotNull(client.request(splitUpdate()));
+      verify(lb, times(4)).request(any(LBSolrClient.Req.class));
+    }
+  }
+
+  public void testLastEndpointUnsentCannotClearEarlierAttempts() throws Exception {
+    var lb = mock(LBSolrClient.class);
+    var failure = new RequestNotSentException("last endpoint unsent", new IOException());
+    when(lb.request(any(LBSolrClient.Req.class)))
+        .thenAnswer(
+            call -> {
+              LBSolrClient.Req route = call.getArgument(0);
+              assertEquals(2, route.getEndpoints().size());
+              throw failure;
+            })
+        .thenReturn(routeSuccess());
+    try (var client = routedClient(lb, false, false)) {
+      var error = expectThrows(SolrServerException.class, () -> client.request(splitUpdate()));
+      assertSame(failure, error.getCause());
+      verify(lb, times(1)).request(any(LBSolrClient.Req.class));
+    }
+  }
+
+  public void testInterruptDoesNotReplayOutstandingRoutes() throws Exception {
+    var lb = mock(LBSolrClient.class);
+    var started = new CountDownLatch(2);
+    var finish = new CountDownLatch(1);
+    var applied = new CountDownLatch(2);
+    when(lb.request(any(LBSolrClient.Req.class)))
+        .thenAnswer(
+            call -> {
+              started.countDown();
+              assertTrue("Timed out waiting to release routes", finish.await(30, TimeUnit.SECONDS));
+              applied.countDown();
+              return routeSuccess();
+            });
+    var sender = new AtomicReference<Thread>();
+    var executor =
+        ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("sender"));
+    try (var client = routedClient(lb, true, true)) {
+      try {
+        var update = splitUpdate();
+        var result =
+            executor.submit(
+                () -> {
+                  sender.set(Thread.currentThread());
+                  var failure =
+                      expectThrows(SolrServerException.class, () -> client.request(update));
+                  assertTrue(failure.getCause() instanceof InterruptedException);
+                  return Thread.currentThread().isInterrupted();
+                });
+        assertTrue("Both routes must be in flight", started.await(30, TimeUnit.SECONDS));
+        sender.get().interrupt();
+        assertTrue("Expected interrupt flag", result.get(10, TimeUnit.SECONDS));
+        assertEquals("Caller failed before either write finished", 2, applied.getCount());
+        finish.countDown();
+        assertTrue("Both writes can still finish", applied.await(30, TimeUnit.SECONDS));
+      } finally {
+        finish.countDown();
+      }
+    } finally {
+      ExecutorUtil.shutdownAndAwaitTermination(executor);
+    }
+    verify(lb, times(2)).request(any(LBSolrClient.Req.class));
+  }
+
+  public void testParallelLostResponseBlocksReplayWithEitherPrimaryCause() throws Exception {
+    // Assign the faults by shard. Changing callback timing alone need not change Future order.
+    Set<Throwable> primary = new HashSet<>();
+    var lost = new ClosedChannelException();
+    var unsent = new RequestNotSentException("unsent", new IOException());
+    for (String lostShard : List.of("shard1", "shard2")) {
+      var lb = mock(LBSolrClient.class);
+      when(lb.request(any(LBSolrClient.Req.class)))
+          .thenAnswer(
+              call -> {
+                LBSolrClient.Req route = call.getArgument(0);
+                throw route.getEndpoints().get(0).getCore().contains(lostShard) ? lost : unsent;
+              });
+      try (var client = routedClient(lb, true, true)) {
+        var error =
+            expectThrows(CloudSolrClient.RouteException.class, () -> client.request(splitUpdate()));
+        var failures = error.getThrowables();
+        assertEquals(2, failures.size());
+        assertEquals(Set.of(lost, unsent), Set.of(failures.getVal(0), failures.getVal(1)));
+        assertSame(failures.getVal(0), error.getCause());
+        primary.add(error.getCause());
+        verify(lb, times(2)).request(any(LBSolrClient.Req.class));
+      }
+    }
+    assertEquals(Set.of(lost, unsent), primary);
+  }
+
+  public void testParallelStaleRouteRefreshesRegardlessOfPrimaryCause() throws Exception {
+    // Swap the failing shards. Future collection order can differ from callback order.
+    Set<Integer> primaryCodes = new HashSet<>();
+    for (String staleShard : List.of("shard1", "shard2")) {
+      var lb = mock(LBSolrClient.class);
+      var stale = new SolrException(SolrException.ErrorCode.INVALID_STATE, "stale");
+      var rejected = new SolrException(SolrException.ErrorCode.BAD_REQUEST, "rejected");
+      when(lb.request(any(LBSolrClient.Req.class)))
+          .thenAnswer(
+              call -> {
+                LBSolrClient.Req route = call.getArgument(0);
+                throw route.getEndpoints().get(0).getCore().contains(staleShard) ? stale : rejected;
+              });
+      var refreshed = new CountDownLatch(1);
+      var collection = loadCollection("gettingstarted", 1);
+      var ref = new TestCollectionRef(() -> collection, new AtomicInteger(), refreshed, null, 2);
+      try (var client = routedClient(lb, true, true, ref)) {
+        var error =
+            expectThrows(CloudSolrClient.RouteException.class, () -> client.request(splitUpdate()));
+        assertEquals(2, error.getThrowables().size());
+        assertEquals(
+            Set.of(stale, rejected),
+            Set.of(error.getThrowables().getVal(0), error.getThrowables().getVal(1)));
+        primaryCodes.add(error.code());
+        assertTrue("Expected state refresh", refreshed.await(30, TimeUnit.SECONDS));
+        verify(lb, times(2)).request(any(LBSolrClient.Req.class));
+      }
+    }
+    assertEquals("Expected both primary causes", 2, primaryCodes.size());
+  }
+
+  public void testFirstRoute503StopsSplitUpdateButSingleRouteRecovers() throws Exception {
+    var lb = mock(LBSolrClient.class);
+    var unavailable = new SolrException(SolrException.ErrorCode.SERVICE_UNAVAILABLE, "shutdown");
+    when(lb.request(any(LBSolrClient.Req.class)))
+        .thenThrow(unavailable)
+        .thenThrow(unavailable)
+        .thenReturn(routeSuccess());
+    try (var client = routedClient(lb, false, true)) {
+      assertSame(
+          unavailable, expectThrows(SolrException.class, () -> client.request(splitUpdate())));
+      verify(lb, times(1)).request(any(LBSolrClient.Req.class));
+      assertNotNull(client.request(new UpdateRequest().add("id", "1")));
+      verify(lb, times(3)).request(any(LBSolrClient.Req.class));
+    }
+  }
+
+  private static LBSolrClient.Rsp routeSuccess() {
+    var rsp = new LBSolrClient.Rsp();
+    rsp.rsp = new NamedList<>();
+    rsp.rsp.add("responseHeader", new NamedList<>(Map.of("status", 0)));
+    return rsp;
+  }
+
+  private CloudSolrClient routedClient(LBSolrClient lb, boolean parallel, boolean leadersOnly)
+      throws Exception {
+    return routedClient(
+        lb,
+        parallel,
+        leadersOnly,
+        new ClusterState.CollectionRef(loadCollection("gettingstarted", 1)));
+  }
+
+  private CloudSolrClient routedClient(
+      LBSolrClient lb, boolean parallel, boolean leadersOnly, ClusterState.CollectionRef ref) {
+    String name = "gettingstarted";
+    var provider =
+        getStateProvider(
+            Set.of("192.168.1.108:8983_solr", "192.168.1.108:7574_solr"), Map.of(name, ref));
+    var builder =
+        new CloudSolrClient.Builder(provider) {
+          @Override
+          protected LBSolrClient createOrGetLbClient(HttpSolrClient client) {
+            return lb;
+          }
+        };
+    if (leadersOnly) {
+      builder.sendDirectUpdatesToShardLeadersOnly();
+    } else {
+      builder.sendDirectUpdatesToAnyShardReplica();
+    }
+    return builder
+        .withDefaultCollection(name)
+        .sendUpdatesOnlyToShardLeaders()
+        .withParallelUpdates(parallel)
+        .build();
+  }
+
+  private UpdateRequest splitUpdate() throws Exception {
+    var collection = loadCollection("gettingstarted", 1);
+    var update = new UpdateRequest();
+    Set<String> shards = new HashSet<>();
+    for (int i = 0; i < 100 && shards.size() < 2; i++) {
+      String id = Integer.toString(i);
+      if (shards.add(
+          collection.getRouter().getTargetSlice(id, null, null, null, collection).getName())) {
+        update.add("id", id);
+      }
+    }
+    assertEquals(2, shards.size());
+    return update;
   }
 
   public void testMissingCollectionIsCheckedOncePerRequest() throws Exception {
@@ -294,6 +514,67 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
         RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 7)) {
       assertEquals(7, client.getStateRefreshParallelism());
+    }
+  }
+
+  public void testRemovedCollectionDoesNotSendToCachedRoutes() throws Exception {
+    String name = "gettingstarted";
+    var refs = new ConcurrentHashMap<String, ClusterState.CollectionRef>();
+    refs.put(
+        name,
+        new ClusterState.CollectionRef(loadCollection(name, 1)) {
+          @Override
+          public boolean isKnownStale() {
+            return refs.get(name) != this;
+          }
+        });
+    try (var provider = getStateProvider(Set.of(), refs);
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      client.request(splitUpdate(), name);
+      refs.remove(name);
+      var error = expectThrows(SolrException.class, () -> client.request(splitUpdate(), name));
+      assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, error.code());
+      assertEquals("Only the warm-up should be sent", 1, client.getStateVersionHistory().size());
+    }
+  }
+
+  public void testRecreationDuringRefreshWithSameVersion() throws Exception {
+    String name = "gettingstarted";
+    var old = loadCollection(name, 1);
+    var current = loadCollection(name, 1);
+    var replacement = new ClusterState.CollectionRef(current);
+    var refs = new ConcurrentHashMap<String, ClusterState.CollectionRef>();
+    var started = new CountDownLatch(1);
+    var finish = new CountDownLatch(1);
+    var reads = new AtomicInteger();
+    var original =
+        new TestCollectionRef(() -> old, reads, started, finish, 2) {
+          @Override
+          public boolean isKnownStale() {
+            return refs.get(name) != this;
+          }
+        };
+    refs.put(name, original);
+    try (var provider = getStateProvider(Set.of(), refs);
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      assertSame(old, client.getDocCollection(name, null));
+      assertSame(old, client.getDocCollection(name, null));
+      assertEquals("A cache hit must not load the reference", 1, reads.get());
+      var executor =
+          ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("refresh"));
+      try {
+        // Force a refresh, then replace the collection while the old read is in flight.
+        var pending = executor.submit(() -> client.getDocCollection(name, 2));
+        assertTrue("Refresh did not start", started.await(30, TimeUnit.SECONDS));
+        refs.put(name, replacement);
+        finish.countDown();
+        assertSame("Old state returned by refresh", current, pending.get(30, TimeUnit.SECONDS));
+        assertSame("Old state survived in the cache", current, client.getDocCollection(name, null));
+        assertEquals("Load the replacement only once", 1, replacement.getCount());
+      } finally {
+        finish.countDown();
+        ExecutorUtil.shutdownAndAwaitTermination(executor);
+      }
     }
   }
 
