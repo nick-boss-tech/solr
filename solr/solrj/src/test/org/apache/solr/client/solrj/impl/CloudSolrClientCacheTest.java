@@ -326,10 +326,17 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
 
   private CloudSolrClient routedClient(
       LBSolrClient lb, boolean parallel, boolean leadersOnly, ClusterState.CollectionRef ref) {
+    return routedClient(lb, parallel, leadersOnly, Map.of("gettingstarted", ref));
+  }
+
+  private CloudSolrClient routedClient(
+      LBSolrClient lb,
+      boolean parallel,
+      boolean leadersOnly,
+      Map<String, ClusterState.CollectionRef> refs) {
     String name = "gettingstarted";
     var provider =
-        getStateProvider(
-            Set.of("192.168.1.108:8983_solr", "192.168.1.108:7574_solr"), Map.of(name, ref));
+        getStateProvider(Set.of("192.168.1.108:8983_solr", "192.168.1.108:7574_solr"), refs);
     var builder =
         new CloudSolrClient.Builder(provider) {
           @Override
@@ -625,6 +632,225 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     }
   }
 
+  public void testFailedRefreshAfterReplacementStopsWrite() throws Exception {
+    assertReplacementStopsWrite(false);
+  }
+
+  public void testFailedRefreshDuringReplacementStopsWrite() throws Exception {
+    assertReplacementStopsWrite(true);
+  }
+
+  private void assertReplacementStopsWrite(boolean duringRead) throws Exception {
+    String name = "gettingstarted";
+    var refs = new ConcurrentHashMap<String, ClusterState.CollectionRef>();
+    var old = loadCollection(name, 1);
+    var current = loadCollection(name, 1, COLL1_STATE.replace("_replica", "_new"));
+    var down = new AtomicBoolean();
+    var failure = new SolrException(SolrException.ErrorCode.SERVER_ERROR, "state unavailable");
+    var replacement =
+        new ClusterState.CollectionRef(current) {
+          @Override
+          public DocCollection get() {
+            if (down.get()) {
+              throw failure;
+            }
+            return super.get();
+          }
+        };
+    var original =
+        new ClusterState.CollectionRef(old) {
+          @Override
+          public boolean isKnownStale() {
+            return refs.get(name) != this;
+          }
+
+          @Override
+          public DocCollection get() {
+            if (down.get()) {
+              // Deliver the replacement after the refresh selected this source, before it fails.
+              refs.put(name, replacement);
+              throw failure;
+            }
+            return super.get();
+          }
+        };
+    refs.put(name, original);
+    var targets = new ConcurrentLinkedQueue<String>();
+    var lb = mock(LBSolrClient.class);
+    when(lb.request(any(LBSolrClient.Req.class)))
+        .thenAnswer(
+            call -> {
+              LBSolrClient.Req route = call.getArgument(0);
+              targets.add(route.getEndpoints().get(0).getCore());
+              return routeSuccess();
+            });
+    try (var client = routedClient(lb, true, true, refs)) {
+      client.request(splitUpdate());
+      assertEquals(2, targets.size());
+      var oldTargets = Set.copyOf(targets);
+      assertEquals(Set.of(name + "_shard1_replica1", name + "_shard2_replica1"), oldTargets);
+      targets.clear();
+      var loaded = client.collectionStateCache.peek(name);
+      long ttl = client.collectionStateCache.timeToLiveMs;
+      down.set(true);
+      if (duringRead) {
+        client.collectionStateCache.timeToLiveMs = 0;
+      } else {
+        refs.put(name, replacement);
+      }
+      SolrException error = null;
+      try {
+        client.request(splitUpdate());
+      } catch (SolrException e) {
+        error = e;
+      }
+      assertSame(replacement, refs.get(name));
+      var attempted = List.copyOf(targets);
+      var kept = client.collectionStateCache.peek(name);
+      boolean renewed = kept != null && kept != loaded && kept.cached == old;
+      targets.clear();
+      down.set(false);
+      client.collectionStateCache.timeToLiveMs = ttl;
+      client.request(splitUpdate());
+      System.out.println(
+          "FALLBACK_WRITE duringRead="
+              + duringRead
+              + " old="
+              + oldTargets
+              + " attempted="
+              + attempted
+              + " renewed="
+              + renewed
+              + " error="
+              + error
+              + " recovered="
+              + targets);
+      assertEquals(2, targets.size());
+      assertEquals(Set.of(name + "_shard1_new1", name + "_shard2_new1"), Set.copyOf(targets));
+      assertTrue("Dispatched to replaced cores " + attempted, attempted.isEmpty());
+      assertSame("Preserve the failed refresh", failure, error);
+      assertFalse("A replaced source must not be renewed", renewed);
+    }
+  }
+
+  public void testUnchangedSourceCanServeAfterFailedRefresh() throws Exception {
+    String name = "gettingstarted";
+    var collection = loadCollection(name, 1);
+    var reads = new AtomicInteger();
+    var ref =
+        new TestCollectionRef(
+            () -> {
+              if (reads.get() > 1) {
+                throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, "state unavailable");
+              }
+              return collection;
+            },
+            reads,
+            null,
+            null,
+            -1);
+    try (var provider = getStateProvider(Set.of(), Map.of(name, ref));
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      assertSame(collection, client.getDocCollection(name, null));
+      long ttl = client.collectionStateCache.timeToLiveMs;
+      client.collectionStateCache.timeToLiveMs = 0;
+      assertSame(collection, client.getDocCollection(name, null));
+      client.collectionStateCache.timeToLiveMs = ttl;
+      assertSame(collection, client.getDocCollection(name, null));
+      assertEquals("One load and one failed refresh", 2, reads.get());
+    }
+  }
+
+  public void testInvalidatedEntryCannotBeReturnedAfterFailedRefresh() throws Exception {
+    assertBlockedRefresh(DuringRefresh.INVALIDATE);
+  }
+
+  public void testInterruptedRefreshDoesNotFallBack() throws Exception {
+    assertBlockedRefresh(DuringRefresh.INTERRUPT);
+  }
+
+  public void testSameStateRenewedByAnotherWaiterCanBeUsed() throws Exception {
+    assertBlockedRefresh(DuringRefresh.RENEW);
+  }
+
+  private enum DuringRefresh {
+    INVALIDATE,
+    INTERRUPT,
+    RENEW
+  }
+
+  private void assertBlockedRefresh(DuringRefresh action) throws Exception {
+    String name = "gettingstarted";
+    var old = loadCollection(name, 1);
+    var reads = new AtomicInteger();
+    var started = new CountDownLatch(1);
+    var finish = new CountDownLatch(1);
+    var failure = new SolrException(SolrException.ErrorCode.SERVER_ERROR, "state unavailable");
+    var ref =
+        new TestCollectionRef(
+            () -> {
+              if (reads.get() > 1) {
+                throw failure;
+              }
+              return old;
+            },
+            reads,
+            started,
+            finish,
+            2);
+    try (var provider = getStateProvider(Set.of(), Map.of(name, ref));
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      assertSame(old, client.getDocCollection(name, null));
+      var loaded = client.collectionStateCache.peek(name);
+      var caller = new AtomicReference<Thread>();
+      var executor =
+          ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("caller"));
+      try {
+        Future<DocCollection> waiting =
+            executor.submit(
+                () -> {
+                  caller.set(Thread.currentThread());
+                  try {
+                    return client.getDocCollection(name, 2);
+                  } catch (SolrException e) {
+                    if (action == DuringRefresh.INTERRUPT) {
+                      assertTrue(e.getCause() instanceof InterruptedException);
+                      assertTrue(Thread.currentThread().isInterrupted());
+                    } else {
+                      assertSame(failure, e);
+                    }
+                    return null;
+                  }
+                });
+        assertTrue("Refresh did not start", started.await(30, TimeUnit.SECONDS));
+        if (action == DuringRefresh.INTERRUPT) {
+          caller.get().interrupt();
+        } else {
+          if (action == DuringRefresh.INVALIDATE) {
+            assertTrue(client.collectionStateCache.remove(name, loaded));
+          } else {
+            // Simulate another waiter renewing the same state before this caller resumes.
+            var renewed = client.new ExpiringCachedDocCollection(old, ref);
+            assertTrue(client.collectionStateCache.replace(name, loaded, renewed));
+          }
+          finish.countDown();
+        }
+        var result = waiting.get(30, TimeUnit.SECONDS);
+        if (action == DuringRefresh.RENEW) {
+          assertSame(old, result);
+        } else {
+          assertNull("Fallback returned a value to the waiter", result);
+        }
+        if (action == DuringRefresh.INVALIDATE) {
+          assertNull(client.collectionStateCache.peek(name));
+        }
+      } finally {
+        finish.countDown();
+        ExecutorUtil.shutdownAndAwaitTermination(executor);
+      }
+    }
+  }
+
   public void testRoutesOnLastKnownStateWhenRefreshFails() throws Exception {
     String collName = "gettingstarted";
     AtomicBoolean clusterStateDown = new AtomicBoolean();
@@ -754,7 +980,12 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
   }
 
   private DocCollection loadCollection(String collection, int version) throws Exception {
-    byte[] coll1StateBytes = COLL1_STATE.getBytes(UTF_8);
+    return loadCollection(collection, version, COLL1_STATE);
+  }
+
+  private DocCollection loadCollection(String collection, int version, String json)
+      throws Exception {
+    byte[] coll1StateBytes = json.getBytes(UTF_8);
     @SuppressWarnings("unchecked")
     Map<String, Object> stateMap =
         (Map<String, Object>) Utils.fromJSON(coll1StateBytes, 0, coll1StateBytes.length);
