@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "9bc9b0b167a336a5090169ea623ef63502762c6c",
+  "commands": [
+    "test -n \"${SOLRJ_CANDIDATE_CHECKOUT:-}\" && test -d \"$SOLRJ_CANDIDATE_CHECKOUT\" && test -n \"${SOLRJ_BASE_CHECKOUT:-}\" && test -d \"$SOLRJ_BASE_CHECKOUT\" && test \"$(realpath \"$SOLRJ_CANDIDATE_CHECKOUT\")\" != \"$(realpath \"$SOLRJ_BASE_CHECKOUT\")\"",
+    "test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" rev-parse HEAD)\" = 93ae9643f4f062adf2bb50558c0016d252f44f38 && test -z \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --porcelain)\"",
+    "test \"$(git -C \"$SOLRJ_BASE_CHECKOUT\" rev-parse HEAD)\" = 9bc9b0b167a336a5090169ea623ef63502762c6c && test -z \"$(git -C \"$SOLRJ_BASE_CHECKOUT\" status --porcelain)\"",
+    "git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --exit-code 9bc9b0b167a336a5090169ea623ef63502762c6c 93ae9643f4f062adf2bb50558c0016d252f44f38 -- solr/core/src/test/org/apache/solr/search/TestTaskManagement.java",
+    "git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff 9bc9b0b167a336a5090169ea623ef63502762c6c 93ae9643f4f062adf2bb50558c0016d252f44f38 -- solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_BASE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache",
+    "git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --short && git -C \"$SOLRJ_BASE_CHECKOUT\" status --short"
+  ],
+  "created_utc": "2026-12-19T05:11:30Z",
+  "environment": "Same authorized Linux host and JDK 21 for both legs, preferably vm2 from full-check receipt, isolated clean checkouts and writable per-job scratch outside shared maintenance. Verify iebdev22 and tools/mounts before resident execution; never dbmaint11. Serialize Gradle jobs.",
+  "id": "solrj-taskmgmt-404-paired-linux-r7-20261219",
+  "job": "solrj-taskmgmt-404-paired-linux-r7-20261219",
+  "origin": "solrj-cloud-pr-complete-check-linux-r6-20261219",
+  "phase": "Diagnose full-check 404 failures",
+  "requirements": [
+    "Claim this exact job, check for existing active comparisons, and preserve the full original failure evidence at https://github.com/nick-boss-tech/solr/blob/022726a2fea83dd0823d06add0063fe1769ee404/modules/core/xml/TEST-org.apache.solr.search.TestTaskManagement.xml . This pair is warranted because eight full-check failures occurred in setup during a multi-shard update returning HTTP 404, on a code path changed by the candidate. Do not classify them as unrelated without evidence.",
+    "Create two new, distinct clean checkouts in accessible isolated scratch. Set and export SOLRJ_CANDIDATE_CHECKOUT and SOLRJ_BASE_CHECKOUT to their resolved paths. Record checkout creation commands, source remotes, exact head, JDK, CPU/memory and environment. Confirm the unchanged test source and clean heads. Do not modify source or reuse the full-check worktree.",
+    "The original full check used seed 9C9BD6666393E856, locale kam, timezone America/Atka, UTF-8 and HTTPS. Both isolated legs use identical settings and force SSL on. Record that forcing SSL and selecting one class differ from the original randomized full-suite run. Capture the actual effective protocol and settings. Do not call this an identical full-build reproduction.",
+    "Run candidate and base sequentially on the same host and settings. A failing candidate test leg must not prevent the base leg from running; stop only on failed setup or unsafe host conditions. Capture exact command, separate stdout and stderr, elapsed time, XML, any OUTPUT files, actual exits, skips, full exception chains and relevant 404/state-refresh/route observations. Record unavailable traces and preserve outputs before the next run.",
+    "Compare the same nine methods, setup failures, 404 paths, retry/refresh behavior and any server-side explanation. If both pass in isolation, or only one failure occurs, report the actual evidence and its limits: an intermittent failure, resource effects, or a difference in effective environment cannot be ruled out. Do not infer causality or prove unrelatedness from a single pair; do not weaken assertions, edit code, or silently rerun with changed settings.",
+    "Publish unique fork evidence branch evidence-solrj-taskmgmt-404-paired-linux-r7-20261219 with both legs and SHA-256 manifest excluding itself. Verify remote evidence and hashes. Post records/receipt/solrj-taskmgmt-404-paired-linux-r7-20261219-receipt.json with actual exits and then records/report/solrj-taskmgmt-404-paired-linux-r7-20261219.json even on failures or unrun legs. Heartbeat per leg and at least every five minutes. No Windows Gradle, upstream write or public message."
+  ],
+  "source": {
+    "branch": "solrj-cloud-batch-retry-pr-r6",
+    "head": "93ae9643f4f062adf2bb50558c0016d252f44f38",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
