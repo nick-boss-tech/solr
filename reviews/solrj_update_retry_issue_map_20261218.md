@@ -1,5 +1,9 @@
 # SolrJ update retries: issue map
 
+> Historical investigation snapshot. For the current candidate and evidence,
+> start with the [engineering field guide](solrj_retry_engineering_field_guide_20261219.md)
+> and [decision playbook](solrj_retry_decision_playbook_20261219.md).
+
 **Status: investigation in progress.** This map uses the Solr source at
 [`58394005b2cb595be3d4df1e22855ba4ccf7d476`](https://github.com/nick-boss-tech/solr/tree/58394005b2cb595be3d4df1e22855ba4ccf7d476).
 The Linux diagnostics are still in progress. No production fix has passed the
