@@ -7,7 +7,8 @@ it, and what remains uncertain. Use the [decision playbook](solrj_retry_decision
 when a reviewer asks us to change its focus. The
 [PR draft](solrj_retry_pr_body_final_candidate_20261219.md) is the short
 version for a future submission. The [wishlist audit](solrj_retry_wishlist_audit_20261219.md)
-tracks completed and outstanding work.
+tracks completed work. The [race and proof matrix](solrj_retry_races_proof_matrix_20261219.md)
+tracks tested behavior and remaining gaps.
 
 The candidate is fork commit
 [`93ae9643f4f062adf2bb50558c0016d252f44f38`](https://github.com/nick-boss-tech/solr/commit/93ae9643f4f062adf2bb50558c0016d252f44f38),
