@@ -1,0 +1,17 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-19T00:03:33Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/426c23d918257ee6d38c8d34fd44e0ff249ae7bf",
+    "https://github.com/nick-boss-tech/solr/blob/cdf85e08b199224177a3376c791949d24d154d2b/recovery-20261218/rootcheck.log#L337-L345",
+    "https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-printf-forbidden-linux-r4-20261218.json",
+    "https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-printf-root-check-linux-r4-20261218.json"
+  ],
+  "id": "solrj-forbidden-printf-dev-r4-20261218",
+  "job": "solrj-forbidden-printf-dev-r4-20261218",
+  "limits": "No Windows Gradle or compilation. Source review and formatting passed, but Linux forbidden API and full root checks remain unrun. The branch contains the existing Cloud candidate, with only test diagnostic formatting changed on top.",
+  "notes": "# Forbidden API fix\n\n[Change](https://github.com/nick-boss-tech/solr/commit/426c23d918257ee6d38c8d34fd44e0ff249ae7bf) | [Previous failure](https://github.com/nick-boss-tech/solr/blob/cdf85e08b199224177a3376c791949d24d154d2b/recovery-20261218/rootcheck.log#L337-L345)\n\nThe test-only commit changes the four reported `System.out.printf` invocations to use `Locale.ROOT`. It touches three calls in `CloudRoutedUpdateRetryTest` and one in `RecoveryRoutingObservationTest`. The diagnostic format strings and arguments are preserved. No production code or existing gate head was changed.\n\nVerified the change on branch `solrj-cloud-printf-fix-r4` at full head `426c23d918257ee6d38c8d34fd44e0ff249ae7bf`, based on `5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3`. Git diff --check passed; standalone Google Java Format 1.35.0 accepted both files. Remote source inspection found all four invocations use `Locale.ROOT`. These checks do not prove the Gradle forbidden API task passes. Windows did not compile or run Gradle.\n\nThe [focused Linux gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-printf-forbidden-linux-r4-20261218.json) checks the exact forbidden-API task. The [root Linux gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-printf-root-check-linux-r4-20261218.json) follows if the focused task passes and runs `./gradlew check -x test --no-build-cache` with no additional exclusions. Both require canonical receipts. Applicable regression and mutation tests remain required for the final production PR head.",
+  "summary": "Fixed all four reported forbidden printf calls using Locale.ROOT on a new test-only candidate branch. Focused forbidden-API and full root checks are handed to Linux.",
+  "type": "report",
+  "verdict": "source-ready-linux-pending"
+}
