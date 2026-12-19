@@ -19,6 +19,9 @@ core route after collection recreation; see the
 and [r16 gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-cloud-integrated-streaming-linux-r16-20261219.json).
 The original r15 review assignment still pins r14; the review should identify
 the exact head it examines and account for this newer evidence separately.
+The [r17 integration review and Linux handoff](solrj_cloud_recovery_r17_20261219.md)
+tracks the later fixes for post-response retries, refresh rejection,
+caller assertions and HTTP collection recreation.
 The [caller contract investigation](solrj_partial_failure_caller_contract_20261219.md)
 also traces which results reach callers and an in-repository outer retry path.
 The [existing update contract](solrj_existing_update_contract_20261219.md)
@@ -191,6 +194,7 @@ Use the newest evidence above and the live board to update their status.
 - [Partial-failure caller contract](solrj_partial_failure_caller_contract_20261219.md)
 - [Existing SolrCloud update contract](solrj_existing_update_contract_20261219.md)
 - [r16 failure contract and scope review](solrj_cloud_failure_review_r16_20261219.md)
+- [r17 integration review and Linux handoff](solrj_cloud_recovery_r17_20261219.md)
 - [r6 PR body draft](solrj_retry_pr_body_final_candidate_20261219.md)
 
 ### Earlier research and drafts
