@@ -1,0 +1,35 @@
+{
+  "author_host": "windows-codex",
+  "base": "9bc9b0b167a336a5090169ea623ef63502762c6c",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 93ae9643f4f062adf2bb50558c0016d252f44f38 && test -z \"$(git status --porcelain)\"",
+    "test ! -e gradle.properties && test \"$(sed -n 's/^solr.ui.commit=//p' gradle/template.gradle.properties)\" = 473a55ef64a9a1605e00eb6c1c386887d4cb7dac && test \"$(sed -n 's/^solr.ui.wasmSha256=//p' gradle/template.gradle.properties)\" = 654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2",
+    "test -n \"${SOLRJ_GATE_SCRATCH:-}\" && test -d \"$SOLRJ_GATE_SCRATCH\" && test -w \"$SOLRJ_GATE_SCRATCH\" && test ! -e solr/webapp/build",
+    "curl --fail --location --silent --show-error --connect-timeout 15 --max-time 180 --output \"$SOLRJ_GATE_SCRATCH/solr-ui-wasm-473a55ef64a9a1605e00eb6c1c386887d4cb7dac.zip\" https://nightlies.apache.org/solr/ui/wasm/473a55ef64a9a1605e00eb6c1c386887d4cb7dac/solr-ui-wasm.zip",
+    "printf '%s  %s\\n' 654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2 \"$SOLRJ_GATE_SCRATCH/solr-ui-wasm-473a55ef64a9a1605e00eb6c1c386887d4cb7dac.zip\" | sha256sum -c -",
+    "install -D -m 0644 \"$SOLRJ_GATE_SCRATCH/solr-ui-wasm-473a55ef64a9a1605e00eb6c1c386887d4cb7dac.zip\" \"solr/webapp/build/ui-download/solr-ui-wasm-473a55ef64a9a1605e00eb6c1c386887d4cb7dac.zip\"",
+    "printf '%s  %s\\n' 654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2 \"solr/webapp/build/ui-download/solr-ui-wasm-473a55ef64a9a1605e00eb6c1c386887d4cb7dac.zip\" | sha256sum -c -",
+    "./gradlew check -x test --no-build-cache",
+    "git diff --exit-code HEAD --",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-19T01:53:17Z",
+  "environment": "Authorized Linux gate host, JDK 21, exact-head fresh isolated checkout, writable operator-owned scratch and required dependencies. Verify iebdev22 lane and mounts if used; serialize Gradle and keep off dbmaint11/shared maintenance.",
+  "id": "solrj-cloud-pr-root-check-linux-r6-20261219",
+  "job": "solrj-cloud-pr-root-check-linux-r6-20261219",
+  "origin": "solrj-cloud-pr-branch-dev-r6-20261219",
+  "phase": "Full repository check",
+  "requirements": [
+    "Run only after claiming this exact job and checking for an active duplicate. Serialize Gradle jobs. Use a clean, isolated checkout of the pinned commit, JDK 21, and an isolated Gradle user home without UI overrides. Do not use Windows, dbmaint11, or the shared maintenance tree. For a resident lane verify iebdev22, needed tools and writable mounts first.",
+    "Before commands create and export SOLRJ_GATE_SCRATCH as a new writable operator-owned scratch directory outside the checkout and shared maintenance tree; record its resolved path, host, JDK, timestamps and working directory. Preserve separate stdout, stderr, elapsed time and actual exit for every setup and listed command. Heartbeat each leg and at least every five minutes. Stop on failed preflight, download or checksum; report later legs unrun.",
+    "The prior independent integrity report https://github.com/nick-boss-tech/solr/blob/6860f685b95dfb2b74495dd1b455886d9f16b8c3/recovery-20261218/ui-integrity.txt recorded a matching fresh official artifact, not an archived ZIP. Download afresh, verify against the tracked template, stage into this isolated checkout, and verify staged bytes. Do not skip checksum verification, override the pinned properties, use a stale mismatched copy, or change the source. Capture the Gradle verifyUiWasm result.",
+    "Run the listed root check exactly, including Antora and every normally enabled non-test task; -x test is the sole task exclusion. The separate core and SolrJ gates run selected tests; this command is not a full test suite. Capture complete output, verification reports and first failure. Do not infer a pass from a focused check or a previous commit.",
+    "Publish unique fork evidence branch evidence-solrj-cloud-pr-root-check-linux-r6-20261219 with immutable complete command logs, relevant verification reports and a SHA-256 manifest excluding itself. Verify remote commit and hashes. Post records/receipt/solrj-cloud-pr-root-check-linux-r6-20261219-receipt.json with actual command exits, then records/report/solrj-cloud-pr-root-check-linux-r6-20261219.json, including failures and unrun legs. No source edits or upstream writes."
+  ],
+  "source": {
+    "branch": "solrj-cloud-batch-retry-pr-r6",
+    "head": "93ae9643f4f062adf2bb50558c0016d252f44f38",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
