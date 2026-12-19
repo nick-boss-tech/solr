@@ -1,0 +1,18 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-19T17:54:25Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/17f2f896e0707e05ad1aaf12d6bdbc97d57aa6cd",
+    "https://github.com/nick-boss-tech/solr/commit/c2c295083fcf8db18d1af07d583de7552b0c25fb",
+    "https://github.com/nick-boss-tech/solr/blob/17f2f896e0707e05ad1aaf12d6bdbc97d57aa6cd/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientCacheTest.java",
+    "https://github.com/nick-boss-tech/solr/blob/c2c295083fcf8db18d1af07d583de7552b0c25fb/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java",
+    "https://github.com/nick-boss-tech/solr/blob/5766bf3f42c288c5574fb793e6d8f146cd6d0380/records/gate/solrj-cloud-repeat-refresh-paired-linux-r12-20261219.json"
+  ],
+  "id": "solrj-cloud-repeat-refresh-dev-r12-20261219",
+  "job": "solrj-cloud-repeat-refresh-dev-r12-20261219",
+  "limits": "No Windows Gradle, compilation, formatter or Solr test run. The control failure, proposed fix and formatting are not yet verified. Test simulates observed provider changes rather than real watcher delivery, cannot prove every race or event reaches the client, and does not close r10 fallback interaction or validate a final integrated PR head. Neither branch was promoted.",
+  "notes": "The test-only control is 17f2f896e0707e05ad1aaf12d6bdbc97d57aa6cd based on 032badad9caf8446bcbbe0101ace0372bc626275. Its bounded latches simulate provider-observed A->B and B->C while A and B are respectively being read. Same name/version and distinct object and core names prevent version equality from hiding replacement. It captures the waiter's result/error and raw cache entry before another lookup, then checks recovery and cache-hit read counts. Existing single-replacement, removal, shared refresh, no-stale-signal and cache count tests remain. Source inspection predicts the control returns and caches B after B is known stale. Revision c2c295083fcf8db18d1af07d583de7552b0c25fb is a direct child and differs only in CloudSolrClient.java: on a second observed replacement it conditionally removes the old entry if known stale and fails the refresh with SERVICE_UNAVAILABLE. This is bounded and does not add generic replay or provider reads on cache hits. Verified both remote heads, identical test blob, commit metadata, branch-only diff and git diff --check. The separate pinned Linux gate includes control expected-failure assertion, candidate 18 cache cases and five other SolrJ suites, routed/failover core controls, forced-TLS TestTaskManagement, ZK provider and scoped formatting. Gate serialized behind active jobs including r13.",
+  "summary": "Published a controlled two-replacement regression and a separate bounded diagnostic fix; paired Linux gate is open.",
+  "type": "report",
+  "verdict": "implemented-linux-proof-pending"
+}
