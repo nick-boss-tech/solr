@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "b3af72f4bcf311bbcabf6aa135fd328c9d44b746",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 4beae8e6ecc3636be1d775b514ab8ec27e92f67e && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --tests org.apache.solr.cloud.GracefulShutdown503ObservationTest.testSingleRouteDuringActualGracefulStop --tests org.apache.solr.cloud.GracefulShutdown503ObservationTest.testSplitUpdateDuringActualGracefulStop -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=10 --no-build-cache",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-19T00:29:29Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated new checkout, writable per-job scratch, available CPU and network resources, and loopback sockets. Tests start an embedded ZooKeeper and a two-node SolrCloud cluster for each method. The stop operation applies only to an isolated test node.",
+  "id": "solrj-real-shutdown-503-linux-r5-20261219",
+  "job": "solrj-real-shutdown-503-linux-r5-20261219",
+  "origin": "solrj-shutdown-503-compile-repair-dev-r5-20261219",
+  "phase": "Actual graceful-shutdown 503 candidate",
+  "requirements": [
+    "This replaces the compile-failed solrj-real-shutdown-503-linux-r4-20261218 diagnostic. Its compiler error was a wrong Jetty Connection import; zero tests ran. The fix is test-only and must be verified on this new exact head. Do not treat the earlier run as an observed shutdown or a retry result.",
+    "Claim this exact job before execution. Confirm no duplicate executor, a clean isolated checkout at the exact full SHA, JDK 21, loopback and available CPU/memory. Serialize this invocation with other Linux gate work. For a resident lane, verify iebdev22, its tools and scratch mounts first. Never use dbmaint11 or the shared Solr maintenance tree.",
+    "Capture each command's actual exit, stdout, stderr, time, host, source and working directory in scratch outside the checkout. Heartbeat each leg and every five minutes. Archive the fresh XML and outputs/OUTPUT-*.txt before another Gradle invocation. Preserve every SHUTDOWN_503 event, exception, endpoint, protocol, response status, lifecycle flag, counter, skipped test and setup failure.",
+    "Publish a unique evidence branch with SHA-256 manifest and verify all immutable paths and full commit. Post the specified canonical receipt with each command and result, then a separate report. Record missing output, timeout and skipped/setup cases explicitly. A report alone is not a receipt. No upstream writes.",
+    "Run both named methods. Each test makes an independent cluster, holds an actual in-flight search, starts JettySolrRunner.stop(), and requires Jetty server isStopping and its real GracefulHandler.isShutdown. The client then makes one Cloud update with controlled endpoint selection. Preserve actual response status and connection reuse; a real 503 is not guaranteed because Jetty may close a connection. Never substitute an injected exception or label a connection error as a 503.",
+    "The single-route candidate expects real HTTP/1.1 503 from the stopping node, Cloud retries once to the eligible surviving endpoint, HTTP 200, caller success and survivor counters shard1=1 shard2=0. The split candidate expects first-route real 503, caller error, one route and both surviving-replica counters 0. Record original eligible endpoint list and selected order. No test-side retry. Interpret failures, a missed shutdown window, reflection restrictions and setup failures separately from observed SolrJ behavior.",
+    "These are test-source diagnostics. Source was formatted but not compiled or executed on Windows. Do not treat this as full production regression, build or mutation verification. If the actual 503 is not observed with the held request and exact lifecycle flags, preserve the counterexample and report unresolved; do not keep rerunning to get a desired response."
+  ],
+  "source": {
+    "branch": "solrj-shutdown-503-compile-r5",
+    "head": "4beae8e6ecc3636be1d775b514ab8ec27e92f67e",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
