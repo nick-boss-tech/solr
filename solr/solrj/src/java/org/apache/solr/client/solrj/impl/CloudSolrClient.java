@@ -1295,6 +1295,16 @@ public abstract class CloudSolrClient extends SolrClient {
       // publishing the result, even if the replacement happens to have the same version.
       ref = getCollectionRef(collection);
       fetchedCol = ref == null ? null : ref.get();
+      if (ref != null && ref.isKnownStale()) {
+        // Bound the refresh when replacements continue instead of publishing known stale state.
+        ExpiringCachedDocCollection cached = collectionStateCache.peek(collection);
+        if (cached != null && cached.source.isKnownStale()) {
+          collectionStateCache.remove(collection, cached);
+        }
+        throw new SolrException(
+            SolrException.ErrorCode.SERVICE_UNAVAILABLE,
+            "Collection state changed repeatedly while refreshing: " + collection);
+      }
     }
     if (fetchedCol == null) {
       collectionStateCache.remove(collection);
