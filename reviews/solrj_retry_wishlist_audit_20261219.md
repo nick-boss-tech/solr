@@ -9,10 +9,10 @@ is a narrower Cloud batch-replay change. A package can be useful without being
 a prerequisite for that change.
 
 **Assessment:** The branch, regression controls, design choices and PR draft
-exist. The candidate is not yet verified at its final commit. Exact-head Linux
-checks are active, and the exact-parent mutation is assigned. Human review,
-the first-route 503 tradeoff, and Solr's release-note requirement remain.
-Broader transport and request-policy questions remain separate work.
+exist. Focused exact-head tests and the non-test check passed. The complete
+check failed and its results need investigation. The exact-parent mutation is
+assigned. Human review, the first-route 503 tradeoff, and Solr's release-note
+requirement remain. Broader transport and request-policy questions are separate.
 
 The [field guide](solrj_retry_engineering_field_guide_20261219.md) maps the
 behavior. The [decision playbook](solrj_retry_decision_playbook_20261219.md)
@@ -29,7 +29,7 @@ covers other possible directions.
 | 5 | Shutdown race | A bounded fixture was prepared. An earlier six-test smoke command reported success. Separate actual Jetty 503 tests passed on a diagnostic candidate. | The immediate-close rate and onRequestCommit ordering question remain unresolved. The real-503 baseline recorded events but timed out in teardown. These are not final-head proof or universal HTTP/2 results. |
 | 6 | Request and body contracts | The [policy record](solrj-replay-policy-decision-r2.md) covers materialized requests, iterators, streams, custom writers, version conditions and concurrent writers. Earlier body and intervening-write runs reported success. | Their per-case XML was not published in the recovered archive. No new public policy or body-reconstruction guarantee is in the candidate. Renew those tests if we propose such an API. |
 | 7 | Budgets and concurrent work | The candidate stops whole-batch replay when a parallel wait is interrupted. A mock control checks the interrupt and outstanding routes. Existing Cloud and LB limits were inspected. | A shared deadline, retry multiplication model, and cancellation of outstanding writes are not designed or proven. They are separate from this focused patch unless its design changes. |
-| 8 | Linux candidate verification | The [final-head core receipt](https://github.com/nick-boss-tech/solr/blob/a1683db3991d3e6579314e2b74a2dd4bcdd3dcc6/records/receipt/solrj-cloud-pr-core-tests-linux-r6-20261219-receipt.json) and XML record 21 passing tests with no skips. All 41 evidence-manifest hashes match. Four candidate gates are claimed by vm2, and the exact-parent mutation is queued. | SolrJ, non-test and complete checks still lack final receipts. The mutation has not run. A heartbeat, an earlier head, a timeout or a setup failure is not a pass. |
+| 8 | Linux candidate verification | Core passed 21 tests, SolrJ passed 55, and the non-test repository check passed. Receipts and evidence are reviewed in the [gate assessment](solrj_r6_gate_receipt_review_20261219.md). | The complete check failed with 15 reported failures. Eight 404s touch the changed Cloud route path. The [paired candidate/base comparison](https://github.com/nick-boss-tech/solr/blob/2de597c757cd71328f595a42005f1e473f200c1d/records/assignment/solrj-taskmgmt-404-paired-linux-r7-20261219.json) and [mutation](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-cloud-pr-mutation-linux-r6-20261219.json) are pending. |
 | 9 | Behavior and migration | The [PR draft](solrj_retry_pr_body_final_candidate_20261219.md) and Javadoc explain partial completion, caller retry risk and 503 behavior. The field guide covers concurrent writes. | Human review is unchecked. Solr's changelog uses YAML; this project's Markdown-only documentation instruction leaves the release-note requirement unresolved. Update verification claims after receipts. |
 | 10 | Route-only recovery | The [playbook](solrj_retry_decision_playbook_20261219.md) compares retrying only B with stopping the batch. | No route-only implementation has been built or proven. Develop it if maintainers select that availability objective. |
 | 11 | Durable deduplication | The playbook lists identity, retention, replication and failure cases for a separate design. | No server-side prototype or exactly-once guarantee exists. This is a research option, not a prerequisite for the scoped Cloud patch. |
@@ -82,18 +82,17 @@ mutant.
 
 ## What should happen next
 
-1. The [core receipt](https://github.com/nick-boss-tech/solr/blob/a1683db3991d3e6579314e2b74a2dd4bcdd3dcc6/records/receipt/solrj-cloud-pr-core-tests-linux-r6-20261219-receipt.json) reports 21 passing cases. Its two XML
-   files and all 41 manifest entries were checked. The sequential and parallel
-   transient traces show A=1, B=0 and a caller error. Review the SolrJ receipt
-   and per-test artifacts when they arrive.
-2. Read the non-test and complete-check receipts. Verify what ran, any task
-   skips and the UI checksum. The complete check has no requested exclusions.
-3. Run the queued mutation only after the parent core gate is green. Require
-   the intended assertion and counters, plus the two passing controls.
-4. Review the diff and exception behavior with a human. Resolve whether the
-   first-route 503 tradeoff is acceptable for the proposed patch, and how to
-   supply Solr's release note under the project's documentation rules.
-5. Update the PR draft with verified results. If maintainers request normal
+1. Investigate the full-check failures. The eight TestTaskManagement 404s
+   occurred on the changed multi-shard retry path after collection recreation.
+   Read the [receipt review](solrj_r6_gate_receipt_review_20261219.md) and
+   run the assigned paired candidate/base comparison.
+2. The core and SolrJ focused tests and the non-test check have receipts and
+   verified evidence. The full check failed; do not describe the PR as green.
+3. Run the queued mutation after the parent core gate. Require the intended
+   assertion and counters, plus the two passing controls.
+4. Review the diff and exception behavior with a human. Resolve the first-route
+   503 tradeoff and Solr's release-note requirement.
+5. Update the PR draft as evidence arrives. If maintainers request normal
    randomized down-replica coverage, route-only recovery, or the HTTP/2 fix,
    use the playbook and prepare a new exact-head plan.
 

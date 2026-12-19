@@ -171,11 +171,13 @@ The final-head [core](https://github.com/nick-boss-tech/solr/blob/e0b63386975b38
 [SolrJ](https://github.com/nick-boss-tech/solr/blob/e0b63386975b385cb4ae36d866d1128b09d075ce/records/assignment/solrj-cloud-pr-solrj-tests-linux-r6-20261219.json),
 [non-test check](https://github.com/nick-boss-tech/solr/blob/e0b63386975b385cb4ae36d866d1128b09d075ce/records/assignment/solrj-cloud-pr-root-check-linux-r6-20261219.json)
 and [complete check](https://github.com/nick-boss-tech/solr/blob/e0b63386975b385cb4ae36d866d1128b09d075ce/records/assignment/solrj-cloud-pr-complete-check-linux-r6-20261219.json)
-were assigned. The core receipt and XML show 21 passing tests at the
-candidate head. The SolrJ and repository checks were still active or queued
-at the 02:22 UTC board check. The [exact-parent mutation](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-cloud-pr-mutation-linux-r6-20261219.json)
-is queued after the core gate. Check the live board for later results; a
-heartbeat alone does not establish a pass.
+ran on the candidate head. Core passed 21 tests, SolrJ passed 55, and the
+non-test check passed. The complete check failed with 15 reported test
+failures. Eight involved a stale-looking multi-shard update route through the
+changed code. The [receipt review](solrj_r6_gate_receipt_review_20261219.md)
+maps the evidence and the [paired comparison](https://github.com/nick-boss-tech/solr/blob/2de597c757cd71328f595a42005f1e473f200c1d/records/assignment/solrj-taskmgmt-404-paired-linux-r7-20261219.json). The
+[exact-parent mutation](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-cloud-pr-mutation-linux-r6-20261219.json) remains queued. Check the live
+board for later results.
 
 ## What maintainers have said
 
