@@ -1,0 +1,1105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.overseer.ZkStateReaderTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-19T07:25:03.952Z" hostname="localhost" time="13.155">
+  <properties/>
+  <testcase name="testFetchLowestSolrVersion_validNodes" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="1.25"/>
+  <testcase name="testFetchLowestSolrVersion_blankAndHighVersion" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.493"/>
+  <testcase name="testDeletePrsCollection" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.519"/>
+  <testcase name="testCollectionStateWatcherCaching" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.474"/>
+  <testcase name="testWatchedCollectionCreation" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.477"/>
+  <testcase name="testExternalCollectionWatchedNotWatched" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.527"/>
+  <testcase name="testFetchLowestSolrVersion_noData" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.525"/>
+  <testcase name="testForciblyRefreshAllClusterState" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.496"/>
+  <testcase name="testFetchLowestSolrVersion_noLiveNodes" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.462"/>
+  <testcase name="testNodeVersion" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="1.241"/>
+  <testcase name="testGetUrlScheme_validSystemProperty" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.463"/>
+  <testcase name="testGetUrlScheme_noClusterAndSystemProperty" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.465"/>
+  <testcase name="testGetCurrentCollections" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.468"/>
+  <testcase name="testWatchRaceCondition" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="2.481"/>
+  <testcase name="testStateWatcherRaceCondition" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.494"/>
+  <testcase name="testForciblyRefreshAllClusterStateCompressed" classname="org.apache.solr.cloud.overseer.ZkStateReaderTest" time="0.967"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 19, 2026 7:25:04 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+2385 INFO  (SUITE-ZkStateReaderTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r8-candidate/solr/server/solr/configsets/_default/conf'
+2424 INFO  (SUITE-ZkStateReaderTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r8-candidate/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.overseer.ZkStateReaderTest_AC04756118EE9E42-001/data-dir-1-001
+2484 INFO  (SUITE-ZkStateReaderTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+2503 INFO  (SUITE-ZkStateReaderTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=true
+2596 WARN  (SUITE-ZkStateReaderTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r8-candidate/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r8-candidate/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2596 INFO  (SUITE-ZkStateReaderTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2633 INFO  (SUITE-ZkStateReaderTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2640 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testFetchLowestSolrVersion_validNodes
+2648 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+2701 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer ZkTestServer requires the 'stat' command, temporarily manipulating your whitelist
+2702 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+2702 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+2731 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+2802 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 33111
+3164 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3164 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3289 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3310 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3323 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3329 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3329 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3340 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3340 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3341 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3342 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3343 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3344 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3344 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3346 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3346 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3346 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3347 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3348 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3349 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3349 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3432 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+3436 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+3438 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+3440 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+3442 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+3472 DEBUG (zkCallback-6-thread-1) [] o.a.s.c.c.ZkStateReader A live node change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/live_nodes zxid: -1], has occurred - updating... (live nodes size: [0])
+3473 INFO  (zkCallback-6-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+3473 DEBUG (zkCallback-6-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> [node1_solr, node2_solr]
+3479 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3583 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+3583 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3684 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3787 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	2	/solr/live_nodes
+
+3884 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_validNodes-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testFetchLowestSolrVersion_validNodes
+3891 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testFetchLowestSolrVersion_blankAndHighVersion
+3895 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+3896 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+3896 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+3904 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+3996 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 40809
+3997 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3997 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3998 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3999 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4012 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4013 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4014 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4015 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4016 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4016 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4017 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4019 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4019 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4019 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4019 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4020 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4020 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4021 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4021 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4022 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4022 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4040 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+4040 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+4041 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+4042 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+4043 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+4046 DEBUG (zkCallback-14-thread-1) [] o.a.s.c.c.ZkStateReader A live node change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/live_nodes zxid: -1], has occurred - updating... (live nodes size: [0])
+4048 INFO  (zkCallback-14-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+4048 DEBUG (zkCallback-14-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> [node1_solr]
+4049 DEBUG (zkCallback-14-thread-1) [] o.a.s.c.c.ZkStateReader A live node change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/live_nodes zxid: -1], has occurred - updating... (live nodes size: [1])
+4049 INFO  (zkCallback-14-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+4049 DEBUG (zkCallback-14-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [node1_solr] -> [node1_solr, node2_solr]
+4050 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4152 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+4152 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4253 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4355 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	3	/solr/live_nodes
+
+4379 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testFetchLowestSolrVersion_blankAndHighVersion
+4384 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testDeletePrsCollection
+4389 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+4389 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+4389 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+4398 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+4489 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 33381
+4490 WARN  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4490 WARN  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4490 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4492 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4497 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4498 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4498 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4499 WARN  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4499 WARN  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4500 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4501 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4502 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4502 WARN  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4502 WARN  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4502 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4503 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4503 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4503 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4504 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4504 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4505 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4518 WARN  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+4519 DEBUG (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+4519 DEBUG (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+4520 DEBUG (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+4520 DEBUG (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+4522 DEBUG (zkCallback-22-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+4524 DEBUG (zkCallback-22-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+4565 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.u.CommonTestInjection Breakpoint with key org.apache.solr.common.cloud.PerReplicaStatesOps/beforePrsFetch is triggered
+4568 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.u.CommonTestInjection Breakpoint with key org.apache.solr.common.cloud.PerReplicaStatesOps/beforePrsFetch was executed and normal code execution resumes
+4570 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.u.CommonTestInjection Breakpoint with key org.apache.solr.common.cloud.ZkStateReader/exercised is triggered
+4570 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.u.CommonTestInjection Breakpoint with key org.apache.solr.common.cloud.ZkStateReader/exercised was executed and normal code execution resumes
+4570 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader PRS entry for collection c1 not found in ZK. It was probably deleted between state.json read and PRS entry read.
+4570 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4671 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+4671 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4773 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4874 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	2	/solr/collections
+
+4899 INFO  (TEST-ZkStateReaderTest.testDeletePrsCollection-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testDeletePrsCollection
+4903 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testCollectionStateWatcherCaching
+4908 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+4908 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+4908 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+4917 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+5008 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 44695
+5009 WARN  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5009 WARN  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5010 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5011 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5017 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5017 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5017 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5018 WARN  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5018 WARN  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5019 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5019 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5021 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5021 WARN  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5021 WARN  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5021 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5022 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5022 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5022 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5023 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5024 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5024 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5036 WARN  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+5036 DEBUG (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+5037 DEBUG (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+5037 DEBUG (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+5038 DEBUG (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+5039 DEBUG (zkCallback-30-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+5040 DEBUG (zkCallback-30-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+5043 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5144 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+5144 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5245 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5346 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	2	/solr/collections
+
+5373 INFO  (TEST-ZkStateReaderTest.testCollectionStateWatcherCaching-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testCollectionStateWatcherCaching
+5377 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testWatchedCollectionCreation
+5382 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+5382 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+5383 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+5391 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+5483 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 41103
+5483 WARN  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5484 WARN  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5484 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5485 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5492 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5492 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5492 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5493 WARN  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5493 WARN  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5494 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5495 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5496 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5496 WARN  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5496 WARN  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5496 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5496 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5496 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5498 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5498 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5499 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5499 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5511 WARN  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+5511 DEBUG (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+5512 DEBUG (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+5512 DEBUG (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+5513 DEBUG (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+5515 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+5516 DEBUG (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+5517 DEBUG (zkCallback-38-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+5518 DEBUG (zkCallback-38-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+5519 INFO  (zkCallback-38-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+5520 DEBUG (zkCallback-38-thread-1) [] o.a.s.c.c.ZkStateReader Add data for [c1] ver [0]
+5520 DEBUG (zkCallback-38-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [0] total [1]
+5520 DEBUG (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+5521 DEBUG (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerLiveNodesListener
+5521 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5622 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+5622 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5723 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5824 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	2	/solr/collections
+
+5850 INFO  (TEST-ZkStateReaderTest.testWatchedCollectionCreation-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testWatchedCollectionCreation
+5855 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testExternalCollectionWatchedNotWatched
+5859 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+5860 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+5860 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+5868 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+5960 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 45173
+5960 WARN  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5961 WARN  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5961 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5962 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5968 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5968 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5969 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5969 WARN  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5969 WARN  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5969 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5971 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5971 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5972 WARN  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5972 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5972 WARN  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5972 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5972 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5973 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5974 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5975 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5975 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5985 WARN  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+5985 DEBUG (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+5986 DEBUG (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+5986 DEBUG (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+5987 DEBUG (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+5988 DEBUG (zkCallback-46-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+5989 DEBUG (zkCallback-46-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+5990 DEBUG (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Refreshing lazily-loaded state for collection c1
+5990 DEBUG (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Add data for [c1] ver [0]
+5991 DEBUG (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+5991 DEBUG (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader updated per-replica states changed for: c1, ver: 0 , new vals: []
+5991 DEBUG (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+5991 DEBUG (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+5992 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+6095 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+6095 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+6196 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+6298 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	2	/solr/collections
+
+6378 INFO  (TEST-ZkStateReaderTest.testExternalCollectionWatchedNotWatched-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testExternalCollectionWatchedNotWatched
+6383 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testFetchLowestSolrVersion_noData
+6387 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+6388 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+6388 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+6396 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+6488 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 37891
+6489 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+6489 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+6489 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+6490 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+6496 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+6497 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+6497 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+6498 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+6498 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+6498 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+6499 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+6500 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+6500 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+6500 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+6500 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+6500 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+6500 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+6501 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+6502 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+6502 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+6503 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+6512 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+6512 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+6512 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+6513 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+6513 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+6515 DEBUG (zkCallback-54-thread-1) [] o.a.s.c.c.ZkStateReader A live node change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/live_nodes zxid: -1], has occurred - updating... (live nodes size: [0])
+6516 INFO  (zkCallback-54-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+6516 DEBUG (zkCallback-54-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> [empty_node]
+6516 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+6617 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+6617 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+6718 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+6819 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	2	/solr/live_nodes
+
+6904 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noData-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testFetchLowestSolrVersion_noData
+6908 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testForciblyRefreshAllClusterState
+6913 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+6914 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+6914 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+6923 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+7014 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 35863
+7015 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7015 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7015 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7016 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7041 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7042 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7042 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7043 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7043 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7043 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7045 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7045 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7046 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7046 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7046 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7046 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7046 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7047 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7048 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7048 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7048 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7058 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+7058 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+7058 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+7059 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+7059 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+7061 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+7061 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+7062 DEBUG (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+7063 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+7063 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+7063 DEBUG (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+7064 INFO  (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+7064 DEBUG (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader Add data for [c1] ver [0]
+7065 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+7065 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [0] total [1]
+7065 DEBUG (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [0] total [1]
+7066 INFO  (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+7066 DEBUG (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader Updating data for [c1] from [0] to [1]
+7066 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+7067 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [0] total [1]
+7067 DEBUG (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [0] total [1]
+7067 DEBUG (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+7067 DEBUG (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [2]
+7068 INFO  (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDeleted path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+7068 DEBUG (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader Removing cached collection state for [c1]
+7068 DEBUG (zkCallback-62-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+7069 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+7069 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+7070 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+7171 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+7171 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+7272 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+7374 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	2	/solr/collections/c1/state.json
+
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+	2	/solr/collections/c1/state.json
+
+Maximum concurrent children watches above limit:
+
+	3	/solr/collections
+
+7400 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterState-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testForciblyRefreshAllClusterState
+7405 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testFetchLowestSolrVersion_noLiveNodes
+7410 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+7410 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+7410 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+7420 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+7510 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 46171
+7511 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7511 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7511 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7512 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7518 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7519 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7519 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7520 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7520 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7520 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7521 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7522 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7522 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7522 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7522 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7523 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7523 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7523 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7524 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7524 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7524 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7533 WARN  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+7533 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+7534 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+7534 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+7534 DEBUG (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+7536 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+7637 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+7637 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+7738 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+7839 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+7862 INFO  (TEST-ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testFetchLowestSolrVersion_noLiveNodes
+7866 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testNodeVersion
+7871 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+7872 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+7872 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+7880 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+7972 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 33505
+7972 WARN  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7973 WARN  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7973 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7974 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7979 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7980 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7980 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7981 WARN  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7981 WARN  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7981 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7982 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7982 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7983 WARN  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7983 WARN  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7983 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7983 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7983 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7984 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7985 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7985 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7985 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7994 WARN  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+7994 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+7994 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+7994 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+7995 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+7997 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+7998 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+7999 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Add data for [c1] ver [0]
+7999 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+7999 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader updated per-replica states changed for: c1, ver: 0 , new vals: []
+8000 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+8008 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.PerReplicaStatesOps Per-replica state being persisted for : '/collections/c1/state.json', ops: [ADD : r1:0:D]
+8014 INFO  (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+8015 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+8015 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader updated per-replica states changed for: c1, ver: 1 , new vals: [r1:0:D]
+8015 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.PerReplicaStatesOps flipState on /collections/c1/state.json, r1 -> active, ops :[ADD : r1:1:A, DELETE : r1:0:D]
+8015 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.PerReplicaStatesOps Per-replica state being persisted for : '/collections/c1/state.json', ops: [ADD : r1:1:A, DELETE : r1:0:D]
+8016 INFO  (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+8016 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+8016 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader updated per-replica states changed for: c1, ver: 3 , new vals: [r1:1:A]
+8268 INFO  (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+8268 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+8269 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader updated per-replica states changed for: c1, ver: 4 , new vals: []
+8269 INFO  (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDeleted path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+8269 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader Removing cached collection state for [c1]
+8269 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+8520 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+8520 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+8521 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Add data for [c1] ver [0]
+8521 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+8522 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader updated per-replica states changed for: c1, ver: 0 , new vals: []
+8522 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+8522 DEBUG (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.c.PerReplicaStatesOps Per-replica state being persisted for : '/collections/c1/state.json', ops: [ADD : r1:0:D]
+8523 INFO  (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+8523 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+8523 DEBUG (zkCallback-78-thread-1) [] o.a.s.c.c.ZkStateReader updated per-replica states changed for: c1, ver: 1 , new vals: [r1:0:D]
+8774 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+8874 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+8874 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+8975 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+9076 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+	2	/solr/collections/c1/state.json
+
+Maximum concurrent children watches above limit:
+
+	6	/solr/collections/c1/state.json
+	2	/solr/collections
+
+9103 INFO  (TEST-ZkStateReaderTest.testNodeVersion-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testNodeVersion
+9107 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testGetUrlScheme_validSystemProperty
+9113 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+9113 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+9113 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+9121 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+9213 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 32935
+9214 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9214 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9214 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+9215 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+9221 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+9222 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9222 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9223 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9223 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9223 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+9225 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+9225 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+9225 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9225 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9225 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9225 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+9226 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+9227 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+9228 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9228 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9237 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+9238 DEBUG (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+9238 DEBUG (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+9238 DEBUG (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+9239 DEBUG (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+9240 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+9341 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+9341 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+9442 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+9543 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	5	/zookeeper/config
+
+9566 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_validSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testGetUrlScheme_validSystemProperty
+9570 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testGetUrlScheme_noClusterAndSystemProperty
+9575 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+9575 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+9575 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+9584 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+9675 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 46747
+9676 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9676 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9676 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+9677 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+9683 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+9684 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9684 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9684 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9684 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9685 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+9686 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+9686 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+9687 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9687 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9687 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+9687 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9687 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9692 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+9693 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+9693 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9693 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9701 WARN  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+9701 DEBUG (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+9701 DEBUG (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+9702 DEBUG (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+9702 DEBUG (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+9703 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+9804 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+9804 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+9905 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+10005 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+10032 INFO  (TEST-ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testGetUrlScheme_noClusterAndSystemProperty
+10036 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testGetCurrentCollections
+10041 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+10041 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+10041 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+10049 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+10141 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 37191
+10142 WARN  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10142 WARN  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10142 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10143 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10149 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10150 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10150 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10151 WARN  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10151 WARN  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10151 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10152 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10153 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10153 WARN  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10153 WARN  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10153 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10153 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10153 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10154 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10156 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10156 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10156 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10165 WARN  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+10165 DEBUG (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+10165 DEBUG (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+10166 DEBUG (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+10166 DEBUG (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+10167 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+10168 DEBUG (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+10168 DEBUG (zkCallback-102-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+10169 DEBUG (zkCallback-102-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+10169 DEBUG (zkCallback-102-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+10170 DEBUG (zkCallback-102-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+10171 INFO  (zkCallback-102-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+10171 DEBUG (zkCallback-102-thread-1) [] o.a.s.c.c.ZkStateReader Add data for [c1] ver [0]
+10171 DEBUG (zkCallback-102-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [2]
+10172 DEBUG (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Forcing refresh of watched collection state for c1
+10172 DEBUG (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Refreshing lazily-loaded state for collection c2
+10172 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+10273 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+10273 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+10374 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+10475 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	3	/solr/collections
+
+10499 INFO  (TEST-ZkStateReaderTest.testGetCurrentCollections-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testGetCurrentCollections
+10503 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testWatchRaceCondition
+10509 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+10509 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+10509 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+10517 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+10609 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 32779
+10610 WARN  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10610 WARN  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10610 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10611 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10617 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10617 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10617 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10618 WARN  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10618 WARN  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10618 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10619 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10620 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10620 WARN  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10620 WARN  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10620 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10620 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10620 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10621 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10622 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10622 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10622 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10631 WARN  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+10631 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+10631 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+10632 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+10632 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+10633 DEBUG (zkCallback-110-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+10634 DEBUG (zkCallback-110-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+10634 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Waiting up to 10000ms for state org.apache.solr.cloud.overseer.ZkStateReaderTest$$Lambda/0x00000006013d8c50@1d761372
+10635 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+10636 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Add data for [c1] ver [0]
+10636 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+10637 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader updated per-replica states changed for: c1, ver: 0 , new vals: []
+10637 INFO  (watches-112-thread-1) [] o.a.s.c.u.CommonTestInjection Start: artificial delay for 1000ms
+10737 INFO  (zkCallback-110-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+10838 INFO  (zkCallback-110-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+10939 INFO  (zkCallback-110-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+11040 INFO  (zkCallback-110-thread-4) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+11141 INFO  (zkCallback-110-thread-5) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+11243 INFO  (zkCallback-110-thread-6) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+11343 INFO  (zkCallback-110-thread-7) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+11444 INFO  (zkCallback-110-thread-8) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+11545 INFO  (zkCallback-110-thread-9) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+11637 INFO  (watches-112-thread-1) [] o.a.s.c.u.CommonTestInjection Finish: artificial delay for 1000ms
+11637 DEBUG (watches-112-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+11637 DEBUG (zkCallback-110-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+11638 DEBUG (zkCallback-110-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+11638 DEBUG (zkCallback-110-thread-3) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+11638 DEBUG (zkCallback-110-thread-4) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+11639 DEBUG (zkCallback-110-thread-5) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+11639 DEBUG (zkCallback-110-thread-6) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+11639 DEBUG (zkCallback-110-thread-7) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+11639 DEBUG (zkCallback-110-thread-8) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+11640 DEBUG (zkCallback-110-thread-9) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+11640 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+11641 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Completed wait for org.apache.solr.cloud.overseer.ZkStateReaderTest$$Lambda/0x00000006013d8c50@1d761372
+11641 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+11641 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Add data for [c1] ver [9]
+11641 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+11642 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader updated per-replica states changed for: c1, ver: 0 , new vals: []
+11642 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+11642 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.u.CommonTestInjection Start: artificial delay for 1000ms
+11646 DEBUG (zkCallback-110-thread-8) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+11646 INFO  (zkCallback-110-thread-9) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+11746 INFO  (zkCallback-110-thread-8) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+11847 INFO  (zkCallback-110-thread-7) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+11948 INFO  (zkCallback-110-thread-6) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+12049 INFO  (zkCallback-110-thread-5) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+12150 INFO  (zkCallback-110-thread-4) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+12251 INFO  (zkCallback-110-thread-3) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+12351 INFO  (zkCallback-110-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+12452 INFO  (zkCallback-110-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+12553 INFO  (zkCallback-110-thread-10) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+12642 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.u.CommonTestInjection Finish: artificial delay for 1000ms
+12642 DEBUG (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+12642 DEBUG (zkCallback-110-thread-3) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+12643 DEBUG (zkCallback-110-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+12643 DEBUG (zkCallback-110-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+12643 DEBUG (zkCallback-110-thread-10) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+12644 DEBUG (zkCallback-110-thread-9) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+12644 DEBUG (zkCallback-110-thread-8) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+12644 DEBUG (zkCallback-110-thread-7) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+12644 DEBUG (zkCallback-110-thread-6) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+12645 DEBUG (zkCallback-110-thread-5) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+12645 DEBUG (zkCallback-110-thread-4) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+12654 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+12754 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+12754 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+12855 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+12956 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	21	/solr/collections/c1/state.json
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	2	/solr/collections/c1/state.json
+	2	/solr/collections
+
+12981 INFO  (TEST-ZkStateReaderTest.testWatchRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testWatchRaceCondition
+12985 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testStateWatcherRaceCondition
+12990 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+12990 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+12990 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+12998 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+13090 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 42041
+13091 WARN  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13091 WARN  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13091 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+13092 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+13098 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+13098 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13098 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13099 WARN  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13099 WARN  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13099 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+13100 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+13101 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+13101 WARN  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13101 WARN  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13101 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+13101 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13101 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13102 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+13103 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+13103 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13103 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13113 WARN  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+13113 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+13113 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+13114 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+13114 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+13116 DEBUG (zkCallback-119-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+13116 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+13116 DEBUG (zkCallback-119-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+13116 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+13117 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+13117 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+13117 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+13117 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+13118 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+13118 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+13118 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+13118 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+13119 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+13119 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+13119 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+13120 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+13120 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+13120 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+13120 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+13121 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+13121 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+13121 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+13121 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+13122 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+13122 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+13122 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+13122 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+13123 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+13123 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+13123 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+13123 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+13124 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+13124 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+13124 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+13124 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+13124 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+13125 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+13125 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+13125 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+13125 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+13126 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+13126 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [1] total [1]
+13126 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader registerDocCollectionWatcher collection=c1
+13127 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+13127 DEBUG (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+13128 DEBUG (zkCallback-119-thread-1) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+13128 DEBUG (zkCallback-119-thread-1) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+13128 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+13128 DEBUG (zkCallback-119-thread-1) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+13128 DEBUG (zkCallback-119-thread-3) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+13128 DEBUG (zkCallback-119-thread-1) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+13128 DEBUG (zkCallback-119-thread-4) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+13128 DEBUG (zkCallback-119-thread-3) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+13128 INFO  (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+13129 DEBUG (zkCallback-119-thread-3) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+13129 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader Add data for [c1] ver [0]
+13129 DEBUG (zkCallback-119-thread-5) [] o.a.s.c.c.ZkStateReader Uninteresting collection c1
+13129 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [1]
+13130 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+13130 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [2] total [2]
+13130 INFO  (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+13131 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader Updating data for [c1] from [0] to [1]
+13131 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [2] total [2]
+13131 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+13131 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [3] total [3]
+13132 INFO  (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+13132 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader Updating data for [c1] from [1] to [2]
+13132 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [3] total [3]
+13132 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+13133 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [4] total [4]
+13133 INFO  (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+13134 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader Updating data for [c1] from [2] to [3]
+13134 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [4] total [4]
+13134 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+13134 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [5] total [5]
+13135 INFO  (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+13135 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader Updating data for [c1] from [3] to [4]
+13135 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [5] total [5]
+13136 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+13136 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [6] total [6]
+13137 INFO  (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+13137 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader Updating data for [c1] from [4] to [5]
+13137 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [6] total [6]
+13138 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+13138 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [7] total [7]
+13138 INFO  (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+13139 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader Updating data for [c1] from [5] to [6]
+13139 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [7] total [7]
+13139 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+13139 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [8] total [8]
+13140 INFO  (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+13140 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader Updating data for [c1] from [6] to [7]
+13140 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [8] total [8]
+13141 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+13141 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [9] total [9]
+13141 INFO  (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+13142 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader Updating data for [c1] from [7] to [8]
+13142 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [9] total [9]
+13142 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+13143 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [10] total [10]
+13143 INFO  (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+13143 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader Updating data for [c1] from [8] to [9]
+13143 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [10] total [10]
+13144 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+13144 DEBUG (zkCallback-119-thread-2) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [11] total [11]
+13147 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13248 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+13248 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13349 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13450 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	11	/solr/collections/c1/state.json
+
+Maximum concurrent data watches above limit:
+
+	10	/solr/collections/c1/state.json
+	6	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	12	/solr/collections
+
+13474 INFO  (TEST-ZkStateReaderTest.testStateWatcherRaceCondition-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testStateWatcherRaceCondition
+13479 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testForciblyRefreshAllClusterStateCompressed
+13484 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+13484 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+13484 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+13492 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+13584 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 42611
+13585 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13585 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13585 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+13586 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+13615 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+13616 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13616 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13616 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13616 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13617 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+13618 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+13618 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+13619 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13619 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13619 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+13619 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13619 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13620 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+13621 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+13621 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13621 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13628 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+13628 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+13629 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+13629 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+13629 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+13630 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13731 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+13731 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13832 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13933 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+
+13966 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+13966 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+13966 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+13974 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+14066 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer start zk server on port: 36269
+14067 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14067 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14067 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+14068 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+14087 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+14087 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14087 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14088 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14088 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14088 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+14089 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+14091 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+14091 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14091 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14091 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+14091 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14091 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14092 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+14093 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+14093 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14093 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14102 WARN  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+14102 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updating cluster state from ZooKeeper... 
+14102 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Loaded empty cluster properties
+14102 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+14103 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [0] watched [0] lazy [0] total [0]
+14104 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader /collections/c1/state.json is deleted, stop watching children
+14104 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+14105 DEBUG (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+14105 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+14106 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+14106 DEBUG (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [0] total [0]
+14107 INFO  (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+14107 DEBUG (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader Add data for [c1] ver [0]
+14108 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+14109 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [0] total [1]
+14109 DEBUG (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [0] total [1]
+14110 INFO  (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+14110 DEBUG (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader Updating data for [c1] from [0] to [1]
+14110 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+14111 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [0] total [1]
+14111 DEBUG (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [0] total [1]
+14111 DEBUG (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader A collections change: [WatchedEvent state:SyncConnected type:NodeChildrenChanged path:/collections zxid: -1], has occurred - updating...
+14112 DEBUG (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [1] lazy [1] total [2]
+14112 INFO  (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDeleted path:/collections/c1/state.json zxid: -1] for collection [c1] has occurred - updating... (live nodes size: [0])
+14113 DEBUG (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader Removing cached collection state for [c1]
+14113 DEBUG (zkCallback-135-thread-1) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+14113 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... [] -> []
+14114 DEBUG (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.c.ZkStateReader clusterStateSet: interesting [1] watched [0] lazy [1] total [1]
+14114 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+14215 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+14215 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+14316 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+14417 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	2	/solr/collections/c1/state.json
+
+Maximum concurrent data watches above limit:
+
+	6	/zookeeper/config
+	2	/solr/collections/c1/state.json
+
+Maximum concurrent children watches above limit:
+
+	3	/solr/collections
+
+14442 INFO  (TEST-ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testForciblyRefreshAllClusterStateCompressed
+14465 INFO  (SUITE-ZkStateReaderTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 0 log messages
+]]></system-err>
+</testsuite>

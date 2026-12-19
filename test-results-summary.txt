@@ -1,0 +1,240 @@
+=== leg1-checkouts-distinct rc=0 ===
+CMD: test -n "${SOLRJ_CANDIDATE_CHECKOUT:-}" && test -n "${SOLRJ_BASE_CHECKOUT:-}" && test -d "$SOLRJ_CANDIDATE_CHECKOUT" && test -d "$SOLRJ_BASE_CHECKOUT" && test "$(realpath "$SOLRJ_CANDIDATE_CHECKOUT")" != "$(realpath "$SOLRJ_BASE_CHECKOUT")"
+TIME: 2026-12-19T06:50:34Z 2026-12-19T06:50:34Z rc=0
+
+=== leg10-control-core-taskmgmt-tls rc=1 ===
+CMD: cd "$SOLRJ_BASE_CHECKOUT" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache
+TIME: 2026-12-19T07:15:50Z 2026-12-19T07:17:42Z rc=1
+XML TEST-org.apache.solr.search.TestTaskManagement.xml tests=9 failures=4 errors=0 skipped=0 time=16.155 timestamp=2026-12-19T07:17:23.707Z
+  PASS org.apache.solr.search.TestTaskManagement.testCheckSpecificQueryStatus time=4.873
+  FAIL org.apache.solr.search.TestTaskManagement.testCheckSpecificQueryStatus_Active time=0.661 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:35863/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A5&wt=javabin: non ok status: 404, message:null | org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:35863/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A5&wt=javabin: non ok status: 404, message:null ; at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:434) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1007) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:772) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:689) ; at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:101) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:68) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:81) ; at org.apache.solr.search.TestTaskManagement.setUp(TestTaskManagement.java:102) ; at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  PASS org.apache.solr.search.TestTaskManagement.testCrossShardTaskCancellationVisibilityV2 time=0.891
+  FAIL org.apache.solr.search.TestTaskManagement.testCheckSpecificQueryStatus_Inactive time=0.646 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41063/solr/collection1_shard2_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null | org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41063/solr/collection1_shard2_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null ; at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:434) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1007) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:772) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:689) ; at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:101) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:68) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:81) ; at org.apache.solr.search.TestTaskManagement.setUp(TestTaskManagement.java:102) ; at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  PASS org.apache.solr.search.TestTaskManagement.testCrossShardTaskStatusVisibility time=0.749
+  PASS org.apache.solr.search.TestTaskManagement.testListCancellableQueries time=1.121
+  FAIL org.apache.solr.search.TestTaskManagement.testCrossShardTaskCancellationVisibility time=0.641 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:35863/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null | org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:35863/solr/collection1_shard1_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null ; at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:434) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1007) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:772) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:689) ; at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:101) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:68) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:81) ; at org.apache.solr.search.TestTaskManagement.setUp(TestTaskManagement.java:102) ; at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  PASS org.apache.solr.search.TestTaskManagement.testNonExistentQuery time=0.682
+  FAIL org.apache.solr.search.TestTaskManagement.testCancellationQuery time=0.638 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41063/solr/collection1_shard2_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null | org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at https://127.0.0.1:41063/solr/collection1_shard2_replica_n2/update?_stateVer_=collection1%3A3&wt=javabin: non ok status: 404, message:null ; at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:434) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1007) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:772) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:689) ; at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:101) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:68) ; at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:81) ; at org.apache.solr.search.TestTaskManagement.setUp(TestTaskManagement.java:102) ; at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+OBS lines=0
+
+=== leg11-candidate-core-taskmgmt-tls rc=0 ===
+CMD: cd "$SOLRJ_CANDIDATE_CHECKOUT" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache
+TIME: 2026-12-19T07:18:59Z 2026-12-19T07:20:53Z rc=0
+XML TEST-org.apache.solr.search.TestTaskManagement.xml tests=9 failures=0 errors=0 skipped=0 time=17.353 timestamp=2026-12-19T07:20:34.272Z
+  PASS org.apache.solr.search.TestTaskManagement.testCheckSpecificQueryStatus time=4.944
+  PASS org.apache.solr.search.TestTaskManagement.testCheckSpecificQueryStatus_Active time=1.067
+  PASS org.apache.solr.search.TestTaskManagement.testCrossShardTaskCancellationVisibilityV2 time=0.881
+  PASS org.apache.solr.search.TestTaskManagement.testCheckSpecificQueryStatus_Inactive time=0.717
+  PASS org.apache.solr.search.TestTaskManagement.testCrossShardTaskStatusVisibility time=0.734
+  PASS org.apache.solr.search.TestTaskManagement.testListCancellableQueries time=0.818
+  PASS org.apache.solr.search.TestTaskManagement.testCrossShardTaskCancellationVisibility time=0.72
+  PASS org.apache.solr.search.TestTaskManagement.testNonExistentQuery time=0.687
+  PASS org.apache.solr.search.TestTaskManagement.testCancellationQuery time=0.927
+OBS lines=0
+
+=== leg12-candidate-zkprovider rc=0 ===
+CMD: cd "$SOLRJ_CANDIDATE_CHECKOUT" && ./gradlew :solr:solrj-zookeeper:test --tests org.apache.solr.client.solrj.impl.ZkClientClusterStateProviderTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache
+TIME: 2026-12-19T07:21:41Z 2026-12-19T07:22:48Z rc=0
+XML TEST-org.apache.solr.client.solrj.impl.ZkClientClusterStateProviderTest.xml tests=1 failures=0 errors=0 skipped=0 time=2.34 timestamp=2026-12-19T07:22:45.453Z
+  PASS org.apache.solr.client.solrj.impl.ZkClientClusterStateProviderTest.testKnownAliasDoesNotReadAliasCollectionState time=1.476
+OBS lines=0
+
+=== leg13-candidate-zkreader rc=0 ===
+CMD: cd "$SOLRJ_CANDIDATE_CHECKOUT" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.overseer.ZkStateReaderTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache
+TIME: 2026-12-19T07:23:53Z 2026-12-19T07:25:19Z rc=0
+XML TEST-org.apache.solr.cloud.overseer.ZkStateReaderTest.xml tests=16 failures=0 errors=0 skipped=0 time=13.155 timestamp=2026-12-19T07:25:03.952Z
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testFetchLowestSolrVersion_validNodes time=1.25
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testFetchLowestSolrVersion_blankAndHighVersion time=0.493
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testDeletePrsCollection time=0.519
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testCollectionStateWatcherCaching time=0.474
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testWatchedCollectionCreation time=0.477
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testExternalCollectionWatchedNotWatched time=0.527
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testFetchLowestSolrVersion_noData time=0.525
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testForciblyRefreshAllClusterState time=0.496
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testFetchLowestSolrVersion_noLiveNodes time=0.462
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testNodeVersion time=1.241
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testGetUrlScheme_validSystemProperty time=0.463
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testGetUrlScheme_noClusterAndSystemProperty time=0.465
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testGetCurrentCollections time=0.468
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testWatchRaceCondition time=2.481
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testStateWatcherRaceCondition time=0.494
+  PASS org.apache.solr.cloud.overseer.ZkStateReaderTest.testForciblyRefreshAllClusterStateCompressed time=0.967
+OBS lines=0
+
+=== leg14-candidate-spotless rc=0 ===
+CMD: cd "$SOLRJ_CANDIDATE_CHECKOUT" && ./gradlew :solr:solrj:spotlessJavaCheck :solr:solrj-zookeeper:spotlessJavaCheck :solr:core:spotlessJavaCheck --continue --no-build-cache
+TIME: 2026-12-19T07:26:32Z 2026-12-19T07:27:36Z rc=0
+
+=== leg15-final-git-status-diff rc=0 ===
+CMD: git -C "$SOLRJ_BASE_CHECKOUT" status --short && git -C "$SOLRJ_CANDIDATE_CHECKOUT" status --short && git -C "$SOLRJ_BASE_CHECKOUT" diff --exit-code HEAD -- && git -C "$SOLRJ_CANDIDATE_CHECKOUT" diff --exit-code HEAD --
+TIME: 2026-12-19T07:28:26Z 2026-12-19T07:28:38Z rc=0
+
+=== leg2-candidate-head-parent-clean rc=0 ===
+CMD: test "$(git -C "$SOLRJ_CANDIDATE_CHECKOUT" rev-parse HEAD)" = 032badad9caf8446bcbbe0101ace0372bc626275 && test "$(git -C "$SOLRJ_CANDIDATE_CHECKOUT" rev-parse HEAD^)" = 9b39c9578e2dcda1866cd3180b3aa7c88b939a55 && test -z "$(git -C "$SOLRJ_CANDIDATE_CHECKOUT" status --porcelain)"
+TIME: 2026-12-19T06:51:02Z 2026-12-19T06:51:06Z rc=0
+
+=== leg3-control-head-clean rc=0 ===
+CMD: test "$(git -C "$SOLRJ_BASE_CHECKOUT" rev-parse HEAD)" = 9b39c9578e2dcda1866cd3180b3aa7c88b939a55 && test -z "$(git -C "$SOLRJ_BASE_CHECKOUT" status --porcelain)"
+TIME: 2026-12-19T06:51:35Z 2026-12-19T06:51:39Z rc=0
+
+=== leg4-control-r6-code-tests-unchanged rc=0 ===
+CMD: git -C "$SOLRJ_BASE_CHECKOUT" diff --exit-code 93ae9643f4f062adf2bb50558c0016d252f44f38 9b39c9578e2dcda1866cd3180b3aa7c88b939a55 -- solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java solr/core/src/test/org/apache/solr/search/TestTaskManagement.java
+TIME: 2026-12-19T06:52:07Z 2026-12-19T06:52:07Z rc=0
+
+=== leg5-candidate-only-cloudsolrclient-diff rc=0 ===
+CMD: test "$(git -C "$SOLRJ_CANDIDATE_CHECKOUT" diff --name-only 9b39c9578e2dcda1866cd3180b3aa7c88b939a55 032badad9caf8446bcbbe0101ace0372bc626275)" = solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java && git -C "$SOLRJ_CANDIDATE_CHECKOUT" diff --exit-code 9b39c9578e2dcda1866cd3180b3aa7c88b939a55 032badad9caf8446bcbbe0101ace0372bc626275 -- solr/core/src/test solr/solrj/src/test
+TIME: 2026-12-19T06:52:35Z 2026-12-19T06:52:35Z rc=0
+
+=== leg6-control-solrj-cache rc=1 ===
+CMD: cd "$SOLRJ_BASE_CHECKOUT" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache
+TIME: 2026-12-19T06:53:07Z 2026-12-19T06:58:08Z rc=1
+XML TEST-org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.xml tests=17 failures=2 errors=0 skipped=0 time=3.488 timestamp=2026-12-19T06:58:02.643Z
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testParallelStaleRouteRefreshesRegardlessOfPrimaryCause time=2.094
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testAllParallelRoutesUnsentCanRecover time=0.024
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testStaleStateRetryWaitsAfterSkipFailure time=0.008
+  FAIL org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testRemovedCollectionDoesNotSendToCachedRoutes time=0.009 msg=junit.framework.AssertionFailedError: Expected exception SolrException but no exception was thrown | junit.framework.AssertionFailedError: Expected exception SolrException but no exception was thrown ; at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2940) ; at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926) ; at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testRemovedCollectionDoesNotSendToCachedRoutes(CloudSolrClientCacheTest.java:532) ; at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48) ; at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45) ; at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60) ; at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44) ; at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968) ; at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38) ; at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53) ; at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testParallelLostResponseBlocksReplayWithEitherPrimaryCause time=0.012
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testMissingCollectionIsCheckedOncePerRequest time=0.025
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testInterruptDoesNotReplayOutstandingRoutes time=0.009
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testStaleStateRetrySkipsStateVersionBeforeWait time=0.004
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testTransientSecondRouteFailureReturnsPartialFailure time=0.007
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFirstRoute503StopsSplitUpdateButSingleRouteRecovers time=0.007
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testStateRefreshThreadsConfiguredViaBuilder time=0.004
+  FAIL org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testRecreationDuringRefreshWithSameVersion time=0.036 msg=java.lang.AssertionError: Old state returned by refresh expected same:<DocCollection(gettingstarted//collections/gettingstarted/state.json/1 )={   "replicationFactor":"2",   "router":{"name":"compositeId"},   "shards":{     "shard1":{       "range":"80000000-ffffffff",       "replicas":{         "core_node2":{           "core":"gettingstarted_shard1_replica1",           "node_name":"192.168.1.108:8983_solr",           "type":"NRT",           "state":"active",           "leader":"true",           "base_url":"http://192.168.1.108:8983/solr"},         "core_node4":{           "core":"gettingstart | "node_name":"192.168.1.108:8983_solr", ; "base_url":"http://192.168.1.108:8983/solr"}, ; "node_name":"192.168.1.108:7574_solr", ; "base_url":"http://192.168.1.108:7574/solr"}}, ; "node_name":"192.168.1.108:8983_solr", ; "base_url":"http://192.168.1.108:8983/solr"}, ; "node_name":"192.168.1.108:7574_solr", ; "base_url":"http://192.168.1.108:7574/solr"}}, ; "node_name":"192.168.1.108:8983_solr", ; "base_url":"http://192.168.1.108:8983/solr"}, ; "node_name":"192.168.1.108:7574_solr", ; "base_url":"http://192.168.1.108:7574/solr"}},
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testStaleStateVersionsParsedAsLong time=0.005
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testConcurrentRefreshIsDeduplicated time=0.005
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testDirectUpdatesToLeadersSkipStateVersionBeforeWait time=0.004
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testLastEndpointUnsentCannotClearEarlierAttempts time=0.007
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testCaching time=0.084
+OBS lines=0
+
+=== leg7-candidate-solrj-six rc=0 ===
+CMD: cd "$SOLRJ_CANDIDATE_CHECKOUT" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientRetryTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest --tests org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest --tests org.apache.solr.client.solrj.impl.LBSolrClientTest --tests org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache
+TIME: 2026-12-19T06:59:49Z 2026-12-19T07:05:35Z rc=0
+XML TEST-org.apache.solr.client.solrj.impl.CloudHttp2SolrClientRetryTest.xml tests=1 failures=0 errors=0 skipped=0 time=7.299 timestamp=2026-12-19T07:04:36.954Z
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientRetryTest.testRetry time=2.52
+XML TEST-org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.xml tests=25 failures=0 errors=0 skipped=0 time=51.426 timestamp=2026-12-19T07:04:36.953Z
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.queryWithLocalShardsPreferenceRulesTest time=5.613
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspSearchByCollection time=0.718
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testRetryUpdatesWhenClusterStateIsStale time=4.5
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.checkCollectionParameters time=3.197
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testShardReplicationFactors time=0.429
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testCollectionDoesntExist time=0.018
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testWrongZkChrootTest time=0.115
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testVersionsAreReturned time=1.068
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspSearchThroughAlias time=0.792
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testInitializationWithSolrUrls time=0.818
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testParallelUpdateQTime time=0.469
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.singleShardedPreferenceRules time=3.476
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testShardReplicationFactorsWithoutRouteFactors time=0.005
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.stateVersionParamTest time=0.401
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspAliasPerf time=1.111
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testShutdown time=0.21
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testAliasHandling time=1.884
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testOverwriteOption time=3.227
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.preferReplicaTypesTest time=5.859
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testRouting time=2.23
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testNonRetryableRequests time=4.664
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testPerReplicaStateCollection time=3.872
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testZkAliasRequestsResolveAndQuery time=0.836
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.customHttpClientTest time=0.008
+  PASS org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspPerf time=1.08
+XML TEST-org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.xml tests=17 failures=0 errors=0 skipped=0 time=1.798 timestamp=2026-12-19T07:04:45.233Z
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testParallelStaleRouteRefreshesRegardlessOfPrimaryCause time=1.524
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testAllParallelRoutesUnsentCanRecover time=0.019
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testStaleStateRetryWaitsAfterSkipFailure time=0.008
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testRemovedCollectionDoesNotSendToCachedRoutes time=0.008
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testParallelLostResponseBlocksReplayWithEitherPrimaryCause time=0.013
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testMissingCollectionIsCheckedOncePerRequest time=0.024
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testInterruptDoesNotReplayOutstandingRoutes time=0.008
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testStaleStateRetrySkipsStateVersionBeforeWait time=0.005
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testTransientSecondRouteFailureReturnsPartialFailure time=0.006
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFirstRoute503StopsSplitUpdateButSingleRouteRecovers time=0.007
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testStateRefreshThreadsConfiguredViaBuilder time=0.004
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testRecreationDuringRefreshWithSameVersion time=0.007
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testStaleStateVersionsParsedAsLong time=0.004
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testConcurrentRefreshIsDeduplicated time=0.005
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testDirectUpdatesToLeadersSkipStateVersionBeforeWait time=0.004
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testLastEndpointUnsentCannotClearEarlierAttempts time=0.006
+  PASS org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testCaching time=0.096
+XML TEST-org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest.xml tests=4 failures=0 errors=0 skipped=0 time=0.039 timestamp=2026-12-19T07:05:33.013Z
+  PASS org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest.testSynchronousWithFalures time=0.008
+  PASS org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest.testAsync time=0.004
+  PASS org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest.testAsyncWithFailures time=0.005
+  PASS org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest.testSynchronous time=0.004
+XML TEST-org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest.xml tests=3 failures=0 errors=0 skipped=0 time=0.039 timestamp=2026-12-19T07:04:47.062Z
+  PASS org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest.testUpdateIsRetriedWhenRequestWasNeverSent time=0.006
+  PASS org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest.testQueryIsStillRetriedOnAnyIOException time=0.018
+  PASS org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest.testRequestThatMayHaveBeenReceivedIsNotRetried time=0.002
+XML TEST-org.apache.solr.client.solrj.impl.LBSolrClientTest.xml tests=8 failures=0 errors=0 skipped=0 time=0.336 timestamp=2026-12-19T07:05:33.061Z
+  PASS org.apache.solr.client.solrj.impl.LBSolrClientTest.testServerIteratorWithZombieServers time=0.003
+  PASS org.apache.solr.client.solrj.impl.LBSolrClientTest.testServerIteratorWithAllZombies time=0.002
+  PASS org.apache.solr.client.solrj.impl.LBSolrClientTest.testEndpointFactoryParsesUrlsCorrectly time=0.002
+  PASS org.apache.solr.client.solrj.impl.LBSolrClientTest.testEndpointCorrectlyBuildsFullUrl time=0.003
+  PASS org.apache.solr.client.solrj.impl.LBSolrClientTest.testServerIteratorTimeAllowed time=0.302
+  PASS org.apache.solr.client.solrj.impl.LBSolrClientTest.testServerIterator time=0.003
+  PASS org.apache.solr.client.solrj.impl.LBSolrClientTest.testEndpointNormalizesProvidedBaseUrl time=0.002
+  PASS org.apache.solr.client.solrj.impl.LBSolrClientTest.testServerIteratorMaxRetry time=0.003
+OBS lines=0
+
+=== leg8-control-core-routed-failover rc=1 ===
+CMD: cd "$SOLRJ_BASE_CHECKOUT" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache
+TIME: 2026-12-19T07:06:47Z 2026-12-19T07:09:55Z rc=1
+XML TEST-org.apache.solr.cloud.CloudRoutedUpdateRetryTest.xml tests=19 failures=2 errors=0 skipped=0 time=23.564 timestamp=2026-12-19T07:09:29.341Z
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard time=1.034
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelUnsentFailureBeforeAppliedResponseLoss time=0.213
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelRoutedUpdateDoesNotReplayCompletedShard time=0.192
+  FAIL org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelUpdateAfterCollectionRecreation time=1.068 msg=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at http://127.0.0.1:39481/solr/recreated_true_shard1_replica_n1/update?_stateVer_=recreated_true%3A3&wt=javabin: non ok status: 404, message:null | org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at http://127.0.0.1:39481/solr/recreated_true_shard1_replica_n1/update?_stateVer_=recreated_true%3A3&wt=javabin: non ok status: 404, message:null ; at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:434) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1007) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:772) ; at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:689) ; at org.apache.solr.cloud.CloudRoutedUpdateRetryTest.assertUpdateAfterRecreation(CloudRoutedUpdateRetryTest.java:261) ; at org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelUpdateAfterCollectionRecreation(CloudRoutedUpdateRetryTest.java:215) ; at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48) ; at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45) ; at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60) ; at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelNotFoundDoesNotReplayCompletedShard time=0.192
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialStaleStateDoesNotReplayCompletedShard time=0.182
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelNotFoundOnEveryRouteAfterBothWritesApplied time=0.189
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialNotFoundDoesNotReplayCompletedShard time=0.184
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialRoutedUpdateDoesNotReplayCompletedShard time=0.211
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSingleShardUnsentRetryStillSucceeds time=0.152
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testDeleteByQueryFailureDoesNotReplayCompletedUpdate time=0.148
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelAppliedResponseLostBeforeUnsentFailure time=0.189
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelStaleStateDoesNotReplayCompletedShard time=0.187
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelUnavailableDoesNotReplayCompletedShard time=0.189
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialUnavailableDoesNotReplayCompletedShard time=0.184
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testCommitFailureDoesNotReplayCompletedUpdate time=0.147
+  FAIL org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialUpdateAfterCollectionRecreation time=0.937 msg=org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:39481/solr/recreated_false_shard2_replica_n3/update?_stateVer_=recreated_false%3A4&wt=javabin: non ok status: 404, message:null | org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:39481/solr/recreated_false_shard2_replica_n3/update?_stateVer_=recreated_false%3A4&wt=javabin: non ok status: 404, message:null ; at org.apache.solr.client.solrj.impl.HttpSolrClient.processErrorsAndResponse(HttpSolrClient.java:247) ; at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.processErrorsAndResponse(HttpJettySolrClient.java:644) ; at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:527) ; at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.lambda$requestWithBaseUrl$3(HttpJettySolrClient.java:573) ; at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.requestWithBaseUrl(HttpJettySolrClient.java:592) ; at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.requestWithBaseUrl(HttpJettySolrClient.java:573) ; at org.apache.solr.client.solrj.impl.LBSolrClient.doRequest(LBSolrClient.java:626) ; at org.apache.solr.client.solrj.impl.LBSolrClient.doRequest(LBSolrClient.java:614) ; at org.apache.solr.client.solrj.impl.LBSolrClient.doRequest(LBSolrClient.java:639) ; at org.apache.solr.client.solrj.impl.LBSolrClient.request(LBSolrClient.java:583) ; at org.apache.solr.cloud.CloudRoutedUpdateRetryTest$FailOneRouteClient.request(CloudRoutedUpdateRetryTest.java:589)
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelTransientFailureDoesNotReplayCompletedShard time=0.186
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied time=0.205
+XML TEST-org.apache.solr.cloud.ReplicaFailoverSafetyTest.xml tests=5 failures=0 errors=0 skipped=0 time=19.457 timestamp=2026-12-19T07:09:29.339Z
+  PASS org.apache.solr.cloud.ReplicaFailoverSafetyTest.testRefusalWithOneAttemptDoesNotReachAlternate time=0.197
+  PASS org.apache.solr.cloud.ReplicaFailoverSafetyTest.testFirstRouteUnavailableStopsBeforeEitherShard time=0.169
+  PASS org.apache.solr.cloud.ReplicaFailoverSafetyTest.testAnyReplicaSelectionWithoutPreference time=0.253
+  PASS org.apache.solr.cloud.ReplicaFailoverSafetyTest.testAppliedUpdateWithLostResponseIsNotReplayed time=0.284
+  PASS org.apache.solr.cloud.ReplicaFailoverSafetyTest.testRefusedFirstEndpointRecoversAtAlternate time=0.027
+OBS lines=252
+
+=== leg9-candidate-core-routed-failover rc=0 ===
+CMD: cd "$SOLRJ_CANDIDATE_CHECKOUT" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache
+TIME: 2026-12-19T07:11:33Z 2026-12-19T07:14:34Z rc=0
+XML TEST-org.apache.solr.cloud.CloudRoutedUpdateRetryTest.xml tests=19 failures=0 errors=0 skipped=0 time=24.334 timestamp=2026-12-19T07:14:07.145Z
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard time=1.107
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelUnsentFailureBeforeAppliedResponseLoss time=0.211
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelRoutedUpdateDoesNotReplayCompletedShard time=0.21
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelUpdateAfterCollectionRecreation time=1.097
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelNotFoundDoesNotReplayCompletedShard time=0.182
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialStaleStateDoesNotReplayCompletedShard time=0.181
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelNotFoundOnEveryRouteAfterBothWritesApplied time=0.186
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialNotFoundDoesNotReplayCompletedShard time=0.182
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialRoutedUpdateDoesNotReplayCompletedShard time=0.189
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSingleShardUnsentRetryStillSucceeds time=0.163
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testDeleteByQueryFailureDoesNotReplayCompletedUpdate time=0.145
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelAppliedResponseLostBeforeUnsentFailure time=0.183
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelStaleStateDoesNotReplayCompletedShard time=0.187
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelUnavailableDoesNotReplayCompletedShard time=0.184
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialUnavailableDoesNotReplayCompletedShard time=0.183
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testCommitFailureDoesNotReplayCompletedUpdate time=0.142
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialUpdateAfterCollectionRecreation time=0.943
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelTransientFailureDoesNotReplayCompletedShard time=0.186
+  PASS org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied time=0.193
+XML TEST-org.apache.solr.cloud.ReplicaFailoverSafetyTest.xml tests=5 failures=0 errors=0 skipped=0 time=20.228 timestamp=2026-12-19T07:14:07.144Z
+  PASS org.apache.solr.cloud.ReplicaFailoverSafetyTest.testRefusalWithOneAttemptDoesNotReachAlternate time=0.189
+  PASS org.apache.solr.cloud.ReplicaFailoverSafetyTest.testFirstRouteUnavailableStopsBeforeEitherShard time=0.177
+  PASS org.apache.solr.cloud.ReplicaFailoverSafetyTest.testAnyReplicaSelectionWithoutPreference time=0.265
+  PASS org.apache.solr.cloud.ReplicaFailoverSafetyTest.testAppliedUpdateWithLostResponseIsNotReplayed time=0.348
+  PASS org.apache.solr.cloud.ReplicaFailoverSafetyTest.testRefusedFirstEndpointRecoversAtAlternate time=0.026
+OBS lines=98

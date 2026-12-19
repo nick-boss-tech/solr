@@ -1,0 +1,22 @@
+# Paired cloud recreation r8 evidence
+
+- Job: `solrj-cloud-recreation-paired-linux-r8-20261219`
+- Host: vm2 (Linux aarch64, JDK 21.0.12.1+1, 4 CPUs, 8 GiB RAM), serialized Gradle via `/workspace/tools/.gradle-vm2.lock`.
+- Control checkout: `/workspace/gates/solrj-r8-control` at `9b39c9578e2dcda1866cd3180b3aa7c88b939a55` (branch `solrj-cloud-recreation-control-r8`), clean.
+- Candidate checkout: `/workspace/gates/solrj-r8-candidate` at `032badad9caf8446bcbbe0101ace0372bc626275` (branch `solrj-cloud-recreation-races-r8`), clean; parent is the control head.
+- Both checkouts were created as fresh isolated clones from `/workspace/solr` (full mirror of `nick-boss-tech/solr`); the setup log records an interrupted first checkout that was completed with `git checkout -f` before any test ran. Preflight legs 2 and 3 confirm exact heads and clean working trees.
+- Preflight: control's `CloudSolrClient.java` and `TestTaskManagement.java` match r6 head `93ae9643f4f062adf2bb50558c0016d252f44f38`; only `CloudSolrClient.java` differs between control and candidate, and test sources are unchanged between them (legs 4-5 exit 0).
+- Each test invocation used the exact gate command and seed; fresh XML/OUTPUT files were snapshotted into that leg's `xml/`, `outputs/`, `traces/`, and `observations.txt` before the next test invocation.
+- Results:
+  - `leg6-control-solrj-cache` exit 1: `CloudSolrClientCacheTest` 17 tests, 2 failures, 0 errors, 0 skipped. Failures: `testRemovedCollectionDoesNotSendToCachedRoutes` ("Expected exception SolrException but no exception was thrown", reaching sendRequest) and `testRecreationDuringRefreshWithSameVersion` ("Old state returned by refresh expected same" - prior object returned). All other 15 cases pass, including mixed lost/unsent primary-cause, post-interrupt completion, and existing controls.
+  - `leg7-candidate-solrj-six` exit 0: `CloudHttp2SolrClientRetryTest` 1, `CloudHttp2SolrClientTest` 25, `CloudSolrClientCacheTest` 17, `LBAsyncSolrClientTest` 4, `LBSolrClientRetryUnsentTest` 3, `LBSolrClientTest` 8; all 58 tests pass, 0 failures/errors/skips.
+  - `leg8-control-core-routed-failover` exit 1: `CloudRoutedUpdateRetryTest` 19 tests, 2 failures (sequential and parallel recreation), 0 errors, 0 skipped; `ReplicaFailoverSafetyTest` 5 tests, 0 failures. `RECREATED_ROUTES` shows the control attempted the old replica endpoints with `counters={shard2=0, shard1=0}` and a 404 `RouteException`/`RemoteSolrException` caller error. `ROUTE_*` observations show 252 lines captured, including partial failures, both after-apply 404 faults, lost responses, refusal, and single-route controls.
+  - `leg9-candidate-core-routed-failover` exit 0: `CloudRoutedUpdateRetryTest` 19 tests and `ReplicaFailoverSafetyTest` 5 tests all pass. `RECREATED_ROUTES` shows one dispatch to each replacement leader, `counters={shard2=1, shard1=1}`, `failure=null` for sequential and parallel recreation. Generic 404 after both writes applied passes on both heads (assertions require both leader counters 1 and two throwables). 98 `ROUTE_*` lines captured.
+  - `leg10-control-core-taskmgmt-tls` exit 1: `TestTaskManagement` 9 tests, 4 failures (setup HTTP 404 `RouteException` on stale routes), 0 errors, 0 skipped; 8 server `status=404` lines and 0 stale-state retry lines in XML.
+  - `leg11-candidate-core-taskmgmt-tls` exit 0: `TestTaskManagement` 9 tests, 0 failures/errors/skips; 0 server `status=404` lines and 0 stale-state retry lines in XML. Same seed `9C9BD6666393E856`, locale `kam`, timezone `America/Atka`, UTF-8, `tests.ssl=true` as r7.
+  - `leg12-candidate-zkprovider` exit 0: `ZkClientClusterStateProviderTest` 1 test pass.
+  - `leg13-candidate-zkreader` exit 0: `ZkStateReaderTest` 16 tests pass.
+  - `leg14-candidate-spotless` exit 0: scoped `spotlessJavaCheck` for `:solr:solrj`, `:solr:solrj-zookeeper`, `:solr:core`.
+  - `leg15-final-git-status-diff` exit 0: both checkouts still clean.
+- Exclusions: whole-repository check, UI, Antora, unrelated suites; no Windows build, upstream write, or public message. No source edits, assertion weakening, or changed-setting reruns.
+- Limits: single paired diagnostic run on one host; control failures are expected diagnostics and do not by themselves prove the full-suite origin beyond observed behavior. Single-pass candidate successes do not eliminate races.
