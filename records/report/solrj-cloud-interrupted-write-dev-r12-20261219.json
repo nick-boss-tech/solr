@@ -1,0 +1,16 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-19T18:01:43Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/718d97b75e7d6bf69f1148ce0eab3ecdb141e7eb",
+    "https://github.com/nick-boss-tech/solr/blob/718d97b75e7d6bf69f1148ce0eab3ecdb141e7eb/solr/core/src/test/org/apache/solr/cloud/ReplicaFailoverSafetyTest.java",
+    "https://github.com/nick-boss-tech/solr/blob/f0aca57d81126b62dff83aa0b10c0bedee651db2/records/gate/solrj-cloud-interrupted-write-linux-r12-20261219.json"
+  ],
+  "id": "solrj-cloud-interrupted-write-dev-r12-20261219",
+  "job": "solrj-cloud-interrupted-write-dev-r12-20261219",
+  "limits": "No Windows Gradle, compilation, formatting task or Solr test was run. The code and assertions remain unverified until exact-head Linux evidence arrives. The second route is held before HTTP send and the first response is held at the LB boundary after real HTTP completes; this is not a live response-byte gate, does not prove network cancellation or all races, and does not establish that the test detects removal of the final replay guard. Final integrated-head mutation and repository checks remain required.",
+  "notes": "Test-only branch solrj-cloud-interrupted-write-r12 at 718d97b75e7d6bf69f1148ce0eab3ecdb141e7eb is a direct child of r8 032badad9caf8446bcbbe0101ace0372bc626275 and changes only ReplicaFailoverSafetyTest.java. Two tests share a bounded client-side LB seam: shard1 real HTTP finishes and its actual response is held before the route worker returns; shard2 worker is submitted and held before its HTTP send. The test checks direct leader counters 1/0 and the single HTTP attempt, interrupts only the Cloud caller, requires caller failure with InterruptedException and retained flag before releasing workers, then checks 1/1 with two route/HTTP attempts and a distinct 1/1 follow-up through the same client. The non-interrupt control waits for release and succeeds. Full endpoints, phases, attempt outcomes, counters, exceptions and the caller flag are logged. Both releases are in finally; no production code modified. Compared and verified remote commit, parent, source file, diff scope, commit metadata and git diff --check. Gate runs all seven failover tests and both new tests with a second seed, plus core formatting.",
+  "summary": "Published real-leader parallel write interruption and uninterrupted control tests, plus an exact-head Linux gate.",
+  "type": "report",
+  "verdict": "implemented-linux-proof-pending"
+}
