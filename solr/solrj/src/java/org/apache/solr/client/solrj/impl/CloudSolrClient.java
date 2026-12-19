@@ -1233,7 +1233,8 @@ public abstract class CloudSolrClient extends SolrClient {
     return waitForCollectionRefresh(collection, refreshFuture);
   }
 
-  private CompletableFuture<DocCollection> triggerCollectionRefresh(String collection) {
+  // Package visibility lets tests reject submission without racing a real executor shutdown.
+  CompletableFuture<DocCollection> triggerCollectionRefresh(String collection) {
     return collectionRefreshes.compute(
         collection,
         (key, existingFuture) -> {

@@ -424,6 +424,9 @@ public class ReplicaFailoverSafetyTest extends SolrCloudTestCase {
           outcome = result.get(15, TimeUnit.SECONDS);
           assertNotNull("Interrupted caller must fail", outcome.failure);
           assertTrue(
+              "Expected SolrServerException: " + outcome.failure,
+              outcome.failure instanceof SolrServerException);
+          assertTrue(
               "Expected an InterruptedException in the caller failure",
               SolrException.hasCause(outcome.failure, InterruptedException.class));
           assertTrue("Caller must retain its interrupt status", outcome.interrupted);
@@ -477,6 +480,11 @@ public class ReplicaFailoverSafetyTest extends SolrCloudTestCase {
         assertEquals("No original shard may be replayed", 2, lb.routes.size());
         assertEquals(
             "No hidden HTTP attempt may replay an original route", 2, afterAttempts.size());
+        assertTrue(
+            "The held route must reach HTTP after release: " + afterAttempts,
+            afterAttempts.stream()
+                .anyMatch(
+                    attempt -> attempt.uri.getPath().contains("/" + pendingCore + "/update")));
 
         client.request(splitIncrements(followUpIds), SPLIT_COLLECTION);
         Map<String, Integer> followUp = splitCounters(collection, followUpIds);

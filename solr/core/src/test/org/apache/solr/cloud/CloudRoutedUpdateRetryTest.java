@@ -541,6 +541,32 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
         for (int value : afterOriginal.values()) {
           assertTrue("No shard may apply an increment twice", value >= 0 && value <= 1);
         }
+        if (failure == null) {
+          assertEquals(
+              "A successful call must apply both increments",
+              Map.of("shard1", 1, "shard2", 1),
+              afterOriginal);
+        } else if (parallel) {
+          assertTrue(
+              "Expected parallel route details: " + failure,
+              failure instanceof CloudSolrClient.RouteException);
+          var routeFailure = (CloudSolrClient.RouteException) failure;
+          Map<String, String> expectedIds = routeIds(oldCollection, originalIds);
+          assertRouteDocuments(routeFailure, expectedIds);
+          Set<String> affected =
+              moveOne
+                  ? Set.of(oldCollection.getLeader("shard1").getCoreUrl())
+                  : expectedIds.keySet();
+          assertTrue("Expected a failed route", routeFailure.getThrowables().size() > 0);
+          for (var routeError : routeFailure.getThrowables()) {
+            assertTrue(
+                "Unexpected failed route: " + routeError.getKey(),
+                affected.contains(routeError.getKey()));
+            assertRouteWindowCause(routeError.getValue());
+          }
+        } else {
+          assertRouteWindowCause(failure);
+        }
         if (moveOne && parallel) {
           assertEquals(
               "The unchanged shard should apply once", 1, afterOriginal.get("shard2").intValue());
@@ -671,46 +697,62 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       if (failure != null) {
         failure.printStackTrace(System.out);
       }
-      if (failureType == Failure.UNSENT_ONCE && failure == null) {
-        // A successful recovery must complete B without incrementing A again.
-        assertEquals("A completed shard must be incremented only once", 1, counter(success));
-        assertEquals(1, wrapper.successfulAttempts.get());
-        assertEquals(1, counter(failed));
-        assertEquals("One unsent attempt and one retry", 2, wrapper.failedAttempts.get());
-        return;
-      }
-      assertNotNull("Expected the injected route failure", failure);
+      assertNotNull("Expected the injected route failure: " + failureType, failure);
       boolean unsent = failureType == Failure.UNSENT || failureType == Failure.UNSENT_ONCE;
-      if (unsent) {
-        assertTrue(SolrException.hasCause(failure, RequestNotSentException.class));
-      }
+      boolean lostResponse =
+          failureType == Failure.APPLIED_LOSS_FIRST || failureType == Failure.UNSENT_FIRST;
+      Throwable failedRoute = failure;
       if (parallel) {
-        assertTrue(failure instanceof CloudSolrClient.RouteException);
+        assertTrue(
+            "Expected route details: " + failure,
+            failure instanceof CloudSolrClient.RouteException);
+        var routeError = (CloudSolrClient.RouteException) failure;
+        var expectedIds = routeIds(getCollectionState(COLLECTION), idsByShard);
+        assertRouteDocuments(routeError, expectedIds);
+        var errors = routeError.getThrowables();
+        assertEquals(lostResponse ? 2 : 1, errors.size());
+        assertSame(errors.getVal(0), routeError.getCause());
+        for (var route : expectedIds.entrySet()) {
+          var cause = errors.get(route.getKey());
+          if (route.getValue().equals(wrapper.failedId.get())) {
+            assertNotNull("Missing failure for " + route.getKey(), cause);
+            failedRoute = cause;
+          } else {
+            assertEquals(wrapper.successfulId.get(), route.getValue());
+            if (lostResponse) {
+              assertTrue(cause instanceof ClosedChannelException);
+            } else {
+              assertNull("The applied route returned normally", cause);
+            }
+          }
+        }
+        if (lostResponse) {
+          System.out.printf(
+              Locale.ROOT,
+              "ROUTE_THROWABLES primary=%s secondary=%s%n",
+              errors.getVal(0).getClass().getName(),
+              errors.getVal(1).getClass().getName());
+        }
       } else if (unsent) {
-        assertTrue(failure instanceof SolrServerException);
-      } else {
-        assertTrue(failure instanceof SolrException);
+        assertTrue("Expected caller wrapper: " + failure, failure instanceof SolrServerException);
+        failedRoute = failure.getCause();
       }
-      if (failureType == Failure.APPLIED_LOSS_FIRST || failureType == Failure.UNSENT_FIRST) {
-        CloudSolrClient.RouteException routeError = (CloudSolrClient.RouteException) failure;
-        assertEquals(
-            "Both route failures should be available to the caller",
-            2,
-            routeError.getThrowables().size());
-        Throwable first = routeError.getThrowables().getVal(0);
-        Throwable second = routeError.getThrowables().getVal(1);
+      if (unsent || lostResponse) {
+        assertTrue(failedRoute instanceof SolrServerException);
         assertTrue(
-            List.of(first, second).stream()
-                .anyMatch(error -> SolrException.hasCause(error, ClosedChannelException.class)));
+            "Only the failed route was unsent",
+            failedRoute.getCause() instanceof RequestNotSentException);
+      } else {
         assertTrue(
-            List.of(first, second).stream()
-                .anyMatch(error -> SolrException.hasCause(error, RequestNotSentException.class)));
-        // The order in which the futures are collected can differ from completion order.
-        System.out.printf(
-            Locale.ROOT,
-            "ROUTE_THROWABLES primary=%s secondary=%s%n",
-            first.getClass().getName(),
-            second.getClass().getName());
+            "Expected the injected Solr error: " + failedRoute,
+            failedRoute instanceof SolrException);
+        int expectedCode =
+            switch (failureType) {
+              case INVALID_STATE -> SolrException.ErrorCode.INVALID_STATE.code;
+              case NOT_FOUND -> 404;
+              default -> 503;
+            };
+        assertEquals(expectedCode, ((SolrException) failedRoute).code());
       }
 
       if (failureType == Failure.INVALID_STATE || failureType == Failure.NOT_FOUND) {
@@ -740,6 +782,40 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       assertEquals(
           "An already applied route must not be replayed", 1, wrapper.successfulAttempts.get());
     }
+  }
+
+  private static void assertRouteWindowCause(Throwable failure) {
+    boolean expected = SolrException.hasCause(failure, IOException.class);
+    for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+      if (cause instanceof SolrException solr && (solr.code() == 404 || solr.code() == 503)) {
+        expected = true;
+      }
+    }
+    assertTrue("Expected stale-route 404, 503 or transport failure: " + failure, expected);
+  }
+
+  private static Map<String, String> routeIds(
+      DocCollection collection, Map<String, String> idsByShard) {
+    // The route map is keyed by core URL. The LB endpoint normalizes its trailing slash.
+    Map<String, String> ids = new HashMap<>();
+    idsByShard.forEach((shard, id) -> ids.put(collection.getLeader(shard).getCoreUrl(), id));
+    return ids;
+  }
+
+  private static void assertRouteDocuments(
+      CloudSolrClient.RouteException failure, Map<String, String> expectedIds) {
+    assertEquals("Planned route keys", expectedIds.keySet(), failure.getRoutes().keySet());
+    failure
+        .getRoutes()
+        .forEach(
+            (key, route) -> {
+              assertTrue(route.getRequest() instanceof UpdateRequest);
+              var docs = ((UpdateRequest) route.getRequest()).getDocuments();
+              assertNotNull("Missing documents for " + key, docs);
+              assertEquals("Documents for " + key, 1, docs.size());
+              assertEquals(
+                  "Document on " + key, expectedIds.get(key), docs.get(0).getFieldValue("id"));
+            });
   }
 
   @Test
