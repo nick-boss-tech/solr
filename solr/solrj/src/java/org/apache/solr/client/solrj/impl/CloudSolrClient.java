@@ -445,7 +445,7 @@ public abstract class CloudSolrClient extends SolrClient {
           NamedList<Object> rsp = getLbClient().request(lbRequest).getResponse();
           shardResponses.add(url, rsp);
         } catch (Exception e) {
-          if (routes.size() > 1 && (shardResponses.size() > 0 || !routeWasNotSent(lbRequest, e))) {
+          if (routes.size() > 1 && !routeWasNotSent(lbRequest, e)) {
             throw new RoutedUpdateFailure(e);
           }
           if (e instanceof SolrException se) {
