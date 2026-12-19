@@ -1,0 +1,16 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-19T18:24:51Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/ef3dfdfc100ff85bc35e7bc35053287d328a3d38",
+    "https://github.com/nick-boss-tech/solr/blob/ef3dfdfc100ff85bc35e7bc35053287d328a3d38/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java",
+    "https://github.com/nick-boss-tech/solr/blob/0ff91409f2bd1a5ac1c0c3d2f44becf20908590a/records/gate/solrj-cloud-route-change-linux-r12-20261219.json"
+  ],
+  "id": "solrj-cloud-route-change-dev-r12-20261219",
+  "job": "solrj-cloud-route-change-dev-r12-20261219",
+  "limits": "No Windows Gradle, compile, formatter or Solr test run. Test behavior, move fixture, no-replay assertions, follow-up recovery and formatting are unverified until Linux results. The delayed-notification scenario masks a client cache signal after the actual watcher sees deletion; it does not reproduce a genuinely missed or coalesced ZooKeeper notification. A leader-move test only shows a partial failure if the results actually include one; success is allowed for the original write. Do not infer deleted old-generation effects from new-generation counters or claim all races closed. Final integration and exact-head verification remain pending.",
+  "notes": "Test-only branch solrj-cloud-route-change-r12 at ef3dfdfc100ff85bc35e7bc35053287d328a3d38 is a direct child of r8 032badad9caf8446bcbbe0101ace0372bc626275 and changes only CloudRoutedUpdateRetryTest.java. A test UpdateRequest seam captures the full old route map and pauses before Cloud submits either shard, in sequential and parallel modes. Four recreation tests cover a writer-observed delete/recreate and a simulated mask of the cache's stale-reference signal; the actual watcher still sees both events. Old leader counters are read before deletion and new generation IDs are separately seeded. Two tests move only shard1 while retaining the collection and committed documents; shard2 remains on its old leader, and the writer provider observes the moved leader before release. The test records selected, attempted and queued HTTP URLs, per-route results and exception stacks, counters and independent follow-up outcome; it checks no duplicate original effects and requires the stable shard to apply once in parallel mode. Temporary collections are cleaned up. Verified remote exact head, parent, test-only diff, file, commit metadata, git diff --check and clean status. The separate Linux gate runs the six new methods, then all 25 cases and core formatting, serializing with active jobs.",
+  "summary": "Published six real-cluster route-selection window tests and a pinned Linux gate; no production finding is claimed before execution.",
+  "type": "report",
+  "verdict": "implemented-linux-proof-pending"
+}
