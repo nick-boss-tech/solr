@@ -1,0 +1,1145 @@
+Generating gradle.properties
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Task :build-infra:compileJava
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:solrj:processResources
+> Task :solr:core:processResources
+> Task :solr:solrj:processTestResources
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-streaming:processResources
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:test-framework:processResources
+> Task :solr:api:compileJava
+> Task :solr:api:classes
+> Task :solr:api:resolve
+> Task :solr:api:jar
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar
+
+> Task :solr:solrj-jetty:compileJava
+
+> Task :solr:solrj-zookeeper:compileJava
+> Task :solr:solrj-jetty:classes
+> Task :solr:solrj-jetty:jar
+> Task :solr:solrj-zookeeper:classes
+> Task :solr:solrj-zookeeper:jar
+
+> Task :solr:solrj-streaming:compileJava
+
+> Task :solr:solrj-streaming:classes
+> Task :solr:solrj-streaming:jar
+> Task :solr:core:compileJava
+
+> Task :solr:core:classes
+> Task :solr:core:jar
+
+> Task :solr:test-framework:compileJava
+
+> Task :solr:test-framework:classes
+> Task :solr:test-framework:jar
+> Task :solr:solrj:compileTestJava
+> Task :solr:solrj:testClasses
+
+> Task :solr:solrj:test
+Running tests with randomization seed: tests.seed=AC04756118EE9E42
+
+CloudSolrClientCacheTest > testInvalidatedEntryCannotBeReturnedAfterFailedRefresh FAILED
+    java.lang.AssertionError: Fallback returned a value to the waiter expected null, but was:<DocCollection(gettingstarted//collections/gettingstarted/state.json/1 )={
+      "replicationFactor":"2",
+      "router":{"name":"compositeId"},
+      "shards":{
+        "shard1":{
+          "range":"80000000-ffffffff",
+          "replicas":{
+            "core_node2":{
+              "core":"gettingstarted_shard1_replica1",
+              "node_name":"192.168.1.108:8983_solr",
+              "type":"NRT",
+              "state":"active",
+              "leader":"true",
+              "base_url":"http://192.168.1.108:8983/solr"},
+            "core_node4":{
+              "core":"gettingstarted_shard1_replica2",
+              "node_name":"192.168.1.108:7574_solr",
+              "type":"NRT",
+              "state":"active",
+              "base_url":"http://192.168.1.108:7574/solr"}},
+          "state":"active"},
+        "shard2":{
+          "range":"0-7fffffff",
+          "replicas":{
+            "core_node1":{
+              "core":"gettingstarted_shard2_replica1",
+              "node_name":"192.168.1.108:8983_solr",
+              "type":"NRT",
+              "state":"active",
+              "leader":"true",
+              "base_url":"http://192.168.1.108:8983/solr"},
+            "core_node3":{
+              "core":"gettingstarted_shard2_replica2",
+              "node_name":"192.168.1.108:7574_solr",
+              "type":"NRT",
+              "state":"active",
+              "base_url":"http://192.168.1.108:7574/solr"}},
+          "state":"active"}}}>
+        at __randomizedtesting.SeedInfo.seed([AC04756118EE9E42:22EF6005A8D0BB3D]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotNull(Assert.java:756)
+        at org.junit.Assert.assertNull(Assert.java:738)
+        at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertBlockedRefresh(CloudSolrClientCacheTest.java:842)
+        at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testInvalidatedEntryCannotBeReturnedAfterFailedRefresh(CloudSolrClientCacheTest.java:765)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+CloudSolrClientCacheTest > testFailedRefreshDuringReplacementStopsWrite FAILED
+    java.lang.AssertionError: Dispatched to replaced cores [gettingstarted_shard1_replica1, gettingstarted_shard2_replica1]
+        at __randomizedtesting.SeedInfo.seed([AC04756118EE9E42:FA961188AC6DB3C3]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:730)
+        at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite(CloudSolrClientCacheTest.java:640)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+CloudSolrClientCacheTest > testFailedRefreshAfterReplacementStopsWrite FAILED
+    java.lang.AssertionError: Dispatched to replaced cores [gettingstarted_shard2_replica1, gettingstarted_shard1_replica1]
+        at __randomizedtesting.SeedInfo.seed([AC04756118EE9E42:8146CC52E6A0FB15]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:730)
+        at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite(CloudSolrClientCacheTest.java:636)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest > test suite's output saved to /workspace/gates/solrj-r10-control/solr/solrj/build/test-results/test/outputs/OUTPUT-org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.txt, copied below:
+  2> Dec 19, 2026 7:59:07 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+  2> 1942 INFO  (SUITE-CloudSolrClientCacheTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r10-control/solr/server/solr/configsets/_default/conf'
+  2> 1983 INFO  (SUITE-CloudSolrClientCacheTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r10-control/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest_AC04756118EE9E42-001/data-dir-1-001
+  2> 1991 INFO  (SUITE-CloudSolrClientCacheTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+  2> 2016 INFO  (SUITE-CloudSolrClientCacheTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+  2> 2062 WARN  (SUITE-CloudSolrClientCacheTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r10-control/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r10-control/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+  2> 2062 INFO  (SUITE-CloudSolrClientCacheTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+  2> 2125 INFO  (SUITE-CloudSolrClientCacheTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+  2> 2195 INFO  (TEST-CloudSolrClientCacheTest.testInterruptDoesNotReplayOutstandingRoutes-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testInterruptDoesNotReplayOutstandingRoutes
+  2> 4156 INFO  (TEST-CloudSolrClientCacheTest.testInterruptDoesNotReplayOutstandingRoutes-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testInterruptDoesNotReplayOutstandingRoutes
+  2> 4162 INFO  (TEST-CloudSolrClientCacheTest.testRefreshFailureWithoutCachedStateThrows-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testRefreshFailureWithoutCachedStateThrows
+  2> 4163 INFO  (TEST-CloudSolrClientCacheTest.testRefreshFailureWithoutCachedStateThrows-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testRefreshFailureWithoutCachedStateThrows
+  2> 4167 INFO  (TEST-CloudSolrClientCacheTest.testInvalidatedEntryCannotBeReturnedAfterFailedRefresh-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testInvalidatedEntryCannotBeReturnedAfterFailedRefresh
+  2> 4196 INFO  (TEST-CloudSolrClientCacheTest.testInvalidatedEntryCannotBeReturnedAfterFailedRefresh-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testInvalidatedEntryCannotBeReturnedAfterFailedRefresh
+   >     java.lang.AssertionError: Fallback returned a value to the waiter expected null, but was:<DocCollection(gettingstarted//collections/gettingstarted/state.json/1 )={
+   >       "replicationFactor":"2",
+   >       "router":{"name":"compositeId"},
+   >       "shards":{
+   >         "shard1":{
+   >           "range":"80000000-ffffffff",
+   >           "replicas":{
+   >             "core_node2":{
+   >               "core":"gettingstarted_shard1_replica1",
+   >               "node_name":"192.168.1.108:8983_solr",
+   >               "type":"NRT",
+   >               "state":"active",
+   >               "leader":"true",
+   >               "base_url":"http://192.168.1.108:8983/solr"},
+   >             "core_node4":{
+   >               "core":"gettingstarted_shard1_replica2",
+   >               "node_name":"192.168.1.108:7574_solr",
+   >               "type":"NRT",
+   >               "state":"active",
+   >               "base_url":"http://192.168.1.108:7574/solr"}},
+   >           "state":"active"},
+   >         "shard2":{
+   >           "range":"0-7fffffff",
+   >           "replicas":{
+   >             "core_node1":{
+   >               "core":"gettingstarted_shard2_replica1",
+   >               "node_name":"192.168.1.108:8983_solr",
+   >               "type":"NRT",
+   >               "state":"active",
+   >               "leader":"true",
+   >               "base_url":"http://192.168.1.108:8983/solr"},
+   >             "core_node3":{
+   >               "core":"gettingstarted_shard2_replica2",
+   >               "node_name":"192.168.1.108:7574_solr",
+   >               "type":"NRT",
+   >               "state":"active",
+   >               "base_url":"http://192.168.1.108:7574/solr"}},
+   >           "state":"active"}}}>
+   >         at __randomizedtesting.SeedInfo.seed([AC04756118EE9E42:22EF6005A8D0BB3D]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.failNotNull(Assert.java:756)
+   >         at org.junit.Assert.assertNull(Assert.java:738)
+   >         at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertBlockedRefresh(CloudSolrClientCacheTest.java:842)
+   >         at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testInvalidatedEntryCannotBeReturnedAfterFailedRefresh(CloudSolrClientCacheTest.java:765)
+   >         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+   >         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+   >         at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> NOTE: reproduce with: gradlew test --tests CloudSolrClientCacheTest.testInvalidatedEntryCannotBeReturnedAfterFailedRefresh -Dtests.seed=AC04756118EE9E42 -Dtests.locale=mdf-RU -Dtests.timezone=Africa/Brazzaville -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> 4202 INFO  (TEST-CloudSolrClientCacheTest.testRemovedCollectionDoesNotSendToCachedRoutes-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testRemovedCollectionDoesNotSendToCachedRoutes
+  2> 4206 INFO  (TEST-CloudSolrClientCacheTest.testRemovedCollectionDoesNotSendToCachedRoutes-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testRemovedCollectionDoesNotSendToCachedRoutes
+  2> 4209 INFO  (TEST-CloudSolrClientCacheTest.testRoutesOnLastKnownStateWhenRefreshFails-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testRoutesOnLastKnownStateWhenRefreshFails
+  2> 4210 INFO  (TEST-CloudSolrClientCacheTest.testRoutesOnLastKnownStateWhenRefreshFails-seed#[AC04756118EE9E42]) [] o.a.s.u.LogListener Creating LogListener-WARN-1 for log messages from: org.apache.solr.client.solrj.impl.CloudSolrClient
+  2> 4212 WARN  (TEST-CloudSolrClientCacheTest.testRoutesOnLastKnownStateWhenRefreshFails-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: Error refreshing state for collection gettingstarted
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.waitForCollectionRefresh(CloudSolrClient.java:1296)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.getDocCollection(CloudSolrClient.java:1231)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.resolveAliases(CloudSolrClient.java:1158)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:733)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:693)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testRoutesOnLastKnownStateWhenRefreshFails(CloudSolrClientCacheTest.java:882)
+  2> 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+  2> 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> Caused by: java.lang.RuntimeException: cluster state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.lambda$testRoutesOnLastKnownStateWhenRefreshFails$32(CloudSolrClientCacheTest.java:862)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest$TestCollectionRef.get(CloudSolrClientCacheTest.java:1275)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.loadDocCollection(CloudSolrClient.java:1305)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.lambda$triggerCollectionRefresh$7(CloudSolrClient.java:1269)
+  2> 	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+  2> 	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+  2> 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+  2> 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+  2> 	... 1 more
+  2> 4213 WARN  (TEST-CloudSolrClientCacheTest.testRoutesOnLastKnownStateWhenRefreshFails-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: Error refreshing state for collection gettingstarted
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.waitForCollectionRefresh(CloudSolrClient.java:1296)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.getDocCollection(CloudSolrClient.java:1231)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:741)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:693)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testRoutesOnLastKnownStateWhenRefreshFails(CloudSolrClientCacheTest.java:882)
+  2> 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+  2> 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> Caused by: java.lang.RuntimeException: cluster state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.lambda$testRoutesOnLastKnownStateWhenRefreshFails$32(CloudSolrClientCacheTest.java:862)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest$TestCollectionRef.get(CloudSolrClientCacheTest.java:1275)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.loadDocCollection(CloudSolrClient.java:1305)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.lambda$triggerCollectionRefresh$7(CloudSolrClient.java:1269)
+  2> 	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+  2> 	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+  2> 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+  2> 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+  2> 	... 1 more
+  2> 4214 INFO  (TEST-CloudSolrClientCacheTest.testRoutesOnLastKnownStateWhenRefreshFails-seed#[AC04756118EE9E42]) [] o.a.s.u.LogListener Closing LogListener-WARN-1 after recording 2 log messages
+  2> 4214 INFO  (TEST-CloudSolrClientCacheTest.testRoutesOnLastKnownStateWhenRefreshFails-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testRoutesOnLastKnownStateWhenRefreshFails
+  2> 4218 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateRetryWaitsAfterSkipFailure-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testStaleStateRetryWaitsAfterSkipFailure
+  2> 4227 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateRetryWaitsAfterSkipFailure-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient request was not communication error it seems
+  2> 4227 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateRetryWaitsAfterSkipFailure-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [gettingstarted] failed due to (510) org.apache.solr.common.SolrException: stale-first, retry=0 maxRetries=5 commError=false errorCode=510 
+  2> 4227 WARN  (TEST-CloudSolrClientCacheTest.testStaleStateRetryWaitsAfterSkipFailure-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Re-trying request to collection(s) [gettingstarted] after stale state error from server.
+  2> 4227 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateRetryWaitsAfterSkipFailure-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient request was not communication error it seems
+  2> 4227 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateRetryWaitsAfterSkipFailure-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [gettingstarted] failed due to (510) org.apache.solr.common.SolrException: stale-second, retry=1 maxRetries=5 commError=false errorCode=510 
+  2> 4227 WARN  (TEST-CloudSolrClientCacheTest.testStaleStateRetryWaitsAfterSkipFailure-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Re-trying request to collection(s) [gettingstarted] after stale state error from server.
+  2> 4227 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateRetryWaitsAfterSkipFailure-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testStaleStateRetryWaitsAfterSkipFailure
+  2> 4231 INFO  (TEST-CloudSolrClientCacheTest.testParallelLostResponseBlocksReplayWithEitherPrimaryCause-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testParallelLostResponseBlocksReplayWithEitherPrimaryCause
+  2> 4253 INFO  (TEST-CloudSolrClientCacheTest.testParallelLostResponseBlocksReplayWithEitherPrimaryCause-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testParallelLostResponseBlocksReplayWithEitherPrimaryCause
+  2> 4256 INFO  (TEST-CloudSolrClientCacheTest.testCaching-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testCaching
+  2> 4326 INFO  (TEST-CloudSolrClientCacheTest.testCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [gettingstarted] failed due to (0) java.net.ConnectException: TEST, retry=0 maxRetries=5 commError=true errorCode=0 - retrying
+  2> 4326 INFO  (TEST-CloudSolrClientCacheTest.testCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [gettingstarted] failed due to (0) java.net.SocketException: TEST, retry=1 maxRetries=5 commError=true errorCode=0 - retrying
+  2> 4327 INFO  (TEST-CloudSolrClientCacheTest.testCaching-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [gettingstarted] failed due to (0) java.net.ConnectException: TEST, retry=2 maxRetries=5 commError=true errorCode=0 - retrying
+  2> 4328 INFO  (TEST-CloudSolrClientCacheTest.testCaching-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testCaching
+  2> 4331 INFO  (TEST-CloudSolrClientCacheTest.testParallelStaleRouteRefreshesRegardlessOfPrimaryCause-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testParallelStaleRouteRefreshesRegardlessOfPrimaryCause
+  2> 4339 INFO  (TEST-CloudSolrClientCacheTest.testParallelStaleRouteRefreshesRegardlessOfPrimaryCause-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testParallelStaleRouteRefreshesRegardlessOfPrimaryCause
+  2> 4342 INFO  (TEST-CloudSolrClientCacheTest.testRecreationDuringRefreshWithSameVersion-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testRecreationDuringRefreshWithSameVersion
+  2> 4346 INFO  (TEST-CloudSolrClientCacheTest.testRecreationDuringRefreshWithSameVersion-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testRecreationDuringRefreshWithSameVersion
+  2> 4350 INFO  (TEST-CloudSolrClientCacheTest.testInterruptedRefreshDoesNotFallBack-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testInterruptedRefreshDoesNotFallBack
+  2> 4350 INFO  (TEST-CloudSolrClientCacheTest.testInterruptedRefreshDoesNotFallBack-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testInterruptedRefreshDoesNotFallBack
+  2> 4354 INFO  (TEST-CloudSolrClientCacheTest.testUnchangedSourceCanServeAfterFailedRefresh-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testUnchangedSourceCanServeAfterFailedRefresh
+  2> 4354 WARN  (TEST-CloudSolrClientCacheTest.testUnchangedSourceCanServeAfterFailedRefresh-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.lambda$testUnchangedSourceCanServeAfterFailedRefresh$29(CloudSolrClientCacheTest.java:744)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest$TestCollectionRef.get(CloudSolrClientCacheTest.java:1275)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.loadDocCollection(CloudSolrClient.java:1305)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.lambda$triggerCollectionRefresh$7(CloudSolrClient.java:1269)
+  2> 	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+  2> 	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+  2> 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+  2> 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> 4355 INFO  (TEST-CloudSolrClientCacheTest.testUnchangedSourceCanServeAfterFailedRefresh-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testUnchangedSourceCanServeAfterFailedRefresh
+  2> 4358 INFO  (TEST-CloudSolrClientCacheTest.testFirstRoute503StopsSplitUpdateButSingleRouteRecovers-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testFirstRoute503StopsSplitUpdateButSingleRouteRecovers
+  2> 4363 INFO  (TEST-CloudSolrClientCacheTest.testFirstRoute503StopsSplitUpdateButSingleRouteRecovers-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [gettingstarted] failed due to (503) org.apache.solr.common.SolrException: shutdown, retry=0 maxRetries=5 commError=false errorCode=503 - retrying
+  2> 4371 INFO  (TEST-CloudSolrClientCacheTest.testFirstRoute503StopsSplitUpdateButSingleRouteRecovers-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testFirstRoute503StopsSplitUpdateButSingleRouteRecovers
+  2> 4375 INFO  (TEST-CloudSolrClientCacheTest.testDirectUpdatesToLeadersSkipStateVersionBeforeWait-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testDirectUpdatesToLeadersSkipStateVersionBeforeWait
+  2> 4375 INFO  (TEST-CloudSolrClientCacheTest.testDirectUpdatesToLeadersSkipStateVersionBeforeWait-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient request was not communication error it seems
+  2> 4375 INFO  (TEST-CloudSolrClientCacheTest.testDirectUpdatesToLeadersSkipStateVersionBeforeWait-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [gettingstarted] failed due to (510) org.apache.solr.common.SolrException: stale, retry=0 maxRetries=5 commError=false errorCode=510 
+  2> 4376 WARN  (TEST-CloudSolrClientCacheTest.testDirectUpdatesToLeadersSkipStateVersionBeforeWait-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Re-trying request to collection(s) [gettingstarted] after stale state error from server.
+  2> 4376 INFO  (TEST-CloudSolrClientCacheTest.testDirectUpdatesToLeadersSkipStateVersionBeforeWait-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testDirectUpdatesToLeadersSkipStateVersionBeforeWait
+  2> 4379 INFO  (TEST-CloudSolrClientCacheTest.testMissingCollectionIsCheckedOncePerRequest-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testMissingCollectionIsCheckedOncePerRequest
+  2> 4396 INFO  (TEST-CloudSolrClientCacheTest.testMissingCollectionIsCheckedOncePerRequest-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testMissingCollectionIsCheckedOncePerRequest
+  2> 4400 INFO  (TEST-CloudSolrClientCacheTest.testStateRefreshThreadsConfiguredViaBuilder-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testStateRefreshThreadsConfiguredViaBuilder
+  2> 4400 INFO  (TEST-CloudSolrClientCacheTest.testStateRefreshThreadsConfiguredViaBuilder-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testStateRefreshThreadsConfiguredViaBuilder
+  2> 4403 INFO  (TEST-CloudSolrClientCacheTest.testLastEndpointUnsentCannotClearEarlierAttempts-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testLastEndpointUnsentCannotClearEarlierAttempts
+  2> 4407 INFO  (TEST-CloudSolrClientCacheTest.testLastEndpointUnsentCannotClearEarlierAttempts-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testLastEndpointUnsentCannotClearEarlierAttempts
+  2> 4410 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateRetrySkipsStateVersionBeforeWait-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testStaleStateRetrySkipsStateVersionBeforeWait
+  2> 4411 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateRetrySkipsStateVersionBeforeWait-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient request was not communication error it seems
+  2> 4411 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateRetrySkipsStateVersionBeforeWait-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [gettingstarted] failed due to (510) org.apache.solr.common.SolrException: stale, retry=0 maxRetries=5 commError=false errorCode=510 
+  2> 4411 WARN  (TEST-CloudSolrClientCacheTest.testStaleStateRetrySkipsStateVersionBeforeWait-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Re-trying request to collection(s) [gettingstarted] after stale state error from server.
+  2> 4411 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateRetrySkipsStateVersionBeforeWait-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testStaleStateRetrySkipsStateVersionBeforeWait
+  2> 4414 INFO  (TEST-CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testFailedRefreshDuringReplacementStopsWrite
+  2> 4423 WARN  (TEST-CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:649)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite(CloudSolrClientCacheTest.java:640)
+  2> 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+  2> 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> 4424 WARN  (TEST-CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:649)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite(CloudSolrClientCacheTest.java:640)
+  2> 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+  2> 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> 4424 WARN  (TEST-CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:649)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite(CloudSolrClientCacheTest.java:640)
+  2> 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+  2> 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> 4425 WARN  (TEST-CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:649)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite(CloudSolrClientCacheTest.java:640)
+  2> 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+  2> 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  1> FALLBACK_WRITE duringRead=true old=[gettingstarted_shard2_replica1, gettingstarted_shard1_replica1] attempted=[gettingstarted_shard1_replica1, gettingstarted_shard2_replica1] renewed=true error=null recovered=[gettingstarted_shard1_new1, gettingstarted_shard2_new1]
+  2> 4429 INFO  (TEST-CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testFailedRefreshDuringReplacementStopsWrite
+   >     java.lang.AssertionError: Dispatched to replaced cores [gettingstarted_shard1_replica1, gettingstarted_shard2_replica1]
+   >         at __randomizedtesting.SeedInfo.seed([AC04756118EE9E42:FA961188AC6DB3C3]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:730)
+   >         at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite(CloudSolrClientCacheTest.java:640)
+   >         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+   >         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+   >         at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> NOTE: reproduce with: gradlew test --tests CloudSolrClientCacheTest.testFailedRefreshDuringReplacementStopsWrite -Dtests.seed=AC04756118EE9E42 -Dtests.locale=mdf-RU -Dtests.timezone=Africa/Brazzaville -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> 4433 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateVersionsParsedAsLong-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testStaleStateVersionsParsedAsLong
+  2> 4434 INFO  (TEST-CloudSolrClientCacheTest.testStaleStateVersionsParsedAsLong-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testStaleStateVersionsParsedAsLong
+  2> 4437 INFO  (TEST-CloudSolrClientCacheTest.testAllParallelRoutesUnsentCanRecover-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testAllParallelRoutesUnsentCanRecover
+  2> 4440 INFO  (TEST-CloudSolrClientCacheTest.testAllParallelRoutesUnsentCanRecover-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [gettingstarted] failed due to (0) java.net.ConnectException: first connection refused, retry=0 maxRetries=5 commError=true errorCode=0 - retrying
+  2> 4441 INFO  (TEST-CloudSolrClientCacheTest.testAllParallelRoutesUnsentCanRecover-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testAllParallelRoutesUnsentCanRecover
+  2> 4445 INFO  (TEST-CloudSolrClientCacheTest.testAliasRoutesOnLastKnownStateWhenRefreshFails-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testAliasRoutesOnLastKnownStateWhenRefreshFails
+  2> 4445 INFO  (TEST-CloudSolrClientCacheTest.testAliasRoutesOnLastKnownStateWhenRefreshFails-seed#[AC04756118EE9E42]) [] o.a.s.u.LogListener Creating LogListener-WARN-2 for log messages from: org.apache.solr.client.solrj.impl.CloudSolrClient
+  2> 4497 WARN  (CloudSolrClient ThreadPool-40-thread-1) [] o.a.s.c.s.i.BaseHttpClusterStateProvider Attempt to fetch cluster state from http://127.0.0.1:8983/solr failed.
+  2> org.apache.solr.client.solrj.SolrServerException: cluster state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest$FakeHttpClusterStateProvider.respond(CloudSolrClientCacheTest.java:1035)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest$FakeHttpClusterStateProvider$1.request(CloudSolrClientCacheTest.java:1024)
+  2> 	at org.apache.solr.client.solrj.SolrClient.request(SolrClient.java:1167)
+  2> 	at org.apache.solr.client.solrj.impl.BaseHttpClusterStateProvider.submitClusterStateRequest(BaseHttpClusterStateProvider.java:222)
+  2> 	at org.apache.solr.client.solrj.impl.BaseHttpClusterStateProvider.fetchCollectionState(BaseHttpClusterStateProvider.java:194)
+  2> 	at org.apache.solr.client.solrj.impl.BaseHttpClusterStateProvider.getState(BaseHttpClusterStateProvider.java:113)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.getCollectionRef(CloudSolrClient.java:1331)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.loadDocCollection(CloudSolrClient.java:1304)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.lambda$triggerCollectionRefresh$7(CloudSolrClient.java:1269)
+  2> 	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+  2> 	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+  2> 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+  2> 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> 4497 WARN  (TEST-CloudSolrClientCacheTest.testAliasRoutesOnLastKnownStateWhenRefreshFails-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: Error refreshing state for collection gettingstarted
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.waitForCollectionRefresh(CloudSolrClient.java:1296)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.getDocCollection(CloudSolrClient.java:1231)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:741)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:693)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testAliasRoutesOnLastKnownStateWhenRefreshFails(CloudSolrClientCacheTest.java:913)
+  2> 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+  2> 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> Caused by: java.lang.RuntimeException: Tried fetching cluster state using the node names we knew of, i.e. [127.0.0.1:8983_solr]. However, succeeded in obtaining the cluster state from none of them.If you think your Solr cluster is up and is accessible, you could try re-creating a new CloudSolrClient using working solrUrl(s).
+  2> 	at org.apache.solr.client.solrj.impl.BaseHttpClusterStateProvider.getState(BaseHttpClusterStateProvider.java:132)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.getCollectionRef(CloudSolrClient.java:1331)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.loadDocCollection(CloudSolrClient.java:1304)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.lambda$triggerCollectionRefresh$7(CloudSolrClient.java:1269)
+  2> 	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+  2> 	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+  2> 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+  2> 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+  2> 	... 1 more
+  2> 4498 INFO  (TEST-CloudSolrClientCacheTest.testAliasRoutesOnLastKnownStateWhenRefreshFails-seed#[AC04756118EE9E42]) [] o.a.s.u.LogListener Closing LogListener-WARN-2 after recording 1 log messages
+  2> 4498 INFO  (TEST-CloudSolrClientCacheTest.testAliasRoutesOnLastKnownStateWhenRefreshFails-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testAliasRoutesOnLastKnownStateWhenRefreshFails
+  2> 4502 INFO  (TEST-CloudSolrClientCacheTest.testSameStateRenewedByAnotherWaiterCanBeUsed-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testSameStateRenewedByAnotherWaiterCanBeUsed
+  2> 4503 INFO  (TEST-CloudSolrClientCacheTest.testSameStateRenewedByAnotherWaiterCanBeUsed-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testSameStateRenewedByAnotherWaiterCanBeUsed
+  2> 4506 INFO  (TEST-CloudSolrClientCacheTest.testTransientSecondRouteFailureReturnsPartialFailure-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testTransientSecondRouteFailureReturnsPartialFailure
+  2> 4510 INFO  (TEST-CloudSolrClientCacheTest.testTransientSecondRouteFailureReturnsPartialFailure-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testTransientSecondRouteFailureReturnsPartialFailure
+  2> 4513 INFO  (TEST-CloudSolrClientCacheTest.testConcurrentRefreshIsDeduplicated-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testConcurrentRefreshIsDeduplicated
+  2> 4514 INFO  (CloudSolrClientCacheTest-parallel-46-thread-2) [] o.a.s.c.s.i.CloudSolrClient request was not communication error it seems
+  2> 4514 INFO  (CloudSolrClientCacheTest-parallel-46-thread-1) [] o.a.s.c.s.i.CloudSolrClient request was not communication error it seems
+  2> 4514 INFO  (CloudSolrClientCacheTest-parallel-46-thread-2) [] o.a.s.c.s.i.CloudSolrClient Request to collection [gettingstarted] failed due to (510) org.apache.solr.common.SolrException: stale, retry=0 maxRetries=5 commError=false errorCode=510 
+  2> 4514 INFO  (CloudSolrClientCacheTest-parallel-46-thread-1) [] o.a.s.c.s.i.CloudSolrClient Request to collection [gettingstarted] failed due to (510) org.apache.solr.common.SolrException: stale, retry=0 maxRetries=5 commError=false errorCode=510 
+  2> 4514 WARN  (CloudSolrClientCacheTest-parallel-46-thread-2) [] o.a.s.c.s.i.CloudSolrClient Re-trying request to collection(s) [gettingstarted] after stale state error from server.
+  2> 4514 WARN  (CloudSolrClientCacheTest-parallel-46-thread-1) [] o.a.s.c.s.i.CloudSolrClient Re-trying request to collection(s) [gettingstarted] after stale state error from server.
+  2> 4515 INFO  (TEST-CloudSolrClientCacheTest.testConcurrentRefreshIsDeduplicated-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testConcurrentRefreshIsDeduplicated
+  2> 4518 INFO  (TEST-CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testFailedRefreshAfterReplacementStopsWrite
+  2> 4521 WARN  (TEST-CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:649)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite(CloudSolrClientCacheTest.java:636)
+  2> 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+  2> 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> 4522 WARN  (TEST-CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:649)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite(CloudSolrClientCacheTest.java:636)
+  2> 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+  2> 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> 4522 WARN  (TEST-CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:649)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite(CloudSolrClientCacheTest.java:636)
+  2> 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+  2> 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> 4523 WARN  (TEST-CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection gettingstarted. Using the last known state (znode version 1)
+  2> org.apache.solr.common.SolrException: state unavailable
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:649)
+  2> 	at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite(CloudSolrClientCacheTest.java:636)
+  2> 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+  2> 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+  2> 	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+  2> 	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+  2> 	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+  2> 	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+  2> 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+  2> 	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+  2> 	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  1> FALLBACK_WRITE duringRead=false old=[gettingstarted_shard2_replica1, gettingstarted_shard1_replica1] attempted=[gettingstarted_shard2_replica1, gettingstarted_shard1_replica1] renewed=true error=null recovered=[gettingstarted_shard1_new1, gettingstarted_shard2_new1]
+  2> 4525 INFO  (TEST-CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testFailedRefreshAfterReplacementStopsWrite
+   >     java.lang.AssertionError: Dispatched to replaced cores [gettingstarted_shard2_replica1, gettingstarted_shard1_replica1]
+   >         at __randomizedtesting.SeedInfo.seed([AC04756118EE9E42:8146CC52E6A0FB15]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.assertReplacementStopsWrite(CloudSolrClientCacheTest.java:730)
+   >         at org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite(CloudSolrClientCacheTest.java:636)
+   >         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+   >         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+   >         at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> NOTE: reproduce with: gradlew test --tests CloudSolrClientCacheTest.testFailedRefreshAfterReplacementStopsWrite -Dtests.seed=AC04756118EE9E42 -Dtests.locale=mdf-RU -Dtests.timezone=Africa/Brazzaville -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> 4539 INFO  (SUITE-CloudSolrClientCacheTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 0 log messages
+  2> NOTE: leaving temporary files on disk at: /workspace/gates/solrj-r10-control/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest_AC04756118EE9E42-001
+  2> NOTE: test params are: codec=Asserting(Lucene104): {}, docValues:{}, maxPointsInLeafNode=265, maxMBSortInHeap=6.523746511932415, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=mdf-RU, timezone=Africa/Brazzaville
+  2> NOTE: Linux 6.1.189-236.400.amzn2023.aarch64.microvm aarch64/Eclipse Adoptium 21.0.12.1 (64-bit)/cpus=1,threads=1,free=186336216,total=324534272
+  2> NOTE: All tests run in this JVM: [CloudSolrClientCacheTest]
+
+:solr:solrj:test (FAILURE): 26 test(s), 3 failure(s)
+
+> Task :solr:solrj:test FAILED
+> Task :solr:solrj:wipeTaskTemp
+32 actionable tasks: 32 executed

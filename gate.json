@@ -1,0 +1,40 @@
+{
+  "author_host": "windows-codex",
+  "base": "98c1408cc409c2959ee46382ecbff0ea50a2a449",
+  "commands": [
+    "test -n \"${SOLRJ_CANDIDATE_CHECKOUT:-}\" && test -n \"${SOLRJ_BASE_CHECKOUT:-}\" && test -d \"$SOLRJ_CANDIDATE_CHECKOUT\" && test -d \"$SOLRJ_BASE_CHECKOUT\" && test \"$(realpath \"$SOLRJ_CANDIDATE_CHECKOUT\")\" != \"$(realpath \"$SOLRJ_BASE_CHECKOUT\")\"",
+    "test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" rev-parse HEAD)\" = 61eb2f5c1317df8699095338432bba20f8d2ed62 && test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" rev-parse HEAD^)\" = 98c1408cc409c2959ee46382ecbff0ea50a2a449 && test -z \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --porcelain)\"",
+    "test \"$(git -C \"$SOLRJ_BASE_CHECKOUT\" rev-parse HEAD)\" = 98c1408cc409c2959ee46382ecbff0ea50a2a449 && test -z \"$(git -C \"$SOLRJ_BASE_CHECKOUT\" status --porcelain)\"",
+    "git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" merge-base --is-ancestor 6885e7142f4d086bbae1fe12ba16a55024e5e72f HEAD && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" merge-base --is-ancestor 032badad9caf8446bcbbe0101ace0372bc626275 HEAD",
+    "test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --name-only 98c1408cc409c2959ee46382ecbff0ea50a2a449 61eb2f5c1317df8699095338432bba20f8d2ed62)\" = solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --exit-code 98c1408cc409c2959ee46382ecbff0ea50a2a449 61eb2f5c1317df8699095338432bba20f8d2ed62 -- solr/core/src/test solr/solrj/src/test",
+    "cd \"$SOLRJ_BASE_CHECKOUT\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.BaseHttpClusterStateProviderTest --tests org.apache.solr.client.solrj.impl.CloudSolrClientZkOutageTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj-zookeeper:test --tests org.apache.solr.client.solrj.impl.ZkClientClusterStateProviderTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache",
+    "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj:spotlessJavaCheck --no-build-cache",
+    "git -C \"$SOLRJ_BASE_CHECKOUT\" status --short && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --short && git -C \"$SOLRJ_BASE_CHECKOUT\" diff --exit-code HEAD -- && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --exit-code HEAD --"
+  ],
+  "created_utc": "2026-12-19T06:40:42Z",
+  "environment": "Authorized Linux gate host, JDK 21, fresh isolated exact-head checkout, local loopback and writable operator-owned scratch outside the checkout and shared maintenance. Verify iebdev22 and needed mounts/tools for a resident lane. No dbmaint11. Serialize Gradle work.",
+  "id": "solrj-cloud-cache-fallback-linux-r10-20261219",
+  "job": "solrj-cloud-cache-fallback-linux-r10-20261219",
+  "origin": "solrj-cloud-cache-fallback-dev-r10-20261219",
+  "phase": "Compare outage fallback when the client observes collection replacement",
+  "requirements": [
+    "Read both records and check for duplicate claims and host processes before claiming. Serialize behind solrj-cloud-recreation-paired-linux-r8-20261219. Export SOLRJ_BASE_CHECKOUT for solrj-cloud-fallback-control-r10 at 98c1408cc409c2959ee46382ecbff0ea50a2a449 and SOLRJ_CANDIDATE_CHECKOUT for solrj-cloud-fallback-check-r10 at 61eb2f5c1317df8699095338432bba20f8d2ed62. Use two clean Linux worktrees with full history from nick-boss-tech/solr. Both integrate the last-known-state proposal at 6885e7142f4d086bbae1fe12ba16a55024e5e72f with r8 at 032badad9caf8446bcbbe0101ace0372bc626275. The first five commands are mandatory preflight. Stop on mismatch or unsafe setup. This tests an interaction. Neither head is a PR candidate.",
+    "Run serially on the same host and JDK. Heartbeat before each leg and every five minutes. Record exact commands, host, settings, heads, working directories, start/end times, exits, skips, and separate stdout/stderr. Preserve fresh XML and OUTPUT files outside the trees before the next command, even on failure. Continue independent legs after an assertion failure. Report build, setup and formatting failures separately. No editing sources, masking exits, silent retries or counting skipped cases as proof.",
+    "Run all 26 CloudSolrClientCacheTest cases on each head under the same seed. Record the six new results separately. In testFailedRefreshAfterReplacementStopsWrite and testFailedRefreshDuringReplacementStopsWrite preserve both FALLBACK_WRITE lines on each head. Compare attempted cores, renewal, caller error and the next independent write. The control may send to both old replica1 cores and renew stale state. A revised pass requires zero dispatch during failure, no renewal, the original error and exactly one send to each new1 core after recovery. These endpoints are mocks. Keep them distinct from real shard counters.",
+    "In testInvalidatedEntryCannotBeReturnedAfterFailedRefresh look for the control returning the removed entry to a caller. The revision must preserve the failure and leave the entry absent. Expect testUnchangedSourceCanServeAfterFailedRefresh, testInterruptedRefreshDoesNotFallBack and testSameStateRenewedByAnotherWaiterCanBeUsed to pass on both. The last case models a competing renewal. Record actual assertions. A control failure elsewhere does not demonstrate stale dispatch. If the predicted failures do not appear, report the comparison as inconclusive for those cases.",
+    "Require all 26 revised cases, including alias, no-cache and ordinary outage behavior. Keep testCaching at its existing one-to-two fetch bound. Preserve any count failure and XML separately. Do not infer replay from fetch counts or widen the assertion. Check the revised HTTP and ZooKeeper provider suites, real ZooKeeper outage queries and Cloud HTTP/2 tests. Run the scoped Java formatting check without any repair.",
+    "On the revision, capture ROUTE_* and RECREATED_ROUTES for CloudRoutedUpdateRetryTest (19 methods). Check sequential and parallel recreation, partial success, lost replies, and generic 404 after both writes applied. Require both replacement leaders updated once on successful recreation and no second increment on an already applied shard. Repeat TestTaskManagement (9 cases) with the pinned r7 forced-TLS settings. Capture setup 404s and retries. No inference that one pass rules out races.",
+    "Exclude the root build, UI and Antora. Publish evidence-solrj-cloud-cache-fallback-linux-r10-20261219 on the fork with a verified SHA-256 manifest excluding itself. Post records/receipt/solrj-cloud-cache-fallback-linux-r10-20261219-receipt.json then records/report/solrj-cloud-cache-fallback-linux-r10-20261219.json with immutable evidence links and outcomes for each leg, including gaps. No Windows builds, promotion, public messages or upstream writes."
+  ],
+  "source": {
+    "branch": "solrj-cloud-fallback-check-r10",
+    "head": "61eb2f5c1317df8699095338432bba20f8d2ed62",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}

@@ -1,0 +1,23 @@
+Control unique FALLBACK_WRITE lines:
+FALLBACK_WRITE duringRead=false old=[gettingstarted_shard2_replica1, gettingstarted_shard1_replica1] attempted=[gettingstarted_shard2_replica1, gettingstarted_shard1_replica1] renewed=true error=null recovered=[gettingstarted_shard1_new1, gettingstarted_shard2_new1]
+FALLBACK_WRITE duringRead=true old=[gettingstarted_shard2_replica1, gettingstarted_shard1_replica1] attempted=[gettingstarted_shard1_replica1, gettingstarted_shard2_replica1] renewed=true error=null recovered=[gettingstarted_shard1_new1, gettingstarted_shard2_new1]
+
+Candidate unique FALLBACK_WRITE lines:
+FALLBACK_WRITE duringRead=false old=[gettingstarted_shard2_replica1, gettingstarted_shard1_replica1] attempted=[] renewed=false error=org.apache.solr.common.SolrException: state unavailable recovered=[gettingstarted_shard1_new1, gettingstarted_shard2_new1]
+FALLBACK_WRITE duringRead=true old=[gettingstarted_shard2_replica1, gettingstarted_shard1_replica1] attempted=[] renewed=false error=org.apache.solr.common.SolrException: state unavailable recovered=[gettingstarted_shard1_new1, gettingstarted_shard2_new1]
+
+Six new CloudSolrClientCacheTest results (control leg6 / candidate leg7):
+leg6-control-cache tests=26 failures=3 errors=0 skipped=0
+  testFailedRefreshAfterReplacementStopsWrite FAIL: java.lang.AssertionError: Dispatched to replaced cores [gettingstarted_shard2_replica1, gettingstarted_shard1_replica1]
+  testFailedRefreshDuringReplacementStopsWrite FAIL: java.lang.AssertionError: Dispatched to replaced cores [gettingstarted_shard1_replica1, gettingstarted_shard2_replica1]
+  testInvalidatedEntryCannotBeReturnedAfterFailedRefresh FAIL: java.lang.AssertionError: Fallback returned a value to the waiter expected null, but was:<DocCollection(gettingstarted//collections/gettingstarted/state.json/1 )={   "replicationFactor":"2",   "router":{"name":"compositeId"},   "shards":{     "shard1":{       "range":"80000000-ffffffff",       "replicas":{         "core_node2":{           "core":"gettingstarted_shard1_replica1",           "node_na
+  testUnchangedSourceCanServeAfterFailedRefresh PASS
+  testInterruptedRefreshDoesNotFallBack PASS
+  testSameStateRenewedByAnotherWaiterCanBeUsed PASS
+leg7-candidate-cache tests=26 failures=0 errors=0 skipped=0
+  testFailedRefreshAfterReplacementStopsWrite PASS
+  testFailedRefreshDuringReplacementStopsWrite PASS
+  testInvalidatedEntryCannotBeReturnedAfterFailedRefresh PASS
+  testUnchangedSourceCanServeAfterFailedRefresh PASS
+  testInterruptedRefreshDoesNotFallBack PASS
+  testSameStateRenewedByAnotherWaiterCanBeUsed PASS

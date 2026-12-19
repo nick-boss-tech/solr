@@ -1,0 +1,494 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.client.solrj.impl.CloudSolrClientZkOutageTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-19T08:08:15.476Z" hostname="localhost" time="20.874">
+  <properties/>
+  <testcase name="testQueriesUseLastKnownStateWhileZkIsDown" classname="org.apache.solr.client.solrj.impl.CloudSolrClientZkOutageTest" time="16.692"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[4007 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/gates/solrj-r10-candidate/solr/server/solr/configsets/_default/conf'
+4020 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.impl.CloudSolrClientZkOutageTest_AC04756118EE9E42-001/data-dir-1-001
+4027 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-2 for ERROR logs matching regex: ignore_exception
+4046 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=false
+4115 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/gates/solrj-r10-candidate/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/gates/solrj-r10-candidate/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+4115 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+4139 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+4156 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.impl.CloudSolrClientZkOutageTest_AC04756118EE9E42-001/tempDir-001
+4159 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.ZkTestServer TEST_PATH() does not exist - solrj test?
+4162 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+4164 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.ZkTestServer ZkTestServer requires the 'stat' command, temporarily manipulating your whitelist
+4165 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+4165 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+4206 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+4265 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 39755
+4535 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4535 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4580 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4595 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4607 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4612 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4612 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4623 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4624 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4624 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4625 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4627 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4627 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4627 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4627 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4628 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4628 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4628 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4629 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4630 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4630 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4634 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4833 INFO  (jetty-launcher-12-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+4839 INFO  (jetty-launcher-12-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+4842 INFO  (jetty-launcher-12-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+4846 INFO  (jetty-launcher-12-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+4848 WARN  (jetty-launcher-12-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-cwd/./ is aliased to file:///workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@1fad08d9{/solr,/solr,b=file:///workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@1872ad93{STOPPED}}. May not be supported in future releases.
+4852 INFO  (jetty-launcher-12-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-cwd/./ -> file:///workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-cwd/
+4855 INFO  (jetty-launcher-12-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@1fad08d9{/solr,/solr,b=file:///workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@1872ad93{STARTED}}
+4857 INFO  (jetty-launcher-12-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=33753, zkHost=127.0.0.1:39755/solr}
+4861 ERROR (jetty-launcher-12-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+4861 INFO  (jetty-launcher-12-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+4864 INFO  (jetty-launcher-12-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0-SNAPSHOT 61eb2f5c1317df8699095338432bba20f8d2ed62 [snapshot build, details omitted]
+4864 INFO  (jetty-launcher-12-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+4864 INFO  (jetty-launcher-12-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/gates/solrj-r10-candidate/solr
+4864 INFO  (jetty-launcher-12-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T08:08:16.350421652Z
+4912 INFO  (jetty-launcher-12-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.impl.CloudSolrClientZkOutageTest_AC04756118EE9E42-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+4923 WARN  (jetty-launcher-12-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4923 WARN  (jetty-launcher-12-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4924 INFO  (jetty-launcher-12-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4925 INFO  (jetty-launcher-12-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4927 INFO  (jetty-launcher-12-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4928 INFO  (jetty-launcher-12-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4928 INFO  (jetty-launcher-12-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4929 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5031 INFO  (jetty-launcher-12-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.impl.CloudSolrClientZkOutageTest_AC04756118EE9E42-001/tempDir-001/node1/solr.xml
+5059 INFO  (jetty-launcher-12-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+5116 INFO  (jetty-launcher-12-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+5421 INFO  (jetty-launcher-12-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:39755/solr
+5429 WARN  (jetty-launcher-12-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5430 WARN  (jetty-launcher-12-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5430 INFO  (jetty-launcher-12-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5431 INFO  (jetty-launcher-12-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5433 INFO  (jetty-launcher-12-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5434 INFO  (jetty-launcher-12-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5434 INFO  (jetty-launcher-12-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5434 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5539 INFO  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+5540 INFO  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5541 INFO  (jetty-launcher-12-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5542 INFO  (jetty-launcher-12-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5542 INFO  (jetty-launcher-12-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5573 WARN  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+5754 INFO  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+5791 INFO  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:33753_solr
+5798 INFO  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.a.s.c.Overseer Overseer (id=72058008866455557-127.0.0.1:33753_solr-n_0000000000) starting
+5828 INFO  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:33753_solr
+5828 INFO  (OverseerStateUpdate-72058008866455557-127.0.0.1:33753_solr-n_0000000000) [n:127.0.0.1:33753_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:33753_solr
+5836 INFO  (zkCallback-28-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+5857 WARN  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+5986 INFO  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.impl.CloudSolrClientZkOutageTest_AC04756118EE9E42-001/tempDir-001/node1
+6375 INFO  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@1fad08d9{/solr,/solr,b=file:///workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@1872ad93{STARTED}}
+6378 INFO  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@7604f25f{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:33753}
+6378 INFO  (jetty-launcher-12-thread-1) [n:127.0.0.1:33753_solr] o.e.j.s.Server Started oejs.Server@59cff9{STARTING}[12.1.14,sto=0] @1538ms
+6384 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+6384 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:33753_solr
+6385 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+6385 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+6385 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+6386 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+6387 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+6388 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+6388 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+6389 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+6390 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:39755/solr ready
+6558 INFO  (qtp1639511314-56-null-1) [n:127.0.0.1:33753_solr c:zkOutage t:null-1] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+6565 INFO  (DistributedCollectionApiCommandExecutor-33-thread-1-processing-127.0.0.1:33753_solr null-1 zkOutage) [n:127.0.0.1:33753_solr c:zkOutage t:null-2] o.a.s.c.a.c.CreateCollectionCmd Create collection zkOutage
+6565 INFO  (DistributedCollectionApiCommandExecutor-33-thread-1-processing-127.0.0.1:33753_solr null-1 zkOutage) [n:127.0.0.1:33753_solr c:zkOutage t:null-2] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : true and collection prs : null, isPRS : true
+6612 INFO  (DistributedCollectionApiCommandExecutor-33-thread-1-processing-127.0.0.1:33753_solr null-1 zkOutage) [n:127.0.0.1:33753_solr c:zkOutage t:null-2] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"zkOutage_shard1_replica_n1",
+  "node_name":"127.0.0.1:33753_solr",
+  "base_url":"http://127.0.0.1:33753/solr",
+  "collection":"zkOutage",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+6675 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@104aa8c7"
+6756 WARN  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.D.s.TrieIntField Solr loaded a deprecated plugin/analysis class [solr.TrieIntField]. Please consult documentation how to replace it accordingly.
+6758 WARN  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.D.s.TrieFloatField Solr loaded a deprecated plugin/analysis class [solr.TrieFloatField]. Please consult documentation how to replace it accordingly.
+6759 WARN  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.D.s.TrieLongField Solr loaded a deprecated plugin/analysis class [solr.TrieLongField]. Please consult documentation how to replace it accordingly.
+6761 WARN  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.D.s.TrieDoubleField Solr loaded a deprecated plugin/analysis class [solr.TrieDoubleField]. Please consult documentation how to replace it accordingly.
+6850 WARN  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.D.s.TrieDateField Solr loaded a deprecated plugin/analysis class [solr.TrieDateField]. Please consult documentation how to replace it accordingly.
+6868 WARN  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.s.IndexSchema Field lowerfilt1and2 is not multivalued and destination for multiple copyFields (2)
+6868 WARN  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.s.IndexSchema Field text is not multivalued and destination for multiple copyFields (3)
+6875 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.s.IndexSchema Loaded schema test/1.7 with uniqueid field id
+6875 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.CoreContainer Creating SolrCore 'zkOutage_shard1_replica_n1' using configuration from configset conf
+6886 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.impl.CloudSolrClientZkOutageTest_AC04756118EE9E42-001/tempDir-001/node1/zkOutage_shard1_replica_n1], dataDir=[/workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-tmp/org.apache.solr.client.solrj.impl.CloudSolrClientZkOutageTest_AC04756118EE9E42-001/tempDir-001/node1/zkOutage_shard1_replica_n1/data/]
+7374 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+7375 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+7375 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+7477 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+7479 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+7484 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+7491 INFO  (searcherExecutor-47-thread-1-processing-127.0.0.1:33753_solr zkOutage_shard1_replica_n1 null-2 zkOutage shard1 core_node2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+7495 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.ZkShardTerms Successful update of terms at /collections/zkOutage/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+7498 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/zkOutage/leaders/shard1
+7513 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+7513 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+7513 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:33753/solr/zkOutage_shard1_replica_n1/
+7514 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+7515 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy http://127.0.0.1:33753/solr/zkOutage_shard1_replica_n1/ has no replicas
+7530 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/zkOutage/leaders/shard1/leader after winning as /collections/zkOutage/leader_elect/shard1/election/72058008866455557-core_node2-n_0000000000
+7538 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:33753/solr/zkOutage_shard1_replica_n1/ shard1
+7540 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-2] o.a.s.c.ZkController I am the leader, no recovery necessary
+7581 INFO  (qtp1639511314-59-null-2) [n:127.0.0.1:33753_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=zkOutage_shard1_replica_n1&action=CREATE&numShards=1&collection=zkOutage&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=949
+7613 INFO  (qtp1639511314-56-null-1) [n:127.0.0.1:33753_solr c:zkOutage t:null-1] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+7614 INFO  (qtp1639511314-56-null-1) [n:127.0.0.1:33753_solr c:zkOutage t:null-1] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=zkOutage&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=1099
+7616 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: zkOutage
+7761 INFO  (qtp1639511314-54-null-3) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-3] o.a.s.c.ZkShardTerms Successful update of terms at /collections/zkOutage/terms/shard1 to Terms{values={core_node2=1}, version=1} for ensureHighestTermsAreNotZero
+7761 INFO  (qtp1639511314-54-null-3) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-3] o.a.s.c.S.Request path=/update params={_stateVer_=zkOutage:4&wt=javabin} status=0 QTime=124
+7769 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'zkOutage', broadcasting to all shards.
+8167 INFO  (searcherExecutor-47-thread-1-processing-127.0.0.1:33753_solr zkOutage_shard1_replica_n1 null-4 zkOutage shard1 core_node2) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-4] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+8171 INFO  (qtp1639511314-55-null-4) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-4] o.a.s.c.S.Request path=/update params={_stateVer_=zkOutage:4&waitSearcher=true&commit=true&softCommit=false&wt=javabin} status=0 QTime=400
+8176 INFO  (TEST-CloudSolrClientZkOutageTest.testQueriesUseLastKnownStateWhileZkIsDown-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testQueriesUseLastKnownStateWhileZkIsDown
+8179 WARN  (CloudSolrClient ThreadPool-53-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+8179 WARN  (CloudSolrClient ThreadPool-53-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+8180 INFO  (CloudSolrClient ThreadPool-53-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+8180 INFO  (CloudSolrClient ThreadPool-53-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+8182 INFO  (CloudSolrClient ThreadPool-53-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+8182 INFO  (CloudSolrClient ThreadPool-53-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+8182 INFO  (CloudSolrClient ThreadPool-53-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+8183 INFO  (CloudSolrClient ThreadPool-53-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+8184 INFO  (CloudSolrClient ThreadPool-53-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:39755/solr ready
+8208 INFO  (qtp1639511314-59-null-5) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/select params={q=*:*&_stateVer_=zkOutage:4&wt=javabin} hits=13 status=0 QTime=21
+8241 INFO  (TEST-CloudSolrClientZkOutageTest.testQueriesUseLastKnownStateWhileZkIsDown-seed#[AC04756118EE9E42]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+8242 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+8342 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+8444 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50007 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+EndOfStreamException: Unable to read additional data from server sessionid 0x100006095b50007, likely server has closed socket
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doIO(ClientCnxnSocketNIO.java:77)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:356)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+8444 WARN  (jetty-launcher-12-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50005 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+EndOfStreamException: Unable to read additional data from server sessionid 0x100006095b50005, likely server has closed socket
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doIO(ClientCnxnSocketNIO.java:77)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:356)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+8444 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50006 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+EndOfStreamException: Unable to read additional data from server sessionid 0x100006095b50006, likely server has closed socket
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doIO(ClientCnxnSocketNIO.java:77)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:356)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+8445 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	3	/solr/aliases.json
+	3	/solr/collections/zkOutage/terms/shard1
+	3	/solr/clusterprops.json
+
+Maximum concurrent data watches above limit:
+
+	16	/zookeeper/config
+
+Maximum concurrent children watches above limit:
+
+	5	/solr/collections
+	4	/solr/live_nodes
+
+8545 INFO  (CloudSolrClient ThreadPool-53-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: SUSPENDED
+8545 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: SUSPENDED
+8545 INFO  (jetty-launcher-12-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: SUSPENDED
+9230 INFO  (TEST-CloudSolrClientZkOutageTest.testQueriesUseLastKnownStateWhileZkIsDown-seed#[AC04756118EE9E42]) [] o.a.s.u.LogListener Creating LogListener-WARN-3 for log messages from: org.apache.solr.client.solrj.impl.CloudSolrClient
+9643 WARN  (jetty-launcher-12-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50005 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+9956 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50007 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+10396 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50006 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+11069 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50007 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+11377 WARN  (jetty-launcher-12-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50005 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+11545 WARN  (Curator-ConnectionStateManager-0) [] o.a.c.f.s.ConnectionStateManager Session timeout has elapsed while SUSPENDED. Injecting a session expiration. Elapsed ms: 3000. Adjusted session timeout ms: 3000
+11546 WARN  (CloudSolrClient ThreadPool-53-thread-1-EventThread) [] o.a.c.ConnectionState Session expired event received
+11547 INFO  (CloudSolrClient ThreadPool-53-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: LOST
+11547 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+11715 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50006 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+12440 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50007 for server /127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.io.IOException: Connection has already been closed and reconnection is not allowed
+	at org.apache.zookeeper.ClientCnxn$SendThread.changeZkState(ClientCnxn.java:991)
+	at org.apache.zookeeper.ClientCnxn$SendThread.startConnect(ClientCnxn.java:1142)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1200)
+12490 WARN  (jetty-launcher-12-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50005 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+12648 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+13749 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+13777 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50006 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+14400 WARN  (jetty-launcher-12-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50005 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+14850 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+15189 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50006 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+15952 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+16454 WARN  (jetty-launcher-12-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50005 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+16737 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50006 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+17053 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+17911 WARN  (jetty-launcher-12-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50005 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+18154 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+18735 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50006 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+19255 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+19648 WARN  (jetty-launcher-12-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50005 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+20258 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50006 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+20356 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+21090 WARN  (jetty-launcher-12-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50005 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+21457 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+22358 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50006 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+22558 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+22600 WARN  (jetty-launcher-12-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50005 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+23659 WARN  (CloudSolrClient ThreadPool-53-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x0 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+23760 WARN  (TEST-CloudSolrClientZkOutageTest.testQueriesUseLastKnownStateWhileZkIsDown-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Failed to refresh state for collection zkOutage. Using the last known state (znode version 4)
+org.apache.solr.common.SolrException: Could not load collection from ZK: zkOutage
+	at org.apache.solr.common.cloud.ZkStateReader.getCollectionLive(ZkStateReader.java:1455)
+	at org.apache.solr.common.cloud.ZkStateReader$LazyCollectionRef.get(ZkStateReader.java:780)
+	at org.apache.solr.common.cloud.ClusterState$CollectionRef.get(ClusterState.java:306)
+	at org.apache.solr.client.solrj.impl.CloudSolrClient.loadDocCollection(CloudSolrClient.java:1318)
+	at org.apache.solr.client.solrj.impl.CloudSolrClient.lambda$triggerCollectionRefresh$7(CloudSolrClient.java:1282)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.zookeeper.KeeperException$ConnectionLossException: KeeperErrorCode = ConnectionLoss for /solr/collections/zkOutage/state.json
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:101)
+	at org.apache.zookeeper.KeeperException.create(KeeperException.java:53)
+	at org.apache.zookeeper.ZooKeeper.getData(ZooKeeper.java:1970)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl$4.call(GetDataBuilderImpl.java:304)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl$4.call(GetDataBuilderImpl.java:297)
+	at org.apache.curator.RetryLoop.callWithRetry(RetryLoop.java:88)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl.pathInForeground(GetDataBuilderImpl.java:297)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl.forPath(GetDataBuilderImpl.java:290)
+	at org.apache.curator.framework.imps.GetDataBuilderImpl.forPath(GetDataBuilderImpl.java:36)
+	at org.apache.solr.common.cloud.SolrZkClient.lambda$getData$5(SolrZkClient.java:403)
+	at org.apache.solr.common.cloud.SolrZkClient.runWithCorrectThrows(SolrZkClient.java:986)
+	at org.apache.solr.common.cloud.SolrZkClient.getData(SolrZkClient.java:396)
+	at org.apache.solr.common.cloud.ZkStateReader.fetchCollectionState(ZkStateReader.java:1471)
+	at org.apache.solr.common.cloud.ZkStateReader.getCollectionLive(ZkStateReader.java:1453)
+	... 9 more
+23762 INFO  (qtp1639511314-56-null-6) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1 t:null-6] o.a.s.c.S.Request path=/select params={q=*:*&_stateVer_=zkOutage:4&wt=javabin} hits=13 status=0 QTime=0
+23764 INFO  (TEST-CloudSolrClientZkOutageTest.testQueriesUseLastKnownStateWhileZkIsDown-seed#[AC04756118EE9E42]) [] o.a.s.u.LogListener Closing LogListener-WARN-3 after recording 1 log messages
+23765 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+23959 WARN  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50006 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+24187 WARN  (jetty-launcher-12-thread-1-SendThread(127.0.0.1:39755)) [] o.a.z.ClientCnxn Session 0x100006095b50005 for server localhost/127.0.0.1:39755, Closing socket connection. Attempting reconnect except it is a SessionExpiredException or SessionTimeoutException.
+java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:973)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1290)
+24865 INFO  (TEST-CloudSolrClientZkOutageTest.testQueriesUseLastKnownStateWhileZkIsDown-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testQueriesUseLastKnownStateWhileZkIsDown
+24865 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+25778 INFO  (jetty-closer-59-thread-1) [] o.e.j.s.Server Stopped oejs.Server@59cff9{STOPPING}[12.1.14,sto=0]
+25779 INFO  (jetty-closer-59-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@7604f25f{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+25780 INFO  (jetty-closer-59-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=728398129
+25783 WARN  (jetty-closer-59-thread-1) [n:127.0.0.1:33753_solr] o.a.s.c.ZkController Skipping leader election node cleanup since we're disconnected from ZooKeeper.
+25783 INFO  (coreCloseExecutor-62-thread-1-processing-127.0.0.1:33753_solr) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1dd0eb2b zkOutage_shard1_replica_n1
+25784 INFO  (coreCloseExecutor-62-thread-1-processing-127.0.0.1:33753_solr) [n:127.0.0.1:33753_solr c:zkOutage s:shard1 r:core_node2 x:zkOutage_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+25801 INFO  (closeThreadPool-63-thread-1-processing-127.0.0.1:33753_solr) [n:127.0.0.1:33753_solr] o.a.s.c.Overseer Overseer (id=72058008866455557-127.0.0.1:33753_solr-n_0000000000) closing
+25801 INFO  (OverseerCollectionConfigSetProcessor-72058008866455557-127.0.0.1:33753_solr-n_0000000000) [] o.a.s.c.OverseerTaskProcessor According to ZK I (id=72058008866455557-127.0.0.1:33753_solr-n_0000000000) am no longer a leader. propsId=null
+25801 INFO  (OverseerStateUpdate-72058008866455557-127.0.0.1:33753_solr-n_0000000000) [n:127.0.0.1:33753_solr] o.a.s.c.Overseer According to ZK I (id=72058008866455557-127.0.0.1:33753_solr-n_0000000000) am no longer a leader. propsId=null
+25801 INFO  (OverseerStateUpdate-72058008866455557-127.0.0.1:33753_solr-n_0000000000) [n:127.0.0.1:33753_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:33753_solr
+25801 INFO  (closeThreadPool-63-thread-2-processing-127.0.0.1:33753_solr) [n:127.0.0.1:33753_solr] o.a.s.c.Overseer Overseer (id=72058008866455557-127.0.0.1:33753_solr-n_0000000000) closing
+25802 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+26092 INFO  (jetty-closer-59-thread-1) [n:127.0.0.1:33753_solr] o.a.s.c.Overseer Overseer (id=72058008866455557-127.0.0.1:33753_solr-n_0000000000) closing
+26093 INFO  (jetty-closer-59-thread-1) [n:127.0.0.1:33753_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@1fad08d9{/solr,/solr,b=file:///workspace/gates/solrj-r10-candidate/solr/solrj/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@1872ad93{STOPPED}}
+26094 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+26094 INFO  (SUITE-CloudSolrClientZkOutageTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-2 after muting 0 log messages
+]]></system-err>
+</testsuite>
