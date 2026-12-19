@@ -1,0 +1,127 @@
+{
+  "author_host": "vm2",
+  "base": "9b39c9578e2dcda1866cd3180b3aa7c88b939a55",
+  "created_utc": "2026-12-19T07:31:03Z",
+  "evidence_branch": "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-cloud-recreation-paired-linux-r8-20261219",
+  "evidence_commit": "1c85a20d7ff4e6250e0e8533baac0188083d0406",
+  "exclusions": [
+    "whole repository check",
+    "UI",
+    "Antora",
+    "unrelated suites"
+  ],
+  "head": "032badad9caf8446bcbbe0101ace0372bc626275",
+  "id": "solrj-cloud-recreation-paired-linux-r8-20261219",
+  "job": "solrj-cloud-recreation-paired-linux-r8-20261219",
+  "legs": [
+    {
+      "command": "test -n \"${SOLRJ_CANDIDATE_CHECKOUT:-}\" && test -n \"${SOLRJ_BASE_CHECKOUT:-}\" && test -d \"$SOLRJ_CANDIDATE_CHECKOUT\" && test -d \"$SOLRJ_BASE_CHECKOUT\" && test \"$(realpath \"$SOLRJ_CANDIDATE_CHECKOUT\")\" != \"$(realpath \"$SOLRJ_BASE_CHECKOUT\")\"",
+      "exit_code": 0,
+      "name": "Distinct fresh control/candidate checkouts",
+      "notes": "Both paths exist and resolve differently.",
+      "timing": "2026-12-19T06:50:34Z 2026-12-19T06:50:34Z rc=0"
+    },
+    {
+      "command": "test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" rev-parse HEAD)\" = 032badad9caf8446bcbbe0101ace0372bc626275 && test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" rev-parse HEAD^)\" = 9b39c9578e2dcda1866cd3180b3aa7c88b939a55 && test -z \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --porcelain)\"",
+      "exit_code": 0,
+      "name": "Candidate exact head, parent, clean status",
+      "notes": "Candidate HEAD 032badad, parent 9b39c957, clean.",
+      "timing": "2026-12-19T06:51:02Z 2026-12-19T06:51:06Z rc=0"
+    },
+    {
+      "command": "test \"$(git -C \"$SOLRJ_BASE_CHECKOUT\" rev-parse HEAD)\" = 9b39c9578e2dcda1866cd3180b3aa7c88b939a55 && test -z \"$(git -C \"$SOLRJ_BASE_CHECKOUT\" status --porcelain)\"",
+      "exit_code": 0,
+      "name": "Control exact head and clean status",
+      "notes": "Control HEAD 9b39c957, clean.",
+      "timing": "2026-12-19T06:51:35Z 2026-12-19T06:51:39Z rc=0"
+    },
+    {
+      "command": "git -C \"$SOLRJ_BASE_CHECKOUT\" diff --exit-code 93ae9643f4f062adf2bb50558c0016d252f44f38 9b39c9578e2dcda1866cd3180b3aa7c88b939a55 -- solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java solr/core/src/test/org/apache/solr/search/TestTaskManagement.java",
+      "exit_code": 0,
+      "name": "Control r6 CloudSolrClient and TestTaskManagement unchanged",
+      "notes": "Control CloudSolrClient.java and TestTaskManagement.java match 93ae9643.",
+      "timing": "2026-12-19T06:52:07Z 2026-12-19T06:52:07Z rc=0"
+    },
+    {
+      "command": "test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --name-only 9b39c9578e2dcda1866cd3180b3aa7c88b939a55 032badad9caf8446bcbbe0101ace0372bc626275)\" = solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --exit-code 9b39c9578e2dcda1866cd3180b3aa7c88b939a55 032badad9caf8446bcbbe0101ace0372bc626275 -- solr/core/src/test solr/solrj/src/test",
+      "exit_code": 0,
+      "name": "Only CloudSolrClient.java differs between control and candidate",
+      "notes": "Candidate diff vs control is only solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java; tests unchanged.",
+      "timing": "2026-12-19T06:52:35Z 2026-12-19T06:52:35Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_BASE_CHECKOUT\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 1,
+      "name": "Control CloudSolrClientCacheTest",
+      "notes": "Exit 1: 17 tests, 2 failures, 0 errors, 0 skipped. testRemovedCollectionDoesNotSendToCachedRoutes expected SolrException but none thrown; testRecreationDuringRefreshWithSameVersion returned prior state object. Other 15 pass.",
+      "timing": "2026-12-19T06:53:07Z 2026-12-19T06:58:08Z rc=1"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientRetryTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest --tests org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest --tests org.apache.solr.client.solrj.impl.LBSolrClientTest --tests org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 0,
+      "name": "Candidate six SolrJ suites",
+      "notes": "Exit 0: 58 tests total across CloudHttp2SolrClientRetryTest 1, CloudHttp2SolrClientTest 25, CloudSolrClientCacheTest 17, LBAsyncSolrClientTest 4, LBSolrClientRetryUnsentTest 3, LBSolrClientTest 8; all pass, 0 failures/errors/skips.",
+      "timing": "2026-12-19T06:59:49Z 2026-12-19T07:05:35Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_BASE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 1,
+      "name": "Control core routed/failover suites",
+      "notes": "Exit 1: CloudRoutedUpdateRetryTest 19 tests, 2 failures (sequential and parallel recreation), 0 errors, 0 skipped; ReplicaFailoverSafetyTest 5 tests all pass. RECREATED_ROUTES old attempts/counters 0/404 on both; 252 ROUTE_/FAILOVER_ observation lines captured.",
+      "timing": "2026-12-19T07:06:47Z 2026-12-19T07:09:55Z rc=1"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 0,
+      "name": "Candidate core routed/failover suites",
+      "notes": "Exit 0: CloudRoutedUpdateRetryTest 19 and ReplicaFailoverSafetyTest 5, all pass, 0 failures/errors/skips. RECREATED_ROUTES attempts replacement leaders, counters 1/1, failure=null; 98 ROUTE_/FAILOVER_ lines captured.",
+      "timing": "2026-12-19T07:11:33Z 2026-12-19T07:14:34Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_BASE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 1,
+      "name": "Control forced-TLS TestTaskManagement",
+      "notes": "Exit 1: 9 tests, 4 setup HTTP 404 failures, 0 errors, 0 skipped; 8 server status=404 lines, 0 stale-state retry lines.",
+      "timing": "2026-12-19T07:15:50Z 2026-12-19T07:17:42Z rc=1"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 0,
+      "name": "Candidate forced-TLS TestTaskManagement",
+      "notes": "Exit 0: 9 tests, 0 failures/errors/skips; 0 server status=404 lines, 0 stale-state retry lines.",
+      "timing": "2026-12-19T07:18:59Z 2026-12-19T07:20:53Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj-zookeeper:test --tests org.apache.solr.client.solrj.impl.ZkClientClusterStateProviderTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 0,
+      "name": "Candidate ZkClientClusterStateProviderTest",
+      "notes": "Exit 0: 1 test, 0 failures/errors/skips.",
+      "timing": "2026-12-19T07:21:41Z 2026-12-19T07:22:48Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.overseer.ZkStateReaderTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 0,
+      "name": "Candidate ZkStateReaderTest",
+      "notes": "Exit 0: 16 tests, 0 failures/errors/skips.",
+      "timing": "2026-12-19T07:23:53Z 2026-12-19T07:25:19Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj:spotlessJavaCheck :solr:solrj-zookeeper:spotlessJavaCheck :solr:core:spotlessJavaCheck --continue --no-build-cache",
+      "exit_code": 0,
+      "name": "Candidate scoped spotlessJavaCheck",
+      "notes": "Exit 0: :solr:solrj, :solr:solrj-zookeeper, :solr:core formatting checks passed without repair.",
+      "timing": "2026-12-19T07:26:32Z 2026-12-19T07:27:36Z rc=0"
+    },
+    {
+      "command": "git -C \"$SOLRJ_BASE_CHECKOUT\" status --short && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --short && git -C \"$SOLRJ_BASE_CHECKOUT\" diff --exit-code HEAD -- && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --exit-code HEAD --",
+      "exit_code": 0,
+      "name": "Final git status and diff on both checkouts",
+      "notes": "Exit 0: both checkouts clean, no tracked diffs.",
+      "timing": "2026-12-19T07:28:26Z 2026-12-19T07:28:38Z rc=0"
+    }
+  ],
+  "notes": "Paired cloud recreation r8 on vm2 (Linux aarch64, JDK 21.0.12.1+1, 4 CPUs, 8 GiB), serialized Gradle via host lock, fresh isolated clean checkouts control 9b39c957 and candidate 032badad (candidate parent is control; only CloudSolrClient.java differs). Preflight passed. Control CacheTest 17 tests/2 expected failures; candidate six SolrJ suites 58 tests all pass. Control core routed 19 tests/2 recreation failures with old-route attempts, counters 0/0, 404; candidate routed 19+5 all pass with counters 1/1. Control TLS TestTaskManagement 9/4 setup 404 failures; candidate 9/9. Candidate provider 1, reader 16, spotless pass. Final checkouts clean. Whole-repo/UI/Antora excluded. No source edits, assertion weakening, Windows build, upstream write or public message. Evidence branch commit and SHA-256 manifest (excluding itself) verified.",
+  "summary": "Control failed 2 CacheTest cases, 2 recreation core cases and 4 TLS TestTaskManagement setups; candidate passed all selected suites and spotless.",
+  "type": "receipt",
+  "verdict": "paired-diagnostic-complete"
+}
