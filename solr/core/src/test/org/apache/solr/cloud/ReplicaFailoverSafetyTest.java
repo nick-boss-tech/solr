@@ -31,12 +31,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.apache.solr.SolrTestCaseJ4.SuppressSSL;
@@ -52,6 +54,7 @@ import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrInputDocument;
+import org.apache.solr.common.cloud.DocCollection;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.params.CommonParams;
 import org.apache.solr.common.params.ModifiableSolrParams;
@@ -334,6 +337,292 @@ public class ReplicaFailoverSafetyTest extends SolrCloudTestCase {
       assertTrue(
           "No shard should have applied the update",
           observed.values().stream().allMatch(value -> value == 0));
+    }
+  }
+
+  @Test
+  public void testInterruptedParallelWriteMayFinishWithoutReplay() throws Exception {
+    assertParallelWriteWhileRoutesAreHeld(true);
+  }
+
+  @Test
+  public void testParallelWriteWithHeldRoutesCompletesNormally() throws Exception {
+    assertParallelWriteWhileRoutesAreHeld(false);
+  }
+
+  private void assertParallelWriteWhileRoutesAreHeld(boolean interruptCaller) throws Exception {
+    DocCollection collection = getCollectionState(SPLIT_COLLECTION);
+    Map<String, String> originalIds = idsForSplitCollection(collection);
+    Map<String, String> followUpIds = idsForSplitCollection(collection);
+    for (String shard : List.of("shard1", "shard2")) {
+      Replica leader = collection.getLeader(shard);
+      assertNotNull(leader);
+      try (HttpJettySolrClient reader = direct(leader)) {
+        seed(reader, leader, originalIds.get(shard));
+        seed(reader, leader, followUpIds.get(shard));
+      }
+    }
+
+    String appliedCore = collection.getLeader("shard1").getCoreName();
+    String pendingCore = collection.getLeader("shard2").getCoreName();
+    Traffic traffic = new Traffic();
+    AtomicReference<InterruptedRoutesLb> wrapper = new AtomicReference<>();
+    AtomicReference<Thread> caller = new AtomicReference<>();
+    ExecutorService executor =
+        ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("cloud-caller"));
+    try (CloudSolrClient client =
+        new CloudSolrClient.Builder(cluster.getZkServer().getZkAddress()) {
+          @Override
+          protected LBSolrClient createOrGetLbClient(HttpSolrClient http) {
+            var lb =
+                new InterruptedRoutesLb(super.createOrGetLbClient(http), appliedCore, pendingCore);
+            wrapper.set(lb);
+            return lb;
+          }
+        }.withDefaultCollection(SPLIT_COLLECTION)
+            .withHttpClientBuilder(
+                new HttpJettySolrClient.Builder()
+                    .withConnectionTimeout(10, TimeUnit.SECONDS)
+                    .withIdleTimeout(30, TimeUnit.SECONDS)
+                    .withListenerFactories(List.of(traffic::newListener)))
+            .sendUpdatesOnlyToShardLeaders()
+            .sendDirectUpdatesToShardLeadersOnly()
+            .withParallelUpdates(true)
+            .build()) {
+      InterruptedRoutesLb lb = wrapper.get();
+      assertNotNull(lb);
+      Future<CallerOutcome> result = null;
+      try {
+        result =
+            executor.submit(
+                () -> {
+                  caller.set(Thread.currentThread());
+                  try {
+                    client.request(splitIncrements(originalIds), SPLIT_COLLECTION);
+                    return new CallerOutcome(null, Thread.currentThread().isInterrupted());
+                  } catch (Exception e) {
+                    return new CallerOutcome(e, Thread.currentThread().isInterrupted());
+                  }
+                });
+        assertTrue("Applied reply was not held", lb.appliedReplyHeld.await(30, TimeUnit.SECONDS));
+        assertTrue("Other route was not held", lb.pendingBeforeSend.await(30, TimeUnit.SECONDS));
+        assertFalse("Caller must still be waiting", result.isDone());
+        Map<String, Integer> before = splitCounters(collection, originalIds);
+        assertEquals(Map.of("shard1", 1, "shard2", 0), before);
+        List<Attempt> beforeAttempts = List.copyOf(traffic.attempts);
+        assertEquals("Only the applied route may have reached HTTP", 1, beforeAttempts.size());
+        assertTrue(
+            "Applied HTTP attempt did not complete",
+            beforeAttempts.get(0).completed.await(10, TimeUnit.SECONDS));
+        assertTrue(beforeAttempts.get(0).uri.getPath().contains("/" + appliedCore + "/update"));
+        assertEquals(2, lb.routes.size());
+        assertEquals(Set.of(appliedCore, pendingCore), Set.copyOf(lb.routes));
+
+        CallerOutcome outcome = null;
+        if (interruptCaller) {
+          caller.get().interrupt();
+          outcome = result.get(15, TimeUnit.SECONDS);
+          assertNotNull("Interrupted caller must fail", outcome.failure);
+          assertTrue(
+              "Expected an InterruptedException in the caller failure",
+              SolrException.hasCause(outcome.failure, InterruptedException.class));
+          assertTrue("Caller must retain its interrupt status", outcome.interrupted);
+          assertEquals("Neither held route has returned", 2, lb.originalRoutesDone.getCount());
+          assertEquals(before, splitCounters(collection, originalIds));
+          assertEquals("No additional HTTP send before release", 1, traffic.attempts.size());
+        }
+        System.out.println(
+            "FAILOVER_INTERRUPT phase=before-release interrupted="
+                + interruptCaller
+                + " routes="
+                + lb.routes
+                + " endpoints="
+                + lb.routeEndpoints
+                + " http="
+                + beforeAttempts
+                + " counters="
+                + before
+                + " callerFailure="
+                + (outcome == null ? null : outcome.failure)
+                + " callerInterruptFlag="
+                + (outcome == null ? null : outcome.interrupted));
+        if (outcome != null && outcome.failure != null) outcome.failure.printStackTrace(System.out);
+
+        lb.releaseRoutes();
+        assertTrue(
+            "Original routes did not finish", lb.originalRoutesDone.await(30, TimeUnit.SECONDS));
+        if (!interruptCaller) {
+          outcome = result.get(15, TimeUnit.SECONDS);
+          assertNull("Uninterrupted caller should succeed", outcome.failure);
+          assertFalse(outcome.interrupted);
+        }
+        assertTrue("Original route failures: " + lb.failures, lb.failures.isEmpty());
+        Map<String, Integer> after = splitCounters(collection, originalIds);
+        List<Attempt> afterAttempts = List.copyOf(traffic.attempts);
+        for (Attempt attempt : afterAttempts) {
+          assertTrue("HTTP attempt did not finish", attempt.completed.await(10, TimeUnit.SECONDS));
+        }
+        System.out.println(
+            "FAILOVER_INTERRUPT phase=after-release interrupted="
+                + interruptCaller
+                + " routes="
+                + lb.routes
+                + " endpoints="
+                + lb.routeEndpoints
+                + " http="
+                + afterAttempts
+                + " counters="
+                + after);
+        assertEquals(Map.of("shard1", 1, "shard2", 1), after);
+        assertEquals("No original shard may be replayed", 2, lb.routes.size());
+        assertEquals(
+            "No hidden HTTP attempt may replay an original route", 2, afterAttempts.size());
+
+        client.request(splitIncrements(followUpIds), SPLIT_COLLECTION);
+        Map<String, Integer> followUp = splitCounters(collection, followUpIds);
+        System.out.println(
+            "FAILOVER_INTERRUPT phase=follow-up routes="
+                + lb.routes
+                + " endpoints="
+                + lb.routeEndpoints
+                + " http="
+                + traffic.attempts
+                + " counters="
+                + followUp);
+        assertEquals(Map.of("shard1", 1, "shard2", 1), followUp);
+        assertEquals("Follow-up should submit one route per shard", 4, lb.routes.size());
+        assertEquals(
+            "Follow-up should send one HTTP request per shard", 4, traffic.attempts.size());
+        assertEquals(
+            "The original write must remain applied once",
+            after,
+            splitCounters(collection, originalIds));
+      } finally {
+        lb.releaseRoutes();
+        if (result != null && !result.isDone()) result.cancel(true);
+      }
+    } finally {
+      executor.shutdownNow();
+      assertTrue("Caller thread must terminate", executor.awaitTermination(15, TimeUnit.SECONDS));
+    }
+  }
+
+  private static Map<String, String> idsForSplitCollection(DocCollection collection) {
+    Map<String, String> ids = new HashMap<>();
+    for (int i = 0; i < 100 && ids.size() < 2; i++) {
+      String id = nextId();
+      String shard =
+          collection.getRouter().getTargetSlice(id, null, null, null, collection).getName();
+      ids.putIfAbsent(shard, id);
+    }
+    assertEquals("Expected IDs on both shards", 2, ids.size());
+    return ids;
+  }
+
+  private static UpdateRequest splitIncrements(Map<String, String> ids) {
+    UpdateRequest request = new UpdateRequest();
+    for (String id : ids.values()) {
+      request.add(increment(id).getDocuments().get(0));
+    }
+    return request;
+  }
+
+  private static Map<String, Integer> splitCounters(
+      DocCollection collection, Map<String, String> ids) throws Exception {
+    Map<String, Integer> values = new HashMap<>();
+    for (var entry : ids.entrySet()) {
+      Replica leader = collection.getLeader(entry.getKey());
+      try (HttpJettySolrClient reader = direct(leader)) {
+        values.put(entry.getKey(), counter(reader, leader, entry.getValue()));
+      }
+    }
+    return values;
+  }
+
+  private static final class CallerOutcome {
+    final Exception failure;
+    final boolean interrupted;
+
+    CallerOutcome(Exception failure, boolean interrupted) {
+      this.failure = failure;
+      this.interrupted = interrupted;
+    }
+  }
+
+  /** Holds a real response at the LB boundary and the other submitted route before its send. */
+  private static final class InterruptedRoutesLb extends LBSolrClient {
+    private final LBSolrClient delegate;
+    private final String appliedCore;
+    private final String pendingCore;
+    private final AtomicBoolean appliedGated = new AtomicBoolean();
+    private final AtomicBoolean pendingGated = new AtomicBoolean();
+    private final CountDownLatch release = new CountDownLatch(1);
+    final CountDownLatch appliedReplyHeld = new CountDownLatch(1);
+    final CountDownLatch pendingBeforeSend = new CountDownLatch(1);
+    final CountDownLatch originalRoutesDone = new CountDownLatch(2);
+    final Queue<String> routes = new ConcurrentLinkedQueue<>();
+    final Queue<String> routeEndpoints = new ConcurrentLinkedQueue<>();
+    final Queue<Throwable> failures = new ConcurrentLinkedQueue<>();
+
+    InterruptedRoutesLb(LBSolrClient delegate, String appliedCore, String pendingCore) {
+      super(List.of());
+      this.delegate = delegate;
+      this.appliedCore = appliedCore;
+      this.pendingCore = pendingCore;
+    }
+
+    @Override
+    public Rsp request(Req req) throws SolrServerException, IOException {
+      String core = req.getEndpoints().get(0).getCore();
+      routes.add(core);
+      routeEndpoints.add(req.getEndpoints().toString());
+      boolean holdApplied = appliedCore.equals(core) && appliedGated.compareAndSet(false, true);
+      boolean holdPending = pendingCore.equals(core) && pendingGated.compareAndSet(false, true);
+      try {
+        if (holdPending) {
+          pendingBeforeSend.countDown();
+          awaitRelease();
+        }
+        Rsp response = delegate.request(req);
+        if (holdApplied) {
+          appliedReplyHeld.countDown();
+          awaitRelease();
+        }
+        return response;
+      } catch (SolrServerException | IOException | RuntimeException e) {
+        if (holdApplied || holdPending) failures.add(e);
+        throw e;
+      } finally {
+        if (holdApplied || holdPending) originalRoutesDone.countDown();
+      }
+    }
+
+    private void awaitRelease() throws IOException {
+      try {
+        if (!release.await(60, TimeUnit.SECONDS)) throw new IOException("Route gate timed out");
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw new IOException("Route worker interrupted", e);
+      }
+    }
+
+    void releaseRoutes() {
+      release.countDown();
+    }
+
+    @Override
+    protected HttpSolrClient getClient(Endpoint endpoint) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void close() {
+      releaseRoutes();
+      try {
+        delegate.close();
+      } finally {
+        super.close();
+      }
     }
   }
 
