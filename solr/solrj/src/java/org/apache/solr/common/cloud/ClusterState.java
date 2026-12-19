@@ -321,6 +321,14 @@ public class ClusterState implements MapWriter {
       return false;
     }
 
+    /**
+     * Returns true if the provider knows this reference was removed or replaced. Uses only local
+     * state. A false result does not guarantee that the collection is current.
+     */
+    public boolean isKnownStale() {
+      return false;
+    }
+
     @Override
     public String toString() {
       if (coll != null) {

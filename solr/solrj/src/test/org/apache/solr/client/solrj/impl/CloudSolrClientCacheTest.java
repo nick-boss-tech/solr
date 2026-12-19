@@ -37,6 +37,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -510,6 +511,67 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
         RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 7)) {
       assertEquals(7, client.getStateRefreshParallelism());
+    }
+  }
+
+  public void testRemovedCollectionDoesNotSendToCachedRoutes() throws Exception {
+    String name = "gettingstarted";
+    var refs = new ConcurrentHashMap<String, ClusterState.CollectionRef>();
+    refs.put(
+        name,
+        new ClusterState.CollectionRef(loadCollection(name, 1)) {
+          @Override
+          public boolean isKnownStale() {
+            return refs.get(name) != this;
+          }
+        });
+    try (var provider = getStateProvider(Set.of(), refs);
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      client.request(splitUpdate(), name);
+      refs.remove(name);
+      var error = expectThrows(SolrException.class, () -> client.request(splitUpdate(), name));
+      assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, error.code());
+      assertEquals("Only the warm-up should be sent", 1, client.getStateVersionHistory().size());
+    }
+  }
+
+  public void testRecreationDuringRefreshWithSameVersion() throws Exception {
+    String name = "gettingstarted";
+    var old = loadCollection(name, 1);
+    var current = loadCollection(name, 1);
+    var replacement = new ClusterState.CollectionRef(current);
+    var refs = new ConcurrentHashMap<String, ClusterState.CollectionRef>();
+    var started = new CountDownLatch(1);
+    var finish = new CountDownLatch(1);
+    var reads = new AtomicInteger();
+    var original =
+        new TestCollectionRef(() -> old, reads, started, finish, 2) {
+          @Override
+          public boolean isKnownStale() {
+            return refs.get(name) != this;
+          }
+        };
+    refs.put(name, original);
+    try (var provider = getStateProvider(Set.of(), refs);
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      assertSame(old, client.getDocCollection(name, null));
+      assertSame(old, client.getDocCollection(name, null));
+      assertEquals("A cache hit must not load the reference", 1, reads.get());
+      var executor =
+          ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("refresh"));
+      try {
+        // Force a refresh, then replace the collection while the old read is in flight.
+        var pending = executor.submit(() -> client.getDocCollection(name, 2));
+        assertTrue("Refresh did not start", started.await(30, TimeUnit.SECONDS));
+        refs.put(name, replacement);
+        finish.countDown();
+        assertSame("Old state returned by refresh", current, pending.get(30, TimeUnit.SECONDS));
+        assertSame("Old state survived in the cache", current, client.getDocCollection(name, null));
+        assertEquals("Load the replacement only once", 1, replacement.getCount());
+      } finally {
+        finish.countDown();
+        ExecutorUtil.shutdownAndAwaitTermination(executor);
+      }
     }
   }
 
