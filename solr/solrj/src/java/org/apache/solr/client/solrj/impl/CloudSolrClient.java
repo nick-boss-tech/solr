@@ -41,6 +41,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -92,7 +93,10 @@ import org.slf4j.MDC;
  * <p>An update split across shards can partly succeed. This client may report a failure instead of
  * replaying the entire request when a route or a later commit or delete-by-query fails. For
  * example, a split update can fail on a 503 response before any shard is known to have succeeded.
- * Retrying the request in application code can repeat changes that already took effect.
+ * Retrying the request in application code can repeat changes that already took effect. A nested
+ * {@link RequestNotSentException} can refer to just one route. Even a failed route may have applied
+ * changes if its response was lost. After interruption, submitted routes can still finish. The
+ * exception alone may be insufficient to reconcile individual updates.
  */
 public abstract class CloudSolrClient extends SolrClient {
 
@@ -298,11 +302,17 @@ public abstract class CloudSolrClient extends SolrClient {
     }
     for (DocCollection collection : collections) {
       String name = collection.getName();
-      if (invalidate) {
-        collectionStateCache.remove(name);
-        triggerCollectionRefresh(name);
-      } else if (refresh) {
-        refreshIfOutsideBackoff(name, collectionStateCache.peek(name));
+      try {
+        if (invalidate) {
+          collectionStateCache.remove(name);
+          triggerCollectionRefresh(name);
+        } else if (refresh) {
+          refreshIfOutsideBackoff(name, collectionStateCache.peek(name));
+        }
+      } catch (RejectedExecutionException e) {
+        if (e != failure) {
+          failure.addSuppressed(e);
+        }
       }
     }
   }
@@ -786,7 +796,13 @@ public abstract class CloudSolrClient extends SolrClient {
         // responses
         resp.remove(resp.size() - 1);
         for (Map.Entry<?, ?> e : invalidStates.entrySet()) {
-          getDocCollection((String) e.getKey(), ((Number) e.getValue()).intValue());
+          String name = (String) e.getKey();
+          int version = ((Number) e.getValue()).intValue();
+          if (request.getRequestType() == SolrRequestType.UPDATE) {
+            refreshAfterUpdate(name, version);
+          } else {
+            getDocCollection(name, version);
+          }
         }
       }
     } catch (RoutedUpdateFailure blocked) {
@@ -980,6 +996,22 @@ public abstract class CloudSolrClient extends SolrClient {
     }
 
     return resp;
+  }
+
+  private void refreshAfterUpdate(String name, int version) {
+    // We already have the update response. A local refresh error (including a 503) must
+    // never reach the send retry handler or make the caller repeat an acknowledged write.
+    ExpiringCachedDocCollection before = collectionStateCache.peek(name);
+    try {
+      getDocCollection(name, version);
+    } catch (RuntimeException failure) {
+      if (before != null) {
+        collectionStateCache.remove(name, before);
+      }
+      if (log.isDebugEnabled()) {
+        log.debug("Could not refresh state for {} after an update response", name, failure);
+      }
+    }
   }
 
   protected NamedList<Object> sendRequest(SolrRequest<?> request, List<String> inputCollections)
@@ -1313,15 +1345,15 @@ public abstract class CloudSolrClient extends SolrClient {
     }
 
     ExpiringCachedDocCollection existing = collectionStateCache.peek(collection);
-    if (existing != null
-        && !existing.source.isKnownStale()
-        && existing.cached.getZNodeVersion() == fetchedCol.getZNodeVersion()) {
-      existing.setRetriedAt();
-      existing.maybeStale = false;
-      return existing.cached;
+    // A recreated collection can reuse the znode version. Keep the fetched routes even when
+    // the provider has no watcher to signal the replacement (for example, HTTP).
+    var refreshed = new ExpiringCachedDocCollection(fetchedCol, ref, existing);
+    if (existing == null) {
+      collectionStateCache.put(collection, refreshed);
+    } else {
+      // Do not undo a concurrent invalidation between the cache lookup and publication.
+      collectionStateCache.replace(collection, existing, refreshed);
     }
-
-    collectionStateCache.put(collection, new ExpiringCachedDocCollection(fetchedCol, ref));
     return fetchedCol;
   }
 
@@ -1884,14 +1916,27 @@ public abstract class CloudSolrClient extends SolrClient {
     final ClusterState.CollectionRef source;
     final long cachedAtNano;
     // This is the time at which the collection is retried and got the same old version
-    volatile long retriedAtNano = -1;
+    final long retriedAtNano;
     // flag that suggests that this is potentially to be rechecked
     volatile boolean maybeStale = false;
 
-    ExpiringCachedDocCollection(DocCollection cached, ClusterState.CollectionRef source) {
+    ExpiringCachedDocCollection(
+        DocCollection cached,
+        ClusterState.CollectionRef source,
+        ExpiringCachedDocCollection previous) {
       this.cached = cached;
       this.source = source;
-      this.cachedAtNano = System.nanoTime();
+      long now = System.nanoTime();
+      if (previous != null
+          && !previous.source.isKnownStale()
+          && previous.cached.getZNodeVersion() == cached.getZNodeVersion()) {
+        // An equal-version refresh must not extend the TTL or bypass retry backoff.
+        cachedAtNano = previous.cachedAtNano;
+        retriedAtNano = now;
+      } else {
+        cachedAtNano = now;
+        retriedAtNano = -1;
+      }
     }
 
     boolean isExpired(long timeToLiveMs) {
@@ -1908,10 +1953,6 @@ public abstract class CloudSolrClient extends SolrClient {
         }
       }
       return false;
-    }
-
-    void setRetriedAt() {
-      retriedAtNano = System.nanoTime();
     }
 
     /**
