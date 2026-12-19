@@ -1,0 +1,39 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-19T02:22:20Z",
+  "exclusions": [],
+  "evidence_branch": "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-cloud-pr-core-tests-linux-r6-20261219",
+  "evidence_commit": "0c7c09a1bb47068cccf2c15be05be1b2d40a3532",
+  "head": "93ae9643f4f062adf2bb50558c0016d252f44f38",
+  "id": "solrj-cloud-pr-core-tests-linux-r6-20261219",
+  "job": "solrj-cloud-pr-core-tests-linux-r6-20261219",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 93ae9643f4f062adf2bb50558c0016d252f44f38 && test -z \"$(git status --porcelain)\"",
+      "exit_code": 0,
+      "name": "head and clean checkout",
+      "notes": "Exact pinned head 93ae9643f4f062adf2bb50558c0016d252f44f38 and clean status verified in isolated worktree /workspace/gates/solrj-r6-core before testing."
+    },
+    {
+      "command": "./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest -Ptests.seed=AC04756118EE9E42 -Ptests.ssl=false -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 0,
+      "name": "focused Cloud core tests",
+      "notes": "BUILD SUCCESSFUL; 21 tests passed (16 CloudRoutedUpdateRetryTest, 5 ReplicaFailoverSafetyTest), 0 failures/errors/skips; seed AC04756118EE9E42, ssl=false, maxfailures=30, no build cache."
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "exit_code": 0,
+      "name": "git diff check",
+      "notes": "Clean after tests; no tracked modification."
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "name": "git status check",
+      "notes": "No untracked or modified files after tests."
+    }
+  ],
+  "notes": "Linux aarch64 vm2, JDK 21.0.12.1+1, serialized Gradle, fresh isolated checkout, no exclusions, no source edits or upstream writes. JUnit XML for both suites archived under xml/; no outputs/OUTPUT-*.txt were produced because this Solr test listener writes output logs only for failing suites. All passing test output and traces are in XML system-out and extracted under traces/ (75 ROUTE_* lines: 12 ROUTE_OBSERVATION, 45 ROUTE_ATTEMPT, 12 ROUTE_FOLLOW_UP, 4 ROUTE_STATE_READS, 2 ROUTE_THROWABLES; 21 FAILOVER_* lines). Fixture limits: mocks/doubles only; no extrapolation to HTTP/2 or shutdown behavior.",
+  "type": "receipt",
+  "verdict": "passed"
+}
