@@ -22,6 +22,9 @@ the exact head it examines and account for this newer evidence separately.
 The [r17 integration review and Linux handoff](solrj_cloud_recovery_r17_20261219.md)
 tracks the later fixes for post-response retries, refresh rejection,
 caller assertions and HTTP collection recreation.
+The [r18 wishlist and read review](solrj_cloud_read_review_r18_20261219.md)
+checks query availability after a successful write and links the paired
+Linux diagnostic. The diagnostic branches add no production changes.
 The [caller contract investigation](solrj_partial_failure_caller_contract_20261219.md)
 also traces which results reach callers and an in-repository outer retry path.
 The [existing update contract](solrj_existing_update_contract_20261219.md)
@@ -195,6 +198,7 @@ Use the newest evidence above and the live board to update their status.
 - [Existing SolrCloud update contract](solrj_existing_update_contract_20261219.md)
 - [r16 failure contract and scope review](solrj_cloud_failure_review_r16_20261219.md)
 - [r17 integration review and Linux handoff](solrj_cloud_recovery_r17_20261219.md)
+- [r18 wishlist and read review](solrj_cloud_read_review_r18_20261219.md)
 - [r6 PR body draft](solrj_retry_pr_body_final_candidate_20261219.md)
 
 ### Earlier research and drafts
