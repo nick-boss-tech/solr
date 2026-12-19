@@ -229,9 +229,11 @@ alone after partial success. It also does not establish that the current
 Before calling the candidate PR-ready, read the final-head Linux receipts and
 per-test artifacts, review the changed code and exception behavior with a
 human, and address the first-route 503 tradeoff and upstream review comments.
-The PR branch has no changelog fragment because this project's documentation
-instructions require Markdown while Solr's release-note input is YAML.
-Resolve the release-note requirement before submission.
+The PR branch has no changelog fragment. Solr [leaves the choice to
+contributors](https://github.com/apache/solr/blob/9bc9b0b167a336a5090169ea623ef63502762c6c/dev-docs/changelog.adoc#L124-L130) and
+[allows a follow-up](https://github.com/apache/solr/blob/9bc9b0b167a336a5090169ea623ef63502762c6c/dev-docs/changelog.adoc#L16-L26).
+The change affects callers who retry errors. See the [proposed release
+note](solrj_retry_wishlist_audit_20261219.md#final-verification).
 
 ## Related working documents
 

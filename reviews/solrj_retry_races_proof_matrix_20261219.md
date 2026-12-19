@@ -57,6 +57,6 @@ tracks the remaining cases.
 4. Pair successful known-unsent recovery with an applied-write/lost-response control. Measure direct server state, attempt counts, caller outcome and original causes before any manual retry.
 5. Force both relevant exception-primary orders, exercise prior ambiguous endpoints and interruption, and test a real state or leader change followed by an independent write.
 6. Run base, revised candidate and focused mutation with the same applicable test source. Archive commands, exact heads, seed, XML, traces, skips and receipts. Re-run affected SolrJ suites and repository checks on the revised head. Investigate the 15 reported full-check failures instead of assuming they are all unrelated.
-7. Explain and review the 404 and 503 availability costs, application reconciliation, compatibility, and the relationship to PR 4829. Finish the human review and resolve Solr's release-note requirement.
+7. Explain and review the 404 and 503 availability costs, application reconciliation, compatibility, and the relationship to PR 4829. Finish the human review and decide whether to include the [recommended release note](solrj_retry_wishlist_audit_20261219.md#final-verification).
 
 These checks earn a claim for the scenarios they exercise. They cannot prove that all races or all possible update effects are covered. A broader transport policy or an exactly-once guarantee requires a separate contract and evidence.

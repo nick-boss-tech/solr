@@ -1,6 +1,6 @@
 # Cloud split-update PR draft
 
-Draft for candidate [93ae9643f4f062adf2bb50558c0016d252f44f38](https://github.com/nick-boss-tech/solr/commit/93ae9643f4f062adf2bb50558c0016d252f44f38). A paired test exposed a stale-route availability regression. Revise or explicitly resolve that behavior before submission. Human review and the YAML release-note requirement also remain.
+Draft for candidate [93ae9643f4f062adf2bb50558c0016d252f44f38](https://github.com/nick-boss-tech/solr/commit/93ae9643f4f062adf2bb50558c0016d252f44f38). A paired test exposed a stale-route availability regression. Revise or explicitly resolve that behavior before submission. Human review remains open. I recommend a release note for the change in retry behavior. [Solr leaves that choice to contributors](https://github.com/apache/solr/blob/9bc9b0b167a336a5090169ea623ef63502762c6c/dev-docs/changelog.adoc#L124-L130).
 
 ---
 

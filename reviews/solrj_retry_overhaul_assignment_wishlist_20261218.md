@@ -1,8 +1,8 @@
 # SolrJ retry overhaul: assignment wishlist
 
-> **19 December update.** Start with packages [13 through 15](#13-avoid-old-routes-after-collection-recreation---priority-1)
-> for the regression and missing race coverage. The [current audit](solrj_retry_wishlist_audit_20261219.md)
-> tracks all 15 packages and the decision to proceed while crediting PR 4829.
+> **19 December update.** The [current audit](solrj_retry_wishlist_audit_20261219.md#what-to-finish-for-this-pr)
+> separates the Cloud PR from wider retry research. Start with the r8 and
+> r10 results and the [two remaining real-request tests](solrj_retry_wishlist_audit_20261219.md#the-next-two-development-tasks).
 
 **Working document, 18 December 2026.** This wishlist supports assignments for a major SolrJ retry change. It is not a set of jobs or an approved design. The [premise audit](solrj_premise_audit_20261218.md) explains what the investigation establishes and what remains uncertain.
 
@@ -44,7 +44,7 @@ The [maintainer review](solrj_retry_maintainer_review_20261218.md) compares a co
 - **Deliverable:** A decision record and behavior matrix for endpoint, route and whole-request retries. Include one concrete example for each option and its application-visible result.
 - **Acceptance:** Cover unknown outcomes, partial success, consumed bodies, earlier attempts, retries by the application, concurrent writes and 503 shutdown recovery. Recommend a direction while preserving genuine maintainer choices.
 - **Inputs:** [SOLR-18341](https://issues.apache.org/jira/browse/SOLR-18341), [PR 4829](https://github.com/apache/solr/pull/4829), the issue map and premise audit.
-- **Boundary:** Coordinate public overlap with PR 4829. The [existing discussion](https://github.com/apache/solr/pull/4829#issuecomment-5920255594) holds overlapping policy work until that PR lands. Local investigation and candidate preparation can continue.
+- **Boundary.** Credit [the preceding discussion](https://github.com/apache/solr/pull/4829#issuecomment-5920255594) and check for new overlap before submission. Proceed independently on Cloud batch replay. Keep broader transport policy separate.
 
 ### 2. Repair the Cloud regression and recovery controls - Priority 1
 
@@ -139,7 +139,8 @@ and recreates a collection under the same name.
   the [outage and replacement cases](solrj_retry_cache_review_20261219.md#the-fallback-decision).
   Let an entry expire normally, then separately replace its source before
   and during a failed refresh. Check the waiting writer's destination as
-  well as the cache. The pinned r8 comparison omits that combination.
+  well as the cache. The [r10 gate](https://github.com/nick-boss-tech/solr/blob/3f9b6de220df7ebb821338fd9ce2c9029fc8371b/records/gate/solrj-cloud-cache-fallback-linux-r10-20261219.json)
+  covers this interaction separately from r8.
 
 ### 14. Test ambiguous outcomes and outstanding writes - Priority 1
 
@@ -167,6 +168,9 @@ creating another job.
   or coalesced deletion notification. Check for stale sends, duplicate
   increments and successful routing of a separate later write. Record the
   client and server observations separately.
+- Change the collection again during the second refresh read. Check what
+  the waiting caller receives and what the cache returns next. See the
+  [read sequence](solrj_retry_wishlist_audit_20261219.md#the-next-two-development-tasks).
 - Hold a real response while interrupting the caller. Use a barrier and
   direct leader reads to determine which effects can finish after the error.
   Include an independent write and check for any hidden replay.
@@ -174,6 +178,8 @@ creating another job.
   establish whether another endpoint can be tried under that configuration.
   If it can, force the last connection to fail before sending. Record every
   attempt and ensure the last failure cannot clear earlier uncertainty.
+  The [load-balancer analysis](solrj_retry_wishlist_audit_20261219.md#when-an-endpoint-test-is-justified)
+  explains when to pursue that test.
 - Use the same tests on a control and candidate. Change one guard at a time
   for negative controls. A timeout, setup failure or skip leaves that claim
   open. Keep HTTP/2 shutdown and the first-route 503 decision visible under
