@@ -1,14 +1,14 @@
 # SolrJ retry overhaul: assignment wishlist
 
-> Historical wishlist. See the [current audit](solrj_retry_wishlist_audit_20261219.md)
-> for the status of every package. Its update also records the later decision
-> to proceed with the focused Cloud candidate while crediting PR 4829.
+> **19 December update.** Start with packages [13 through 15](#13-avoid-old-routes-after-collection-recreation---priority-1)
+> for the regression and missing race coverage. The [current audit](solrj_retry_wishlist_audit_20261219.md)
+> tracks all 15 packages and the decision to proceed while crediting PR 4829.
 
 **Working document, 18 December 2026.** This wishlist supports assignments for a major SolrJ retry change. It is not a set of jobs or an approved design. The [premise audit](solrj_premise_audit_20261218.md) explains what the investigation establishes and what remains uncertain.
 
 The goal is to let maintainers choose how SolrJ should recover from failures without hiding duplicate writes. There are two connected problems. A shutdown can leave the client unsure whether a request ran. A Cloud batch can partly succeed before another route fails. A solution to one does not automatically solve the other.
 
-## Evidence available now
+## Evidence as of 18 December
 
 The [recovery report](https://github.com/nick-boss-tech/solr/blob/aceb0f34bb4f978c45762c2d6d9611eb084f568e/records/report/solrj-batch-evidence-recovery-linux-r1-20261218.json) and [recovered archive](https://github.com/nick-boss-tech/solr/tree/3e92c9db4a8fcea522ad63f00290f03205c1725f/recovery-20261218) give these results. All ten files in its manifest match their SHA-256 checksums.
 
@@ -116,6 +116,60 @@ The [maintainer review](solrj_retry_maintainer_review_20261218.md) compares a co
 - **Deliverable:** Repair or replace the batch runner and document a minimal per-leg evidence procedure.
 - **Acceptance:** Use the full source SHA, verify checkout and command arguments, preserve stdout, stderr and fresh test artifacts before the next leg, and record exit status even on setup failure. A deliberately invalid head or command must fail visibly without being reported as a completed protocol test.
 - **Recovery:** The recent XML was reportedly overwritten. Do not invent results or keep searching indefinitely. The older transport-event recovery assignment remains separately stalled and its executor's state is unknown.
+
+### 13. Avoid old routes after collection recreation - Priority 1
+
+The [paired Linux run](https://github.com/nick-boss-tech/solr/blob/acf6a10799cfbb735b82eef4e9e0c7c40abb2bf2/records/receipt/solrj-taskmgmt-404-paired-linux-r7-20261219-receipt.json)
+failed five of nine setups on the proposed patch. Its parent passed all nine.
+The client can still hold old core addresses after a different client deletes
+and recreates a collection under the same name.
+
+- Keep one writer open. Move both shards to a different node and wait for
+  that writer to observe removal and replacement. In both dispatch modes,
+  require two sends to the new leaders, a successful call and one increment
+  per leader. Read each counter directly with distributed lookup disabled.
+- With deletion alone, require the next request to fail before dispatch.
+  Pause a refresh across replacement with the same state version. Check what
+  the waiting caller gets and what the next lookup returns. A normal cache
+  hit should not fetch the collection again.
+- Run unchanged `TestTaskManagement` with the original TLS settings. Keep
+  this workload separate from the cases that wait for watcher delivery.
+  Review the API cost and cache behavior for providers without that signal.
+
+### 14. Test ambiguous outcomes and outstanding writes - Priority 1
+
+- Apply both increments, then replace each response with a generic 404.
+  Require an error, two route attempts total and two counters of 1. Keep the
+  one-success, one-404 tests in both dispatch modes.
+- Swap which shard loses its response and which fails before sending.
+  Require each failure to be primary once, both causes to remain visible
+  and no replay. Changing callback timing alone did not establish this.
+- Interrupt the caller with two routes blocked. Verify its interrupt flag,
+  then let both operations finish and check for extra sends. Distinguish
+  simulated completion from an observed server write.
+
+The [paired Linux assignment](https://github.com/nick-boss-tech/solr/blob/8e8b4b303b18288c33cb7939b4dd7977a3699352/records/gate/solrj-cloud-recreation-paired-linux-r8-20261219.json)
+covers the first comparison for packages 13 and 14. Its [design and evidence requirements](solrj_stale_404_decision_20261219.md#the-r8-experiment)
+describe the two heads and the expected failures. Check the board before
+creating another job.
+
+### 15. Exercise the remaining windows with real requests - Priority 1
+
+- Force a change after route selection and before delivery. Include a missed
+  or coalesced deletion notification. Check for stale sends, duplicate
+  increments and successful routing of a separate later write. Record the
+  client and server observations separately.
+- Hold a real response while interrupting the caller. Use a barrier and
+  direct leader reads to determine which effects can finish after the error.
+  Include an independent write and check for any hidden replay.
+- Follow a real ambiguous endpoint attempt through the load balancer. First
+  establish whether another endpoint can be tried under that configuration.
+  If it can, force the last connection to fail before sending. Record every
+  attempt and ensure the last failure cannot clear earlier uncertainty.
+- Use the same tests on a control and candidate. Change one guard at a time
+  for negative controls. A timeout, setup failure or skip leaves that claim
+  open. Keep HTTP/2 shutdown and the first-route 503 decision visible under
+  packages 4 and 5.
 
 ## How to turn a package into an assignment
 

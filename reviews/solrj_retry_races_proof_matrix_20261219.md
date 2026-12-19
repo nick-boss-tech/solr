@@ -6,6 +6,24 @@ The current [candidate](https://github.com/nick-boss-tech/solr/commit/93ae9643f4
 
 The [field guide](solrj_retry_engineering_field_guide_20261219.md) explains the code. The [404 decision note](solrj_stale_404_decision_20261219.md) compares the current regression with the earlier duplicate-write result.
 
+## New coverage awaiting Linux evidence
+
+The [r8 experiment](solrj_stale_404_decision_20261219.md#the-r8-experiment)
+is separate from the r6 candidate assessed below. The
+[paired gate](https://github.com/nick-boss-tech/solr/blob/8e8b4b303b18288c33cb7939b4dd7977a3699352/records/gate/solrj-cloud-recreation-paired-linux-r8-20261219.json)
+keeps the tests identical and changes only how Cloud uses the new cache
+signal. No r8 result is claimed here.
+
+| Added coverage | Limit |
+| --- | --- |
+| Two cluster cases keep the writer open, move both shards and check the destination and the direct leader counters in sequential and parallel mode. | They wait for the writer to see the replacement. The original TLS workload provides a separate check without that wait. |
+| A simulated removal must stop dispatch. A second test pauses a read while the provider replaces a collection with one at the same version. | The controlled refresh covers one replacement. A second replacement or a missed event can still leave old state. |
+| Two real increments are each followed by an injected 404. | This checks the risk of treating matching statuses as proof of no work. It does not exercise a real intermediary. |
+| A mock swaps the shard assigned each failure and asserts both primary causes. The interruption test now releases both outstanding operations after the caller fails. | These tests do not establish network completion order, server effects or cancellation. |
+
+The [wishlist](solrj_retry_overhaul_assignment_wishlist_20261218.md#15-exercise-the-remaining-windows-with-real-requests---priority-1)
+tracks the remaining cases.
+
 ## What is established
 
 - A real increment to A followed by an injected failure on B made the [baseline](https://github.com/nick-boss-tech/solr/blob/4bc8129b7b7f4b801f9f025fcd5b3cf22e42f197/recovery-20261218/routing2.log#L3086-L3097) return success with A=2 and B=1. The fixture is controlled and does not measure production frequency.

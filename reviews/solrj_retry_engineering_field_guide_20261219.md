@@ -10,6 +10,11 @@ version for a future submission. The [wishlist audit](solrj_retry_wishlist_audit
 tracks completed work. The [race and proof matrix](solrj_retry_races_proof_matrix_20261219.md)
 tracks tested behavior and remaining gaps.
 
+The [r8 cache experiment](solrj_stale_404_decision_20261219.md#the-r8-experiment)
+is on a separate branch. It tests whether a writer can avoid old core
+addresses after observing a collection replacement. Linux proof is pending.
+The candidate and results below refer to r6.
+
 The candidate is fork commit
 [`93ae9643f4f062adf2bb50558c0016d252f44f38`](https://github.com/nick-boss-tech/solr/commit/93ae9643f4f062adf2bb50558c0016d252f44f38),
 based on Apache main commit

@@ -2,7 +2,8 @@
 
 **Working assessment · 19 December 2026 · AI-assisted**
 
-This checks the [12-package wishlist](solrj_retry_overhaul_assignment_wishlist_20261218.md).
+This checks the [wishlist](solrj_retry_overhaul_assignment_wishlist_20261218.md). Packages 1 through
+12 cover the original plan. Packages 13 through 15 follow the failed gate.
 The wishlist describes a possible retry overhaul. The current
 [PR candidate](https://github.com/nick-boss-tech/solr/commit/93ae9643f4f062adf2bb50558c0016d252f44f38)
 is a narrower Cloud batch-replay change. A package can be useful without being
@@ -17,6 +18,10 @@ mutation, human review, the 503 tradeoff and the release note remain.
 The [field guide](solrj_retry_engineering_field_guide_20261219.md) maps the
 behavior. The [decision playbook](solrj_retry_decision_playbook_20261219.md)
 covers other possible directions.
+
+The [r8 experiment](solrj_stale_404_decision_20261219.md#the-r8-experiment) has a
+separate branch. Its [Linux comparison](https://github.com/nick-boss-tech/solr/blob/8e8b4b303b18288c33cb7939b4dd7977a3699352/records/gate/solrj-cloud-recreation-paired-linux-r8-20261219.json)
+is pending. All passing counts below apply to earlier commits.
 
 ## Status of each wishlist package
 
@@ -34,6 +39,9 @@ covers other possible directions.
 | 10 | Route-only recovery | The [playbook](solrj_retry_decision_playbook_20261219.md) compares retrying only B with stopping the batch. | No route-only implementation has been built or proven. Develop it if maintainers select that availability objective. |
 | 11 | Durable deduplication | The playbook lists identity, retention, replication and failure cases for a separate design. | No server-side prototype or exactly-once guarantee exists. This is a research option, not a prerequisite for the scoped Cloud patch. |
 | 12 | Linux evidence collection | Current gates request full heads, clean checkouts, separate logs, XML, manifest and canonical receipts. UI staging includes fresh checksum verification. | The standalone runner-repair assignment remains open. Previous reports often lacked canonical receipts or per-case artifacts. One root run used extra Antora exclusions and failed the UI checksum. Direct commands are a workaround, not proof that the old runner is repaired. |
+| 13 | Collection recreation | The [prototype](https://github.com/nick-boss-tech/solr/commit/032badad9caf8446bcbbe0101ace0372bc626275) uses a local ZooKeeper observation to expire old routes. Tests cover two new leaders, removal alone and replacement during a refresh at the same version. | Check the control failures, revised sends and leader counters, and all nine original TLS cases. Review the new public method and cache costs. |
+| 14 | Ambiguous failures and interruption | New tests inject a 404 after each real write, swap the two primary causes in a mock, and let blocked calls finish after interruption. | Obtain the paired receipt. The last two tests observe simulated outcomes. Real interruption effects remain open. |
+| 15 | Changes after route selection | The [race matrix](solrj_retry_races_proof_matrix_20261219.md) identifies observable outcomes and existing controls. | Cover missed watcher events, a second change during refresh, changes after routing, late server effects and any reachable sequence of ambiguous then unsent endpoint attempts. |
 
 ## Newly recovered routing evidence
 
@@ -82,14 +90,15 @@ mutant.
 
 ## What should happen next
 
-1. Resolve the stale-route 404 regression exposed by the paired run. Read the
-   [receipt review](solrj_r6_gate_receipt_review_20261219.md) and the
-   [404 decision note](solrj_stale_404_decision_20261219.md). Do not restore
-   whole-batch retry on a generic 404; a partial-write case duplicated A.
+1. Review the paired r8 result against the [404 decision note](solrj_stale_404_decision_20261219.md#how-to-read-the-comparison).
+   Require fresh routes and both counters. If only the watcher-controlled
+   cases pass, investigate the interval between deletion and dispatch in
+   the TLS workload. Keep generic 404 replay blocked.
 2. The core and SolrJ focused tests and the non-test check have receipts and
    verified evidence. The full check failed; do not describe the PR as green.
-3. Run the queued mutation after the parent core gate. Require the intended
-   assertion and counters, plus the two passing controls.
+3. The queued mutation covers r6 only. Require the intended assertion and
+   counters, plus the two passing controls. Repeat the relevant negative
+   controls and repository checks on any proposed replacement head.
 4. Review the diff and exception behavior with a human. Resolve the first-route
    503 tradeoff and Solr's release-note requirement.
 5. Update the PR draft as evidence arrives. If maintainers request normal

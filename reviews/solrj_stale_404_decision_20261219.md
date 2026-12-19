@@ -42,6 +42,74 @@ The [client error parser](https://github.com/nick-boss-tech/solr/blob/93ae9643f4
 
 One possible design is a distinct server-to-client signal for a narrowly defined pre-handler rejection. It must not be called RequestNotSentException: bytes can already have been written. Before implementing it, establish its semantics across servlet filters, proxies, supported server versions and prior endpoint attempts. The current logs do not establish that such a signal already exists.
 
+## The r8 experiment
+
+**Implemented on a separate fork branch. Linux proof is pending.** The
+[prototype](https://github.com/nick-boss-tech/solr/commit/032badad9caf8446bcbbe0101ace0372bc626275)
+tries to avoid sending the batch to old cores. It leaves the r6 decision
+about replay after an HTTP error in place. A generic 404 still tells the
+client too little about earlier writes.
+
+The [test](https://github.com/nick-boss-tech/solr/blob/032badad9caf8446bcbbe0101ace0372bc626275/solr/core/src/test/org/apache/solr/search/TestTaskManagement.java#L80-L116)
+uses one client to manage the collection and another to write. The
+[test cluster](https://github.com/nick-boss-tech/solr/blob/032badad9caf8446bcbbe0101ace0372bc626275/solr/test-framework/src/java/org/apache/solr/cloud/MiniSolrCloudCluster.java#L652-L678)
+keeps the writer by collection name. Clearing the administrator's cache
+would leave that writer unchanged.
+
+The [ZooKeeper reader](https://github.com/nick-boss-tech/solr/blob/032badad9caf8446bcbbe0101ace0372bc626275/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/ZkStateReader.java#L671-L700)
+keeps a lazy reference for an unwatched collection while its name remains
+in the collection list. If the reader sees the name disappear, it drops
+the reference. A later collection of the same name gets a new reference.
+The old and new collections can have the same numeric state version.
+
+The [new method](https://github.com/nick-boss-tech/solr/blob/032badad9caf8446bcbbe0101ace0372bc626275/solr/solrj/src/java/org/apache/solr/common/cloud/ClusterState.java#L320-L330)
+lets the original reference report when the reader has already replaced
+or removed it. The [ZooKeeper implementation](https://github.com/nick-boss-tech/solr/blob/032badad9caf8446bcbbe0101ace0372bc626275/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/ZkStateReader.java#L787-L798)
+checks the reader's local map. Other references default to false. Cloud
+keeps the source reference with each cached collection. An observed change
+expires the entry. If a read finishes after its source was replaced, Cloud
+looks up the source again once. It avoids retaining the old object solely
+because its version matches.
+
+This adds a public method to `ClusterState.CollectionRef` and changes shared
+cache behavior for reads and writes. It keeps a reference alive with each
+entry and adds a local check on cache hits. A transition to actively watched
+state can also invalidate a lazy entry. Review those costs against the
+benefit. The alternative of calling the provider on each hit could issue an
+HTTP cluster-state request. Clearing the cache after a 404 is too late to
+prevent the original stale dispatch.
+
+The approach does not cover a missed deletion event, replacement after the
+last check, repeated changes during the second read, or providers that have
+no such signal. It cannot guarantee that a name still refers to the same
+collection when the server accepts a write. The watcher hypothesis remains
+unconfirmed for the five original failures.
+
+### How to read the comparison
+
+The [control](https://github.com/nick-boss-tech/solr/commit/9b39c9578e2dcda1866cd3180b3aa7c88b939a55)
+contains the observation method and tests. Its `CloudSolrClient.java` is
+identical to r6. Only that file differs in the
+[revision](https://github.com/nick-boss-tech/solr/compare/9b39c9578e2dcda1866cd3180b3aa7c88b939a55...032badad9caf8446bcbbe0101ace0372bc626275).
+Both use the same [cluster tests](https://github.com/nick-boss-tech/solr/blob/032badad9caf8446bcbbe0101ace0372bc626275/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java)
+and [cache tests](https://github.com/nick-boss-tech/solr/blob/032badad9caf8446bcbbe0101ace0372bc626275/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientCacheTest.java).
+The [Linux gate](https://github.com/nick-boss-tech/solr/blob/8e8b4b303b18288c33cb7939b4dd7977a3699352/records/gate/solrj-cloud-recreation-paired-linux-r8-20261219.json)
+specifies the commands. These are predictions pending a receipt.
+
+| Case | What distinguishes the two versions |
+| --- | --- |
+| Delete, recreate and move both shards | In the control, look for old targets, 404 and two zeros. The revision must reach each new leader once and leave both counters at 1 in both dispatch modes. A stale send followed by successful replay fails this test. |
+| Removal without recreation | The control may send with cached state. The revision must report a missing collection before sending again. |
+| Replacement during refresh with the same version | The control may return the old object. The revision must return and retain the replacement. |
+| Both writes apply, then both responses become 404 | Both versions must surface the error and leave both counters at 1. These are injected errors after real writes. |
+| Mixed failure order and interruption | Both versions must preserve both primary-cause orders and avoid a second batch. The interruption case uses a mock to allow both operations to finish after the caller exits. |
+| Original TLS workload | The revision must pass all nine methods. A passing control leaves the intermittent comparison inconclusive. If the controlled cases pass but the TLS failure persists, inspect watcher timing and route selection before widening retries. |
+
+Preserve separate XML, traces, failures and skips. Only credit a regression
+test for detecting the bug when the control fails for the intended reason.
+The [remaining race work](solrj_retry_overhaul_assignment_wishlist_20261218.md#15-exercise-the-remaining-windows-with-real-requests---priority-1)
+includes a change after route selection and real interruption effects.
+
 ## Required proof for a revised candidate
 
 1. Reproduce collection deletion and recreation with the same long-lived client. Compare the candidate with its exact base. Record both shard attempts, the caller result and direct server state.
@@ -50,4 +118,4 @@ One possible design is a distinct server-to-client signal for a narrowly defined
 4. If a new unprocessed signal is proposed, test its exact server origin, request body repeatability, an ambiguous lost response, custom or intermediary 404, and mixed-version behavior. A generic 404 or exception-text match is not enough.
 5. Pin the revised commit and rerun the focused suites and repository checks on Linux. A source change invalidates the existing final-head receipts for the new head.
 
-The paired failure, the duplicate-write observation and the design alternatives are maintainer-facing tradeoffs. No change to the production branch was made from this receipt. See the [gate receipt review](solrj_r6_gate_receipt_review_20261219.md) for the other full-check failures and evidence limits.
+The r6 PR branch is unchanged. See the [gate receipt review](solrj_r6_gate_receipt_review_20261219.md) for the other full-check failures and evidence limits.
