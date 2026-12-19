@@ -1,0 +1,28 @@
+{
+  "author_host": "windows-codex",
+  "base": "5ee9db8e31f36fa5ecb9ab9874d26f9a809c9ff3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 426c23d918257ee6d38c8d34fd44e0ff249ae7bf && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:forbiddenApisTest --no-build-cache",
+    "git diff --exit-code HEAD --",
+    "git status --short"
+  ],
+  "created_utc": "2026-12-19T00:02:58Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated checkout at the exact full source head, writable per-job scratch and available dependencies. Verify iebdev22, tools and mounts before resident execution. Keep off dbmaint11 and the shared maintenance tree. Serialize Gradle jobs.",
+  "id": "solrj-printf-forbidden-linux-r4-20261218",
+  "job": "solrj-printf-forbidden-linux-r4-20261218",
+  "origin": "solrj-forbidden-printf-dev-r4-20261218",
+  "phase": "Verify forbidden API fix",
+  "requirements": [
+    "Claim this exact job, check for duplicate or active work, and use a fresh clean checkout at the full pinned HEAD. Capture host, JDK, timestamps, working directory, complete command, clean preflight, separate stdout and stderr, and the actual exit for every leg. Heartbeat at each leg and at least every five minutes. Do not edit source, use Windows Gradle, add unapproved task exclusions or write upstream.",
+    "Publish a unique evidence branch on the fork with immutable artifact paths, per-command logs and a SHA-256 manifest excluding the manifest itself. Verify the evidence commit and hashes. Post the canonical receipt for this job with each actual command and exit, followed by a separate report, including on setup failure or an incomplete run. A report alone is not a receipt.",
+    "Run the exact focused forbidden API check. The previous root check reported four default-locale PrintStream.printf calls, three in CloudRoutedUpdateRetryTest and one in RecoveryRoutingObservationTest. Confirm the four violations are absent and preserve any new findings. A build setup failure is not proof the code is fixed.",
+    "This is a build/static check, not a behavioral retry test. The production candidate's final PR head still requires applicable Linux regression, mutation and full build checks."
+  ],
+  "source": {
+    "branch": "solrj-cloud-printf-fix-r4",
+    "head": "426c23d918257ee6d38c8d34fd44e0ff249ae7bf",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
