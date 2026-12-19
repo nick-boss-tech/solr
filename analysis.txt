@@ -1,0 +1,32 @@
+r13 three-head comparison summary
+===============================
+
+Original r6 full check: 9199 tests, 15 failures, 0 errors, 569 skipped.
+Seven entries outside TestTaskManagement:
+  TestTlogReplica:       14 tests, 3 failures (testRecovery, testKillLeader, testOnlyLeaderIndexes), 2 skipped, suite 179.147s, XML ts 2026-12-19T03:16:15.781Z
+  CoreAdminHandlerTest:   8 tests, 1 failure (testDeleteInstanceDirAfterCreateFailure), suite 12.544s, XML ts 2026-12-19T03:23:18.462Z
+  TestCoordinatorRole:    9 tests, 1 failure (testNRTRestart), suite 94.697s, XML ts 2026-12-19T04:13:03.803Z
+  StreamDecoratorTest:   39 recorded tests, 2 failure entries (testParallelDaemonCommitStream abandoned; classMethod suite timeout), suite 303.961s, XML ts 2026-12-19T04:15:22.746Z
+    The two streaming entries are one suite-timeout event.
+
+r13 legs:
+  leg7  r6     TestTlogReplica:      rc=1 tests=14 failures=3 errors=0 skipped=2 suite=195.671s methods=testRecovery(60.664), testKillLeader(54.512), testOnlyLeaderIndexes(30.997) ssl=false clientAuth=false
+  leg8  parent TestTlogReplica:      rc=1 tests=14 failures=3 errors=0 skipped=2 suite=198.974s methods=testRecovery(61.276), testKillLeader(54.791), testOnlyLeaderIndexes(32.712) ssl=false clientAuth=false
+  leg9  r8     TestTlogReplica:      rc=1 tests=14 failures=3 errors=0 skipped=2 suite=198.872s methods=testRecovery(60.877), testKillLeader(54.686), testOnlyLeaderIndexes(32.842) ssl=false clientAuth=false
+  leg10 r6     CoreAdminHandlerTest: rc=1 tests=8 failures=1 errors=0 skipped=0 suite=25.223s method=testDeleteInstanceDirAfterCreateFailure(2.628) ssl=false clientAuth=false
+  leg11 parent CoreAdminHandlerTest: rc=1 tests=8 failures=1 errors=0 skipped=0 suite=24.598s method=testDeleteInstanceDirAfterCreateFailure(1.779) ssl=false clientAuth=false
+  leg12 r8     CoreAdminHandlerTest: rc=1 tests=8 failures=1 errors=0 skipped=0 suite=24.127s method=testDeleteInstanceDirAfterCreateFailure(2.307) ssl=false clientAuth=false
+  leg13 r6     TestCoordinatorRole:  rc=1 tests=9 failures=1 errors=0 skipped=0 suite=102.708s method=testNRTRestart(51.276) ssl=false clientAuth=true
+  leg14 parent TestCoordinatorRole:  rc=1 tests=9 failures=1 errors=0 skipped=0 suite=103.755s method=testNRTRestart(51.571) ssl=false clientAuth=true
+  leg15 r8     TestCoordinatorRole:  rc=1 tests=9 failures=1 errors=0 skipped=0 suite=103.464s method=testNRTRestart(51.326) ssl=false clientAuth=true
+  leg16 r6     StreamDecoratorTest:  rc=1 tests=15 failures=2 errors=0 skipped=0 suite=304.494s methods=testParallelDaemonUpdateStream(283.776, abandoned), classMethod(0.0, suite timeout >= 300000 msec) ssl=false clientAuth=false
+  leg17 parent StreamDecoratorTest:  rc=0 tests=55 failures=0 errors=0 skipped=0 suite=82.830s ssl=false clientAuth=false
+  leg18 r8     StreamDecoratorTest:  rc=1 tests=55 failures=1 errors=0 skipped=0 suite=82.916s method=testParallelCommitStream(0.776, non ok status 404 at parallelDestinationCollection_shard1_replica_n1/update) ssl=false clientAuth=false
+
+Comparison:
+- TestTlogReplica: all three failure entries reproduced on r6, parent and r8 with identical method names, messages and signatures.
+- CoreAdminHandlerTest: the single cleanup assertion reproduced on all three heads at line 448.
+- TestCoordinatorRole: the single testNRTRestart pull-jetty timeout reproduced on all three heads.
+- StreamDecoratorTest: the original two entries were one 300s suite-timeout event; r6 exited 1 through the same suite-timeout mechanism but abandoned a different method and recorded 15 tests rather than 39; parent passed all 55; r8 failed one test with a 404 during parallelDestinationCollection update rather than a suite timeout.
+
+Preflight: legs 1-6 rc=0. Final git cleanliness: leg19 rc=0.
