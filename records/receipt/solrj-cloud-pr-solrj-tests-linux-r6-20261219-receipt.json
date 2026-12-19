@@ -1,0 +1,39 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-19T02:25:36Z",
+  "exclusions": [],
+  "evidence_branch": "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-cloud-pr-solrj-tests-linux-r6-20261219",
+  "evidence_commit": "de1a9c94205232c5b0a962d1a85c5a80e6abfe82",
+  "head": "93ae9643f4f062adf2bb50558c0016d252f44f38",
+  "id": "solrj-cloud-pr-solrj-tests-linux-r6-20261219",
+  "job": "solrj-cloud-pr-solrj-tests-linux-r6-20261219",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 93ae9643f4f062adf2bb50558c0016d252f44f38 && test -z \"$(git status --porcelain)\"",
+      "exit_code": 0,
+      "name": "head and clean checkout",
+      "notes": "Exact pinned head 93ae9643f4f062adf2bb50558c0016d252f44f38 and clean status verified in isolated worktree /workspace/gates/solrj-r6-solrj before testing."
+    },
+    {
+      "command": "./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientRetryTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest --tests org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest --tests org.apache.solr.client.solrj.impl.LBSolrClientTest --tests org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 0,
+      "name": "focused SolrJ suites",
+      "notes": "BUILD SUCCESSFUL; 55 tests passed across six suites, 0 failures/errors/skips; seed AC04756118EE9E42, maxfailures=30, no build cache."
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "exit_code": 0,
+      "name": "git diff check",
+      "notes": "Clean after tests; no tracked modification."
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "name": "git status check",
+      "notes": "No untracked or modified files after tests."
+    }
+  ],
+  "notes": "Linux aarch64 vm2, JDK 21.0.12.1+1, serialized Gradle, fresh isolated checkout, no exclusions, no source edits or upstream writes. Archived fresh JUnit XML for all six suites: CloudHttp2SolrClientRetryTest 1, CloudHttp2SolrClientTest 25, CloudSolrClientCacheTest 14, LBAsyncSolrClientTest 4, LBSolrClientRetryUnsentTest 3, LBSolrClientTest 8; total 55 passed, 0 failed/errors/skipped. No outputs/OUTPUT-*.txt were produced because this Solr test listener writes output logs only for failing suites; the tests emit no custom trace lines. CloudSolrClientCacheTest coverage: transient second route partial failure, all-parallel-unsent recovery, last-endpoint ambiguity, interruption non-replay, stale-cause ordering regardless of primary cause, and first-route 503 versus single-route control, all using mock LB doubles; no live shutdown coverage is claimed.",
+  "type": "receipt",
+  "verdict": "passed"
+}
