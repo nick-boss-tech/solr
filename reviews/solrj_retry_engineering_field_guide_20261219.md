@@ -2,6 +2,12 @@
 
 **Working notes · 19 December 2026 · AI-assisted**
 
+Start with the [maintainer brief](solrj_retry_maintainer_brief_20261219.md) for the two-shard example,
+the availability regression and the choices a reviewer can challenge.
+The [cache review](solrj_retry_cache_review_20261219.md) compares PRs 5098, 5519 and 4176.
+It records a source conflict with PR 5484 and the behavior to test if
+the two cache changes are combined.
+
 This guide tracks what the current Cloud retry candidate changes, why we chose
 it, and what remains uncertain. Use the [decision playbook](solrj_retry_decision_playbook_20261219.md)
 when a reviewer asks us to change its focus. The

@@ -135,6 +135,11 @@ and recreates a collection under the same name.
 - Run unchanged `TestTaskManagement` with the original TLS settings. Keep
   this workload separate from the cases that wait for watcher delivery.
   Review the API cost and cache behavior for providers without that signal.
+- If integrating [PR 5484](https://github.com/apache/solr/pull/5484), run
+  the [outage and replacement cases](solrj_retry_cache_review_20261219.md#the-fallback-decision).
+  Let an entry expire normally, then separately replace its source before
+  and during a failed refresh. Check the waiting writer's destination as
+  well as the cache. The pinned r8 comparison omits that combination.
 
 ### 14. Test ambiguous outcomes and outstanding writes - Priority 1
 
@@ -147,6 +152,9 @@ and recreates a collection under the same name.
 - Interrupt the caller with two routes blocked. Verify its interrupt flag,
   then let both operations finish and check for extra sends. Distinguish
   simulated completion from an observed server write.
+- Classify failures in [the existing cache count test](solrj_retry_cache_review_20261219.md#what-actually-changed-in-pr-5519)
+  separately. A timing-dependent read count cannot establish how often an
+  increment applied. Keep the destination and counter assertions exact.
 
 The [paired Linux assignment](https://github.com/nick-boss-tech/solr/blob/8e8b4b303b18288c33cb7939b4dd7977a3699352/records/gate/solrj-cloud-recreation-paired-linux-r8-20261219.json)
 covers the first comparison for packages 13 and 14. Its [design and evidence requirements](solrj_stale_404_decision_20261219.md#the-r8-experiment)
