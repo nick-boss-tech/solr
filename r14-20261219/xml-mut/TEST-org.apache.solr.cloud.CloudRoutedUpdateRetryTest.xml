@@ -1,0 +1,541 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.CloudRoutedUpdateRetryTest" tests="3" skipped="0" failures="1" errors="0" timestamp="2026-12-19T18:42:15.868Z" hostname="htch-runtime" time="11.996">
+  <properties/>
+  <testcase name="testParallelTransientFailureDoesNotReplayCompletedShard" classname="org.apache.solr.cloud.CloudRoutedUpdateRetryTest" time="0.936"/>
+  <testcase name="testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied" classname="org.apache.solr.cloud.CloudRoutedUpdateRetryTest" time="0.305"/>
+  <testcase name="testSequentialTransientFailureDoesNotReplayCompletedShard" classname="org.apache.solr.cloud.CloudRoutedUpdateRetryTest" time="0.274">
+    <failure message="java.lang.AssertionError: A completed shard must be incremented only once expected:&lt;1&gt; but was:&lt;2&gt;" type="java.lang.AssertionError">java.lang.AssertionError: A completed shard must be incremented only once expected:&lt;1&gt; but was:&lt;2&gt;
+	at __randomizedtesting.SeedInfo.seed([AC04756118EE9E42:31EBED66CC615B28]:0)
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.apache.solr.cloud.CloudRoutedUpdateRetryTest.assertCompletedShardIsNotRetried(CloudRoutedUpdateRetryTest.java:219)
+	at org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard(CloudRoutedUpdateRetryTest.java:75)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <system-out><![CDATA[ROUTE_ATTEMPT timeNs=908201786262 fault=UNSENT_ONCE id=1001 endpoints=[http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1] attempt=1 outcome=write
+ROUTE_ATTEMPT timeNs=908267733299 fault=UNSENT_ONCE id=1001 endpoints=[http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1] attempt=1 outcome=applied
+ROUTE_ATTEMPT timeNs=908268289114 fault=UNSENT_ONCE id=1000 endpoints=[http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3] attempt=1 outcome=UNSENT_ONCE
+ROUTE_OBSERVATION parallel=true failure=UNSENT_ONCE shards={shard2=1001, shard1=1000} appliedId=1001 failedId=1000 appliedCounter=1 failedCounter=0 appliedAttempts=1 failedAttempts=1 exception=org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException
+org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Simulated unsent attempt on the second route
+	at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:505)
+	at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:434)
+	at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1007)
+	at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:772)
+	at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:689)
+	at org.apache.solr.cloud.CloudRoutedUpdateRetryTest.assertCompletedShardIsNotRetried(CloudRoutedUpdateRetryTest.java:180)
+	at org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelTransientFailureDoesNotReplayCompletedShard(CloudRoutedUpdateRetryTest.java:80)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.SolrServerException: Simulated unsent attempt on the second route
+	at org.apache.solr.cloud.CloudRoutedUpdateRetryTest$FailOneRouteClient.unsent(CloudRoutedUpdateRetryTest.java:537)
+	at org.apache.solr.cloud.CloudRoutedUpdateRetryTest$FailOneRouteClient.request(CloudRoutedUpdateRetryTest.java:513)
+	at org.apache.solr.client.solrj.impl.CloudSolrClient.lambda$directUpdate$1(CloudSolrClient.java:407)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Request was not sent
+	... 8 more
+Caused by: java.io.IOException: test failure
+	... 8 more
+ROUTE_FOLLOW_UP id=1001 counter=1
+ROUTE_ATTEMPT timeNs=908671613535 fault=SINGLE_UNSENT id=1001 endpoints=[http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1] attempt=1 outcome=unsent
+ROUTE_ATTEMPT timeNs=908672245523 fault=SINGLE_UNSENT id=1001 endpoints=[http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1] attempt=1 outcome=write
+ROUTE_ATTEMPT timeNs=908684800404 fault=SINGLE_UNSENT id=1000 endpoints=[http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3] attempt=2 outcome=write
+ROUTE_ATTEMPT timeNs=908893107101 fault=UNSENT_ONCE id=1001 endpoints=[http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1] attempt=1 outcome=write
+ROUTE_ATTEMPT timeNs=908904054019 fault=UNSENT_ONCE id=1001 endpoints=[http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1] attempt=1 outcome=applied
+ROUTE_ATTEMPT timeNs=908904218536 fault=UNSENT_ONCE id=1000 endpoints=[http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3] attempt=1 outcome=UNSENT_ONCE
+ROUTE_ATTEMPT timeNs=908904620630 fault=UNSENT_ONCE id=1001 endpoints=[http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1] attempt=2 outcome=write
+ROUTE_ATTEMPT timeNs=908910194434 fault=UNSENT_ONCE id=1001 endpoints=[http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1] attempt=2 outcome=applied
+ROUTE_ATTEMPT timeNs=908910516137 fault=UNSENT_ONCE id=1000 endpoints=[http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3] attempt=2 outcome=retry-write
+ROUTE_ATTEMPT timeNs=908920533320 fault=UNSENT_ONCE id=1000 endpoints=[http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3] attempt=2 outcome=retry-applied
+ROUTE_OBSERVATION parallel=false failure=UNSENT_ONCE shards={shard2=1001, shard1=1000} appliedId=1001 failedId=1000 appliedCounter=2 failedCounter=1 appliedAttempts=2 failedAttempts=2 exception=none
+]]></system-out>
+  <system-err><![CDATA[Dec 19, 2026 1:42:16 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+2436 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/server/solr/configsets/_default/conf'
+2453 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/data-dir-1-001
+2471 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+2508 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+2575 WARN  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.u.r.ResourceFactory Leaked /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2576 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.SolrTestCaseJ4.SuppressSSL(bugUrl="None")
+2717 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2738 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 2 servers in /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/tempDir-001
+2744 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+2758 WARN  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.ZkTestServer ZkTestServer requires the 'stat' command, temporarily manipulating your whitelist
+2761 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+2762 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+2808 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+2860 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 40119
+3161 WARN  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3162 WARN  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3318 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3364 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3378 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3392 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3393 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3413 WARN  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3413 WARN  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3415 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3417 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3420 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3420 WARN  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3420 WARN  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+3421 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+3423 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3423 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3424 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+3426 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+3428 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3428 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+3437 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+3788 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3788 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+3790 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3790 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+3799 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3799 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+3809 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3809 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+3812 WARN  (jetty-launcher-8-thread-2) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@2048c5f1{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@7b024688{STOPPED}}. May not be supported in future releases.
+3812 WARN  (jetty-launcher-8-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@301d6303{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@3dd656b9{STOPPED}}. May not be supported in future releases.
+3829 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/
+3829 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/
+3840 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@2048c5f1{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@7b024688{STARTED}}
+3840 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@301d6303{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3dd656b9{STARTED}}
+3848 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=46671, zkHost=127.0.0.1:40119/solr}
+3848 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=44837, zkHost=127.0.0.1:40119/solr}
+3853 ERROR (jetty-launcher-8-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3853 ERROR (jetty-launcher-8-thread-2) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+3853 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3853 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+3857 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3858 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+3858 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+3858 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+3858 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr
+3858 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr
+3858 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T18:42:18.437787885Z
+3858 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-19T18:42:18.437845181Z
+4027 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+4027 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+4057 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4057 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4057 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4057 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4058 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4058 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4061 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4063 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4064 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4066 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4069 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4069 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4069 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4070 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4071 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4071 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4176 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/tempDir-001/node1/solr.xml
+4176 INFO  (jetty-launcher-8-thread-2) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/tempDir-001/node2/solr.xml
+4206 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+4206 INFO  (jetty-launcher-8-thread-2) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+4371 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+5226 INFO  (jetty-launcher-8-thread-2) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:40119/solr
+5227 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:40119/solr
+5258 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5258 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5258 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5258 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+5259 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5259 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+5262 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5263 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5265 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5265 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5268 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5269 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5269 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5270 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5270 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5270 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5388 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:46671_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+5388 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+5392 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:46671_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5392 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+5393 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5395 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+5395 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5395 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5401 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5401 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+5483 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+5483 WARN  (jetty-launcher-8-thread-2) [n:127.0.0.1:46671_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+5523 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+5523 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:46671_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+5565 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:44837_solr
+5570 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.a.s.c.Overseer Overseer (id=72057652932182024-127.0.0.1:44837_solr-n_0000000000) starting
+5570 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:46671_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:46671_solr
+5606 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+5606 INFO  (zkCallback-39-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+5690 WARN  (jetty-launcher-8-thread-2) [n:127.0.0.1:46671_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+5771 INFO  (OverseerStateUpdate-72057652932182024-127.0.0.1:44837_solr-n_0000000000) [n:127.0.0.1:44837_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:44837_solr
+5771 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.a.s.c.ZkController Publish node=127.0.0.1:44837_solr as DOWN
+5788 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:44837_solr
+5795 INFO  (zkCallback-39-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+5796 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+5800 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+6051 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:46671_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/tempDir-001/node2
+6051 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/tempDir-001/node1
+7038 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@301d6303{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3dd656b9{STARTED}}
+7038 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:46671_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@2048c5f1{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@7b024688{STARTED}}
+7053 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:46671_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@59daf756{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:46671}
+7053 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@1283cf22{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:44837}
+7054 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:46671_solr] o.e.j.s.Server Started oejs.Server@65ba32da{STARTING}[12.1.14,sto=0] @3262ms
+7054 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44837_solr] o.e.j.s.Server Started oejs.Server@36974134{STARTING}[12.1.14,sto=0] @3263ms
+7064 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=2
+7065 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:46671_solr
+7065 WARN  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7066 WARN  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7066 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7068 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7070 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7071 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7071 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7073 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+7075 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:40119/solr ready
+7075 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:44837_solr
+7998 INFO  (OverseerThreadFactory-49-thread-1) [ c:routed_retry t:null-2] o.a.s.c.a.c.CreateCollectionCmd Create collection routed_retry
+7999 INFO  (OverseerThreadFactory-49-thread-1) [ c:routed_retry t:null-2] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : true and collection prs : null, isPRS : true
+8105 INFO  (OverseerThreadFactory-49-thread-1) [ c:routed_retry t:null-2] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"routed_retry_shard2_replica_n1",
+  "node_name":"127.0.0.1:44837_solr",
+  "base_url":"http://127.0.0.1:44837/solr",
+  "collection":"routed_retry",
+  "shard":"shard2",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+8115 INFO  (OverseerThreadFactory-49-thread-1) [ c:routed_retry t:null-2] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"routed_retry_shard1_replica_n3",
+  "node_name":"127.0.0.1:46671_solr",
+  "base_url":"http://127.0.0.1:46671/solr",
+  "collection":"routed_retry",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+8218 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@79dec983"
+8218 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@452137e5"
+8738 WARN  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.D.s.TrieIntField Solr loaded a deprecated plugin/analysis class [solr.TrieIntField]. Please consult documentation how to replace it accordingly.
+8753 WARN  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.D.s.WordDelimiterFilterFactory Solr loaded a deprecated plugin/analysis class [solr.WordDelimiterFilterFactory]. Please consult documentation how to replace it accordingly.
+9793 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+9793 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.s.IndexSchema Loaded schema test/1.0 with uniqueid field id
+9868 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.CoreContainer Creating SolrCore 'routed_retry_shard2_replica_n1' using configuration from configset conf
+9868 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.CoreContainer Creating SolrCore 'routed_retry_shard1_replica_n3' using configuration from configset conf
+9916 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.SolrCore Opening new SolrCore at [/home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/tempDir-001/node2/routed_retry_shard1_replica_n3], dataDir=[/home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/tempDir-001/node2/routed_retry_shard1_replica_n3/data/]
+9916 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.SolrCore Opening new SolrCore at [/home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/tempDir-001/node1/routed_retry_shard2_replica_n1], dataDir=[/home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001/tempDir-001/node1/routed_retry_shard2_replica_n1/data/]
+9957 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=27, maxMergedSegmentMB=57.30211353302002, floorSegmentMB=2.10567569732666, forceMergeDeletesPctAllowed=22.07615472906937, segmentsPerTier=10.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5684760126423609, deletesPctAllowed=32.764583759293934, targetSearchConcurrency=11
+9957 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=27, maxMergedSegmentMB=57.30211353302002, floorSegmentMB=2.10567569732666, forceMergeDeletesPctAllowed=22.07615472906937, segmentsPerTier=10.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=0.5684760126423609, deletesPctAllowed=32.764583759293934, targetSearchConcurrency=11
+10690 WARN  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.RequestHandlers INVALID paramSet a in requestHandler {type = requestHandler,name = /dump,class = DumpRequestHandler,attributes = {initParams=a, name=/dump, class=DumpRequestHandler},args = {defaults={a=A, b=B}}}
+10690 WARN  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.RequestHandlers INVALID paramSet a in requestHandler {type = requestHandler,name = /dump,class = DumpRequestHandler,attributes = {initParams=a, name=/dump, class=DumpRequestHandler},args = {defaults={a=A, b=B}}}
+11310 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+11310 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+11313 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+11313 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+11313 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+11314 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+11337 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=32, maxMergedSegmentMB=109.79759502410889, floorSegmentMB=1.137923240661621, forceMergeDeletesPctAllowed=21.006123917846498, segmentsPerTier=28.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=48.21245031506995, targetSearchConcurrency=8
+11338 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.u.RandomMergePolicy RandomMergePolicy wrapping class org.apache.lucene.index.TieredMergePolicy: [TieredMergePolicy: maxMergeAtOnce=32, maxMergedSegmentMB=109.79759502410889, floorSegmentMB=1.137923240661621, forceMergeDeletesPctAllowed=21.006123917846498, segmentsPerTier=28.0, maxCFSSegmentSizeMB=8.796093022208E12, noCFSRatio=1.0, deletesPctAllowed=48.21245031506995, targetSearchConcurrency=8
+11406 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+11406 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+11427 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+11427 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+11460 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+11460 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+11472 INFO  (searcherExecutor-65-thread-1-processing-127.0.0.1:44837_solr routed_retry_shard2_replica_n1 null-2 routed_retry shard2 core_node2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+11472 INFO  (searcherExecutor-66-thread-1-processing-127.0.0.1:46671_solr routed_retry_shard1_replica_n3 null-2 routed_retry shard1 core_node4) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+11488 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.ZkShardTerms Successful update of terms at /collections/routed_retry/terms/shard1 to Terms{values={core_node4=0}, version=0} for registerTerm
+11488 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.ZkShardTerms Successful update of terms at /collections/routed_retry/terms/shard2 to Terms{values={core_node2=0}, version=0} for registerTerm
+11490 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/routed_retry/leaders/shard1
+11490 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/routed_retry/leaders/shard2
+11506 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+11506 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+11506 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+11506 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3/
+11506 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+11507 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1/
+11508 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+11508 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+11509 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.SyncStrategy http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3/ has no replicas
+11509 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.SyncStrategy http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1/ has no replicas
+11511 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/routed_retry/leaders/shard2/leader after winning as /collections/routed_retry/leader_elect/shard2/election/72057652932182024-core_node2-n_0000000000
+11511 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/routed_retry/leaders/shard1/leader after winning as /collections/routed_retry/leader_elect/shard1/election/72057652932182023-core_node4-n_0000000000
+11542 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3/ shard1
+11545 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-2] o.a.s.c.ZkController I am the leader, no recovery necessary
+11577 INFO  (qtp2076526477-55-null-2) [n:127.0.0.1:46671_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={property.config=solrconfig-tlog.xml&coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=routed_retry_shard1_replica_n3&action=CREATE&numShards=2&collection=routed_retry&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=3431
+11650 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/routed_retry/state.json zxid: -1] for collection [routed_retry] has occurred - updating... (live nodes size: [2])
+11651 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/routed_retry/state.json zxid: -1] for collection [routed_retry] has occurred - updating... (live nodes size: [2])
+11653 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1/ shard2
+11654 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-2] o.a.s.c.ZkController I am the leader, no recovery necessary
+11659 INFO  (qtp1540674901-62-null-2) [n:127.0.0.1:44837_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={property.config=solrconfig-tlog.xml&coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=routed_retry_shard2_replica_n1&action=CREATE&numShards=2&collection=routed_retry&shard=shard2&wt=javabin&replicaType=NRT} status=0 QTime=3526
+11667 INFO  (qtp1540674901-56-null-1) [n:127.0.0.1:44837_solr c:routed_retry t:null-1] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+11760 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/routed_retry/state.json zxid: -1] for collection [routed_retry] has occurred - updating... (live nodes size: [2])
+11760 INFO  (zkCallback-40-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/routed_retry/state.json zxid: -1] for collection [routed_retry] has occurred - updating... (live nodes size: [2])
+11762 INFO  (qtp1540674901-56-null-1) [n:127.0.0.1:44837_solr c:routed_retry t:null-1] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={property.config=solrconfig-tlog.xml&collection.configName=conf&name=routed_retry&nrtReplicas=1&action=CREATE&numShards=2&wt=javabin} status=0 QTime=3925
+11765 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: routed_retry
+11806 INFO  (TEST-CloudRoutedUpdateRetryTest.testParallelTransientFailureDoesNotReplayCompletedShard-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testParallelTransientFailureDoesNotReplayCompletedShard
+11813 WARN  (TEST-CloudRoutedUpdateRetryTest.testParallelTransientFailureDoesNotReplayCompletedShard-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'routed_retry', broadcasting to all shards.
+12015 INFO  (qtp2076526477-61-null-3) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-3] o.a.s.c.ZkShardTerms Successful update of terms at /collections/routed_retry/terms/shard1 to Terms{values={core_node4=1}, version=1} for ensureHighestTermsAreNotZero
+12018 INFO  (qtp1540674901-58-null-3) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-3] o.a.s.c.ZkShardTerms Successful update of terms at /collections/routed_retry/terms/shard2 to Terms{values={core_node2=1}, version=1} for ensureHighestTermsAreNotZero
+12018 INFO  (qtp1540674901-58-null-3) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-3] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&distrib.from=http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3/&wt=javabin}{deleteByQuery=*:* (-1885031100836741120)} 0 104
+12021 INFO  (qtp2076526477-61-null-3) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-3] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{deleteByQuery=*:* (-1885031100826255360)} 0 191
+12024 WARN  (TEST-CloudRoutedUpdateRetryTest.testParallelTransientFailureDoesNotReplayCompletedShard-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'routed_retry', broadcasting to all shards.
+12037 INFO  (qtp2076526477-55-null-4) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-4] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 1
+12039 INFO  (qtp1540674901-60-null-4) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-4] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 12
+12119 INFO  (qtp1540674901-62-null-5) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-5] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1001 (1885031100977250304)]} 0 73
+12127 INFO  (qtp2076526477-57-null-6) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-6] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1000 (1885031101054844928)]} 0 3
+12129 WARN  (TEST-CloudRoutedUpdateRetryTest.testParallelTransientFailureDoesNotReplayCompletedShard-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'routed_retry', broadcasting to all shards.
+12366 INFO  (searcherExecutor-66-thread-1-processing-127.0.0.1:46671_solr routed_retry_shard1_replica_n3 null-7 routed_retry shard1 core_node4) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-7] o.a.s.c.SolrCore Registered new searcher autowarm time: 12 ms
+12367 INFO  (searcherExecutor-65-thread-1-processing-127.0.0.1:44837_solr routed_retry_shard2_replica_n1 null-7 routed_retry shard2 core_node2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-7] o.a.s.c.SolrCore Registered new searcher autowarm time: 13 ms
+12368 INFO  (qtp1540674901-56-null-7) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-7] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 233
+12370 INFO  (qtp2076526477-59-null-7) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-7] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 238
+12380 WARN  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12380 WARN  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12381 INFO  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+12382 INFO  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+12385 INFO  (CloudSolrClient ThreadPool-77-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+12385 INFO  (CloudSolrClient ThreadPool-77-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12386 INFO  (CloudSolrClient ThreadPool-77-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12388 INFO  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+12390 INFO  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:40119/solr ready
+12455 INFO  (qtp1540674901-58-null-8) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-8] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1001 (1885031101398777856)]} 0 57
+12506 INFO  (qtp1540674901-62-null-9) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-9] o.a.s.c.S.Request path=/get params={distrib=false&_stateVer_=routed_retry:6&omitHeader=false&shards.purpose=1&NOW=1797705747044&isShard=true&ids=1001&wt=javabin&shards.qt=/get} status=0 QTime=3
+12510 INFO  (qtp1540674901-60-null-9) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-9] o.a.s.c.S.Request path=/get params={_stateVer_=routed_retry:6&ids=1001&wt=javabin} status=0 QTime=44
+12528 INFO  (qtp2076526477-55-null-10) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-10] o.a.s.c.S.Request path=/get params={distrib=false&_stateVer_=routed_retry:6&omitHeader=false&shards.purpose=1&NOW=1797705747097&isShard=true&ids=1000&wt=javabin&shards.qt=/get} status=0 QTime=1
+12531 INFO  (qtp2076526477-61-null-10) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-10] o.a.s.c.S.Request path=/get params={_stateVer_=routed_retry:6&ids=1000&wt=javabin} status=0 QTime=14
+12545 INFO  (qtp1540674901-52-null-11) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-11] o.a.s.c.S.Request path=/get params={distrib=false&_stateVer_=routed_retry:6&omitHeader=false&shards.purpose=1&NOW=1797705747120&isShard=true&ids=1001&wt=javabin&shards.qt=/get} status=0 QTime=1
+12574 INFO  (qtp1540674901-56-null-11) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-11] o.a.s.c.S.Request path=/get params={_stateVer_=routed_retry:6&ids=1001&wt=javabin} status=0 QTime=33
+12577 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+12702 INFO  (TEST-CloudRoutedUpdateRetryTest.testParallelTransientFailureDoesNotReplayCompletedShard-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testParallelTransientFailureDoesNotReplayCompletedShard
+12715 INFO  (TEST-CloudRoutedUpdateRetryTest.testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied
+12715 WARN  (TEST-CloudRoutedUpdateRetryTest.testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'routed_retry', broadcasting to all shards.
+12744 INFO  (qtp2076526477-57-null-12) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-12] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&distrib.from=http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1/&wt=javabin}{deleteByQuery=*:* (-1885031101681893376)} 0 22
+12746 INFO  (qtp1540674901-58-null-12) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-12] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{deleteByQuery=*:* (-1885031101678747648)} 0 28
+12747 WARN  (TEST-CloudRoutedUpdateRetryTest.testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'routed_retry', broadcasting to all shards.
+12756 INFO  (searcherExecutor-66-thread-1-processing-127.0.0.1:46671_solr routed_retry_shard1_replica_n3 null-13 routed_retry shard1 core_node4) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-13] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+12760 INFO  (searcherExecutor-65-thread-1-processing-127.0.0.1:44837_solr routed_retry_shard2_replica_n1 null-13 routed_retry shard2 core_node2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-13] o.a.s.c.SolrCore Registered new searcher autowarm time: 2 ms
+12765 INFO  (qtp1540674901-62-null-13) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-13] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 12
+12767 INFO  (qtp2076526477-59-null-13) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-13] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 17
+12779 INFO  (qtp1540674901-60-null-14) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-14] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1001 (1885031101737467904)]} 0 5
+12789 INFO  (qtp2076526477-51-null-15) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-15] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1000 (1885031101747953664)]} 0 4
+12791 WARN  (TEST-CloudRoutedUpdateRetryTest.testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'routed_retry', broadcasting to all shards.
+12808 INFO  (searcherExecutor-65-thread-1-processing-127.0.0.1:44837_solr routed_retry_shard2_replica_n1 null-16 routed_retry shard2 core_node2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-16] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+12813 INFO  (searcherExecutor-66-thread-1-processing-127.0.0.1:46671_solr routed_retry_shard1_replica_n3 null-16 routed_retry shard1 core_node4) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-16] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+12815 INFO  (qtp2076526477-53-null-16) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-16] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:44837/solr/routed_retry_shard2_replica_n1/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 15
+12817 INFO  (qtp1540674901-52-null-16) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-16] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 23
+12827 WARN  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12828 WARN  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12828 INFO  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+12856 INFO  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+12858 INFO  (CloudSolrClient ThreadPool-83-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+12859 INFO  (CloudSolrClient ThreadPool-83-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12859 INFO  (CloudSolrClient ThreadPool-83-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12860 INFO  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+12861 INFO  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:40119/solr ready
+12862 INFO  (TEST-CloudRoutedUpdateRetryTest.testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [routed_retry] failed due to (0) java.io.IOException: test failure, retry=0 maxRetries=5 commError=true errorCode=0 - retrying
+12874 INFO  (qtp1540674901-58-null-17) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-17] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1001 (1885031101838131200)]} 0 5
+12885 INFO  (qtp2076526477-57-null-18) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-18] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1000 (1885031101849665536)]} 0 5
+12894 INFO  (qtp1540674901-52-null-19) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-19] o.a.s.c.S.Request path=/get params={distrib=false&_stateVer_=routed_retry:6&omitHeader=false&shards.purpose=1&NOW=1797705747467&isShard=true&ids=1001&wt=javabin&shards.qt=/get} status=0 QTime=1
+12895 INFO  (qtp2076526477-59-null-19) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-19] o.a.s.c.S.Request path=/get params={_stateVer_=routed_retry:6&ids=1001&wt=javabin} status=0 QTime=7
+12902 INFO  (qtp2076526477-51-null-20) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-20] o.a.s.c.S.Request path=/get params={distrib=false&_stateVer_=routed_retry:6&omitHeader=false&shards.purpose=1&NOW=1797705747478&isShard=true&ids=1000&wt=javabin&shards.qt=/get} status=0 QTime=1
+12904 INFO  (qtp1540674901-56-null-20) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-20] o.a.s.c.S.Request path=/get params={_stateVer_=routed_retry:6&ids=1000&wt=javabin} status=0 QTime=5
+12905 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13011 INFO  (TEST-CloudRoutedUpdateRetryTest.testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testSequentialFirstRouteUnsentCanRetryBeforeAnyShardApplied
+13018 INFO  (TEST-CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testSequentialTransientFailureDoesNotReplayCompletedShard
+13019 WARN  (TEST-CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'routed_retry', broadcasting to all shards.
+13031 INFO  (qtp1540674901-58-null-21) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-21] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&distrib.from=http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3/&wt=javabin}{deleteByQuery=*:* (-1885031101998563328)} 0 8
+13032 INFO  (qtp2076526477-55-null-21) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-21] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{deleteByQuery=*:* (-1885031101996466176)} 0 11
+13033 WARN  (TEST-CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'routed_retry', broadcasting to all shards.
+13038 INFO  (searcherExecutor-66-thread-1-processing-127.0.0.1:46671_solr routed_retry_shard1_replica_n3 null-22 routed_retry shard1 core_node4) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-22] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13043 INFO  (searcherExecutor-65-thread-1-processing-127.0.0.1:44837_solr routed_retry_shard2_replica_n1 null-22 routed_retry shard2 core_node2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-22] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13044 INFO  (qtp1540674901-62-null-22) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-22] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 6
+13045 INFO  (qtp2076526477-61-null-22) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-22] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 10
+13052 INFO  (qtp1540674901-60-null-23) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-23] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1001 (1885031102025826304)]} 0 3
+13057 INFO  (qtp2076526477-57-null-24) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-24] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1000 (1885031102031069184)]} 0 2
+13058 WARN  (TEST-CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'routed_retry', broadcasting to all shards.
+13067 INFO  (searcherExecutor-66-thread-1-processing-127.0.0.1:46671_solr routed_retry_shard1_replica_n3 null-25 routed_retry shard1 core_node4) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-25] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13070 INFO  (searcherExecutor-65-thread-1-processing-127.0.0.1:44837_solr routed_retry_shard2_replica_n1 null-25 routed_retry shard2 core_node2) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-25] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+13070 INFO  (qtp1540674901-52-null-25) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-25] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=TOLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:46671/solr/routed_retry_shard1_replica_n3/&commit_end_point=leaders&wt=javabin&expungeDeletes=false}{commit=} 0 8
+13071 INFO  (qtp2076526477-59-null-25) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-25] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 11
+13077 WARN  (CloudSolrClient ThreadPool-89-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13077 WARN  (CloudSolrClient ThreadPool-89-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+13077 INFO  (CloudSolrClient ThreadPool-89-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+13078 INFO  (CloudSolrClient ThreadPool-89-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+13080 INFO  (CloudSolrClient ThreadPool-89-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+13081 INFO  (CloudSolrClient ThreadPool-89-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13081 INFO  (CloudSolrClient ThreadPool-89-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+13082 INFO  (CloudSolrClient ThreadPool-89-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+13083 INFO  (CloudSolrClient ThreadPool-89-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:40119/solr ready
+13093 INFO  (qtp1540674901-58-null-26) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-26] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1001 (1885031102068817920)]} 0 5
+13095 INFO  (TEST-CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard-seed#[AC04756118EE9E42]) [] o.a.s.c.s.i.CloudSolrClient Request to collection [routed_retry] failed due to (0) java.io.IOException: test failure, retry=0 maxRetries=5 commError=true errorCode=0 - retrying
+13099 INFO  (qtp1540674901-62-null-27) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-27] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1001 (1885031102076157952)]} 0 2
+13110 INFO  (qtp2076526477-55-null-28) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-28] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=routed_retry:6&wt=javabin}{add=[1000 (1885031102085595136)]} 0 4
+13116 INFO  (qtp1540674901-52-null-29) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-29] o.a.s.c.S.Request path=/get params={distrib=false&_stateVer_=routed_retry:6&omitHeader=false&shards.purpose=1&NOW=1797705747692&isShard=true&ids=1001&wt=javabin&shards.qt=/get} status=0 QTime=1
+13118 INFO  (qtp1540674901-60-null-29) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1 t:null-29] o.a.s.c.S.Request path=/get params={_stateVer_=routed_retry:6&ids=1001&wt=javabin} status=0 QTime=5
+13155 INFO  (qtp2076526477-57-null-30) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-30] o.a.s.c.S.Request path=/get params={distrib=false&_stateVer_=routed_retry:6&omitHeader=false&shards.purpose=1&NOW=1797705747700&isShard=true&ids=1000&wt=javabin&shards.qt=/get} status=0 QTime=32
+13157 INFO  (qtp2076526477-61-null-30) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3 t:null-30] o.a.s.c.S.Request path=/get params={_stateVer_=routed_retry:6&ids=1000&wt=javabin} status=0 QTime=36
+13159 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13264 INFO  (TEST-CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testSequentialTransientFailureDoesNotReplayCompletedShard
+NOTE: reproduce with: gradlew test --tests CloudRoutedUpdateRetryTest.testSequentialTransientFailureDoesNotReplayCompletedShard -Dtests.seed=AC04756118EE9E42 -Dtests.locale=sw-UG -Dtests.timezone=Asia/Pyongyang -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+13287 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13394 INFO  (jetty-closer-95-thread-2) [] o.e.j.s.Server Stopped oejs.Server@36974134{STOPPING}[12.1.14,sto=0]
+13394 INFO  (jetty-closer-95-thread-1) [] o.e.j.s.Server Stopped oejs.Server@65ba32da{STOPPING}[12.1.14,sto=0]
+13397 INFO  (jetty-closer-95-thread-2) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@1283cf22{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+13398 INFO  (jetty-closer-95-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@59daf756{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+13402 INFO  (jetty-closer-95-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=196483890
+13402 INFO  (jetty-closer-95-thread-2) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=207770846
+13403 INFO  (jetty-closer-95-thread-1) [n:127.0.0.1:46671_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:46671_solr
+13403 INFO  (jetty-closer-95-thread-2) [n:127.0.0.1:44837_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:44837_solr
+13408 INFO  (zkCallback-40-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+13408 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+13409 INFO  (jetty-closer-95-thread-1) [n:127.0.0.1:46671_solr] o.a.s.c.ZkController Publish this node as DOWN...
+13409 INFO  (jetty-closer-95-thread-1) [n:127.0.0.1:46671_solr] o.a.s.c.ZkController Publish node=127.0.0.1:46671_solr as DOWN
+13410 INFO  (jetty-closer-95-thread-2) [n:127.0.0.1:44837_solr] o.a.s.c.ZkController Publish this node as DOWN...
+13410 INFO  (jetty-closer-95-thread-2) [n:127.0.0.1:44837_solr] o.a.s.c.ZkController Publish node=127.0.0.1:44837_solr as DOWN
+13424 INFO  (coreCloseExecutor-100-thread-1-processing-127.0.0.1:46671_solr) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@3c6a43eb routed_retry_shard1_replica_n3
+13424 INFO  (coreCloseExecutor-101-thread-1-processing-127.0.0.1:44837_solr) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5cf65316 routed_retry_shard2_replica_n1
+13425 INFO  (coreCloseExecutor-101-thread-1-processing-127.0.0.1:44837_solr) [n:127.0.0.1:44837_solr c:routed_retry s:shard2 r:core_node2 x:routed_retry_shard2_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close() .
+13426 INFO  (coreCloseExecutor-100-thread-1-processing-127.0.0.1:46671_solr) [n:127.0.0.1:46671_solr c:routed_retry s:shard1 r:core_node4 x:routed_retry_shard1_replica_n3] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close() .
+13460 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13498 INFO  (closeThreadPool-103-thread-1-processing-127.0.0.1:44837_solr) [n:127.0.0.1:44837_solr] o.a.s.c.Overseer Overseer (id=72057652932182024-127.0.0.1:44837_solr-n_0000000000) closing
+13499 INFO  (OverseerStateUpdate-72057652932182024-127.0.0.1:44837_solr-n_0000000000) [n:127.0.0.1:44837_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:44837_solr
+13501 INFO  (closeThreadPool-103-thread-2-processing-127.0.0.1:44837_solr) [n:127.0.0.1:44837_solr] o.a.s.c.Overseer Overseer (id=72057652932182024-127.0.0.1:44837_solr-n_0000000000) closing
+13501 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13566 INFO  (jetty-closer-95-thread-1) [n:127.0.0.1:46671_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@2048c5f1{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@7b024688{STOPPED}}
+13605 INFO  (jetty-closer-95-thread-2) [n:127.0.0.1:44837_solr] o.a.s.c.Overseer Overseer (id=72057652932182024-127.0.0.1:44837_solr-n_0000000000) closing
+13607 INFO  (jetty-closer-95-thread-2) [n:127.0.0.1:44837_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@301d6303{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@3dd656b9{STOPPED}}
+13608 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+13608 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13715 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+13820 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	6	/solr/aliases.json
+	6	/solr/clusterprops.json
+	3	/solr/collections/routed_retry/terms/shard2
+	3	/solr/collections/routed_retry/terms/shard1
+	2	/solr/collections/routed_retry/collectionprops.json
+	2	/solr/packages.json
+	2	/solr/security.json
+	2	/solr/configs/conf
+
+Maximum concurrent data watches above limit:
+
+	26	/zookeeper/config
+	8	/solr/collections/routed_retry/state.json
+
+Maximum concurrent children watches above limit:
+
+	12	/solr/overseer/queue
+	12	/solr/live_nodes
+	9	/solr/collections
+	4	/solr/overseer/collection-queue-work
+	4	/solr/collections/routed_retry/state.json
+
+13833 INFO  (SUITE-CloudRoutedUpdateRetryTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 0 log messages
+NOTE: leaving temporary files on disk at: /home/hatch/workspace/solr-worktrees/gate-r14-mut/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.CloudRoutedUpdateRetryTest_AC04756118EE9E42-001
+NOTE: test params are: codec=Asserting(Lucene104): {}, docValues:{}, maxPointsInLeafNode=1641, maxMBSortInHeap=6.1985219400368585, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=sw-UG, timezone=Asia/Pyongyang
+NOTE: Linux 7.0.0-58-generic amd64/Eclipse Adoptium 21.0.12.1 (64-bit)/cpus=1,threads=2,free=239770184,total=337117184
+NOTE: All tests run in this JVM: [CloudRoutedUpdateRetryTest]
+]]></system-err>
+</testsuite>
