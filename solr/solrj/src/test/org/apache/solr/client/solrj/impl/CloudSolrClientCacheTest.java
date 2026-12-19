@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.SocketException;
+import java.nio.channels.ClosedChannelException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -190,11 +191,13 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     var lb = mock(LBSolrClient.class);
     var started = new CountDownLatch(2);
     var finish = new CountDownLatch(1);
+    var applied = new CountDownLatch(2);
     when(lb.request(any(LBSolrClient.Req.class)))
         .thenAnswer(
             call -> {
               started.countDown();
               assertTrue("Timed out waiting to release routes", finish.await(30, TimeUnit.SECONDS));
+              applied.countDown();
               return routeSuccess();
             });
     var sender = new AtomicReference<Thread>();
@@ -215,6 +218,9 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
         assertTrue("Both routes must be in flight", started.await(30, TimeUnit.SECONDS));
         sender.get().interrupt();
         assertTrue("Expected interrupt flag", result.get(10, TimeUnit.SECONDS));
+        assertEquals("Caller failed before either write finished", 2, applied.getCount());
+        finish.countDown();
+        assertTrue("Both writes can still finish", applied.await(30, TimeUnit.SECONDS));
       } finally {
         finish.countDown();
       }
@@ -222,6 +228,33 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
       ExecutorUtil.shutdownAndAwaitTermination(executor);
     }
     verify(lb, times(2)).request(any(LBSolrClient.Req.class));
+  }
+
+  public void testParallelLostResponseBlocksReplayWithEitherPrimaryCause() throws Exception {
+    // Assign the faults by shard. Changing callback timing alone need not change Future order.
+    Set<Throwable> primary = new HashSet<>();
+    var lost = new ClosedChannelException();
+    var unsent = new RequestNotSentException("unsent", new IOException());
+    for (String lostShard : List.of("shard1", "shard2")) {
+      var lb = mock(LBSolrClient.class);
+      when(lb.request(any(LBSolrClient.Req.class)))
+          .thenAnswer(
+              call -> {
+                LBSolrClient.Req route = call.getArgument(0);
+                throw route.getEndpoints().get(0).getCore().contains(lostShard) ? lost : unsent;
+              });
+      try (var client = routedClient(lb, true, true)) {
+        var error =
+            expectThrows(CloudSolrClient.RouteException.class, () -> client.request(splitUpdate()));
+        var failures = error.getThrowables();
+        assertEquals(2, failures.size());
+        assertEquals(Set.of(lost, unsent), Set.of(failures.getVal(0), failures.getVal(1)));
+        assertSame(failures.getVal(0), error.getCause());
+        primary.add(error.getCause());
+        verify(lb, times(2)).request(any(LBSolrClient.Req.class));
+      }
+    }
+    assertEquals(Set.of(lost, unsent), primary);
   }
 
   public void testParallelStaleRouteRefreshesRegardlessOfPrimaryCause() throws Exception {

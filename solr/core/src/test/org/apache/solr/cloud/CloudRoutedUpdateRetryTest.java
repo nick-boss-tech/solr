@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -41,6 +42,8 @@ import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
+import org.apache.solr.common.params.CommonParams;
+import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.util.TimeOut;
 import org.junit.BeforeClass;
@@ -140,7 +143,17 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
     CloudSolrClient ordinaryClient = cluster.getSolrClient();
     ordinaryClient.deleteByQuery(COLLECTION, "*:*");
     ordinaryClient.commit(COLLECTION);
-    DocCollection collection = getCollectionState(COLLECTION);
+    Map<String, String> idsByShard = idsForTwoShards(getCollectionState(COLLECTION));
+    for (String id : idsByShard.values()) {
+      SolrInputDocument initial = new SolrInputDocument("id", id);
+      initial.addField("counter_i", 0);
+      ordinaryClient.add(COLLECTION, initial);
+    }
+    ordinaryClient.commit(COLLECTION);
+    return idsByShard;
+  }
+
+  private static Map<String, String> idsForTwoShards(DocCollection collection) {
     Map<String, String> idsByShard = new HashMap<>();
     for (int i = 0; i < 100 && idsByShard.size() < 2; i++) {
       // The collection1 test schema copies id to numeric fields.
@@ -150,12 +163,6 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       idsByShard.putIfAbsent(shard, id);
     }
     assertEquals("Expected ids routed to two shards", 2, idsByShard.size());
-    for (String id : idsByShard.values()) {
-      SolrInputDocument initial = new SolrInputDocument("id", id);
-      initial.addField("counter_i", 0);
-      ordinaryClient.add(COLLECTION, initial);
-    }
-    ordinaryClient.commit(COLLECTION);
     return idsByShard;
   }
 
@@ -167,6 +174,128 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
       update.add(doc);
     }
     return update;
+  }
+
+  @Test
+  public void testParallelNotFoundOnEveryRouteAfterBothWritesApplied() throws Exception {
+    var ids = resetTwoShardCounters();
+    var lb = new AtomicReference<FailOneRouteClient>();
+    try (var client = newClient(lb, Failure.NOT_FOUND_AFTER_WRITE, true)) {
+      var error =
+          expectThrows(
+              CloudSolrClient.RouteException.class,
+              () -> client.request(incrementRequest(ids), COLLECTION));
+      assertEquals(2, error.getThrowables().size());
+      for (var failure : error.getThrowables()) {
+        assertEquals(404, ((SolrException) failure.getValue()).code());
+      }
+      assertEquals("Neither shard may be replayed", 2, lb.get().targets.size());
+      var collection = getCollectionState(COLLECTION);
+      for (var entry : ids.entrySet()) {
+        assertEquals(1, leaderCounter(collection, entry.getKey(), entry.getValue()));
+      }
+    }
+  }
+
+  private static int leaderCounter(DocCollection collection, String shard, String id)
+      throws Exception {
+    var leader = cluster.getSolrClient(collection.getLeader(shard));
+    var doc = leader.getById(id, new ModifiableSolrParams().set(CommonParams.DISTRIB, false));
+    assertNotNull(doc);
+    return counter(doc);
+  }
+
+  @Test
+  public void testSequentialUpdateAfterCollectionRecreation() throws Exception {
+    assertUpdateAfterRecreation(false);
+  }
+
+  @Test
+  public void testParallelUpdateAfterCollectionRecreation() throws Exception {
+    assertUpdateAfterRecreation(true);
+  }
+
+  private void assertUpdateAfterRecreation(boolean parallel) throws Exception {
+    String name = "recreated_" + parallel;
+    var lb = new AtomicReference<FailOneRouteClient>();
+    try (var writer = newClient(lb, Failure.NONE, parallel)) {
+      var provider = writer.getClusterStateProvider();
+      var oldCollection = createOnNode(name, 0);
+      var ids = idsForTwoShards(oldCollection);
+      var initial = new UpdateRequest();
+      for (String id : ids.values()) {
+        initial.add(new SolrInputDocument("id", id, "counter_i", "0"));
+      }
+      writer.request(initial, name);
+      var attempts = lb.get().targets;
+      assertEquals(2, attempts.size());
+      var oldTargets = List.copyOf(attempts);
+      var previous = provider.getClusterState().getCollectionRef(name);
+      assertNotNull(previous);
+      assertTrue(previous.isLazilyLoaded());
+      attempts.clear();
+
+      // A different client manages the collection. Wait for the writer's own watcher without
+      // touching its CloudSolrClient cache. Move both shards so even reused core names are stale.
+      CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
+      new TimeOut(30, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+          .waitFor(
+              "Writer saw deletion",
+              () -> provider.getClusterState().getCollectionRef(name) == null);
+      var current = createOnNode(name, 1);
+      new TimeOut(30, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+          .waitFor(
+              "Writer saw recreation",
+              () -> provider.getClusterState().getCollectionRef(name) != null);
+      assertNotSame(previous, provider.getClusterState().getCollectionRef(name));
+      for (var entry : ids.entrySet()) {
+        var leader = current.getLeader(entry.getKey());
+        var oldLeader = oldCollection.getLeader(entry.getKey());
+        assertNotEquals(oldLeader.getNodeName(), leader.getNodeName());
+        var doc = new SolrInputDocument("id", entry.getValue(), "counter_i", "0");
+        cluster.getSolrClient(leader).add(doc);
+      }
+
+      Exception failure = null;
+      try {
+        writer.request(incrementRequest(ids), name);
+      } catch (Exception e) {
+        failure = e;
+      }
+      Map<String, Integer> counters = new HashMap<>();
+      for (var entry : ids.entrySet()) {
+        counters.put(entry.getKey(), leaderCounter(current, entry.getKey(), entry.getValue()));
+      }
+      System.out.println(
+          "RECREATED_ROUTES parallel="
+              + parallel
+              + " old="
+              + oldTargets
+              + " attempts="
+              + attempts
+              + " counters="
+              + counters
+              + " failure="
+              + failure);
+      if (failure != null) {
+        throw failure;
+      }
+      assertEquals("One dispatch per new leader", 2, attempts.size());
+      for (String shard : ids.keySet()) {
+        var leader = current.getLeader(shard);
+        assertTrue(attempts.contains(leader.getBaseUrl() + "/" + leader.getCoreName()));
+        assertEquals(1, counters.get(shard).intValue());
+      }
+    }
+  }
+
+  private static DocCollection createOnNode(String name, int node) throws Exception {
+    CollectionAdminRequest.createCollection(name, "conf", 2, 1)
+        .setCreateNodeSet(cluster.getJettySolrRunner(node).getNodeName())
+        .withProperty("config", "solrconfig-tlog.xml")
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(name, 2, 2);
+    return getCollectionState(name);
   }
 
   private void assertCompletedShardIsNotRetried(boolean parallel, Failure failureType)
@@ -414,6 +543,8 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
   }
 
   private enum Failure {
+    NONE,
+    NOT_FOUND_AFTER_WRITE,
     UNSENT,
     UNSENT_ONCE,
     INVALID_STATE,
@@ -427,6 +558,7 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
   }
 
   private static class FailOneRouteClient extends LBSolrClient {
+    private final ConcurrentLinkedQueue<String> targets = new ConcurrentLinkedQueue<>();
     private final LBSolrClient delegate;
     private final Failure failureType;
     private final CountingStateProvider provider;
@@ -452,6 +584,15 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
         return delegate.request(route);
       }
       UpdateRequest update = (UpdateRequest) route.getRequest();
+      if (failureType == Failure.NONE || failureType == Failure.NOT_FOUND_AFTER_WRITE) {
+        targets.add(route.getEndpoints().get(0).getUrl());
+        Rsp response = delegate.request(route);
+        if (failureType == Failure.NOT_FOUND_AFTER_WRITE) {
+          // Model a handler or intermediary replacing a successful response with a generic 404.
+          throw new SolrException(SolrException.ErrorCode.NOT_FOUND, "after apply");
+        }
+        return response;
+      }
       boolean nonRoutableFailure =
           failureType == Failure.AFTER_ROUTED || failureType == Failure.AFTER_ROUTED_DBQ;
       if (nonRoutableFailure && update.getDocuments() == null) {
