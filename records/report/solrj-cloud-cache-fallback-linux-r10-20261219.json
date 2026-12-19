@@ -1,0 +1,39 @@
+{
+  "author_host": "vm2",
+  "base": "98c1408cc409c2959ee46382ecbff0ea50a2a449",
+  "created_utc": "2026-12-19T08:24:00Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-cloud-cache-fallback-linux-r10-20261219",
+    "https://github.com/nick-boss-tech/solr/commit/ffecb5841533e7af6cc771b75a54c79e59b8ccd4",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/NOTES.md",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/test-results-summary.txt",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/fallback-and-six-new-summary.txt",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/gate.json",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg6-control-cache/xml/TEST-org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.xml",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg6-control-cache/stdout.log",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg7-candidate-cache/xml/TEST-org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.xml",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg7-candidate-cache/stdout.log",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg8-candidate-provider-outage-http2/xml/TEST-org.apache.solr.client.solrj.impl.BaseHttpClusterStateProviderTest.xml",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg8-candidate-provider-outage-http2/xml/TEST-org.apache.solr.client.solrj.impl.CloudSolrClientZkOutageTest.xml",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg8-candidate-provider-outage-http2/xml/TEST-org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.xml",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg9-candidate-zkprovider/xml/TEST-org.apache.solr.client.solrj.impl.ZkClientClusterStateProviderTest.xml",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg10-candidate-core-routed/xml/TEST-org.apache.solr.cloud.CloudRoutedUpdateRetryTest.xml",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg10-candidate-core-routed/observations.txt",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg11-candidate-core-taskmgmt-tls/xml/TEST-org.apache.solr.search.TestTaskManagement.xml",
+    "https://github.com/nick-boss-tech/solr/blob/ffecb5841533e7af6cc771b75a54c79e59b8ccd4/leg12-candidate-spotless/stdout.log"
+  ],
+  "evidence_branch": "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-cloud-cache-fallback-linux-r10-20261219",
+  "evidence_commit": "ffecb5841533e7af6cc771b75a54c79e59b8ccd4",
+  "head": "61eb2f5c1317df8699095338432bba20f8d2ed62",
+  "id": "solrj-cloud-cache-fallback-linux-r10-20261219",
+  "integrated": [
+    "6885e7142f4d086bbae1fe12ba16a55024e5e72f",
+    "032badad9caf8446bcbbe0101ace0372bc626275"
+  ],
+  "job": "solrj-cloud-cache-fallback-linux-r10-20261219",
+  "limits": "Single paired diagnostic run on one Linux host; mock endpoints in CloudSolrClientCacheTest are distinct from real shard counters. One candidate pass does not eliminate races. Neither head is a PR candidate and neither was promoted. Root build, UI, Antora and unrelated suites excluded. No source edits, assertion widening, masked exits, silent retries, Windows build, upstream write or public message. Setup blob fetches before the gate are recorded in setup-checkouts.log; no gate command was retried.",
+  "notes": "Preflight all pass: fresh isolated clean checkouts, candidate parent 98c1408c and ancestors 6885e714/032badad, only CloudSolrClient.java differs, test sources unchanged. Control 98c1408c CloudSolrClientCacheTest 26 tests/3 failures/0 errors/0 skipped. Six new results control: testFailedRefreshAfterReplacementStopsWrite FAIL (Dispatched to replaced cores [gettingstarted_shard2_replica1, gettingstarted_shard1_replica1]); testFailedRefreshDuringReplacementStopsWrite FAIL (Dispatched to replaced cores [gettingstarted_shard1_replica1, gettingstarted_shard2_replica1]); testInvalidatedEntryCannotBeReturnedAfterFailedRefresh FAIL (Fallback returned a value to the waiter expected null); testUnchangedSourceCanServeAfterFailedRefresh PASS; testInterruptedRefreshDoesNotFallBack PASS; testSameStateRenewedByAnotherWaiterCanBeUsed PASS. Control FALLBACK_WRITE lines both preserved: duringRead=true attempted=[shard1_replica1, shard2_replica1] renewed=true error=null recovered=[shard1_new1, shard2_new1]; duringRead=false attempted=[shard2_replica1, shard1_replica1] renewed=true error=null recovered=[shard1_new1, shard2_new1]; old=[shard2_replica1, shard1_replica1] in both. Candidate 61eb2f5c all 26 tests pass. Six new results candidate all PASS. Candidate FALLBACK_WRITE lines: duringRead=true attempted=[] renewed=false error=org.apache.solr.common.SolrException: state unavailable recovered=[shard1_new1, shard2_new1]; duringRead=false attempted=[] renewed=false error=org.apache.solr.common.SolrException: state unavailable recovered=[shard1_new1, shard2_new1]. Passing assertions require zero dispatch during failure, no renewal, same original failure, and exactly one send to each new1 core on the next write after recovery. testCaching passed on both heads with unchanged assertion fetchCount >= 1 && <= 2; no replay inference from fetch counts. Candidate BaseHttpClusterStateProviderTest 4/4, CloudSolrClientZkOutageTest 1/1, CloudHttp2SolrClientTest 25/25, ZkClientClusterStateProviderTest 1/1, CloudRoutedUpdateRetryTest 19/19, forced-TLS TestTaskManagement 9/9 (0 status=404, 0 stale/retry lines), spotless pass; final checkouts clean. CloudRoutedUpdateRetryTest RECREATED_ROUTES both sequential and parallel show replacement endpoints, counters={shard2=1, shard1=1}, failure=null; generic 404 after both writes, partial/lost/after-apply/refusal/single-route cases pass; ROUTE_FOLLOW_UP counter=1.",
+  "summary": "Predicted interaction confirmed on control: fallback sent to replaced old replica1 cores and renewed stale state in both failed-refresh replacement cases, and returned an invalidated entry. Revision passed all 26 cache tests with zero dispatch during failure, no renewal, original state-unavailable error, and one send each new1 after recovery, plus provider/outage/HTTP2/core/TLS/formatting checks.",
+  "type": "report",
+  "verdict": "paired-diagnostic-complete"
+}
