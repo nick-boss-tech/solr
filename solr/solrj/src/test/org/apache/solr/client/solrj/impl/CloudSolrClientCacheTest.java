@@ -40,6 +40,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -575,6 +576,146 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     }
   }
 
+  public void testSecondRecreationDuringRefreshDoesNotPublishKnownStaleState() throws Exception {
+    String name = "gettingstarted";
+    var first = loadCollectionWithCoreTag(name, 1, "first");
+    var second = loadCollectionWithCoreTag(name, 1, "second");
+    var third = loadCollectionWithCoreTag(name, 1, "third");
+    assertEquals(first.getZNodeVersion(), second.getZNodeVersion());
+    assertEquals(second.getZNodeVersion(), third.getZNodeVersion());
+    assertNotEquals(
+        first.getSlice("shard1").getLeader().getCoreName(),
+        second.getSlice("shard1").getLeader().getCoreName());
+    assertNotEquals(
+        second.getSlice("shard1").getLeader().getCoreName(),
+        third.getSlice("shard1").getLeader().getCoreName());
+
+    var refs = new ConcurrentHashMap<String, ClusterState.CollectionRef>();
+    var selections = new ConcurrentLinkedQueue<String>();
+    var firstStarted = new CountDownLatch(1);
+    var firstFinish = new CountDownLatch(1);
+    var secondStarted = new CountDownLatch(1);
+    var secondFinish = new CountDownLatch(1);
+
+    // Simulate the provider having observed each replacement at a controlled boundary.
+    class ObservedRef extends ClusterState.CollectionRef {
+      final String label;
+      final DocCollection state;
+      final int blockOnRead;
+      final CountDownLatch started;
+      final CountDownLatch finish;
+      final AtomicInteger reads = new AtomicInteger();
+
+      ObservedRef(
+          String label,
+          DocCollection state,
+          int blockOnRead,
+          CountDownLatch started,
+          CountDownLatch finish) {
+        super(null);
+        this.label = label;
+        this.state = state;
+        this.blockOnRead = blockOnRead;
+        this.started = started;
+        this.finish = finish;
+      }
+
+      @Override
+      public DocCollection get() {
+        selections.add(label);
+        if (reads.incrementAndGet() == blockOnRead) {
+          started.countDown();
+          try {
+            assertTrue("Timed out waiting to release " + label, finish.await(30, TimeUnit.SECONDS));
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+          }
+        }
+        return state;
+      }
+
+      @Override
+      public boolean isLazilyLoaded() {
+        return true;
+      }
+
+      @Override
+      public boolean isKnownStale() {
+        return refs.get(name) != this;
+      }
+    }
+
+    var firstRef = new ObservedRef("A", first, 2, firstStarted, firstFinish);
+    var secondRef = new ObservedRef("B", second, 1, secondStarted, secondFinish);
+    var thirdRef = new ObservedRef("C", third, -1, null, null);
+    refs.put(name, firstRef);
+    try (var provider = getStateProvider(Set.of(), refs);
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      assertSame(first, client.getDocCollection(name, null));
+      assertSame(first, client.getDocCollection(name, null));
+      assertEquals("A cache hit must not load the reference", 1, firstRef.reads.get());
+      var executor =
+          ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("refresh-twice"));
+      try {
+        var pending = executor.submit(() -> client.getDocCollection(name, 2));
+        assertTrue("First refresh did not start", firstStarted.await(30, TimeUnit.SECONDS));
+        refs.put(name, secondRef);
+        assertTrue("The first reference must know it was replaced", firstRef.isKnownStale());
+        firstFinish.countDown();
+        assertTrue("Replacement reread did not start", secondStarted.await(30, TimeUnit.SECONDS));
+        refs.put(name, thirdRef);
+        assertTrue("The second reference must know it was replaced", secondRef.isKnownStale());
+        secondFinish.countDown();
+
+        DocCollection returned = null;
+        Throwable failure = null;
+        try {
+          returned = pending.get(30, TimeUnit.SECONDS);
+        } catch (ExecutionException e) {
+          failure = e.getCause();
+        }
+        var entryBeforeNextLookup = client.collectionStateCache.peek(name);
+        var cachedBeforeNextLookup =
+            entryBeforeNextLookup == null ? null : entryBeforeNextLookup.cached;
+        System.out.println(
+            "REPEATED_REFRESH selections="
+                + selections
+                + " returned="
+                + stateLabel(returned, first, second, third)
+                + " cached="
+                + stateLabel(cachedBeforeNextLookup, first, second, third)
+                + " failure="
+                + failure);
+        var observedSelections = new ArrayList<>(selections);
+        assertTrue("Unexpected reads: " + observedSelections, observedSelections.size() >= 3);
+        assertEquals(List.of("A", "A", "B"), observedSelections.subList(0, 3));
+        assertTrue(
+            "Unexpected extra reads: " + observedSelections,
+            observedSelections.size() == 3
+                || (observedSelections.size() == 4 && observedSelections.get(3).equals("C")));
+        if (failure == null) {
+          assertSame("Waiter received known obsolete state", third, returned);
+        } else {
+          assertTrue(
+              "Expected a bounded state error: " + failure, failure instanceof SolrException);
+          assertEquals(
+              SolrException.ErrorCode.SERVICE_UNAVAILABLE.code, ((SolrException) failure).code());
+        }
+        assertTrue(
+            "Known obsolete state was left in the cache",
+            cachedBeforeNextLookup == null || cachedBeforeNextLookup == third);
+        assertSame("A later lookup must recover", third, client.getDocCollection(name, null));
+        assertSame(third, client.getDocCollection(name, null));
+        assertEquals("Stable state should be read once", 1, thirdRef.reads.get());
+      } finally {
+        firstFinish.countDown();
+        secondFinish.countDown();
+        ExecutorUtil.shutdownAndAwaitTermination(executor);
+      }
+    }
+  }
+
   public void testConcurrentRefreshIsDeduplicated() throws Exception {
     String collName = "gettingstarted";
     AtomicReference<DocCollection> currentDoc = new AtomicReference<>(loadCollection(collName, 1));
@@ -669,13 +810,28 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
   }
 
   private DocCollection loadCollection(String collection, int version) throws Exception {
-    byte[] coll1StateBytes = COLL1_STATE.getBytes(UTF_8);
+    return loadCollectionWithCoreTag(collection, version, null);
+  }
+
+  private DocCollection loadCollectionWithCoreTag(String collection, int version, String tag)
+      throws Exception {
+    String stateJson =
+        tag == null ? COLL1_STATE : COLL1_STATE.replace("_replica", "_" + tag + "_replica");
+    byte[] coll1StateBytes = stateJson.getBytes(UTF_8);
     @SuppressWarnings("unchecked")
     Map<String, Object> stateMap =
         (Map<String, Object>) Utils.fromJSON(coll1StateBytes, 0, coll1StateBytes.length);
     ClusterState state =
         ClusterState.createFromCollectionMap(version, stateMap, Set.of(), Instant.now(), null);
     return state.getCollectionOrNull(collection);
+  }
+
+  private static String stateLabel(
+      DocCollection actual, DocCollection first, DocCollection second, DocCollection third) {
+    if (actual == first) return "A";
+    if (actual == second) return "B";
+    if (actual == third) return "C";
+    return actual == null ? "none" : "other";
   }
 
   private static class RecordingCloudSolrClient extends CloudSolrClient implements AutoCloseable {
