@@ -238,8 +238,7 @@ public class CloudReadRecoveryTest extends SolrCloudTestCase {
 
     long collectionRequests() {
       return status.stream()
-          .filter(
-              url -> url.contains("action=CLUSTERSTATUS") && url.contains("collection=" + NAME))
+          .filter(url -> url.contains("action=CLUSTERSTATUS") && url.contains("collection=" + NAME))
           .count();
     }
 
