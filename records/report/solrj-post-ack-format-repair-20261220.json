@@ -1,0 +1,18 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-20T17:50:03Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/blob/55ca7f1c59dd9af4a7fb5b07c63b7b86da75679f/reviews/solrj-postack-r1-review-20261220.md",
+    "https://github.com/nick-boss-tech/solr/commit/2d4c81784d95a5b73b08e91be9dd666af6115a7d",
+    "https://github.com/nick-boss-tech/solr/commit/83e0625f15dc99b298c6551cd6c12849b9a19115",
+    "https://github.com/nick-boss-tech/solr/blob/fdff9353f6bbfd6e9789d90af725541533cd245c/records/assignment/solrj-post-ack-refresh-linux-r2-20261220.json",
+    "https://github.com/nick-boss-tech/solr/blob/fdff9353f6bbfd6e9789d90af725541533cd245c/records/gate/solrj-post-ack-refresh-linux-r2-20261220.json"
+  ],
+  "id": "solrj-post-ack-format-repair-20261220",
+  "job": "solrj-post-ack-format-repair-20261220",
+  "limits": "R1 init failed, and the worker substituted a capture script and launcher, so head and clean status were not independently captured. R1 outcomes are diagnostic, not exact-head passing gate proof. The new source heads change only core test formatting and have not been built or tested on Windows. The injected outage and version hint do not establish natural outage behavior or final integrated PR readiness.",
+  "notes": "Candidate solrj-preserve-update-response 2d4c81784d95a5b73b08e91be9dd666af6115a7d; matched control solrj-preserve-update-response-control 83e0625f15dc99b298c6551cd6c12849b9a19115. The only difference between their trees is CloudSolrClient.java. R2 supersedes r1 for the repaired heads. Gate solrj-post-ack-refresh-linux-r2-20261220; records/gate/solrj-post-ack-refresh-linux-r2-20261220.json; claim records/claim/solrj-post-ack-refresh-linux-r2-20261220.json; expected receipt records/receipt/solrj-post-ack-refresh-linux-r2-20261220-receipt.json. At board snapshot fdff9353f6bbfd6e9789d90af725541533cd245c the r2 gate was open and unclaimed. Check live status before execution.",
+  "summary": "Reviewed the partial r1 result and all 26 archive checksums. Control unit tests showed the two expected failures and two positive controls passed; candidate four passed. Both control core tests recorded two increments, while both candidate tests recorded one increment and a 503 on the intervening injected-outage read, followed by recovery. Candidate full cache suite reported 12 passes. SolrJ formatting executed successfully; core formatting failed on one line wrap. Applied exactly that formatting change to both candidate and control and pushed both heads. Posted a focused round-two paired Linux gate.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
