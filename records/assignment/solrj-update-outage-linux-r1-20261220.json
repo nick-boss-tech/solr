@@ -1,0 +1,22 @@
+{
+  "author_host": "windows-codex",
+  "base": "69bfb60d46b40a140522a8ffb9992f6fddee9450",
+  "created_utc": "2026-12-20T21:19:34Z",
+  "id": "solrj-update-outage-linux-r1-20261220",
+  "implementation_assignment": "solrj-update-outage-fixture-20261220",
+  "notes": "Gate ID solrj-update-outage-linux-r1-20261220. Gate records/gate/solrj-update-outage-linux-r1-20261220.json. Claim records/claim/solrj-update-outage-linux-r1-20261220.json. Expected receipt records/receipt/solrj-update-outage-linux-r1-20261220-receipt.json. Fork nick-boss-tech/solr, branch solrj-outage-fallback-check, source 34a38b0e4fc06e48068db457496570c769c3cb0b. Read both records before claiming. First stock-provider comparison for PR 1. No supersession. Distinct from the injected 503 gate solrj-keep-update-result-linux-r2-20261220 and the older candidate's replacement and availability investigation solrj-retry-outage-availability-linux-20261220. No need for an existing Solr instance. Use the two-node isolated MiniSolrCloudCluster test https://github.com/nick-boss-tech/solr/blob/34a38b0e4fc06e48068db457496570c769c3cb0b/solr/core/src/test/org/apache/solr/cloud/CloudUpdateOutageTest.java. Premise review https://github.com/nick-boss-tech/solr/blob/47cc204538ccde8f098624cda9d91d35eb64eff3/reviews/solrj-update-response-cases-20261220.md. Compare fallback alone and fallback with the narrow change first, then the main pair. Real version hint, wire-level HTTP 503 or isolated client socket loss, and separate same-client request to a missing handler for a real 404. Timings and failure conditions are deliberately controlled. Preserve raw traces on passing and failing runs. No production edits, other jobs, upstream writes, Windows builds or use of a shared live service.",
+  "origin": "solrj-update-outage-fixture-20261220",
+  "phase": "Round 1. Stock HTTP and ZooKeeper state outages after an update response. Diagnostic only.",
+  "source": {
+    "branch": "solrj-outage-fallback-check",
+    "head": "34a38b0e4fc06e48068db457496570c769c3cb0b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Compare returned updates during HTTP state failures and a ZooKeeper disconnect on four matched builds",
+  "tags": [
+    "solrj",
+    "linux-gate",
+    "priority-p1"
+  ],
+  "type": "assignment"
+}
