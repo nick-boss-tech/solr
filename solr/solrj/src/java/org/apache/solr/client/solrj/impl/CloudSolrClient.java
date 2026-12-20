@@ -21,8 +21,6 @@ import static org.apache.solr.common.params.CommonParams.ID;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
-import java.net.SocketException;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -46,7 +44,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
-import org.apache.solr.client.solrj.RequestNotSentException;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrRequest.SolrRequestType;
@@ -87,6 +84,11 @@ import org.slf4j.MDC;
  * the correct shards. It uses {@link LBSolrClient} as well, thus offering fail-over abilities if a
  * core or node becomes unavailable. It's able to know where to route requests due to its knowledge
  * of the SolrCloud "cluster state".
+ *
+ * <p>An update split across shards can partly succeed. This client does not replay the whole update
+ * after a communication error, a 503, or stale-state rejection because another route may already
+ * have applied. The load-balancing client can still fail over individual requests when it considers
+ * that safe. An application retry after a failure can repeat updates that have already taken effect.
  *
  * <p>If refreshing collection state fails after an update response is received, the response is
  * returned without resending the update. A subsequent request may need to fetch collection state
@@ -206,16 +208,6 @@ public abstract class CloudSolrClient extends SolrClient {
     // snapshot, so we un-deprecate. Or we avoid it and maybe make the ClusterStateProvider as that
     // cache.  SOLR-17604 is related.
     return getClusterStateProvider().getClusterState();
-  }
-
-  /**
-   * Is this a communication error? We will retry if so. The whole cause chain is inspected, since a
-   * transport may report the underlying failure wrapped at any depth.
-   */
-  protected boolean wasCommError(Throwable t) {
-    return SolrException.hasCause(t, SocketException.class)
-        || SolrException.hasCause(t, UnknownHostException.class)
-        || SolrException.hasCause(t, RequestNotSentException.class);
   }
 
   @Override
@@ -739,7 +731,10 @@ public abstract class CloudSolrClient extends SolrClient {
               ? ((SolrException) rootCause).code()
               : SolrException.ErrorCode.UNKNOWN.code;
 
-      final boolean wasCommError = wasCommError(exc);
+      final boolean wasCommError = getHttpClient().wasCommError(exc);
+      // A transport's unsent indication can describe just one route of a split update;
+      // another route may already have applied. Endpoint failover is handled by the LB client.
+      final boolean mayReplay = request.getRequestType() != SolrRequestType.UPDATE;
 
       // 503 emitted on node shutdown and by shard-handler when no replicas available
       if (wasCommError || errorCode == 503) {
@@ -767,7 +762,8 @@ public abstract class CloudSolrClient extends SolrClient {
             }
           }
         }
-        if (retryCount < MAX_STALE_RETRIES) { // if it is a communication error , we must try again
+        // if it is a communication error , we must try again
+        if (mayReplay && retryCount < MAX_STALE_RETRIES) {
           // may be, we have a stale version of the collection state,
           // and we could not get any information from the server
           // it is probably not worth trying again and again because
@@ -809,9 +805,9 @@ public abstract class CloudSolrClient extends SolrClient {
           && (SolrException.ErrorCode.getErrorCode(errorCode)
                   == SolrException.ErrorCode.INVALID_STATE
               || errorCode == 404)) {
-        // cached state for one or more external collections was stale
-        // re-issue request using updated state
-        stateWasStale = true;
+        // Invalidate even for updates, but a stale rejection on one route does not prove that
+        // the other routes were unapplied.
+        stateWasStale = mayReplay;
 
         // just re-read state for all of them, which is a little heavy-handed but hopefully a rare
         // occurrence
@@ -830,11 +826,13 @@ public abstract class CloudSolrClient extends SolrClient {
         for (DocCollection ext : requestedCollections) {
           DocCollection latestStateFromZk = getDocCollection(ext.getName(), null);
           if (latestStateFromZk.getZNodeVersion() != ext.getZNodeVersion()) {
-            // looks like we couldn't reach the server because the state was stale == retry
-            stateWasStale = true;
             // we just pulled state from ZK, so update the cache so that the retry uses it
             collectionStateCache.put(
                 ext.getName(), new ExpiringCachedDocCollection(latestStateFromZk));
+            if (mayReplay) {
+              // looks like we couldn't reach the server because the state was stale == retry
+              stateWasStale = true;
+            }
           }
         }
       }
