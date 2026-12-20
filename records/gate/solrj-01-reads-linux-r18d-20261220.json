@@ -1,0 +1,37 @@
+{
+  "author_host": "windows-codex",
+  "base": "0afc1af2f9f6771cdd0c04c8e907b1b59558ed67",
+  "commands": [
+    "python3 \"$SOLRJ_CAPTURE\" init solrj-01-reads-linux-r18d-20261220 0afc1af2f9f6771cdd0c04c8e907b1b59558ed67 ff0b9d32d2d9d7681e6bc727aeed413f4dd2d143",
+    "python3 \"$SOLRJ_CAPTURE\" 01-control control \"$SOLRJ_GRADLE\" :solr:solrj:test --rerun --console=plain --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspPerf --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspAliasPerf --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspSearchByCollection --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspSearchThroughAlias --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testZkAliasRequestsResolveAndQuery -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 02-candidate candidate \"$SOLRJ_GRADLE\" :solr:solrj:test --rerun --console=plain --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspPerf --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspAliasPerf --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspSearchByCollection --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testHttpCspSearchThroughAlias --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testZkAliasRequestsResolveAndQuery -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 03-control control \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.CloudReadRecoveryTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 04-candidate candidate \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.CloudReadRecoveryTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 05-control control \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.CloudReadRecoveryTest -Ptests.ssl=false -Ptests.seed=5EEDC0DE11111111 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 06-candidate candidate \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.CloudReadRecoveryTest -Ptests.ssl=false -Ptests.seed=5EEDC0DE11111111 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 07-control control \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.AliasIntegrationTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 08-candidate candidate \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.AliasIntegrationTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 09-candidate candidate \"$SOLRJ_GRADLE\" :solr:core:spotlessJavaCheck --rerun --console=plain --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" seal"
+  ],
+  "created_utc": "2026-12-20T05:46:53Z",
+  "environment": "Authorized Linux worker with JDK 21 and isolated fresh full-history checkouts on local scratch. For resident runs use only verified iebdev22, checking mounts and tools. No dbmaint11, sybasesa, shared Solr tree or Windows Gradle. Python 3.9+.",
+  "id": "solrj-01-reads-linux-r18d-20261220",
+  "job": "solrj-01-reads-linux-r18d-20261220",
+  "origin": "solrj-cloud-reads-proof-linux-r18c-20261220",
+  "phase": "r18d diagnostic follow-up to solrj-cloud-reads-proof-linux-r18c-20261220",
+  "requirements": [
+    "Fork nick-boss-tech/solr. Candidate solrj-cloud-reads-candidate-cleanup ff0b9d32d2d9d7681e6bc727aeed413f4dd2d143. Control solrj-cloud-reads-control-r18 0afc1af2f9f6771cdd0c04c8e907b1b59558ed67.",
+    "Gate records/gate/solrj-01-reads-linux-r18d-20261220.json. Claim records/claim/solrj-01-reads-linux-r18d-20261220.json. Receipt records/receipt/solrj-01-reads-linux-r18d-20261220-receipt.json.",
+    "Use the setup and advisory reminder in records/assignment/solrj-01-reads-linux-r18d-20261220.json. Pinned capture file 47122940fbd2f46ad1fa7bf679832f347c59a61f:reviews/solrj_gate_capture_20261220.py (Git blob ae5da2726a0e88ed6fda3f6751da629fda9aa31f). Execute each command once in order. Only one gate per host. Stop on failed init, wrong head, missing tool or missing capture. Keep completed output.",
+    "Keep the exact launcher, command, real paths, times, exit, separate stdout and stderr, result.json, fresh per-leg XML and available OUTPUT files. Record skipped, missing, UP-TO-DATE, cached, failed or unrun tasks separately. Do not infer a pass from the exit alone. An alternate launcher only supplies diagnostic evidence.",
+    "Verify the immutable fork archive against SHA256SUMS. Post receipt with the exact command strings, exits and immutable evidence links for each leg, then a factual report. No retrospective receipts, production changes, other tests or public writes. Interpretation stays with the coordinator.",
+    "Complete the scope in the assignment reminder. Preserve failures, timeouts and missing observations as recorded. Archive path https://github.com/nick-boss-tech/solr/tree/evidence-solrj-01-reads-linux-r18d-20261220/solrj-01-reads-linux-r18d-20261220 with the full evidence commit substituted for the branch in the receipt."
+  ],
+  "source": {
+    "branch": "solrj-cloud-reads-candidate-cleanup",
+    "head": "ff0b9d32d2d9d7681e6bc727aeed413f4dd2d143",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
