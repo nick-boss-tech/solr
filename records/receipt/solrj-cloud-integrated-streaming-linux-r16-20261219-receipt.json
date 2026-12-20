@@ -1,0 +1,165 @@
+{
+  "author_host": "vm2",
+  "base": "c6a859c61620c031fc5329dc686138023ff5f27a",
+  "candidate_head": "63fad0ff02e7ba855fefc5c3d420f10aac2ebb64",
+  "created_utc": "2026-12-20T02:00:48Z",
+  "control_head": "c6a859c61620c031fc5329dc686138023ff5f27a",
+  "evidence_branch": "https://github.com/nick-boss-tech/solr/tree/evidence-solrj-cloud-integrated-streaming-linux-r16-20261219",
+  "evidence_commit": "08b742136b0f6a74675c5b1273470fb5c3710890",
+  "evidence_verification": {
+    "branch": "evidence-solrj-cloud-integrated-streaming-linux-r16-20261219",
+    "remote_commit": "08b742136b0f6a74675c5b1273470fb5c3710890",
+    "shallow_clone_verified": true,
+    "manifest_lines": 212,
+    "files_excluding_git": 212,
+    "sha256sum_check": "OK",
+    "tracked_files": 213,
+    "manifest_self_excluded": true
+  },
+  "exclusions": [
+    "root/full repository check",
+    "Antora",
+    "UI",
+    "Windows Gradle",
+    "documented replay-guard mutation",
+    "promotion",
+    "unrelated suites"
+  ],
+  "head": "63fad0ff02e7ba855fefc5c3d420f10aac2ebb64",
+  "id": "solrj-cloud-integrated-streaming-linux-r16-20261219",
+  "job": "solrj-cloud-integrated-streaming-linux-r16-20261219",
+  "legs": [
+    {
+      "command": "test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" rev-parse HEAD)\" = 63fad0ff02e7ba855fefc5c3d420f10aac2ebb64 && test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" rev-parse HEAD^)\" = cf93ad971cf7b4f646f852bf19c3d1905afdb6ca && test -z \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --porcelain)\"",
+      "exit_code": 0,
+      "name": "Candidate exact head, parent and clean status",
+      "notes": "Exit 0: candidate checkout HEAD 63fad0ff02e7, HEAD^ cf93ad971cf7 and clean status verified.",
+      "timing": "2026-12-19T23:03:55Z 2026-12-19T23:03:59Z rc=0"
+    },
+    {
+      "command": "test \"$(git -C \"$SOLRJ_CONTROL_CHECKOUT\" rev-parse HEAD)\" = c6a859c61620c031fc5329dc686138023ff5f27a && test -z \"$(git -C \"$SOLRJ_CONTROL_CHECKOUT\" status --porcelain)\"",
+      "exit_code": 0,
+      "name": "Control exact head and clean status",
+      "notes": "Exit 0: control checkout HEAD c6a859c61620 and clean status verified.",
+      "timing": "2026-12-19T23:04:35Z 2026-12-19T23:04:40Z rc=0"
+    },
+    {
+      "command": "git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --name-only cf93ad971cf7b4f646f852bf19c3d1905afdb6ca 63fad0ff02e7ba855fefc5c3d420f10aac2ebb64 && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff cf93ad971cf7b4f646f852bf19c3d1905afdb6ca 63fad0ff02e7ba855fefc5c3d420f10aac2ebb64 -- solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java",
+      "exit_code": 0,
+      "name": "Candidate delta from cf93 is two SolrInputDocument constructor repairs",
+      "notes": "Exit 0: cf93..candidate changes only solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java (+6/-2 at lines 594 and 866). Candidate file SHA-256 ab133adc7c14ed2618ba191a86cc77ce1021b32c544230c660776a57ec6ee3cc; cf93/control file SHA-256 5931cb5769b1eaa7810be84e62e10f3e4a0a4d399bf0263579ae5280faa9c70c.",
+      "timing": "2026-12-19T23:05:13Z 2026-12-19T23:05:15Z rc=0"
+    },
+    {
+      "command": "git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" diff --exit-code c6a859c61620c031fc5329dc686138023ff5f27a 63fad0ff02e7ba855fefc5c3d420f10aac2ebb64 -- solr/solrj/src/test",
+      "exit_code": 0,
+      "name": "Candidate vs control SolrJ test sources identical",
+      "notes": "Exit 0: empty diff for solr/solrj/src/test; production diff is only CloudSolrClient.java +10/-0 (second ref.isKnownStale() guard at lines 1298-1307) and test diff is only CloudRoutedUpdateRetryTest.java.",
+      "timing": "2026-12-19T23:05:48Z 2026-12-19T23:05:48Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_CONTROL_CHECKOUT\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 1,
+      "name": "Control CloudSolrClientCacheTest",
+      "notes": "Exit 1 (expected obsolete-state failure): fresh XML 18 tests, 1 failure, 0 errors, 0 skipped, suite 4.229s. testSecondRecreationDuringRefreshDoesNotPublishKnownStaleState FAIL 0.045s with AssertionError Waiter received known obsolete state (failNotSame at CloudSolrClientCacheTest.java:698), showing third-replica state. Seed AC04756118EE9E42, locale mdf-RU, timezone Africa/Brazzaville, asserts true, UTF-8; observed ssl=false/clientAuth=false. Fresh XML and OUTPUT captured.",
+      "timing": "2026-12-19T23:06:23Z 2026-12-19T23:11:47Z rc=1"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientRetryTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest --tests org.apache.solr.client.solrj.impl.LBSolrClientRetryUnsentTest --tests org.apache.solr.client.solrj.impl.LBSolrClientTest --tests org.apache.solr.client.solrj.impl.LBAsyncSolrClientTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 0,
+      "name": "Candidate six SolrJ suites",
+      "notes": "Exit 0: 59 tests, 0 failures, 0 errors, 0 skipped. CloudHttp2SolrClientRetryTest 1 (8.662s); CloudHttp2SolrClientTest 25 (53.396s); CloudSolrClientCacheTest 18 (2.089s); LBAsyncSolrClientTest 4 (0.045s); LBSolrClientRetryUnsentTest 3 (0.046s); LBSolrClientTest 8 (0.344s). Seed AC04756118EE9E42, maxfailures=30, --no-build-cache. Six fresh XML captured; Gradle wrote no per-suite OUTPUT for this passing run.",
+      "timing": "2026-12-19T23:13:04Z 2026-12-19T23:19:11Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 1,
+      "name": "Candidate CloudRoutedUpdateRetryTest + ReplicaFailoverSafetyTest",
+      "notes": "Exit 1 at :solr:core:compileTestJava, before any test execution: Error Prone warning [try] auto-closeable resource cleanup is never referenced in body of corresponding try statement at CloudRoutedUpdateRetryTest.java:346, promoted to error by -Werror. 0 test XML, 0 test cases executed, 0 OUTPUT; expected 25+7 counts unverified, skips/fixture behavior unassessable. Line 346 blame is control c6a859c61620, not the cf93..candidate constructor repairs.",
+      "timing": "2026-12-19T23:20:00Z 2026-12-19T23:22:09Z rc=1"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialRecreationAfterRoutesSelected --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelRecreationAfterRoutesSelected --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialRecreationWithMaskedInvalidation --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelRecreationWithMaskedInvalidation --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialLeaderMoveAfterRoutesSelected --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelLeaderMoveAfterRoutesSelected --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest.testInterruptedParallelWriteMayFinishWithoutReplay --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest.testParallelWriteWithHeldRoutesCompletesNormally -Ptests.ssl=false -Ptests.seed=5EEDC0DE11111111 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 1,
+      "name": "Candidate eight new core methods at second seed",
+      "notes": "Exit 1 at :solr:core:compileTestJava with the same warning-as-error at CloudRoutedUpdateRetryTest.java:346. 0 test XML, 0 test cases executed, 0 OUTPUT; expected 8 counts unverified, skips/fixture behavior unassessable. Command carried exact eight --tests methods, ssl=false, seed 5EEDC0DE11111111, maxfailures=30, --no-build-cache.",
+      "timing": "2026-12-19T23:23:15Z 2026-12-19T23:25:21Z rc=1"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:core:test --tests org.apache.solr.search.TestTaskManagement -Ptests.seed=9C9BD6666393E856 -Ptests.locale=kam -Ptests.timezone=America/Atka -Ptests.file.encoding=UTF-8 -Ptests.ssl=true -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 1,
+      "name": "Candidate forced-TLS TestTaskManagement",
+      "notes": "Exit 1 at :solr:core:compileTestJava with the same warning-as-error at CloudRoutedUpdateRetryTest.java:346. 0 test XML, 0 test cases executed, 0 OUTPUT; expected 9 counts unverified, skips/fixture behavior unassessable. Command carried seed 9C9BD6666393E856, locale kam, timezone America/Atka, UTF-8, ssl=true, maxfailures=30, --no-build-cache; -Werror prevented test launch.",
+      "timing": "2026-12-19T23:26:20Z 2026-12-19T23:28:24Z rc=1"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj-zookeeper:test --tests org.apache.solr.client.solrj.impl.ZkClientClusterStateProviderTest -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 0,
+      "name": "Candidate ZkClientClusterStateProviderTest",
+      "notes": "Exit 0: fresh XML 1 test (testKnownAliasDoesNotReadAliasCollectionState), 0 failures, 0 errors, 0 skipped, 1.552s; suite 2.555s. Seed AC04756118EE9E42, maxfailures=30, --no-build-cache. Fresh XML captured; no OUTPUT.",
+      "timing": "2026-12-19T23:30:11Z 2026-12-19T23:31:31Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj:spotlessJavaCheck :solr:core:spotlessJavaCheck --continue --no-build-cache",
+      "exit_code": 0,
+      "name": "Candidate scoped spotless checks",
+      "notes": "Exit 0: :solr:solrj:spotlessJavaCheck and :solr:core:spotlessJavaCheck passed (BUILD SUCCESSFUL, no tests). The xml directory contains a stale leg10 copy retained by the snapshot; xml-provenance.txt discloses it is not fresh leg11 output and it is excluded from counts/evidence. No OUTPUT.",
+      "timing": "2026-12-19T23:32:33Z 2026-12-19T23:33:50Z rc=0"
+    },
+    {
+      "command": "test \"$(git -C \"$SOLRJ_PARENT_CHECKOUT\" rev-parse HEAD)\" = 9bc9b0b167a336a5090169ea623ef63502762c6c && test -z \"$(git -C \"$SOLRJ_PARENT_CHECKOUT\" status --porcelain)\"",
+      "exit_code": 0,
+      "name": "Parent exact head and clean status",
+      "notes": "Exit 0: parent checkout HEAD 9bc9b0b167a3 and clean status verified.",
+      "timing": "2026-12-19T23:34:49Z 2026-12-19T23:34:54Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_PARENT_CHECKOUT\" && ./gradlew :solr:solrj-streaming:test --tests org.apache.solr.client.solrj.io.stream.StreamDecoratorTest -Ptests.seed=9C9BD6666393E856 -Ptests.locale=agq-Latn-CM -Ptests.timezone=SystemV/YST9 -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 0,
+      "name": "Parent StreamDecoratorTest",
+      "notes": "Exit 0: fresh XML 55 tests, 0 failures, 0 errors, 0 skipped, suite 86.115s. Same seed 9C9BD6666393E856, locale agq-Latn-CM, timezone SystemV/YST9, asserts true, UTF-8, maxfailures=30, --no-build-cache; observed ssl=false/clientAuth=false. Parent logs show two stale-route 404s during testParallelCommitStream (old shard1_replica_n3@39543 and shard2_replica_n1@40205) followed by legacy stale-state invalidation/CLUSTERSTATUS and retry success. Fresh XML only; Gradle wrote no OUTPUT; console logs are in XML system-err CDATA (8,219 lines).",
+      "timing": "2026-12-19T23:35:44Z 2026-12-19T23:41:56Z rc=0"
+    },
+    {
+      "command": "test \"$(git -C \"$SOLRJ_R8_CHECKOUT\" rev-parse HEAD)\" = 032badad9caf8446bcbbe0101ace0372bc626275 && test -z \"$(git -C \"$SOLRJ_R8_CHECKOUT\" status --porcelain)\"",
+      "exit_code": 0,
+      "name": "r8 exact head and clean status",
+      "notes": "Exit 0: r8 checkout HEAD 032badad9caf and clean status verified.",
+      "timing": "2026-12-19T23:42:57Z 2026-12-19T23:43:03Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_R8_CHECKOUT\" && ./gradlew :solr:solrj-streaming:test --tests org.apache.solr.client.solrj.io.stream.StreamDecoratorTest -Ptests.seed=9C9BD6666393E856 -Ptests.locale=agq-Latn-CM -Ptests.timezone=SystemV/YST9 -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 1,
+      "name": "r8 StreamDecoratorTest",
+      "notes": "Exit 1 (reproduced streaming 404): fresh XML 55 tests, 1 failure, 0 errors, 0 skipped, suite 89.361s. testParallelCommitStream FAIL 0.778s with IOException/non ok status 404 from old shard1_replica_n3@33715/update?_stateVer_=parallelDestinationCollection%3A7&wt=javabin. Trace: update created shard1_replica_n3@33715 and shard2_replica_n1@46639, 7 destination updates to old cores succeeded, collection deleted, commit recreated swapped replica names shard1_replica_n1@33715 and shard2_replica_n3@46639; exactly two destination update HTTP requests in failing commit window, both 404, no 2xx; ExceptionStream RouteException directUpdate(438)/getRouteException(509)/requestWithRetryOnStaleState; destination CLUSTERSTATUS only after failure. Update fetch-to-404 gap 54,205ms (<60s). Fresh XML and OUTPUT (8,348 lines) captured.",
+      "timing": "2026-12-19T23:43:42Z 2026-12-19T23:50:02Z rc=1"
+    },
+    {
+      "command": "test \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" rev-parse HEAD)\" = 63fad0ff02e7ba855fefc5c3d420f10aac2ebb64 && test -z \"$(git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --porcelain)\"",
+      "exit_code": 0,
+      "name": "Candidate head and clean status before streaming leg",
+      "notes": "Exit 0: candidate checkout HEAD 63fad0ff02e7 and clean status verified immediately before leg17.",
+      "timing": "2026-12-19T23:50:50Z 2026-12-19T23:50:54Z rc=0"
+    },
+    {
+      "command": "cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && ./gradlew :solr:solrj-streaming:test --tests org.apache.solr.client.solrj.io.stream.StreamDecoratorTest -Ptests.seed=9C9BD6666393E856 -Ptests.locale=agq-Latn-CM -Ptests.timezone=SystemV/YST9 -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.maxfailures=30 --no-build-cache",
+      "exit_code": 1,
+      "name": "Candidate StreamDecoratorTest",
+      "notes": "Exit 1 (reproduced streaming 404): fresh XML 55 tests, 1 failure, 0 errors, 0 skipped, suite 88.537s. testParallelCommitStream FAIL 0.781s with IOException/non ok status 404 from old shard2_replica_n1@36855/update?_stateVer_=parallelDestinationCollection%3A7&wt=javabin. Trace: update created shard2_replica_n1@36855 and shard1_replica_n3@37229, 7 destination updates to old cores succeeded, collection deleted, commit recreated swapped replica names shard2_replica_n3@36855 and shard1_replica_n1@37229; exactly two destination update HTTP requests in failing commit window, both 404, no 2xx; ExceptionStream RouteException directUpdate(438)/getRouteException(509); destination CLUSTERSTATUS only after failure. Update fetch-to-404 gap 52,105ms (<60s). Candidate logs contain zero occurrences of Collection state changed repeatedly, isKnownStale/knownStale, BaseHttpClusterStateProvider, InternalSolrClientCache, SolrClientCache, getCloudSolrClient, ExpiringCachedDocCollection or RoutedUpdateFailure, so the new guard did not fire. Fresh XML and OUTPUT (8,356 lines) captured.",
+      "timing": "2026-12-19T23:51:50Z 2026-12-19T23:55:10Z rc=1"
+    },
+    {
+      "command": "git -C \"$SOLRJ_CONTROL_CHECKOUT\" status --short && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" status --short && git -C \"$SOLRJ_PARENT_CHECKOUT\" status --short && git -C \"$SOLRJ_R8_CHECKOUT\" status --short",
+      "exit_code": 0,
+      "name": "Final git status on all four checkouts",
+      "notes": "Exit 0: all four checkouts clean with no tracked or untracked changes after all runs; final status archived in preflight/final-source-status.txt.",
+      "timing": "2026-12-19T23:56:35Z 2026-12-19T23:56:52Z rc=0"
+    }
+  ],
+  "notes": "Preflight verified full non-shallow isolated checkouts and realpath distinctness: control c6a859c61620c031fc5329dc686138023ff5f27a, candidate 63fad0ff02e7ba855fefc5c3d420f10aac2ebb64, parent 9bc9b0b167a336a5090169ea623ef63502762c6c, r8 032badad9caf8446bcbbe0101ace0372bc626275; all clean before and after. All 18 commands exactly matched gate.json, ran under host lock with heartbeat/claim renewals, and no leg was skipped; legs 7-9 were compile-blocked and executed 0 tests. Fresh XML/OUTPUT provenance, stdout/stderr, exit/timings, observations and snapshots are archived per leg. Leg11 XML is a disclosed stale leg10 snapshot and excluded; parent leg13 logs are in XML system-err. Streaming analysis: all four runs (including archived r13 r8) had identical 55-method order; testParallelUpdateStream was #15 and testParallelCommitStream #54. In each failing r8/candidate commit window exactly two destination shard update requests were made, both to deleted old replica addresses with _stateVer_:7 and both 404; no destination shard update returned 2xx. Parent had the same stale 404s but its old catch path invalidated state, fetched CLUSTERSTATUS and retried successfully. r8/candidate inherit RoutedUpdateFailure (branch commit 93ae9643f4f0), whose requestWithRetryOnStaleState catch refreshes then rethrows instead of retrying; candidate adds a second ref.isKnownStale() guard that did not fire. Update fetch-to-404 gaps were 50,871ms parent, 54,205ms r8, 52,105ms candidate and 49,059ms archived r13 r8, all under 60s. Cached-client/provider identity, cache hit, DocCollection/ref version and refresh timing remain inferential: logs lack provider class, cache key/hit/miss, collection-state cache-key details, getCloudSolrClient, refresh and route-selection instrumentation; client-side 404 logs alone do not prove provider/cache identity or zero applied shard updates, although server logs show only two 404 destination requests in the failing window and no 2xx. One run per head at one seed is not rate or causality proof. Recommended minimal follow-up: add targeted diagnostics around StreamHandler/SolrClientCache/InternalSolrClientCache and CloudSolrClient.loadDocCollection/refreshAfterRoutedFailure, add a deterministic focused test caching one HTTP-backed client across delete/recreate within TTL, and fix the line 346 warning before rerunning core legs 7-9. No source edits, mutation, promotion, public messages, upstream writes, Windows Gradle, UI, Antora or repository-wide check.",
+  "parent_head": "9bc9b0b167a336a5090169ea623ef63502762c6c",
+  "r8_head": "032badad9caf8446bcbbe0101ace0372bc626275",
+  "summary": "Gate ran all 18 assigned commands sequentially on vm2 in serialized clean isolated checkouts. Preflight 1-4, 12, 14, 16, 18 passed: candidate 63fad0ff02e7 is direct child of cf93ad971cf7 with only two SolrInputDocument constructor repairs in CloudRoutedUpdateRetryTest.java; SolrJ test sources match control; candidate/control differences are only the documented CloudSolrClient second stale-ref guard and the two test repairs. Control cache failed with the expected obsolete-state assertion (18 tests, 1 failure); candidate six SolrJ suites passed 59/59; Zk provider passed 1/1; scoped spotless passed. Candidate core legs 7-9 failed to compile at CloudRoutedUpdateRetryTest.java:346 due to an Error Prone try-resource warning promoted by -Werror, so 0 core tests executed and the expected 25+7, 8 and 9 counts are unverified. Streaming comparison: parent passed 55/55 despite stale 404s recovered by legacy retry; r8 and candidate each failed testParallelCommitStream (55 tests, 1 failure) with the same two stale-route 404s. Verdict: gate incomplete due to candidate core compile failure; production retry behavior unchanged.",
+  "type": "receipt",
+  "verdict": "gate-incomplete-candidate-core-compile-failure"
+}
