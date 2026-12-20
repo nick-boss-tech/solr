@@ -1,0 +1,18 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-20T17:34:06Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/46e24cf2a8e08272a139184c4f8080d0dd8c54fc",
+    "https://github.com/nick-boss-tech/solr/commit/4c1453f43d222f922cf685b7dfee6d16207cc431",
+    "https://github.com/nick-boss-tech/solr/blob/ad58bd1ad33ea6526949a40c7478e4fcaa0a32ba/records/assignment/solrj-post-ack-refresh-linux-r1-20261220.json",
+    "https://github.com/nick-boss-tech/solr/blob/ad58bd1ad33ea6526949a40c7478e4fcaa0a32ba/records/gate/solrj-post-ack-refresh-linux-r1-20261220.json",
+    "https://github.com/nick-boss-tech/solr/blob/fc7fe3da7efeba3d699e7755731993d6870b7a51/reviews/solrj-eight-gates-evidence-review-20261220.md"
+  ],
+  "id": "solrj-retry-postgate-candidate-triage-20261220",
+  "job": "solrj-retry-postgate-candidate-triage-20261220",
+  "limits": "No Windows Gradle, compilation or test execution. Existing eight runs concern diagnostic heads and do not prove this new head. Unit and control expectations require the new Linux gate; the core fixture injects the version hint and provider failure. Next reads can depend on provider availability. This branch is a separable investigation and does not replace the existing multi-route candidate, resolve its replay problem or select a final PR scope. Upstream interaction and human review remain outstanding.",
+  "notes": "Candidate solrj-preserve-update-response 46e24cf2a8e08272a139184c4f8080d0dd8c54fc; control solrj-preserve-update-response-control 4c1453f43d222f922cf685b7dfee6d16207cc431; both derive from Apache 9f8635aa711fb8757bcf11a9311dd5cce3fe8052 and differ only in CloudSolrClient.java. Both source refs were verified on the fork; staged diffs passed git diff --check. Gate solrj-post-ack-refresh-linux-r1-20261220, canonical claim records/claim/solrj-post-ack-refresh-linux-r1-20261220.json and receipt records/receipt/solrj-post-ack-refresh-linux-r1-20261220-receipt.json. Board snapshot ad58bd1ad33ea6526949a40c7478e4fcaa0a32ba; gate open/unclaimed then. Existing broad candidate and prior evidence preserved.",
+  "summary": "At Nick's direction, used the eight diagnostic runs to isolate a post-acknowledgement collection-state refresh slice. The update response is preserved if a subsequent local refresh fails, and the prior cache entry is conditionally evicted. Added matched unit and real-update HTTP/ZooKeeper diagnostic tests. Pushed separate candidate and test-only control branches; exact-head Linux proof is posted and unclaimed at the recorded snapshot.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
