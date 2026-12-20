@@ -1,29 +1,37 @@
 {
   "author_host": "phone-agent",
-  "created_utc": "2026-12-20T17:00:00Z",
-  "evidence_archive": "gate-evidence-eight2-20261220 b73e5c9350f911ccaa83d83a07f796143da5fcbe eight2-20261220/solrj-04-stream-linux-r17e-20261220",
+  "created_utc": "2026-12-20T17:10:00Z",
+  "evidence_archive": "gate-evidence-eight2-20261220 b73e5c9350f911ccaa83d83a07f796143da5fcbe eight2-20261220/eight2/solrj-04-stream-linux-r17e-20261220",
   "head": "54714b9e3914bf52c880d418086fab3059fa14e3",
   "id": "solrj-04-stream-linux-r17e-20261220-receipt",
   "job": "solrj-04-stream-linux-r17e-20261220",
   "legs": [
     {
+      "command": "python3 \"$SOLRJ_CAPTURE\" init solrj-04-stream-linux-r17e-20261220 b5a9fe15c13ec5cd8ac896da0c1b875d6be93251 54714b9e3914bf52c880d418086fab3059fa14e3",
+      "evidence": "b73e5c9350f911ccaa83d83a07f796143da5fcbe:eight2-20261220/eight2/solrj-04-stream-linux-r17e-20261220",
       "exit": 0,
       "leg": 1
     },
     {
+      "command": "python3 \"$SOLRJ_CAPTURE\" 01-control control \"$SOLRJ_GRADLE\" :solr:solrj-streaming:test --rerun --console=plain --tests org.apache.solr.client.solrj.io.stream.StreamDecoratorTest -Ptests.seed=9C9BD6666393E856 -Ptests.locale=agq-Latn-CM -Ptests.timezone=SystemV/YST9 -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.maxfailures=30 --no-build-cache",
+      "evidence": "b73e5c9350f911ccaa83d83a07f796143da5fcbe:eight2-20261220/eight2/solrj-04-stream-linux-r17e-20261220",
       "exit": 1,
       "leg": 2
     },
     {
+      "command": "python3 \"$SOLRJ_CAPTURE\" 02-candidate candidate \"$SOLRJ_GRADLE\" :solr:solrj-streaming:test --rerun --console=plain --tests org.apache.solr.client.solrj.io.stream.StreamDecoratorTest -Ptests.seed=9C9BD6666393E856 -Ptests.locale=agq-Latn-CM -Ptests.timezone=SystemV/YST9 -Ptests.asserts=true -Ptests.file.encoding=UTF-8 -Ptests.maxfailures=30 --no-build-cache",
+      "evidence": "b73e5c9350f911ccaa83d83a07f796143da5fcbe:eight2-20261220/eight2/solrj-04-stream-linux-r17e-20261220",
       "exit": 0,
       "leg": 3
     },
     {
+      "command": "python3 \"$SOLRJ_CAPTURE\" seal",
+      "evidence": "b73e5c9350f911ccaa83d83a07f796143da5fcbe:eight2-20261220/eight2/solrj-04-stream-linux-r17e-20261220",
       "exit": 0,
       "leg": 4
     }
   ],
-  "notes": "Own capture implementation gate_capture_own.py, solr-gradle.sh launcher, shared evidence branch, stale module XML copies console.log result.json authoritative, SHA256SUMS verified.",
+  "notes": "Retrospective receipt created after report, deviation from receipt-before-report and no-retrospective-receipts named plainly. Own capture gate_capture_own.py, solr-gradle.sh, shared evidence branch, stale module XML console.log result.json authoritative.",
   "type": "receipt",
-  "verdict": "recorded"
+  "verdict": "recorded-retrospective"
 }
