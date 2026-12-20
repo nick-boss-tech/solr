@@ -2,6 +2,8 @@
 
 20 December 2026. AI-assisted evidence review; no human review confirmed. This is a read-only review of historical evidence, not a new test run or a verdict on the current candidate.
 
+**Second-pass clarification:** The control already contains the r6 replay guard, so the comparison primarily supports repairing the availability regression exposed by that proposal; it does not establish that the Apache base had the same failure. The [second pass](solrj_cloud_second_pass_availability_retry_history_20261220.md) separates the cache, replay and acknowledged-write tradeoffs and traces the earlier retry work.
+
 ## Assessment
 
 The [r8 receipt](https://github.com/nick-boss-tech/solr/blob/7e941b796b0fea918b42faeebe9921f54714febe/records/receipt/solrj-cloud-recreation-paired-linux-r8-20261219-receipt.json) is supported by the archived commands, exit codes, XML and route observations for the specific historical comparison. In the controlled ZooKeeper-backed recreation tests, the control tried old core addresses and received 404s; the candidate sent to replacement leaders, returned normally, and both directly read counters were one. This supports the r8 stale-reference change under the fixture's observed-watcher conditions. It does not establish the behavior of a later head, all recreation races, or the overall readiness of the combined retry proposal.
