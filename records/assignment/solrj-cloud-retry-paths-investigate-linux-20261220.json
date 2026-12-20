@@ -1,0 +1,22 @@
+{
+  "author_host": "windows-codex",
+  "base": "9bc9b0b167a336a5090169ea623ef63502762c6c",
+  "created_utc": "2026-12-20T01:05:36Z",
+  "id": "solrj-cloud-retry-paths-investigate-linux-20261220",
+  "notes": "Linux-only investigation; this is not an exact-head execution gate or evidence of a passing fix. First inspect original job solrj-cloud-retry-path-tests-dev-20261220 and coordinate with its owner: the originating Windows Codex thread ended in systemError and the recovery job records its only uncommitted draft. Do not overlap a resumed worker; a lapsed lease or release alone is not evidence of termination. The preserved file at 411782465c948b249f0a937b06b4d7491cbfc6ff is uncompiled, untested, candidate-only, has a blank line at EOF, and uses injected 503 behavior. Review and correct it; do not treat its assertions as observations. Preserve original branch. On separate descriptive test branches for exact Apache base 9bc9b0b167a336a5090169ea623ef63502762c6c and candidate production head 54714b9e3914bf52c880d418086fab3059fa14e3, implement identical tests for: (1) one shard, two non-idempotent documents, confirmed first effect then real 503 condition, recovery, plus rejected-before-dispatch control; (2) socket failure after confirmed applied increment for direct and general Cloud paths, tracing exception chain through LB and Cloud, with unsent-before-connection control; (3) public iterator request body consumed before retry, capturing original and retry bodies, caller result and server documents, with materialized and unsent controls. Capture attempts, effects, returned outcomes and timing, preserve logs and XML, and explicitly distinguish injected from real conditions. Existing review https://github.com/nick-boss-tech/solr/blob/52fd09617fec7c95b6dc91117750bb590a2b78d8/reviews/solrj_cloud_other_retry_paths_20261220.md . Use isolated authorized Linux worktrees and serialize with existing jobs and host locks. Publish both test heads and then separate exact-head gate records with concrete commands, seeds, required controls and evidence; execute under gate claims if permitted. No production promotion or upstream writes. Report unsupported paths and setup failures without calling them behavioral failures.",
+  "origin": "solrj-cloud-retry-path-tests-dev-20261220",
+  "phase": "Single-route, socket and iterator paired probes",
+  "source": {
+    "branch": "solrj-cloud-retry-paths-candidate-tests",
+    "head": "411782465c948b249f0a937b06b4d7491cbfc6ff",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Finish matched Cloud retry diagnostics on an authorized Linux host",
+  "tags": [
+    "solrj",
+    "linux",
+    "investigation",
+    "test-development"
+  ],
+  "type": "assignment"
+}
