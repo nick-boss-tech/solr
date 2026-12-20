@@ -1,0 +1,1508 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-20T06:57:43.701Z" hostname="htch-runtime" time="7.232">
+  <properties/>
+  <testcase name="testUncutIncrementControl" classname="org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest" time="0.805"/>
+  <testcase name="testRefusedWarmupIsNotATarget" classname="org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest" time="0.152"/>
+  <testcase name="testProxyCloseSmoke" classname="org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest" time="0.751"/>
+  <testcase name="testFreshConnectionRefusedBeforeSend" classname="org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest" time="0.094"/>
+  <testcase name="testAppliedIncrementThenResponseLost" classname="org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest" time="0.354"/>
+  <testcase name="testPersistentWarmupRefusalStopsBeforeTarget" classname="org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest" time="0.02"/>
+  <system-out><![CDATA[DELIVERY_EVENT id=uncut-target ns=1443030145639 listener_installed
+DELIVERY_EVENT id=uncut-target ns=1443035846977 queued
+DELIVERY_EVENT id=uncut-target ns=1443044656867 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=uncut-target ns=1443045965509 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=uncut-target ns=1443046381222 request_success
+DELIVERY_EVENT id=uncut-target ns=1443089601145 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=uncut-target ns=1443090570939 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=uncut-target ns=1443095781271 success counter=1
+DELIVERY_EVENT id=uncut-target ns=1443098751184 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_PROXY pump_failure response=false error=java.net.SocketException: Socket closed
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:33269/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.warmUp(HttpJettyDeliveryObservationTest.java:481)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:348)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testRefusedWarmupIsNotATarget(HttpJettyDeliveryObservationTest.java:282)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 49 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-1 ns=1443129939176 warm_invoke port=33269 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-1 ns=1443130217363 listener_installed
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-1 ns=1443130378916 queued
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-1 ns=1443132747317 warm_failure targetNotStarted=true error=org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:33269/solr/collection1/update
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-1 ns=1443132748088 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-1 ns=1443132989340 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-1 ns=1443136170960 warm_failed_callbackComplete=true
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-1 ns=1443137285731 reopen_return port=33269 closedLatch=false proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-1 ns=1443137301004 warm_aborted targetNotStarted=true
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-1 ns=1443137317199 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-2 ns=1443138131640 warm_invoke port=33269 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-2 ns=1443138348395 listener_installed
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-2 ns=1443138445360 queued
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-2 ns=1443144054380 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-2 ns=1443144865086 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-2 ns=1443145112276 request_success
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-2 ns=1443189109414 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-2 ns=1443189628232 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-2 ns=1443189938738 warm_ready proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-2 ns=1443253703525 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443190243204 listener_installed
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443190371196 queued
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443190514000 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443191087690 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443191685577 request_success
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443236108493 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443236639269 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443239312387 timing invoke_ns=1443189977846 close_to_invoke_ns=300 return_ns=1443236705739
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443249390958 direct_rtg present=true
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443251327302 callbackComplete=true reusedWarmConnection=true proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443253665177 sample_outcome result=success unsent=false refused=false closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=true
+DELIVERY_EVENT id=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 ns=1443254129714 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_SAMPLE_SUMMARY mode=setup-refusal planned=1 warmAttempts=2 warmFailures=1 targetAttempts=1 targetCallbacks=1 targetsNotStarted=0 incompleteObservations=0 unsentButPresent=0 observed=1 outcomes={result=success unsent=false refused=false closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=true=1}
+org.apache.solr.client.solrj.SolrServerException: IOException occurred when talking to server at: http://127.0.0.1:43775/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:518)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:365)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:325)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testProxyCloseSmoke(HttpJettyDeliveryObservationTest.java:271)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.nio.channels.ClosedChannelException
+	at org.eclipse.jetty.http2.HTTP2Session$StreamsState.onShutdown(HTTP2Session.java:2179)
+	at org.eclipse.jetty.http2.HTTP2Session.onShutdown(HTTP2Session.java:1212)
+	at org.eclipse.jetty.http2.HTTP2Connection$HTTP2Producer.produce(HTTP2Connection.java:441)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produceTask(AdaptiveExecutionStrategy.java:509)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:251)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produce(AdaptiveExecutionStrategy.java:196)
+	at org.eclipse.jetty.http2.HTTP2Connection.produce(HTTP2Connection.java:237)
+	at org.eclipse.jetty.http2.HTTP2Connection.onFillable(HTTP2Connection.java:165)
+	at org.eclipse.jetty.http2.HTTP2Connection$FillableCallback.succeeded(HTTP2Connection.java:592)
+	at org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)
+	at org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)
+	at org.eclipse.jetty.util.thread.Invocable.invokeNonBlocking(Invocable.java:225)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.picRunTask(AdaptiveExecutionStrategy.java:473)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:399)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produce(AdaptiveExecutionStrategy.java:196)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0-warm-1 ns=1443280191019 warm_invoke port=43775 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0-warm-1 ns=1443280438841 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0-warm-1 ns=1443280591089 queued
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0-warm-1 ns=1443285137045 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0-warm-1 ns=1443285889353 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0-warm-1 ns=1443286278166 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0-warm-1 ns=1443330112520 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0-warm-1 ns=1443330586210 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0-warm-1 ns=1443330680401 warm_ready proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0-warm-1 ns=1443346579971 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443330744057 cut_proxy
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443331920330 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443332062554 queued
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443332200781 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443333034431 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443333823314 request_failure=java.nio.channels.ClosedChannelException
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443334393489 timing invoke_ns=1443331244497 close_to_invoke_ns=290 return_ns=1443333375262
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443334417755 reopen_return port=43775 closedLatch=false proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443336156352 complete requestFailure=java.nio.channels.ClosedChannelException responseFailure=java.nio.channels.ClosedChannelException
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443343390679 direct_rtg present=false
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443343423628 callbackComplete=true reusedWarmConnection=true proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443343775045 sample_outcome result=SolrServerException unsent=false refused=false closedChannel=true onShutdown=true timeout=false callbackComplete=true rtgPresent=false
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-0 ns=1443346762705 summary queued=1 begin=1 commit=1 responseBegin=0 responseVersion=null
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:43775/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:365)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:325)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testProxyCloseSmoke(HttpJettyDeliveryObservationTest.java:271)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 49 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1-warm-1 ns=1443346974793 warm_invoke port=43775 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1-warm-1 ns=1443347387221 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1-warm-1 ns=1443347499279 queued
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1-warm-1 ns=1443351917443 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1-warm-1 ns=1443352676612 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1-warm-1 ns=1443353183512 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1-warm-1 ns=1443396506929 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1-warm-1 ns=1443397039408 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1-warm-1 ns=1443397139348 warm_ready proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1-warm-1 ns=1443407405290 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1 ns=1443397171806 cut_proxy
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1 ns=1443397894380 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1 ns=1443398041520 queued
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1 ns=1443398791174 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1 ns=1443398826608 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1 ns=1443399701199 timing invoke_ns=1443397616113 close_to_invoke_ns=261 return_ns=1443399061480
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1 ns=1443399737593 reopen_return port=43775 closedLatch=false proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1 ns=1443403884661 direct_rtg present=false
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1 ns=1443403917961 callbackComplete=true reusedWarmConnection=unknown proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1 ns=1443404142478 sample_outcome result=SolrServerException unsent=true refused=true closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=false
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-1 ns=1443407589216 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:43775/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:365)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:325)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testProxyCloseSmoke(HttpJettyDeliveryObservationTest.java:271)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 49 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2-warm-1 ns=1443409313692 warm_invoke port=43775 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2-warm-1 ns=1443409582725 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2-warm-1 ns=1443409698759 queued
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2-warm-1 ns=1443414643393 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2-warm-1 ns=1443415331555 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2-warm-1 ns=1443415698274 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2-warm-1 ns=1443458972548 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2-warm-1 ns=1443459399789 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2-warm-1 ns=1443459576614 warm_ready proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2-warm-1 ns=1443470844619 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2 ns=1443459610185 cut_proxy
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2 ns=1443460360049 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2 ns=1443460478787 queued
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2 ns=1443461227519 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2 ns=1443461255572 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2 ns=1443462159737 timing invoke_ns=1443460136994 close_to_invoke_ns=270 return_ns=1443461649973
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2 ns=1443462196522 reopen_return port=43775 closedLatch=false proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2 ns=1443466644381 direct_rtg present=false
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2 ns=1443466668628 callbackComplete=true reusedWarmConnection=unknown proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2 ns=1443466886745 sample_outcome result=SolrServerException unsent=true refused=true closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=false
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-2 ns=1443470938740 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:43775/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:365)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:325)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testProxyCloseSmoke(HttpJettyDeliveryObservationTest.java:271)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 49 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3-warm-1 ns=1443471057178 warm_invoke port=43775 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3-warm-1 ns=1443471237919 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3-warm-1 ns=1443471313682 queued
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3-warm-1 ns=1443476532948 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3-warm-1 ns=1443477314860 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3-warm-1 ns=1443477572126 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3-warm-1 ns=1443521762123 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3-warm-1 ns=1443522221732 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3-warm-1 ns=1443522307471 warm_ready proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3-warm-1 ns=1443533642546 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3 ns=1443522339208 cut_proxy
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3 ns=1443523551977 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3 ns=1443523676403 queued
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3 ns=1443524984725 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3 ns=1443525034530 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3 ns=1443526623372 timing invoke_ns=1443523299638 close_to_invoke_ns=250 return_ns=1443524873899
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3 ns=1443526650813 reopen_return port=43775 closedLatch=false proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3 ns=1443531165502 direct_rtg present=false
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3 ns=1443531190360 callbackComplete=true reusedWarmConnection=unknown proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3 ns=1443531626333 sample_outcome result=SolrServerException unsent=true refused=true closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=false
+DELIVERY_EVENT id=delivery-sample-smoke-immediate-488143fdd8e00c4a-3 ns=1443533738210 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+DELIVERY_SAMPLE_SUMMARY mode=smoke-immediate planned=4 warmAttempts=4 warmFailures=0 targetAttempts=4 targetCallbacks=4 targetsNotStarted=0 incompleteObservations=0 unsentButPresent=0 observed=4 outcomes={result=SolrServerException unsent=false refused=false closedChannel=true onShutdown=true timeout=false callbackComplete=true rtgPresent=false=1, result=SolrServerException unsent=true refused=true closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=false=3}
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:42035/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:365)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:325)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testProxyCloseSmoke(HttpJettyDeliveryObservationTest.java:272)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 49 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0-warm-1 ns=1443545260025 warm_invoke port=42035 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0-warm-1 ns=1443545541768 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0-warm-1 ns=1443545695458 queued
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0-warm-1 ns=1443551237938 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0-warm-1 ns=1443551977567 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0-warm-1 ns=1443552215764 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0-warm-1 ns=1443594850359 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0-warm-1 ns=1443595315797 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0-warm-1 ns=1443595419803 warm_ready proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0-warm-1 ns=1443606932004 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0 ns=1443595457540 cut_proxy
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0 ns=1443597648475 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0 ns=1443597808014 queued
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0 ns=1443598470347 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0 ns=1443598505249 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0 ns=1443599149806 timing invoke_ns=1443597357188 close_to_invoke_ns=1365688 return_ns=1443598548384
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0 ns=1443599181163 reopen_return port=42035 closedLatch=false proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0 ns=1443606290062 direct_rtg present=false
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0 ns=1443606314939 callbackComplete=true reusedWarmConnection=unknown proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0 ns=1443606470442 sample_outcome result=SolrServerException unsent=true refused=true closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=false
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0 ns=1443607032425 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:42035/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:365)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:325)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testProxyCloseSmoke(HttpJettyDeliveryObservationTest.java:272)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 49 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1-warm-1 ns=1443607114267 warm_invoke port=42035 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1-warm-1 ns=1443607289230 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1-warm-1 ns=1443607369220 queued
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1-warm-1 ns=1443611203919 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1-warm-1 ns=1443611756778 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1-warm-1 ns=1443611958621 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1-warm-1 ns=1443655519084 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1-warm-1 ns=1443656023941 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1-warm-1 ns=1443656118974 warm_ready proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1-warm-1 ns=1443665068512 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1 ns=1443656175098 cut_proxy
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1 ns=1443658027205 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1 ns=1443658151561 queued
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1 ns=1443658783318 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1 ns=1443658811551 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1 ns=1443659430399 timing invoke_ns=1443657749899 close_to_invoke_ns=1106729 return_ns=1443658825872
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1 ns=1443659460934 reopen_return port=42035 closedLatch=false proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1 ns=1443663668693 direct_rtg present=false
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1 ns=1443663692559 callbackComplete=true reusedWarmConnection=unknown proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1 ns=1443663865458 sample_outcome result=SolrServerException unsent=true refused=true closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=false
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1 ns=1443665136835 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:42035/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:365)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:325)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testProxyCloseSmoke(HttpJettyDeliveryObservationTest.java:272)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 49 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2-warm-1 ns=1443665218327 warm_invoke port=42035 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2-warm-1 ns=1443665377205 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2-warm-1 ns=1443665444846 queued
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2-warm-1 ns=1443668587639 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2-warm-1 ns=1443669095070 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2-warm-1 ns=1443669274529 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2-warm-1 ns=1443712842633 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2-warm-1 ns=1443713219398 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2-warm-1 ns=1443713292828 warm_ready proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2-warm-1 ns=1443720354677 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2 ns=1443713323194 cut_proxy
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2 ns=1443715037404 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2 ns=1443715145286 queued
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2 ns=1443715826417 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2 ns=1443715858155 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2 ns=1443716326156 timing invoke_ns=1443714762582 close_to_invoke_ns=1087471 return_ns=1443715862671
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2 ns=1443716350813 reopen_return port=42035 closedLatch=false proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2 ns=1443719783751 direct_rtg present=false
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2 ns=1443719811112 callbackComplete=true reusedWarmConnection=unknown proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2 ns=1443719973916 sample_outcome result=SolrServerException unsent=true refused=true closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=false
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2 ns=1443720411952 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:42035/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:365)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:325)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testProxyCloseSmoke(HttpJettyDeliveryObservationTest.java:272)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 49 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3-warm-1 ns=1443720489999 warm_invoke port=42035 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3-warm-1 ns=1443720700705 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3-warm-1 ns=1443720790810 queued
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3-warm-1 ns=1443724520012 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3-warm-1 ns=1443724954413 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3-warm-1 ns=1443725205089 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3-warm-1 ns=1443767584491 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3-warm-1 ns=1443767956760 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3-warm-1 ns=1443768051772 warm_ready proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3-warm-1 ns=1443776206479 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3 ns=1443768081747 cut_proxy
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3 ns=1443769778191 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3 ns=1443769956578 queued
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3 ns=1443770625491 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3 ns=1443770655506 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3 ns=1443771182917 timing invoke_ns=1443769528546 close_to_invoke_ns=1086849 return_ns=1443770664279
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3 ns=1443771206182 reopen_return port=42035 closedLatch=false proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3 ns=1443774886229 direct_rtg present=false
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3 ns=1443774909584 callbackComplete=true reusedWarmConnection=unknown proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3 ns=1443775083696 sample_outcome result=SolrServerException unsent=true refused=true closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=false
+DELIVERY_EVENT id=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3 ns=1443776270184 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+DELIVERY_SAMPLE_SUMMARY mode=smoke-delay-1ms planned=4 warmAttempts=4 warmFailures=0 targetAttempts=4 targetCallbacks=4 targetsNotStarted=0 incompleteObservations=0 unsentButPresent=0 observed=4 outcomes={result=SolrServerException unsent=true refused=true closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=false=4}
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0-warm-1 ns=1443788953892 warm_invoke port=33861 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0-warm-1 ns=1443789209215 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0-warm-1 ns=1443789373551 queued
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0-warm-1 ns=1443793295702 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0-warm-1 ns=1443793836853 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0-warm-1 ns=1443793998305 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0-warm-1 ns=1443836765589 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0-warm-1 ns=1443837183316 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0-warm-1 ns=1443837260772 warm_ready proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0-warm-1 ns=1443915256606 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443837500942 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443837610416 queued
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443837749244 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443838146730 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443838520691 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443889364995 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443893467376 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443893546405 timing invoke_ns=1443837290076 close_to_invoke_ns=201 return_ns=1443893534777
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443915165410 direct_rtg present=true
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443915205820 callbackComplete=true reusedWarmConnection=true proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443915240662 sample_outcome result=success unsent=false refused=false closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=true
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-0 ns=1443915343366 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1-warm-1 ns=1443915426942 warm_invoke port=33861 proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1-warm-1 ns=1443915677678 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1-warm-1 ns=1443915809265 queued
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1-warm-1 ns=1443915934122 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1-warm-1 ns=1443916274983 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1-warm-1 ns=1443916633270 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1-warm-1 ns=1443960937889 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1-warm-1 ns=1443961303057 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1-warm-1 ns=1443961388916 warm_ready proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1-warm-1 ns=1444011257347 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1443961673312 listener_installed
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1443961811850 queued
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1443961935986 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1443962377017 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1443962755575 request_success
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1444006844550 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1444007229588 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1444007302207 timing invoke_ns=1443961415816 close_to_invoke_ns=200 return_ns=1444007289107
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1444011175444 direct_rtg present=true
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1444011203426 callbackComplete=true reusedWarmConnection=true proxyBridges=1
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1444011241783 sample_outcome result=success unsent=false refused=false closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=true
+DELIVERY_EVENT id=delivery-sample-smoke-uncut-d72a02b02adc9959-1 ns=1444011327081 summary queued=1 begin=1 commit=1 responseBegin=1 responseVersion=HTTP/2.0
+DELIVERY_SAMPLE_SUMMARY mode=smoke-uncut planned=2 warmAttempts=2 warmFailures=0 targetAttempts=2 targetCallbacks=2 targetsNotStarted=0 incompleteObservations=0 unsentButPresent=0 observed=2 outcomes={result=success unsent=false refused=false closedChannel=false onShutdown=false timeout=false callbackComplete=true rtgPresent=true=2}
+DELIVERY_EVENT id=refused-warm ns=1444042855885 listener_installed
+DELIVERY_EVENT id=refused-warm ns=1444043042344 queued
+DELIVERY_EVENT id=refused-warm ns=1444046433809 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=refused-warm ns=1444047075411 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=refused-warm ns=1444047307830 request_success
+DELIVERY_EVENT id=refused-warm ns=1444090903285 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=refused-warm ns=1444091374091 complete requestFailure=null responseFailure=null
+DELIVERY_PROXY pump_failure response=true error=java.net.SocketException: Socket closed
+DELIVERY_EVENT id=refused-target ns=1444097841799 invoke_after_listener_closed
+DELIVERY_EVENT id=refused-target ns=1444099163340 listener_installed
+DELIVERY_EVENT id=refused-target ns=1444099382849 queued
+DELIVERY_EVENT id=refused-target ns=1444100708717 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=refused-target ns=1444100847956 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=refused-target ns=1444106328013 failure unsent=true connectException=true counter=0
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:38715/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.lambda$testFreshConnectionRefusedBeforeSend$3(HttpJettyDeliveryObservationTest.java:201)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testFreshConnectionRefusedBeforeSend(HttpJettyDeliveryObservationTest.java:198)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 51 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=refused-target ns=1444107147111 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+DELIVERY_EVENT id=applied-warm ns=1444138221222 listener_installed
+DELIVERY_EVENT id=applied-warm ns=1444138416866 queued
+DELIVERY_EVENT id=applied-warm ns=1444142026137 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=applied-warm ns=1444142539026 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=applied-warm ns=1444142842521 request_success
+DELIVERY_EVENT id=applied-warm ns=1444185341884 response_begin version=HTTP/2.0 status=200
+DELIVERY_EVENT id=applied-warm ns=1444185851127 complete requestFailure=null responseFailure=null
+DELIVERY_EVENT id=applied-target ns=1444185982154 invoke
+DELIVERY_EVENT id=applied-target ns=1444187234341 listener_installed
+DELIVERY_EVENT id=applied-target ns=1444187401402 queued
+DELIVERY_EVENT id=applied-target ns=1444187554511 begin requestVersion=HTTP/2.0
+DELIVERY_EVENT id=applied-target ns=1444188480009 commit requestVersion=HTTP/2.0
+DELIVERY_EVENT id=applied-target ns=1444189137695 request_success
+DELIVERY_EVENT id=applied-target ns=1444446916300 rtg_before_cut counter=1
+DELIVERY_EVENT id=applied-target ns=1444446990631 cut_proxy
+DELIVERY_EVENT id=applied-target ns=1444447679875 complete requestFailure=null responseFailure=java.nio.channels.ClosedChannelException
+DELIVERY_EVENT id=applied-target ns=1444451798851 failure unsent=false beforeReplay=1
+java.util.concurrent.ExecutionException: org.apache.solr.client.solrj.SolrServerException: IOException occurred when talking to server at: http://127.0.0.1:39569/solr/collection1/update
+	at java.base/java.util.concurrent.FutureTask.report(FutureTask.java:122)
+	at java.base/java.util.concurrent.FutureTask.get(FutureTask.java:205)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.lambda$testAppliedIncrementThenResponseLost$2(HttpJettyDeliveryObservationTest.java:152)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testAppliedIncrementThenResponseLost(HttpJettyDeliveryObservationTest.java:152)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.SolrServerException: IOException occurred when talking to server at: http://127.0.0.1:39569/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:545)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.lambda$testAppliedIncrementThenResponseLost$0(HttpJettyDeliveryObservationTest.java:131)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+Caused by: java.nio.channels.ClosedChannelException
+	at org.eclipse.jetty.http2.HTTP2Session$StreamsState.onShutdown(HTTP2Session.java:2179)
+	at org.eclipse.jetty.http2.HTTP2Session.onShutdown(HTTP2Session.java:1212)
+	at org.eclipse.jetty.http2.HTTP2Connection$HTTP2Producer.produce(HTTP2Connection.java:441)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produceTask(AdaptiveExecutionStrategy.java:509)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:251)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produce(AdaptiveExecutionStrategy.java:196)
+	at org.eclipse.jetty.http2.HTTP2Connection.produce(HTTP2Connection.java:237)
+	at org.eclipse.jetty.http2.HTTP2Connection.onFillable(HTTP2Connection.java:165)
+	at org.eclipse.jetty.http2.HTTP2Connection$FillableCallback.succeeded(HTTP2Connection.java:592)
+	at org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)
+	at org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)
+	at org.eclipse.jetty.util.thread.Invocable.invokeNonBlocking(Invocable.java:225)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.picRunTask(AdaptiveExecutionStrategy.java:473)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:399)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.produce(AdaptiveExecutionStrategy.java:196)
+	... 4 more
+DELIVERY_EVENT id=applied-target ns=1444453328995 summary queued=1 begin=1 commit=1 responseBegin=0 responseVersion=null
+DELIVERY_EVENT id=applied-target ns=1444461257873 manual_replay counter=2
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:46049/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.warmUp(HttpJettyDeliveryObservationTest.java:481)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:348)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.lambda$testPersistentWarmupRefusalStopsBeforeTarget$5(HttpJettyDeliveryObservationTest.java:304)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testPersistentWarmupRefusalStopsBeforeTarget(HttpJettyDeliveryObservationTest.java:302)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 53 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-1 ns=1444477056051 warm_invoke port=46049 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-1 ns=1444477239616 listener_installed
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-1 ns=1444477361469 queued
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-1 ns=1444478308318 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-1 ns=1444478336130 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-1 ns=1444478369961 warm_failure targetNotStarted=true error=org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:46049/solr/collection1/update
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-1 ns=1444478856981 warm_failed_callbackComplete=true
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-1 ns=1444479048138 reopen_return port=46049 closedLatch=true proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-1 ns=1444479049109 warm_aborted targetNotStarted=true
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-1 ns=1444479061307 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:46049/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.warmUp(HttpJettyDeliveryObservationTest.java:481)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:348)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.lambda$testPersistentWarmupRefusalStopsBeforeTarget$5(HttpJettyDeliveryObservationTest.java:304)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testPersistentWarmupRefusalStopsBeforeTarget(HttpJettyDeliveryObservationTest.java:302)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 53 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-2 ns=1444479129179 warm_invoke port=46049 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-2 ns=1444479246225 listener_installed
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-2 ns=1444479304612 queued
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-2 ns=1444480562989 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-2 ns=1444480580185 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-2 ns=1444480602598 warm_failure targetNotStarted=true error=org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:46049/solr/collection1/update
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-2 ns=1444481095057 warm_failed_callbackComplete=true
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-2 ns=1444481287014 reopen_return port=46049 closedLatch=true proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-2 ns=1444481287806 warm_aborted targetNotStarted=true
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-2 ns=1444481295367 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:46049/solr/collection1/update
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:521)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.warmUp(HttpJettyDeliveryObservationTest.java:481)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.sampleProxyClosures(HttpJettyDeliveryObservationTest.java:348)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.lambda$testPersistentWarmupRefusalStopsBeforeTarget$5(HttpJettyDeliveryObservationTest.java:304)
+	at org.apache.lucene.tests.util.LuceneTestCase._expectThrows(LuceneTestCase.java:3095)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2935)
+	at org.apache.lucene.tests.util.LuceneTestCase.expectThrows(LuceneTestCase.java:2926)
+	at org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest.testPersistentWarmupRefusalStopsBeforeTarget(HttpJettyDeliveryObservationTest.java:302)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+	at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+	at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+	at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+	at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+	at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+	at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.solr.client.solrj.RequestNotSentException: Connection refused
+	... 53 more
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694)
+	at java.base/sun.nio.ch.SocketChannelImpl.finishTimedConnect(SocketChannelImpl.java:1194)
+	at java.base/sun.nio.ch.SocketChannelImpl.blockingConnect(SocketChannelImpl.java:1236)
+	at java.base/sun.nio.ch.SocketAdaptor.connect(SocketAdaptor.java:102)
+	at org.eclipse.jetty.io.ClientConnector.connect(ClientConnector.java:416)
+	at org.eclipse.jetty.io.Transport$Socket.connect(Transport.java:183)
+	at org.eclipse.jetty.http2.client.HTTP2Client.connect(HTTP2Client.java:524)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:130)
+	at org.eclipse.jetty.http2.client.transport.HttpClientTransportOverHTTP2.connect(HttpClientTransportOverHTTP2.java:125)
+	at org.eclipse.jetty.client.HttpClient$1.connect(HttpClient.java:646)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:620)
+	at org.eclipse.jetty.client.HttpClient$1.succeeded(HttpClient.java:616)
+	at org.eclipse.jetty.util.SocketAddressResolver$Async.lambda$resolve$0(SocketAddressResolver.java:188)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-3 ns=1444481372893 warm_invoke port=46049 proxyBridges=0
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-3 ns=1444481482447 listener_installed
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-3 ns=1444481533855 queued
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-3 ns=1444482031561 request_failure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-3 ns=1444482047675 complete requestFailure=java.net.ConnectException: Connection refused responseFailure=java.net.ConnectException: Connection refused
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-3 ns=1444482064841 warm_failure targetNotStarted=true error=org.apache.solr.client.solrj.SolrServerException: Connection failed before the request was sent to: http://127.0.0.1:46049/solr/collection1/update
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-3 ns=1444482478561 warm_failed_callbackComplete=true
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-3 ns=1444482480294 warm_aborted targetNotStarted=true
+DELIVERY_EVENT id=delivery-sample-setup-exhausted-3a04d27be4ece011-0-warm-3 ns=1444482487044 summary queued=1 begin=0 commit=0 responseBegin=0 responseVersion=null
+DELIVERY_SAMPLE_SUMMARY mode=setup-exhausted planned=1 warmAttempts=3 warmFailures=3 targetAttempts=0 targetCallbacks=0 targetsNotStarted=1 incompleteObservations=0 unsentButPresent=0 observed=0 outcomes={}
+]]></system-out>
+  <system-err><![CDATA[Dec 20, 2026 6:57:44 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+1809 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/server/solr/configsets/_default/conf'
+1825 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-tmp/org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest_AC04756118EE9E42-001/data-dir-1-001
+1891 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+1957 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+2008 WARN  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.u.r.ResourceFactory Leaked /home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+2009 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+2026 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+2382 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+2384 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+2390 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+2402 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+2405 WARN  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@3903ccdf{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@3fa404c4{STOPPED}}. May not be supported in future releases.
+2413 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-cwd/
+2420 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@3903ccdf{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3fa404c4{STARTED}}
+2428 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=33033}
+2433 ERROR (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+2433 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+2437 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0-SNAPSHOT 931815fca8ab17bd3c7325aeee406b22dca3ed22 [snapshot build, details omitted]
+2438 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+2438 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/solr-worktrees/gate-r20-cand/solr
+2439 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-20T06:57:45.183296432Z
+2529 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-tmp/org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest_AC04756118EE9E42-001/solrhome-001 (source: servlet config: solr.solr.home)
+2544 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+2544 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/server/solr/solr.xml
+2661 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+2669 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+3452 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.CoreContainer Allowing use of paths: [/home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/server/solr]
+3979 WARN  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+4090 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-tmp/org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest_AC04756118EE9E42-001/solrhome-001
+4702 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@3903ccdf{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3fa404c4{STARTED}}
+4706 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@5cceb9c{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:33033}
+4707 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.s.Server Started oejs.Server@6c519967{STARTING}[12.1.14,sto=0] @2322ms
+4713 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.SolrJettyTestRule Jetty Assigned Port#33033
+4770 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [ x:collection1] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+5152 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [ x:collection1] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+5152 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [ x:collection1] o.a.s.c.CoreContainer Creating SolrCore 'collection1' using configuration from configset /home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/server/solr/configsets/_default
+5183 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [ x:collection1] o.a.s.c.SolrCore Opening new SolrCore at [/home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-tmp/org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest_AC04756118EE9E42-001/solrhome-001/collection1], dataDir=[/home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-tmp/org.apache.solr.client.solrj.jetty.HttpJettyDeliveryObservationTest_AC04756118EE9E42-001/solrhome-001/collection1/data/]
+5925 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [ x:collection1] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+5927 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [ x:collection1] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+5928 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [ x:collection1] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+5987 WARN  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [ x:collection1] o.a.s.r.ManagedResourceStorage Cannot write to config directory /home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/server/solr/configsets/_default/conf ; switching to use InMemory storage instead.
+6009 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [ x:collection1] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+6011 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+6015 INFO  (searcherExecutor-16-thread-1-processing-collection1) [ x:collection1] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+6022 INFO  (TEST-HttpJettyDeliveryObservationTest.testUncutIncrementControl-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testUncutIncrementControl
+6342 INFO  (qtp318147664-24-null-1) [ x:collection1 t:null-1] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-uncut (1885077366648078336)]} 0 129
+6367 INFO  (qtp318147664-26-null-2) [ x:collection1 t:null-2] o.a.s.c.S.Request path=/get params={ids=delivery-uncut&wt=javabin} status=0 QTime=6
+6791 INFO  (qtp318147664-23-null-3) [ x:collection1 t:null-3] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-uncut (1885077367158734848)]} 0 40
+6798 INFO  (qtp318147664-25-null-4) [ x:collection1 t:null-4] o.a.s.c.S.Request path=/get params={ids=delivery-uncut&wt=javabin} status=0 QTime=1
+6814 INFO  (TEST-HttpJettyDeliveryObservationTest.testUncutIncrementControl-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testUncutIncrementControl
+6823 INFO  (TEST-HttpJettyDeliveryObservationTest.testRefusedWarmupIsNotATarget-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testRefusedWarmupIsNotATarget
+6826 WARN  (TEST-HttpJettyDeliveryObservationTest.testRefusedWarmupIsNotATarget-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 0 connections to: http://127.0.0.1:33269/solr, target: http://127.0.0.1:33033/solr
+6840 WARN  (TEST-HttpJettyDeliveryObservationTest.testRefusedWarmupIsNotATarget-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 0 connections to: http://127.0.0.1:33269/solr, target: http://127.0.0.1:33033/solr
+6840 INFO  (TEST-HttpJettyDeliveryObservationTest.testRefusedWarmupIsNotATarget-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Re-opening connectivity to http://127.0.0.1:33269/solr
+6843 INFO  (SocketProxy-Acceptor-33269) [] o.a.s.u.SocketProxy accepted Socket[addr=/127.0.0.1,port=35414,localport=33269], receiveBufferSize: 65536
+6846 INFO  (SocketProxy-Acceptor-33269) [] o.a.s.u.SocketProxy proxy connection Socket[addr=/127.0.0.1,port=33033,localport=49866], receiveBufferSize=65536
+6891 INFO  (qtp318147664-23-null-5) [ x:collection1 t:null-5] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0-warm-2 (1885077367260446720)]} 0 40
+6938 INFO  (qtp318147664-25-null-6) [ x:collection1 t:null-6] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0 (1885077367350624256)]} 0 41
+6951 INFO  (qtp318147664-27-null-7) [ x:collection1 t:null-7] o.a.s.c.S.Request path=/get params={ids=delivery-sample-setup-refusal-d4d0ddda1a59d0b7-0&wt=javabin} status=0 QTime=1
+6964 WARN  (TEST-HttpJettyDeliveryObservationTest.testRefusedWarmupIsNotATarget-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 1 connections to: http://127.0.0.1:33269/solr, target: http://127.0.0.1:33033/solr
+6969 INFO  (TEST-HttpJettyDeliveryObservationTest.testRefusedWarmupIsNotATarget-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testRefusedWarmupIsNotATarget
+6976 INFO  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testProxyCloseSmoke
+6986 INFO  (SocketProxy-Acceptor-43775) [] o.a.s.u.SocketProxy accepted Socket[addr=/127.0.0.1,port=36398,localport=43775], receiveBufferSize: 65536
+6987 INFO  (SocketProxy-Acceptor-43775) [] o.a.s.u.SocketProxy proxy connection Socket[addr=/127.0.0.1,port=33033,localport=49890], receiveBufferSize=65536
+7032 INFO  (qtp318147664-26-null-8) [ x:collection1 t:null-8] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-immediate-488143fdd8e00c4a-0-warm-1 (1885077367409344512)]} 0 40
+7035 WARN  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 1 connections to: http://127.0.0.1:43775/solr, target: http://127.0.0.1:33033/solr
+7037 INFO  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Re-opening connectivity to http://127.0.0.1:43775/solr
+7046 INFO  (qtp318147664-25-null-9) [ x:collection1 t:null-9] o.a.s.c.S.Request path=/get params={ids=delivery-sample-smoke-immediate-488143fdd8e00c4a-0&wt=javabin} status=0 QTime=0
+7052 INFO  (SocketProxy-Acceptor-43775) [] o.a.s.u.SocketProxy accepted Socket[addr=/127.0.0.1,port=36400,localport=43775], receiveBufferSize: 65536
+7055 INFO  (SocketProxy-Acceptor-43775) [] o.a.s.u.SocketProxy proxy connection Socket[addr=/127.0.0.1,port=33033,localport=49916], receiveBufferSize=65536
+7098 INFO  (qtp318147664-27-null-10) [ x:collection1 t:null-10] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-immediate-488143fdd8e00c4a-1-warm-1 (1885077367478550528)]} 0 40
+7101 WARN  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 1 connections to: http://127.0.0.1:43775/solr, target: http://127.0.0.1:33033/solr
+7103 INFO  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Re-opening connectivity to http://127.0.0.1:43775/solr
+7106 INFO  (qtp318147664-23-null-11) [ x:collection1 t:null-11] o.a.s.c.S.Request path=/get params={ids=delivery-sample-smoke-immediate-488143fdd8e00c4a-1&wt=javabin} status=0 QTime=0
+7115 INFO  (SocketProxy-Acceptor-43775) [] o.a.s.u.SocketProxy accepted Socket[addr=/127.0.0.1,port=36426,localport=43775], receiveBufferSize: 65536
+7117 INFO  (SocketProxy-Acceptor-43775) [] o.a.s.u.SocketProxy proxy connection Socket[addr=/127.0.0.1,port=33033,localport=49918], receiveBufferSize=65536
+7161 INFO  (qtp318147664-26-null-12) [ x:collection1 t:null-12] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-immediate-488143fdd8e00c4a-2-warm-1 (1885077367543562240)]} 0 40
+7164 WARN  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 1 connections to: http://127.0.0.1:43775/solr, target: http://127.0.0.1:33033/solr
+7166 INFO  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Re-opening connectivity to http://127.0.0.1:43775/solr
+7169 INFO  (qtp318147664-28-null-13) [ x:collection1 t:null-13] o.a.s.c.S.Request path=/get params={ids=delivery-sample-smoke-immediate-488143fdd8e00c4a-2&wt=javabin} status=0 QTime=0
+7176 INFO  (SocketProxy-Acceptor-43775) [] o.a.s.u.SocketProxy accepted Socket[addr=/127.0.0.1,port=36440,localport=43775], receiveBufferSize: 65536
+7177 INFO  (SocketProxy-Acceptor-43775) [] o.a.s.u.SocketProxy proxy connection Socket[addr=/127.0.0.1,port=33033,localport=49930], receiveBufferSize=65536
+7223 INFO  (qtp318147664-24-null-14) [ x:collection1 t:null-14] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-immediate-488143fdd8e00c4a-3-warm-1 (1885077367610671104)]} 0 38
+7226 WARN  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 1 connections to: http://127.0.0.1:43775/solr, target: http://127.0.0.1:33033/solr
+7229 INFO  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Re-opening connectivity to http://127.0.0.1:43775/solr
+7233 INFO  (qtp318147664-27-null-15) [ x:collection1 t:null-15] o.a.s.c.S.Request path=/get params={ids=delivery-sample-smoke-immediate-488143fdd8e00c4a-3&wt=javabin} status=0 QTime=0
+7241 WARN  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 0 connections to: http://127.0.0.1:43775/solr, target: http://127.0.0.1:33033/solr
+7251 INFO  (SocketProxy-Acceptor-42035) [] o.a.s.u.SocketProxy accepted Socket[addr=/127.0.0.1,port=46798,localport=42035], receiveBufferSize: 65536
+7252 INFO  (SocketProxy-Acceptor-42035) [] o.a.s.u.SocketProxy proxy connection Socket[addr=/127.0.0.1,port=33033,localport=49934], receiveBufferSize=65536
+7297 INFO  (qtp318147664-24-null-16) [ x:collection1 t:null-16] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0-warm-1 (1885077367688265728)]} 0 39
+7299 WARN  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 1 connections to: http://127.0.0.1:42035/solr, target: http://127.0.0.1:33033/solr
+7302 INFO  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Re-opening connectivity to http://127.0.0.1:42035/solr
+7309 INFO  (qtp318147664-23-null-17) [ x:collection1 t:null-17] o.a.s.c.S.Request path=/get params={ids=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-0&wt=javabin} status=0 QTime=0
+7312 INFO  (SocketProxy-Acceptor-42035) [] o.a.s.u.SocketProxy accepted Socket[addr=/127.0.0.1,port=46806,localport=42035], receiveBufferSize: 65536
+7313 INFO  (SocketProxy-Acceptor-42035) [] o.a.s.u.SocketProxy proxy connection Socket[addr=/127.0.0.1,port=33033,localport=49948], receiveBufferSize=65536
+7357 INFO  (qtp318147664-26-null-18) [ x:collection1 t:null-18] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1-warm-1 (1885077367749083136)]} 0 40
+7360 WARN  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 1 connections to: http://127.0.0.1:42035/solr, target: http://127.0.0.1:33033/solr
+7363 INFO  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Re-opening connectivity to http://127.0.0.1:42035/solr
+7366 INFO  (qtp318147664-28-null-19) [ x:collection1 t:null-19] o.a.s.c.S.Request path=/get params={ids=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-1&wt=javabin} status=0 QTime=1
+7370 INFO  (SocketProxy-Acceptor-42035) [] o.a.s.u.SocketProxy accepted Socket[addr=/127.0.0.1,port=46824,localport=42035], receiveBufferSize: 65536
+7371 INFO  (SocketProxy-Acceptor-42035) [] o.a.s.u.SocketProxy proxy connection Socket[addr=/127.0.0.1,port=33033,localport=49952], receiveBufferSize=65536
+7415 INFO  (qtp318147664-24-null-20) [ x:collection1 t:null-20] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2-warm-1 (1885077367809900544)]} 0 40
+7417 WARN  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 1 connections to: http://127.0.0.1:42035/solr, target: http://127.0.0.1:33033/solr
+7420 INFO  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Re-opening connectivity to http://127.0.0.1:42035/solr
+7422 INFO  (qtp318147664-27-null-21) [ x:collection1 t:null-21] o.a.s.c.S.Request path=/get params={ids=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-2&wt=javabin} status=0 QTime=0
+7426 INFO  (SocketProxy-Acceptor-42035) [] o.a.s.u.SocketProxy accepted Socket[addr=/127.0.0.1,port=46842,localport=42035], receiveBufferSize: 65536
+7427 INFO  (SocketProxy-Acceptor-42035) [] o.a.s.u.SocketProxy proxy connection Socket[addr=/127.0.0.1,port=33033,localport=49968], receiveBufferSize=65536
+7470 INFO  (qtp318147664-25-null-22) [ x:collection1 t:null-22] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3-warm-1 (1885077367868620800)]} 0 40
+7472 WARN  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 1 connections to: http://127.0.0.1:42035/solr, target: http://127.0.0.1:33033/solr
+7475 INFO  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Re-opening connectivity to http://127.0.0.1:42035/solr
+7477 INFO  (qtp318147664-26-null-23) [ x:collection1 t:null-23] o.a.s.c.S.Request path=/get params={ids=delivery-sample-smoke-delay-1ms-a81f78a2a5fb165f-3&wt=javabin} status=0 QTime=0
+7485 WARN  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 0 connections to: http://127.0.0.1:42035/solr, target: http://127.0.0.1:33033/solr
+7494 INFO  (SocketProxy-Acceptor-33861) [] o.a.s.u.SocketProxy accepted Socket[addr=/127.0.0.1,port=54022,localport=33861], receiveBufferSize: 65536
+7496 INFO  (SocketProxy-Acceptor-33861) [] o.a.s.u.SocketProxy proxy connection Socket[addr=/127.0.0.1,port=33033,localport=49970], receiveBufferSize=65536
+7539 INFO  (qtp318147664-25-null-24) [ x:collection1 t:null-24] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-uncut-d72a02b02adc9959-0-warm-1 (1885077367940972544)]} 0 40
+7585 INFO  (qtp318147664-24-null-25) [ x:collection1 t:null-25] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-uncut-d72a02b02adc9959-0 (1885077368029052928)]} 0 42
+7617 INFO  (qtp318147664-28-null-26) [ x:collection1 t:null-26] o.a.s.c.S.Request path=/get params={ids=delivery-sample-smoke-uncut-d72a02b02adc9959-0&wt=javabin} status=0 QTime=1
+7663 INFO  (qtp318147664-23-null-27) [ x:collection1 t:null-27] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-uncut-d72a02b02adc9959-1-warm-1 (1885077368110841856)]} 0 42
+7709 INFO  (qtp318147664-25-null-28) [ x:collection1 t:null-28] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-sample-smoke-uncut-d72a02b02adc9959-1 (1885077368159076352)]} 0 42
+7714 INFO  (qtp318147664-24-null-29) [ x:collection1 t:null-29] o.a.s.c.S.Request path=/get params={ids=delivery-sample-smoke-uncut-d72a02b02adc9959-1&wt=javabin} status=0 QTime=0
+7720 WARN  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 1 connections to: http://127.0.0.1:33861/solr, target: http://127.0.0.1:33033/solr
+7720 INFO  (TEST-HttpJettyDeliveryObservationTest.testProxyCloseSmoke-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testProxyCloseSmoke
+7726 INFO  (TEST-HttpJettyDeliveryObservationTest.testFreshConnectionRefusedBeforeSend-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testFreshConnectionRefusedBeforeSend
+7738 INFO  (qtp318147664-25-null-30) [ x:collection1 t:null-30] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-refused (1885077368189485056)]} 0 2
+7742 INFO  (qtp318147664-24-null-31) [ x:collection1 t:null-31] o.a.s.c.S.Request path=/get params={ids=delivery-refused&wt=javabin} status=0 QTime=0
+7793 INFO  (qtp318147664-28-null-32) [ x:collection1 t:null-32] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-refused-warm (1885077368206262272)]} 0 40
+7808 INFO  (qtp318147664-25-null-33) [ x:collection1 t:null-33] o.a.s.c.S.Request path=/get params={ids=delivery-refused&wt=javabin} status=0 QTime=1
+7814 INFO  (TEST-HttpJettyDeliveryObservationTest.testFreshConnectionRefusedBeforeSend-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testFreshConnectionRefusedBeforeSend
+7821 INFO  (TEST-HttpJettyDeliveryObservationTest.testAppliedIncrementThenResponseLost-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testAppliedIncrementThenResponseLost
+7836 INFO  (qtp318147664-28-null-34) [ x:collection1 t:null-34] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-applied (1885077368292245504)]} 0 2
+7840 INFO  (qtp318147664-23-null-35) [ x:collection1 t:null-35] o.a.s.c.S.Request path=/get params={ids=delivery-applied&wt=javabin} status=0 QTime=1
+7888 INFO  (qtp318147664-26-null-36) [ x:collection1 t:null-36] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-applied-warm (1885077368306925568)]} 0 39
+7894 INFO  (qtp318147664-27-null-37) [ x:collection1 t:null-37] o.a.s.c.S.Request path=/get params={ids=delivery-applied&wt=javabin} status=0 QTime=1
+7935 INFO  (qtp318147664-28-null-38) [ x:collection1 t:null-38] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-applied (1885077368396054528)]} 0 40
+8149 INFO  (qtp318147664-23-null-39) [ x:collection1 t:null-39] o.a.s.c.S.Request path=/get params={ids=delivery-applied&wt=javabin} status=0 QTime=1
+8154 INFO  (qtp318147664-24-null-40) [ x:collection1 t:null-40] o.a.s.c.S.Request path=/get params={ids=delivery-applied&wt=javabin} status=0 QTime=0
+8161 INFO  (qtp318147664-26-null-41) [ x:collection1 t:null-41] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={wt=javabin}{add=[delivery-applied (1885077368633032704)]} 0 2
+8164 INFO  (qtp318147664-27-null-42) [ x:collection1 t:null-42] o.a.s.c.S.Request path=/get params={ids=delivery-applied&wt=javabin} status=0 QTime=0
+8169 INFO  (TEST-HttpJettyDeliveryObservationTest.testAppliedIncrementThenResponseLost-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testAppliedIncrementThenResponseLost
+8174 INFO  (TEST-HttpJettyDeliveryObservationTest.testPersistentWarmupRefusalStopsBeforeTarget-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Starting testPersistentWarmupRefusalStopsBeforeTarget
+8175 WARN  (TEST-HttpJettyDeliveryObservationTest.testPersistentWarmupRefusalStopsBeforeTarget-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 0 connections to: http://127.0.0.1:46049/solr, target: http://127.0.0.1:33033/solr
+8183 WARN  (TEST-HttpJettyDeliveryObservationTest.testPersistentWarmupRefusalStopsBeforeTarget-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 0 connections to: http://127.0.0.1:46049/solr, target: http://127.0.0.1:33033/solr
+8185 WARN  (TEST-HttpJettyDeliveryObservationTest.testPersistentWarmupRefusalStopsBeforeTarget-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 0 connections to: http://127.0.0.1:46049/solr, target: http://127.0.0.1:33033/solr
+8189 WARN  (TEST-HttpJettyDeliveryObservationTest.testPersistentWarmupRefusalStopsBeforeTarget-seed#[AC04756118EE9E42]) [] o.a.s.u.SocketProxy Closing 0 connections to: http://127.0.0.1:46049/solr, target: http://127.0.0.1:33033/solr
+8189 INFO  (TEST-HttpJettyDeliveryObservationTest.testPersistentWarmupRefusalStopsBeforeTarget-seed#[AC04756118EE9E42]) [] o.a.s.SolrTestCaseJ4 ###Ending testPersistentWarmupRefusalStopsBeforeTarget
+8191 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 0 log messages
+8194 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.s.Server Stopped oejs.Server@6c519967{STOPPING}[12.1.14,sto=0]
+8195 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@5cceb9c{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+8196 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=751744845
+8198 INFO  (coreCloseExecutor-43-thread-1) [ x:collection1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@164a34cc collection1
+8199 INFO  (coreCloseExecutor-43-thread-1) [ x:collection1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close() .
+12 20, 2026 1:27:51 午後 io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+警告: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+8480 INFO  (SUITE-HttpJettyDeliveryObservationTest-seed#[AC04756118EE9E42]-worker) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@3903ccdf{/solr,/solr,b=file:///home/hatch/workspace/solr-worktrees/gate-r20-cand/solr/solrj-jetty/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@3fa404c4{STOPPED}}
+]]></system-err>
+</testsuite>
