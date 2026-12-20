@@ -1,5 +1,7 @@
 # Workload teardown: source and recovered-log review
 
+**Dependency follow-up:** The [exact Jetty source review](solrj_selector_stall_source_review_20261220.md) identifies the wait as the queued `CloseConnections` action and distinguishes a blocked action from a producer that never reaches it. A specific fix remains unproven.
+
 Reviewed 2026-12-20 on Windows, without executing Gradle. Candidate `74219d05cb1baa943ea8245ace4c604a343068cb`, control `19397f0dcb9f32bc575ec0f2cf1494a606a13fc7`; the workload fixture and shutdown files cited below are identical between these heads. The four recovered failed logs and their manifest are in the [recovery archive](https://github.com/nick-boss-tech/solr/tree/ef425798cc4109f7ae179173809c4ac4176c5803/four-recovery). The earlier [archive review](solrj_four_gate_recovered_evidence_review_20261220.md) verifies their hashes and explains the unavailable passing-leg output.
 
 ## What is established
