@@ -287,6 +287,56 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     }
   }
 
+  public void testReadStillRetriesAfterFailedStateRefresh() throws Exception {
+    String name = "gettingstarted";
+    var state = loadCollection(name, 1);
+    var reads = new AtomicInteger();
+    var ref =
+        new TestCollectionRef(
+            () -> {
+              if (reads.get() == 2) {
+                throw new SolrException(SolrException.ErrorCode.SERVICE_UNAVAILABLE, "refresh");
+              }
+              return state;
+            },
+            reads,
+            null,
+            null,
+            -1);
+    var response = new NamedList<Object>();
+    response.add(CloudSolrClient.STATE_VERSION, Map.of(name, 2L));
+    try (var provider = getStateProvider(Set.of(), Map.of(name, ref));
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      assertSame(state, client.getDocCollection(name, null));
+      client.enqueue(
+          (req, cols) -> {
+            // A warm entry would let the provider fall back instead of propagating the 503.
+            assertNotNull(client.collectionStateCache.remove(name));
+            return response;
+          });
+      assertNotNull(client.request(new DummyRequest(name), name));
+      assertEquals(2, client.getStateVersionHistory().size());
+    }
+  }
+
+  public void testServerFailureStillRetriesUpdate() throws Exception {
+    String name = "gettingstarted";
+    var state = loadCollection(name, 1);
+    var ref = new ClusterState.CollectionRef(state);
+    var response = new NamedList<Object>();
+    response.add("result", "accepted");
+    try (var provider = getStateProvider(Set.of(), Map.of(name, ref));
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      client.enqueue(
+          (req, cols) -> {
+            throw new SolrException(SolrException.ErrorCode.SERVICE_UNAVAILABLE, "server");
+          });
+      client.enqueue((req, cols) -> response);
+      assertSame(response, client.request(new DummyUpdateRequest(name), name));
+      assertEquals(2, client.getStateVersionHistory().size());
+    }
+  }
+
   public void testDirectUpdatesToLeadersSkipStateVersionBeforeWait() throws Exception {
     String collName = "gettingstarted";
     Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
