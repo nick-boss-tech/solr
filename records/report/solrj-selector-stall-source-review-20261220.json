@@ -1,0 +1,15 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-20T02:53:30Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/blob/6cbd32c972e85afc7ef42c6673d0d1860ab80253/reviews/solrj_selector_stall_source_review_20261220.md",
+    "https://github.com/jetty/jetty.project/blob/15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0/jetty-core/jetty-io/src/main/java/org/eclipse/jetty/io/ManagedSelector.java#L129-L145"
+  ],
+  "id": "solrj-selector-stall-source-review-20261220",
+  "job": "solrj-selector-stall-source-review-20261220",
+  "limits": "Logs do not distinguish an update not reached from an action blocked in a connection close; no pre-interruption thread state, proven fix, tests or Linux execution.",
+  "notes": "Existing Linux job solrj-workload-teardown-linux-20261220 can focus on repeated early thread dumps and executor/producer state. Existing r18c is claimed; its recorded two-hour lease exceeds v3 limit and its heartbeat was absent at checked snapshot, neither establishes worker termination. Other priorities are existing three-path and evidence-runner jobs.",
+  "summary": "Matched Jetty 12.1.14 line 139 to the queued CloseConnections latch and traced its executor and completion path.",
+  "type": "report",
+  "verdict": "exact-wait-identified-cause-and-fix-unproven"
+}
