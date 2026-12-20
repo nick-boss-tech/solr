@@ -1,5 +1,7 @@
 # Retry wishlist: prioritized workboard map
 
+**Execution update.** [The read evidence review and gate list](solrj_read_gate_followup_20261220.md) supersede the earlier r18c status below. Linux receives discrete execution gates with the reminders in each assignment. The existing investigation entries track unanswered questions. Posting a gate establishes neither execution nor a passing result.
+
 **Selector and r18c update:** The [Jetty dependency trace](solrj_selector_stall_source_review_20261220.md) identifies the exact pending action and narrows the remaining diagnostics. At board snapshot `d8ab9d3262199902e8298c98e4922b45d856ff0c`, r18c had a phone-agent claim but no report or receipt; its two-hour claim exceeds the v3 lease limit, and no heartbeat was present when checked. This is not evidence that its worker stopped. The three-path investigation and evidence-runner repair remain existing assignments.
 
 **r19 follow-up:** The [source and log review](solrj_workload_teardown_source_review_20261220.md) now traces the tracker failures to interrupted node-client closes after selector shutdown stalled. The [Linux teardown investigation](https://github.com/nick-boss-tech/solr/blob/3c6c61179d61f2a2994a0e3187c0e0f4aaeba57e/records/assignment/solrj-workload-teardown-linux-20261220.json) should capture pre-interruption thread state to identify the stall, rather than repeat the general source reading. It was unclaimed at that snapshot. Coordinate with the original worker and do not suppress the tracker.
