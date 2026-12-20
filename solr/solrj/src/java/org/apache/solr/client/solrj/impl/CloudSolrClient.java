@@ -87,6 +87,10 @@ import org.slf4j.MDC;
  * the correct shards. It uses {@link LBSolrClient} as well, thus offering fail-over abilities if a
  * core or node becomes unavailable. It's able to know where to route requests due to its knowledge
  * of the SolrCloud "cluster state".
+ *
+ * <p>If refreshing collection state fails after an update response is received, the response is
+ * returned without resending the update. A subsequent request may need to fetch collection state
+ * before it can be sent.
  */
 public abstract class CloudSolrClient extends SolrClient {
 
@@ -700,7 +704,13 @@ public abstract class CloudSolrClient extends SolrClient {
         // responses
         resp.remove(resp.size() - 1);
         for (Map.Entry<?, ?> e : invalidStates.entrySet()) {
-          getDocCollection((String) e.getKey(), ((Number) e.getValue()).intValue());
+          String name = (String) e.getKey();
+          int version = ((Number) e.getValue()).intValue();
+          if (request.getRequestType() == SolrRequestType.UPDATE) {
+            refreshAfterUpdate(name, version);
+          } else {
+            getDocCollection(name, version);
+          }
         }
       }
     } catch (Exception exc) {
@@ -896,6 +906,22 @@ public abstract class CloudSolrClient extends SolrClient {
     }
 
     return resp;
+  }
+
+  private void refreshAfterUpdate(String name, int version) {
+    // The update has already returned a response. A local refresh failure must not cause
+    // the retry handler to resend it or make the caller repeat an acknowledged write.
+    ExpiringCachedDocCollection before = collectionStateCache.peek(name);
+    try {
+      getDocCollection(name, version);
+    } catch (RuntimeException failure) {
+      if (before != null) {
+        collectionStateCache.remove(name, before);
+      }
+      if (log.isDebugEnabled()) {
+        log.debug("Could not refresh state for {} after an update response", name, failure);
+      }
+    }
   }
 
   protected NamedList<Object> sendRequest(SolrRequest<?> request, List<String> inputCollections)
