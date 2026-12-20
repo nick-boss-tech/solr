@@ -205,6 +205,85 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     }
   }
 
+  public void testUpdateResponseSurvivesFailedStateRefresh() throws Exception {
+    checkFailedRefreshAfterUpdate(false);
+  }
+
+  public void testUpdateResponseSurvivesRefreshAfterCacheInvalidation() throws Exception {
+    checkFailedRefreshAfterUpdate(true);
+  }
+
+  private void checkFailedRefreshAfterUpdate(boolean invalidate) throws Exception {
+    String name = "gettingstarted";
+    var state = loadCollection(name, 1);
+    var lookups = new AtomicInteger();
+    var ref =
+        new TestCollectionRef(
+            () -> {
+              if (lookups.get() == 2) {
+                throw new SolrException(SolrException.ErrorCode.SERVICE_UNAVAILABLE, "refresh");
+              }
+              return state;
+            },
+            lookups,
+            null,
+            null,
+            -1);
+    try (var provider = getStateProvider(Set.of(), Map.of(name, ref));
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      var response = new NamedList<Object>();
+      response.add("responseHeader", new NamedList<>(Map.of("status", 0)));
+      response.add(CloudSolrClient.STATE_VERSION, Map.of(name, 2L));
+      client.enqueue(
+          (req, cols) -> {
+            // Another request can invalidate the collection while the update is in flight.
+            if (invalidate) {
+              assertNotNull(client.collectionStateCache.remove(name));
+            }
+            return response;
+          });
+
+      var result = client.request(new UpdateRequest().add("id", "1"), name);
+      assertEquals("Update sent again after a response", 1, client.getStateVersionHistory().size());
+      assertSame(response, result);
+      assertNull(result.get(CloudSolrClient.STATE_VERSION));
+      assertEquals("Expected the version hint to trigger a refresh", 2, lookups.get());
+    }
+  }
+
+  public void testInterruptedRefreshPreservesUpdateResponseAndInterrupt() throws Exception {
+    String name = "gettingstarted";
+    var state = loadCollection(name, 1);
+    var started = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    var ref = new TestCollectionRef(() -> state, new AtomicInteger(), started, release, 2);
+    try (var provider = getStateProvider(Set.of(), Map.of(name, ref));
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      var response = new NamedList<Object>();
+      response.add(CloudSolrClient.STATE_VERSION, Map.of(name, 2));
+      client.enqueue((req, cols) -> response);
+      var worker = new AtomicReference<Thread>();
+      var executor =
+          ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("hint-wait"));
+      try {
+        var pending =
+            executor.submit(
+                () -> {
+                  worker.set(Thread.currentThread());
+                  assertSame(response, client.request(new UpdateRequest().add("id", "1"), name));
+                  return Thread.currentThread().isInterrupted();
+                });
+        assertTrue(started.await(30, TimeUnit.SECONDS));
+        worker.get().interrupt();
+        assertTrue("Interrupt flag lost", pending.get(30, TimeUnit.SECONDS));
+        assertEquals(1, client.getStateVersionHistory().size());
+      } finally {
+        release.countDown();
+        ExecutorUtil.shutdownAndAwaitTermination(executor);
+      }
+    }
+  }
+
   public void testDirectUpdatesToLeadersSkipStateVersionBeforeWait() throws Exception {
     String collName = "gettingstarted";
     Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
