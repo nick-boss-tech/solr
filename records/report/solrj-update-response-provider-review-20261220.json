@@ -1,0 +1,24 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-20T21:04:55Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/blob/47cc204538ccde8f098624cda9d91d35eb64eff3/reviews/solrj-postack-jira-draft-20261220.md",
+    "https://github.com/nick-boss-tech/solr/blob/47cc204538ccde8f098624cda9d91d35eb64eff3/reviews/solrj-postack-pr-draft-20261220.md",
+    "https://github.com/nick-boss-tech/solr/blob/47cc204538ccde8f098624cda9d91d35eb64eff3/reviews/solrj-update-response-cases-20261220.md",
+    "https://github.com/nick-boss-tech/solr/blob/75602887cc44fb9ae1062319a32bcea363514a82/records/receipt/solrj-keep-update-result-linux-r1-20261220-receipt.json",
+    "https://github.com/nick-boss-tech/solr/blob/11d8e91764fbfd0db1bd4fe467e9bf67b6557f5a/solr/core/src/test/org/apache/solr/cloud/CloudReadRecoveryTest.java#L266-L283",
+    "https://github.com/apache/solr/blob/6885e7142f4d086bbae1fe12ba16a55024e5e72f/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L1132-L1162",
+    "https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solrj/src/java/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProvider.java#L103-L140",
+    "https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/ZkStateReader.java#L1443-L1454",
+    "https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/cross-dc-manager/src/java/org/apache/solr/crossdc/manager/messageprocessor/SolrMessageProcessor.java#L120-L162",
+    "https://github.com/nick-boss-tech/solr/blob/d9a72fe155fad4572e871c72e5da7ed98ebd729f/records/assignment/solrj-retry-outage-availability-linux-20261220.json",
+    "https://github.com/nick-boss-tech/solr/blob/d9a72fe155fad4572e871c72e5da7ed98ebd729f/records/claim/solrj-keep-update-result-linux-r2-20261220.json"
+  ],
+  "id": "solrj-update-response-provider-review-20261220-report",
+  "job": "solrj-update-response-provider-review-20261220",
+  "limits": "Source and prior evidence review. No Windows builds or new Linux execution. Round 2 solrj-keep-update-result-linux-r2-20261220 has a phone-agent claim and repeats controlled errors. Existing real-outage investigation solrj-retry-outage-availability-linux-20261220 targets a different candidate. Keep it separate and use the review's proposed matrix for any future exact-head comparison. No claim of automatic replay in production, actual CrossDC redelivery or frequency. Interruption remains a design choice.",
+  "notes": "Second review of solrj-keep-update-result-submit at 93c1cb86de7c2eafa4ec3d9681b1e5fcd50554d9. Code-review archive 47cc204538ccde8f098624cda9d91d35eb64eff3. Both diagnostic variants injected one retryable 503 before delegation in the real-hint cases. Exhausted HTTP lookups normally drop the node causes and ZooKeeper connection loss normally has a KeeperException root. Neither qualifies for an automatic replay in the ordinary cases traced. The error can still displace a received result and a caller can choose to resubmit. CrossDC illustrates a caller retry decision, with no incident reproduced. Recommendation changed to hold submission pending a stock-provider comparison with the fallback. No changes to either proposal, no upstream action.",
+  "summary": "Preserve a received update response as the premise. A supplied 503 demonstrated replay, but built-in provider outages remain unverified.",
+  "type": "report",
+  "verdict": "premise-narrowed"
+}
