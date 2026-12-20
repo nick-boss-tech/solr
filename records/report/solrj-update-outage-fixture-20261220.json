@@ -1,0 +1,22 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-20T21:20:11Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/blob/41584b3abf005af68a9a2077b2851f705a68b967/records/assignment/solrj-update-outage-linux-r1-20261220.json",
+    "https://github.com/nick-boss-tech/solr/blob/41584b3abf005af68a9a2077b2851f705a68b967/records/gate/solrj-update-outage-linux-r1-20261220.json",
+    "https://github.com/nick-boss-tech/solr/blob/0cabd0b174e78abda8e44338139bb1352d34c3df/solr/core/src/test/org/apache/solr/cloud/CloudUpdateOutageTest.java",
+    "https://github.com/nick-boss-tech/solr/blob/6aabeca44fc2800849463b779d36bd7c4b302850/solr/core/src/test/org/apache/solr/cloud/CloudUpdateOutageTest.java",
+    "https://github.com/nick-boss-tech/solr/blob/69bfb60d46b40a140522a8ffb9992f6fddee9450/solr/core/src/test/org/apache/solr/cloud/CloudUpdateOutageTest.java",
+    "https://github.com/nick-boss-tech/solr/blob/34a38b0e4fc06e48068db457496570c769c3cb0b/solr/core/src/test/org/apache/solr/cloud/CloudUpdateOutageTest.java",
+    "https://github.com/nick-boss-tech/solr/blob/47cc204538ccde8f098624cda9d91d35eb64eff3/reviews/solrj-update-response-cases-20261220.md",
+    "https://github.com/nick-boss-tech/solr/blob/6317d8a2f0985486554d3d1079404acf2a2be10a/records/report/solrj-keep-update-result-linux-r2-20261220.json",
+    "https://github.com/nick-boss-tech/solr/blob/c619db3e139cc8a61b508b41c4efbd2548eac895/evidence-solrj-keep-update-result-linux-r2-20261220/check.log"
+  ],
+  "id": "solrj-update-outage-fixture-20261220-report",
+  "job": "solrj-update-outage-fixture-20261220",
+  "limits": "Controlled failure and ordering. Missing handler deliberately used to test the retry path. No claim about production frequency, default direct routing or real caller redelivery. No builds on Windows. Hold the PR decision pending Linux evidence. The broad investigation against an older candidate remains independent.",
+  "notes": "Primary gate solrj-update-outage-linux-r1-20261220 uses solrj-outage-fallback-check 34a38b0e4fc06e48068db457496570c769c3cb0b against solrj-outage-fallback-control 69bfb60d46b40a140522a8ffb9992f6fddee9450. The second pair uses solrj-outage-main-check 6aabeca44fc2800849463b779d36bd7c4b302850 against solrj-outage-main-control 0cabd0b174e78abda8e44338139bb1352d34c3df. The only file added at each exact parent is solr/core/src/test/org/apache/solr/cloud/CloudUpdateOutageTest.java with blob e8ad2630fd25295a7cd24706fcfec487f6632a0b. Both pairs differ only by the same CloudSolrClient hunk. Static diff, remote readback and Bash syntax checked. Verified assignment and gate via board.py show, handoff and census at 41584b3abf005af68a9a2077b2851f705a68b967. Open then. 8 methods per head. A healthy case, warm state, a missing-handler 404 that must actually remove state, and recovery before retry per provider. The real update hint precedes a targeted CLUSTERSTATUS 503 on both nodes or loss of the test client's ZooKeeper proxy. Compare response identity, retries, wire count, leader value, subsequent real-time get and recovery. Missing setup evidence is inconclusive. Evidence and receipt due from Linux. Earlier injected round 2 at 6317d8a2f0985486554d3d1079404acf2a2be10a was reported green, but its report names an Antora exclusion. The evidence directory includes a successful seeded UI check and console logs but lacks the requested JUnit XML, passing traces, per-checkout records and manifest. Preserve that distinction. This new diagnostic has no root check and does not complete or supersede round 2.",
+  "summary": "Prepared and verified four diagnostic branches and the stock-provider Linux comparison solrj-update-outage-linux-r1-20261220. Identical test on each head. No submission-branch or upstream changes.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
