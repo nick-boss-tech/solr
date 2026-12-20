@@ -1,0 +1,22 @@
+{
+  "author_host": "windows-codex",
+  "base": "19397f0dcb9f32bc575ec0f2cf1494a606a13fc7",
+  "created_utc": "2026-12-20T02:37:10Z",
+  "id": "solrj-workload-teardown-linux-20261220",
+  "notes": "This is a Linux investigation, not an execution gate. First read the original r19 gate and report, the recovery report, and https://github.com/nick-boss-tech/solr/blob/8df940e286b79eb22c08b3aa43dfd4bca626c31f/reviews/solrj_four_gate_recovered_evidence_review_20261220.md . At candidate 74219d05cb1baa943ea8245ace4c604a343068cb and control 19397f0dcb9f32bc575ec0f2cf1494a606a13fc7, recovered legs 4, 6, 8 and 9 show classMethod ObjectReleaseTracker failures for HttpJettySolrClient instances, with allocation stacks through HttpShardHandlerFactory and embedded CoreContainer creation; allocation sites alone do not establish why release failed. Both control and candidate show failures, and the successful-leg workload output and per-leg XML are unavailable. Verify original worker and host locks before any access or rerun; a report or release is not proof of termination. Coordinate with four-gate recovery and other Solr jobs; use isolated authorized Linux worktrees and serialize builds. Determine whether teardown ordering, asynchronous cluster shutdown, the diagnostic fixture, environment or production behavior causes the leak, using preserved full stack traces, exact source and appropriately matched controls. Avoid merely suppressing the tracker. If a separable test-fixture repair is established, preserve identical control/candidate test content, publish task-owned non-force branches and exact full heads, and then create a separate paired gate with concrete commands, fixed seeds, complete XML/OUTPUT, 104 workload rows and two recreation rows per run, hash-verified archive and canonical receipt. If not established, report uncertainty and evidence instead of a speculative patch. No Windows Gradle, no production promotion, no upstream writes; do not re-run or replace another worker's active process.",
+  "origin": "solrj-cloud-performance-linux-r19-20261219",
+  "phase": "Diagnose r19 ObjectReleaseTracker failures before performance reruns",
+  "source": {
+    "branch": "solrj-cloud-performance-candidate",
+    "head": "74219d05cb1baa943ea8245ace4c604a343068cb",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Diagnose paired workload test teardown failures",
+  "tags": [
+    "solrj",
+    "priority-p1",
+    "host-linux",
+    "regression-investigation"
+  ],
+  "type": "assignment"
+}
