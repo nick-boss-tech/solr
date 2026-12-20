@@ -1,0 +1,40 @@
+/home/hatch/workspace/tools/solr-gradle.sh :solr:core:spotlessJavaCheck --rerun --rerun-tasks --console=plain --no-build-cache
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+
+> Task :build-infra:compileJava
+Note: /home/hatch/workspace/tools/gate-postack/candidate/build-tools/build-infra/src/main/java/org/apache/lucene/gradle/Checksum.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+> Task :solr:core:spotlessJava
+> Task :solr:core:spotlessJavaCheck FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:core:spotlessJavaCheck' (registered in script 'gradle/validation/spotless.gradle').
+> The following files had format violations:
+      src/test/org/apache/solr/cloud/CloudReadRecoveryTest.java
+          @@ -238,8 +238,7 @@
+           
+           ····long·collectionRequests()·{
+           ······return·status.stream()
+          -··········.filter(
+          -··············url·->·url.contains("action=CLUSTERSTATUS")·&&·url.contains("collection="·+·NAME))
+          +··········.filter(url·->·url.contains("action=CLUSTERSTATUS")·&&·url.contains("collection="·+·NAME))
+           ··········.count();
+           ····}
+           
+  
+  IMPORTANT: run the top-level './gradlew tidy' to format code automatically (see dev-docs/gradle-help/formatting.txt for more info).
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 49s
+6 actionable tasks: 6 executed
