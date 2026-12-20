@@ -401,6 +401,24 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     }
   }
 
+  public void testServerFailureStillRetriesUpdate() throws Exception {
+    String name = "gettingstarted";
+    var state = loadCollection(name, 1);
+    var ref = new ClusterState.CollectionRef(state);
+    var response = new NamedList<Object>();
+    response.add("result", "accepted");
+    try (var provider = getStateProvider(Set.of(), Map.of(name, ref));
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      client.enqueue(
+          (req, cols) -> {
+            throw new SolrException(SolrException.ErrorCode.SERVICE_UNAVAILABLE, "server");
+          });
+      client.enqueue((req, cols) -> response);
+      assertSame(response, client.request(new DummyUpdateRequest(name), name));
+      assertEquals(2, client.getStateVersionHistory().size());
+    }
+  }
+
   public void testInterruptedRefreshPreservesUpdateResponseAndInterrupt() throws Exception {
     String name = "gettingstarted";
     var state = loadCollection(name, 1);
