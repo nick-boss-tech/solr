@@ -1,0 +1,53 @@
+/home/hatch/workspace/tools/solr-gradle.sh :solr:solrj:spotlessJavaCheck :solr:solrj-jetty:spotlessJavaCheck :solr:core:spotlessJavaCheck --rerun-tasks --no-build-cache --console=plain
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+
+> Task :build-infra:compileJava
+Note: /home/hatch/workspace/tools/gate-integration-r2/candidate/build-tools/build-infra/src/main/java/org/apache/lucene/gradle/Checksum.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+> Task :solr:solrj:spotlessJava
+> Task :solr:solrj:spotlessJavaCheck FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:solrj:spotlessJavaCheck' (registered in script 'gradle/validation/spotless.gradle').
+> The following files had format violations:
+      src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java
+          @@ -88,7 +88,8 @@
+           ·*·<p>An·update·split·across·shards·can·partly·succeed.·This·client·does·not·replay·the·whole·update
+           ·*·after·a·communication·error,·a·503,·or·stale-state·rejection·because·another·route·may·already
+           ·*·have·applied.·The·load-balancing·client·can·still·fail·over·individual·requests·when·it·considers
+          -·*·that·safe.·An·application·retry·after·a·failure·can·repeat·updates·that·have·already·taken·effect.
+          +·*·that·safe.·An·application·retry·after·a·failure·can·repeat·updates·that·have·already·taken
+          +·*·effect.
+           ·*
+           ·*·<p>If·refreshing·collection·state·fails·after·an·update·response·is·received,·the·response·is
+           ·*·returned·without·resending·the·update.·A·subsequent·request·may·need·to·fetch·collection·state
+      src/test/org/apache/solr/client/solrj/impl/CloudSolrClientCacheTest.java
+          @@ -180,7 +180,10 @@
+           ··········for·(int·i·=·0;·i·<·100·&&·shards.size()·<·2;·i++)·{
+           ············String·id·=·Integer.toString(i);
+           ············if·(shards.add(
+          -················collection.getRouter().getTargetSlice(id,·null,·null,·null,·collection).getName()))·{
+          +················collection
+          +····················.getRouter()
+          +····················.getTargetSlice(id,·null,·null,·null,·collection)
+          +····················.getName()))·{
+           ··············update.add("id",·id);
+           ············}
+           ··········}
+  
+  IMPORTANT: run the top-level './gradlew tidy' to format code automatically (see dev-docs/gradle-help/formatting.txt for more info).
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 45s
+6 actionable tasks: 6 executed
