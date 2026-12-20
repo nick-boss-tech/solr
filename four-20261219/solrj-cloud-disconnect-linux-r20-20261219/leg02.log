@@ -1,0 +1,3 @@
+cd "$SOLRJ_CANDIDATE_CHECKOUT" && test "$(git rev-parse HEAD)" = 931815fca8ab17bd3c7325aeee406b22dca3ed22 && test "$(git rev-parse HEAD^)" = a97ca3ea2c5a5486b202a095879d9c076d275a4e && test -z "$(git status --porcelain)" && git diff --check HEAD^ HEAD && test "$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort | paste -sd, -)" = solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java,solr/core/src/test/org/apache/solr/cloud/RecoveryRoutingObservationTest.java,solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/HttpJettyDeliveryObservationTest.java && git log -1 --format="%H %P %B"
+931815fca8ab17bd3c7325aeee406b22dca3ed22 a97ca3ea2c5a5486b202a095879d9c076d275a4e Observe dropped Cloud writes and sample warm HTTP connections under load
+

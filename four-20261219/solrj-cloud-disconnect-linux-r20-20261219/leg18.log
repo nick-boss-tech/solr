@@ -1,0 +1,81 @@
+cd "$SOLRJ_CANDIDATE_CHECKOUT" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.RecoveryAfterSoftCommitTest.test --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaReusedCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaFreshCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstReusedCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstFreshCut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaReusedUncut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeAnyReplicaFreshUncut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstReusedUncut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testProbeLeaderFirstFreshUncut --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testCloudDropOnCommit --tests org.apache.solr.cloud.RecoveryRoutingObservationTest.testRandomizedAnyReplicaCut -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava UP-TO-DATE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:api:resolve UP-TO-DATE
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper UP-TO-DATE
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava
+> Task :solr:solrj-jetty:compileJava UP-TO-DATE
+> Task :solr:solrj-streaming:compileJava UP-TO-DATE
+> Task :solr:solrj-zookeeper:compileJava UP-TO-DATE
+> Task :solr:core:compileJava UP-TO-DATE
+> Task :solr:core:processResources UP-TO-DATE
+> Task :solr:core:classes UP-TO-DATE
+> Task :solr:core:jar UP-TO-DATE
+> Task :solr:api:jar UP-TO-DATE
+> Task :solr:test-framework:compileJava UP-TO-DATE
+> Task :solr:core:compileTestJava UP-TO-DATE
+> Task :solr:core:processTestResources UP-TO-DATE
+> Task :solr:core:testClasses UP-TO-DATE
+> Task :solr:solrj:processResources UP-TO-DATE
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar UP-TO-DATE
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-jetty:classes UP-TO-DATE
+> Task :solr:solrj-jetty:jar UP-TO-DATE
+> Task :solr:solrj-streaming:processResources UP-TO-DATE
+> Task :solr:solrj-streaming:classes UP-TO-DATE
+> Task :solr:solrj-streaming:jar UP-TO-DATE
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:solrj-zookeeper:classes UP-TO-DATE
+> Task :solr:solrj-zookeeper:jar UP-TO-DATE
+> Task :solr:test-framework:processResources UP-TO-DATE
+> Task :solr:test-framework:classes UP-TO-DATE
+> Task :solr:test-framework:jar UP-TO-DATE
+> Task :solr:modules:analysis-extras:compileJava UP-TO-DATE
+> Task :solr:modules:analysis-extras:processResources NO-SOURCE
+> Task :solr:modules:analysis-extras:classes UP-TO-DATE
+> Task :solr:modules:analysis-extras:jar UP-TO-DATE
+
+> Task :solr:core:test
+Running tests with randomization seed: tests.seed=AC04756118EE9E42
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+:solr:core:test (SUCCESS): 11 test(s)
+
+> Task :solr:core:wipeTaskTemp
+The slowest tests (exceeding 500 ms) during this run:
+  17.88s RecoveryAfterSoftCommitTest.test (:solr:core)
+  11.00s RecoveryRoutingObservationTest.testProbeLeaderFirstFreshCut (:solr:core)
+   9.88s RecoveryRoutingObservationTest.testProbeLeaderFirstReusedCut (:solr:core)
+   9.58s RecoveryRoutingObservationTest.testProbeAnyReplicaFreshCut (:solr:core)
+   9.16s RecoveryRoutingObservationTest.testRandomizedAnyReplicaCut (:solr:core)
+   9.11s RecoveryRoutingObservationTest.testProbeAnyReplicaFreshUncut (:solr:core)
+   8.91s RecoveryRoutingObservationTest.testProbeLeaderFirstReusedUncut (:solr:core)
+   8.32s RecoveryRoutingObservationTest.testProbeAnyReplicaReusedCut (:solr:core)
+   7.94s RecoveryRoutingObservationTest.testCloudDropOnCommit (:solr:core)
+   7.77s RecoveryRoutingObservationTest.testProbeAnyReplicaReusedUncut (:solr:core)
+The slowest suites (exceeding 1s) during this run:
+  91.20s RecoveryRoutingObservationTest (:solr:core)
+  19.54s RecoveryAfterSoftCommitTest (:solr:core)
+
+BUILD SUCCESSFUL in 2m 22s
+34 actionable tasks: 7 executed, 27 up-to-date
