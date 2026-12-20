@@ -88,9 +88,27 @@ Applications whose versions originate in an external system of record can instea
 Failures that are visible to the client include: the receiving node being unable to reach a shard leader, a shard having no elected leader, a leader change detected mid-request, version conflicts, and per-document errors such as schema violations.
 Failed requests may leave earlier documents of the same batch applied.
 
-Retrying a failed request is safe for full-document adds and deletes-by-id: reapplying the same document produces the same end state (though a retry can overwrite a newer concurrent write from another client, as with any last-write-wins system).
+With no intervening writes, repeating a full-document add or delete-by-id produces the same end state.
+With concurrent writers, a repeated add can overwrite a newer document and a repeated delete can remove a document that was recreated after the first attempt.
 Retrying is *not* inherently safe for atomic updates that are not idempotent, such as `inc`ing a counter or `add`ing a list value, because the original attempt may have been applied even though the response was lost.
-Use optimistic concurrency to make such read-modify-write cycles safe to retry.
+An exact `\_version_` condition can prevent a repeated update from being applied to a different version.
+A version conflict alone does not establish whether the first attempt succeeded or another writer changed the document.
+
+=== SolrJ Cloud Client Retries
+
+`CloudSolrClient` can split a batch into separate requests to shard leaders.
+If one route fails after another has applied its updates, resending the whole batch can apply those updates again.
+The client therefore does not automatically resend the whole update after a communication failure, a 503, or a stale-state rejection.
+This conservative rule applies even when the update is idempotent or the failed request was actually never sent, so an application can receive an error where an automatic retry might have succeeded.
+The underlying load-balancing client can still try another endpoint for an individual update request when the transport indicates that attempt was not sent.
+
+A failed update can have partial effects, and a lost response can leave the outcome unknown.
+Before an application retries, reconcile the affected documents and any other effects against its source of truth.
+RealTime Get and version checks can help, but concurrent changes can make the original outcome impossible to infer from the current document alone.
+An application that needs stronger guarantees must design its operation tracking and deduplication around its own concurrency and recovery requirements; this client behavior does not provide exactly-once delivery.
+
+If a collection-state refresh fails after the client has already received an update response, the response is returned rather than resent by this Cloud retry path.
+The client may discard its previous cached state, so a later request can require a working state provider even if a Solr node could otherwise serve it.
 
 == Leader Failover
 
