@@ -228,7 +228,7 @@ public class CloudUpdateOutageTest extends SolrCloudTestCase {
     int applied = leaderValue();
     t.log(
         "outcome returned=%s original=%s elapsedMs=%d attempts=%d wire=%d leader=%d blocked=%s",
-        returned, original, elapsed, client.attempts, t.updates, applied, t.blockedNodes);
+        returned, original, elapsed, client.attempts, t.updates.get(), applied, t.blockedNodes);
     assertNotNull("No acknowledged update", client.firstReply);
     assertTrue("No lookup of the response hint", client.checkedHint);
     if (client.other != null) client.other.get(BARRIER_SECONDS * 4, TimeUnit.SECONDS);
