@@ -1,0 +1,48 @@
+# Candidate scope, upstream overlap and newly reported evidence
+
+Source and public-discussion review at 01:58 UTC on 20 December 2026. AI-assisted; no human review is implied. No tests were run on Windows. The investigatory candidate is `54714b9e3914bf52c880d418086fab3059fa14e3`, compared with Apache `9bc9b0b167a336a5090169ea623ef63502762c6c`.
+
+## Scope and overlap
+
+| Work | Current source and discussion | Scope implication |
+| --- | --- | --- |
+| [Retry classification, PR 4829][pr4829] | Open draft at `84ebe75e482516bfda9ef4a39fa09340e79086fe`. It delegates communication and unsent classification to the transport and gates Cloud update replay on `wasRequestUnsent`, while retaining an INVALID_STATE/404 path. Its base is older than the candidate's; its 503 condition differs from the later general-503 path. Its Jetty classification addresses additional exception shapes; it leaves requestAsync and server forwarding for follow-up. | A route-local unsent signal may not prove that other routes were unsent. [Nick's published comment][hold] raised that issue and held related work until this PR lands. Continue local evidence and coordination; do not silently override that public hold. An integration must examine the eventual merged behavior, including both availability and non-replay controls. |
+| [Last-known-state fallback, PR 5484][pr5484] | Open at `6885e7142f4d086bbae1fe12ba16a55024e5e72f`, approved in its current discussion. On failed refresh it retains last-known collection state, aliases and live nodes, and retries later; absent state and interruption still fail. The discussion favors availability when Solr can still serve traffic; the PR describes refresh-wait latency. | The candidate's known-replaced-reference invalidation and post-ack refresh handling interact with fallback. Reusing merely unverified state can preserve availability; reusing known-replaced routes can misroute or fail. Agree on that distinction, then test unchanged, removed and recreated collections with both providers and a real outage. |
+| [Dropped-connection reproducer, PR 5543][pr5543] and [proxy cleanup, PR 5542][pr5542] | Both open at `0128545ee4afaeb705e6a66e9d66e972c5a9f4ab` and `d57c9ea781dbe757f5f35a082617e430e8d6f841`. The former adds an `@AwaitsFix` update test for a post-commit `ClosedChannelException` and a query failover control; the latter fixes test-proxy cleanup. The author reports the unforced rate varies with load and the forced case cannot establish non-delivery. | The Cloud guard does not resolve this LB/HTTP2 availability problem. Blindly treating the ambiguous update as unsent would also be unsupported. Preserve the upstream reproducer and use it as a control, not proof of safe replay. |
+
+The candidate has seven changed paths: three diagnostic core test classes, modified Cloud cache tests, and production changes in `CloudSolrClient`, `ClusterState` and `ZkStateReader`. It combines (1) multi-route replay guard and partial-result handling, (2) avoiding replay after an acknowledged write when a local refresh fails, and (3) reference freshness and cache handling. These are separately understandable decisions. The r7 availability regression shows a guard-only slice may require a recovery companion; do not split mechanically before measuring combined behavior.
+
+Read-only `git merge-tree --write-tree` comparisons with the exact heads of PR 4829 and PR 5484 each returned content conflicts in `CloudSolrClient.java` and `CloudSolrClientCacheTest.java`. No branch was changed. A later clean text merge would not prove combined classification, cache fallback or concurrency behavior. All four PR heads and states were refreshed after the comparisons and had not changed.
+
+## Newly reported Linux results
+
+Four [board reports][board] arrived after the previous review. Their canonical receipt paths are absent at board snapshot `873df7393c19a0304e1a1fe1502edf1d2f204a0d`. The worker reports using `solr-gradle.sh` instead of required `./gradlew`; archived headers show the planned commands, but the actual wrapper and equivalence need verification. The [shared archive][archive] lacks per-test XML and successful-test OUTPUT. Its 66 listed non-self payloads match their SHA-256 entries; its manifest self-entry is the empty-file hash, not a valid self-hash. Four large r19 logs are represented by notes, sizes and hashes rather than the logs. These are useful **reported and console observations**, not complete canonical gate proofs.
+
+* **r17b recovery.** The [report][r17report] says all candidate legs exited zero and the control cache leg failed as expected. [That control log][r17ctrl] shows the five named failures. The [candidate core log][r17core] reports 34 tests successful at the first seed; the second core leg reports ten successful. The r17b control is an earlier guarded diagnostic, not the Apache base. Missing XML/OUTPUT prevents verification of every required route and effect assertion.
+* **r18b read-after-acknowledgement.** The control is Apache plus the same test file. At both seeds, [HTTP and ZooKeeper tests][r18ctrl] report a counter of 2 where the test expected 1, with an injected version hint and failed provider lookup. Candidate logs report 10 successful tests at each seed on `ff0b9d32d2d9d7681e6bc727aeed413f4dd2d143`, which differs from the candidate only by the added read test. Exact caller and read observations in the successful runs need per-test output. This supports investigating the post-ack slice; it does not measure natural failure frequency or every real outage.
+* **r19 workload.** The [report][r19report] records failed workload legs 4, 6, 8 and 9; the [note][r19note] says `classMethod` failed, but lacks the full exception and 85 MB log. The paired seeds have mixed success, so neither a candidate regression nor a performance win is established. Recover full logs and workload rows before drawing throughput conclusions.
+* **r20 disconnect.** The [report][r20report] marks the gate partial. The forced add case failed with `ClosedChannelException` on both control and candidate, as the upstream reproducer expected; query control logs report 20 successful tests on each. Other console legs report successful commands, but detailed callback, target and effect observations were not archived. This does not show the candidate repaired HTTP/2 availability or prove safe replay.
+
+The [evidence-recovery assignment][recovery] asks the original owner to preserve the missing logs, XML, output, wrapper and provenance before any rerun. It does not establish that the worker has stopped. The older r16 missing-receipt recovery remains separate.
+
+## Decision and next proof
+
+Keep three decisions explicit: repeating an ambiguous batch, using a reference known to have been replaced, and returning a successful write when a later refresh fails. The strongest availability objection to a blanket stop is that a first-route 503 or old-route 404 can fail even when no write applied and a healthy alternate exists; r7 provides a forced-TLS example against an older guard. The strongest safety objection to broad recovery is that a response can be lost or another shard can have applied. One error or one unsent route cannot establish whole-request non-delivery. Reliable per-route outcomes and replayable bodies might recover more safely, but need separate design and proof.
+
+Keep post-ack handling as a separately reviewable candidate, not a ready change based on this partial archive. Retain guard and reference changes as a coupled investigation until default multi-replica, recreation/outage and retry controls show whether a smaller selection works. Recover existing evidence first; rerun only missing legs with exact commands and canonical receipts. Review combined behavior with upstream authors and maintainers before selecting a final scope or head.
+
+[pr4829]: https://github.com/apache/solr/pull/4829
+[hold]: https://github.com/apache/solr/pull/4829#issuecomment-5920255594
+[pr5484]: https://github.com/apache/solr/pull/5484
+[pr5543]: https://github.com/apache/solr/pull/5543
+[pr5542]: https://github.com/apache/solr/pull/5542
+[board]: https://github.com/nick-boss-tech/solr/tree/873df7393c19a0304e1a1fe1502edf1d2f204a0d/records/report
+[archive]: https://github.com/nick-boss-tech/solr/tree/982611fa0ed35831f06efcb81f9e3c89baeff32f/four-20261219
+[r17report]: https://github.com/nick-boss-tech/solr/blob/873df7393c19a0304e1a1fe1502edf1d2f204a0d/records/report/solrj-cloud-recovery-linux-r17b-20261219.json
+[r17ctrl]: https://github.com/nick-boss-tech/solr/blob/982611fa0ed35831f06efcb81f9e3c89baeff32f/four-20261219/solrj-cloud-recovery-linux-r17b-20261219/leg04.log
+[r17core]: https://github.com/nick-boss-tech/solr/blob/982611fa0ed35831f06efcb81f9e3c89baeff32f/four-20261219/solrj-cloud-recovery-linux-r17b-20261219/leg07.log
+[r18ctrl]: https://github.com/nick-boss-tech/solr/blob/982611fa0ed35831f06efcb81f9e3c89baeff32f/four-20261219/solrj-cloud-reads-linux-r18b-20261219/leg05.log
+[r19report]: https://github.com/nick-boss-tech/solr/blob/873df7393c19a0304e1a1fe1502edf1d2f204a0d/records/report/solrj-cloud-performance-linux-r19-20261219.json
+[r19note]: https://github.com/nick-boss-tech/solr/blob/982611fa0ed35831f06efcb81f9e3c89baeff32f/four-20261219/solrj-cloud-performance-linux-r19-20261219/leg04.log.note
+[r20report]: https://github.com/nick-boss-tech/solr/blob/873df7393c19a0304e1a1fe1502edf1d2f204a0d/records/report/solrj-cloud-disconnect-linux-r20-20261219.json
+[recovery]: https://github.com/nick-boss-tech/solr/blob/9c89022c9d17e242f795fb1c0eebeeb7c9fe6cab/records/assignment/solrj-four-gate-evidence-recovery-linux-20261220.json
