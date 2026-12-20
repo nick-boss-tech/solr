@@ -29,7 +29,7 @@ The cache changes refresh routes after an observed collection replacement and us
 | Read after a successful update | A failed refresh may leave the next read dependent on an unavailable provider. The paired candidate result is pending. |
 | Stale-route streaming failure | Investigation and r16 evidence are outstanding. |
 | HTTP/2 dropped connection | Delivery can remain unknown. [PR 5543](https://github.com/apache/solr/pull/5543) provides a reproducer. A general retry policy and exactly-once delivery remain separate work. |
-| Other update paths | The multi-route guard does not cover every single-route or general request retry. Their remaining replay behavior needs separate evaluation. |
+| Other update paths | Single-route and general updates can still retry after 503 or qualifying communication errors; a partially applied batch could repeat an effect. An iterator-backed request's body can be consumed before a retry. These risks are pre-existing; the duplicate is source-derived and the iterator result is serialization-only. End-to-end proof and scope decisions are pending. [Retry path review](https://github.com/nick-boss-tech/solr/blob/code-review/reviews/solrj_cloud_other_retry_paths_20261220.md). |
 
 Callers need to reconcile possible partial effects before resubmitting an update. The interaction with outage fallback also needs review.
 
