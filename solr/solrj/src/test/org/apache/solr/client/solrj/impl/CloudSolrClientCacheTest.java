@@ -341,6 +341,102 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     }
   }
 
+  public void testUpdateResponseSurvivesFailedStateRefresh() throws Exception {
+    String name = "gettingstarted";
+    var state = loadCollection(name, 1);
+    var reads = new AtomicInteger();
+    var ref =
+        new TestCollectionRef(
+            () -> {
+              if (reads.get() == 2) {
+                throw new SolrException(SolrException.ErrorCode.SERVICE_UNAVAILABLE, "refresh");
+              }
+              return state;
+            },
+            reads,
+            null,
+            null,
+            -1);
+    var response = new NamedList<Object>();
+    response.add("result", "accepted");
+    response.add(CloudSolrClient.STATE_VERSION, Map.of(name, 2L));
+    try (var provider = getStateProvider(Set.of(), Map.of(name, ref));
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      assertSame(state, client.getDocCollection(name, null));
+      client.enqueue((req, cols) -> response);
+      assertSame(response, client.request(new DummyUpdateRequest(name), name));
+      assertEquals("accepted", response.get("result"));
+      assertNull(response.get(CloudSolrClient.STATE_VERSION));
+      assertEquals(
+          "The acknowledged update must not be resent", 1, client.getStateVersionHistory().size());
+      assertNull(client.collectionStateCache.peek(name));
+      assertSame(state, client.getDocCollection(name, null));
+    }
+  }
+
+  public void testReadStillRetriesAfterFailedStateRefresh() throws Exception {
+    String name = "gettingstarted";
+    var state = loadCollection(name, 1);
+    var reads = new AtomicInteger();
+    var ref =
+        new TestCollectionRef(
+            () -> {
+              if (reads.get() == 2) {
+                throw new SolrException(SolrException.ErrorCode.SERVICE_UNAVAILABLE, "refresh");
+              }
+              return state;
+            },
+            reads,
+            null,
+            null,
+            -1);
+    var response = new NamedList<Object>();
+    response.add(CloudSolrClient.STATE_VERSION, Map.of(name, 2L));
+    try (var provider = getStateProvider(Set.of(), Map.of(name, ref));
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      assertSame(state, client.getDocCollection(name, null));
+      client.enqueue((req, cols) -> response);
+      assertNotNull(client.request(new DummyRequest(name), name));
+      assertEquals(2, client.getStateVersionHistory().size());
+    }
+  }
+
+  public void testInterruptedRefreshPreservesUpdateResponseAndInterrupt() throws Exception {
+    String name = "gettingstarted";
+    var state = loadCollection(name, 1);
+    var started = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    var ref = new TestCollectionRef(() -> state, new AtomicInteger(), started, release, 2);
+    var response = new NamedList<Object>();
+    response.add("result", "accepted");
+    response.add(CloudSolrClient.STATE_VERSION, Map.of(name, 2L));
+    try (var provider = getStateProvider(Set.of(), Map.of(name, ref));
+        var client = new RecordingCloudSolrClient(provider, 1)) {
+      assertSame(state, client.getDocCollection(name, null));
+      client.enqueue((req, cols) -> response);
+      var worker = new AtomicReference<Thread>();
+      var executor =
+          ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("hint-wait"));
+      try {
+        var pending =
+            executor.submit(
+                () -> {
+                  worker.set(Thread.currentThread());
+                  var result = client.request(new DummyUpdateRequest(name), name);
+                  return result == response && Thread.currentThread().isInterrupted();
+                });
+        assertTrue(started.await(30, TimeUnit.SECONDS));
+        worker.get().interrupt();
+        assertTrue(pending.get(30, TimeUnit.SECONDS));
+        assertEquals(1, client.getStateVersionHistory().size());
+        assertNull(client.collectionStateCache.peek(name));
+      } finally {
+        release.countDown();
+        ExecutorUtil.shutdownAndAwaitTermination(executor);
+      }
+    }
+  }
+
   @SuppressWarnings({"unchecked"})
   private LBJettySolrClient getMockLbHttpSolrClient(Map<String, Function<?, ?>> responses)
       throws Exception {
