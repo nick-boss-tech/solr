@@ -1,5 +1,7 @@
 # SolrJ Cloud retry and availability issue tracker
 
+**Wishlist update, 01:27 UTC.** The [wishlist](solrj_retry_overhaul_assignment_wishlist_20261218.md#availability-decisions-requiring-separate-evidence) now separates batch replay, known-replaced references, post-acknowledgement refresh failure and last-known-state fallback. Packages 16–21 track adjacent paths and the scope decision. At [board snapshot `58891e49a21bb917312f8b84dd910c26ef1c140a`](https://github.com/nick-boss-tech/solr/tree/58891e49a21bb917312f8b84dd910c26ef1c140a/records), the three-path Linux investigation and r16 evidence recovery were open and unclaimed; r17b/r18b/r19/r20 had no reports or receipts. These assignments are handoffs, not results. Recheck live state before taking work.
+
 **Working tracker, 20 December 2026 at 00:16 UTC.** The [coordination-v3 snapshot](https://github.com/nick-boss-tech/solr/tree/e4333287909542ded66bbb784272f276ad9c3a4b/records) and upstream PR heads below were checked at this time. This is an AI-assisted assessment and has not been confirmed by human review.
 
 **Source review update, 00:40 UTC.** At [board snapshot `cd1e2583af02cce27fb2a3b169b7d42f592b984e`](https://github.com/nick-boss-tech/solr/tree/cd1e2583af02cce27fb2a3b169b7d42f592b984e/records), the r17b, r18b, r19 and r20 jobs remained claimed without reports or receipts. The r16 job was classified stalled; its last heartbeat says complete but no canonical report or receipt was present. A stalled lease does not establish that a worker stopped. The [other retry paths review](https://github.com/nick-boss-tech/solr/blob/code-review/reviews/solrj_cloud_other_retry_paths_20261220.md) adds source-derived risks and targeted proof below; it did not run new tests. The upstream PR head statuses elsewhere in this document remain as checked at 00:16 UTC.
@@ -64,7 +66,7 @@ A board claim is a reservation, not evidence of execution. At snapshot `e4333287
 
 ## Wishlist reconciliation
 
-The original [15 work packages](https://github.com/nick-boss-tech/solr/blob/899aad42fd0766e6b17aab545369e8e9c2e91c5e/reviews/solrj_retry_overhaul_assignment_wishlist_20261218.md) describe the broader domain. “Follow-up” below records a possible separate contribution, not a commitment to include it in this PR.
+The [wishlist](solrj_retry_overhaul_assignment_wishlist_20261218.md) describes the broader domain, including the added packages 16–21. “Follow-up” below records a possible separate contribution, not a commitment to include it in this PR.
 
 | Package | State and next step |
 | --- | --- |
@@ -83,6 +85,12 @@ The original [15 work packages](https://github.com/nick-boss-tech/solr/blob/899a
 | 13. Replacement and stale routes | Historical r8 evidence is encouraging. Verify later route/cache changes on the exact proposed head and against applicable upstream fallback. |
 | 14. Ambiguous outcomes and outstanding writes | Added controlled route and interruption cases. Inspect real effects and pending work in r17b and r20. |
 | 15. Route changes after selection | Added pause-and-change scenarios for recreation and leader movement. Watcher masking is an injection, not proof of actual event coalescing. Check tests, timings and control legs. |
+| 16. Single-route partial batch | Source-derived sequence, not yet reproduced end to end. Existing paired retry-path investigation covers two documents, a real 503 condition and controls. |
+| 17. Post-application socket error | Cloud and LB classification differ; actual exception and server effect are unproven. Existing paired investigation covers direct and general Cloud paths. |
+| 18. Iterator replay | Second serialization was empty in a prior diagnostic; successful Cloud return with missing server documents remains unproven. Existing paired investigation covers the public iterator API. |
+| 19. Acknowledged update and read availability | R18 baseline duplicated a confirmed increment under injected hint and failed refresh; candidate read behavior is pending r18b. Real outages and fallback are distinct comparisons. |
+| 20. Server forwarding and async clients | Separate callers and retry boundaries. Versions and actual effects need proof before claiming duplicate operations; coordinate with PR 4829's stated follow-ups. |
+| 21. Scope, overlap and release | Reconcile prior PR 4829 coordination and PR 5484/5543, choose separable changes and maintainer decisions, and verify the exact final head. |
 
 ## Before opening a PR
 

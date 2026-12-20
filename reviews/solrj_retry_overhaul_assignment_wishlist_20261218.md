@@ -1,8 +1,10 @@
 # SolrJ retry overhaul: assignment wishlist
 
-> **19 December update.** The [current audit](solrj_retry_wishlist_audit_20261219.md#what-to-finish-for-this-pr)
-> separates the Cloud PR from wider retry research. Start with the r8 and
-> r10 results and the [two remaining real-request tests](solrj_retry_wishlist_audit_20261219.md#the-next-two-development-tasks).
+> **20 December update.** Start with the [current tracker](solrj_cloud_issue_tracker_20261220.md),
+> the decisions and packages 16–21 below, and the [second premise pass](solrj_cloud_second_pass_availability_retry_history_20261220.md).
+> The [19 December audit](solrj_retry_wishlist_audit_20261219.md) is historical:
+> its two-test list is not the complete remaining work. This is a wishlist,
+> not a claim that all adjacent work must ship in one PR.
 
 **Working document, 18 December 2026.** This wishlist supports assignments for a major SolrJ retry change. It is not a set of jobs or an approved design. The [premise audit](solrj_premise_audit_20261218.md) explains what the investigation establishes and what remains uncertain.
 
@@ -35,6 +37,49 @@ These choices should guide implementation. They do not require all diagnostics t
 
 The [maintainer review](solrj_retry_maintainer_review_20261218.md) compares a conservative Cloud boundary with route-only recovery. The [design choices](solrj_retry_design_choices_20261218.md) cover the broader default. Neither is an accepted contract.
 
+### Availability decisions requiring separate evidence
+
+| Decision | Potential benefit | Potential cost | Evidence and next question |
+| --- | --- | --- | --- |
+| Stop replay of a possibly applied multi-route batch | Avoid repeating an increment or other non-idempotent operation on an already applied route. | A first-route 503 or stale-route 404 can become a caller-visible failure even if a later retry could succeed. | The [r7 comparison](https://github.com/nick-boss-tech/solr/blob/7e941b796b0fea918b42faeebe9921f54714febe/records/receipt/solrj-taskmgmt-404-paired-linux-r7-20261219-receipt.json) recorded five setup 404 failures on r6 versus none on its Apache parent; it is one matched run, not a rate. Compare default multi-replica routing, a genuinely unsent first attempt, a successful alternate and exhausted endpoints, plus both dispatch modes and actual effects. Ask maintainers which availability cost is acceptable. |
+| Reject a collection reference known to have been replaced | Avoid knowingly dispatching to old cores, including when a recreated collection reuses a version. | A fresh lookup may fail during a provider outage even if some old routes still work. A signal not marked stale is not proof the topology is current. | [R8](solrj_cloud_r8_receipt_review_20261220.md) tests the r6-based control against r8 after a ZooKeeper watcher sees replacement; it is not an Apache-baseline comparison. Test unseen or coalesced changes, HTTP and ZooKeeper, unchanged/removed/recreated collections, and new versus reused clients. |
+| Return a successful update response if the following local refresh fails | Avoid retrying an acknowledged write merely because a metadata lookup failed. | Evicting the cached entry can make a later read require a failing refresh; this must not be hidden by the successful update result. | The [r18 control](https://github.com/nick-boss-tech/solr/blob/589e919da280739e432e56591302d1d56cc97044/r17r18-20261219/r18/leg1-ctrl-read.log) recorded two updates and counter 2 after an injected state hint and failed lookup; the read succeeded. The candidate test did not compile. Require the [r18b paired result](https://github.com/nick-boss-tech/solr/blob/58891e49a21bb917312f8b84dd910c26ef1c140a/records/gate/solrj-cloud-reads-linux-r18b-20261219.json), with caller outcome, sends, direct value, read status and recovery. |
+| Keep last-known state when refresh fails | Can preserve availability when nodes can still serve work during a state-provider outage. | A returned snapshot may name removed or replaced cores, produce incomplete or stale reads, or misroute a write; the failed refresh can add latency. | [PR 5484](https://github.com/apache/solr/pull/5484) proposes fallback. [R10](https://github.com/nick-boss-tech/solr/blob/7e941b796b0fea918b42faeebe9921f54714febe/records/receipt/solrj-cloud-cache-fallback-linux-r10-20261219-receipt.json) compares separate diagnostic branches and mock old-core dispatch; do not claim it proves current-head behavior. Compare unchanged versus known-replaced and unknown state, reads versus writes, both providers, actual outages and recovery, with direct data checks and latency. |
+
+An acknowledged write, a known-obsolete reference and a possibly stale
+reference are distinct states. Continuing to read from an old snapshot is a
+compatibility and correctness choice, not proof that replaying a write is
+safe. The default TTL, live-node cache, leader forwarding, caller retries and
+concurrent operations also affect observed availability. Do not select a
+policy solely from a successful or failed request count.
+
+### Practical order and current ownership
+
+At [board snapshot `58891e49a21bb917312f8b84dd910c26ef1c140a`](https://github.com/nick-boss-tech/solr/tree/58891e49a21bb917312f8b84dd910c26ef1c140a/records),
+the r17b, r18b, r19 and r20 jobs had claims but no canonical receipts; a claim
+is not a running process or passing result. The [r16 evidence recovery](https://github.com/nick-boss-tech/solr/blob/58891e49a21bb917312f8b84dd910c26ef1c140a/records/assignment/solrj-cloud-r16-evidence-followup-linux-20261220.json)
+and [paired retry-path investigation](https://github.com/nick-boss-tech/solr/blob/58891e49a21bb917312f8b84dd910c26ef1c140a/records/assignment/solrj-cloud-retry-paths-investigate-linux-20261220.json)
+were open and unclaimed. The original Windows test-development claim was
+stalled; the [preserved candidate-side draft](https://github.com/nick-boss-tech/solr/blob/411782465c948b249f0a937b06b4d7491cbfc6ff/solr/core/src/test/org/apache/solr/cloud/CloudOtherRetryPathsTest.java)
+is uncompiled, untested and lacks the matching base. Do not create a duplicate
+job or treat lease expiry as proof that an executor stopped.
+
+1. Recover r16 evidence and receive/review the existing r17b/r18b/r19/r20
+   results at their exact heads; diagnose failures and missing legs.
+2. Complete the existing Linux investigation for packages 16–18. Compare
+   default multi-replica and outage cases as separately scoped work, after
+   checking whether existing gates cover them.
+3. Decide which confirmed risks and availability changes are inseparable from
+   the selected contribution and which remain explicit follow-ups. Reconcile
+   the public coordination on PR 4829 and the overlap with PR 5484 and PR 5543.
+4. Review the selected diff; run matched base/candidate/mutation and the
+   required repository checks on its final head. Obtain independent and human
+   review, update the draft and submit only with the existing authorization.
+
+The steps distinguish candidate readiness from broader product work. They do
+not declare that every source-derived risk must become a blocker or that a
+diagnostic branch is eligible for promotion.
+
 ## Work packages
 
 **Priority 1** items can begin independently. Their order is not a requirement to finish every investigation before writing code. **Priority 2** items depend on the chosen contract or a concrete candidate. **Explore** items are options with their own scope and proof.
@@ -44,7 +89,7 @@ The [maintainer review](solrj_retry_maintainer_review_20261218.md) compares a co
 - **Deliverable:** A decision record and behavior matrix for endpoint, route and whole-request retries. Include one concrete example for each option and its application-visible result.
 - **Acceptance:** Cover unknown outcomes, partial success, consumed bodies, earlier attempts, retries by the application, concurrent writes and 503 shutdown recovery. Recommend a direction while preserving genuine maintainer choices.
 - **Inputs:** [SOLR-18341](https://issues.apache.org/jira/browse/SOLR-18341), [PR 4829](https://github.com/apache/solr/pull/4829), the issue map and premise audit.
-- **Boundary.** Credit [the preceding discussion](https://github.com/apache/solr/pull/4829#issuecomment-5920255594) and check for new overlap before submission. Proceed independently on Cloud batch replay. Keep broader transport policy separate.
+- **Boundary:** Credit [the preceding discussion](https://github.com/apache/solr/pull/4829#issuecomment-5920255594), which said the related work would be held until that PR lands. Reconcile that coordination and the current heads before a public contribution. The focused investigation can continue; its existence does not settle the joint design or authorize upstream communication.
 
 ### 2. Repair the Cloud regression and recovery controls - Priority 1
 
@@ -184,6 +229,98 @@ creating another job.
   for negative controls. A timeout, setup failure or skip leaves that claim
   open. Keep HTTP/2 shutdown and the first-route 503 decision visible under
   packages 4 and 5.
+
+### 16. Single-shard partial batch and 503 - Investigate
+
+- **Question:** One direct route can contain multiple documents. Can the first
+  non-idempotent operation apply, a later document receive a retryable 503,
+  and the original request then be replayed? The current multi-route guard
+  does not answer this. This is a code-derived sequence, not an observed
+  end-to-end duplicate.
+- **Proof:** On matching Apache and candidate test sources, use two same-shard
+  increments, a barrier after the first real application, the real second-add
+  failure condition, recovery, and a rejected-before-application control.
+  Record caller result, exception chain, attempts and both direct leader
+  values; report whether the first effect survived. Run applicable sequential
+  and parallel modes. Distinguish an injected 503 from a real server condition.
+- **Ownership:** The existing paired retry-path investigation above covers
+  this; the saved candidate draft is a starting point, not a passing test.
+
+### 17. General Cloud path and post-application socket failure - Investigate
+
+- **Question:** Cloud can classify a socket error and retry the original
+  request even if the synchronous load balancer would not itself fail over
+  that update. Does a real error after application reach that predicate, and
+  with what server effect? A `ClosedChannelException` alone is not a
+  `SocketException`; the PR 5098 observation had `commError=false, retry=0`.
+- **Proof:** Confirm an increment at the leader, hold or lose its response,
+  record actual error chains at both layers and the caller, then count sends
+  and final effects on direct and general Cloud paths. Compare an unsent-before-
+  connection control. Test identical fixtures on base and candidate; do not
+  infer application solely from a callback or exception name.
+- **Ownership:** Covered by the existing paired retry-path investigation;
+  coordinate exception classification with PR 4829 rather than duplicate it.
+
+### 18. Iterator and other one-shot request bodies - Investigate
+
+- **Question:** The public iterator update uses the general path and its
+  default writer consumes the iterator. A prior serialization-only test saw
+  an empty second serialization. It did not establish a successful Cloud
+  retry with missing documents, or production frequency.
+- **Proof:** Observe the actual first and retry bodies, caller result, attempts
+  and direct server documents after a retryable failure following partial or
+  complete consumption. Include a materialized-body and immediate-unsent
+  control; check a lower-layer retry separately when its prerequisites hold.
+  Extend to custom writers or streams only when the caller and writer are
+  known. Buffering may defeat streaming or increase memory use.
+- **Ownership:** The existing paired retry-path investigation covers the
+  public iterator case; package 6 covers the wider request contract.
+
+### 19. Acknowledged writes and read availability - Candidate decision
+
+- **Deliverable:** A matched comparison of the exact candidate and Apache
+  base for a successful update followed by a failed state refresh. Separate
+  the update's actual effect and response from the next query or real-time
+  get; do not call the next read a failure until it is observed.
+- **Proof:** For HTTP and ZooKeeper, record the version hint, provider calls,
+  update sends, direct counter, intervening read outcome and recovery. Include
+  unchanged state, a known replacement, an unknown state, a real outage,
+  concurrent refresh and interruption. Compare to PR 5484 on an equivalent
+  base where integration is relevant. Preserve original failure and interrupt
+  behavior; avoid duplicate writes or unconditional stale-state claims.
+- **Dependency:** r18b is already claimed and tests the injected mixed case.
+  Inspect its exact-head receipt first; the real-outage matrix and the
+  policy for knowingly obsolete state may require a separate Linux assignment.
+
+### 20. Server forwarding and asynchronous clients - Separate follow-up candidate
+
+- **Server:** Trace a node forwarding to a leader, retryable failure and any
+  leader change. Demonstrate an actual non-idempotent effect before claiming
+  duplication. Capture versions, forward attempts, response aggregation and
+  direct leader/replica state. Follower version checks mean retries alone do
+  not establish duplicate application; deletes-by-query have distinct rules.
+- **Async:** Map the actual public caller, endpoint classification, Jetty
+  callbacks, wrapping and body lifetime independently of synchronous Cloud.
+  Compare proven-unsent, pre-send refusal, ambiguous loss and query controls.
+- **Scope:** Coordinate with the follow-ups identified in PR 4829. These may
+  be separate contributions; source inspection alone is not a finding that
+  the current candidate created a defect.
+
+### 21. PR scope, overlap and release decision - Candidate decision
+
+- Compare the partial-route guard, cache/reference change and post-response
+  refresh handling as individually reviewable deltas. Keep a cache repair
+  with the guard if required to avoid its demonstrated regression, but do not
+  assume that every adjacent path must be fixed in the same PR.
+- Reconcile the [prior hold and coordination](https://github.com/apache/solr/pull/4829#issuecomment-5920255594)
+  with PR 4829, the outage proposal PR 5484 and the disconnect test PR 5543.
+  Identify who owns each design and seek maintainer input under the public-
+  communication rules; links do not grant posting authorization.
+- Before a PR decision, review the exact outbound diff, current discussions,
+  full-head Linux evidence, default endpoint controls, mutation, repository
+  check, compatibility and read/write behavior. Update documentation and
+  disclose unverified limits. Leave the human-review checkbox unchecked until
+  Nick confirms review and understanding; the draft-opening hold still applies.
 
 ## How to turn a package into an assignment
 
