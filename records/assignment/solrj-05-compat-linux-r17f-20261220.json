@@ -1,0 +1,22 @@
+{
+  "author_host": "windows-codex",
+  "base": "b5a9fe15c13ec5cd8ac896da0c1b875d6be93251",
+  "created_utc": "2026-12-20T05:46:53Z",
+  "id": "solrj-05-compat-linux-r17f-20261220",
+  "implementation_assignment": "solrj-retry-evidence-gate-prep-20261220",
+  "notes": "Execution only. Queue 05/08. Independent gate. r17f diagnostic follow-up to solrj-cloud-recovery-linux-r17b-20261219. Supersedes only the named observations for this new run. Preserve older evidence. Gate records/gate/solrj-05-compat-linux-r17f-20261220.json. Claim records/claim/solrj-05-compat-linux-r17f-20261220.json. Receipt records/receipt/solrj-05-compat-linux-r17f-20261220-receipt.json.\n\nFork nick-boss-tech/solr. Candidate solrj-cloud-recovery-candidate-cleanup 54714b9e3914bf52c880d418086fab3059fa14e3. Control solrj-cloud-recovery-control-cleanup b5a9fe15c13ec5cd8ac896da0c1b875d6be93251.\n\nAdvisory reminder. Keep the forced TLS and locale options for TestTaskManagement. Run the ZooKeeper provider test separately. Keep both scoped formatter task lines and full logs. Each formatter is a separate command.\n\nBefore starting, use board.py show for this job and solrj-cloud-recovery-linux-r17b-20261219 to check for overlap with the previous worker, confirm no running Solr gate or conflicting host lock, then claim only this job. Hold the per-host lock through seal. Heartbeat at each leg and every five minutes, with a maximum 30-minute lease.\n\nExport SOLRJ_CONTROL_CHECKOUT and SOLRJ_CANDIDATE_CHECKOUT as separate fresh clean absolute directories at those heads. Export SOLRJ_CAPTURE as a new absolute scratch filename and SOLRJ_EVIDENCE as a new absolute directory path ending /solrj-05-compat-linux-r17f-20261220 outside both trees. Leave the evidence directory absent for init. Use JDK 21 and Python 3.9 or newer. Export SOLRJ_GRADLE=./gradlew. For a diagnostic host without wrapper access, set SOLRJ_GRADLE to the absolute path of the installed Gradle 9.7.0 bin/gradle before init and add alternate-launcher to receipt notes. No launcher script or shared settings changes.\n\nPrepare the pinned capture file once in a shell with those exports. Stop on failure.\ngit -C \"$SOLRJ_CANDIDATE_CHECKOUT\" fetch https://github.com/nick-boss-tech/solr.git code-review && test ! -e \"$SOLRJ_CAPTURE\" && git -C \"$SOLRJ_CANDIDATE_CHECKOUT\" show 47122940fbd2f46ad1fa7bf679832f347c59a61f:reviews/solrj_gate_capture_20261220.py > \"$SOLRJ_CAPTURE\" && test \"$(git hash-object \"$SOLRJ_CAPTURE\")\" = ae5da2726a0e88ed6fda3f6751da629fda9aa31f\n\nExecute gate commands as separate calls in order, including seal. Stop on setup or capture failure. Continue after test failures with result.json. If result.json says unexecuted or lists missing filters, mark the leg incomplete. Keep exact exits, including nonzero. No fixes, investigation, automatic retries or upstream actions.\n\nPublish only the checked, secret-free solrj-05-compat-linux-r17f-20261220/ evidence folder to evidence-solrj-05-compat-linux-r17f-20261220 on the fork. Verify the remote head, paths and sha256sum -c SHA256SUMS from the published directory. Post the canonical per-command receipt before the report.\n\nReceipt aid after successful init and seal only. Save only the gate object from board.py show solrj-05-compat-linux-r17f-20261220 as $GATE_JSON outside the archive. Set EVIDENCE_SHA to the verified archive commit and HOST_ID to the claim host. Run python3 \"$SOLRJ_CAPTURE\" receipt \"$GATE_JSON\" \"$EVIDENCE_SHA\" \"$HOST_ID\" 0 0 > receipt.json outside the archive. Check every entry before board.py post receipt.json. Report partial results explicitly if interrupted.",
+  "origin": "solrj-cloud-recovery-linux-r17b-20261219",
+  "phase": "r17f diagnostic follow-up to solrj-cloud-recovery-linux-r17b-20261219",
+  "source": {
+    "branch": "solrj-cloud-recovery-candidate-cleanup",
+    "head": "54714b9e3914bf52c880d418086fab3059fa14e3",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Run 05 of 08 - Task management, ZooKeeper and formatting",
+  "tags": [
+    "linux-gate",
+    "solrj",
+    "priority-p1"
+  ],
+  "type": "assignment"
+}
