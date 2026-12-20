@@ -1,12 +1,15 @@
 # First proposed change · 20 December 2026
 
-[Four-file diff](https://github.com/nick-boss-tech/solr/compare/9f8635aa711fb8757bcf11a9311dd5cce3fe8052...f6baf5c128b88b685d339f0d33400c8a703575b8) from `apache/solr:main` at `9f8635aa711fb8757bcf11a9311dd5cce3fe8052` to fork commit `f6baf5c128b88b685d339f0d33400c8a703575b8`. This is an ancestor of the integrated branch. Use a separate branch at this commit if selecting this version. The live submission branch contains additional changes. [Scope decision](solrj-retry-maintainer-scope-20261220.md).
+**Fork draft only.** This [two-file revision](https://github.com/nick-boss-tech/solr/compare/9f8635aa711fb8757bcf11a9311dd5cce3fe8052...93c1cb86de7c2eafa4ec3d9681b1e5fcd50554d9) replaces the [earlier four-file proposal](https://github.com/nick-boss-tech/solr/compare/9f8635aa711fb8757bcf11a9311dd5cce3fe8052...f6baf5c128b88b685d339f0d33400c8a703575b8). See the [case analysis and decision criteria](solrj-update-response-cases-20261220.md). Keep the integrated retry-policy branch separate.
 
-No matching Jira specific to this failure was identified. The related issues below describe adjacent work. The proposed title has no issue key pending a filing decision. Human review is unconfirmed. This is a proposal for a draft PR.
+- Base `apache/solr:main` at `9f8635aa711fb8757bcf11a9311dd5cce3fe8052`
+- Head `nick-boss-tech:solrj-keep-update-result-submit` at `93c1cb86de7c2eafa4ec3d9681b1e5fcd50554d9`
+
+No matching issue was identified for losing an update response during state refresh. If the comparison demonstrates the remaining bug, file a focused Jira before submission and add its key to the title. Add a changelog once an issue or PR number exists. Human review is unconfirmed.
 
 ## Proposed title
 
-CloudSolrClient: Keep the update response when a collection state refresh fails
+CloudSolrClient: Preserve an update response when collection state refresh fails
 
 ## Proposed PR body
 
@@ -14,44 +17,40 @@ CloudSolrClient: Keep the update response when a collection state refresh fails
 
 **Draft. Human review and understanding of all changes have yet to be confirmed.**
 
-## What happens today
+## Description
 
-**Solr can apply one increment twice even when the client received the first response.** The response can tell `CloudSolrClient` that its routing information is out of date. The client refreshes that information inside the same retry loop that sent the update. If the lookup throws a 503, the loop can send the increment again.
+A client asks Solr to increment a counter once. Solr applies the increment and returns a response with a newer collection state version. If the client's lookup of that version fails with a 503, [the same retry loop that sent the update](https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L688-L781) can send it again. If the lookup wait is interrupted, the caller can get an exception even though the client already has the response.
 
-## What this change does
+This can occur on the general update path, for example with `setSendToLeaders(false)`. [A node serving the collection](https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/servlet/HttpSolrCall.java#L329-L342) can process the request and [append the version hint](https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/servlet/HttpSolrCall.java#L813-L817) to its reply. The usual direct update path [combines shard responses](https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L543-L591) and drops the hint.
 
-For requests classified as `UPDATE`, the client returns the response it received if the subsequent [state lookup throws a runtime exception](https://github.com/nick-boss-tech/solr/blob/f6baf5c128b88b685d339f0d33400c8a703575b8/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L911-L925). It logs the failure at debug level. It removes the previous cache entry only if that same entry is still present.
+[PR 5484](https://github.com/apache/solr/pull/5484) should cover the ordinary case where the client still has cached state. Its [fallback](https://github.com/apache/solr/blob/6885e7142f4d086bbae1fe12ba16a55024e5e72f/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L1145-L1162) rethrows when the entry is missing or the waiting thread is interrupted. Another request using the same client can [remove the entry](https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L795-L811) while the update is in flight.
 
-A 503 from **sending** the request still follows the existing retry rules. So do read failures.
+## Solution
 
-## Proof
+For an `UPDATE` with a trailing `_stateVer_` map, [keep the response](https://github.com/nick-boss-tech/solr/blob/93c1cb86de7c2eafa4ec3d9681b1e5fcd50554d9/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L688-L720) if a subsequent collection lookup throws `SolrException`. Log a warning. On interruption, stop processing hints and leave the interrupt flag set. Return the server's response with the internal hint removed as usual.
 
-**The control sent two updates and the leader's counter reached 2. The fix sent one and the counter reached 1.** Both the HTTP and ZooKeeper state providers gave these results. The next read succeeded on the control. With the fix, that read returned the injected 503 before reaching a Solr node. Both clients recovered when the lookup worked again.
+The caller still waits for refresh. A later request may use an old route or need a fresh lookup. This change leaves that choice to the existing cache logic, including the background refresh work in [PR 3851](https://github.com/apache/solr/pull/3851). The caller loses the refresh exception as a failure signal. In particular, an interrupted caller now receives the update result with the interrupt flag set.
+
+**Should an interrupted caller receive that result, or should cancellation take precedence even after the response arrived?**
+
+## Tests
+
+[Three tests](https://github.com/nick-boss-tech/solr/blob/93c1cb86de7c2eafa4ec3d9681b1e5fcd50554d9/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientCacheTest.java#L208-L285) use the existing recording client. They check a failed refresh with and without a cached entry, and interruption while waiting. They verify a single send and the original response. The interruption test also checks the flag.
 
 <details>
-<summary>Linux verification on 20 December 2026</summary>
+<summary>Linux verification pending for this revision</summary>
 
-The [test plan](https://github.com/nick-boss-tech/solr/blob/810d4c26465a1bca45dc8978d1f02fad246beb6d/records/gate/solrj-post-ack-refresh-linux-r2-20261220.json) names control `83e0625f15dc99b298c6551cd6c12849b9a19115` and candidate `2d4c81784d95a5b73b08e91be9dd666af6115a7d`. The [receipt](https://github.com/nick-boss-tech/solr/blob/810d4c26465a1bca45dc8978d1f02fad246beb6d/records/receipt/solrj-post-ack-refresh-linux-r2-20261220-receipt.json) and [archive](https://github.com/nick-boss-tech/solr/tree/36391822be77d48fec64e9e279ec52445e58fa51/evidence-solrj-post-ack-refresh-linux-r2-20261220/solrj-post-ack-refresh-linux-r2-20261220) report the results without an independent checkout record. The proposed commit `f6baf5c128b88b685d339f0d33400c8a703575b8` differs from the tested candidate only by the changelog.
+Candidate `93c1cb86de7c2eafa4ec3d9681b1e5fcd50554d9`. The [test plan](https://github.com/nick-boss-tech/solr/blob/b483222ca280d25020ca62374f7cafba4f61fd54/records/gate/solrj-keep-update-result-linux-r1-20261220.json) compares the change on main and with the proposed cache fallback. The fallback comparison also exercises real increments with the HTTP and ZooKeeper providers, including cases that require Solr to return the version hint after a metadata change. The test controls cache removal and lookup failure.
 
-- `CloudSolrClientCacheTest` passed 4/4 selected cases. The control failed the response and interruption cases. Its read and server 503 controls passed.
-- [CloudReadRecoveryTest](https://github.com/nick-boss-tech/solr/blob/f6baf5c128b88b685d339f0d33400c8a703575b8/solr/core/src/test/org/apache/solr/cloud/CloudReadRecoveryTest.java#L84-L132) passed 2/2. Both control cases failed on the duplicate increment. The test uses a real cluster with `setSendToLeaders(false)`. It injects the version hint and the lookup failure. It permits either outcome for the intervening read and checks recovery.
-- SolrJ and core Spotless checks passed. [Test output and limitations](https://github.com/nick-boss-tech/solr/blob/500f0f7d140f63155e0446f8b766fbb9ea91e97d/reviews/solrj-postack-r2-review-20261220.md).
+In an [earlier Linux run](https://github.com/nick-boss-tech/solr/blob/810d4c26465a1bca45dc8978d1f02fad246beb6d/records/receipt/solrj-post-ack-refresh-linux-r2-20261220-receipt.json), the control sent two updates and the leader's counter reached 2. A different fix sent one and the counter reached 1. That fix evicted the cached route and the next read failed with the injected 503. This revision omits that eviction. The [earlier logs](https://github.com/nick-boss-tech/solr/tree/36391822be77d48fec64e9e279ec52445e58fa51/evidence-solrj-post-ack-refresh-linux-r2-20261220/solrj-post-ack-refresh-linux-r2-20261220) cover an injected hint and lookup failure with `setSendToLeaders(false)`. They cannot establish the result for this revision.
 
 </details>
 
-## A choice to check
+## Scope
 
-**Should the client discard an entry that the server has flagged as stale if the refresh fails?** I favor discarding it because the next request could otherwise use obsolete routes. Keeping the entry until it expires could let reads continue during an outage. Either choice allows the client to return the update response without sending the update again.
+How often a version mismatch coincides with invalidation and a failed lookup is unknown. Reads and failures during the send retain their current retry behavior. That includes updates rejected because a cached route is stale.
 
-## Related work and limits
-
-[PR 3851](https://github.com/apache/solr/pull/3851) lets requests use cached state during background refresh. [PR 5484](https://github.com/apache/solr/pull/5484) proposes retaining the last known state on lookup failure. This case starts with a version hint from Solr.
-
-The usual direct update path merges shard responses and drops that hint. The test does not measure how often the general path sees it or simulate a natural outage. Catching all runtime exceptions here can also hide an unexpected client bug at normal log levels.
-
-[PR 4829](https://github.com/apache/solr/pull/4829) addresses transport failures. [SOLR-18341](https://issues.apache.org/jira/browse/SOLR-18341) proposes a request retry policy. Lost responses and partial shard failures still need separate handling.
-
-[Changelog](https://github.com/nick-boss-tech/solr/blob/f6baf5c128b88b685d339f0d33400c8a703575b8/changelog/unreleased/solrj-preserve-acknowledged-update.yml)
+Lost responses and partially applied batches still require separate work. [PR 4829](https://github.com/apache/solr/pull/4829) and [SOLR-18341](https://issues.apache.org/jira/browse/SOLR-18341) discuss transport failures and retry policy. This change makes no guarantee about delivery when the client lacks a response.
 
 ## Checklist
 
