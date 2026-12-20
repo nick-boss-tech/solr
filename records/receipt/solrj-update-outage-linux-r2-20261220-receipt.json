@@ -1,0 +1,61 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-20T22:42:10Z",
+  "evidence_archive": "evidence-solrj-update-outage-linux-r2-20261220 f32760acd1cd353056fb00fcc903e64ce512f858",
+  "exclusions": "Antora excluded per Nick 2026-12-18. No other exclusions.",
+  "head": "bc5e48d1f908d881f6dfe3b5e0d7fa515f5f75ed",
+  "id": "solrj-update-outage-linux-r2-20261220-receipt",
+  "job": "solrj-update-outage-linux-r2-20261220",
+  "legs": [
+    {
+      "evidence": "f32760acd1cd353056fb00fcc903e64ce512f858:evidence-solrj-update-outage-linux-r2-20261220/evidence/01-fallback-control",
+      "exit": 1,
+      "head": "f900e16f2de4d8f506bace8e71f905ec38dcb8af",
+      "label": "01-fallback-control",
+      "leg": 1,
+      "tests": "8 tests 4 failures MissingEntry+RestoreBeforeRetry both providers"
+    },
+    {
+      "evidence": "f32760acd1cd353056fb00fcc903e64ce512f858:evidence-solrj-update-outage-linux-r2-20261220/evidence/02-fallback-fix",
+      "exit": 0,
+      "head": "bc5e48d1f908d881f6dfe3b5e0d7fa515f5f75ed",
+      "label": "02-fallback-fix",
+      "leg": 2,
+      "tests": "8 tests 0 failures"
+    },
+    {
+      "evidence": "f32760acd1cd353056fb00fcc903e64ce512f858:evidence-solrj-update-outage-linux-r2-20261220/evidence/03-main-control",
+      "exit": 1,
+      "head": "f0a12d6697122ad7debda197e373ba247b72e5c6",
+      "label": "03-main-control",
+      "leg": 3,
+      "tests": "8 tests 6 failures Warm+MissingEntry+RestoreBeforeRetry both providers"
+    },
+    {
+      "evidence": "f32760acd1cd353056fb00fcc903e64ce512f858:evidence-solrj-update-outage-linux-r2-20261220/evidence/04-main-fix",
+      "exit": 0,
+      "head": "32544da762353674d0c477bedb9b295362576201",
+      "label": "04-main-fix",
+      "leg": 4,
+      "tests": "8 tests 0 failures"
+    },
+    {
+      "evidence": "f32760acd1cd353056fb00fcc903e64ce512f858:evidence-solrj-update-outage-linux-r2-20261220/evidence/05-spotless",
+      "exit": 0,
+      "head": "bc5e48d1f908d881f6dfe3b5e0d7fa515f5f75ed",
+      "label": "05-spotless",
+      "leg": 5,
+      "tests": "spotlessJavaCheck"
+    },
+    {
+      "evidence": "f32760acd1cd353056fb00fcc903e64ce512f858:evidence-solrj-update-outage-linux-r2-20261220/evidence/SHA256SUMS",
+      "exit": 0,
+      "label": "06-seal",
+      "leg": 6,
+      "tests": "comparison.json validation.json sha256sum -c OK, readback verified 31 files"
+    }
+  ],
+  "notes": "Deviation named: pinned capture program not run; own capture runner run-outage-r2.py after gate_capture_own.py with solr-gradle.sh launcher instead of ./gradlew, per Nick 2026-12-20. Gradle args, seed AC04756118EE9E42, heads, test blob 780c2bac unchanged. Control failures all Caller lost the first update response with wire=1 leader=1; fix builds 8/8 both. Evidence published and readback-verified (31 files) before this receipt.",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
