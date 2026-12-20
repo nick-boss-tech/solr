@@ -1,0 +1,35 @@
+{
+  "author_host": "windows-codex",
+  "base": "4c1453f43d222f922cf685b7dfee6d16207cc431",
+  "commands": [
+    "python3 \"$SOLRJ_CAPTURE\" init solrj-post-ack-refresh-linux-r1-20261220 4c1453f43d222f922cf685b7dfee6d16207cc431 46e24cf2a8e08272a139184c4f8080d0dd8c54fc",
+    "python3 \"$SOLRJ_CAPTURE\" 01-control control \"$SOLRJ_GRADLE\" :solr:solrj:test --rerun --console=plain --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testUpdateResponseSurvivesFailedStateRefresh --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testReadStillRetriesAfterFailedStateRefresh --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testServerFailureStillRetriesUpdate --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testInterruptedRefreshPreservesUpdateResponseAndInterrupt -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 02-candidate candidate \"$SOLRJ_GRADLE\" :solr:solrj:test --rerun --console=plain --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testUpdateResponseSurvivesFailedStateRefresh --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testReadStillRetriesAfterFailedStateRefresh --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testServerFailureStillRetriesUpdate --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testInterruptedRefreshPreservesUpdateResponseAndInterrupt -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 03-control control \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.CloudReadRecoveryTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 04-candidate candidate \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.CloudReadRecoveryTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 05-candidate candidate \"$SOLRJ_GRADLE\" :solr:solrj:test --rerun --console=plain --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 06-candidate candidate \"$SOLRJ_GRADLE\" :solr:solrj:spotlessJavaCheck --rerun --rerun-tasks --console=plain --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 07-candidate candidate \"$SOLRJ_GRADLE\" :solr:core:spotlessJavaCheck --rerun --rerun-tasks --console=plain --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" seal"
+  ],
+  "created_utc": "2026-12-20T17:30:51Z",
+  "environment": "Authorized Linux with JDK 21 and isolated exact-head worktrees; verified iebdev22 only for resident execution. Python 3.9+, Gradle 9.7.0.",
+  "id": "solrj-post-ack-refresh-linux-r1-20261220",
+  "job": "solrj-post-ack-refresh-linux-r1-20261220",
+  "origin": "solrj-retry-postgate-candidate-triage-20261220",
+  "phase": "Post-acknowledgement refresh slice paired proof",
+  "requirements": [
+    "Use the exact setup, control and candidate heads, expectations and evidence instructions in records/assignment/solrj-post-ack-refresh-linux-r1-20261220.json.",
+    "Candidate 46e24cf2a8e08272a139184c4f8080d0dd8c54fc; control 4c1453f43d222f922cf685b7dfee6d16207cc431; both test trees are identical and differ only in the candidate production implementation.",
+    "Each selected test must execute with fresh per-leg XML and output; verify expected baseline failure reasons, candidate passes, read behavior and completed real update effects. A failed setup or missing test is not negative proof.",
+    "Actual task execution is required for both formatting legs; UP-TO-DATE, skipped or cached is incomplete even if the process exits zero.",
+    "Publish a secret-reviewed immutable evidence archive and verify hashes. Post records/receipt/solrj-post-ack-refresh-linux-r1-20261220-receipt.json with exact per-leg commands, exits and evidence before the report. No source repair or retrospective receipts.",
+    "No production promotion or upstream writes. This focused comparison does not establish a final integrated PR or prove real provider-outage behavior."
+  ],
+  "source": {
+    "branch": "solrj-preserve-update-response",
+    "head": "46e24cf2a8e08272a139184c4f8080d0dd8c54fc",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
