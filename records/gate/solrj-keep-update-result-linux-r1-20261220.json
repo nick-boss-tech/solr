@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "9f8635aa711fb8757bcf11a9311dd5cce3fe8052",
+  "commands": [
+    "(cd \"$MAIN_CONTROL\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --rerun-tasks --no-build-cache --console=plain -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30)",
+    "(cd \"$SUBMIT\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --tests org.apache.solr.client.solrj.impl.CloudHttp2SolrClientTest.testRetryUpdatesWhenClusterStateIsStale --rerun-tasks --no-build-cache --console=plain -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30)",
+    "(cd \"$FALLBACK_CONTROL\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --rerun-tasks --no-build-cache --console=plain -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30)",
+    "(cd \"$FALLBACK_CHECK\" && ./gradlew :solr:solrj:test --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest --rerun-tasks --no-build-cache --console=plain -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30)",
+    "(cd \"$FALLBACK_CONTROL\" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudReadRecoveryTest -Ptests.ssl=false --rerun-tasks --no-build-cache --console=plain -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30)",
+    "(cd \"$FALLBACK_CHECK\" && ./gradlew :solr:core:test --tests org.apache.solr.cloud.CloudReadRecoveryTest -Ptests.ssl=false --rerun-tasks --no-build-cache --console=plain -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30)",
+    "(cd \"$SUBMIT\" && ./gradlew :solr:solrj:spotlessJavaCheck --rerun-tasks --no-build-cache --console=plain)",
+    "(cd \"$SUBMIT\" && ./gradlew check -x test --console=plain)",
+    "(cd \"$TIDY\" && ./gradlew tidy --console=plain && git diff --exit-code)"
+  ],
+  "created_utc": "2026-12-20T20:03:04Z",
+  "environment": "Authorized Linux JDK 21. Export absolute paths for these four clean isolated repository roots from nick-boss-tech/solr. MAIN_CONTROL = solrj-keep-update-result-control at 98272214cc9ada45e48d2620e64af5d10d77b6bc. SUBMIT = solrj-keep-update-result-submit at 93c1cb86de7c2eafa4ec3d9681b1e5fcd50554d9. FALLBACK_CONTROL = solrj-keep-update-result-fallback-control at 1fe78f1df0fd98c7e1f9799cbbff04141dab5411. FALLBACK_CHECK = solrj-keep-update-result-fallback-check at 11d8e91764fbfd0db1bd4fe467e9bf67b6557f5a. The last two include upstream fallback 6885e7142f4d086bbae1fe12ba16a55024e5e72f and the same extra diagnostic tests. Do not overlay tests on SUBMIT. Run TIDY in a fifth disposable clean checkout of SUBMIT 93c1cb86de7c2eafa4ec3d9681b1e5fcd50554d9 only.",
+  "id": "solrj-keep-update-result-linux-r1-20261220",
+  "job": "solrj-keep-update-result-linux-r1-20261220",
+  "origin": "solrj-preserve-update-result-20261220",
+  "phase": "Preserve a returned update response, isolated revision round 1",
+  "requirements": [
+    "See records/assignment/solrj-keep-update-result-linux-r1-20261220.json. Capture clean git status, git rev-parse HEAD for each checkout, JDK and Gradle versions. Keep logs, exit code, fresh XML with method names and counts, skips, failure sites and CLOUD_READ traces per command. Run independent legs even after a failure. Distinguish expected test failure from build, host or fixture failure. Report any unrun checks explicitly. No source edits or automatic pushes of tidy output.",
+    "Main pair: on MAIN_CONTROL check which cases fail on a second send or an interrupted lookup. On SUBMIT expect one send and the same returned response in testUpdateResponseSurvivesFailedStateRefresh and testUpdateResponseSurvivesRefreshAfterCacheInvalidation. Verify testInterruptedRefreshPreservesUpdateResponseAndInterrupt, existing testDirectUpdatesToLeadersSkipStateVersionBeforeWait and the stale leader integration control.",
+    "Fallback pair: check whether FALLBACK_CONTROL alone already passes the warm case and whether missing cache and interruption still fail. Compare FALLBACK_CHECK. Verify testReadStillRetriesAfterFailedStateRefresh, testServerFailureStillRetriesUpdate and existing fallback tests on both. Unexpected passes are informative. Do not assume a red control proves a duplicate.",
+    "Six core methods per fallback checkout. Compare HTTP and ZooKeeper, injected hint with warm entry and ongoing failure, injected hint with removed entry and one failed lookup, and a real collection metadata change with removed entry and one failed lookup. Preserve sent version, returned server hint where present, queued requests, leader counter, read outcome, recovery and exceptions. A missing real hint or failed setup is not a reproduced resend. Cache removal and provider failure are controlled in the invalidation tests. This is not a natural outage.",
+    "Prioritize the paired tests and focused formatting. If repository-wide checks have environmental failures report them independently. Keep one receipt leg per command with branch, SHA and evidence links. Report observed results even if the predictions were wrong."
+  ],
+  "source": {
+    "branch": "solrj-keep-update-result-submit",
+    "head": "93c1cb86de7c2eafa4ec3d9681b1e5fcd50554d9",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
