@@ -16,7 +16,7 @@ Proposed title
 
 A distributed update can reach one shard and fail on another. Retrying the whole request can repeat the first shard's update. In a paired fixture with atomic increments, the original client returned success with one shard incremented twice and the other once. The fixture injects a route failure and does not establish production frequency.
 
-This candidate guards whole-request replay when a routed update may already have taken effect. A route known to be unsent can still be retried under the candidate's bounded conditions. A later commit or delete-by-query failure also cannot replay completed routed writes.
+For direct updates split across multiple shard routes, this candidate blocks replay of the original request when any route succeeded or may have taken effect. If all relevant attempts are known unsent, the existing bounded whole-request retry can still proceed. A failure in a later commit or delete-by-query phase also cannot replay completed routed writes.
 
 The cache changes refresh routes after an observed collection replacement and use freshly fetched routes even if a recreated collection reuses its state version. After an update response, a failed state refresh preserves that response and conditionally removes the old cached entry.
 
@@ -29,6 +29,7 @@ The cache changes refresh routes after an observed collection replacement and us
 | Read after a successful update | A failed refresh may leave the next read dependent on an unavailable provider. The paired candidate result is pending. |
 | Stale-route streaming failure | Investigation and r16 evidence are outstanding. |
 | HTTP/2 dropped connection | Delivery can remain unknown. [PR 5543](https://github.com/apache/solr/pull/5543) provides a reproducer. A general retry policy and exactly-once delivery remain separate work. |
+| Other update paths | The multi-route guard does not cover every single-route or general request retry. Their remaining replay behavior needs separate evaluation. |
 
 Callers need to reconcile possible partial effects before resubmitting an update. The interaction with outage fallback also needs review.
 
