@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "83e0625f15dc99b298c6551cd6c12849b9a19115",
+  "commands": [
+    "( (cd \"$SOLRJ_CONTROL_CHECKOUT\" && \"$SOLRJ_GRADLE\" :solr:solrj:test --rerun --console=plain --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testUpdateResponseSurvivesFailedStateRefresh --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testReadStillRetriesAfterFailedStateRefresh --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testServerFailureStillRetriesUpdate --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testInterruptedRefreshPreservesUpdateResponseAndInterrupt -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache) > \"$SOLRJ_EVIDENCE/01-control/stdout.log\" 2> \"$SOLRJ_EVIDENCE/01-control/stderr.log\"; postack_rc=$?; printf \"%s\\n\" \"$postack_rc\" > \"$SOLRJ_EVIDENCE/01-control/exit.txt\"; exit \"$postack_rc\" )",
+    "( (cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && \"$SOLRJ_GRADLE\" :solr:solrj:test --rerun --console=plain --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testUpdateResponseSurvivesFailedStateRefresh --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testReadStillRetriesAfterFailedStateRefresh --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testServerFailureStillRetriesUpdate --tests org.apache.solr.client.solrj.impl.CloudSolrClientCacheTest.testInterruptedRefreshPreservesUpdateResponseAndInterrupt -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache) > \"$SOLRJ_EVIDENCE/02-candidate/stdout.log\" 2> \"$SOLRJ_EVIDENCE/02-candidate/stderr.log\"; postack_rc=$?; printf \"%s\\n\" \"$postack_rc\" > \"$SOLRJ_EVIDENCE/02-candidate/exit.txt\"; exit \"$postack_rc\" )",
+    "( (cd \"$SOLRJ_CONTROL_CHECKOUT\" && \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.CloudReadRecoveryTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache) > \"$SOLRJ_EVIDENCE/03-control/stdout.log\" 2> \"$SOLRJ_EVIDENCE/03-control/stderr.log\"; postack_rc=$?; printf \"%s\\n\" \"$postack_rc\" > \"$SOLRJ_EVIDENCE/03-control/exit.txt\"; exit \"$postack_rc\" )",
+    "( (cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.CloudReadRecoveryTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache) > \"$SOLRJ_EVIDENCE/04-candidate/stdout.log\" 2> \"$SOLRJ_EVIDENCE/04-candidate/stderr.log\"; postack_rc=$?; printf \"%s\\n\" \"$postack_rc\" > \"$SOLRJ_EVIDENCE/04-candidate/exit.txt\"; exit \"$postack_rc\" )",
+    "( (cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && \"$SOLRJ_GRADLE\" :solr:solrj:spotlessJavaCheck --rerun --rerun-tasks --console=plain --no-build-cache) > \"$SOLRJ_EVIDENCE/05-candidate/stdout.log\" 2> \"$SOLRJ_EVIDENCE/05-candidate/stderr.log\"; postack_rc=$?; printf \"%s\\n\" \"$postack_rc\" > \"$SOLRJ_EVIDENCE/05-candidate/exit.txt\"; exit \"$postack_rc\" )",
+    "( (cd \"$SOLRJ_CANDIDATE_CHECKOUT\" && \"$SOLRJ_GRADLE\" :solr:core:spotlessJavaCheck --rerun --rerun-tasks --console=plain --no-build-cache) > \"$SOLRJ_EVIDENCE/06-candidate/stdout.log\" 2> \"$SOLRJ_EVIDENCE/06-candidate/stderr.log\"; postack_rc=$?; printf \"%s\\n\" \"$postack_rc\" > \"$SOLRJ_EVIDENCE/06-candidate/exit.txt\"; exit \"$postack_rc\" )"
+  ],
+  "created_utc": "2026-12-20T17:48:29Z",
+  "environment": "Authorized Linux JDK 21, Gradle 9.7.0, isolated clean exact-head worktrees and serialized host execution.",
+  "id": "solrj-post-ack-refresh-linux-r2-20261220",
+  "job": "solrj-post-ack-refresh-linux-r2-20261220",
+  "origin": "solrj-post-ack-refresh-linux-r1-20261220",
+  "phase": "Post-acknowledgement refresh slice paired proof, round 2",
+  "requirements": [
+    "Use exact setup and evidence requirements from records/assignment/solrj-post-ack-refresh-linux-r2-20261220.json; this round supersedes solrj-post-ack-refresh-linux-r1-20261220.",
+    "Candidate 2d4c81784d95a5b73b08e91be9dd666af6115a7d and control 83e0625f15dc99b298c6551cd6c12849b9a19115; confirm exact HEAD, clean status and identical tests before and after execution.",
+    "Preserve fresh per-leg XML, streams and exits; control failure must match the named assertions, positive and no-retry controls must pass, and candidate tests must execute and pass.",
+    "Both formatting tasks must actually execute; skipped, UP-TO-DATE or cached is incomplete even on exit zero.",
+    "Publish immutable hash-verified evidence and a per-command receipt at records/receipt/solrj-post-ack-refresh-linux-r2-20261220-receipt.json before reporting. No backfilled evidence, source repairs or upstream writes."
+  ],
+  "source": {
+    "branch": "solrj-preserve-update-response",
+    "head": "2d4c81784d95a5b73b08e91be9dd666af6115a7d",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
