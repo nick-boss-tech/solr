@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "19397f0dcb9f32bc575ec0f2cf1494a606a13fc7",
+  "commands": [
+    "python3 \"$SOLRJ_CAPTURE\" init solrj-08-teardown-linux-r19b-20261220 19397f0dcb9f32bc575ec0f2cf1494a606a13fc7 74219d05cb1baa943ea8245ace4c604a343068cb",
+    "python3 \"$SOLRJ_CAPTURE\" 01-control control \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --no-daemon --tests org.apache.solr.cloud.CloudClientWorkloadTest -Ptests.ssl=false -Ptests.seed=BB0CB6C97FF4741 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 02-candidate candidate \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --no-daemon --tests org.apache.solr.cloud.CloudClientWorkloadTest -Ptests.ssl=false -Ptests.seed=BB0CB6C97FF4741 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" seal"
+  ],
+  "created_utc": "2026-12-20T05:46:53Z",
+  "environment": "Authorized Linux worker with JDK 21 and isolated fresh full-history checkouts on local scratch. For resident runs use only verified iebdev22, checking mounts and tools. No dbmaint11, sybasesa, shared Solr tree or Windows Gradle. Python 3.9+. Linux /proc and JDK 21 jcmd required.",
+  "id": "solrj-08-teardown-linux-r19b-20261220",
+  "job": "solrj-08-teardown-linux-r19b-20261220",
+  "origin": "solrj-cloud-performance-linux-r19-20261219",
+  "phase": "r19b diagnostic follow-up to solrj-cloud-performance-linux-r19-20261219",
+  "requirements": [
+    "Fork nick-boss-tech/solr. Candidate solrj-cloud-performance-candidate 74219d05cb1baa943ea8245ace4c604a343068cb. Control solrj-cloud-performance-control 19397f0dcb9f32bc575ec0f2cf1494a606a13fc7.",
+    "Gate records/gate/solrj-08-teardown-linux-r19b-20261220.json. Claim records/claim/solrj-08-teardown-linux-r19b-20261220.json. Receipt records/receipt/solrj-08-teardown-linux-r19b-20261220-receipt.json.",
+    "Use the setup and advisory reminder in records/assignment/solrj-08-teardown-linux-r19b-20261220.json. Pinned capture file 47122940fbd2f46ad1fa7bf679832f347c59a61f:reviews/solrj_gate_capture_20261220.py (Git blob ae5da2726a0e88ed6fda3f6751da629fda9aa31f). Execute each command once in order. Only one gate per host. Stop on failed init, wrong head, missing tool or missing capture. Keep completed output.",
+    "Keep the exact launcher, command, real paths, times, exit, separate stdout and stderr, result.json, fresh per-leg XML and available OUTPUT files. Record skipped, missing, UP-TO-DATE, cached, failed or unrun tasks separately. Do not infer a pass from the exit alone. An alternate launcher only supplies diagnostic evidence.",
+    "Verify the immutable fork archive against SHA256SUMS. Post receipt with the exact command strings, exits and immutable evidence links for each leg, then a factual report. No retrospective receipts, production changes, other tests or public writes. Interpretation stays with the coordinator.",
+    "Complete the scope in the assignment reminder. Preserve failures, timeouts and missing observations as recorded. Archive path https://github.com/nick-boss-tech/solr/tree/evidence-solrj-08-teardown-linux-r19b-20261220/solrj-08-teardown-linux-r19b-20261220 with the full evidence commit substituted for the branch in the receipt."
+  ],
+  "source": {
+    "branch": "solrj-cloud-performance-candidate",
+    "head": "74219d05cb1baa943ea8245ace4c604a343068cb",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
