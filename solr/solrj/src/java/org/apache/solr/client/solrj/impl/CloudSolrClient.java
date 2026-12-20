@@ -700,7 +700,20 @@ public abstract class CloudSolrClient extends SolrClient {
         // responses
         resp.remove(resp.size() - 1);
         for (Map.Entry<?, ?> e : invalidStates.entrySet()) {
-          getDocCollection((String) e.getKey(), ((Number) e.getValue()).intValue());
+          try {
+            getDocCollection((String) e.getKey(), ((Number) e.getValue()).intValue());
+          } catch (SolrException failure) {
+            if (request.getRequestType() != SolrRequestType.UPDATE) {
+              throw failure;
+            }
+            // The update already returned a response. Retrying it for a failed state lookup
+            // could apply a non-idempotent operation such as an increment twice.
+            log.warn(
+                "Failed to refresh state for {} after an update response", e.getKey(), failure);
+            if (Thread.currentThread().isInterrupted()) {
+              break;
+            }
+          }
         }
       }
     } catch (Exception exc) {
