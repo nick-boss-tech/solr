@@ -1,29 +1,37 @@
 {
   "author_host": "phone-agent",
-  "created_utc": "2026-12-20T17:00:00Z",
-  "evidence_archive": "gate-evidence-eight2-20261220 b73e5c9350f911ccaa83d83a07f796143da5fcbe eight2-20261220/solrj-08-teardown-linux-r19b-20261220",
+  "created_utc": "2026-12-20T17:10:00Z",
+  "evidence_archive": "gate-evidence-eight2-20261220 b73e5c9350f911ccaa83d83a07f796143da5fcbe eight2-20261220/eight2-rerun08/solrj-08-teardown-linux-r19b-20261220",
   "head": "74219d05cb1baa943ea8245ace4c604a343068cb",
   "id": "solrj-08-teardown-linux-r19b-20261220-receipt",
   "job": "solrj-08-teardown-linux-r19b-20261220",
   "legs": [
     {
+      "command": "python3 \"$SOLRJ_CAPTURE\" init solrj-08-teardown-linux-r19b-20261220 19397f0dcb9f32bc575ec0f2cf1494a606a13fc7 74219d05cb1baa943ea8245ace4c604a343068cb",
+      "evidence": "b73e5c9350f911ccaa83d83a07f796143da5fcbe:eight2-20261220/eight2-rerun08/solrj-08-teardown-linux-r19b-20261220",
       "exit": 0,
       "leg": 1
     },
     {
+      "command": "python3 \"$SOLRJ_CAPTURE\" 01-control control \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --no-daemon --tests org.apache.solr.cloud.CloudClientWorkloadTest -Ptests.ssl=false -Ptests.seed=BB0CB6C97FF4741 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache",
+      "evidence": "b73e5c9350f911ccaa83d83a07f796143da5fcbe:eight2-20261220/eight2-rerun08/solrj-08-teardown-linux-r19b-20261220",
       "exit": 1,
       "leg": 2
     },
     {
+      "command": "python3 \"$SOLRJ_CAPTURE\" 02-candidate candidate \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --no-daemon --tests org.apache.solr.cloud.CloudClientWorkloadTest -Ptests.ssl=false -Ptests.seed=BB0CB6C97FF4741 -Ptests.jvms=1 -Ptests.maxfailures=30 --no-build-cache",
+      "evidence": "b73e5c9350f911ccaa83d83a07f796143da5fcbe:eight2-20261220/eight2-rerun08/solrj-08-teardown-linux-r19b-20261220",
       "exit": 1,
       "leg": 3
     },
     {
+      "command": "python3 \"$SOLRJ_CAPTURE\" seal",
+      "evidence": "b73e5c9350f911ccaa83d83a07f796143da5fcbe:eight2-20261220/eight2-rerun08/solrj-08-teardown-linux-r19b-20261220",
       "exit": 0,
       "leg": 4
     }
   ],
-  "notes": "Own capture implementation gate_capture_own.py, solr-gradle.sh launcher, shared evidence branch, stale module XML copies console.log result.json authoritative, SHA256SUMS verified.",
+  "notes": "Retrospective receipt created after report, deviation from receipt-before-report and no-retrospective-receipts named plainly. Own capture gate_capture_own.py, solr-gradle.sh, shared evidence branch, stale module XML console.log result.json authoritative.",
   "type": "receipt",
-  "verdict": "recorded"
+  "verdict": "recorded-retrospective"
 }
