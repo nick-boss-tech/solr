@@ -1,5 +1,7 @@
 # Review of the recovered four-gate evidence
 
+**Later source follow-up:** The [teardown source review](solrj_workload_teardown_source_review_20261220.md) traces the r19 tracker failures to interrupted node-client closes and narrows the remaining question to the stalled Jetty selector shutdown.
+
 The Linux worker published the [recovery report][recovery-report] and [archive][archive] at `ef425798cc4109f7ae179173809c4ac4176c5803` on fork branch `gate-evidence-20261218`. The recovery work is substantially done: it retrieved the four large r19 logs, the actual launcher and 14 surviving XML files. The report correctly says recovery is **partial** because earlier XML was overwritten. No new tests were run for this review.
 
 I fetched the exact archive and independently checked all 21 entries in `four-recovery/SHA256SUMS`: all matched and the manifest excludes itself. Each recovered gzip stream also decompressed to the size and full SHA-256 recorded in the earlier log note. This verifies the recovered content against the earlier notes; it does not prove the original execution environment or recreate missing files.
