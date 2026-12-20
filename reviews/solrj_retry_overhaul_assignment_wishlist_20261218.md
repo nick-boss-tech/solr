@@ -2,6 +2,8 @@
 
 > **20 December update.** Start with the [current tracker](solrj_cloud_issue_tracker_20261220.md),
 > the decisions and packages 16–21 below, and the [second premise pass](solrj_cloud_second_pass_availability_retry_history_20261220.md).
+> The [prioritized workboard map](solrj_retry_workboard_map_20261220.md) links
+> each package to existing or newly posted work and records its dependencies.
 > The [19 December audit](solrj_retry_wishlist_audit_20261219.md) is historical:
 > its two-test list is not the complete remaining work. This is a wishlist,
 > not a claim that all adjacent work must ship in one PR.
