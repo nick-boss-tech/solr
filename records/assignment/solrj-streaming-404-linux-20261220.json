@@ -1,0 +1,21 @@
+{
+  "author_host": "windows-codex",
+  "base": "9bc9b0b167a336a5090169ea623ef63502762c6c",
+  "created_utc": "2026-12-20T02:10:00Z",
+  "id": "solrj-streaming-404-linux-20261220",
+  "notes": "Linux investigation, not an execution gate. First read canonical r16 receipt and evidence at https://github.com/nick-boss-tech/solr/blob/ce28f2dab21c2eb3cd2cb992f734dec7e0af8713/records/receipt/solrj-cloud-integrated-streaming-linux-r16-20261219-receipt.json and compare r17b at the newer candidate; recover r17b successful-test XML and OUTPUT via solrj-four-gate-evidence-recovery-linux-20261220 before duplicating a run. r16 parent passed and two older guard heads failed the same streaming test with stale-core 404s, while newer r17b console reports a pass on the same seed; these are different heads and one run each, with cache identity and zero effects not fully instrumented. Coordinate with existing outage and default-replica jobs and original workers; check live claims and host locks. If the gap remains, build a deterministic matched base-versus-current candidate fixture with a cached HTTP-connected Cloud client, collection delete/recreation within TTL, direct old/new endpoints, cache/provider identity, ref/version/TTL and refresh/retry decisions. Record caller result, actual destination requests and direct document effects, including whether no work applied, plus unchanged topology and applied-before-error controls. Do not infer non-application from 404 alone. Publish test heads, then separate exact-head gate assignment and gate with fixed commands, seed and receipt paths. No source promotion, Windows Gradle, upstream writes or interference with existing workers.",
+  "origin": "solrj-r16-receipt-review-20261220",
+  "phase": "Streaming recreation and stale-route availability",
+  "source": {
+    "branch": "solrj-cloud-recovery-candidate-cleanup",
+    "head": "54714b9e3914bf52c880d418086fab3059fa14e3",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Investigate cached streaming routes after collection recreation",
+  "tags": [
+    "solrj",
+    "priority-p1",
+    "host-linux"
+  ],
+  "type": "assignment"
+}
