@@ -1,0 +1,99 @@
+solrj-cloud-integrated-streaming-linux-r16-20261219 — vm2 analysis extract
+====================================================================
+
+Verdict: gate-incomplete-candidate-core-compile-failure
+- Preflight/checkouts/delta/clean checks passed.
+- Control cache leg failed with the expected obsolete-state assertion at CloudSolrClientCacheTest.java:698.
+- Candidate six SolrJ suites passed 59/59 (0 skipped); Zk provider passed 1/1; spotless passed.
+- Candidate core legs 7, 8, 9 failed at :solr:core:compileTestJava on Error Prone warning under -Werror at
+  CloudRoutedUpdateRetryTest.java:346 (unused AutoCloseable cleanup in try-with-resources); 0 test XML, 0 test
+  cases executed, 0 OUTPUT for each. Expected 25+7, 8 and 9 counts are unverified. Line 346 blame is control
+  c6a859c61620c, not the two cf93..candidate constructor repairs.
+- Streaming: parent 55/55 pass despite two stale 404s recovered by old retry; r8 and candidate each fail
+  testParallelCommitStream (55 tests, 1 failure) with two stale-route 404s. All four runs (with r13 archive)
+  have identical 55-method order; testParallelUpdateStream #15 and testParallelCommitStream #54.
+
+Streaming trace facts
+---------------------
+Seed 9C9BD6666393E856; locale agq-Latn-CM; timezone SystemV/YST9; asserts true; UTF-8; maxfailures=30;
+--no-build-cache. Update connection serialized as four HTTP base URLs; inner search connection ZK.
+Worker0 (all export partitions) made destination requests; worker1 made none. Old update cores deleted;
+commit test recreates same collection name with replica names swapped on the same nodes.
+
+Parent 9bc9b0b167a3 (leg13, rc0, 55 tests, 86.115s):
+  update create 23215 shard1_replica_n3@39543, shard2_replica_n1@40205; collection 23217;
+    /stream 23611 worker0@36915, 23614 worker1@35999; HTTP [39543,35999,36915,40205], ZK 40391;
+    dest CLUSTERSTATUS 23617@40205; 7 updates 23648-23998 status0 old cores _stateVer_:7;
+    cleanup/delete 24027-24154.
+  commit create 74079 shard2_replica_n3@40205, shard1_replica_n1@39543; collection 74080;
+    /stream 74483 worker0@36915, 74486 worker1@35999; two 404s at 74488 to old shard1_replica_n3@39543
+    and shard2_replica_n1@40205; 74489 old CloudSolrClient logs retry=0 maxRetries=5 errorCode=404;
+    dest CLUSTERSTATUS 74490; 5 updates 74520-74522 status0 new cores _stateVer_:7; commits 74863/74868 status0;
+    cleanup/delete 74886-74993. Update fetch to 404 gap 50,871 ms (<60s).
+  Outcome: pass, because parent catch path invalidates/refreshes on 404 and retries.
+
+r8 032badad9caf (leg15, rc1, 55 tests, 1 fail, 89.361s):
+  update create 23573/23574 shard1_replica_n3@33715, shard2_replica_n1@46639; collection 23576;
+    /stream 23980 worker0@43735, 23981 worker1@46757; HTTP [46639,46757,33715,43735], ZK 33817;
+    dest CLUSTERSTATUS 23987@46757; 7 updates 24019-24404 status0 old cores _stateVer_:7;
+    cleanup/delete 24437-24562.
+  commit create 77784/77785 shard1_replica_n1@33715, shard2_replica_n3@46639; collection 77787;
+    /stream 78186 worker0@43735, 78187 worker1@46757; two 404s 78192 old shard1_replica_n3@33715,
+    shard2_replica_n1@46639; destination CLUSTERSTATUS only at 78205 after failure;
+    ExceptionStream ERROR 78203 RouteException directUpdate(438)/getRouteException(509) via
+    requestWithRetryOnStaleState; URL shard1_replica_n3@33715; cleanup/delete 78216-78297;
+    testParallelCommitStream fail 0.778s. Update fetch to 404 gap 54,205 ms (<60s).
+  Failing commit window: exactly 2 destination update HTTP requests, both 404; no 2xx destination update.
+
+Candidate 63fad0ff02e7 (leg17, rc1, 55 tests, 1 fail, 88.537s):
+  update create 24614 shard2_replica_n1@36855, shard1_replica_n3@37229; collection 24617;
+    /stream 25157 worker0@34381, 25161 worker1@32943; HTTP [36855,32943,37229,34381], ZK 38579;
+    dest CLUSTERSTATUS 25164@34381; 7 updates 25195-25650 status0 old cores _stateVer_:7;
+    cleanup/delete 25680-25817.
+  commit create 76867/76868 shard2_replica_n3@36855, shard1_replica_n1@37229; collection 76870;
+    /stream 77262 worker0@34381, 77265 worker1@32943; two 404s 77269 old shard1_replica_n3@37229,
+    shard2_replica_n1@36855; destination CLUSTERSTATUS only at 77286 after failure;
+    ExceptionStream ERROR 77284 RouteException directUpdate(438)/getRouteException(509); URL
+    shard2_replica_n1@36855; cleanup/delete 77297-77377; testParallelCommitStream fail 0.781s.
+    Update fetch to 404 gap 52,105 ms (<60s).
+  Failing commit window: exactly 2 destination update HTTP requests, both 404; no 2xx destination update.
+  Candidate logs: zero occurrences of "Collection state changed repeatedly", isKnownStale/knownStale,
+  BaseHttpClusterStateProvider, InternalSolrClientCache, SolrClientCache, getCloudSolrClient,
+  ExpiringCachedDocCollection, RoutedUpdateFailure.
+
+Archived r13 r8 (leg18): same method failure 0.776s, 55 tests, suite 82.916s; reversed old names, two 404s;
+  update fetch to 404 gap 49,059 ms (<60s).
+
+Causal reading
+--------------
+- Parent also exhibits stale routes/404s; it recovers via legacy 404 stale-state retry (invalidate, CLUSTERSTATUS,
+  retry succeeds).
+- r8/candidate inherit branch commit 93ae9643f4f0 RoutedUpdateFailure: directUpdate wraps multi-route failures
+  (including 404) when not all routes unsent; requestWithRetryOnStaleState catches it, refreshes, and rethrows
+  without retry. This makes 404 fatal on r8/candidate and matches their stacks.
+- Candidate's new second ref.isKnownStale() guard only triggers when the provider ref signals known stale.
+  Ordinary HTTP provider CollectionRef defaults isKnownStale=false; guard did not log/fire. Its focused cache
+  test passes (leg6), but streaming path is HTTP-provider/untested for this guard.
+- Cache/provider identity is inferred, not directly logged: no logs for provider class, cache key/hit/miss,
+  ref/DocCollection identity, version/knownStale/TTL, refresh request/result, or getCloudSolrClient. The access
+  logs show only the two 404 destination updates in each failing commit window, but no per-shard apply audit.
+- One run per head at one seed is not rate/causality proof; timing (<60s TTL), fixed order and code differences
+  (r8 replay guard + candidate guard) limit attribution. No production retry change was made.
+
+Recommended minimal deterministic follow-up
+-------------------------------------------
+1. Add targeted diagnostics (or test-only instrumentation) around StreamHandler/SolrClientCache/
+   InternalSolrClientCache.getCloudSolrClient and CloudSolrClient.loadDocCollection/refreshAfterRoutedFailure:
+   log provider class, cache key/hit/miss, collection/ref/version/isKnownStale, cache age/TTL, refresh trigger and
+   result, and retry decision; rerun one fixed-seed StreamDecoratorTest and archive logs.
+2. Add a deterministic focused test with one HTTP-connected CloudSolrClient cached across create(C old replicas),
+   delete(C), recreate(C new replicas) within TTL, then stream commit/update and assert old vs new route use with
+   an exposed provider/ref/version hook. Keep production retry unchanged pending review.
+3. Fix CloudRoutedUpdateRetryTest.java:346 try-resource warning and rerun core legs 7-9 to obtain required counts.
+
+Evidence notes
+--------------
+- Full per-leg commands/stdout/stderr/exit/timings/XML/OUTPUT under leg*/; preflight/ and final-source-status.txt;
+  heartbeat.log; gate-driver.log; summary.txt; stream analysis JSONs under analysis/.
+- Leg11 XML snapshot is stale leg10 copy and excluded; parent leg13 log lives in XML system-err CDATA.
+- Exclusions: root/full repository check, Antora, UI, Windows Gradle, mutation/promotion, unrelated suites.

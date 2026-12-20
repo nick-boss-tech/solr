@@ -1,0 +1,44 @@
+=== cf93..candidate name-status ===
+M	solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java
+=== cf93..candidate diff ===
+diff --git a/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java b/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java
+index 7d518fbb7eda..89c88821d234 100644
+--- a/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java
++++ b/solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java
+@@ -591,7 +591,9 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
+       throws Exception {
+     for (var entry : ids.entrySet()) {
+       var leader = cluster.getSolrClient(collection.getLeader(entry.getKey()));
+-      leader.add(new SolrInputDocument("id", entry.getValue(), "counter_i", 0));
++      SolrInputDocument initial = new SolrInputDocument("id", entry.getValue());
++      initial.setField("counter_i", 0);
++      leader.add(initial);
+     }
+   }
+ 
+@@ -861,7 +863,9 @@ public class CloudRoutedUpdateRetryTest extends SolrCloudTestCase {
+ 
+     PausedRoutesUpdate(Map<String, String> ids) {
+       for (String id : ids.values()) {
+-        add(new SolrInputDocument("id", id, "counter_i", Map.of("inc", 1)));
++        SolrInputDocument increment = new SolrInputDocument("id", id);
++        increment.setField("counter_i", Map.of("inc", 1));
++        add(increment);
+       }
+     }
+ 
+=== control..candidate name-status ===
+M	solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java
+M	solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java
+=== control..candidate numstat ===
+6	2	solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java
+10	0	solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java
+=== control..candidate solrj test diff ===
+=== production change explicit ===
+M	solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java
+=== test change explicit ===
+M	solr/core/src/test/org/apache/solr/cloud/CloudRoutedUpdateRetryTest.java
+=== core test blob hashes ===
+candidate_file_sha256=ab133adc7c14ed2618ba191a86cc77ce1021b32c544230c660776a57ec6ee3cc
+cf93_file_sha256=5931cb5769b1eaa7810be84e62e10f3e4a0a4d399bf0263579ae5280faa9c70c
+control_file_sha256=5931cb5769b1eaa7810be84e62e10f3e4a0a4d399bf0263579ae5280faa9c70c

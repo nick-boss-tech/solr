@@ -1,0 +1,360 @@
+=== parent suite [('55', '0', '0', '0', '86.115', '2026-12-19T23:40:27.368Z')]
+order positions update 15 commit 53 of 55
+relative ['testParallelUpdateStream', 'testParallelPriorityStream', 'testParallelReducerStream', 'testParallelCommitStream']
+-- testParallelUpdateStream lines 1103 1238 {'test_marker': 2, 'sync_leader': 18, 'create_core': 2, 'create_collection': 1, 'provider': 5, 'stream': 2, 'export': 4, 'clusterstatus': 4, 'update_dest': 7, 'closing_core': 2, 'unload_core': 2, 'state_deleted': 1, 'delete_collection': 1}
+ MARK 22964 INFO  (TEST-StreamDecoratorTest.testParallelUpdateStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testParallelUpdateStream
+ CREATE_CORE ('23215 INFO', '127.0.0.1:39543_solr t:null-254', 'parallelDestinationCollection_shard1_replica_n3')
+ CREATE_CORE ('23215 INFO', '127.0.0.1:40205_solr t:null-254', 'parallelDestinationCollection_shard2_replica_n1')
+ CREATE_COLL 23217 INFO  (qtp1103125339-79-null-253) [n:127.0.0.1:40205_solr c:parallelDestinationCollection t:null-253] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=parallelDestinationCollection&nrtReplicas=1&action=CREATE&n
+ STREAM ('23611 INFO', '127.0.0.1:36915_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-258')
+   23611 INFO  (qtp1642493756-69-null-258) [n:127.0.0.1:36915_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-258] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=0&indent=off&numWorkers=2&expr=update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:39543/solr,http://127.0.0.1:35999/solr,http://127.0.0.1:36915/solr,http://127.0.0.1:40205/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:40391/solr",path%3D"/export"))&wt=json} status=0 QTime=0
+ STREAM ('23614 INFO', '127.0.0.1:35999_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-259')
+   23614 INFO  (qtp1489942771-75-null-259) [n:127.0.0.1:35999_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-259] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=1&indent=off&numWorkers=2&expr=update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:39543/solr,http://127.0.0.1:35999/solr,http://127.0.0.1:36915/solr,http://127.0.0.1:40205/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:40391/solr",path%3D"/export"))&wt=json} status=0 QTime=0
+ EXPORT ('23614 INFO', '127.0.0.1:36915_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-258')
+ EXPORT ('23614 INFO', '127.0.0.1:35999_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-258')
+ EXPORT ('23616 INFO', '127.0.0.1:35999_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-259')
+ EXPORT ('23616 INFO', '127.0.0.1:36915_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-259')
+ DEST_CLUSTERSTATUS ('23617 INFO', '127.0.0.1:40205_solr c:parallelDestinationCollection t:null-260') path 23617 INFO  (qtp1103125339-64-null-260) [n:127.0.0.1:40205_solr c:parallelDestinationCollection t:null-260] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={prs=true&action=CLUSTERSTATUS&includeAll=false&collection=parallelDestinationCollection&wt=
+ UPDATE ('23648 INFO', '127.0.0.1:40205_solr c:parallelDestinationCollection s:shard2 r:core_node2 x:parallelDestinationCollection_shard2_replica_n1 t:null-261', '/update', '0')
+ UPDATE ('23652 INFO', '127.0.0.1:39543_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-262', '/update', '0')
+ UPDATE ('23654 INFO', '127.0.0.1:40205_solr c:parallelDestinationCollection s:shard2 r:core_node2 x:parallelDestinationCollection_shard2_replica_n1 t:null-263', '/update', '0')
+ UPDATE ('23654 INFO', '127.0.0.1:39543_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-264', '/update', '0')
+ UPDATE ('23655 INFO', '127.0.0.1:39543_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-265', '/update', '0')
+ UPDATE ('23998 INFO', '127.0.0.1:39543_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-266', '/update', '0')
+ UPDATE ('23998 INFO', '127.0.0.1:40205_solr c:parallelDestinationCollection s:shard2 r:core_node2 x:parallelDestinationCollection_shard2_replica_n1 t:null-266', '/update', '0')
+  CLOSING_CORE ('24027 INFO', 'parallelDestinationCollection_shard1_replica_n3')
+  CLOSING_CORE ('24027 INFO', 'parallelDestinationCollection_shard2_replica_n1')
+  UNLOAD_CORE ('24138 INFO', 'QTime=115')
+  UNLOAD_CORE ('24140 INFO', 'QTime=117')
+  STATE_DELETED ('24142 INFO', 'children')
+  DELETE_COLLECTION ('24154 INFO', 'QTime=134')
+ MARK 24259 INFO  (TEST-StreamDecoratorTest.testParallelUpdateStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testParallelUpdateStream
+-- testParallelCommitStream lines 7792 7927 {'test_marker': 2, 'sync_leader': 18, 'create_core': 2, 'create_collection': 1, 'clusterstatus': 8, 'stream': 2, 'export': 4, 'update_dest': 9, 'exception': 1, 'closing_core': 2, 'unload_core': 2, 'state_deleted': 1, 'delete_collection': 1}
+ MARK 73833 INFO  (TEST-StreamDecoratorTest.testParallelCommitStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testParallelCommitStream
+ CREATE_CORE ('74079 INFO', '127.0.0.1:40205_solr t:null-4451', 'parallelDestinationCollection_shard2_replica_n3')
+ CREATE_CORE ('74079 INFO', '127.0.0.1:39543_solr t:null-4451', 'parallelDestinationCollection_shard1_replica_n1')
+ CREATE_COLL 74080 INFO  (qtp1103125339-76-null-4450) [n:127.0.0.1:40205_solr c:parallelDestinationCollection t:null-4450] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=parallelDestinationCollection&nrtReplicas=1&action=CREATE
+ STREAM ('74483 INFO', '127.0.0.1:36915_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-4459')
+   74483 INFO  (qtp1642493756-80-null-4459) [n:127.0.0.1:36915_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-4459] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=0&indent=off&numWorkers=2&expr=commit(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:39543/solr,http://127.0.0.1:35999/solr,http://127.0.0.1:36915/solr,http://127.0.0.1:40205/solr",batchSize%3D0,waitFlush%3Dfalse,waitSearcher%3Dfalse,softCommit%3Dfalse,update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:39543/solr,http://127.0.0.1:35999/solr,http://127.0.0.1:36915/solr,http://127.0.0.1:40205/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:40391/solr",path%3D"/export")))&wt=json} status=0 QTime=0
+ EXPORT ('74484 INFO', '127.0.0.1:36915_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-4459')
+ EXPORT ('74484 INFO', '127.0.0.1:35999_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-4459')
+ STREAM ('74486 INFO', '127.0.0.1:35999_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-4460')
+   74486 INFO  (qtp1489942771-59-null-4460) [n:127.0.0.1:35999_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-4460] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=1&indent=off&numWorkers=2&expr=commit(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:39543/solr,http://127.0.0.1:35999/solr,http://127.0.0.1:36915/solr,http://127.0.0.1:40205/solr",batchSize%3D0,waitFlush%3Dfalse,waitSearcher%3Dfalse,softCommit%3Dfalse,update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:39543/solr,http://127.0.0.1:35999/solr,http://127.0.0.1:36915/solr,http://127.0.0.1:40205/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:40391/solr",path%3D"/export")))&wt=json} status=0 QTime=0
+ EXPORT ('74487 INFO', '127.0.0.1:36915_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-4460')
+ EXPORT ('74487 INFO', '127.0.0.1:35999_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-4460')
+ UPDATE ('74488 INFO', '127.0.0.1:39543_solr t:null-4462', '/parallelDestinationCollection_shard1_replica_n3/update', '404')
+   404LINE 74488 INFO  (qtp1816039093-66-null-4462) [n:127.0.0.1:39543_solr t:null-4462] o.a.s.s.HttpSolrCall path=/parallelDestinationCollection_shard1_replica_n3/update status=404
+ UPDATE ('74488 INFO', '127.0.0.1:40205_solr t:null-4461', '/parallelDestinationCollection_shard2_replica_n1/update', '404')
+   404LINE 74488 INFO  (qtp1103125339-76-null-4461) [n:127.0.0.1:40205_solr t:null-4461] o.a.s.s.HttpSolrCall path=/parallelDestinationCollection_shard2_replica_n1/update status=404
+ EXC 74489 INFO  (qtp1642493756-80-null-4459) [n:127.0.0.1:36915_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-4459] o.a.s.c.s.i.CloudSolrClient Request to collection [parallelDestinationCollection] failed due to (404) org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:40205/solr/parallelDestinationCollection_shard2_replica_n1/update?_stateVer_=parallelDestinationCollection%3A7&wt=javabin: non ok status: 404, message:null, retry=0 maxRetries=5 commError=false errorCode=404 
+ DEST_CLUSTERSTATUS ('74490 INFO', '127.0.0.1:40205_solr c:parallelDestinationCollection t:null-4463') path 74490 INFO  (qtp1103125339-72-null-4463) [n:127.0.0.1:40205_solr c:parallelDestinationCollection t:null-4463] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={prs=true&action=CLUSTERSTATUS&includeAll=false&collection=parallelDestinationCollection&w
+ UPDATE ('74520 INFO', '127.0.0.1:40205_solr c:parallelDestinationCollection s:shard2 r:core_node4 x:parallelDestinationCollection_shard2_replica_n3 t:null-4464', '/update', '0')
+ UPDATE ('74520 INFO', '127.0.0.1:39543_solr c:parallelDestinationCollection s:shard1 r:core_node2 x:parallelDestinationCollection_shard1_replica_n1 t:null-4465', '/update', '0')
+ UPDATE ('74521 INFO', '127.0.0.1:40205_solr c:parallelDestinationCollection s:shard2 r:core_node4 x:parallelDestinationCollection_shard2_replica_n3 t:null-4467', '/update', '0')
+ UPDATE ('74521 INFO', '127.0.0.1:39543_solr c:parallelDestinationCollection s:shard1 r:core_node2 x:parallelDestinationCollection_shard1_replica_n1 t:null-4466', '/update', '0')
+ UPDATE ('74522 INFO', '127.0.0.1:39543_solr c:parallelDestinationCollection s:shard1 r:core_node2 x:parallelDestinationCollection_shard1_replica_n1 t:null-4468', '/update', '0')
+ UPDATE ('74863 INFO', '127.0.0.1:40205_solr c:parallelDestinationCollection s:shard2 r:core_node4 x:parallelDestinationCollection_shard2_replica_n3 t:null-4469', '/update', '0')
+ UPDATE ('74868 INFO', '127.0.0.1:39543_solr c:parallelDestinationCollection s:shard1 r:core_node2 x:parallelDestinationCollection_shard1_replica_n1 t:null-4469', '/update', '0')
+  CLOSING_CORE ('74886 INFO', 'parallelDestinationCollection_shard2_replica_n3')
+  CLOSING_CORE ('74887 INFO', 'parallelDestinationCollection_shard1_replica_n1')
+  UNLOAD_CORE ('74979 INFO', 'QTime=97')
+  UNLOAD_CORE ('74981 INFO', 'QTime=99')
+  STATE_DELETED ('74983 INFO', 'children')
+  DELETE_COLLECTION ('74993 INFO', 'QTime=114')
+ MARK 74996 INFO  (TEST-StreamDecoratorTest.testParallelCommitStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testParallelCommitStream
+=== r8 suite [('55', '1', '0', '0', '89.361', '2026-12-19T23:48:29.527Z')]
+order positions update 15 commit 53 of 55
+relative ['testParallelUpdateStream', 'testParallelPriorityStream', 'testParallelReducerStream', 'testParallelCommitStream']
+-- testParallelUpdateStream lines 1087 1222 {'test_marker': 2, 'sync_leader': 18, 'create_core': 2, 'create_collection': 1, 'provider': 5, 'stream': 2, 'export': 4, 'clusterstatus': 4, 'update_dest': 7, 'closing_core': 2, 'unload_core': 2, 'state_deleted': 1, 'delete_collection': 1}
+ MARK 23310 INFO  (TEST-StreamDecoratorTest.testParallelUpdateStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testParallelUpdateStream
+ CREATE_CORE   2> 23573 INFO  (qtp1891098939-65-null-255) [n:127.0.0.1:33715_solr t:null-255] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=parallelDestinationCollection_shard1_replica_n3&action=CREATE&numShards=2&collection=para
+ CREATE_CORE   2> 23574 INFO  (qtp1535903122-76-null-255) [n:127.0.0.1:46639_solr t:null-255] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=parallelDestinationCollection_shard2_replica_n1&action=CREATE&numShards=2&collection=para
+ CREATE_COLL   2> 23576 INFO  (qtp677545155-63-null-254) [n:127.0.0.1:46757_solr c:parallelDestinationCollection t:null-254] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=parallelDestinationCollection&nrtReplicas=1&action=CREA
+ STREAM   2> 23980 INFO  (qtp1053302445-62-null-259) [n:127.0.0.1:43735_solr c:collection1 s:shard1 r:core_n
+     2> 23980 INFO  (qtp1053302445-62-null-259) [n:127.0.0.1:43735_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-259] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=0&indent=off&numWorkers=2&expr=update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:46639/solr,http://127.0.0.1:46757/solr,http://127.0.0.1:33715/solr,http://127.0.0.1:43735/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:33817/solr",path%3D"/export"))&wt=json} status=0 QTime=0
+ STREAM   2> 23981 INFO  (qtp677545155-79-null-260) [n:127.0.0.1:46757_solr c:collection1 s:shard2 r:core_no
+     2> 23981 INFO  (qtp677545155-79-null-260) [n:127.0.0.1:46757_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-260] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=1&indent=off&numWorkers=2&expr=update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:46639/solr,http://127.0.0.1:46757/solr,http://127.0.0.1:33715/solr,http://127.0.0.1:43735/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:33817/solr",path%3D"/export"))&wt=json} status=0 QTime=0
+ EXPORT   2> 23982 INFO  (qtp1053302445-70-null-259) [n:127.0.0.1:43735_solr c:collection1 s:shard1 r:core_n
+ EXPORT   2> 23983 INFO  (qtp677545155-63-null-259) [n:127.0.0.1:46757_solr c:collection1 s:shard2 r:core_no
+ EXPORT   2> 23984 INFO  (qtp1053302445-78-null-260) [n:127.0.0.1:43735_solr c:collection1 s:shard1 r:core_n
+ EXPORT   2> 23984 INFO  (qtp677545155-71-null-260) [n:127.0.0.1:46757_solr c:collection1 s:shard2 r:core_no
+ DEST_CLUSTERSTATUS   2> 23987 INFO  (qtp677545155-67-null-261) [n:127.0.0.1:46757_solr c:parallelDe path   2> 23987 INFO  (qtp677545155-67-null-261) [n:127.0.0.1:46757_solr c:parallelDestinationCollection t:null-261] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={prs=true&action=CLUSTERSTATUS&includeAll=false&collection=parallelDestinationCollection
+ UPDATE   2> 24019 INFO  (qtp1891098939-69-null-263) [n:127.0.0.1:33715_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-263] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+ UPDATE   2> 24021 INFO  (qtp1535903122-80-null-262) [n:127.0.0.1:46639_solr c:parallelDestinationCollection s:shard2 r:core_node2 x:parallelDestinationCollection_shard2_replica_n1 t:null-262] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+ UPDATE   2> 24023 INFO  (qtp1891098939-57-null-264) [n:127.0.0.1:33715_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-264] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+ UPDATE   2> 24023 INFO  (qtp1535903122-64-null-265) [n:127.0.0.1:46639_solr c:parallelDestinationCollection s:shard2 r:core_node2 x:parallelDestinationCollection_shard2_replica_n1 t:null-265] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+ UPDATE   2> 24024 INFO  (qtp1891098939-73-null-266) [n:127.0.0.1:33715_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-266] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+ UPDATE   2> 24397 INFO  (qtp1891098939-61-null-267) [n:127.0.0.1:33715_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-267] o.a.s.c.S.Request path=/update params={update.distrib=TOLEADER&wa
+ UPDATE   2> 24404 INFO  (qtp1535903122-58-null-267) [n:127.0.0.1:46639_solr c:parallelDestinationCollection s:shard2 r:core_node2 x:parallelDestinationCollection_shard2_replica_n1 t:null-267] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+  CLOSING_CORE   2> 24437 INFO  (qtp1891098939-65-null-275) [n:127.0.0.1:33715_solr x:parallelDestinationCollection_shard1_replica_n3 t:null-275] o.a.s.c.SolrCore CL
+  CLOSING_CORE   2> 24437 INFO  (qtp1535903122-76-null-275) [n:127.0.0.1:46639_solr x:parallelDestinationCollection_shard2_replica_n1 t:null-275] o.a.s.c.SolrCore CL
+  UNLOAD_CORE   2> 24542 INFO  (qtp1535903122-76-null-275) [n:127.0.0.1:46639_solr t:null-275] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstance
+  UNLOAD_CORE   2> 24545 INFO  (qtp1891098939-65-null-275) [n:127.0.0.1:33715_solr t:null-275] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstance
+  STATE_DELETED   2> 24548 INFO  (DistributedCollectionApiCommandExecutor-90-thread-5-processing-127.0.0.1:46757_solr null-274 parallelDestinationCollection) [n:127.0
+  DELETE_COLLECTION   2> 24562 INFO  (qtp677545155-67-null-274) [n:127.0.0.1:46757_solr c:parallelDestinationCollection t:null-274] o.a.s.s.HttpSolrCall [admin] path=/adm
+ MARK 24667 INFO  (TEST-StreamDecoratorTest.testParallelUpdateStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testParallelUpdateStream
+-- testParallelCommitStream lines 7779 8053 {'test_marker': 2, 'clusterstatus': 6, 'sync_leader': 18, 'create_core': 2, 'create_collection': 1, 'stream': 2, 'export': 4, 'update_dest': 2, 'exception': 7, 'stack': 85, 'closing_core': 2, 'unload_core': 2, 'state_deleted': 1, 'delete_collection': 1}
+ MARK 77540 INFO  (TEST-StreamDecoratorTest.testParallelCommitStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testParallelCommitStream
+ CREATE_CORE   2> 77784 INFO  (qtp1891098939-77-null-4477) [n:127.0.0.1:33715_solr t:null-4477] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=parallelDestinationCollection_shard1_replica_n1&action=CREATE&numShards=2&collection=pa
+ CREATE_CORE   2> 77785 INFO  (qtp1535903122-68-null-4477) [n:127.0.0.1:46639_solr t:null-4477] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=parallelDestinationCollection_shard2_replica_n3&action=CREATE&numShards=2&collection=pa
+ CREATE_COLL   2> 77787 INFO  (qtp677545155-67-null-4476) [n:127.0.0.1:46757_solr c:parallelDestinationCollection t:null-4476] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=parallelDestinationCollection&nrtReplicas=1&action=CR
+ STREAM   2> 78186 INFO  (qtp1053302445-70-null-4485) [n:127.0.0.1:43735_solr c:collection1 s:shard1 r:core_
+     2> 78186 INFO  (qtp1053302445-70-null-4485) [n:127.0.0.1:43735_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-4485] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=0&indent=off&numWorkers=2&expr=commit(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:46639/solr,http://127.0.0.1:46757/solr,http://127.0.0.1:33715/solr,http://127.0.0.1:43735/solr",batchSize%3D0,waitFlush%3Dfalse,waitSearcher%3Dfalse,softCommit%3Dfalse,update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:46639/solr,http://127.0.0.1:46757/solr,http://127.0.0.1:33715/solr,http://127.0.0.1:43735/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:33817/solr",path%3D"/export")))&wt=json} status=0 QTime=0
+ STREAM   2> 78187 INFO  (qtp677545155-71-null-4486) [n:127.0.0.1:46757_solr c:collection1 s:shard2 r:core_n
+     2> 78187 INFO  (qtp677545155-71-null-4486) [n:127.0.0.1:46757_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-4486] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=1&indent=off&numWorkers=2&expr=commit(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:46639/solr,http://127.0.0.1:46757/solr,http://127.0.0.1:33715/solr,http://127.0.0.1:43735/solr",batchSize%3D0,waitFlush%3Dfalse,waitSearcher%3Dfalse,softCommit%3Dfalse,update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:46639/solr,http://127.0.0.1:46757/solr,http://127.0.0.1:33715/solr,http://127.0.0.1:43735/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:33817/solr",path%3D"/export")))&wt=json} status=0 QTime=0
+ EXPORT   2> 78187 INFO  (qtp1053302445-66-null-4485) [n:127.0.0.1:43735_solr c:collection1 s:shard1 r:core_
+ EXPORT   2> 78188 INFO  (qtp677545155-63-null-4485) [n:127.0.0.1:46757_solr c:collection1 s:shard2 r:core_n
+ EXPORT   2> 78188 INFO  (qtp1053302445-62-null-4486) [n:127.0.0.1:43735_solr c:collection1 s:shard1 r:core_
+ EXPORT   2> 78188 INFO  (qtp677545155-59-null-4486) [n:127.0.0.1:46757_solr c:collection1 s:shard2 r:core_n
+ UPDATE   2> 78192 INFO  (qtp1891098939-69-null-4488) [n:127.0.0.1:33715_solr t:null-4488] o.a.s.s.HttpSolrCall path=/parallelDestinationCollection_shard1_replica_n3/update status=404
+   404LINE   2> 78192 INFO  (qtp1891098939-69-null-4488) [n:127.0.0.1:33715_solr t:null-4488] o.a.s.s.HttpSolrCall path=/parallelDestinationCollection_shard1_replica_n3/update status=404
+ UPDATE   2> 78192 INFO  (qtp1535903122-72-null-4487) [n:127.0.0.1:46639_solr t:null-4487] o.a.s.s.HttpSolrCall path=/parallelDestinationCollection_shard2_replica_n1/update status=404
+   404LINE   2> 78192 INFO  (qtp1535903122-72-null-4487) [n:127.0.0.1:46639_solr t:null-4487] o.a.s.s.HttpSolrCall path=/parallelDestinationCollection_shard2_replica_n1/update status=404
+ DEST_CLUSTERSTATUS   2> 78205 INFO  (qtp677545155-2711-null-4489) [n:127.0.0.1:46757_solr c:paralle path   2> 78205 INFO  (qtp677545155-2711-null-4489) [n:127.0.0.1:46757_solr c:parallelDestinationCollection t:null-4489] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={prs=true&action=CLUSTERSTATUS&includeAll=false&collection=parallelDestinationCollec
+ EXC   2> 78203 ERROR (qtp1053302445-70-null-4485) [n:127.0.0.1:43735_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-4485] o.a.s.c.s.i.s.ExceptionStream Exception while reading the stream
+ EXC   2> org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at http://127.0.0.1:33715/solr/parallelDestinationCollection_shard1_replica_n3/update?_stateVer_=parallelDestinationCollection%3A7&wt=javabin: non ok status: 404, message:null
+ EXC   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:509)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:438)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1008)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:776)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:693)
+ STACK   2> 	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304)
+ STACK   2> 	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:101)
+ STACK   2> 	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:68)
+ STACK   2> 	at org.apache.solr.client.solrj.io.stream.UpdateStream.uploadBatchToCollection(UpdateStream.java:338)
+ STACK   2> 	at org.apache.solr.client.solrj.io.stream.UpdateStream.read(UpdateStream.java:162)
+ STACK   2> 	at org.apache.solr.client.solrj.io.stream.CommitStream.read(CommitStream.java:165)
+ EXC   2> 	at org.apache.solr.client.solrj.io.stream.ExceptionStream.read(ExceptionStream.java:66)
+ STACK   2> 	at org.apache.solr.handler.StreamHandler$TimerStream.read(StreamHandler.java:534)
+ STACK   2> 	at org.apache.solr.client.solrj.io.stream.TupleStream.lambda$writeMap$0(TupleStream.java:87)
+ STACK   2> 	at org.apache.solr.common.util.JsonTextWriter.writeIterator(JsonTextWriter.java:150)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeIterator(TextWriter.java:259)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeVal(TextWriter.java:85)
+ STACK   2> 	at org.apache.solr.response.TextResponseWriter.writeVal(TextResponseWriter.java:209)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeVal(TextWriter.java:47)
+ STACK   2> 	at org.apache.solr.common.util.JsonTextWriter$2.put(JsonTextWriter.java:187)
+ STACK   2> 	at org.apache.solr.client.solrj.io.stream.TupleStream.writeMap(TupleStream.java:81)
+ STACK   2> 	at org.apache.solr.common.util.JsonTextWriter.writeMap(JsonTextWriter.java:174)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeMap(TextWriter.java:250)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeVal(TextWriter.java:87)
+ STACK   2> 	at org.apache.solr.response.TextResponseWriter.writeVal(TextResponseWriter.java:209)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeVal(TextWriter.java:47)
+ STACK   2> 	at org.apache.solr.common.util.JsonTextWriter.writeNamedListAsMapWithDups(JsonTextWriter.java:351)
+ STACK   2> 	at org.apache.solr.common.util.JsonTextWriter.writeNamedList(JsonTextWriter.java:317)
+ STACK   2> 	at org.apache.solr.response.JacksonJsonWriter$WriterImpl.writeResponse(JacksonJsonWriter.java:121)
+ STACK   2> 	at org.apache.solr.response.JacksonJsonWriter.write(JacksonJsonWriter.java:76)
+ STACK   2> 	at org.apache.solr.servlet.HttpSolrCall.writeResponse(HttpSolrCall.java:836)
+ STACK   2> 	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:534)
+ STACK   2> 	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+ STACK   2> 	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+ STACK   2> 	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+ STACK   2> 	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+ STACK   2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+ STACK   2> 	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+ STACK   2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+ STACK   2> 	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+ STACK   2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+ STACK   2> 	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+ STACK   2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+ STACK   2> 	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+ STACK   2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+ STACK   2> 	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+ STACK   2> 	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+ STACK   2> 	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+ STACK   2> 	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+ STACK   2> 	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+ STACK   2> 	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+ STACK   2> 	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+ STACK   2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+ STACK   2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+ STACK   2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+ STACK   2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+ EXC   2> Caused by: org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:33715/solr/parallelDestinationCollection_shard1_replica_n3/update?_stateVer_=parallelDestinationCollection%3A7&wt=javabin: non ok status: 404, message:null
+ STACK   2> 	at org.apache.solr.client.solrj.impl.HttpSolrClient.processErrorsAndResponse(HttpSolrClient.java:247)
+ STACK   2> 	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.processErrorsAndResponse(HttpJettySolrClient.java:644)
+ STACK   2> 	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:527)
+ STACK   2> 	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.lambda$requestWithBaseUrl$3(HttpJettySolrClient.java:573)
+ STACK   2> 	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.requestWithBaseUrl(HttpJettySolrClient.java:592)
+ STACK   2> 	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.requestWithBaseUrl(HttpJettySolrClient.java:573)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.LBSolrClient.doRequest(LBSolrClient.java:626)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.LBSolrClient.doRequest(LBSolrClient.java:614)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.LBSolrClient.doRequest(LBSolrClient.java:639)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.LBSolrClient.request(LBSolrClient.java:583)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.lambda$directUpdate$1(CloudSolrClient.java:411)
+ STACK   2> 	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+ STACK   2> 	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+ STACK   2> 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+ STACK   2> 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+  CLOSING_CORE   2> 78216 INFO  (qtp1891098939-57-null-4491) [n:127.0.0.1:33715_solr x:parallelDestinationCollection_shard1_replica_n1 t:null-4491] o.a.s.c.SolrCore 
+  CLOSING_CORE   2> 78216 INFO  (qtp1535903122-76-null-4491) [n:127.0.0.1:46639_solr x:parallelDestinationCollection_shard2_replica_n3 t:null-4491] o.a.s.c.SolrCore 
+  UNLOAD_CORE   2> 78283 INFO  (qtp1535903122-76-null-4491) [n:127.0.0.1:46639_solr t:null-4491] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstan
+  UNLOAD_CORE   2> 78284 INFO  (qtp1891098939-57-null-4491) [n:127.0.0.1:33715_solr t:null-4491] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstan
+  STATE_DELETED   2> 78287 INFO  (DistributedCollectionApiCommandExecutor-90-thread-5-processing-127.0.0.1:46757_solr null-4490 parallelDestinationCollection) [n:127.
+  DELETE_COLLECTION   2> 78297 INFO  (qtp677545155-75-null-4490) [n:127.0.0.1:46757_solr c:parallelDestinationCollection t:null-4490] o.a.s.s.HttpSolrCall [admin] path=/a
+ MARK 78299 INFO  (TEST-StreamDecoratorTest.testParallelCommitStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testParallelCommitStream
+ EXC    >     java.io.IOException: java.io.IOException: --> http://127.0.0.1:43735/solr:Error from server at http://127.0.0.1:33715/solr/parallelDestinationCollection_shard1_replica_n3/update?_stateVer_=parallelDestinationCollection%3A7&wt=javabin: non ok status: 404, message:null
+ EXC    >         java.io.IOException: --> http://127.0.0.1:43735/solr:Error from server at http://127.0.0.1:33715/solr/parallelDestinationCollection_shard1_replica_n3/update?_stateVer_=parallelDestinationCollection%3A7&wt=javabin: non ok status: 404, message:null
+=== candidate suite [('55', '1', '0', '0', '88.537', '2026-12-19T23:53:38.538Z')]
+order positions update 15 commit 53 of 55
+relative ['testParallelUpdateStream', 'testParallelPriorityStream', 'testParallelReducerStream', 'testParallelCommitStream']
+-- testParallelUpdateStream lines 1093 1230 {'test_marker': 2, 'sync_leader': 18, 'create_core': 2, 'create_collection': 1, 'provider': 5, 'stream': 2, 'export': 4, 'clusterstatus': 6, 'update_dest': 7, 'closing_core': 2, 'unload_core': 2, 'state_deleted': 1, 'delete_collection': 1}
+ MARK 24322 INFO  (TEST-StreamDecoratorTest.testParallelUpdateStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testParallelUpdateStream
+ CREATE_CORE   2> 24614 INFO  (qtp1741767585-57-null-255) [n:127.0.0.1:36855_solr t:null-255] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=parallelDestinationCollection_shard2_replica_n1&action=CREATE&numShards=2&collection=para
+ CREATE_CORE   2> 24614 INFO  (qtp1403423846-58-null-255) [n:127.0.0.1:37229_solr t:null-255] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=parallelDestinationCollection_shard1_replica_n3&action=CREATE&numShards=2&collection=para
+ CREATE_COLL   2> 24617 INFO  (qtp1683543277-67-null-254) [n:127.0.0.1:34381_solr c:parallelDestinationCollection t:null-254] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=parallelDestinationCollection&nrtReplicas=1&action=CRE
+ STREAM   2> 25157 INFO  (qtp1683543277-59-null-259) [n:127.0.0.1:34381_solr c:collection1 s:shard1 r:core_n
+     2> 25157 INFO  (qtp1683543277-59-null-259) [n:127.0.0.1:34381_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-259] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=0&indent=off&numWorkers=2&expr=update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:36855/solr,http://127.0.0.1:32943/solr,http://127.0.0.1:37229/solr,http://127.0.0.1:34381/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:38579/solr",path%3D"/export"))&wt=json} status=0 QTime=0
+ EXPORT   2> 25159 INFO  (qtp1683543277-67-null-259) [n:127.0.0.1:34381_solr c:collection1 s:shard1 r:core_n
+ EXPORT   2> 25160 INFO  (qtp509732709-64-null-259) [n:127.0.0.1:32943_solr c:collection1 s:shard2 r:core_no
+ STREAM   2> 25161 INFO  (qtp509732709-80-null-260) [n:127.0.0.1:32943_solr c:collection1 s:shard2 r:core_no
+     2> 25161 INFO  (qtp509732709-80-null-260) [n:127.0.0.1:32943_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-260] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=1&indent=off&numWorkers=2&expr=update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:36855/solr,http://127.0.0.1:32943/solr,http://127.0.0.1:37229/solr,http://127.0.0.1:34381/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:38579/solr",path%3D"/export"))&wt=json} status=0 QTime=0
+ EXPORT   2> 25163 INFO  (qtp1683543277-78-null-260) [n:127.0.0.1:34381_solr c:collection1 s:shard1 r:core_n
+ EXPORT   2> 25163 INFO  (qtp509732709-60-null-260) [n:127.0.0.1:32943_solr c:collection1 s:shard2 r:core_no
+ DEST_CLUSTERSTATUS   2> 25164 INFO  (qtp1683543277-63-null-261) [n:127.0.0.1:34381_solr c:parallelD path   2> 25164 INFO  (qtp1683543277-63-null-261) [n:127.0.0.1:34381_solr c:parallelDestinationCollection t:null-261] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={prs=true&action=CLUSTERSTATUS&includeAll=false&collection=parallelDestinationCollectio
+ UPDATE   2> 25195 INFO  (qtp1741767585-61-null-262) [n:127.0.0.1:36855_solr c:parallelDestinationCollection s:shard2 r:core_node2 x:parallelDestinationCollection_shard2_replica_n1 t:null-262] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+ UPDATE   2> 25196 INFO  (qtp1403423846-62-null-263) [n:127.0.0.1:37229_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-263] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+ UPDATE   2> 25198 INFO  (qtp1741767585-77-null-265) [n:127.0.0.1:36855_solr c:parallelDestinationCollection s:shard2 r:core_node2 x:parallelDestinationCollection_shard2_replica_n1 t:null-265] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+ UPDATE   2> 25198 INFO  (qtp1403423846-66-null-264) [n:127.0.0.1:37229_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-264] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+ UPDATE   2> 25200 INFO  (qtp1403423846-68-null-266) [n:127.0.0.1:37229_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-266] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+ UPDATE   2> 25649 INFO  (qtp1403423846-74-null-267) [n:127.0.0.1:37229_solr c:parallelDestinationCollection s:shard1 r:core_node4 x:parallelDestinationCollection_shard1_replica_n3 t:null-267] o.a.s.c.S.Request path=/update params={update.distrib=TOLEADER&wa
+ UPDATE   2> 25650 INFO  (qtp1741767585-65-null-267) [n:127.0.0.1:36855_solr c:parallelDestinationCollection s:shard2 r:core_node2 x:parallelDestinationCollection_shard2_replica_n1 t:null-267] o.a.s.c.S.Request path=/update params={_stateVer_=parallelDestina
+  CLOSING_CORE   2> 25680 INFO  (qtp1741767585-57-null-275) [n:127.0.0.1:36855_solr x:parallelDestinationCollection_shard2_replica_n1 t:null-275] o.a.s.c.SolrCore CL
+  CLOSING_CORE   2> 25680 INFO  (qtp1403423846-58-null-275) [n:127.0.0.1:37229_solr x:parallelDestinationCollection_shard1_replica_n3 t:null-275] o.a.s.c.SolrCore CL
+  UNLOAD_CORE   2> 25802 INFO  (qtp1403423846-58-null-275) [n:127.0.0.1:37229_solr t:null-275] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstance
+  UNLOAD_CORE   2> 25803 INFO  (qtp1741767585-57-null-275) [n:127.0.0.1:36855_solr t:null-275] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstance
+  STATE_DELETED   2> 25805 INFO  (DistributedCollectionApiCommandExecutor-92-thread-5-processing-127.0.0.1:34381_solr null-274 parallelDestinationCollection) [n:127.0
+  DELETE_COLLECTION   2> 25817 INFO  (qtp1683543277-59-null-274) [n:127.0.0.1:34381_solr c:parallelDestinationCollection t:null-274] o.a.s.s.HttpSolrCall [admin] path=/ad
+ MARK 25922 INFO  (TEST-StreamDecoratorTest.testParallelUpdateStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testParallelUpdateStream
+-- testParallelCommitStream lines 7790 8060 {'test_marker': 2, 'sync_leader': 18, 'create_core': 2, 'create_collection': 1, 'clusterstatus': 4, 'stream': 2, 'export': 4, 'update_dest': 2, 'exception': 7, 'stack': 85, 'closing_core': 2, 'unload_core': 2, 'state_deleted': 1, 'delete_collection': 1}
+ MARK 76620 INFO  (TEST-StreamDecoratorTest.testParallelCommitStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Starting testParallelCommitStream
+ CREATE_CORE   2> 76867 INFO  (qtp1741767585-61-null-4476) [n:127.0.0.1:36855_solr t:null-4476] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=conf&newCollection=true&name=parallelDestinationCollection_shard2_replica_n3&action=CREATE&numShards=2&collection=pa
+ CREATE_CORE   2> 76868 INFO  (qtp1403423846-62-null-4476) [n:127.0.0.1:37229_solr t:null-4476] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=parallelDestinationCollection_shard1_replica_n1&action=CREATE&numShards=2&collection=pa
+ CREATE_COLL   2> 76870 INFO  (qtp1683543277-2733-null-4475) [n:127.0.0.1:34381_solr c:parallelDestinationCollection t:null-4475] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=parallelDestinationCollection&nrtReplicas=1&action
+ STREAM   2> 77262 INFO  (qtp1683543277-59-null-4484) [n:127.0.0.1:34381_solr c:collection1 s:shard1 r:core_
+     2> 77262 INFO  (qtp1683543277-59-null-4484) [n:127.0.0.1:34381_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-4484] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=0&indent=off&numWorkers=2&expr=commit(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:36855/solr,http://127.0.0.1:32943/solr,http://127.0.0.1:37229/solr,http://127.0.0.1:34381/solr",batchSize%3D0,waitFlush%3Dfalse,waitSearcher%3Dfalse,softCommit%3Dfalse,update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:36855/solr,http://127.0.0.1:32943/solr,http://127.0.0.1:37229/solr,http://127.0.0.1:34381/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:38579/solr",path%3D"/export")))&wt=json} status=0 QTime=0
+ EXPORT   2> 77263 INFO  (qtp509732709-80-null-4484) [n:127.0.0.1:32943_solr c:collection1 s:shard2 r:core_n
+ EXPORT   2> 77263 INFO  (qtp1683543277-75-null-4484) [n:127.0.0.1:34381_solr c:collection1 s:shard1 r:core_
+ STREAM   2> 77265 INFO  (qtp509732709-76-null-4485) [n:127.0.0.1:32943_solr c:collection1 s:shard2 r:core_n
+     2> 77265 INFO  (qtp509732709-76-null-4485) [n:127.0.0.1:32943_solr c:collection1 s:shard2 r:core_node2 x:collection1_shard2_replica_n1 t:null-4485] o.a.s.c.S.Request path=/stream params={distrib=false&workerID=1&indent=off&numWorkers=2&expr=commit(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:36855/solr,http://127.0.0.1:32943/solr,http://127.0.0.1:37229/solr,http://127.0.0.1:34381/solr",batchSize%3D0,waitFlush%3Dfalse,waitSearcher%3Dfalse,softCommit%3Dfalse,update(parallelDestinationCollection,solrConnection%3D"http://127.0.0.1:36855/solr,http://127.0.0.1:32943/solr,http://127.0.0.1:37229/solr,http://127.0.0.1:34381/solr",batchSize%3D2,search(collection1,q%3D"*:*",fl%3D"id,a_s,a_i,a_f,s_multi,i_multi",sort%3D"a_f+asc,+a_i+asc",partitionKeys%3Da_f,solrConnection%3D"127.0.0.1:38579/solr",path%3D"/export")))&wt=json} status=0 QTime=0
+ EXPORT   2> 77266 INFO  (qtp1683543277-67-null-4485) [n:127.0.0.1:34381_solr c:collection1 s:shard1 r:core_
+ EXPORT   2> 77266 INFO  (qtp509732709-60-null-4485) [n:127.0.0.1:32943_solr c:collection1 s:shard2 r:core_n
+ UPDATE   2> 77269 INFO  (qtp1403423846-68-null-4487) [n:127.0.0.1:37229_solr t:null-4487] o.a.s.s.HttpSolrCall path=/parallelDestinationCollection_shard1_replica_n3/update status=404
+   404LINE   2> 77269 INFO  (qtp1403423846-68-null-4487) [n:127.0.0.1:37229_solr t:null-4487] o.a.s.s.HttpSolrCall path=/parallelDestinationCollection_shard1_replica_n3/update status=404
+ UPDATE   2> 77269 INFO  (qtp1741767585-73-null-4486) [n:127.0.0.1:36855_solr t:null-4486] o.a.s.s.HttpSolrCall path=/parallelDestinationCollection_shard2_replica_n1/update status=404
+   404LINE   2> 77269 INFO  (qtp1741767585-73-null-4486) [n:127.0.0.1:36855_solr t:null-4486] o.a.s.s.HttpSolrCall path=/parallelDestinationCollection_shard2_replica_n1/update status=404
+ EXC   2> 77284 ERROR (qtp1683543277-59-null-4484) [n:127.0.0.1:34381_solr c:collection1 s:shard1 r:core_node4 x:collection1_shard1_replica_n3 t:null-4484] o.a.s.c.s.i.s.ExceptionStream Exception while reading the stream
+ EXC   2> org.apache.solr.client.solrj.impl.CloudSolrClient$RouteException: Error from server at http://127.0.0.1:36855/solr/parallelDestinationCollection_shard2_replica_n1/update?_stateVer_=parallelDestinationCollection%3A7&wt=javabin: non ok status: 404, message:null
+ EXC   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.getRouteException(CloudSolrClient.java:509)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.directUpdate(CloudSolrClient.java:438)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.sendRequest(CloudSolrClient.java:1008)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.requestWithRetryOnStaleState(CloudSolrClient.java:776)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.request(CloudSolrClient.java:693)
+ STACK   2> 	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304)
+ STACK   2> 	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:101)
+ STACK   2> 	at org.apache.solr.client.solrj.SolrClient.add(SolrClient.java:68)
+ STACK   2> 	at org.apache.solr.client.solrj.io.stream.UpdateStream.uploadBatchToCollection(UpdateStream.java:338)
+ STACK   2> 	at org.apache.solr.client.solrj.io.stream.UpdateStream.read(UpdateStream.java:162)
+ STACK   2> 	at org.apache.solr.client.solrj.io.stream.CommitStream.read(CommitStream.java:165)
+ EXC   2> 	at org.apache.solr.client.solrj.io.stream.ExceptionStream.read(ExceptionStream.java:66)
+ STACK   2> 	at org.apache.solr.handler.StreamHandler$TimerStream.read(StreamHandler.java:534)
+ STACK   2> 	at org.apache.solr.client.solrj.io.stream.TupleStream.lambda$writeMap$0(TupleStream.java:87)
+ STACK   2> 	at org.apache.solr.common.util.JsonTextWriter.writeIterator(JsonTextWriter.java:150)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeIterator(TextWriter.java:259)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeVal(TextWriter.java:85)
+ STACK   2> 	at org.apache.solr.response.TextResponseWriter.writeVal(TextResponseWriter.java:209)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeVal(TextWriter.java:47)
+ STACK   2> 	at org.apache.solr.common.util.JsonTextWriter$2.put(JsonTextWriter.java:187)
+ STACK   2> 	at org.apache.solr.client.solrj.io.stream.TupleStream.writeMap(TupleStream.java:81)
+ STACK   2> 	at org.apache.solr.common.util.JsonTextWriter.writeMap(JsonTextWriter.java:174)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeMap(TextWriter.java:250)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeVal(TextWriter.java:87)
+ STACK   2> 	at org.apache.solr.response.TextResponseWriter.writeVal(TextResponseWriter.java:209)
+ STACK   2> 	at org.apache.solr.common.util.TextWriter.writeVal(TextWriter.java:47)
+ STACK   2> 	at org.apache.solr.common.util.JsonTextWriter.writeNamedListAsMapWithDups(JsonTextWriter.java:351)
+ STACK   2> 	at org.apache.solr.common.util.JsonTextWriter.writeNamedList(JsonTextWriter.java:317)
+ STACK   2> 	at org.apache.solr.response.JacksonJsonWriter$WriterImpl.writeResponse(JacksonJsonWriter.java:121)
+ STACK   2> 	at org.apache.solr.response.JacksonJsonWriter.write(JacksonJsonWriter.java:76)
+ STACK   2> 	at org.apache.solr.servlet.HttpSolrCall.writeResponse(HttpSolrCall.java:836)
+ STACK   2> 	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:534)
+ STACK   2> 	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+ STACK   2> 	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+ STACK   2> 	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+ STACK   2> 	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+ STACK   2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+ STACK   2> 	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+ STACK   2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+ STACK   2> 	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+ STACK   2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+ STACK   2> 	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+ STACK   2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+ STACK   2> 	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+ STACK   2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+ STACK   2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+ STACK   2> 	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+ STACK   2> 	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+ STACK   2> 	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+ STACK   2> 	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+ STACK   2> 	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+ STACK   2> 	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+ STACK   2> 	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+ STACK   2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+ STACK   2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+ STACK   2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+ STACK   2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+ EXC   2> Caused by: org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:36855/solr/parallelDestinationCollection_shard2_replica_n1/update?_stateVer_=parallelDestinationCollection%3A7&wt=javabin: non ok status: 404, message:null
+ STACK   2> 	at org.apache.solr.client.solrj.impl.HttpSolrClient.processErrorsAndResponse(HttpSolrClient.java:247)
+ STACK   2> 	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.processErrorsAndResponse(HttpJettySolrClient.java:644)
+ STACK   2> 	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:527)
+ STACK   2> 	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.lambda$requestWithBaseUrl$3(HttpJettySolrClient.java:573)
+ STACK   2> 	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.requestWithBaseUrl(HttpJettySolrClient.java:592)
+ STACK   2> 	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.requestWithBaseUrl(HttpJettySolrClient.java:573)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.LBSolrClient.doRequest(LBSolrClient.java:626)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.LBSolrClient.doRequest(LBSolrClient.java:614)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.LBSolrClient.doRequest(LBSolrClient.java:639)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.LBSolrClient.request(LBSolrClient.java:583)
+ STACK   2> 	at org.apache.solr.client.solrj.impl.CloudSolrClient.lambda$directUpdate$1(CloudSolrClient.java:411)
+ STACK   2> 	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+ STACK   2> 	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+ STACK   2> 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+ STACK   2> 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+ DEST_CLUSTERSTATUS   2> 77286 INFO  (qtp1683543277-71-null-4488) [n:127.0.0.1:34381_solr c:parallel path   2> 77286 INFO  (qtp1683543277-71-null-4488) [n:127.0.0.1:34381_solr c:parallelDestinationCollection t:null-4488] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={prs=true&action=CLUSTERSTATUS&includeAll=false&collection=parallelDestinationCollect
+  CLOSING_CORE   2> 77297 INFO  (qtp1741767585-77-null-4490) [n:127.0.0.1:36855_solr x:parallelDestinationCollection_shard2_replica_n3 t:null-4490] o.a.s.c.SolrCore 
+  CLOSING_CORE   2> 77297 INFO  (qtp1403423846-58-null-4490) [n:127.0.0.1:37229_solr x:parallelDestinationCollection_shard1_replica_n1 t:null-4490] o.a.s.c.SolrCore 
+  UNLOAD_CORE   2> 77361 INFO  (qtp1741767585-77-null-4490) [n:127.0.0.1:36855_solr t:null-4490] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstan
+  UNLOAD_CORE   2> 77363 INFO  (qtp1403423846-58-null-4490) [n:127.0.0.1:37229_solr t:null-4490] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstan
+  STATE_DELETED   2> 77365 INFO  (DistributedCollectionApiCommandExecutor-92-thread-5-processing-127.0.0.1:34381_solr null-4489 parallelDestinationCollection) [n:127.
+  DELETE_COLLECTION   2> 77377 INFO  (qtp1683543277-63-null-4489) [n:127.0.0.1:34381_solr c:parallelDestinationCollection t:null-4489] o.a.s.s.HttpSolrCall [admin] path=/
+ MARK 77379 INFO  (TEST-StreamDecoratorTest.testParallelCommitStream-seed#[9C9BD6666393E856]) [] o.a.s.SolrTestCaseJ4 ###Ending testParallelCommitStream
+ EXC    >     java.io.IOException: java.io.IOException: --> http://127.0.0.1:34381/solr:Error from server at http://127.0.0.1:36855/solr/parallelDestinationCollection_shard2_replica_n1/update?_stateVer_=parallelDestinationCollection%3A7&wt=javabin: non ok status: 404, message:null
+ EXC    >         java.io.IOException: --> http://127.0.0.1:34381/solr:Error from server at http://127.0.0.1:36855/solr/parallelDestinationCollection_shard2_replica_n1/update?_stateVer_=parallelDestinationCollection%3A7&wt=javabin: non ok status: 404, message:null

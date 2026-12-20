@@ -1,0 +1,64 @@
+CloudSolrClientCacheTest > testSecondRecreationDuringRefreshDoesNotPublishKnownStaleState FAILED
+    java.lang.AssertionError: Waiter received known obsolete state expected same:<DocCollection(gettingstarted//collections/gettingstarted/state.json/1 )={
+        "shard1":{
+              "core":"gettingstarted_shard1_third_replica1",
+              "core":"gettingstarted_shard1_third_replica2",
+        "shard2":{
+              "core":"gettingstarted_shard2_third_replica1",
+              "core":"gettingstarted_shard2_third_replica2",
+        "shard1":{
+              "core":"gettingstarted_shard1_second_replica1",
+              "core":"gettingstarted_shard1_second_replica2",
+        "shard2":{
+              "core":"gettingstarted_shard2_second_replica1",
+              "core":"gettingstarted_shard2_second_replica2",
+  2> 2857 INFO  (SUITE-CloudSolrClientCacheTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+   >     java.lang.AssertionError: Waiter received known obsolete state expected same:<DocCollection(gettingstarted//collections/gettingstarted/state.json/1 )={
+   >         "shard1":{
+   >               "core":"gettingstarted_shard1_third_replica1",
+   >               "core":"gettingstarted_shard1_third_replica2",
+   >         "shard2":{
+   >               "core":"gettingstarted_shard2_third_replica1",
+   >               "core":"gettingstarted_shard2_third_replica2",
+   >         "shard1":{
+   >               "core":"gettingstarted_shard1_second_replica1",
+   >               "core":"gettingstarted_shard1_second_replica2",
+   >         "shard2":{
+   >               "core":"gettingstarted_shard2_second_replica1",
+   >               "core":"gettingstarted_shard2_second_replica2",
+  2> NOTE: reproduce with: gradlew test --tests CloudSolrClientCacheTest.testSecondRecreationDuringRefreshDoesNotPublishKnownStaleState -Dtests.seed=AC04756118EE9E42 -Dtests.locale=mdf-RU -Dtests.timezone=Africa/Brazzaville -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test params are: codec=Asserting(Lucene104): {}, docValues:{}, maxPointsInLeafNode=265, maxMBSortInHeap=6.523746511932415, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=mdf-RU, timezone=Africa/Brazzaville
+> Task :solr:solrj:test FAILED
+BUILD FAILED in 5m 20s
+    <failure message="java.lang.AssertionError: Waiter received known obsolete state expected same:&lt;DocCollection(gettingstarted//collections/gettingstarted/state.json/1 )={&#10;  &quot;replicationFactor&quot;:&quot;2&quot;,&#10;  &quot;router&quot;:{&quot;name&quot;:&quot;compositeId&quot;},&#10;  &quot;shards&quot;:{&#10;    &quot;shard1&quot;:{&#10;      &quot;range&quot;:&quot;80000000-ffffffff&quot;,&#10;      &quot;replicas&quot;:{&#10;        &quot;core_node2&quot;:{&#10;          &quot;core&quot;:&quot;gettingstarted_shard1_third_replica1&quot;,&#10;          &quot;node_name&quot;:&quot;192.168.1.108:8983_solr&quot;,&#10;          &quot;type&quot;:&quot;NRT&quot;,&#10;          &quot;state&quot;:&quot;active&quot;,&#10;          &quot;leader&quot;:&quot;true&quot;,&#10;          &quot;base_url&quot;:&quot;http://192.168.1.108:8983/solr&quot;},&#10;        &quot;core_node4&quot;:{&#10;          &quot;core&quot;:&quot;gettingstarted_shard1_third_replica2&quot;,&#10;          &quot;node_name&quot;:&quot;192.168.1.108:7574_solr&quot;,&#10;          &quot;type&quot;:&quot;NRT&quot;,&#10;          &quot;state&quot;:&quot;active&quot;,&#10;          &quot;base_url&quot;:&quot;http://192.168.1.108:7574/solr&quot;}},&#10;      &quot;state&quot;:&quot;active&quot;},&#10;    &quot;shard2&quot;:{&#10;      &quot;range&quot;:&quot;0-7fffffff&quot;,&#10;      &quot;replicas&quot;:{&#10;        &quot;core_node1&quot;:{&#10;          &quot;core&quot;:&quot;gettingstarted_shard2_third_replica1&quot;,&#10;          &quot;node_name&quot;:&quot;192.168.1.108:8983_solr&quot;,&#10;          &quot;type&quot;:&quot;NRT&quot;,&#10;          &quot;state&quot;:&quot;active&quot;,&#10;          &quot;leader&quot;:&quot;true&quot;,&#10;          &quot;base_url&quot;:&quot;http://192.168.1.108:8983/solr&quot;},&#10;        &quot;core_node3&quot;:{&#10;          &quot;core&quot;:&quot;gettingstarted_shard2_third_replica2&quot;,&#10;          &quot;node_name&quot;:&quot;192.168.1.108:7574_solr&quot;,&#10;          &quot;type&quot;:&quot;NRT&quot;,&#10;          &quot;state&quot;:&quot;active&quot;,&#10;          &quot;base_url&quot;:&quot;http://192.168.1.108:7574/solr&quot;}},&#10;      &quot;state&quot;:&quot;active&quot;}}}&gt; was not:&lt;DocCollection(gettingstarted//collections/gettingstarted/state.json/1 )={&#10;  &quot;replicationFactor&quot;:&quot;2&quot;,&#10;  &quot;router&quot;:{&quot;name&quot;:&quot;compositeId&quot;},&#10;  &quot;shards&quot;:{&#10;    &quot;shard1&quot;:{&#10;      &quot;range&quot;:&quot;80000000-ffffffff&quot;,&#10;      &quot;replicas&quot;:{&#10;        &quot;core_node2&quot;:{&#10;          &quot;core&quot;:&quot;gettingstarted_shard1_second_replica1&quot;,&#10;          &quot;node_name&quot;:&quot;192.168.1.108:8983_solr&quot;,&#10;          &quot;type&quot;:&quot;NRT&quot;,&#10;          &quot;state&quot;:&quot;active&quot;,&#10;          &quot;leader&quot;:&quot;true&quot;,&#10;          &quot;base_url&quot;:&quot;http://192.168.1.108:8983/solr&quot;},&#10;        &quot;core_node4&quot;:{&#10;          &quot;core&quot;:&quot;gettingstarted_shard1_second_replica2&quot;,&#10;          &quot;node_name&quot;:&quot;192.168.1.108:7574_solr&quot;,&#10;          &quot;type&quot;:&quot;NRT&quot;,&#10;          &quot;state&quot;:&quot;active&quot;,&#10;          &quot;base_url&quot;:&quot;http://192.168.1.108:7574/solr&quot;}},&#10;      &quot;state&quot;:&quot;active&quot;},&#10;    &quot;shard2&quot;:{&#10;      &quot;range&quot;:&quot;0-7fffffff&quot;,&#10;      &quot;replicas&quot;:{&#10;        &quot;core_node1&quot;:{&#10;          &quot;core&quot;:&quot;gettingstarted_shard2_second_replica1&quot;,&#10;          &quot;node_name&quot;:&quot;192.168.1.108:8983_solr&quot;,&#10;          &quot;type&quot;:&quot;NRT&quot;,&#10;          &quot;state&quot;:&quot;active&quot;,&#10;          &quot;leader&quot;:&quot;true&quot;,&#10;          &quot;base_url&quot;:&quot;http://192.168.1.108:8983/solr&quot;},&#10;        &quot;core_node3&quot;:{&#10;          &quot;core&quot;:&quot;gettingstarted_shard2_second_replica2&quot;,&#10;          &quot;node_name&quot;:&quot;192.168.1.108:7574_solr&quot;,&#10;          &quot;type&quot;:&quot;NRT&quot;,&#10;          &quot;state&quot;:&quot;active&quot;,&#10;          &quot;base_url&quot;:&quot;http://192.168.1.108:7574/solr&quot;}},&#10;      &quot;state&quot;:&quot;active&quot;}}}&gt;" type="java.lang.AssertionError">java.lang.AssertionError: Waiter received known obsolete state expected same:&lt;DocCollection(gettingstarted//collections/gettingstarted/state.json/1 )={
+    &quot;shard1&quot;:{
+          &quot;core&quot;:&quot;gettingstarted_shard1_third_replica1&quot;,
+          &quot;core&quot;:&quot;gettingstarted_shard1_third_replica2&quot;,
+    &quot;shard2&quot;:{
+          &quot;core&quot;:&quot;gettingstarted_shard2_third_replica1&quot;,
+          &quot;core&quot;:&quot;gettingstarted_shard2_third_replica2&quot;,
+    &quot;shard1&quot;:{
+          &quot;core&quot;:&quot;gettingstarted_shard1_second_replica1&quot;,
+          &quot;core&quot;:&quot;gettingstarted_shard1_second_replica2&quot;,
+    &quot;shard2&quot;:{
+          &quot;core&quot;:&quot;gettingstarted_shard2_second_replica1&quot;,
+          &quot;core&quot;:&quot;gettingstarted_shard2_second_replica2&quot;,
+2857 INFO  (SUITE-CloudSolrClientCacheTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+NOTE: reproduce with: gradlew test --tests CloudSolrClientCacheTest.testSecondRecreationDuringRefreshDoesNotPublishKnownStaleState -Dtests.seed=AC04756118EE9E42 -Dtests.locale=mdf-RU -Dtests.timezone=Africa/Brazzaville -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+NOTE: test params are: codec=Asserting(Lucene104): {}, docValues:{}, maxPointsInLeafNode=265, maxMBSortInHeap=6.523746511932415, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=mdf-RU, timezone=Africa/Brazzaville
+  2> 2857 INFO  (SUITE-CloudSolrClientCacheTest-seed#[AC04756118EE9E42]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+   >     java.lang.AssertionError: Waiter received known obsolete state expected same:<DocCollection(gettingstarted//collections/gettingstarted/state.json/1 )={
+   >         "shard1":{
+   >               "core":"gettingstarted_shard1_third_replica1",
+   >               "core":"gettingstarted_shard1_third_replica2",
+   >         "shard2":{
+   >               "core":"gettingstarted_shard2_third_replica1",
+   >               "core":"gettingstarted_shard2_third_replica2",
+   >         "shard1":{
+   >               "core":"gettingstarted_shard1_second_replica1",
+   >               "core":"gettingstarted_shard1_second_replica2",
+   >         "shard2":{
+   >               "core":"gettingstarted_shard2_second_replica1",
+   >               "core":"gettingstarted_shard2_second_replica2",
+  2> NOTE: reproduce with: gradlew test --tests CloudSolrClientCacheTest.testSecondRecreationDuringRefreshDoesNotPublishKnownStaleState -Dtests.seed=AC04756118EE9E42 -Dtests.locale=mdf-RU -Dtests.timezone=Africa/Brazzaville -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test params are: codec=Asserting(Lucene104): {}, docValues:{}, maxPointsInLeafNode=265, maxMBSortInHeap=6.523746511932415, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=mdf-RU, timezone=Africa/Brazzaville
