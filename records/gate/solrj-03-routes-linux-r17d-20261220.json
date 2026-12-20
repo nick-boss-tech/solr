@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "b5a9fe15c13ec5cd8ac896da0c1b875d6be93251",
+  "commands": [
+    "python3 \"$SOLRJ_CAPTURE\" init solrj-03-routes-linux-r17d-20261220 b5a9fe15c13ec5cd8ac896da0c1b875d6be93251 54714b9e3914bf52c880d418086fab3059fa14e3",
+    "python3 \"$SOLRJ_CAPTURE\" 01-control control \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.CloudHttpRecreationDiagnosticTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 02-candidate candidate \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest --tests org.apache.solr.cloud.CloudHttpRecreationDiagnosticTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" 03-candidate candidate \"$SOLRJ_GRADLE\" :solr:core:test --rerun --console=plain --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialRecreationAfterRoutesSelected --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelRecreationAfterRoutesSelected --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialRecreationWithMaskedInvalidation --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelRecreationWithMaskedInvalidation --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testSequentialLeaderMoveAfterRoutesSelected --tests org.apache.solr.cloud.CloudRoutedUpdateRetryTest.testParallelLeaderMoveAfterRoutesSelected --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest.testInterruptedParallelWriteMayFinishWithoutReplay --tests org.apache.solr.cloud.ReplicaFailoverSafetyTest.testParallelWriteWithHeldRoutesCompletesNormally --tests org.apache.solr.cloud.CloudHttpRecreationDiagnosticTest -Ptests.ssl=false -Ptests.seed=5EEDC0DE11111111 -Ptests.maxfailures=30 --no-build-cache",
+    "python3 \"$SOLRJ_CAPTURE\" seal"
+  ],
+  "created_utc": "2026-12-20T05:46:53Z",
+  "environment": "Authorized Linux worker with JDK 21 and isolated fresh full-history checkouts on local scratch. For resident runs use only verified iebdev22, checking mounts and tools. No dbmaint11, sybasesa, shared Solr tree or Windows Gradle. Python 3.9+.",
+  "id": "solrj-03-routes-linux-r17d-20261220",
+  "job": "solrj-03-routes-linux-r17d-20261220",
+  "origin": "solrj-cloud-recovery-linux-r17b-20261219",
+  "phase": "r17d diagnostic follow-up to solrj-cloud-recovery-linux-r17b-20261219",
+  "requirements": [
+    "Fork nick-boss-tech/solr. Candidate solrj-cloud-recovery-candidate-cleanup 54714b9e3914bf52c880d418086fab3059fa14e3. Control solrj-cloud-recovery-control-cleanup b5a9fe15c13ec5cd8ac896da0c1b875d6be93251.",
+    "Gate records/gate/solrj-03-routes-linux-r17d-20261220.json. Claim records/claim/solrj-03-routes-linux-r17d-20261220.json. Receipt records/receipt/solrj-03-routes-linux-r17d-20261220-receipt.json.",
+    "Use the setup and advisory reminder in records/assignment/solrj-03-routes-linux-r17d-20261220.json. Pinned capture file 47122940fbd2f46ad1fa7bf679832f347c59a61f:reviews/solrj_gate_capture_20261220.py (Git blob ae5da2726a0e88ed6fda3f6751da629fda9aa31f). Execute each command once in order. Only one gate per host. Stop on failed init, wrong head, missing tool or missing capture. Keep completed output.",
+    "Keep the exact launcher, command, real paths, times, exit, separate stdout and stderr, result.json, fresh per-leg XML and available OUTPUT files. Record skipped, missing, UP-TO-DATE, cached, failed or unrun tasks separately. Do not infer a pass from the exit alone. An alternate launcher only supplies diagnostic evidence.",
+    "Verify the immutable fork archive against SHA256SUMS. Post receipt with the exact command strings, exits and immutable evidence links for each leg, then a factual report. No retrospective receipts, production changes, other tests or public writes. Interpretation stays with the coordinator.",
+    "Complete the scope in the assignment reminder. Preserve failures, timeouts and missing observations as recorded. Archive path https://github.com/nick-boss-tech/solr/tree/evidence-solrj-03-routes-linux-r17d-20261220/solrj-03-routes-linux-r17d-20261220 with the full evidence commit substituted for the branch in the receipt."
+  ],
+  "source": {
+    "branch": "solrj-cloud-recovery-candidate-cleanup",
+    "head": "54714b9e3914bf52c880d418086fab3059fa14e3",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
