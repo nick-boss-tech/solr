@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "54714b9e3914bf52c880d418086fab3059fa14e3",
+  "commands": [
+    "python3 dev-tools/real-peer/run.py init 5f484dcd73bf6da67b271c993a828f462cbb343b",
+    "python3 dev-tools/real-peer/run.py 01-seed-a",
+    "python3 dev-tools/real-peer/run.py 02-seed-b",
+    "python3 dev-tools/real-peer/run.py 03-format",
+    "python3 dev-tools/real-peer/run.py seal"
+  ],
+  "created_utc": "2026-12-21T17:26:54Z",
+  "environment": "Authorized Linux gate host, isolated clean checkout, JDK 21, Gradle 9.7.0, Python 3, IPv4 loopback. Set JAVA_HOME, PEER_EVIDENCE and optional PEER_GRADLE before init. Keep the normal security manager. No external Solr needed.",
+  "id": "solrj-real-peer-linux-r1-20261221",
+  "job": "solrj-real-peer-linux-r1-20261221",
+  "origin": "solrj-retry-protocol-real-peer-linux-20261220",
+  "phase": "Real HTTP/2 peer and single-node Solr effects, Linux execution round 1",
+  "requirements": [
+    "Claim solrj-real-peer-linux-r1-20261221 only and use a lease of 30 minutes or less. Check board state, prior owners and active host processes, including stalled solrj-protocol-failover-dev-r1-20261218 (earlier wire fixture) and solrj-transport-event-recovery-linux-20261218 (read-only old evidence). No duplicate execution or reuse of old artifacts. Hold the per-host execution lock and serialize builds. Heartbeat before each leg and every five minutes until done.",
+    "Verify the live source ref and use a clean, isolated checkout of 5f484dcd73bf6da67b271c993a828f462cbb343b over 54714b9e3914bf52c880d418086fab3059fa14e3. Record host, OS, versions, start/end, working directory and status. Use an absolute new PEER_EVIDENCE directory outside the checkout. Run from the checkout root. Default ./gradlew or set PEER_GRADLE to the host's Gradle 9.7.0 launcher executable and disclose it. Keep the same environment and checkout. Read https://github.com/nick-boss-tech/solr/blob/5f484dcd73bf6da67b271c993a828f462cbb343b/dev-tools/real-peer/README.md",
+    "Run the listed commands literally and serially. Keep each outer command log and actual exit outside PEER_EVIDENCE. Do not substitute another runner, edit sources, run formatting repair or suppress failures. A failed preflight or changed head stops execution. After successful init, retain failures, continue independently runnable legs and run seal even if a test leg fails. Any source repair needs a new gate.",
+    "Require 36 distinct passing HttpJettyRealPeerTest cases per seed AC04756118EE9E42 and A1242805599BA03C, no skips, fresh XML, events.json, rows.json, module spotlessJavaCheck and a complete seal. Distinguish compilation, harness, timeout, assertion and missing evidence. Include partial evidence on failure. The runner records actual Gradle arguments, logs and exit codes.",
+    "Compare direct sync, direct async and ordered LB sync and async for ACCEPT, EXCLUDED_GOAWAY, IN_RANGE_GOAWAY, IN_RANGE_EOF, REFUSED_STREAM, CONNECT_REFUSED, UNAPPLIED_EOF and APPLIED_EOF. Account for four LB iterator controls. Report actual stream and last IDs, negotiated HTTP/2 on warm requests, DATA bytes, callback sequence, Jetty type and SolrJ marker, exceptions, writer and alternate attempts, local reserialization, selected server and Solr counter before drop and at return. Distinguish refusal from peer rejection after output, and pre-application from post-application loss. Keep unexpected outcomes and seed differences visible. No promotion of a retry rule.",
+    "Publish PEER_EVIDENCE unmodified under solrj-real-peer-linux-r1-20261221/ on fork branch evidence-solrj-real-peer-linux-r1-20261221, outer logs separately. Verify remote SHA, files and SHA256SUMS from the evidence directory. If preflight prevents seal, archive available logs with a separate manifest. No upstream writes or autolinking commit messages.",
+    "Post records/receipt/solrj-real-peer-linux-r1-20261221-receipt.json at head 5f484dcd73bf6da67b271c993a828f462cbb343b with a leg for every listed command including command, exit and immutable evidence link. Identify unrun legs and reasons explicitly, never invent successes. Include archive SHA, manifest, raw XML, rows, timelines, comparison, deviations and gaps. Then post records/report/solrj-real-peer-linux-r1-20261221.json and records/release/solrj-real-peer-linux-r1-20261221.json. This diagnostic covers only the tested head and cases."
+  ],
+  "source": {
+    "branch": "solrj-real-peer-transport",
+    "head": "5f484dcd73bf6da67b271c993a828f462cbb343b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
