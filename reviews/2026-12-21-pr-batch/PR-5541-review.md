@@ -1,6 +1,6 @@
 # [PR 5541](https://github.com/apache/solr/pull/5541) · Generate a Kotlin Multiplatform client from the full OpenAPI spec
 
-**Coordinate the date change · Low severity verification gap**
+**[Second pass](second-pass-four-findings.md#kotlin-schema-coverage) · Schema comment withdrawn. Coordinate the date change with 5544.**
 
 The five UI operations have credible transport and mapping coverage. The PR also changes server JSON for every v2 Date handled by this mapper. That portion overlaps PR 5544 and the two upgrade notes conflict.
 
@@ -27,7 +27,7 @@ Standalone UI builds attach the generated directory to the included build task. 
 
 ## Verification, CI and description
 
-**Low · The schema check stops at the prepared specification.** [The coverage task](https://github.com/apache/solr/blob/d321d35723c49a225f87f43d801455fbba1fb882/solr/api/kotlin-client.gradle#L110-L127) looks for [HTTP method/path comments](https://github.com/apache/solr/blob/d321d35723c49a225f87f43d801455fbba1fb882/solr/api/src/kotlin-client/templates/libraries/multiplatform/api.mustache#L56-L61) in generated APIs, then compares schema keys between the input and prepared JSON. Missing output for an otherwise unreferenced schema would leave those sets equal. Compilation helps with referenced types. Intentional [JsonObject mappings](https://github.com/apache/solr/blob/d321d35723c49a225f87f43d801455fbba1fb882/solr/api/kotlin-client.gradle#L87-L97) mean that requiring a file per schema would also be wrong. The claim of full schema verification goes further than this task. I found no specific missing model.
+**Evidence limit · The schema check stops at the prepared specification.** [The coverage task](https://github.com/apache/solr/blob/d321d35723c49a225f87f43d801455fbba1fb882/solr/api/kotlin-client.gradle#L110-L127) looks for [HTTP method/path comments](https://github.com/apache/solr/blob/d321d35723c49a225f87f43d801455fbba1fb882/solr/api/src/kotlin-client/templates/libraries/multiplatform/api.mustache#L56-L61) in generated APIs, then compares schema keys between the input and prepared JSON. Missing output for an otherwise unreferenced schema would leave those sets equal. Compilation helps with referenced types. Intentional [JsonObject mappings](https://github.com/apache/solr/blob/d321d35723c49a225f87f43d801455fbba1fb882/solr/api/kotlin-client.gradle#L87-L97) mean that requiring a file per schema would also be wrong. The claim of full schema verification goes further than this task. I found no specific missing model.
 
 The client and UI tests include typed and dynamic bodies, hierarchical paths, a 401 challenge and ZIP bytes. These are selected mock contracts. They cannot establish all operations against a running server. I did not regenerate sources, compile the targets or test mixed server versions.
 
@@ -37,7 +37,7 @@ GitHub shows this PR as open for review with the human-review box unchecked. Thi
 
 ## Disposition
 
-**Proposed inline comment at [kotlin-client.gradle L125](https://github.com/apache/solr/blob/d321d35723c49a225f87f43d801455fbba1fb882/solr/api/kotlin-client.gradle#L125) · Unposted**
+**Withdrawn first-pass draft at [kotlin-client.gradle L125](https://github.com/apache/solr/blob/d321d35723c49a225f87f43d801455fbba1fb882/solr/api/kotlin-client.gradle#L125) · Unposted**
 
 > Could the description scope this check to the prepared spec, or could the task also verify generated types and intentional mappings, since the schema key sets still match if generation omits a model?
 

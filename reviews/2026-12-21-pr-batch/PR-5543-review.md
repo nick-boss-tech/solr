@@ -1,6 +1,6 @@
 # [PR 5543](https://github.com/apache/solr/pull/5543) · Test LBSolrClient fail-over after a dropped connection
 
-**Needs a stronger test assertion · Medium severity coverage gap**
+**[Second pass](second-pass-four-findings.md#jetty-failure-timing) · Low priority. The additional assertion is optional.**
 
 The test verifies the endpoint that returned successfully. A direct response alone cannot distinguish the intended post-commit failure from a first attempt that failed before commit.
 
@@ -19,7 +19,7 @@ The test verifies the endpoint that returned successfully. A direct response alo
 
 [The test](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/LBJettySolrClientDroppedConnectionTest.java#L91-L125) warms the proxy, pauses it and arms the listener for the next Jetty commit. The synchronous [load-balanced request](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj/src/java/org/apache/solr/client/solrj/impl/LBSolrClient.java#L571-L587) tries the specified endpoints in order. [Even updates can be retried](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj/src/java/org/apache/solr/client/solrj/impl/LBSolrClient.java#L658-L683) after a connection failure or RequestNotSentException. A failure before the first commit can therefore lead to a successful direct request without exercising the new case.
 
-**Medium for the reproducer · The direct attempt can consume the armed callback.** Both attempts use the [same client](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj/src/java/org/apache/solr/client/solrj/impl/LBAsyncSolrClient.java#L49-L51). Its [derived clients](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java#L585-L593) [inherit the listeners](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java#L1198-L1207). If the first commit after arming comes from the direct port, it still closes the proxy and the final assertion passes. Clearing the flag alone cannot show which endpoint fired. Record the first armed commit's port and assert it equals the proxy port on the test thread alongside the direct result. Keep teardown reliable on failure. This is a false-positive path in the test, with no evidence that it occurred in the author's runs.
+**Low · The direct attempt could consume the armed callback.** Both attempts use the [same client](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj/src/java/org/apache/solr/client/solrj/impl/LBAsyncSolrClient.java#L49-L51). Its [derived clients](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java#L585-L593) [inherit the listeners](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java#L1198-L1207). If the first commit after arming comes from the direct port, it still closes the proxy and the final assertion passes. Clearing the flag alone cannot show which endpoint fired. Record the first armed commit's port and assert it equals the proxy port on the test thread alongside the direct result. Keep teardown reliable on failure. This is a false-positive path in the test, with no evidence that it occurred in the author's runs.
 
 ## Architecture, maintenance and reuse
 
@@ -35,7 +35,7 @@ Whether to retry an ambiguous update is a policy decision. The proxy deliberatel
 
 ## Disposition
 
-**Proposed inline comment at [LBJettySolrClientDroppedConnectionTest.java L124](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/LBJettySolrClientDroppedConnectionTest.java#L124) · Unposted**
+**Superseded first-pass draft at [LBJettySolrClientDroppedConnectionTest.java L124](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/LBJettySolrClientDroppedConnectionTest.java#L124) · Unposted**
 
 > Could the test record the first commit callback’s port after arming and assert it was the proxy’s, since a pre-commit failure can let the direct attempt trigger the callback and still pass this assertion?
 

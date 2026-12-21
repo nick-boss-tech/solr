@@ -1,15 +1,15 @@
 # Apache Solr reviews · December 21, 2026
 
-**Start with [PR 5544](PR-5544-review.md).** Disabling polling during a details request can put a date and the disabled marker under the same v1 key. [PR 5543](PR-5543-review.md) also merits a test change to establish which endpoint triggered the connection drop.
+**[Second pass on all four findings](second-pass-four-findings.md)** · Raise the polling race on 5544 and keep the low-priority portability comment on 5542. The 5543 assertion is optional. The 5541 schema comment is withdrawn.
 
 | Review | Subject | Assessment | GitHub checks |
 | --- | --- | --- | --- |
 | [5538](PR-5538-review.md) | CLI file posting | File count and exit status now agree for rejected submissions. | 11 passed, 2 failed, 1 skipped |
 | [5539](PR-5539-review.md) | Schema metadata | Merged. No new follow-up on Boolean spellings. | 13 passed |
 | [5540](PR-5540-review.md) | Update log metrics | The metrics describe older retained logs. | 10 passed |
-| [5541](PR-5541-review.md) | Kotlin client | Low. The check compares input schema keys with the prepared spec. | 12 passed |
+| [5541](PR-5541-review.md) | Kotlin client | Schema comment withdrawn. Coordinate the shared date changes with 5544. | 12 passed |
 | [5542](PR-5542-review.md) | Paused proxy cleanup | Low. The socket test can mix IPv6 and IPv4 loopback. | 10 passed |
-| [5543](PR-5543-review.md) | Jetty failover | Medium. The direct retry can trigger the callback and pass the assertion. | 9 passed, 1 failed |
+| [5543](PR-5543-review.md) | Jetty failover | Low. An optional port assertion would establish which attempt triggered the callback. | 9 passed, 1 failed |
 | [5544](PR-5544-review.md) | V2 dates and replication | Medium. Concurrent disable can duplicate the v1 polling key. | 11 passed, 1 skipped |
 | [5545](PR-5545-review.md) | Nightly file fetches | New responses isolate the successful fetches. | 10 passed |
 
@@ -23,4 +23,4 @@ The range includes every pull request from 5538 through the newest at capture, i
 
 The failed cloud jobs on 5538 and 5543 report ZkControllerTest leaks. Windows CATS on 5538 reports SslTest failures. The logs do not implicate the changed paths. See each review for direct links. Checks are a snapshot and author test reports are attributed separately.
 
-This Windows review left source unchanged. No compilation, tests or formatting ran. Four proposed comments are in the corresponding reports. None was staged or submitted upstream.
+This Windows review left source unchanged. No compilation, tests or formatting ran. See the [second pass](second-pass-four-findings.md) for current comment drafts. None was staged or submitted upstream.
