@@ -1,0 +1,44 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-21T18:55:38Z",
+  "evidence_archive": "evidence-solrj-writer-shapes-linux-r1-20261221 9ea5deda831cc4bc496c991e6d69bf242cc51ee2",
+  "exclusions": "No Cloud routing/transport/delivery/replay tested per gate scope. Antora not in gate.",
+  "head": "e9203237a395f16250193fe3f0195956f5c44677",
+  "id": "solrj-writer-shapes-linux-r1-20261221-receipt",
+  "job": "solrj-writer-shapes-linux-r1-20261221",
+  "legs": [
+    {
+      "command": "\"$SOLR_GRADLE\" :solr:solrj:test --rerun --console=plain --no-build-cache --no-configuration-cache --tests org.apache.solr.client.solrj.request.WriterShapeDiagnosticTest -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1",
+      "evidence": "9ea5deda831cc4bc496c991e6d69bf242cc51ee2:solrj-writer-shapes-linux-r1-20261221/leg1",
+      "exit": 0,
+      "head": "e9203237a395f16250193fe3f0195956f5c44677",
+      "label": "leg1",
+      "leg": 1,
+      "seconds": 132.0,
+      "tests": "tests=2 skipped=0 failures=0 errors=0 testXmlShapes+testJavaBinShapes 8 WRITER_SHAPE rows xml MAP [map-doc]/[map-doc] rem=false 90/90 ITERATOR [iterator-doc]/[] rem=false 95/36 MIXED [map-doc, iterator-doc]/[map-doc] rem=false 149/90 CLEARED [iterator-doc]/[] rem=false 95/36 javabin MAP [map-doc]/[map-doc] rem=false 99/99 ITERATOR [iterator-doc]/[] rem=false 99/75 MIXED [map-doc]/[map-doc] rem=true 99/99 CLEARED []/[] rem=true 78/78 delete/parameter assertions pass inside tests"
+    },
+    {
+      "command": "\"$SOLR_GRADLE\" :solr:solrj:test --rerun --console=plain --no-build-cache --no-configuration-cache --tests org.apache.solr.client.solrj.request.WriterShapeDiagnosticTest -Ptests.seed=A1242805599BA03C -Ptests.jvms=1",
+      "evidence": "9ea5deda831cc4bc496c991e6d69bf242cc51ee2:solrj-writer-shapes-linux-r1-20261221/leg2",
+      "exit": 0,
+      "head": "e9203237a395f16250193fe3f0195956f5c44677",
+      "label": "leg2",
+      "leg": 2,
+      "seconds": 42.3,
+      "tests": "tests=2 skipped=0 failures=0 errors=0 testXmlShapes+testJavaBinShapes 8 rows identical values to leg1 (see assessment.md/writer-shape-rows.txt) delete/parameter assertions pass"
+    },
+    {
+      "command": "\"$SOLR_GRADLE\" :solr:solrj:spotlessJavaCheck --rerun --console=plain --no-build-cache --no-configuration-cache",
+      "evidence": "9ea5deda831cc4bc496c991e6d69bf242cc51ee2:solrj-writer-shapes-linux-r1-20261221/leg3",
+      "exit": 0,
+      "head": "e9203237a395f16250193fe3f0195956f5c44677",
+      "label": "leg3",
+      "leg": 3,
+      "seconds": 24.0,
+      "tests": "spotlessJavaCheck pass"
+    }
+  ],
+  "notes": "Recovery: prior claim 18:34:42Z runner died in VM restart before any leg (outer empty, no process at 18:49Z census claimed=1); this watch verified live fork ref e9203237a395f16250193fe3f0195956f5c44677, parent/base 54714b9e3914bf52c880d418086fab3059fa14e3, clean checkout, heartbeat before each leg, serialized under queue flock, reran all 3 literal commands. Deviation named: SOLR_GRADLE=~/workspace/tools/solr-gradle.sh host Gradle 9.7.0/JDK 21.0.12.1 launcher (IPv4/proxy relay) instead of ./gradlew, gate-allowed; own outer capture full console.log per leg, fresh XML per seed saved before next run, full test stdout in XML. Head before/after e9203237a395f16250193fe3f0195956f5c44677, status clean each leg. Environment phone-agent Linux htch-runtime JDK21 Gradle9.7. Evidence readback clone at 9ea5deda831cc4bc496c991e6d69bf242cc51ee2 SHA256SUMS all OK before receipt. Inventory: solrj-writer-shapes-linux-r1-20261221/SHA256SUMS 1287 4d561112f62bfe6da9f511de6b0e6545ad0fe2b8d1d12a11df42d6a032c1d71b; solrj-writer-shapes-linux-r1-20261221/assessment.md 1658 17b4af1e57c0a44dcac7716bbae71af34719a7379cf217be41ed79e340f80f62; solrj-writer-shapes-linux-r1-20261221/leg1/TEST-org.apache.solr.client.solrj.request.WriterShapeDiagnosticTest.xml 2073 d1c56b719875d950b41118224ef6c18c956a1e635d7df5fe17385e40f25fa7d3; solrj-writer-shapes-linux-r1-20261221/leg1/console.log 3464 b1bdd4e6d31ea02670b76ae375f64fb3058202a2ba559d8fcfd9c4ef2fa1a806; solrj-writer-shapes-linux-r1-20261221/leg1/result.json 349 eeb14f20bc1d8d6ce52801f420eddc3953fa2e344181952fa58df77fcbf428ab; solrj-writer-shapes-linux-r1-20261221/leg1/writer-shape-rows.txt 1017 d47e617384086de79ef52db7e622d0d98434a0fed16424aca30b665c8d945ea2; solrj-writer-shapes-linux-r1-20261221/leg2/TEST-org.apache.solr.client.solrj.request.WriterShapeDiagnosticTest.xml 2073 a6851a8ab39c382da7591419820314e25202ceadee57643d5b354060f98667e8; solrj-writer-shapes-linux-r1-20261221/leg2/console.log 2903 3803c3c9bf34e7ece64b999f4a73dc09c1d2610e71839a6d90b000aef47eea86; solrj-writer-shapes-linux-r1-20261221/leg2/result.json 348 4e5a65b22ef16bd530b6819a392f62df2ee3784e36ab35f9dbb571207014f5ce; solrj-writer-shapes-linux-r1-20261221/leg2/writer-shape-rows.txt 1017 61bc6f33ea189d7547d8ee79d490a68377936db0a3fba86513693d831832f1a6; solrj-writer-shapes-linux-r1-20261221/leg3/console.log 581 98dc858f1aefee4f09574cbfed8387d1cde4f82fbc26604db10151150a92b0c5; solrj-writer-shapes-linux-r1-20261221/leg3/result.json 245 9dfaf8d10e80146a9af1363a32614218c755c105945963fd7157ea6bb36d78a6; solrj-writer-shapes-linux-r1-20261221/preflight.json 855 7556084eb9c4d2140d82e91b4888168de733de813ac9d9ac7aa8f759b01a7105; solrj-writer-shapes-linux-r1-20261221/runner.log 2183 a5e016300f5038c73d273742f4de3b43dc5b848e36213a96d2595ca34f860c79; solrj-writer-shapes-linux-r1-20261221/summary.json 1186 e3b60bd3b93f99382e3430fc3ebafd2f4c446ca0dc7ad62a5b3b3c1c247742aa",
+  "type": "receipt",
+  "verdict": "gate-complete-writer-shapes-diagnostic"
+}
