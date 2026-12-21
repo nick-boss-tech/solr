@@ -6,7 +6,7 @@
 
 | Question | Read first | Decision or limit |
 | --- | --- | --- |
-| Could an input check at headers prevent the observed HTTP/2 failures? | [Headers gate and next decision](solrj-jetty-headers-r2-20261221.md) · [Connection timing](solrj-jetty-connection-liveness-20261221.md) | All 28 sampled committed failures had open input at headers. Measure the later Jetty reservation before proposing a guard. |
+| Could a shutdown check prevent these HTTP/2 failures? | [SolrJ headers](solrj-jetty-headers-r2-20261221.md) · [Jetty reservation](solrj-jetty-admission-r2-20261221.md) · [Connection timing](solrj-jetty-connection-liveness-20261221.md) | Neither probe found an unforced committed failure with a warning. Jetty rejected all 16 reservations that saw shutdown in the immediate runs. Prioritize real-peer replay evidence. |
 | Why did the Apache version pass? | [Apache and Jetty comparison](solrj-apache-jetty-replica-cut-20261221.md) | The legacy Cloud client retried missing replies. The test also allowed any-replica routing less often. |
 | Are ordinary adds safe to resend? | [Lost replies and server processors](solrj-replica-loss-recovery-20261221.md#second-pass-on-server-side-processing) | A plain value can trigger an increment. Caller consent leaves the original default failure unresolved. |
 | What if one shard already applied its part? | [Two-shard example](solrj_retry_maintainer_brief_20261219.md) → [Field guide](solrj_retry_engineering_field_guide_20261219.md) | A safe retry for one route can duplicate another. |
@@ -21,6 +21,7 @@ The wishlist records questions and acceptance criteria. The workboard map record
 
 ## Connection failures and transport history
 
+- **Round 2 at stream reservation** · [Results and decision](solrj-jetty-admission-r2-20261221.md) · [Linux receipt](https://github.com/nick-boss-tech/solr/blob/ac2075903fb9d753c143d8958a82833b0f818a41/records/receipt/solrj-admission-timing-linux-r2-20261221-receipt.json). Only the forced pause produced shutdown followed by acceptance and commit. The headers and reservation results cover separate trials.
 - **Round 2 at request headers** · [Results and Jetty follow-up](solrj-jetty-headers-r2-20261221.md) · [Linux receipt](https://github.com/nick-boss-tech/solr/blob/d50351bc04d91f0661e0ea4bc1049cd6a2cbd4ca/records/receipt/solrj-headers-timing-linux-r2-20261221-receipt.json) · [Agent-free protocol](https://github.com/nick-boss-tech/solr/blob/2c676378149109da03e734cfba9b46255cc63263/dev-tools/jetty-headers/README.md). All four shutdowns visible at headers already carried the unsent marker.
 - **Admission timing experiment** · [Round 1 review and next measurement](solrj-jetty-admission-r1-20261221.md) · [Linux receipt](https://github.com/nick-boss-tech/solr/blob/b91d36202ea6f9fae36c4465d0b668b93f76886b/records/receipt/solrj-admission-timing-linux-r1-20261221-receipt.json) · [Protocol](https://github.com/nick-boss-tech/solr/blob/988f4f634688912e2c52d6bcc5f162706f8bc996/dev-tools/jetty-admission/README.md). The agent failed at startup. Only one uninstrumented baseline ran.
 - [First closed-channel investigation](solrj-closed-channel-retry-investigation-2026-12-17.md) · [Initial Linux handoff](solrj-closed-channel-linux-handoff-2026-12-17.md) · [Probe assessment](solrj-retry-probe-assessment-2026-12-17.md)

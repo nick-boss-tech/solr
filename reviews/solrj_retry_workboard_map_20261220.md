@@ -1,6 +1,6 @@
 # Retry wishlist: prioritized workboard map
 
-> **21 December update.** [Packages 4–6](solrj_retry_overhaul_assignment_wishlist_20261218.md#work-packages) link the [Jetty trace](solrj-jetty-connection-liveness-20261221.md), the [Apache comparison](solrj-apache-jetty-replica-cut-20261221.md) and the replay contract. Package 5’s [first Linux gate](https://github.com/nick-boss-tech/solr/blob/b91d36202ea6f9fae36c4465d0b668b93f76886b/records/gate/solrj-admission-timing-linux-r1-20261221.json) was [released](https://github.com/nick-boss-tech/solr/blob/b91d36202ea6f9fae36c4465d0b668b93f76886b/records/release/solrj-admission-timing-linux-r1-20261221.json) with incomplete evidence. See the [next measurement](solrj-jetty-admission-r1-20261221.md) and [retry index](solrj-retry-index.md).
+> **21 December update.** [Packages 4–6](solrj_retry_overhaul_assignment_wishlist_20261218.md#work-packages) link the [Jetty trace](solrj-jetty-connection-liveness-20261221.md), the [Apache comparison](solrj-apache-jetty-replica-cut-20261221.md) and the replay contract. Package 5’s [headers](solrj-jetty-headers-r2-20261221.md) and [reservation](solrj-jetty-admission-r2-20261221.md) gates are complete. See the [retry index](solrj-retry-index.md).
 
 **Execution update.** [The read evidence review and gate list](solrj_read_gate_followup_20261220.md) supersede the earlier r18c status below. Linux receives discrete execution gates with the reminders in each assignment. The existing investigation entries track unanswered questions. Posting a gate establishes neither execution nor a passing result.
 
@@ -61,7 +61,7 @@ All 13 assignment records below were read back at the snapshot and had no claim 
 | 2 Cloud regression controls | Existing r17b and three-path investigation; P1 default multi-replica comparison. |
 | 3 Cloud candidate | Existing candidate and claimed gates; P1 post-gate triage and final review. |
 | 4 transport signals | [Source trace](solrj-jetty-connection-liveness-20261221.md#where-the-race-occurs) and earlier synthetic work. Reconcile the real-peer and async assignments above before new work. |
-| 5 shutdown race | [Round 1](solrj-jetty-admission-r1-20261221.md) and [completed round 2](solrj-jetty-headers-r2-20261221.md). The headers probe found no warning before commit. The next diagnostic would pair it with Jetty stream reservation. Keep real-peer work separate. |
+| 5 shutdown race | [Round 1](solrj-jetty-admission-r1-20261221.md), [headers](solrj-jetty-headers-r2-20261221.md) and [Jetty reservation](solrj-jetty-admission-r2-20261221.md). Only the forced pause let a stream through after visible shutdown. Leave production checks unchanged. Prioritize the separate real-peer investigation. |
 | 6 request/body contracts | P1 writer inventory and existing three-path investigation; P2 async investigation. |
 | 7 retry budgets and concurrent work | P1 budget/interruption audit; existing r17b interruption tests. |
 | 8 final verification | Existing exact-head gates and r16 recovery; deferred P1 proof preparation after final head selection. |

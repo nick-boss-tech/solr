@@ -2,7 +2,9 @@
 
 21 December 2026 · [Retry index](solrj-retry-index.md) · [Wishlist 5](solrj_retry_overhaul_assignment_wishlist_20261218.md#work-packages) · [Round 1](solrj-jetty-admission-r1-20261221.md) · AI-assisted evidence review
 
-**Investigate Jetty’s stream reservation next. Leave SolrJ’s headers callback and retry policy unchanged.** In the two sample runs, all 28 immediate-close requests that reached Jetty’s commit callback still had open input at headers. The four observable shutdowns already ended in `RequestNotSentException`. The experiment found no committed failure that an input check at this callback would have intercepted.
+**Leave SolrJ’s headers callback and retry policy unchanged.** In the two sample runs, all 28 immediate-close requests that reached Jetty’s commit callback still had open input at headers. The four observable shutdowns already ended in `RequestNotSentException`. The experiment found no committed failure that an input check at this callback would have intercepted.
+
+**Follow-up.** The [repaired reservation gate](solrj-jetty-admission-r2-20261221.md) found shutdown followed by acceptance only when the reader was paused. The two experiments sampled separate requests. Revisit the check only if a paired observation at the decision under the lock becomes necessary.
 
 ## What the callback could see
 
@@ -29,7 +31,7 @@ Each arm had 200 immediate attempts per seed. The second block reversed the orde
 
 All 125 uncut adds succeeded and were visible. All 300 delayed attempts were refused. In all five [commit-triggered cuts][control], the endpoint was open at headers and shut after the cut. That separate [failure sequence][cut] has no earlier close to detect.
 
-## The next decision
+## Original follow-up plan
 
 [Jetty calls the listener][sender] before [submitting HTTP/2 frames to the session][frames]. The [endpoint flag][endpoint] can change before [session shutdown][shutdown] acquires the same lock as [stream reservation][reserve]. This gate did not sample that interval. No Jetty defect has been established.
 
