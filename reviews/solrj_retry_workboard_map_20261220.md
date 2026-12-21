@@ -61,7 +61,7 @@ All 13 assignment records below were read back at the snapshot and had no claim 
 | 2 Cloud regression controls | Existing r17b and three-path investigation; P1 default multi-replica comparison. |
 | 3 Cloud candidate | Existing candidate and claimed gates; P1 post-gate triage and final review. |
 | 4 transport signals | [Source trace](solrj-jetty-connection-liveness-20261221.md#where-the-race-occurs) and earlier synthetic work. Reconcile the real-peer and async assignments above before new work. |
-| 5 shutdown race | [r20c delivery events](solrj-jetty-connection-liveness-20261221.md#what-the-linux-traces-add) and [round 1 review](solrj-jetty-admission-r1-20261221.md). The baseline had no admission probe. An amended experiment needs a fresh source head and Linux gate. Coordinate with the real-peer work. |
+| 5 shutdown race | [r20c delivery events](solrj-jetty-connection-liveness-20261221.md#what-the-linux-traces-add) and [round 1 review](solrj-jetty-admission-r1-20261221.md). [Round 2](https://github.com/nick-boss-tech/solr/blob/1c2dc230fdcd798a942c68eadde29c3d8e5fb7cc/records/assignment/solrj-headers-timing-linux-r2-20261221.json) has a separate [Linux gate](https://github.com/nick-boss-tech/solr/blob/1c2dc230fdcd798a942c68eadde29c3d8e5fb7cc/records/gate/solrj-headers-timing-linux-r2-20261221.json) for the earlier headers observation. Coordinate with the real-peer work. |
 | 6 request/body contracts | P1 writer inventory and existing three-path investigation; P2 async investigation. |
 | 7 retry budgets and concurrent work | P1 budget/interruption audit; existing r17b interruption tests. |
 | 8 final verification | Existing exact-head gates and r16 recovery; deferred P1 proof preparation after final head selection. |
