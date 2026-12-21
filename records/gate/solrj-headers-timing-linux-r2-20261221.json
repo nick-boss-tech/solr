@@ -1,0 +1,37 @@
+{
+  "author_host": "windows-codex",
+  "base": "9f8635aa711fb8757bcf11a9311dd5cce3fe8052",
+  "commands": [
+    "python3 dev-tools/jetty-headers/run.py init 2c676378149109da03e734cfba9b46255cc63263",
+    "python3 dev-tools/jetty-headers/run.py 01-control",
+    "python3 dev-tools/jetty-headers/run.py 02-baseline",
+    "python3 dev-tools/jetty-headers/run.py 03-sham",
+    "python3 dev-tools/jetty-headers/run.py 04-sample",
+    "python3 dev-tools/jetty-headers/run.py 05-sample",
+    "python3 dev-tools/jetty-headers/run.py 06-sham",
+    "python3 dev-tools/jetty-headers/run.py 07-baseline",
+    "python3 dev-tools/jetty-headers/run.py seal"
+  ],
+  "created_utc": "2026-12-21T16:18:26Z",
+  "environment": "Authorized Linux gate worker, JDK 21, Gradle 9.7.0, Python 3.9+, isolated local storage. On resident infrastructure use verified iebdev22 only, never dbmaint11, sybasesa or a shared checkout.",
+  "id": "solrj-headers-timing-linux-r2-20261221",
+  "job": "solrj-headers-timing-linux-r2-20261221",
+  "origin": "solrj-headers-timing-dev-r2-20261221",
+  "phase": "Round 2. Agent-free HTTP/2 input shutdown at request headers, before stream submission.",
+  "requirements": [
+    "Round 2 supersedes solrj-admission-timing-linux-r1-20261221 for the next execution only. Read https://github.com/nick-boss-tech/solr/blob/2c676378149109da03e734cfba9b46255cc63263/dev-tools/jetty-headers/README.md and the live board. This fork diagnostic asks what is observable at request headers. No stream reservation probe. Use a new clean checkout of nick-boss-tech/solr branch solrj-jetty-headers-timing. Verify the remote source head 2c676378149109da03e734cfba9b46255cc63263 and parent 9f8635aa711fb8757bcf11a9311dd5cce3fe8052, then confirm clean status before and after. No production edits, formatting rewrites, shared configuration, Windows Gradle, other tests or upstream writes.",
+    "Use board.py show solrj-headers-timing-linux-r2-20261221, reconcile any executor and related work including solrj-admission-timing-linux-r1-20261221, solrj-disconnect-delivery-dev-r1-20261218, solrj-transport-event-recovery-linux-20261218 and solrj-retry-protocol-real-peer-linux-20261220. No takeover or duplicate work. Claim records/claim/solrj-headers-timing-linux-r2-20261221.json before execution and lock this host for one gate through seal. Renew the claim at each leg and every five minutes, never more than 30 minutes ahead.",
+    "Set JAVA_HOME and PATH for JDK 21. Export HEADERS_EVIDENCE as a new absent absolute local directory outside the checkout with no whitespace ending /solrj-headers-timing-linux-r2-20261221. Use ./gradlew or, if the wrapper is unavailable, set HEADERS_GRADLE before init to the absolute installed Gradle 9.7.0 executable or isolated host launcher for 9.7.0 and disclose the substitution. Keep the same environment throughout. No startup probe, additional module exports, policy changes or security manager override to false. Record host, JDK, CPU and load.",
+    "Run the nine literal commands in order at the checkout root, one at a time. Capture each command, UTC start/end, stdout, stderr and actual exit in an outer directory. Init checks whitespace and versions. Test legs run only org.apache.solr.client.solrj.jetty.JettyHeadersTimingTest.testHeadersTiming via :solr:solrj-jetty:test. This is a diagnostic, not a release check. Require fresh single-test XML, no skips/errors, exact unique trial IDs per leg and clean source. On any failure stop further test legs, preserve partial evidence and seal when possible. No overwritten leg or rerun in place. A repair needs a new head and gate.",
+    "Control requires five successful uncut reuses and five paused proxy cuts fired at commit. On each cut confirm one matching headers observation with input open, one commit, failed target, absent document on direct read and input shut after the cut. Never count a control as natural.",
+    "Natural blocks AC04756118EE9E42 baseline/sham/sample and A1242805599BA03C sample/sham/baseline each require 20 successful uncut, 200 immediate and 50 one-millisecond delayed trials per leg. Report warm failures separately. Count reuse, refusals, commits, markers, unmarked shutdowns, effects, missing headers and matched samples. No measured target resubmission. Preserve expanded commands, XML, causes, stacks, trials and results. Report per-seed immediate differences between adjacent arms in seal/observer-deltas.json.",
+    "For each immediate sample leg, list all input=shut hits and separately those followed by a commit. Verify one begin, one headers callback, same warm connection at both, headersAtCommit=1 for commits, and check the full failure in XML. Give counts out of all 200, measured samples, and sampled commits. Separate unmarked shutdown without response starts from other failures. Report delayed hits separately. Baseline has no headers listener and sham uses a constant. Missing input cannot count as open. No natural hit requirement. Note changes in outcome mix and any inconclusive result. No stream ID, non-delivery, safe replay or LB/Cloud inference.",
+    "Publish the sealed evidence tree with SHA256SUMS and seal/comparison.json plus observer deltas if complete at solrj-headers-timing-linux-r2-20261221/ on new evidence-only fork branch evidence-solrj-headers-timing-linux-r2-20261221. Include outer logs and exits separately at solrj-headers-timing-linux-r2-20261221-outer/. Verify the remote head, paths and checksums. Preserve failed attempts and identify unrun legs. No secrets, binaries or build caches. Post records/receipt/solrj-headers-timing-linux-r2-20261221-receipt.json with all nine exact commands at 2c676378149109da03e734cfba9b46255cc63263, actual exits or explicit unrun entries, immutable evidence links, limitations and deviations. Post report before release."
+  ],
+  "source": {
+    "branch": "solrj-jetty-headers-timing",
+    "head": "2c676378149109da03e734cfba9b46255cc63263",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
