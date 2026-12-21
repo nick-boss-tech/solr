@@ -1,5 +1,7 @@
 # Retry wishlist: prioritized workboard map
 
+> **21 December update.** [Packages 4–6](solrj_retry_overhaul_assignment_wishlist_20261218.md#work-packages) now link the [Jetty trace](solrj-jetty-connection-liveness-20261221.md), the [Apache comparison](solrj-apache-jetty-replica-cut-20261221.md) and the replay contract. The trace identifies a missing timing measurement. It adds no assignment. Use the [retry index](solrj-retry-index.md) to find the source audits and later evidence.
+
 **Execution update.** [The read evidence review and gate list](solrj_read_gate_followup_20261220.md) supersede the earlier r18c status below. Linux receives discrete execution gates with the reminders in each assignment. The existing investigation entries track unanswered questions. Posting a gate establishes neither execution nor a passing result.
 
 **Selector and r18c update:** The [Jetty dependency trace](solrj_selector_stall_source_review_20261220.md) identifies the exact pending action and narrows the remaining diagnostics. At board snapshot `d8ab9d3262199902e8298c98e4922b45d856ff0c`, r18c had a phone-agent claim but no report or receipt; its two-hour claim exceeds the v3 lease limit, and no heartbeat was present when checked. This is not evidence that its worker stopped. The three-path investigation and evidence-runner repair remain existing assignments.
@@ -58,8 +60,8 @@ All 13 assignment records below were read back at the snapshot and had no claim 
 | 1 design and integration | P1 upstream-overlap audit; existing policy and premise assessments; final independent review. |
 | 2 Cloud regression controls | Existing r17b and three-path investigation; P1 default multi-replica comparison. |
 | 3 Cloud candidate | Existing candidate and claimed gates; P1 post-gate triage and final review. |
-| 4 transport signals | Existing r20 and synthetic protocol work; P2 real-peer and async investigations. |
-| 5 shutdown race | Existing r20; P2 real-peer investigation only for uncovered cells. |
+| 4 transport signals | [Source trace](solrj-jetty-connection-liveness-20261221.md#where-the-race-occurs) and earlier synthetic work. Reconcile the real-peer and async assignments above before new work. |
+| 5 shutdown race | [r20c delivery events](solrj-jetty-connection-liveness-20261221.md#what-the-linux-traces-add) and [missing timing measurement](solrj-jetty-connection-liveness-20261221.md#the-next-discriminating-measurement). Separate abrupt close, forced commit and lost reply. Coordinate with the real-peer work. |
 | 6 request/body contracts | P1 writer inventory and existing three-path investigation; P2 async investigation. |
 | 7 retry budgets and concurrent work | P1 budget/interruption audit; existing r17b interruption tests. |
 | 8 final verification | Existing exact-head gates and r16 recovery; deferred P1 proof preparation after final head selection. |

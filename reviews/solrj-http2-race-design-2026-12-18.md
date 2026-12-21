@@ -1,5 +1,7 @@
 # Designing the Jetty shutdown-race fix
 
+> **21 December follow-up.** The [connection trace](solrj-jetty-connection-liveness-20261221.md) separates the immediate close from the commit-triggered reproducer and examines recovered per-request events. Use it for the timing evidence and [the index](solrj-retry-index.md) for later work. The evidence status below dates to December 18.
+
 Status: design and source audit, not a validated patch. Solr source is pinned to
 `58394005b2cb595be3d4df1e22855ba4ccf7d476`; Jetty source is tag `jetty-12.1.14`.
 See [the evidence and decision map](solrj-next-decision-2026-12-18.md) for the

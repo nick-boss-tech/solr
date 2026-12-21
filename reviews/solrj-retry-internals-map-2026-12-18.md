@@ -1,5 +1,7 @@
 # SolrJ and SolrCloud update retry: internals and decision map
 
+> [Retry index](solrj-retry-index.md) · [Jetty admission and commit trace](solrj-jetty-connection-liveness-20261221.md) · [Historical Apache behavior](solrj-apache-jetty-replica-cut-20261221.md) · [Server-side replay constraints](solrj-replica-loss-recovery-20261221.md#second-pass-on-server-side-processing)
+
 Status: research, not a production recommendation or a green gate. Code reading is pinned to Solr base [`58394005b2cb595be3d4df1e22855ba4ccf7d476`](https://github.com/nick-boss-tech/solr/tree/58394005b2cb595be3d4df1e22855ba4ccf7d476); focused paths were compared to upstream main `5ba0785b606f02e552604c069c76b8de327e175a`. Source-level observations below are not evidence that a particular distributed execution occurred. Prepared probes are unverified until Linux reports their results and raw evidence.
 
 ## The question and the boundaries

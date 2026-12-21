@@ -1,5 +1,7 @@
 # SolrJ retry change: engineering field guide
 
+> [Retry index](solrj-retry-index.md) · For the original replica cut, see the [Jetty admission and commit trace](solrj-jetty-connection-liveness-20261221.md) and [legacy Cloud retry comparison](solrj-apache-jetty-replica-cut-20261221.md). For an acknowledged update, see the [later outage review](solrj-update-outage-r2-review-20261221.md).
+
 **Working notes · 19 December 2026 · AI-assisted**
 
 Start with the [maintainer brief](solrj_retry_maintainer_brief_20261219.md) for the two-shard example,

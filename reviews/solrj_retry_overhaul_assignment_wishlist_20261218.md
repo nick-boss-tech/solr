@@ -1,5 +1,7 @@
 # SolrJ retry overhaul: assignment wishlist
 
+> **21 December update.** Start with the [retry index](solrj-retry-index.md). Packages 4–6 below now distinguish the [historical Apache retry](solrj-apache-jetty-replica-cut-20261221.md), [Jetty’s admission checks and observed failures](solrj-jetty-connection-liveness-20261221.md) and [processor effects](solrj-replica-loss-recovery-20261221.md#second-pass-on-server-side-processing). The assigned work and priorities have not changed. The evidence section dated December 18 remains a historical snapshot.
+
 > **20 December update.** Start with the [current tracker](solrj_cloud_issue_tracker_20261220.md),
 > the decisions and packages 16–21 below, and the [second premise pass](solrj_cloud_second_pass_availability_retry_history_20261220.md).
 > The [prioritized workboard map](solrj_retry_workboard_map_20261220.md) links
@@ -109,18 +111,30 @@ diagnostic branch is eligible for promotion.
 
 ### 4. Establish the Jetty transport signals - Priority 1
 
-- **Deliverable:** A verified map from Jetty's actual observable failures to what they establish about an individual request and peer.
-- **Acceptance:** Exercise HTTP/2 GOAWAY with excluded and in-range streams, REFUSED_STREAM, connection refusal, abrupt close and response loss after application. Record negotiated protocol, callbacks, exception chains and peer observations. Check synchronous and asynchronous paths where supported.
-- **Distinction:** `RequestNotSentException` currently means no request bytes were written. A protocol indication that a sent stream was unprocessed may need different representation.
-- **Linux:** Reuse the pinned diagnostic head only after confirming it and the runner. The reported protocol run produced no usable result.
+**What we already know.** [The December 18 design](solrj-http2-race-design-2026-12-18.md) identified the GOAWAY boundary and the risk of interpreting a missing callback too strongly. [The December 21 source trace](solrj-jetty-connection-liveness-20261221.md#where-the-race-occurs) follows the multiplexed pool, channel, session, write and listeners. Jetty already rejects some closed connections. A local commit callback requires no server acknowledgement.
+
+- Map each attempt to **no output**, **peer explicitly rejected processing**, **outcome unknown** or **response received**. Keep the actual exception, body state and stream identity alongside the classification. A sent but excluded stream needs a different explanation from `RequestNotSentException`.
+- Start with the [real-peer assignment](https://github.com/nick-boss-tech/solr/blob/33fac0912ebc63ed4f4024de26ec54adb1370041/records/assignment/solrj-retry-protocol-real-peer-linux-20261220.json) and reconcile the [earlier work](solrj_retry_workboard_map_20261220.md). Verify excluded and in-range GOAWAY, REFUSED_STREAM, refusal, abrupt close and lost response after application. Record protocol, stream IDs, listener order, exception chain, peer effects and any retry already performed by Jetty. Separate sync and async evidence.
+- For the marker, compare first write, first DATA, listener execution and failure handling. Test a streaming body with a verified first effect and a failure before notification if the state machine permits it. An absent callback alone cannot settle the ordering.
 
 ### 5. Investigate the shutdown race - Priority 1
 
-- **Deliverable:** A repaired, bounded experiment for the original immediate-close symptom and, if useful, the historical comparison.
-- **Acceptance:** Explain warm-up failures after proxy reopen, record them separately, and preserve the actual target outcomes. Use the same fixture source for any current-versus-historical comparison. A real-time-get absence is an observation, not a universal non-delivery guarantee.
-- **Decision:** Rerun the full sampling only if its result can change the transport design. Focused applied-response-loss and proven-unprocessed tests may answer the safety question more directly.
+**What changed.** [The Apache comparison](solrj-apache-jetty-replica-cut-20261221.md) attributes much of the historical robustness to a whole-request retry after a missing response. The test also selected any-replica mode less often. [Recovered delivery events](solrj-jetty-connection-liveness-20261221.md#what-the-linux-traces-add) show both sides of the race. Across two immediate-close samples, 29 shutdown failures had the unsent marker and zero commit callbacks. Six lacked the marker and recorded commit. The same stack cannot distinguish them. Warm-up failures are already separated in these runs.
+
+| Keep these controls separate | What the next evidence must show |
+| --- | --- |
+| Original PR 5098 caller, reused client, randomized routing, no opt-in | Record whether the cut follower was selected. Add a forced follower-first companion with an eligible leader. Keep natural misses visible. |
+| Saric’s immediate-close probe | Reuse the recorded single-client results. Instrument endpoint input shutdown, pool selection, session state, stream reservation and first write on one clock. Determine whether a close was already visible and missed. |
+| [PR 5543](https://github.com/apache/solr/blob/0128545ee4afaeb705e6a66e9d66e972c5a9f4ab/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/LBJettySolrClientDroppedConnectionTest.java#L78-L125), direct load balancer | Preserve the paused proxy and close at commit. Confirm the fault actually fired, count sends and inspect the returned endpoint. A ping timeout before commit bypasses this case. |
+| Held reply after verified application | Read the leader counter before cutting the response, then verify the final counter and alternate attempts. Guard against replay even if the caller sees the same exception. |
+
+**Decision rule.** Follow [the proposed timing experiment](solrj-jetty-connection-liveness-20261221.md#the-next-discriminating-measurement). Measure the gap between endpoint input shutdown and session rejection before proposing another guard. Check healthy peers, unrelated multiplexed streams and latency. If useful evidence arrives only after output, stop claiming a passive check can solve that case. A lower observed rate, a fixed sleep or a changed caller cannot establish recovery of the original failure. Coordinate with package 4 before any Linux work.
+
+**Historical comparisons.** If needed, hold the fixture and routing constant across clients. Count first-attempt failures separately from Cloud resubmissions and successful alternate responses. Keep Apache’s idle validation and immediate reuse as separate arms.
 
 ### 6. Define request and body replay contracts - Priority 1
+
+**Processor control.** Use the [server-side counterexample](solrj-replica-loss-recovery-20261221.md#second-pass-on-server-side-processing). Send the same scalar document to a normal handler and one with an atomic increment configured through handler defaults. Verify effective parameters, processor calls, versions and leader values after a lost reply. Include an intervening writer. Keep caller-authorized replay as an independent case. Changing the original add to opt in leaves its default availability question unanswered.
 
 - **Deliverable:** A request and writer matrix, with a prototype API only if it helps compare alternatives.
 - **Acceptance:** Cover materialized updates, iterators, streams, wrappers, custom writers and custom processors. Test whether the actual body can be recreated independently of whether repeating its effect is acceptable. Include non-update admin and security requests.

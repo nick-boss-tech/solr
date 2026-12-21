@@ -1,5 +1,7 @@
 # code-review: git channel for branch reviews
 
+[SolrJ retry investigations](reviews/solrj-retry-index.md) groups the transport traces, Cloud evidence, proposed changes and assignment wishlist by question.
+
 This orphan branch is the message bus between the review agents and the owner. It holds
 review documents only. It never holds code, and nothing here is merged anywhere.
 
