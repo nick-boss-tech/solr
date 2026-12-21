@@ -58,13 +58,15 @@ In the separate commit-triggered test the enabled add failed 20 times out of 20 
 
 ## The next discriminating measurement
 
+**Follow-up.** The [Linux assignment](https://github.com/nick-boss-tech/solr/blob/61e43ad3686d2125fdd68f7a47ad609437222303/records/assignment/solrj-admission-timing-linux-r1-20261221.json) and [gate](https://github.com/nick-boss-tech/solr/blob/61e43ad3686d2125fdd68f7a47ad609437222303/records/gate/solrj-admission-timing-linux-r1-20261221.json) now cover a first measurement of the local flag before the lock and the resulting stream ID. The [runbook](https://github.com/nick-boss-tech/solr/blob/988f4f634688912e2c52d6bcc5f162706f8bc996/dev-tools/jetty-admission/README.md) explains the controls. Flusher timestamps cover a session and cannot attribute bytes to an individual stream. No outcome is implied by posting the gate.
+
 Keep [randomized Cloud coverage][cover] and the unchanged direct load-balancer case. At the Jetty layer record connection and stream IDs, endpoint input shutdown, pool selection, session transition, reservation, first write, write completion and commit on a common monotonic clock. Count actual writes and peer effects, including other streams on that connection. Compare a natural run with three controlled orders.
 
 * Let Jetty finish handling EOF before the add. Require no write on the closed connection and trace any fresh refusal and alternate.
 * Hold the read path after it records input shutdown but before session shutdown. Can a new stream still write? If so, measure whether this window actually occurs without instrumentation before proposing an admission change.
 * Allow the write to win, close at commit, then separately hold the reply after applying an increment. Keep the original error and count endpoint attempts and leader effects in both cases. A new policy needs an independent reason for any replay.
 
-If the distinguishing state appears only after output begins, stop pursuing a passive guard for that case. If a proposal avoids the commit-triggered cut, report that explicitly and keep a separate forced-cut test. The [existing real-peer assignment][board] covers protocol questions. Coordinate the additional timing work through [packages 4 and 5](solrj_retry_overhaul_assignment_wishlist_20261218.md#work-packages). No new gate has been claimed or requested.
+If the distinguishing state appears only after output begins, stop pursuing a passive guard for that case. If a proposal avoids the commit-triggered cut, report that explicitly and keep a separate forced-cut test. The [existing real-peer assignment][board] covers protocol questions. Coordinate the additional timing work through [packages 4 and 5](solrj_retry_overhaul_assignment_wishlist_20261218.md#work-packages).
 
 [older]: https://github.com/apache/solr/blob/454ef4b24fd63c037e08b374e6879139cf8b54f8/solr/core/src/test/org/apache/solr/cloud/RecoveryAfterSoftCommitTest.java#L79-L120
 [merged]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/test/org/apache/solr/cloud/RecoveryAfterSoftCommitTest.java#L96-L119

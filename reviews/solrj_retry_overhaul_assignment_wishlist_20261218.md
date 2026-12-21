@@ -119,6 +119,8 @@ diagnostic branch is eligible for promotion.
 
 ### 5. Investigate the shutdown race - Priority 1
 
+**Round 1 is posted.** The [Linux assignment](https://github.com/nick-boss-tech/solr/blob/61e43ad3686d2125fdd68f7a47ad609437222303/records/assignment/solrj-admission-timing-linux-r1-20261221.json) and [gate](https://github.com/nick-boss-tech/solr/blob/61e43ad3686d2125fdd68f7a47ad609437222303/records/gate/solrj-admission-timing-linux-r1-20261221.json) cover the pre-lock flag and the resulting stream ID. Use the [experiment protocol](https://github.com/nick-boss-tech/solr/blob/988f4f634688912e2c52d6bcc5f162706f8bc996/dev-tools/jetty-admission/README.md) to separate forced positives, natural admissions and admissions that reached commit. Check `board.py show solrj-admission-timing-linux-r1-20261221` before scheduling anything else. The serial test leaves the Cloud and direct load-balancer controls below as separate evidence.
+
 **What changed.** [The Apache comparison](solrj-apache-jetty-replica-cut-20261221.md) attributes much of the historical robustness to a whole-request retry after a missing response. The test also selected any-replica mode less often. [Recovered delivery events](solrj-jetty-connection-liveness-20261221.md#what-the-linux-traces-add) show both sides of the race. Across two immediate-close samples, 29 shutdown failures had the unsent marker and zero commit callbacks. Six lacked the marker and recorded commit. The same stack cannot distinguish them. Warm-up failures are already separated in these runs.
 
 | Keep these controls separate | What the next evidence must show |

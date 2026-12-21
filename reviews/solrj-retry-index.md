@@ -21,6 +21,7 @@ The wishlist records questions and acceptance criteria. The workboard map record
 
 ## Connection failures and transport history
 
+- **Admission timing experiment** · [Linux assignment](https://github.com/nick-boss-tech/solr/blob/61e43ad3686d2125fdd68f7a47ad609437222303/records/assignment/solrj-admission-timing-linux-r1-20261221.json) · [Exact commands](https://github.com/nick-boss-tech/solr/blob/61e43ad3686d2125fdd68f7a47ad609437222303/records/gate/solrj-admission-timing-linux-r1-20261221.json) · [How to interpret the four observer modes and forced controls](https://github.com/nick-boss-tech/solr/blob/988f4f634688912e2c52d6bcc5f162706f8bc996/dev-tools/jetty-admission/README.md). Check `board.py show solrj-admission-timing-linux-r1-20261221` for the receipt before drawing conclusions.
 - [First closed-channel investigation](solrj-closed-channel-retry-investigation-2026-12-17.md) · [Initial Linux handoff](solrj-closed-channel-linux-handoff-2026-12-17.md) · [Probe assessment](solrj-retry-probe-assessment-2026-12-17.md)
 - [Jetty shutdown design](solrj-http2-race-design-2026-12-18.md) · [Early log assessment](solrj-gate-evidence-assessment-2026-12-18.md) · [Next decision at the time](solrj-next-decision-2026-12-18.md)
 - [Legacy Apache retry](solrj-apache-jetty-replica-cut-20261221.md) · [Jetty source and callback trace](solrj-jetty-connection-liveness-20261221.md) · [Replica-loss and update semantics](solrj-replica-loss-recovery-20261221.md)
