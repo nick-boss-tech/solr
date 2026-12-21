@@ -1,0 +1,40 @@
+{
+  "author_host": "windows-codex",
+  "base": "9f8635aa711fb8757bcf11a9311dd5cce3fe8052",
+  "commands": [
+    "python3 dev-tools/jetty-admission/run.py init 988f4f634688912e2c52d6bcc5f162706f8bc996",
+    "python3 dev-tools/jetty-admission/run.py 01-forced",
+    "python3 dev-tools/jetty-admission/run.py 02-baseline",
+    "python3 dev-tools/jetty-admission/run.py 03-sham",
+    "python3 dev-tools/jetty-admission/run.py 04-sample",
+    "python3 dev-tools/jetty-admission/run.py 05-detail",
+    "python3 dev-tools/jetty-admission/run.py 06-detail",
+    "python3 dev-tools/jetty-admission/run.py 07-sample",
+    "python3 dev-tools/jetty-admission/run.py 08-sham",
+    "python3 dev-tools/jetty-admission/run.py 09-baseline",
+    "python3 dev-tools/jetty-admission/run.py seal"
+  ],
+  "created_utc": "2026-12-21T06:28:45Z",
+  "environment": "Authorized Linux gate worker, JDK 21, Python 3.9+, Gradle 9.7.0, local scratch. On resident infrastructure use verified iebdev22 only, never dbmaint11, sybasesa or a shared checkout.",
+  "id": "solrj-admission-timing-linux-r1-20261221",
+  "job": "solrj-admission-timing-linux-r1-20261221",
+  "origin": "solrj-admission-timing-dev-r1-20261221",
+  "phase": "Round 1. Diagnostic only. Jetty 12.1.14 input shutdown before stream reservation.",
+  "requirements": [
+    "Read the assignment, https://github.com/nick-boss-tech/solr/blob/988f4f634688912e2c52d6bcc5f162706f8bc996/dev-tools/jetty-admission/README.md and live board instructions. Execute only in a new clean local checkout of nick-boss-tech/solr solrj-jetty-admission-timing at 988f4f634688912e2c52d6bcc5f162706f8bc996, parent 9f8635aa711fb8757bcf11a9311dd5cce3fe8052. Confirm both remotely. No production edits, Gradle on Windows, shared settings changes or changes to existing source branches. This is separate from the protocol, archive recovery and delivery jobs.",
+    "Use board.py show and check host processes, mounts and host locks, including solrj-disconnect-delivery-dev-r1-20261218, solrj-transport-event-recovery-linux-20261218 and solrj-retry-protocol-real-peer-linux-20261220. No takeover or duplicate execution. Claim records/claim/solrj-admission-timing-linux-r1-20261221.json before work. One gate per host. Renew at every leg and every five minutes, never more than 30 minutes ahead. Keep the host lock through seal.",
+    "Set JAVA_HOME to JDK 21, put that JDK first in PATH and export ADMISSION_EVIDENCE as an absent absolute no-whitespace local path outside the checkout ending /solrj-admission-timing-linux-r1-20261221. Its -runtime sibling must also be absent. Use ./gradlew or, only where wrapper access is unavailable, set ADMISSION_GRADLE before init to the isolated installed Gradle 9.7.0 executable and disclose that diagnostic substitution. Do not put the agent in any shared settings. No concurrent Solr runs. Record CPU allocation and background load.",
+    "Run the 11 literal commands in order from the checkout root. Capture host, UTC times, stdout, stderr and true exit codes outside the sealed directory. Init checks whitespace, versions and compiles the test-only agent. The runner records expanded Gradle commands, plan and XML for one named method only. The instrumented test forks use JDK 21 internal ASM and a startup agent. No production build, formatting promotion, alternate tests or policy mutation. Stop on source, environment, hook, compile or setup failure. Preserve partial output. If just a schedule assertion fails, preserve it, run independent modes if viable and seal. Never overwrite a leg, change a head or repair and rerun in place.",
+    "Forced leg has five trials each of uncut, EOF fully handled first, input flag set with the reader paused before session shutdown, and pause with close at commit. The positive must show pre-lock input shutdown and the next stream reserved on the warm session. If the barrier times out or admission is blocked, report that result and the cause. Do not count any forced event as natural. Separately report reservation and commit.",
+    "Natural legs use AC04756118EE9E42 baseline/sham/sample/detail and A1242805599BA03C in reverse. Per leg require 20 uncut successes, 200 immediate and 50 one-millisecond delayed trials with distinct IDs in fresh XML, warm failures counted separately. No success criteria based on the frequency of a natural race. Preserve raw ADMISSION records, stacks, timing, direct reads, revisions and failure controls, with no hidden retry. Mark failed, skipped or stale/incomplete evidence explicitly.",
+    "For each seed and arm tabulate denominators, refused, reused, marked, admitted, committed, unmarked shutdown and direct effects. Identify each natural sample with one begin, identical connection, input=true and stream=warm+2. Separate committed hits, cancellations and misses. Report baseline-to-sham, sham-to-sample and sample-to-detail changes. Report inconclusive if signal appears only under forced ordering or heavier hooks. Session flusher times are not per-stream writes. No zero-overhead or safe-replay inference. This HTTP client fixture does not exercise LB or Cloud policy.",
+    "Preserve the sealed directory including seal/comparison.json, observer-deltas.json when complete, per-leg logs, XML, JSON, failures and SHA256SUMS. Archive on a new evidence-only fork branch evidence-solrj-admission-timing-linux-r1-20261221 at solrj-admission-timing-linux-r1-20261221/. Exclude local -runtime binaries. Attach outer leg exit records separately. Verify archive commit, file paths and checksums. If init fails retain partial evidence and identify all unrun commands. No public writes.",
+    "Post records/receipt/solrj-admission-timing-linux-r1-20261221-receipt.json covering the exact head and every gate command with actual exits and immutable evidence, then report limitations before release. Do not mark unrun legs as passed. A repair needs another head and gate."
+  ],
+  "source": {
+    "branch": "solrj-jetty-admission-timing",
+    "head": "988f4f634688912e2c52d6bcc5f162706f8bc996",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
