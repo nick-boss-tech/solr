@@ -6,7 +6,7 @@
 
 | Question | Read first | Decision or limit |
 | --- | --- | --- |
-| Can Jetty avoid the dead connection in PR 5098 or PR 5543? | [Connection checks, commit timing and Linux events](solrj-jetty-connection-liveness-20261221.md) | An already observed close can block a send. A close triggered by commit occurs too late. |
+| Can SolrJ intercept a send on a dying HTTP/2 connection? | [Round 1 results and where a check could work](solrj-jetty-admission-r1-20261221.md) · [Connection timing](solrj-jetty-connection-liveness-20261221.md) | Input shutdown at request headers could be actionable. Visibility at reservation alone would leave the earlier callback in doubt. Neither predicts a close triggered at commit. |
 | Why did the Apache version pass? | [Apache and Jetty comparison](solrj-apache-jetty-replica-cut-20261221.md) | The legacy Cloud client retried missing replies. The test also allowed any-replica routing less often. |
 | Are ordinary adds safe to resend? | [Lost replies and server processors](solrj-replica-loss-recovery-20261221.md#second-pass-on-server-side-processing) | A plain value can trigger an increment. Caller consent leaves the original default failure unresolved. |
 | What if one shard already applied its part? | [Two-shard example](solrj_retry_maintainer_brief_20261219.md) → [Field guide](solrj_retry_engineering_field_guide_20261219.md) | A safe retry for one route can duplicate another. |
@@ -21,7 +21,7 @@ The wishlist records questions and acceptance criteria. The workboard map record
 
 ## Connection failures and transport history
 
-- **Admission timing experiment** · [Linux assignment](https://github.com/nick-boss-tech/solr/blob/61e43ad3686d2125fdd68f7a47ad609437222303/records/assignment/solrj-admission-timing-linux-r1-20261221.json) · [Exact commands](https://github.com/nick-boss-tech/solr/blob/61e43ad3686d2125fdd68f7a47ad609437222303/records/gate/solrj-admission-timing-linux-r1-20261221.json) · [How to interpret the four observer modes and forced controls](https://github.com/nick-boss-tech/solr/blob/988f4f634688912e2c52d6bcc5f162706f8bc996/dev-tools/jetty-admission/README.md). Check `board.py show solrj-admission-timing-linux-r1-20261221` for the receipt before drawing conclusions.
+- **Admission timing experiment** · [Round 1 review and next measurement](solrj-jetty-admission-r1-20261221.md) · [Linux receipt](https://github.com/nick-boss-tech/solr/blob/b91d36202ea6f9fae36c4465d0b668b93f76886b/records/receipt/solrj-admission-timing-linux-r1-20261221-receipt.json) · [Protocol](https://github.com/nick-boss-tech/solr/blob/988f4f634688912e2c52d6bcc5f162706f8bc996/dev-tools/jetty-admission/README.md). The agent failed at startup. Only one uninstrumented baseline ran.
 - [First closed-channel investigation](solrj-closed-channel-retry-investigation-2026-12-17.md) · [Initial Linux handoff](solrj-closed-channel-linux-handoff-2026-12-17.md) · [Probe assessment](solrj-retry-probe-assessment-2026-12-17.md)
 - [Jetty shutdown design](solrj-http2-race-design-2026-12-18.md) · [Early log assessment](solrj-gate-evidence-assessment-2026-12-18.md) · [Next decision at the time](solrj-next-decision-2026-12-18.md)
 - [Legacy Apache retry](solrj-apache-jetty-replica-cut-20261221.md) · [Jetty source and callback trace](solrj-jetty-connection-liveness-20261221.md) · [Replica-loss and update semantics](solrj-replica-loss-recovery-20261221.md)
