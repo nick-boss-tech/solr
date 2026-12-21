@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "54714b9e3914bf52c880d418086fab3059fa14e3",
+  "commands": [
+    "\"$SOLR_GRADLE\" :solr:solrj:test --rerun --console=plain --no-build-cache --no-configuration-cache --tests org.apache.solr.client.solrj.request.WriterShapeDiagnosticTest -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1",
+    "\"$SOLR_GRADLE\" :solr:solrj:test --rerun --console=plain --no-build-cache --no-configuration-cache --tests org.apache.solr.client.solrj.request.WriterShapeDiagnosticTest -Ptests.seed=A1242805599BA03C -Ptests.jvms=1",
+    "\"$SOLR_GRADLE\" :solr:solrj:spotlessJavaCheck --rerun --console=plain --no-build-cache --no-configuration-cache"
+  ],
+  "created_utc": "2026-12-21T18:26:01Z",
+  "environment": "Authorized Linux gate host; isolated clean checkout, JDK 21, Gradle 9.7.0; normal test security manager; exclusive host execution lock. Run from checkout root with JAVA_HOME and SOLR_GRADLE set. SOLR_GRADLE must be ./gradlew or an executable host Gradle 9.7.0 launcher (for example solr-gradle.sh); record and verify the selection.",
+  "id": "solrj-writer-shapes-linux-r1-20261221",
+  "job": "solrj-writer-shapes-linux-r1-20261221",
+  "origin": "solrj-retry-mixed-iterator-linux-20261220",
+  "phase": "Direct-writer diagnostic gate, round 1",
+  "requirements": [
+    "Claim only this job with a lease no longer than 30 minutes. Check live board, related jobs and host processes, then serialize with other workers under the host execution lock; heartbeat before each leg and every five minutes. The separate Cloud and retry-path investigations remain open or stalled and are not claimed or executed by this gate.",
+    "Verify the live fork ref and clean isolated checkout at e9203237a395f16250193fe3f0195956f5c44677; verify base 54714b9e3914bf52c880d418086fab3059fa14e3 is its parent. Record OS, host, JDK, Gradle, checkout, start/end and status before and after. Run listed commands literally from the root without source edits, repairs, exclusions or disabling security. If required preflight fails, stop and report unrun legs. Otherwise run independently runnable legs even after a failure. Source repair requires a new exact-head gate.",
+    "Preserve each command's full outer log and actual exit separately; save fresh JUnit XML before the next test run overwrites it. Each seed must execute both named methods testXmlShapes and testJavaBinShapes, with two tests, no skips, failures or errors and eight distinct WRITER_SHAPE rows covering both writers and MAP, ITERATOR, MIXED, CLEARED_MAP_ITERATOR. Preserve full test stdout as well as XML. Report compilation and setup failures, assertion failures, timeouts, missing or stale XML and missing rows separately. Include partial evidence on failure.",
+    "For both seeds report observed first/second document IDs and iteratorRemaining for all eight rows; include byte counts, delete and parameter assertion outcomes. The fixture uses independent fresh requests for each writer and shape. It verifies JavaBin decoded documents, delete and parameter; XML body document IDs and delete plus request parameter retention. Compare seed outcomes; retain unexpected values and assertion failures. Source-based expected outcomes are hypotheses until execution.",
+    "Scope: direct serialization and immediate reserialization in one process only. This does not establish supported mixed-request contract, real-world frequency, Cloud dispatch, alternate endpoint delivery, server effects, safety of automatic replay, or an upstream defect. Do not promote a retry rule or make upstream writes.",
+    "Publish logs, fresh XML and a SHA256 manifest to task-owned fork branch evidence-solrj-writer-shapes-linux-r1-20261221 under solrj-writer-shapes-linux-r1-20261221/. Verify the immutable archive commit, remote files and manifest on readback. Post records/receipt/solrj-writer-shapes-linux-r1-20261221-receipt.json with the exact head and one leg per listed command including literal command, exit or explicit unrun reason and immutable evidence link. Then post report and release. No force push, upstream action or source fix."
+  ],
+  "source": {
+    "branch": "solrj-writer-shapes-diagnostic",
+    "head": "e9203237a395f16250193fe3f0195956f5c44677",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
