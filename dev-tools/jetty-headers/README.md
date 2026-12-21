@@ -1,0 +1,27 @@
+# Can SolrJ see HTTP/2 input shutdown at request headers?
+
+Fork-only diagnostic for [the round 1 evidence review](https://github.com/nick-boss-tech/solr/blob/5460619a8156d730b67e89e3799aca5ae93ce689/reviews/solrj-jetty-admission-r1-20261221.md). The first gate failed in agent startup. This revision uses a [SolrJ listener](../../solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/JettyHeadersTimingTest.java) and the existing Jetty 12.1.14 client. It requires no agent, internal ASM, extra JVM exports or security policy changes. It measures an earlier event than stream reservation. No production class changes.
+
+## What the worker runs
+
+Use the [Linux assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-headers-timing-linux-r2-20261221.json) and the [nine gate commands](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-headers-timing-linux-r2-20261221.json) in order. Use an isolated clean checkout at the gate head, JDK 21 as JAVA_HOME and first in PATH, Python 3.9+ and Gradle 9.7.0. Set HEADERS_EVIDENCE to a new absolute local directory outside the checkout with no whitespace, ending in `/solrj-headers-timing-linux-r2-20261221`. Default launcher is `./gradlew`. Where the wrapper is unavailable, set HEADERS_GRADLE before init to the absolute path of the installed 9.7.0 executable or the host’s isolated launcher for that version. Record the substitution. Keep the test security manager enabled.
+
+[run.py](run.py) checks the head, its parent, whitespace, tool versions and clean checkout. It captures the expanded command and exit, log, fresh XML and per-ID observations for each test leg. Each invocation runs one step. Keep an outer log with true exits and host information outside the sealed tree. Run seal after the test legs even if the run stopped early. Incomplete results should yield a nonzero seal exit. Preserve partial evidence and report any missing legs. Avoid overwriting or resuming an old evidence directory.
+
+| Leg | Seed | Targets |
+| --- | --- | --- |
+| 01 control | AC04756118EE9E42 | 5 uncut, 5 closed from the commit callback |
+| 02 baseline → 03 sham → 04 sample | AC04756118EE9E42 | Each has 20 uncut, 200 immediate, 50 delayed |
+| 05 sample → 06 sham → 07 baseline | A1242805599BA03C | Same counts in each leg |
+
+A fresh add warms a plain HTTP/2 connection through a proxy. The target has a different document ID. Only the warm-up can repeat, at most twice after a refusal with no commit. Each target gets a single SolrJ call. An independent client reads that ID directly from the node. Keep the leg and seed with each ID as names recur across JVMs.
+
+## How to read the results
+
+In a natural cut, close the proxy just before the target call. Delayed trials wait one millisecond after close. All arms use the same begin, commit and completion observations. Baseline installs no headers listener. Sham records a constant in the headers callback. Sample reads the warmed endpoint’s input flag once there, only for the selected warm connection. The [callback precedes Jetty’s content sender](https://github.com/jetty/jetty.project/blob/15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0/jetty-core/jetty-client/src/main/java/org/eclipse/jetty/client/transport/HttpSender.java#L78-L128). There is no added reader hook, clock, log, sleep or abort in the measured callback. Connection identity uses object equality by reference. The [internal implementation cast](https://github.com/nick-boss-tech/solr/blob/988f4f634688912e2c52d6bcc5f162706f8bc996/solr/solrj-jetty/src/test/org/apache/solr/client/solrj/jetty/JettyAdmissionTimingTest.java#L187-L192) is confined to this test setup.
+
+* **Control** requires a healthy reuse and successful read in uncut trials. For commitCut the proxy is paused, the sampled input is open, the commit hook closes the proxy and releases the pumps, and the target fails without a visible document. After completion the same endpoint must report shutdown. This checks both states and a cut too late for a passive guard. Keep these trials out of the natural counts.
+* **Primary result** is the list `shut_then_commit_ids` for immediate targets in each sample leg. Require one begin, one headers callback and the same warm connection at both, `input=shut` and one later commit. Report the hits out of all 200 attempts, the matched samples and the sampled commits. Inspect the XML for every hit. Split out unmarked closed channels at session shutdown with zero response starts. Also report shut observations without commit. An absent callback, a different connection or the sham constant supplies no flag reading.
+* **Observer effects** are the differences in immediate outcomes between adjacent arms at each seed. Use the per-leg counts and `seal/observer-deltas.json`. Check the baseline, warm failures and load. A sample arm without committed failures may have missed the original condition. A changed mix can limit interpretation. No frequency threshold determines whether the diagnostic ran correctly.
+
+A natural hit motivates a separate intervention test with no output on the stopped attempt, a usable body, one alternate effect and unaffected concurrent streams. This test neither intervenes nor identifies a stream ID. A clear flag at headers leaves open a later transition before reservation. A missing reply, local commit or empty direct read alone cannot establish safe replay. No load balancer, Cloud failover or production frequency is measured here.
