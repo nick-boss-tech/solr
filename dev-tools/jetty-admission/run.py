@@ -35,7 +35,7 @@ GRADLE = os.environ.get("ADMISSION_GRADLE", "./gradlew")
 TEST = "org.apache.solr.client.solrj.jetty.JettyAdmissionTimingTest"
 RUNTIME = OUT.with_name(OUT.name + "-runtime")
 AGENT = RUNTIME / "admission.jar"
-EXPORT = "--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED"
+ASM_JAR = Path(os.environ["ADMISSION_ASM_JAR"]).resolve()
 SEEDS = ("AC04756118EE9E42", "A1242805599BA03C")
 ARMS = ("baseline", "sham", "sample", "detail")
 ORDER = ("forced",) + ARMS + tuple(reversed(ARMS))
@@ -76,12 +76,17 @@ def init(dest):
     RUNTIME.mkdir()
     classes = RUNTIME / "classes"
     classes.mkdir()
-    execute(dest, "compile", [JAVA / "javac", EXPORT, "-d", classes, HERE / "AdmissionAgent.java"])
+    require(ASM_JAR.name == "asm-9.11.1.jar" and ASM_JAR.is_file(), "need isolated org.ow2.asm 9.11.1 jar")
+    execute(dest, "compile", [JAVA / "javac", "-cp", ASM_JAR, "-d", classes, HERE / "AdmissionAgent.java"])
     with zipfile.ZipFile(AGENT, "x") as jar:
         jar.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\r\nPremain-Class: AdmissionAgent\r\n\r\n")
         for path in sorted(classes.glob("*.class")):
             jar.write(path, path.name)
-    return {"agent": sha(AGENT), "platform": platform.platform(), "launcher": GRADLE}
+        with zipfile.ZipFile(ASM_JAR) as asm:
+            for name in sorted(asm.namelist()):
+                if name.startswith("org/objectweb/asm/") and name.endswith(".class"):
+                    jar.writestr(name, asm.read(name))
+    return {"agent": sha(AGENT), "asm": sha(ASM_JAR), "asm_version": "9.11.1", "platform": platform.platform(), "launcher": GRADLE}
 
 
 def xmls():
@@ -138,7 +143,7 @@ def parse(dest, path, mode):
 def run(dest, mode, seed, setup):
     require(sha(AGENT) == setup["agent"] and setup["launcher"] == GRADLE, "runner drift")
     args = ["-XX:TieredStopAtLevel=1", "-XX:+UseParallelGC", "-XX:ActiveProcessorCount=1",
-            "-XX:ReservedCodeCacheSize=120m", "-Dadmission.mode=" + mode, EXPORT]
+            "-XX:ReservedCodeCacheSize=120m", "-Dadmission.mode=" + mode]
     if mode != "baseline":
         args.append("-javaagent:" + str(AGENT) + "=" + mode)
     cmd = [GRADLE, ":solr:solrj-jetty:test", "--rerun", "--console=plain", "--tests",
