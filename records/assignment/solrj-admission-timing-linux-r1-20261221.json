@@ -1,0 +1,24 @@
+{
+  "author_host": "windows-codex",
+  "base": "9f8635aa711fb8757bcf11a9311dd5cce3fe8052",
+  "created_utc": "2026-12-21T06:28:42Z",
+  "id": "solrj-admission-timing-linux-r1-20261221",
+  "implementation_assignment": "solrj-admission-timing-dev-r1-20261221",
+  "notes": "Linux execution only. Gate ID solrj-admission-timing-linux-r1-20261221. Wait for records/gate/solrj-admission-timing-linux-r1-20261221.json and use its commands. Claim records/claim/solrj-admission-timing-linux-r1-20261221.json. Receipt records/receipt/solrj-admission-timing-linux-r1-20261221-receipt.json. Fork nick-boss-tech/solr branch solrj-jetty-admission-timing head 988f4f634688912e2c52d6bcc5f162706f8bc996. First round, no superseded gate. Runbook https://github.com/nick-boss-tech/solr/blob/988f4f634688912e2c52d6bcc5f162706f8bc996/dev-tools/jetty-admission/README.md. Design https://github.com/nick-boss-tech/solr/blob/a67ebd6fd823dbffaeed360eda81d479ab4a9393/reviews/solrj-jetty-connection-liveness-20261221.md.\n\nSet JAVA_HOME and ADMISSION_EVIDENCE as the gate specifies. Use one isolated host, clean exact checkout, exclusive host lock and lease renewals. This is a new before-reservation measurement on a warmed HTTP/2 session. Prior callbacks cannot establish this timing. Check outstanding related workers and executors before claiming. Do not take over older jobs. No new production fix or upstream activity.\n\nDistinguish forced reachability, natural sample hits and observer effects. Record pre-lock input state with the matching reservation ID. Check if the stream committed and which failures follow. Measure sham versus baseline and minimal versus detailed instrumentation across the two reversed seed blocks. Zero sightings is a valid inconclusive diagnostic outcome. Publish full raw evidence to the gate's evidence branch and use the exact head and command strings in the receipt.",
+  "origin": "solrj-admission-timing-dev-r1-20261221",
+  "phase": "Round 1. Diagnostic only. Jetty 12.1.14 input shutdown before stream reservation.",
+  "source": {
+    "branch": "solrj-jetty-admission-timing",
+    "head": "988f4f634688912e2c52d6bcc5f162706f8bc996",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Measure Jetty input shutdown before HTTP/2 stream reservation with observer controls",
+  "tags": [
+    "solrj",
+    "linux-gate",
+    "host-linux",
+    "priority-p1",
+    "diagnostic"
+  ],
+  "type": "assignment"
+}
