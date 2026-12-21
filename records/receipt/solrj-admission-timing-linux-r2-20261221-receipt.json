@@ -1,0 +1,113 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-21T17:10:00Z",
+  "evidence_archive": "evidence-solrj-admission-timing-linux-r2-20261221 ebde0c883e680e4ef4d57254efe0b212765a0bfd",
+  "exclusions": "Antora none in gate. Runtime sibling excluded.",
+  "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+  "id": "solrj-admission-timing-linux-r2-20261221-receipt",
+  "job": "solrj-admission-timing-linux-r2-20261221",
+  "legs": [
+    {
+      "command": "python3 dev-tools/jetty-admission/run.py init 07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "evidence": "ebde0c883e680e4ef4d57254efe0b212765a0bfd:solrj-admission-timing-linux-r2-20261221/init",
+      "exit": 0,
+      "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "label": "init",
+      "leg": 1,
+      "tests": "external ASM 9.11.1 sha ae4e6e10 agent 2994c052 compile ok"
+    },
+    {
+      "command": "python3 dev-tools/jetty-admission/run.py 01-forced",
+      "evidence": "ebde0c883e680e4ef4d57254efe0b212765a0bfd:solrj-admission-timing-linux-r2-20261221/01-forced",
+      "exit": 0,
+      "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "label": "01-forced",
+      "leg": 2,
+      "tests": "gap 5/5 input_before_admission with commit; eofFirst 0 admitted; commitCut input clear"
+    },
+    {
+      "command": "python3 dev-tools/jetty-admission/run.py 02-baseline",
+      "evidence": "ebde0c883e680e4ef4d57254efe0b212765a0bfd:solrj-admission-timing-linux-r2-20261221/02-baseline",
+      "exit": 0,
+      "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "label": "02-baseline",
+      "leg": 3,
+      "tests": "AC immediate committed8 reused15 refused171 marked192 unmarked5"
+    },
+    {
+      "command": "python3 dev-tools/jetty-admission/run.py 03-sham",
+      "evidence": "ebde0c883e680e4ef4d57254efe0b212765a0bfd:solrj-admission-timing-linux-r2-20261221/03-sham",
+      "exit": 0,
+      "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "label": "03-sham",
+      "leg": 4,
+      "tests": "AC committed13 reused20 refused169 marked187 unmarked7"
+    },
+    {
+      "command": "python3 dev-tools/jetty-admission/run.py 04-sample",
+      "evidence": "ebde0c883e680e4ef4d57254efe0b212765a0bfd:solrj-admission-timing-linux-r2-20261221/04-sample",
+      "exit": 0,
+      "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "label": "04-sample",
+      "leg": 5,
+      "tests": "AC committed14 sampled20 input_before_admission []"
+    },
+    {
+      "command": "python3 dev-tools/jetty-admission/run.py 05-detail",
+      "evidence": "ebde0c883e680e4ef4d57254efe0b212765a0bfd:solrj-admission-timing-linux-r2-20261221/05-detail",
+      "exit": 0,
+      "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "label": "05-detail",
+      "leg": 6,
+      "tests": "AC committed11 sampled17 input []"
+    },
+    {
+      "command": "python3 dev-tools/jetty-admission/run.py 06-detail",
+      "evidence": "ebde0c883e680e4ef4d57254efe0b212765a0bfd:solrj-admission-timing-linux-r2-20261221/06-detail",
+      "exit": 0,
+      "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "label": "06-detail",
+      "leg": 7,
+      "tests": "A124 committed18 sampled28 input []"
+    },
+    {
+      "command": "python3 dev-tools/jetty-admission/run.py 07-sample",
+      "evidence": "ebde0c883e680e4ef4d57254efe0b212765a0bfd:solrj-admission-timing-linux-r2-20261221/07-sample",
+      "exit": 0,
+      "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "label": "07-sample",
+      "leg": 8,
+      "tests": "A124 committed22 sampled33 input [] delayed committed1"
+    },
+    {
+      "command": "python3 dev-tools/jetty-admission/run.py 08-sham",
+      "evidence": "ebde0c883e680e4ef4d57254efe0b212765a0bfd:solrj-admission-timing-linux-r2-20261221/08-sham",
+      "exit": 0,
+      "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "label": "08-sham",
+      "leg": 9,
+      "tests": "A124 committed17 reused26 refused166 marked183 unmarked8"
+    },
+    {
+      "command": "python3 dev-tools/jetty-admission/run.py 09-baseline",
+      "evidence": "ebde0c883e680e4ef4d57254efe0b212765a0bfd:solrj-admission-timing-linux-r2-20261221/09-baseline",
+      "exit": 0,
+      "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "label": "09-baseline",
+      "leg": 10,
+      "tests": "A124 committed11 reused17 refused175 marked189 unmarked9"
+    },
+    {
+      "command": "python3 dev-tools/jetty-admission/run.py seal",
+      "evidence": "ebde0c883e680e4ef4d57254efe0b212765a0bfd:solrj-admission-timing-linux-r2-20261221/seal",
+      "exit": 0,
+      "head": "07c55b591fc206af1a1d9d20c4163ddfd81647cc",
+      "label": "seal",
+      "leg": 11,
+      "tests": "complete true comparison observer-deltas SHA256SUMS verified"
+    }
+  ],
+  "notes": "Nick directed try task from headers assessment. Repaired agent external org.ow2.asm 9.11.1 bundled, security manager enabled no policy change. Deviations ADMISSION_GRADLE solr-gradle.sh isolated Gradle9.7 JDK21 IPv4 proxy instead gradlew, own outer capture full logs, ASM jar from local Gradle cache isolated path recorded init. Head before after 07c55b591fc206af1a1d9d20c4163ddfd81647cc checkout clean each leg dirty empty. Environment phone Linux JDK21.0.12.1 Gradle9.7. Evidence inventory 71 files: solrj-admission-timing-linux-r2-20261221-outer/assessment.md 156 6dbcc5a0022dad0c48822fb98187fd2798498985089e1edd241f4daeaa32d3c8; solrj-admission-timing-linux-r2-20261221-outer/leg01.log 453 33590207f860d529d4c83b385f54428086663dffc0050cb6243a902f8cf7bc48; solrj-admission-timing-linux-r2-20261221-outer/leg02.log 1202 d29f0e8ecf72e658913878cb4fb55f1820b1c249350b3d9cf343f7e0ba622d9b; solrj-admission-timing-linux-r2-20261221-outer/leg03.log 894 94f638bbfb123020a93cdcf6ace5e7bbd7c422eb6048989068c397286eb0810a; solrj-admission-timing-linux-r2-20261221-outer/leg04.log 880 77f8a35c737c54536d8560080d55a5bcfc2222ec7eed91741514d7e8276e3078; solrj-admission-timing-linux-r2-20261221-outer/leg05.log 865 79aaa22b9c8e42ad3de2135b8d74e01591889e3c1b69e6d469da027ea2577f95; solrj-admission-timing-linux-r2-20261221-outer/leg06.log 865 b4bb508e856a078c7d1ec050597d5fcd85b0826233263fde449706aeca49a055; solrj-admission-timing-linux-r2-20261221-outer/leg07.log 865 3e805a807d5d043733fce2aedbf8f2101abf129e3ede40fcfab7f058077b872e; solrj-admission-timing-linux-r2-20261221-outer/leg08.log 866 f925491d7c2102f0e83b5610d8aa37b3ca993f4ea255c5d74f876512af7b6ec7; solrj-admission-timing-linux-r2-20261221-outer/leg09.log 880 53126ecc36ae209cedbbdc21684d692ee901dfd2a21510595e11d0ae65b852ca; solrj-admission-timing-linux-r2-20261221-outer/leg10.log 895 f8166b1e819f03b3ebcbb3c88dc0071187cd7c3511093852d728aaaddcf3465e; solrj-admission-timing-linux-r2-20261221-outer/leg11.log 176 c08fe916d3a7e5b45fa597b4c8a0d679ce08fe76b79cbcff08abbd296ab37bf2; solrj-admission-timing-linux-r2-20261221-outer/summary.txt 247 f5a968c4e4ade26be83da32f4362b4df2a5492d5100ff35e87fe3f2f849b47b5; solrj-admission-timing-linux-r2-20261221/01-forced/gradle.json 590 d555cc48de0c57e6e9ad7e1f3de3ef6b142c02cb0cab91652f45e58f3f61beed; solrj-admission-timing-linux-r2-20261221/01-forced/gradle.log 3491 fbee1623ab7d53633ee271997bd93454b822cdd95814f4f2752f14731a40eb44; solrj-admission-timing-linux-r2-20261221/01-forced/raw-0.xml 140117 fe5ae607708229d144dc6092fae4f4eddff1ff32a9cc860662db0095fe8b28dc; solrj-admission-timing-linux-r2-20261221/01-forced/result.json 1604 6f2766cc304ecc24c22d00bc4ec7e5c38ba0344a89345b3c20b361899a6b0eb3; solrj-admission-timing-linux-r2-20261221/01-forced/trials.json 11753 4b0306991c59b1679742cc3aca20a7482111fde098b5e5c1920bf30268f1a704; solrj-admission-timing-linux-r2-20261221/02-baseline/gradle.json 483 7eb4aca0899797234974ecd61f2c3edce40323b5234ac3c9a28b3387edb7c278; solrj-admission-timing-linux-r2-20261221/02-baseline/gradle.log 2976 a4616a4cb77ffcbc42dbac8eea4efa313eb46bfc8838bbf8cff9a2fb624a2cd1; solrj-admission-timing-linux-r2-20261221/02-baseline/raw-0.xml 410274 17c95fbb51f3f8c66d3b1b56784968f3dec8e20c038e232a152b73d85c74b68b; solrj-admission-timing-linux-r2-20261221/02-baseline/result.json 1130 cbab482a44aa16c97cd9ceb04703873d67bcab24e79427785a627f81e8e43f9b; solrj-admission-timing-linux-r2-20261221/02-baseline/trials.json 101745 7e5b7c1e815ead4fbc7e31bbb48b445bbc5ae005a876b4c8337aeb016c6146f5; solrj-admission-timing-linux-r2-20261221/03-sham/gradle.json 586 a5b09509ad678e188696fa57f45e21b4bc0c0c0934021d39d4f627f07a8bce74; solrj-admission-timing-linux-r2-20261221/03-sham/gradle.log 2974 e64b6d4bd2377837721628d1fc7cab2ced8025476894a7cb2ba424fc5a0a8432; solrj-admission-timing-linux-r2-20261221/03-sham/raw-0.xml 444442 de9811db18415162e0bda8a9839fa1584be99b69a4ff0620712429d72d02161a; solrj-admission-timing-linux-r2-20261221/03-sham/result.json 1116 c36f0dd598e9ae0246e6103fa612210dce1b33668467e94758192f6cfa7b88c6; solrj-admission-timing-linux-r2-20261221/03-sham/trials.json 100355 d171e3eaf628f24db0caa9c5d0b466cf80e5a034ea7abb072f76a7ff786a179b; solrj-admission-timing-linux-r2-20261221/04-sample/gradle.json 590 efba3537f9e3b773e787f8e50e60a32740319457377e7fe840954d9996e25d5d; solrj-admission-timing-linux-r2-20261221/04-sample/gradle.log 2974 9f2548b6ea3bd18ba8f01746c371d68a735d0767c4f13e38c40f91f829d6e317; solrj-admission-timing-linux-r2-20261221/04-sample/raw-0.xml 453804 6b9e3a6ee03826e083e2c2f040ae554fc674343cdc314aa1b9c46d8ccd7ba84c; solrj-admission-timing-linux-r2-20261221/04-sample/result.json 1101 1eca499dfc1d2896ec36b39f69ff82d5ce7d75a385f5efa503186576219ca132; solrj-admission-timing-linux-r2-20261221/04-sample/trials.json 100893 d3c842d019a9259dc70d7bbd3452abfa52734a7e99420c737f4e758e08199937; solrj-admission-timing-linux-r2-20261221/05-detail/gradle.json 590 d3d146545e2964823318f765e8d309e2f5a7ba2f3dc15ea00d8f0b28e19c188d; solrj-admission-timing-linux-r2-20261221/05-detail/gradle.log 2974 af46e61063f2ccc058abbb6179084325a942e0a5819a88b7d09198c66ee36d15; solrj-admission-timing-linux-r2-20261221/05-detail/raw-0.xml 443208 205f6440b0a8286e36c1c975d588c619d9cfde6da07fc137dd2deaa7a92c1a31; solrj-admission-timing-linux-r2-20261221/05-detail/result.json 1101 f31ed810785d492285e332f1e4f9261552418cb2c1a3de8b89973f4d4776ff6f; solrj-admission-timing-linux-r2-20261221/05-detail/trials.json 149055 1b8b3e0bc70095e5482db2f4e6e2693a9db81c6cfcebc8944b28fffa780ed108; solrj-admission-timing-linux-r2-20261221/06-detail/gradle.json 590 72d67bef3cf4e58c139e90d52c29309b55b472bd54f878b668190f2b2b2cb2fe; solrj-admission-timing-linux-r2-20261221/06-detail/gradle.log 2974 fdf3b06e56006cc6fe2bfc9dec7e530221908fef2992a7ce927fca09153d7233; solrj-admission-timing-linux-r2-20261221/06-detail/raw-0.xml 534307 9496f5d8b09abf9b41b5908be14f0190e44e07e8efb691446e07e72bf4059cc7; solrj-admission-timing-linux-r2-20261221/06-detail/result.json 1101 bf4c84c4a764c0cb207580b737765a1de135be6ab7eca570b0e2ac0817601e00; solrj-admission-timing-linux-r2-20261221/06-detail/trials.json 149719 5b53a7dcf66e36ed557dcdee2e5f553dcf7a7450b9d952712baf6781b4cb5eb9; solrj-admission-timing-linux-r2-20261221/07-sample/gradle.json 590 789bd5eb129be83b0e9f1df2acde8555120ddf862432a0a88e933d43eb865ef7; solrj-admission-timing-linux-r2-20261221/07-sample/gradle.log 2974 48f9df9cd2a1d619953866c1a54dd7cbc840a981773834b3334d40461f8081df; solrj-admission-timing-linux-r2-20261221/07-sample/raw-0.xml 518960 310e9089f8d00ad86f7883413071d965242ce37b282162d10f828d14afcba8a5; solrj-admission-timing-linux-r2-20261221/07-sample/result.json 1102 df5323b9965b0ea2424307538122737f24fb6e16b80ee8f3da763e443ccc4bd5; solrj-admission-timing-linux-r2-20261221/07-sample/trials.json 100853 14d29eb830191a4929f1e977c23911bb6cb03493cbff9386c20e67662ab67429; solrj-admission-timing-linux-r2-20261221/08-sham/gradle.json 586 fb6cbe6222ae6fa0af31fb7905975a70abb619dadf7935627f819c7ad92e86ea; solrj-admission-timing-linux-r2-20261221/08-sham/gradle.log 2974 c45a122dc72ebc1e457e6691329ec813cb98a1a08a82078348a7141af22d6c83; solrj-admission-timing-linux-r2-20261221/08-sham/raw-0.xml 458656 a35bac44bf6ddf1f8baec2701aac631597e9c6a1908f0a9fb57b2cc53c485cb3; solrj-admission-timing-linux-r2-20261221/08-sham/result.json 1116 2e2aaab2c0fda17cde20a55fe001731415cb9768c083f33a6305ff9ad84981fc; solrj-admission-timing-linux-r2-20261221/08-sham/trials.json 100339 0e2ce78891c9139ae90264f8a89a9e395b6de8ed66837fa43a6af0ad326fd6cb; solrj-admission-timing-linux-r2-20261221/09-baseline/gradle.json 483 ab7c771e965a9e92b2e22323a53a401edffc46210b8396de7cfe3abf9dea5f63; solrj-admission-timing-linux-r2-20261221/09-baseline/gradle.log 2976 e54e7168cff7fc247bfe15db2a1742a0845e78d4a8f017a192b8355c698a93e8; solrj-admission-timing-linux-r2-20261221/09-baseline/raw-0.xml 434898 f43e1d751fa0775e9421954af3d510cab1ce2bdf9b0caad36bb1e8685177cf7f; solrj-admission-timing-linux-r2-20261221/09-baseline/result.json 1131 1157c84f7dc7792d7ef209f93bb3b0d42a56c407ffa2696cc0525e79d8a5f121; solrj-admission-timing-linux-r2-20261221/09-baseline/trials.json 101739 900ac919899d2cf778a97c839a937a3c49268e81c4059ebd7d3c349f1372a453; solrj-admission-timing-linux-r2-20261221/SHA256SUMS 4901 b9f7fc41a80a59b74162ede57a120623ab25aaeccba3ee5370d4057272ca20c3; solrj-admission-timing-linux-r2-20261221/init/compile.json 407 52e808d101adfe497556791c007dee2acdc2d300d56638836b5aecae8ce69f7e; solrj-admission-timing-linux-r2-20261221/init/compile.log 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855; solrj-admission-timing-linux-r2-20261221/init/gradle-version.json 66 901ea8aa1bfbdad3080ce080336c3b76eee3b437081acbd757b15ce97e22ee2d; solrj-admission-timing-linux-r2-20261221/init/gradle-version.log 630 3398740e1a75a642b6ddb9d2e47e4d92fa277067907e1fd4a9596995f81fca53; solrj-admission-timing-linux-r2-20261221/init/jdk.json 81 ff707bb94ea41656511026b8a706c2c1d6a97047f4c23c1142255f6a2fd4985a; solrj-admission-timing-linux-r2-20261221/init/jdk.log 205 5b4412738541184e84f6b2d7520d4f4a7c2a455f60650491464c61adcbbbdeb0; solrj-admission-timing-linux-r2-20261221/init/result.json 477 faa3ba5e7ef858be598a63b415195e9afee23dc0497474726bf687ad0849baa5; solrj-admission-timing-linux-r2-20261221/init/whitespace.json 56 ad851a015fa96ca8a3e0b5f5459256a817894e5baec7ffa742df8ccca4c9b679; solrj-admission-timing-linux-r2-20261221/init/whitespace.log 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855; solrj-admission-timing-linux-r2-20261221/seal/comparison.json 11561 274dd811b88c316cdba31fac86452726f6fba81ff953932c6a7d69d5a48f6608; solrj-admission-timing-linux-r2-20261221/seal/observer-deltas.json 951 8a4e4a53c5c14862dc638bdd449d81ebdb0f5e9f325c9279e212277c0dc3cd62; solrj-admission-timing-linux-r2-20261221/seal/result.json 192 05d5ed40f9721a3452e96c0fd2b9be78ae1ae9490c2918d7ee5699d6204d7e0c",
+  "type": "receipt",
+  "verdict": "gate-complete-no-natural-input-before-admission"
+}
