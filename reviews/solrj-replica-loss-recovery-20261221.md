@@ -2,7 +2,7 @@
 
 21 December 2026 · AI-assisted feasibility review · Apache main `9f8635aa711fb8757bcf11a9311dd5cce3fe8052`
 
-**Yes, for ordinary document replacements if Solr accepts last-write-wins replay for them.** Test one bounded failover to the next eligible endpoint in `LBSolrClient.request(Req)`. That is the smallest change I found that could help both the original Cloud caller and the standalone reproducer. Neither current fork candidate supplies it. The deciding question is whether this behavior should be the default for a narrowly defined add or require a caller declaration. An opt-in alone leaves both original callers failing.
+**Yes for applications that explicitly accept replay. I would keep ambiguous adds ineligible for automatic retry by default.** A plain document can become an increment on the server. This changes my [initial assessment][first]. The shared place to handle bounded failover is still `LBSolrClient.request(Req)`. Neither current fork candidate fixes the original failure.
 
 ## What needs to recover
 
@@ -25,24 +25,46 @@ The [transport][g6] and [delivery][g7] receipts name control `365fca4e8fc44ab5b3
 
 I checked the selected logs and XML against the archive manifests, matched test names to the requested legs and inspected the recorded events. The [provenance follow-up][provenance] could not certify contemporaneous checkout state or XML freshness. Treat these as diagnostic observations. No new builds or tests ran in this review.
 
-## The policy choice
+## Second pass on server-side processing
 
-The [SolrCloud consistency guide][guide] supports retrying full replacements under last-write-wins semantics. If A writes a document and loses the reply, B writes a newer value and A retries, A can overwrite B. Even with no B, a second version or a second processor side effect is possible. The guide gives a reason to consider automatic recovery, without promising exactly-once execution or authorizing arbitrary processor chains. [HTTP retry semantics][http] also distinguish repeatable effects from evidence of non-processing.
+**The guide assumes the server performs a replacement.** My [first pass][first] relied on that assumption for plain adds. The [consistency guide][guide] makes a good case for resending a genuine replacement if the caller accepts last-write-wins. SolrJ can inspect the supplied fields and parameters. A known writer may be able to regenerate the same body. It cannot establish the operation the server will perform from those facts.
 
-**Question for the Solr development list.** Should SolrJ automatically try one other eligible endpoint for a repeatable single-document replacement after ambiguous connection loss, accepting last-write-wins, or should the application explicitly authorize that replay?
+Consider a normal [SolrJ add][add] to [`/update`][fromapp] with a stable unique key and an ordinary numeric field. The logical document is `{"id":"A","count_i":1}`. The counter starts at 10. Assume a stored, single-valued, indexed integer field, an update log, a schema suitable for atomic updates and no other writer.
+
+| Server configuration | After the first application | After a second identical application |
+| --- | --- | --- |
+| Ordinary replacement with overwrite enabled | 1 | 1 |
+| Update handler defaults include `processor=atomic` and `atomic.count_i=inc` | 11 | 12 |
+
+These are predicted values from source. The second configuration uses a [documented handler default][docdefaults] and [built-in conversion][docatomic]. It requires no custom Java or visible atomic syntax. The [shipped default chain][stock] does not enable this conversion. I found no evidence of this configuration in either original reproducer. Its prevalence is unknown.
+
+1. The handler [applies configured parameters][handler] before processing the body. [Defaults, appends, invariants and paramsets][configured] contribute to the [effective parameters][parammerge], even for a non-search handler.
+2. The [update handler][serverchain] asks [SolrCore][selectchain] to [insert the processor before distribution][insert]. Ordinary [JavaBin input][javabin] passes the decoded document to this chain. A fresh client request runs [pre-processors again][processororder], even if it reaches a different forwarding node.
+3. The [atomic processor][atomic] reads the effective parameters, converts the scalar to an increment and looks up a version for this invocation. If the first request has completed and the second sees its new version, both can pass optimistic concurrency checks. [The increment adds to the stored value][mergeinc]. No race or stale replica is needed. Two paths to the same node suffice.
+4. [Solr's existing test][atest] supplies the processor parameters explicitly and checks that a scalar 20 takes a stored 20 to 40. It does not test hidden defaults, loss of the reply or SolrJ retry. The [old fork classifier][prev] would allow the plain scalar input. Fixing its version shortcut alone leaves this problem intact.
+
+Even an ID-only request can acquire a [server timestamp][timestamp] based on [request start time][time] when no fixed time is supplied. That can be acceptable in a given application. It illustrates why counting one document is insufficient evidence of identical effects.
+
+**Can SolrJ discover the chain?** [Cluster state][state] provides routing information. A [Config API lookup][inspect] can help diagnose a handler's parameter sets. It supplies a snapshot, and [the parameters can change without reloading the core][change]. A [processor factory][factory] can produce request-dependent code and offers no general replay-safety declaration. A response header cannot help if the entire reply is lost. A future server guarantee would have to be available before replay and apply to the original operation and all eligible destinations across configuration changes.
+
+**Revised decision.** For the failure in [PR 5543][fixture], require explicit authorization from an application that knows the handler semantics before resending an update whose outcome is unknown. An opt-in also requires reproducible content and acceptance of intervening writes and processor effects. Otherwise preserve the original error and make the uncertain outcome clear. This leaves the unchanged ambiguous add failing. The availability cost is real. [HTTP retry guidance][http] permits a stronger decision when semantics or non-processing are known.
+
+This recommendation concerns adding new failover behavior. [Cloud's outer loop][loose] and [another load-balancer overload][otherlb] can already replay some I/O failures. One local change cannot promise at-most-once execution across those paths.
+
+**Question for maintainers.** Should SolrJ expose caller permission for ambiguous replay, or keep recovery limited to known-unprocessed attempts until there is a server guarantee?
 
 | Existing approach | Would unchanged ordinary adds recover? | What to reuse |
 | --- | --- | --- |
-| [SOLR-18341][jira] and the old [content classifier][prev] | Plausibly yes. It accepts the two simple documents and the [LB decision][prevlb] permits [I/O failover][prevmay]. Source prediction only. | Prototype just the narrow replacement case. Discard the broad positive-version exemption. [Version 1 means existence][version], so even an increment can pass twice. |
+| [SOLR-18341][jira] and the old [content classifier][prev] | Plausibly yes. It accepts the two simple documents and the [LB decision][prevlb] permits [I/O failover][prevmay]. Source prediction only. | Keep its separation of request policy and transport evidence. A positive decision based on field values is unsafe. Discard the broad positive-version exemption. [Version 1 means existence][version], so even an increment can pass twice. |
 | [Explicit opt-in prototype][opt] | No. The [alternate path][optlb] needs a declaration that existing calls omit. | Use as a comparison for applications with known replay semantics. Its [earlier run][optgate] stopped on a fixture error. |
 | [Response preservation][pr1] and [integrated Cloud guard][pr2] | No. The former needs a response. The latter [still excludes updates at the LB][pr2lb]. | Keep the [post-response decision](solrj-postack-premise-second-pass-20261221.md) independent. Retain the [split increment regression](solrj_retry_engineering_field_guide_20261219.md). The [integrated gate][red] also failed the existing stale-state test and formatting. |
 
 ## Smallest useful experiment
 
-1. **Compare on fresh Linux heads.** Use current main plus the unchanged PR 5543 test as control. Compare a narrow automatic rule and explicit permission with the same fixture. Preserve both ordinary callers unchanged in the automatic case. Under opt-in, also run the declared case and record the unchanged failure. Require the alternate response **and** direct leader state. Instrument attempts, payload equivalence, versions and processor invocations. A single final document can conceal two writes.
-2. **Keep scope local.** Initially admit only one stable, materialized replacement for a known unique key with effective overwrite enabled, a repeatable built-in writer and standard update semantics. Exclude atomic or nested changes, mixed operations, version conditions, iterators and unverified writers. A request shape alone cannot prove the server's schema or processor behavior. If Solr cannot make those assumptions part of a supported default, require explicit permission. Evaluate the original input before [Cloud creates subrequests][newroute] so a fragment of a batch cannot qualify on its own.
-3. **Change only the intended transport decision.** Keep the update classification. Simply flipping the existing boolean also opens [HTTP status retries][codes] and timeouts. Keep the original deadline and attempt limit, allow at most one additional eligible endpoint for this failure and prevent an outer Cloud loop from restarting exhausted work. Preserve interruption and the cause. Use refusal, exhausted alternatives and an applied increment with a lost reply as mandatory controls. Exercise an intervening full write and an observable processor side effect before choosing the default.
-4. **Make the Cloud result decisive.** Reuse the forced and random fixtures above. Require recovery for the eligible replacement on the forced cut. Retain random routing and track whether the cut endpoint was actually selected. Keep the controlled two-shard increment at A=1 after B fails, with no second send to A. Test the general and direct paths separately. A protocol rejection such as a verified [excluded GOAWAY stream or REFUSED_STREAM][h2] is a useful independent signal, absent from the abrupt-close evidence.
+1. **Try to disprove the rule on Linux.** Compare two otherwise identical handlers with and without the hidden conversion above. Reuse the [held-response fixture][counter]. Let the first write take the counter to 11 before cutting the reply. Without permission, require an uncertain failure, one send and final 11. In an isolated control deliberately repeat the same input and require 12. Keep this separate from the ordinary replacement case.
+2. **Measure what an opt-in buys.** Keep the unchanged PR 5543 add as the ambiguous control. Add a separate authorized case with known replacement semantics and a repeatable writer. Require the alternate response and correct leader state. Count sends, versions and processor calls. Exercise an intervening writer. Record any overwritten value explicitly.
+3. **Preserve useful recovery.** Test a refused connection with an available alternate and a repeatable increment. Require recovery and a single effect. Do not infer non-processing from a generic closed channel. A verified [excluded GOAWAY stream or REFUSED_STREAM][h2] would be independent evidence. Neither was established for the abrupt cut.
+4. **Bound the scope.** Preserve the original deadline, attempt limit, interruption and failure cause. Simply changing the update classification can also enable [status retries][codes] and timeouts. Evaluate scope before [Cloud creates subrequests][newroute]. Do not restart completed shards. Check the general and direct paths, exhausted endpoints, consumed inputs and the outer retry loop. Keep forced and randomized replica coverage and record which endpoint was used.
 
 [PR 4829][overlap] separates failure classification from retry permission but retains the update restriction. Reconcile [Nick's public coordination note][hold] with its author before proposing overlapping work. The [real-peer][protocol] and [multi-replica][multi] investigations were open at board snapshot `33fac0912ebc63ed4f4024de26ec54adb1370041`. They cover different questions. Neither proves the replacement policy. No source changes, new job claims or upstream actions were made.
 
@@ -92,3 +114,27 @@ The [SolrCloud consistency guide][guide] supports retrying full replacements und
 [multi]: https://github.com/nick-boss-tech/solr/blob/33fac0912ebc63ed4f4024de26ec54adb1370041/records/assignment/solrj-retry-default-replica-linux-20261220.json
 [http]: https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2
 [h2]: https://www.rfc-editor.org/rfc/rfc9113.html#section-8.7
+[first]: https://github.com/nick-boss-tech/solr/blob/2fb1c332c12a258b00876dc94a43ae87a28a6027/reviews/solrj-replica-loss-recovery-20261221.md
+[handler]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/handler/RequestHandlerBase.java#L240-L249
+[configured]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/handler/RequestHandlerBase.java#L295-L304
+[parammerge]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/request/json/RequestUtil.java#L134-L187
+[serverchain]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/handler/ContentStreamHandlerBase.java#L81-L99
+[selectchain]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/core/SolrCore.java#L1674-L1680
+[insert]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/update/processor/UpdateRequestProcessorChain.java#L255-L264
+[javabin]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/handler/loader/JavabinLoader.java#L91-L123
+[atomic]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/update/processor/AtomicUpdateProcessorFactory.java#L107-L149
+[mergeinc]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/update/processor/AtomicUpdateDocumentMerger.java#L573-L610
+[atest]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/test/org/apache/solr/update/processor/AtomicUpdateProcessorFactoryTest.java#L115-L164
+[docdefaults]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solr-ref-guide/modules/configuration-guide/pages/update-request-processors.adoc#L276-L291
+[docatomic]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solr-ref-guide/modules/configuration-guide/pages/update-request-processors.adoc#L468-L493
+[stock]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/server/solr/configsets/_default/conf/solrconfig.xml#L890-L896
+[timestamp]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/update/processor/TimestampUpdateProcessorFactory.java#L43-L54
+[time]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/request/SolrRequestInfo.java#L177-L190
+[inspect]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solr-ref-guide/modules/configuration-guide/pages/request-parameters-api.adoc#L152-L159
+[change]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solr-ref-guide/modules/configuration-guide/pages/config-api.adoc#L939-L946
+[factory]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/core/src/java/org/apache/solr/update/processor/UpdateRequestProcessorFactory.java#L25-L44
+[state]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solrj/src/java/org/apache/solr/client/solrj/impl/ClusterStateProvider.java#L58-L129
+[otherlb]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solrj/src/java/org/apache/solr/client/solrj/impl/LBSolrClient.java#L833-L884
+[loose]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solrj/src/java/org/apache/solr/client/solrj/impl/CloudSolrClient.java#L732-L781
+[processororder]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solr-ref-guide/modules/configuration-guide/pages/update-request-processors.adoc#L161-L166
+[fromapp]: https://github.com/apache/solr/blob/9f8635aa711fb8757bcf11a9311dd5cce3fe8052/solr/solrj/src/java/org/apache/solr/client/solrj/request/UpdateRequest.java#L62-L68
