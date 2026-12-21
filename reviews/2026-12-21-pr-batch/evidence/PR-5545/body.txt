@@ -1,0 +1,35 @@
+No JIRA (test-only fix)
+
+🤖 *This description was written by Claude Code.*
+
+# Description
+
+`CoreReplicationAPITest#testFetchFile` and `#testValidNestedPathAccepted` fail in nightly runs, for any seed:
+
+```
+java.lang.AssertionError: SimpleOrderedMap already contains key 'filestream'; keys must not repeat
+	at org.apache.solr.common.util.SimpleOrderedMap.add(SimpleOrderedMap.java:111)
+	at org.apache.solr.response.SolrQueryResponse.add(SolrQueryResponse.java:238)
+	at org.apache.solr.handler.admin.api.ReplicationAPIBase.doFetchFile(ReplicationAPIBase.java:165)
+```
+
+Reproduce with `gradlew :solr:core:test --tests CoreReplicationAPITest -Ptests.nightly=true`.
+
+Both tests fetch several files through one `CoreReplication` instance, and each `doFetchFile` call adds a `filestream` entry to the same `SolrQueryResponse`. The unique-key assertion added to `SimpleOrderedMap` in SOLR-18612 is on by default when `tests.nightly` is set, so it rejects the repeat. Production is fine: each request fetches one file into its own response.
+
+# Solution
+
+Add a test helper that builds a fresh `CoreReplication` (and response) for each fetch, and use it in the two tests. No production changes.
+
+# Tests
+
+`CoreReplicationAPITest` passes with `-Ptests.nightly=true -Ptests.seed=9676DF277141DBD3` (previously 2 failures) and without nightly. `compileTestJava -Pvalidation.errorprone=true` is clean.
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_018RwsEiU2Qp9kPzoyRoXSkh

@@ -1,0 +1,28 @@
+https://issues.apache.org/jira/browse/SOLR-18773
+
+🤖 AI-written with Codex. Human code review is pending.
+
+# Description
+
+Generate a Kotlin Multiplatform client from the complete Solr v2 OpenAPI specification and use it in the new Admin UI.
+
+# Solution
+
+- Add `:solr:api:buildKotlinClient` and a Compose-independent `ui/client` module for JVM and browser Wasm. Preserve all operations and schemas without changing the specification consumed by other clients.
+- Support typed and dynamic JSON, binary transfers, routed-alias discriminators, and hierarchical paths.
+- Require a caller-owned Ktor `HttpClient` for transport, JSON configuration, and authentication. Preserve authentication challenges and timeouts; generated APIs do not create or close HTTP clients.
+- Replace handwritten UI Solr requests with generated calls, map responses to existing UI types, and preserve 64-bit memory values.
+- Generate the client automatically for standalone and root UI source builds. Verify full endpoint/schema coverage as part of `check`.
+
+# Tests
+
+- Client contracts: 11 passing on JVM and 11 in Chrome/Wasm.
+- Shared UI: 54 JVM tests passing, two existing ignored tests; nine repository tests passing in Chrome/Wasm.
+- Desktop and browser compilation, plus production Wasm packaging, pass.
+- `./gradlew check -x test :solr:webapp:buildUiFromSource -Psolr.ui.buildFromSource=true` passes.
+- Standalone UI compilation restores missing generated sources byte-for-byte and regenerates after template changes; unchanged inputs leave generation up to date.
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)

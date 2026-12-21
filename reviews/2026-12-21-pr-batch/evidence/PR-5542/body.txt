@@ -1,0 +1,32 @@
+https://issues.apache.org/jira/browse/SOLR-18772
+
+# Description
+
+`SocketProxy.close()` does not release pump threads that `pause()` has parked. A pump that read data while the proxy was paused waits on its pause latch. Closing the sockets does not end that wait, and `close()` removes the bridge from `connections`, so a later `goOn()` cannot reach it either. The thread stays parked until the JVM exits and the test framework reports a thread leak.
+
+No test in the repository calls `SocketProxy.pause()` today, so nothing currently fails. I ran into it writing a test for SOLR-18341 that pauses a proxy to hold a request in flight and then closes it.
+
+# Solution
+
+`Bridge.close()` now calls `goOn()` after closing its sockets, as `Acceptor.close()` already does. A released pump then fails on its write to the closed socket and ends. No signature changes.
+
+AI disclosure: the investigation, the edits and this description were drafted with Claude Code and reviewed by me.
+
+# Tests
+
+New `SocketProxyTest` uses plain sockets, without a Solr node: it connects through the proxy, pauses it, writes one byte, waits for the request pump to park, closes the proxy and asserts the pump thread ends.
+
+- Without the fix it fails with `pump still parked after close()` and a `ThreadLeakError`.
+- With the fix it passes 100 of 100 runs (`-Ptests.iters=100`).
+- `HttpJettySolrClientProxyTest` and `RecoveryAfterSoftCommitTest` pass with the change.
+- `./gradlew check -x test` passes.
+
+# Checklist
+
+- [x] I have reviewed the guidelines for [How to Contribute](https://github.com/apache/solr/blob/main/CONTRIBUTING.md) and my code conforms to the standards described there to the best of my ability.
+- [x] I have created a Jira issue and added the issue ID to my pull request title.
+- [x] I have given Solr maintainers [access](https://help.github.com/en/articles/allowing-changes-to-a-pull-request-branch-created-from-a-fork) to contribute to my PR branch. (optional but recommended, not available for branches on forks living under an organisation)
+- [x] I have developed this patch against the `main` branch.
+- [x] I have run `./gradlew check`.
+- [x] I have added tests for my changes.
+- [ ] I have added documentation for the [Reference Guide](https://github.com/apache/solr/tree/main/solr/solr-ref-guide)

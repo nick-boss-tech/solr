@@ -1,0 +1,38 @@
+https://issues.apache.org/jira/browse/SOLR-18341
+
+# Description
+
+Adds the reproducing test @dsmiley asked for in #5098. It does not fix SOLR-18341; the failing case is marked `@AwaitsFix`.
+
+The test drops the connection to the first endpoint of an `LBJettySolrClient` once a request was written to it, while a second endpoint is still reachable. A query fails over to the second endpoint today. An add is not retried and fails with `SolrServerException: IOException occurred when talking to server`, caused by a `ClosedChannelException` from `HTTP2Session$StreamsState.onShutdown`. That is the failure seen in `RecoveryAfterSoftCommitTest` (SOLR-18530).
+
+# Solution
+
+Both endpoints are the same node: the first through a `SocketProxy`, the second directly. The proxy is paused so it holds the request, and it is closed from a Jetty request-commit listener, so the connection always drops after the client has reported the request as written.
+
+Two things I learned while writing it:
+
+- The rate I quoted in #5098 (33 of 200 rounds) does not hold up. The same probe gave 0 of 200 on an idle machine, so the natural race depends on load. That is why this test forces the ordering and does not loop.
+- In the failing case Jetty has flushed the request frames to the socket before it notices the close, so the client cannot tell whether the node received the request. `RequestNotSentException` (SOLR-18401) cannot cover it. With updates temporarily treated as retryable in `LBSolrClient`, both tests pass, which points at request retriability (SOLR-18341) as the fix, more than at SOLR-18402 alone.
+
+The test releases the paused proxy pumps itself after closing the proxy, because `SocketProxy.close()` leaves them parked (SOLR-18772, #5542). That workaround can go once SOLR-18772 is merged.
+
+AI disclosure: the investigation, the edits and this description were drafted with Claude Code and reviewed by me.
+
+# Tests
+
+`LBJettySolrClientDroppedConnectionTest`:
+
+- `testQueryIsRetriedOnNextEndpoint` passes 20 of 20 (`-Ptests.iters=20`).
+- `testAddIsRetriedOnNextEndpoint` is `@AwaitsFix(SOLR-18341)`. With `-Ptests.awaitsfix=true` it fails 20 of 20 with the stack above.
+- `./gradlew check -x test` passes.
+
+# Checklist
+
+- [x] I have reviewed the guidelines for [How to Contribute](https://github.com/apache/solr/blob/main/CONTRIBUTING.md) and my code conforms to the standards described there to the best of my ability.
+- [x] I have created a Jira issue and added the issue ID to my pull request title.
+- [x] I have given Solr maintainers [access](https://help.github.com/en/articles/allowing-changes-to-a-pull-request-branch-created-from-a-fork) to contribute to my PR branch. (optional but recommended, not available for branches on forks living under an organisation)
+- [x] I have developed this patch against the `main` branch.
+- [x] I have run `./gradlew check`.
+- [x] I have added tests for my changes.
+- [ ] I have added documentation for the [Reference Guide](https://github.com/apache/solr/tree/main/solr/solr-ref-guide)

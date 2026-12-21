@@ -1,0 +1,227 @@
+diff --git a/changelog/unreleased/SOLR-18653-post-counts-attempts.yml b/changelog/unreleased/SOLR-18653-post-counts-attempts.yml
+new file mode 100644
+index 000000000000..7fd6771db1b1
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18653-post-counts-attempts.yml
+@@ -0,0 +1,10 @@
++title: >
++  Fix `solr post` counting attempted files as indexed, and exit non-zero when
++  any file fails to index (including with `--skip-commit`).
++type: fixed
++authors:
++  - name: Prithvi S
++    nick: iprithv
++links:
++  - name: SOLR-18653
++    url: https://issues.apache.org/jira/browse/SOLR-18653
+diff --git a/solr/core/src/java/org/apache/solr/cli/PostTool.java b/solr/core/src/java/org/apache/solr/cli/PostTool.java
+index 8aeb94ba0358..ca91d81ab98d 100644
+--- a/solr/core/src/java/org/apache/solr/cli/PostTool.java
++++ b/solr/core/src/java/org/apache/solr/cli/PostTool.java
+@@ -276,6 +276,7 @@ public class PostTool extends ToolBase {
+ 
+   boolean auto = true;
+   private int currentDepth;
++  private int failedPosts = 0;
+ 
+   static HashMap<String, String> mimeMap;
+   Predicate<Path> fileFilter;
+@@ -535,7 +536,11 @@ void postDocuments(PostToolParams postParams) throws Exception {
+     credentials = postParams.credentials();
+     args = postParams.args();
+ 
++    failedPosts = 0;
+     execute(postParams.mode());
++    if (failedPosts > 0) {
++      throw new Exception(failedPosts + " file(s) were not indexed");
++    }
+   }
+ 
+   /**
+@@ -764,9 +769,12 @@ int postFiles(Collection<Path> files, OutputStream out, String type) throws IOEx
+         if (!Files.isRegularFile(srcFile) || Files.isHidden(srcFile)) {
+           continue;
+         }
+-        postFile(srcFile, out, type);
++        if (postFile(srcFile, out, type)) {
++          filesPosted++;
++        } else {
++          failedPosts++;
++        }
+         Thread.sleep(delay * 1000L);
+-        filesPosted++;
+       } catch (InterruptedException | MalformedURLException | URISyntaxException e) {
+         throw new RuntimeException(e);
+       }
+@@ -1047,8 +1055,12 @@ public static String appendParam(String url, String param) {
+     return url;
+   }
+ 
+-  /** Opens the file and posts its contents to the solrUrl, writes to response to output. */
+-  public void postFile(Path file, OutputStream output, String type)
++  /**
++   * Opens the file and posts its contents to the solrUrl, writes to response to output.
++   *
++   * @return true if success
++   */
++  public boolean postFile(Path file, OutputStream output, String type)
+       throws MalformedURLException, URISyntaxException {
+     InputStream is = null;
+ 
+@@ -1100,26 +1112,27 @@ public void postFile(Path file, OutputStream output, String type)
+               + (auto ? " (" + type + ")" : "")
+               + " to [base]"
+               + suffix);
+-    } else {
++      return true;
++    }
++    try {
++      info(
++          "POSTing file "
++              + file.getFileName()
++              + (auto ? " (" + type + ")" : "")
++              + " to [base]"
++              + suffix);
++      is = Files.newInputStream(file);
++      return postData(is, Files.size(file), output, type, uri);
++    } catch (IOException e) {
++      warn("Can't open/read file: " + file);
++      return false;
++    } finally {
+       try {
+-        info(
+-            "POSTing file "
+-                + file.getFileName()
+-                + (auto ? " (" + type + ")" : "")
+-                + " to [base]"
+-                + suffix);
+-        is = Files.newInputStream(file);
+-        postData(is, Files.size(file), output, type, uri);
+-      } catch (IOException e) {
+-        warn("Can't open/read file: " + file);
+-      } finally {
+-        try {
+-          if (is != null) {
+-            is.close();
+-          }
+-        } catch (IOException e) {
+-          warn("IOException while closing file: " + e);
++        if (is != null) {
++          is.close();
+         }
++      } catch (IOException e) {
++        warn("IOException while closing file: " + e);
+       }
+     }
+   }
+@@ -1210,12 +1223,14 @@ public boolean postData(
+         success = false;
+       } catch (Exception e) {
+         warn("POST failed with error " + e.getMessage());
++        success = false;
+       }
+ 
+       try (final OutputStream out = urlConnection.getOutputStream()) {
+         pipe(data, out);
+       } catch (IOException e) {
+         warn("IOException while posting data: " + e);
++        success = false;
+       }
+ 
+       try {
+@@ -1229,6 +1244,7 @@ public boolean postData(
+       } catch (GeneralSecurityException e) {
+         warn(
+             "Looks like Solr is secured and would not let us in. Try with another user in '-u' parameter");
++        success = false;
+       }
+     } finally {
+       if (urlConnection != null) {
+diff --git a/solr/core/src/test/org/apache/solr/cli/PostToolTest.java b/solr/core/src/test/org/apache/solr/cli/PostToolTest.java
+index d3c7c0641a3d..250639e3f411 100644
+--- a/solr/core/src/test/org/apache/solr/cli/PostToolTest.java
++++ b/solr/core/src/test/org/apache/solr/cli/PostToolTest.java
+@@ -115,6 +115,48 @@ public void testBasicRun() throws Exception {
+     assertEquals("*:* found unexpected number of documents", expectedDocCount, numFound);
+   }
+ 
++  @Test
++  public void testFailedPostDoesNotCountAsIndexed() throws Exception {
++    ToolRuntime runtime = new CLITestHelper.TestingRuntime(false);
++    PostTool postTool = new PostTool(runtime);
++    postTool.solrUpdateUrl =
++        URI.create(cluster.getJettySolrRunner(0).getBaseUrl() + "/solr/nosuchcollection/update");
++    postTool.credentials = SecurityJson.USER_PASS;
++    postTool.auto = false;
++    postTool.params = "";
++
++    Path xmlDoc = Files.createTempFile("temp", ".xml");
++    Files.writeString(
++        xmlDoc, "<add><doc><field name=\"id\">1</field></doc></add>", StandardCharsets.UTF_8);
++
++    int num = postTool.postFiles(new String[] {xmlDoc.toString()}, 0, null, "application/xml");
++    assertEquals(0, num);
++  }
++
++  @Test
++  public void testPostToMissingCollectionExitsNonZeroWithSkipCommit() throws Exception {
++    Path jsonDoc = Files.createTempFile("temp", ".json");
++    try (BufferedWriter fw = Files.newBufferedWriter(jsonDoc, StandardCharsets.UTF_8)) {
++      Utils.writeJson(Map.of("id", "1", "title_s", "mytitle"), fw, true);
++      fw.flush();
++    }
++
++    String[] args = {
++      "post",
++      "--solr-url",
++      cluster.getJettySolrRunner(0).getBaseUrl().toString(),
++      "--name",
++      "nosuchcollection",
++      "--credentials",
++      SecurityJson.USER_PASS,
++      "--skip-commit",
++      "--type",
++      "application/json",
++      jsonDoc.toString(),
++    };
++    assertNotEquals(0, runTool(args, PostTool.class));
++  }
++
+   @Test
+   public void testRunWithCollectionParam() throws Exception {
+     final String collection = "testRunWithCollectionParam";
+diff --git a/solr/packaging/src/test/org/apache/solr/shell/BasicAuthTest.java b/solr/packaging/src/test/org/apache/solr/shell/BasicAuthTest.java
+index 067ba9709352..109e92c34eb9 100644
+--- a/solr/packaging/src/test/org/apache/solr/shell/BasicAuthTest.java
++++ b/solr/packaging/src/test/org/apache/solr/shell/BasicAuthTest.java
+@@ -97,8 +97,6 @@ public void postPostlogsAndExportWithBasicAuth() {
+         .assertContains("Created collection 'COLL_NAME'");
+ 
+     // Test post
+-    // Posts to the collection this test created. Naming a collection nothing creates makes every
+-    // document 404 while `solr post` still prints "1 files indexed." - recorded separately.
+     run("solr post -u name:password -t application/xml --solr-url"
+             + " http://localhost:${SOLR_PORT} --name COLL_NAME"
+             + " \"${SOLR_TIP}/example/exampledocs/monitor.xml\"")
+diff --git a/solr/packaging/src/test/org/apache/solr/shell/PostTest.java b/solr/packaging/src/test/org/apache/solr/shell/PostTest.java
+index 6191de25dc21..92099f2d7691 100644
+--- a/solr/packaging/src/test/org/apache/solr/shell/PostTest.java
++++ b/solr/packaging/src/test/org/apache/solr/shell/PostTest.java
+@@ -61,6 +61,17 @@ public void basicPostWithATypeSpecified() {
+         .assertNotContains("ERROR");
+   }
+ 
++  @Test
++  public void failedPostReportsZeroIndexedAndExitsNonZero() {
++    runFail(
++            "solr post -t application/xml --solr-url http://localhost:${SOLR_PORT}"
++                + " --name nosuchcollection --skip-commit \""
++                + DOCS
++                + "/monitor.xml\"")
++        .assertContains("0 files indexed.")
++        .assertNotContains("1 files indexed.");
++  }
++
+   @Test
+   public void basicPostWithCollectionInsteadOfUrlParameter() {
+     run("solr create -c monitors_c_param -d _default")

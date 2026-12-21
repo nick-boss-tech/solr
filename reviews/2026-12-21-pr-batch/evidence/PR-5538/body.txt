@@ -1,0 +1,5 @@
+https://issues.apache.org/jira/browse/SOLR-18653
+
+solr post was counting every file it tried to send as indexed. Post to a missing collection and you'd still get 1 files indexed. — and with --skip-commit it even exited 0.
+
+postFile returns whether the post worked, and we only bump the indexed count on success. If any file failed, we exit non-zero after posting (same idea as postlogs). Also make sure 401/403 and a couple other failure paths actually set success to false.

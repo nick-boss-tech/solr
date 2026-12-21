@@ -1,0 +1,1773 @@
+diff --git a/.github/workflows/new-ui-check.yml b/.github/workflows/new-ui-check.yml
+index 0aff37dcc57d..7aeb0b14f01d 100644
+--- a/.github/workflows/new-ui-check.yml
++++ b/.github/workflows/new-ui-check.yml
+@@ -8,8 +8,8 @@ on:
+       - '.github/workflows/new-ui-check.yml'
+       # the new UI
+       - 'ui/**'
+-      # the v2 API contract the UI is built against
+-      # - 'solr/api/**'
++      # the v2 API contract and Kotlin client generation the UI is built against
++      - 'solr/api/**'
+       # the v2 API implementations backing the UI screens
+       - 'solr/core/src/java/org/apache/solr/handler/admin/api/**'
+ 
+@@ -40,4 +40,5 @@ jobs:
+       with:
+         name: test-output
+         path: |
++          ui/client/build/test-results/**
+           ui/shared/build/test-results/**
+diff --git a/changelog/unreleased/SOLR-18773.yml b/changelog/unreleased/SOLR-18773.yml
+new file mode 100644
+index 000000000000..aa516da76199
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18773.yml
+@@ -0,0 +1,8 @@
++title: >
++  Generate a Kotlin Multiplatform v2 API client for the Solr UI.
++type: added
++authors:
++  - name: Eric Pugh
++links:
++  - name: SOLR-18773
++    url: https://issues.apache.org/jira/browse/SOLR-18773
+diff --git a/dev-docs/ui/testing-and-deployment.adoc b/dev-docs/ui/testing-and-deployment.adoc
+index 9d8986b95562..d724ee1107e6 100644
+--- a/dev-docs/ui/testing-and-deployment.adoc
++++ b/dev-docs/ui/testing-and-deployment.adoc
+@@ -91,6 +91,22 @@ holder) should be created with `backgroundScope` instead, so that the test does
+ Events are `SharedFlow`s without replay. To test them, collect them in the `backgroundScope`
+ before triggering the action.
+ 
++=== Generated API Client
++
++The `ui/client` module compiles Kotlin bindings for the complete Solr OpenAPI specification.
++UI builds generate these sources automatically. Change API definitions or
++`solr/api/src/kotlin-client/templates` rather than generated files.
++API classes require a caller-owned Ktor `HttpClient`, configured for JSON and authentication.
++
++Run the client tests on JVM and in an installed Chrome browser with:
++
++[source,bash]
++----
++./gradlew -p ui :client:jvmTest :client:wasmJsBrowserTest
++----
++
++The tests do not require a running Solr instance.
++
+ == Deployment
+ 
+ The `ui` module is configured to build artifacts for `WebAssembly` and `JVM`.
+diff --git a/gradle/solr/solr-ui.gradle b/gradle/solr/solr-ui.gradle
+index e66e7e1b90f9..bec500b2884d 100644
+--- a/gradle/solr/solr-ui.gradle
++++ b/gradle/solr/solr-ui.gradle
+@@ -134,6 +134,12 @@ def uiWebResourcesDir = layout.buildDirectory.dir('generated/ui-resources')
+ 
+ // UI module lives at solr/ui — a sibling of webapp under the same root build.
+ tasks.register('buildUiFromSource') {
++  dependsOn ':solr:api:buildKotlinClient'
++  inputs.files(fileTree("$rootDir/ui/client") { exclude 'build/**' })
++  inputs.dir(file("$rootDir/solr/api/build/generated/kotlin/src/commonMain/kotlin"))
++  inputs.files(file("$rootDir/ui/settings.gradle.kts"), file("$rootDir/ui/build.gradle.kts"),
++      file("$rootDir/ui/shared/build.gradle.kts"), file("$rootDir/ui/webApp/build.gradle.kts"),
++      file("$rootDir/ui/gradle/libs.versions.toml"), file("$rootDir/gradle/libs.versions.toml"))
+   inputs.dir(file("$rootDir/ui/shared/src"))
+   inputs.dir(file("$rootDir/ui/webApp/src"))
+   outputs.dir(uiFromSourceOutputDir)
+@@ -156,6 +162,7 @@ tasks.register('buildUiFromSource') {
+     try {
+       connection.newBuild()
+           .forTasks(':webApp:wasmJsBrowserDistribution')
++          .withArguments('-Psolr.ui.apiClientGenerated=true')
+           .setStandardOutput(System.out)
+           .setStandardError(System.err)
+           .run()
+diff --git a/solr/api/build.gradle b/solr/api/build.gradle
+index c44f608f5c2a..8df565cda449 100644
+--- a/solr/api/build.gradle
++++ b/solr/api/build.gradle
+@@ -124,6 +124,10 @@ task buildPythonClient(type: org.openapitools.generator.gradle.plugin.tasks.Gene
+   removeOperationIdPrefix.set(true)
+ }
+ 
++// Generate the Kotlin multiplatform client consumed by the Admin UI.
++tasks.register('buildKotlinClient', org.openapitools.generator.gradle.plugin.tasks.GenerateTask)
++apply from: 'kotlin-client.gradle'
++
+ tasks.withType(org.openapitools.generator.gradle.plugin.tasks.GenerateTask) {
+   dependsOn(resolve)
+ }
+diff --git a/solr/api/kotlin-client.gradle b/solr/api/kotlin-client.gradle
+new file mode 100644
+index 000000000000..cee5317753e9
+--- /dev/null
++++ b/solr/api/kotlin-client.gradle
+@@ -0,0 +1,131 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++def kotlinSpec = layout.buildDirectory.file('generated/openapi/solr-kotlin-openapi.json')
++def kotlinClient = layout.buildDirectory.dir('generated/kotlin')
++
++tasks.register('prepareKotlinOpenApiSpec') {
++  dependsOn tasks.named('validateOpenApiSpec')
++  inputs.file(openApiSpecFile)
++  inputs.file('kotlin-client.gradle')
++  outputs.file(kotlinSpec)
++  doLast {
++    def spec = new groovy.json.JsonSlurper().parse(file(openApiSpecFile))
++    // Jersey's wildcard media types describe JSON except for these byte-oriented uploads.
++    def binaryUploads = [uploadConfigSet: 'application/zip', uploadConfigSetFile: 'application/octet-stream',
++                         uploadFile: 'application/octet-stream', updateFileContents: 'application/octet-stream']
++    spec.paths.values().each { item ->
++      item.values().findAll { it instanceof Map && it.operationId }.each { operation ->
++        operation.parameters?.each { parameter ->
++          if (parameter.in == 'path' && parameter.schema?.pattern in ['.+', '.*']) {
++            parameter['x-solr-path'] = true
++          }
++        }
++        if (operation.requestBody?.content) {
++          if (binaryUploads.containsKey(operation.operationId)) {
++            operation.requestBody.content = [(binaryUploads[operation.operationId]):
++                [schema: [type: 'string', format: 'binary']]]
++          } else if (operation.requestBody.content.containsKey('*/*')) {
++            operation.requestBody.content['application/json'] = operation.requestBody.content.remove('*/*')
++          }
++        }
++        operation.responses.values().each { response ->
++          if (operation['x-rawOutput'] == 'true') {
++            response.content?.values()?.each { it.schema = [type: 'string', format: 'binary'] }
++          } else if (response.content?.containsKey('*/*')) {
++            response.content['application/json'] = response.content.remove('*/*')
++          }
++        }
++      }
++    }
++    spec.components.schemas.RoutedAliasProperties.discriminator.mapping = [
++        time: '#/components/schemas/TimeRoutedAliasProperties',
++        category: '#/components/schemas/CategoryRoutedAliasProperties']
++    spec.servers = [[url: 'http://localhost:8983/api']]
++    def target = kotlinSpec.get().asFile
++    target.parentFile.mkdirs()
++    target.text = groovy.json.JsonOutput.toJson(spec)
++  }
++}
++
++tasks.named('buildKotlinClient') {
++  dependsOn tasks.named('prepareKotlinOpenApiSpec')
++  generatorName.set('kotlin')
++  library.set('multiplatform')
++  inputSpec.set(kotlinSpec.get().asFile.absolutePath)
++  outputDir.set(kotlinClient.get().asFile.absolutePath)
++  packageName.set('org.apache.solr.client')
++  apiPackage.set('org.apache.solr.client.apis')
++  modelPackage.set('org.apache.solr.client.models')
++  templateDir.set(file('src/kotlin-client/templates').absolutePath)
++  inputs.dir('src/kotlin-client/templates')
++  inputs.file('kotlin-client.gradle')
++  generateApiTests.set(false)
++  generateModelTests.set(false)
++  globalProperties.set([apis: '', models: '',
++      supportingFiles: ['ApiClient.kt', 'HttpResponse.kt', 'RequestConfig.kt', 'RequestMethod.kt',
++                       'ApiAbstractions.kt'].join(','),
++      apiDocs: 'false', modelDocs: 'false'])
++  configOptions.set([dateLibrary: 'string',
++                     omitGradleWrapper: 'true', hideGenerationTimestamp: 'true'])
++  typeMappings.set([object: 'JsonElement', binary: 'kotlin.ByteArray'])
++  importMappings.set([JsonElement: 'kotlinx.serialization.json.JsonElement', JsonObject: 'kotlinx.serialization.json.JsonObject'])
++  schemaMappings.set(provider {
++    def schemas = new groovy.json.JsonSlurper().parse(kotlinSpec.get().asFile).components.schemas
++    def mappings = [FlexibleSolrJerseyResponse: 'JsonObject', SchemaChange: 'JsonObject']
++    schemas.each { name, schema ->
++      if (schema.additionalProperties == true ||
++          schema.allOf?.any { it['$ref'] == '#/components/schemas/SchemaChange' }) {
++        mappings[name] = 'JsonObject'
++      }
++    }
++    mappings
++  })
++  cleanupOutput.set(true)
++}
++
++// Verify coverage against the source specification so newly added APIs cannot be silently omitted.
++tasks.register('verifyKotlinClientCoverage') {
++  dependsOn tasks.named('buildKotlinClient')
++  def marker = layout.buildDirectory.file('kotlin-client-coverage-verified.txt')
++  inputs.file(openApiSpecFile)
++  inputs.file(kotlinSpec)
++  inputs.dir(kotlinClient)
++  outputs.file(marker)
++  doLast {
++    def spec = new groovy.json.JsonSlurper().parse(file(openApiSpecFile))
++    def expected = []
++    spec.paths.each { path, item ->
++      item.each { method, operation ->
++        if (operation instanceof Map && operation.operationId) {
++          expected.add("* ${method.toUpperCase(Locale.ROOT)} ${path}".toString())
++        }
++      }
++    }
++    def generated = fileTree(kotlinClient).matching { include '**/apis/*.kt' }.files
++        .collectMany { it.readLines().collect { line -> line.trim() } } as Set
++    def missing = expected.findAll { !generated.contains(it) }
++    if (missing) throw new GradleException("Missing Kotlin operations: ${missing.sort()}")
++    def prepared = new groovy.json.JsonSlurper().parse(kotlinSpec.get().asFile)
++    if (prepared.paths.keySet() != spec.paths.keySet() ||
++        prepared.components.schemas.keySet() != spec.components.schemas.keySet()) {
++      throw new GradleException('Kotlin generation must retain every OpenAPI path and schema')
++    }
++    marker.get().asFile.text = 'verified'
++  }
++}
++tasks.named('check') { dependsOn tasks.named('verifyKotlinClientCoverage') }
+diff --git a/solr/api/src/kotlin-client/templates/libraries/multiplatform/api.mustache b/solr/api/src/kotlin-client/templates/libraries/multiplatform/api.mustache
+new file mode 100644
+index 000000000000..5a95125802ed
+--- /dev/null
++++ b/solr/api/src/kotlin-client/templates/libraries/multiplatform/api.mustache
+@@ -0,0 +1,101 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++{{>licenseInfo}}
++package {{apiPackage}}
++
++{{#imports}}import {{import}}
++{{/imports}}
++
++import {{packageName}}.infrastructure.*
++import io.ktor.client.request.HttpRequestBuilder
++import io.ktor.http.encodeURLPathPart
++import io.ktor.client.HttpClient
++import io.ktor.http.HttpHeaders
++import io.ktor.http.ContentType
++import kotlinx.serialization.*
++
++{{#operations}}
++{{#nonPublicApi}}internal {{/nonPublicApi}}{{^nonPublicApi}}{{#explicitApi}}public {{/explicitApi}}{{/nonPublicApi}}open class {{classname}}(
++    baseUrl: String,
++    httpClient: HttpClient,
++) : ApiClient(baseUrl, httpClient) {
++
++    {{#operation}}
++    {{#allParams}}
++    {{#isEnum}}
++
++    /**
++     * enum for parameter {{paramName}}
++     */
++    @Serializable
++    {{#nonPublicApi}}internal {{/nonPublicApi}}{{^nonPublicApi}}{{#explicitApi}}public {{/explicitApi}}{{/nonPublicApi}}enum class {{enumName}}{{operationIdCamelCase}}({{^nonPublicApi}}{{#explicitApi}}public {{/explicitApi}}{{/nonPublicApi}}val value: {{^isContainer}}{{dataType}}{{/isContainer}}{{#isContainer}}kotlin.String{{/isContainer}}) {
++        {{#allowableValues}}{{#enumVars}}
++        @SerialName(value = {{^isString}}"{{/isString}}{{{value}}}{{^isString}}"{{/isString}})
++        {{&name}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
++        {{/enumVars}}{{/allowableValues}}
++        override fun toString(): kotlin.String = value{{^isString}}.toString(){{/isString}}
++    }
++
++    {{/isEnum}}
++    {{/allParams}}
++    /**
++     * {{summary}}
++     * {{httpMethod}} {{{path}}}
++     * {{notes}}
++    {{#allParams}} * @param {{{paramName}}} {{description}}{{^required}} (optional{{#defaultValue}}, default to {{{.}}}{{/defaultValue}}){{/required}}{{#required}}{{#defaultValue}} (default to {{{.}}}){{/defaultValue}}{{/required}}
++    {{/allParams}} * @return {{#returnProperty.isBinary}}kotlin.ByteArray{{/returnProperty.isBinary}}{{^returnProperty.isBinary}}{{{returnType}}}{{^returnType}}void{{/returnType}}{{/returnProperty.isBinary}}
++     */
++    {{#returnType}}
++    @Suppress("UNCHECKED_CAST")
++    {{/returnType}}
++    {{^nonPublicApi}}{{#explicitApi}}public {{/explicitApi}}{{/nonPublicApi}}open suspend fun {{operationId}}({{#allParams}}{{{paramName}}}: {{#isEnum}}{{#isContainer}}kotlin.collections.List<{{enumName}}{{operationIdCamelCase}}>{{/isContainer}}{{^isContainer}}{{enumName}}{{operationIdCamelCase}}{{/isContainer}}{{/isEnum}}{{^isEnum}}{{#isBinary}}kotlin.ByteArray{{/isBinary}}{{^isBinary}}{{{dataType}}}{{/isBinary}}{{/isEnum}}{{#required}}{{#defaultValue}} = {{^isNumber}}{{#isEnum}}{{enumName}}{{operationIdCamelCase}}.{{&enumDefaultValue}}{{/isEnum}}{{^isEnum}}{{{defaultValue}}}{{/isEnum}}{{/isNumber}}{{#isNumber}}{{{defaultValue}}}.toDouble(){{/isNumber}}{{/defaultValue}}{{/required}}{{^required}}?{{#defaultValue}} = {{^isNumber}}{{#isEnum}}{{enumName}}{{operationIdCamelCase}}.{{&enumDefaultValue}}{{/isEnum}}{{^isEnum}}{{{defaultValue}}}{{/isEnum}}{{/isNumber}}{{#isNumber}}{{{defaultValue}}}.toDouble(){{/isNumber}}{{/defaultValue}}{{^defaultValue}} = null{{/defaultValue}}{{/required}}{{^-last}}, {{/-last}}{{/allParams}}{{#hasParams}}, {{/hasParams}}requestBuilder: HttpRequestBuilder.() -> Unit = {}): HttpResponse<{{#returnProperty.isBinary}}kotlin.ByteArray{{/returnProperty.isBinary}}{{^returnProperty.isBinary}}{{{returnType}}}{{^returnType}}Unit{{/returnType}}{{/returnProperty.isBinary}}> {
++
++        val localVariableBody = {{#bodyParam}}{{{paramName}}}{{/bodyParam}}{{^hasBodyParam}}io.ktor.client.utils.EmptyContent{{/hasBodyParam}}
++
++        val localVariableQuery = mutableMapOf<String, List<String>>(){{#queryParams}}
++        {{{paramName}}}?.apply { localVariableQuery["{{baseName}}"] = {{#isContainer}}toMultiValue(this, "{{collectionFormat}}"){{/isContainer}}{{^isContainer}}listOf({{^isEnumOrRef}}"${{{paramName}}}"{{/isEnumOrRef}}{{#isEnumOrRef}}"${ {{paramName}}.value }"{{/isEnumOrRef}}){{/isContainer}} }{{/queryParams}}
++        val localVariableHeaders = mutableMapOf<String, String>({{#consumes}}{{#-first}}HttpHeaders.ContentType to "{{{mediaType}}}"{{/-first}}{{/consumes}}){{#headerParams}}
++        {{{paramName}}}?.apply { localVariableHeaders["{{baseName}}"] = {{#isContainer}}this.joinToString(separator = collectionDelimiter("{{collectionFormat}}")){{/isContainer}}{{^isContainer}}this.toString(){{/isContainer}} }{{/headerParams}}
++
++        val localVariableConfig = RequestConfig<kotlin.Any?>(
++            RequestMethod.{{httpMethod}},
++            "{{{path}}}"{{#pathParams}}.replace("{" + "{{baseName}}" + "}", {{#isContainer}}{{paramName}}.joinToString(","){{/isContainer}}{{^isContainer}}{{^isEnumOrRef}}"${{{paramName}}}"{{/isEnumOrRef}}{{#isEnumOrRef}}"${ {{paramName}}.value }"{{/isEnumOrRef}}{{/isContainer}}.let { value -> {{#vendorExtensions.x-solr-path}}value.split("/").joinToString("/") { it.encodeURLPathPart() }{{/vendorExtensions.x-solr-path}}{{^vendorExtensions.x-solr-path}}value.encodeURLPathPart(){{/vendorExtensions.x-solr-path}} }){{/pathParams}},
++            query = localVariableQuery,
++            headers = localVariableHeaders,
++            requiresAuthentication = {{#hasAuthMethods}}true{{/hasAuthMethods}}{{^hasAuthMethods}}false{{/hasAuthMethods}},
++        )
++
++        return {{#hasBodyParam}}jsonRequest{{/hasBodyParam}}{{^hasBodyParam}}request{{/hasBodyParam}}(
++            localVariableConfig,
++            localVariableBody,
++            requestBuilder
++        ).{{#isArray}}wrap<{{operationIdCamelCase}}Response>().map { value{{^isList}}.toTypedArray(){{/isList}} }{{/isArray}}{{^isArray}}{{#isMap}}wrap<{{operationIdCamelCase}}Response>().map { value }{{/isMap}}{{^isMap}}wrap(){{/isMap}}{{/isArray}}
++    }
++
++{{#isArray}}
++{{>serial_wrapper_response_list}}
++
++{{/isArray}}
++{{#isMap}}
++{{>serial_wrapper_response_map}}
++
++{{/isMap}}
++
++    {{/operation}}
++}
++{{/operations}}
+diff --git a/solr/api/src/kotlin-client/templates/libraries/multiplatform/infrastructure/ApiClient.kt.mustache b/solr/api/src/kotlin-client/templates/libraries/multiplatform/infrastructure/ApiClient.kt.mustache
+new file mode 100644
+index 000000000000..ff842c1cd59e
+--- /dev/null
++++ b/solr/api/src/kotlin-client/templates/libraries/multiplatform/infrastructure/ApiClient.kt.mustache
+@@ -0,0 +1,99 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package {{packageName}}.infrastructure
++
++import io.ktor.util.reflect.TypeInfo
++import io.ktor.util.reflect.typeInfo
++import io.ktor.client.plugins.expectSuccess
++import io.ktor.client.HttpClient
++import io.ktor.client.request.*
++import io.ktor.client.statement.HttpResponse
++import io.ktor.http.*
++import kotlin.Unit
++import kotlinx.serialization.json.Json
++
++/** Sends requests through the supplied client; the caller configures and closes it. */
++{{#nonPublicApi}}internal {{/nonPublicApi}}{{^nonPublicApi}}{{#explicitApi}}public {{/explicitApi}}{{/nonPublicApi}}open class ApiClient(
++        private val baseUrl: String,
++        private val httpClient: HttpClient,
++) {
++
++    {{#nonPublicApi}}internal {{/nonPublicApi}}{{^nonPublicApi}}{{#explicitApi}}public {{/explicitApi}}{{/nonPublicApi}}companion object {
++        {{^nonPublicApi}}{{#explicitApi}}public {{/explicitApi}}{{/nonPublicApi}}const val BASE_URL: String = "{{{basePath}}}"
++        {{^nonPublicApi}}{{#explicitApi}}public {{/explicitApi}}{{/nonPublicApi}}val JSON_DEFAULT: Json = Json {
++          ignoreUnknownKeys = true
++          isLenient = true
++          allowSpecialFloatingPointValues = true
++        }
++        private val BODY_METHODS = setOf(RequestMethod.PUT, RequestMethod.POST, RequestMethod.PATCH, RequestMethod.DELETE)
++    }
++
++    protected suspend inline fun <reified T> jsonRequest(
++        requestConfig: RequestConfig<*>,
++        body: T,
++        noinline requestBuilder: HttpRequestBuilder.() -> Unit = {},
++    ): HttpResponse = request(requestConfig, body, requestBuilder, typeInfo<T>())
++
++    protected suspend fun request(
++        requestConfig: RequestConfig<*>,
++        body: Any? = null,
++        requestBuilder: HttpRequestBuilder.() -> Unit = {},
++        bodyType: TypeInfo? = null,
++    ): HttpResponse {
++        return httpClient.request {
++            this.url {
++                this.takeFrom(URLBuilder(baseUrl))
++                appendPath(requestConfig.path.trimStart('/').split('/'))
++                requestConfig.query.forEach { query ->
++                    query.value.forEach { value ->
++                        parameter(query.key, value)
++                    }
++                }
++            }
++            this.method = requestConfig.method.httpMethod
++            requestConfig.headers.filter { header -> header.key != HttpHeaders.ContentType }.forEach { header -> this.header(header.key, header.value) }
++            if (requestConfig.method in BODY_METHODS) {
++                val contentType = (requestConfig.headers[HttpHeaders.ContentType]?.let { ContentType.parse(it) }
++                    ?: ContentType.Application.Json)
++                this.contentType(contentType)
++                if (bodyType == null) {
++                    setBody(body)
++                } else {
++                    setBody(body, bodyType)
++                }
++            }
++            requestBuilder()
++            expectSuccess = false
++        }
++    }
++
++    private fun URLBuilder.appendPath(components: kotlin.collections.List<String>): URLBuilder = apply {
++        encodedPath = encodedPath.trimEnd('/') + components.joinToString("/", prefix = "/")
++    }
++
++    private val RequestMethod.httpMethod: HttpMethod
++        get() = when (this) {
++            RequestMethod.DELETE -> HttpMethod.Delete
++            RequestMethod.GET -> HttpMethod.Get
++            RequestMethod.HEAD -> HttpMethod.Head
++            RequestMethod.PATCH -> HttpMethod.Patch
++            RequestMethod.PUT -> HttpMethod.Put
++            RequestMethod.POST -> HttpMethod.Post
++            RequestMethod.OPTIONS -> HttpMethod.Options
++        }
++}
+diff --git a/solr/core/src/java/org/apache/solr/jersey/SolrJacksonMapper.java b/solr/core/src/java/org/apache/solr/jersey/SolrJacksonMapper.java
+index f72d541a5bf2..4de05fdb7e34 100644
+--- a/solr/core/src/java/org/apache/solr/jersey/SolrJacksonMapper.java
++++ b/solr/core/src/java/org/apache/solr/jersey/SolrJacksonMapper.java
+@@ -27,6 +27,7 @@
+ import jakarta.ws.rs.ext.ContextResolver;
+ import jakarta.ws.rs.ext.Provider;
+ import java.io.IOException;
++import java.util.Date;
+ import java.util.Map;
+ import org.apache.solr.common.util.NamedList;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+@@ -51,6 +52,7 @@ private static ObjectMapper createObjectMapper() {
+     final SimpleModule customTypeModule = new SimpleModule();
+     customTypeModule.addSerializer(new NamedListSerializer(NamedList.class));
+     customTypeModule.addSerializer(new SimpleOrderedMapSerializer(SimpleOrderedMap.class));
++    customTypeModule.addSerializer(new DateSerializer());
+ 
+     return new ObjectMapper()
+         // TODO Should failOnUnknown=false be made available on a "permissive" object mapper instead
+@@ -109,4 +111,21 @@ public void serialize(SimpleOrderedMap value, JsonGenerator gen, SerializerProvi
+       gen.writeEndObject();
+     }
+   }
++
++  /**
++   * Writes {@link Date} values as ISO-8601 UTC strings (e.g. {@code 2026-01-02T03:04:05.678Z}),
++   * matching the format Solr's own response writers use.
++   */
++  public static class DateSerializer extends StdSerializer<Date> {
++
++    public DateSerializer() {
++      super(Date.class);
++    }
++
++    @Override
++    public void serialize(Date value, JsonGenerator gen, SerializerProvider provider)
++        throws IOException {
++      gen.writeString(value.toInstant().toString());
++    }
++  }
+ }
+diff --git a/solr/core/src/test/org/apache/solr/jersey/SolrJacksonMapperTest.java b/solr/core/src/test/org/apache/solr/jersey/SolrJacksonMapperTest.java
+index a43fa36082ff..cfb5918a6276 100644
+--- a/solr/core/src/test/org/apache/solr/jersey/SolrJacksonMapperTest.java
++++ b/solr/core/src/test/org/apache/solr/jersey/SolrJacksonMapperTest.java
+@@ -19,13 +19,16 @@
+ 
+ import static org.hamcrest.Matchers.equalTo;
+ 
++import com.fasterxml.jackson.annotation.JsonProperty;
+ import com.fasterxml.jackson.databind.ObjectMapper;
++import java.time.Instant;
++import java.util.Date;
+ import org.apache.solr.SolrTestCaseJ4;
+ import org.apache.solr.common.util.NamedList;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+ import org.junit.Test;
+ 
+-/** Unit tests for {@link SolrJacksonMapper}'s NamedList/SimpleOrderedMap serialization. */
++/** Unit tests for {@link SolrJacksonMapper}'s custom serialization. */
+ public class SolrJacksonMapperTest extends SolrTestCaseJ4 {
+ 
+   @Test
+@@ -77,4 +80,22 @@ public void testSimpleOrderedMapOmitsNullValuesLikeNamedListDoes() throws Except
+     assertThat(mapper.writeValueAsString(namedListWithNull), equalTo("{\"present\":\"val\"}"));
+     assertThat(mapper.writeValueAsString(somWithNull), equalTo("{\"present\":\"val\"}"));
+   }
++
++  public static class DateHolder {
++    @JsonProperty public Date startTime;
++  }
++
++  @Test
++  public void testDatesSerializeAsIso8601UtcStrings() throws Exception {
++    final DateHolder holder = new DateHolder();
++    holder.startTime = Date.from(Instant.parse("2026-01-02T03:04:05.678Z"));
++
++    final ObjectMapper mapper = SolrJacksonMapper.getObjectMapper();
++    final String json = mapper.writeValueAsString(holder);
++
++    assertThat(json, equalTo("{\"startTime\":\"2026-01-02T03:04:05.678Z\"}"));
++    assertEquals(
++        holder.startTime.toInstant(),
++        mapper.readValue(json, DateHolder.class).startTime.toInstant());
++  }
+ }
+diff --git a/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc b/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc
+index d51ac77532fd..533dd67b1326 100644
+--- a/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc
++++ b/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc
+@@ -186,6 +186,12 @@ In SolrJ, the `status` field is removed from `FileListResponse`, `ReplicationBac
+ 
+ The v1 replication and health check responses are unchanged.
+ 
++V2 API JSON responses now return dates as ISO-8601 UTC strings, such as `2026-01-02T03:04:05.678Z`, matching the v1 API and the OpenAPI specification.
++Previously they were epoch milliseconds, such as `1767323045678`.
++This affects fields such as `jvm.jmx.startTime` in `GET /api/node/system`, core `startTime` and `index.lastModified`, and collection `creationTimeMillis`.
++Clients that read these fields as numbers need to parse them as dates instead.
++SolrJ's v2 response classes already handle both formats.
++
+ === Delete-by-Query Deletes Nested Descendants
+ 
+ When the schema has the `\_nest_path_` field, a delete-by-query now also deletes all nested descendants of the documents it matches, at any depth.
+diff --git a/ui/README.md b/ui/README.md
+index ba22d7a7db02..9667c950bbf6 100644
+--- a/ui/README.md
++++ b/ui/README.md
+@@ -43,6 +43,8 @@ If you load the module in your IDE, the IDE may create a new gradle wrapper unde
+ gradlew/gradle.bat files under `ui/`. In this case make sure the wrapper is on the same version as the root project
+ (see `gradle/wrapper/gradle-wrapper.properties`) to avoid any build issues later on CI.
+ 
++The Kotlin API client is generated automatically when building the UI.
++
+ To build and run the desktop client simply run from the root directory `./gradlew -p ui :desktopApp:run`, or if you
+ loaded the module separately from inside `ui/` (new root) `./gradlew :desktopApp:run`.
+ 
+diff --git a/ui/client/build.gradle.kts b/ui/client/build.gradle.kts
+new file mode 100644
+index 000000000000..c60ea771940f
+--- /dev/null
++++ b/ui/client/build.gradle.kts
+@@ -0,0 +1,51 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
++
++plugins {
++    alias(libs.plugins.kotlin.multiplatform)
++    alias(libs.plugins.kotlin.serialization)
++}
++
++val generatedSources = files(rootProject.layout.projectDirectory.dir("../solr/api/build/generated/kotlin/src/commonMain/kotlin"))
++if (!providers.gradleProperty("solr.ui.apiClientGenerated").map(String::toBoolean).getOrElse(false)) {
++    generatedSources.builtBy(gradle.includedBuild("solr-root").task(":solr:api:buildKotlinClient"))
++}
++
++kotlin {
++    jvm()
++    @OptIn(ExperimentalWasmDsl::class)
++    wasmJs { browser() }
++    sourceSets {
++        commonMain {
++            kotlin.srcDir(generatedSources)
++            dependencies {
++                api(project.dependencies.platform(libs.ktor.bom))
++                api(libs.ktor.client.core)
++                api(libs.kotlinx.serialization.json)
++            }
++        }
++        commonTest.dependencies {
++            implementation(kotlin("test"))
++            implementation(libs.kotlinx.coroutines.test)
++            implementation(libs.ktor.client.mock)
++            implementation(libs.ktor.client.contentNegotiation)
++            implementation(libs.ktor.client.serialization.json)
++        }
++    }
++}
+diff --git a/ui/client/src/commonTest/kotlin/org/apache/solr/client/ClientContractTest.kt b/ui/client/src/commonTest/kotlin/org/apache/solr/client/ClientContractTest.kt
+new file mode 100644
+index 000000000000..9fd2eedb6b10
+--- /dev/null
++++ b/ui/client/src/commonTest/kotlin/org/apache/solr/client/ClientContractTest.kt
+@@ -0,0 +1,226 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.solr.client
++
++import io.ktor.client.HttpClient
++import io.ktor.client.engine.mock.MockEngine
++import io.ktor.client.engine.mock.respond
++import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
++import io.ktor.client.plugins.defaultRequest
++import io.ktor.client.request.*
++import io.ktor.http.content.*
++import io.ktor.http.*
++import io.ktor.serialization.kotlinx.json.json
++import kotlinx.coroutines.test.runTest
++import kotlinx.serialization.json.*
++import org.apache.solr.client.apis.*
++import org.apache.solr.client.infrastructure.ApiClient
++import org.apache.solr.client.models.CategoryRoutedAliasProperties
++import org.apache.solr.client.models.CreateAliasRequestBody
++import org.apache.solr.client.models.CloneConfigsetRequestBody
++import org.apache.solr.client.models.IndexType
++import kotlin.test.*
++
++class ClientContractTest {
++    @Test
++    fun systemResponseRetainsDynamicJsonAndLargeIntegers() = runTest {
++        val client = HttpClient(MockEngine { request ->
++            assertEquals(HttpMethod.Get, request.method)
++            assertEquals("http://example.test:8984/api/node/system", request.url.toString())
++            respond("""{"mode":"solrcloud","system":{"count":9007199254740993,"nested":[true,null]},"jvm":{"memory":{"raw":{"max":9007199254740993,"used%":NaN}}},"lucene":{"solr-spec-version":"11"},"solr_home":"/var/solr","unknown":1}""",
++                headers = headersOf(HttpHeaders.ContentType, "application/json"))
++        }) { install(ContentNegotiation) { json(ApiClient.JSON_DEFAULT) } }
++        try {
++            val body = SystemApi("http://example.test:8984/api", client).getNodeSystemInfo().body()
++            assertEquals("solrcloud", body.mode)
++            assertEquals("/var/solr", body.solrHome)
++            assertNull(body.zkHost)
++            assertEquals(9007199254740993L, body.jvm!!.memory!!.raw!!.max)
++            assertTrue(body.jvm.memory.raw.usedPercent!!.isNaN())
++            assertEquals("9007199254740993", body.system!!["count"]!!.jsonPrimitive.content)
++        } finally { client.close() }
++    }
++
++    @Test
++    fun unauthorizedResponseRemainsInspectableWithCallerValidationEnabled() = runTest {
++        val client = HttpClient(MockEngine { request ->
++            assertEquals("Basic dXNlcjpwYXNz", request.headers[HttpHeaders.Authorization])
++            respond("not JSON", HttpStatusCode.Unauthorized, headersOf(
++                HttpHeaders.WWWAuthenticate to listOf("Basic realm=solr"),
++                "X-Solr-Authdata" to listOf("challenge")))
++        }) { expectSuccess = true }
++        try {
++            val response = SystemApi("http://example.test/api", client).getNodeSystemInfo {
++                basicAuth("user", "pass")
++            }
++            assertEquals(401, response.status)
++            assertFalse(response.success)
++            assertEquals("Basic realm=solr", response.response.headers[HttpHeaders.WWWAuthenticate])
++            assertEquals(listOf("challenge"), response.headers["X-Solr-Authdata"] ?: response.headers["x-solr-authdata"])
++        } finally { client.close() }
++    }
++
++    @Test
++    fun propertiesAndConfigsetListUseCallerHostAndBearerToken() = runTest {
++        val client = HttpClient(MockEngine { request ->
++            assertEquals("Bearer token", request.headers[HttpHeaders.Authorization])
++            val body = when (request.url.encodedPath) {
++                "/api/node/properties" -> """{"system.properties":{"java.version":"21"}}"""
++                "/api/configsets" -> """{"configSets":["a","b"]}"""
++                else -> error("Unexpected URL: ${request.url}")
++            }
++            assertEquals(HttpMethod.Get, request.method)
++            assertEquals("example.test", request.url.host)
++            assertEquals(8984, request.url.port)
++            respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json"))
++        }) {
++            defaultRequest { url("http://example.test:8984/"); bearerAuth("token") }
++            install(ContentNegotiation) { json(ApiClient.JSON_DEFAULT) }
++        }
++        try {
++            val properties = NodeApi("/api/", client).getNodeProperties().body()
++            assertEquals("21", properties.systemProperties!!["java.version"])
++            val configsets = ConfigsetsApi("/api/", client).listConfigSet().body()
++            assertEquals(listOf("a", "b"), configsets.configSets)
++        } finally { client.close() }
++    }
++
++    @Test
++    fun createSerializesJsonWithDynamicProperties() = runTest {
++        val client = HttpClient(MockEngine { request ->
++            assertEquals(HttpMethod.Post, request.method)
++            assertEquals("/api/configsets", request.url.encodedPath)
++            assertEquals(ContentType.Application.Json, request.body.contentType)
++            val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
++            assertEquals(JsonPrimitive("new"), body["name"])
++            assertEquals(JsonPrimitive("base"), body["baseConfigSet"])
++            assertEquals(JsonPrimitive(false), body["properties"]!!.jsonObject["immutable"])
++            respond("{}", headers = headersOf(HttpHeaders.ContentType, "application/json"))
++        }) { install(ContentNegotiation) { json(ApiClient.JSON_DEFAULT) } }
++        try {
++            ConfigsetsApi("http://example.test/api", client).cloneExistingConfigSet(
++                CloneConfigsetRequestBody("new", "base", mapOf("immutable" to JsonPrimitive(false)))).body()
++        } finally { client.close() }
++    }
++
++    @Test
++    fun uploadSendsZipBytesAndEncodesNameAsOnePathSegment() = runTest {
++        val bytes = byteArrayOf(0x50, 0x4b, 0, -1, 34, 10)
++        val client = HttpClient(MockEngine { request ->
++            assertEquals(HttpMethod.Put, request.method)
++            assertEquals("/api/configsets/a%20b%2Fc%25%23", request.url.encodedPath)
++            assertEquals("true", request.url.parameters["overwrite"])
++            assertEquals("false", request.url.parameters["cleanup"])
++            assertEquals(ContentType("application", "zip"), request.body.contentType)
++            assertContentEquals(bytes, (request.body as OutgoingContent.ByteArrayContent).bytes())
++            respond("{}", headers = headersOf(HttpHeaders.ContentType, "application/json"))
++        }) { install(ContentNegotiation) { json(ApiClient.JSON_DEFAULT) } }
++        try {
++            ConfigsetsApi("http://example.test/api/", client).uploadConfigSet("a b/c%#", bytes, true, false).body()
++        } finally { client.close() }
++    }
++
++    @Test
++    fun aliasesDecodeTypedResponseOutsideTheUiOperations() = runTest {
++        val client = HttpClient(MockEngine { request ->
++            assertEquals("/api/aliases", request.url.encodedPath)
++            respond("""{"aliases":{"catalog":{"collections":["books"]}}}""",
++                headers = headersOf(HttpHeaders.ContentType, "application/json"))
++        }) { install(ContentNegotiation) { json(ApiClient.JSON_DEFAULT) } }
++        try {
++            assertEquals(listOf("books"), AliasesApi("http://example.test/api", client).getAliases().body().aliases!!["catalog"]!!.collections)
++        } finally { client.close() }
++    }
++
++    @Test
++    fun arbitraryJsonQueryRetainsDynamicResponseFields() = runTest {
++        val query = Json.parseToJsonElement("""{"query":"*:*","params":{"rows":1}}""")
++        val client = HttpClient(MockEngine { request ->
++            assertEquals("/api/collections/books/select", request.url.encodedPath)
++            assertEquals(query, Json.parseToJsonElement((request.body as TextContent).text))
++            respond("""{"response":{"numFound":1,"docs":[{"id":"book"}]}}""",
++                headers = headersOf(HttpHeaders.ContentType, "application/json"))
++        }) { install(ContentNegotiation) { json(ApiClient.JSON_DEFAULT) } }
++        try {
++            val response = QueryingApi("http://example.test/api", client).jsonQuery(IndexType.collections, "books", query).body()
++            assertEquals("book", response["response"]!!.jsonObject["docs"]!!.jsonArray[0].jsonObject["id"]!!.jsonPrimitive.content)
++        } finally { client.close() }
++    }
++
++    @Test
++    fun rawNodeDataRetainsBytesAndHierarchicalPath() = runTest {
++        val bytes = byteArrayOf(0, -1, 10, 34)
++        val client = HttpClient(MockEngine { request ->
++            assertEquals("/api/cluster/zookeeper/data/configs/a%20b/file", request.url.encodedPath)
++            respond(bytes, headers = headersOf(HttpHeaders.ContentType, "application/vnd.apache.solr.raw"))
++        })
++        try {
++            assertContentEquals(bytes, ZookeeperReadApi("http://example.test/api", client).readNode("/configs/a b/file").body())
++        } finally { client.close() }
++    }
++
++    @Test
++    fun bulkSchemaChangesRetainOperationTypesAndArbitraryFields() = runTest {
++        val change = Json.parseToJsonElement(
++            """{"operationType":"replace-field","name":"price","type":"pdouble","stored":true,"custom":23}""",
++        ).jsonObject
++        val client = HttpClient(MockEngine { request ->
++            assertEquals("/api/collections/books/schema/bulk", request.url.encodedPath)
++            assertEquals(JsonArray(listOf(change)), Json.parseToJsonElement((request.body as TextContent).text))
++            respond("{}", headers = headersOf(HttpHeaders.ContentType, "application/json"))
++        }) { install(ContentNegotiation) { json(ApiClient.JSON_DEFAULT) } }
++        try {
++            SchemaApi("http://example.test/api", client)
++                .bulkSchemaModification(IndexType.collections, "books", listOf(change)).body()
++        } finally { client.close() }
++    }
++
++    @Test
++    fun routedAliasUsesServerDiscriminatorNames() = runTest {
++        val client = HttpClient(MockEngine { request ->
++            val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
++            val router = body["routers"]!!.jsonArray.single().jsonObject
++            assertEquals(JsonPrimitive("category"), router["type"])
++            assertEquals(JsonPrimitive("category_s"), router["field"])
++            respond("{}", headers = headersOf(HttpHeaders.ContentType, "application/json"))
++        }) { install(ContentNegotiation) { json(ApiClient.JSON_DEFAULT) } }
++        try {
++            AliasesApi("http://example.test/api", client).createAlias(
++                CreateAliasRequestBody(name = "byCategory", routers = listOf(CategoryRoutedAliasProperties("category_s"))),
++            ).body()
++        } finally { client.close() }
++    }
++
++
++    @Test
++    fun nodeChildrenAcceptEmptyAndHierarchicalPaths() = runTest {
++        for ((path, expected) in listOf(
++            "" to "/api/cluster/zookeeper/children",
++            "/configs/a b" to "/api/cluster/zookeeper/children/configs/a%20b",
++        )) {
++            val client = HttpClient(MockEngine { request ->
++                assertEquals(expected, request.url.encodedPath)
++                respond("{}", headers = headersOf(HttpHeaders.ContentType, "application/json"))
++            }) { install(ContentNegotiation) { json(ApiClient.JSON_DEFAULT) } }
++            try {
++                ZookeeperReadApi("http://example.test/api", client).listNodes(path).body()
++            } finally { client.close() }
++        }
++    }
++
++}
+diff --git a/ui/gradle.properties b/ui/gradle.properties
+index 696b805cdb02..30ec59689e72 100644
+--- a/ui/gradle.properties
++++ b/ui/gradle.properties
+@@ -5,7 +5,13 @@ kotlin.code.style=official
+ kotlin.daemon.jvmargs=-Xmx4096M
+ 
+ #Gradle
+-org.gradle.jvmargs=-Xmx4096M -Dfile.encoding=UTF-8
++# Solr's included API build needs compiler-module exports for Error Prone.
++org.gradle.jvmargs=-Xmx4096M -Dfile.encoding=UTF-8 \
++ --add-exports jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED \
++ --add-exports jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED \
++ --add-exports jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED \
++ --add-exports jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED \
++ --add-exports jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED
+ # Configuration cache is not supported by org.gradle.api.Project
+ org.gradle.configuration-cache=false
+ org.gradle.caching=true
+diff --git a/ui/settings.gradle.kts b/ui/settings.gradle.kts
+index a29b722b4082..e5df67bac7ec 100644
+--- a/ui/settings.gradle.kts
++++ b/ui/settings.gradle.kts
+@@ -56,6 +56,12 @@ plugins {
+ rootProject.name = "solr-ui"
+ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+ 
++// An enclosing Solr build generates the client itself; including it again would wait on its locks.
++if (!providers.gradleProperty("solr.ui.apiClientGenerated").map(String::toBoolean).getOrElse(false)) {
++    includeBuild("..") { name = "solr-root" }
++}
++
+ include(":shared")
+ include(":desktopApp")
+ include(":webApp")
++include(":client")
+diff --git a/ui/shared/build.gradle.kts b/ui/shared/build.gradle.kts
+index e93ee36ce44e..5d33496bbbc0 100644
+--- a/ui/shared/build.gradle.kts
++++ b/ui/shared/build.gradle.kts
+@@ -39,6 +39,7 @@ kotlin {
+     sourceSets {
+         // Shared multiplatform dependencies
+         commonMain.dependencies {
++            implementation(projects.client)
+             implementation(libs.compose.runtime)
+             implementation(libs.compose.foundation)
+             implementation(libs.compose.material3)
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/auth/data/HttpBasicAuthRepository.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/auth/data/HttpBasicAuthRepository.kt
+index 8b8a189bf769..ef4a800c5f3c 100644
+--- a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/auth/data/HttpBasicAuthRepository.kt
++++ b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/auth/data/HttpBasicAuthRepository.kt
+@@ -18,13 +18,8 @@
+ package org.apache.solr.ui.components.auth.data
+ 
+ import io.ktor.client.HttpClient
+-import io.ktor.client.plugins.timeout
+ import io.ktor.client.request.basicAuth
+-import io.ktor.client.request.get
+-import io.ktor.http.HttpStatusCode
+ import org.apache.solr.ui.components.auth.repository.BasicAuthRepository
+-import org.apache.solr.ui.errors.UnauthorizedException
+-import org.apache.solr.ui.errors.UnknownResponseException
+ 
+ /**
+  * HTTP repository implementation for basic authentication.
+@@ -36,21 +31,5 @@ class HttpBasicAuthRepository(private val httpClient: HttpClient) : BasicAuthRep
+     override suspend fun authenticate(
+         username: String,
+         password: String,
+-    ): Result<Unit> {
+-        // Use the same path that was used for the connection establishment that returned 401.
+-        val response = httpClient.get("api/node/system") {
+-            timeout { connectTimeoutMillis = 5000 }
+-            basicAuth(username, password)
+-        }
+-
+-        return when (response.status) {
+-            HttpStatusCode.OK -> Result.success(Unit)
+-
+-            HttpStatusCode.Unauthorized -> {
+-                Result.failure(UnauthorizedException(message = "Invalid Credentials"))
+-            }
+-
+-            else -> Result.failure(UnknownResponseException(response))
+-        }
+-    }
++    ): Result<Unit> = verifySolrCredentials(httpClient) { basicAuth(username, password) }
+ }
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/auth/data/SolrAccessTokenVerification.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/auth/data/SolrAccessTokenVerification.kt
+new file mode 100644
+index 000000000000..25ec412f899d
+--- /dev/null
++++ b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/auth/data/SolrAccessTokenVerification.kt
+@@ -0,0 +1,51 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.solr.ui.components.auth.data
++
++import io.ktor.client.HttpClient
++import io.ktor.client.plugins.auth.providers.BearerTokens
++import io.ktor.client.plugins.timeout
++import io.ktor.client.request.HttpRequestBuilder
++import io.ktor.client.request.bearerAuth
++import io.ktor.http.HttpStatusCode
++import org.apache.solr.client.apis.SystemApi
++import org.apache.solr.ui.errors.UnauthorizedException
++import org.apache.solr.ui.errors.UnknownResponseException
++
++/** Verifies tokens issued by an identity provider against the Solr node. */
++internal suspend fun verifySolrAccessToken(
++    httpClient: HttpClient,
++    tokens: BearerTokens,
++): Result<BearerTokens> = verifySolrCredentials(httpClient) { bearerAuth(tokens.accessToken) }.map { tokens }
++
++/** Verifies the credentials applied by [authenticate] against the Solr node. */
++internal suspend fun verifySolrCredentials(
++    httpClient: HttpClient,
++    authenticate: HttpRequestBuilder.() -> Unit,
++): Result<Unit> {
++    val response = SystemApi("api", httpClient).getNodeSystemInfo {
++        timeout { connectTimeoutMillis = 5000 }
++        authenticate()
++    }.response
++
++    return when (response.status) {
++        HttpStatusCode.OK -> Result.success(Unit)
++        HttpStatusCode.Unauthorized -> Result.failure(UnauthorizedException(message = "Invalid Credentials"))
++        else -> Result.failure(UnknownResponseException(response))
++    }
++}
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/data/CreateConfigset.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/data/CreateConfigset.kt
+deleted file mode 100644
+index a7b06bf5a3ee..000000000000
+--- a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/data/CreateConfigset.kt
++++ /dev/null
+@@ -1,26 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to You under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+-package org.apache.solr.ui.components.configsets.data
+-
+-import kotlinx.serialization.Serializable
+-
+-@Serializable
+-data class CreateConfigset(
+-    val name: String,
+-    val baseConfigSet: String? = null,
+-)
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/data/HttpConfigsetsRepository.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/data/HttpConfigsetsRepository.kt
+index 24f7933aef86..50142ca4d992 100644
+--- a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/data/HttpConfigsetsRepository.kt
++++ b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/data/HttpConfigsetsRepository.kt
+@@ -18,30 +18,21 @@
+ package org.apache.solr.ui.components.configsets.data
+ 
+ import io.ktor.client.HttpClient
+-import io.ktor.client.call.body
+-import io.ktor.client.request.get
+-import io.ktor.client.request.post
+-import io.ktor.client.request.put
+-import io.ktor.client.request.setBody
+-import io.ktor.http.ContentType
+-import io.ktor.http.contentType
+-import io.ktor.http.isSuccess
++import org.apache.solr.client.apis.ConfigsetsApi
++import org.apache.solr.client.models.CloneConfigsetRequestBody
+ import org.apache.solr.ui.components.configsets.repository.ConfigsetsRepository
+ import org.apache.solr.ui.domain.Configset
+ import org.apache.solr.ui.domain.PickedFile
+ 
+ class HttpConfigsetsRepository(private val httpClient: HttpClient) : ConfigsetsRepository {
++    private val configsetsApi = ConfigsetsApi("api", httpClient)
++
+     override suspend fun createConfigset(name: String, baseConfigset: String?): Result<Configset> {
+-        val response = httpClient.post("api/configsets") {
+-            setBody(
+-                CreateConfigset(
+-                    name = name,
+-                    baseConfigSet = baseConfigset,
+-                ),
+-            )
+-        }
++        val response = configsetsApi.cloneExistingConfigSet(
++            CloneConfigsetRequestBody(name = name, baseConfigSet = baseConfigset),
++        )
+         return when {
+-            response.status.isSuccess() ->
++            response.success ->
+                 // Success result will not contain any information,
+                 // therefore, create the configset from input
+                 Result.success(Configset(name))
+@@ -51,22 +42,19 @@ class HttpConfigsetsRepository(private val httpClient: HttpClient) : ConfigsetsR
+     }
+ 
+     override suspend fun importConfigset(name: String, file: PickedFile): Result<Configset> {
+-        val response = httpClient.put("api/configsets/$name") {
+-            contentType(ContentType.parse("application/zip"))
+-            setBody(file.bytes)
+-        }
++        val response = configsetsApi.uploadConfigSet(name, file.bytes)
+         return when {
+-            response.status.isSuccess() -> Result.success(Configset(name = name))
++            response.success -> Result.success(Configset(name = name))
+             else -> Result.failure(Exception("Unknown Error"))
+         }
+     }
+ 
+     override suspend fun loadConfigsets(): Result<List<Configset>> {
+-        val response = httpClient.get("api/configsets")
++        val response = configsetsApi.listConfigSet()
+         return when {
+-            response.status.isSuccess() -> {
+-                val data = response.body<ListConfigsets>()
+-                Result.success(data.configSets.map { Configset(name = it) })
++            response.success -> {
++                val data = response.body()
++                Result.success(data.configSets.orEmpty().map { Configset(name = it) })
+             }
+ 
+             else -> Result.failure(Exception("Unknown Error"))
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/data/ListConfigsets.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/data/ListConfigsets.kt
+deleted file mode 100644
+index 738c6d349bfc..000000000000
+--- a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/data/ListConfigsets.kt
++++ /dev/null
+@@ -1,27 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to You under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-package org.apache.solr.ui.components.configsets.data
+-
+-import kotlinx.serialization.Serializable
+-
+-/**
+- * Configsets API model that holds a list of configsets.
+- */
+-@Serializable
+-data class ListConfigsets(
+-    val configSets: List<String> = emptyList(),
+-)
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/repository/ConfigsetsRepository.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/repository/ConfigsetsRepository.kt
+index f1b89627dd20..8aa6af6ed253 100644
+--- a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/repository/ConfigsetsRepository.kt
++++ b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/configsets/repository/ConfigsetsRepository.kt
+@@ -17,7 +17,6 @@
+ 
+ package org.apache.solr.ui.components.configsets.repository
+ 
+-import org.apache.solr.ui.components.configsets.data.CreateConfigset
+ import org.apache.solr.ui.domain.Configset
+ import org.apache.solr.ui.domain.PickedFile
+ 
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/HttpEnvironmentRepository.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/HttpEnvironmentRepository.kt
+index 854967bd6c2b..853f4d53d149 100644
+--- a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/HttpEnvironmentRepository.kt
++++ b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/HttpEnvironmentRepository.kt
+@@ -18,9 +18,8 @@
+ package org.apache.solr.ui.components.environment.data
+ 
+ import io.ktor.client.HttpClient
+-import io.ktor.client.call.body
+-import io.ktor.client.request.get
+-import io.ktor.http.isSuccess
++import org.apache.solr.client.apis.NodeApi
++import org.apache.solr.client.apis.SystemApi
+ import org.apache.solr.ui.components.environment.repository.EnvironmentRepository
+ 
+ /**
+@@ -36,24 +35,27 @@ class HttpEnvironmentRepository(
+     private val httpClient: HttpClient,
+ ) : EnvironmentRepository {
+ 
++    private val systemApi = SystemApi("api", httpClient)
++    private val nodeApi = NodeApi("api", httpClient)
++
+     override suspend fun getSystemData(): Result<SystemData> {
+-        val response = httpClient.get("api/node/system")
++        val response = systemApi.getNodeSystemInfo()
+ 
+         return when {
+-            response.status.isSuccess() -> Result.success(response.body())
++            response.success -> Result.success(response.body().toSystemData())
+             else -> Result.failure(Exception("Unknown error"))
+             // TODO Add proper error handling
+         }
+     }
+ 
+     override suspend fun getJavaProperties(): Result<List<JavaProperty>> {
+-        val response = httpClient.get("api/node/properties")
++        val response = nodeApi.getNodeProperties()
+ 
+         return when {
+-            response.status.isSuccess() -> {
++            response.success -> {
+                 // Map the response data to a list of JavaProperty for better readability
+-                val javaProperties = response.body<JavaPropertiesResponse>()
+-                    .properties
++                val javaProperties = response.body()
++                    .systemProperties.orEmpty()
+                     .map { (key, value) -> key to value }
+ 
+                 Result.success(javaProperties)
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/JavaPropertiesResponse.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/JavaPropertiesResponse.kt
+deleted file mode 100644
+index a83b08bc7736..000000000000
+--- a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/JavaPropertiesResponse.kt
++++ /dev/null
+@@ -1,32 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to You under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+-package org.apache.solr.ui.components.environment.data
+-
+-import kotlinx.serialization.SerialName
+-import kotlinx.serialization.Serializable
+-
+-/**
+- * Response class of the `java-properties` API endpoint.
+- *
+- * @property properties List if key-value pairs / Map that represent java properties.
+- */
+-@Serializable
+-data class JavaPropertiesResponse(
+-    @SerialName("system.properties")
+-    val properties: Map<String, String> = emptyMap(),
+-)
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/JvmMemoryRaw.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/JvmMemoryRaw.kt
+index f0721546e096..23721903e3f1 100644
+--- a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/JvmMemoryRaw.kt
++++ b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/JvmMemoryRaw.kt
+@@ -22,10 +22,10 @@ import kotlinx.serialization.Serializable
+ 
+ @Serializable
+ data class JvmMemoryRaw(
+-    val free: Int = 0,
+-    val total: Int = 0,
+-    val max: Int = 0,
+-    val used: Int = 0,
++    val free: Long = 0,
++    val total: Long = 0,
++    val max: Long = 0,
++    val used: Long = 0,
+     @SerialName("used%")
+     val usedPercentage: Double = 0.0,
+ )
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/SystemDataMapping.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/SystemDataMapping.kt
+new file mode 100644
+index 000000000000..0e30a55402ef
+--- /dev/null
++++ b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/environment/data/SystemDataMapping.kt
+@@ -0,0 +1,90 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.solr.ui.components.environment.data
++
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.decodeFromJsonElement
++import org.apache.solr.client.infrastructure.ApiClient
++import org.apache.solr.client.models.NodeSystemResponse
++import org.apache.solr.client.models.Vendor
++
++/** Converts the API response to the environment values displayed by the UI. */
++internal fun NodeSystemResponse.toSystemData() = SystemData(
++    mode = when (mode) {
++        "solrcloud" -> SystemMode.SolrCloud
++        "std" -> SystemMode.Standalone
++        else -> SystemMode.Unknown
++    },
++    zkHost = zkHost.orEmpty(),
++    solrHome = solrHome.orEmpty(),
++    coreRoot = coreRoot.orEmpty(),
++    node = node.orEmpty(),
++    lucene = lucene?.let {
++        Versions(
++            solrSpecVersion = it.solrSpecVersion.orEmpty(),
++            solrImplVersion = it.solrImplVersion.orEmpty(),
++            luceneSpecVersion = it.luceneSpecVersion.orEmpty(),
++            luceneImplVersion = it.luceneImplVersion.orEmpty(),
++        )
++    } ?: Versions(),
++    jvm = jvm?.let { jvm ->
++        JvmData(
++            version = jvm.version.orEmpty(),
++            name = jvm.name.orEmpty(),
++            spec = jvm.spec.toRuntimeInfo(),
++            jre = jvm.jre.toRuntimeInfo(),
++            vm = jvm.vm.toRuntimeInfo(),
++            processors = jvm.processors ?: 0,
++            memory = jvm.memory?.let { memory ->
++                JvmMemory(
++                    free = memory.free.orEmpty(),
++                    total = memory.total.orEmpty(),
++                    max = memory.max.orEmpty(),
++                    used = memory.used.orEmpty(),
++                    raw = memory.raw?.let {
++                        JvmMemoryRaw(
++                            free = it.free ?: 0L,
++                            total = it.total ?: 0L,
++                            max = it.max ?: 0L,
++                            used = it.used ?: 0L,
++                            usedPercentage = it.usedPercent ?: 0.0,
++                        )
++                    } ?: JvmMemoryRaw(),
++                )
++            } ?: JvmMemory(),
++            jmx = jvm.jmx?.let {
++                Jmx(
++                    classpath = it.classpath.orEmpty(),
++                    commandLineArgs = it.commandLineArgs.orEmpty(),
++                    startTime = it.startTime.orEmpty(),
++                    upTimeMS = it.upTimeMS ?: 0L,
++                )
++            } ?: Jmx(),
++        )
++    } ?: JvmData(),
++    security = SecurityConfig(tls = security?.tls ?: false),
++    system = system?.let {
++        ApiClient.JSON_DEFAULT.decodeFromJsonElement<SystemInformation>(JsonObject(it))
++    } ?: SystemInformation(),
++)
++
++private fun Vendor?.toRuntimeInfo() = JavaRuntimeInfo(
++    version = this?.version.orEmpty(),
++    vendor = this?.vendor.orEmpty(),
++    name = this?.name,
++)
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/start/data/HttpStartRepository.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/start/data/HttpStartRepository.kt
+index 3b9a1a4fe1f7..11684c97d47b 100644
+--- a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/start/data/HttpStartRepository.kt
++++ b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/components/start/data/HttpStartRepository.kt
+@@ -20,7 +20,6 @@ package org.apache.solr.ui.components.start.data
+ import io.github.oshai.kotlinlogging.KotlinLogging
+ import io.ktor.client.HttpClient
+ import io.ktor.client.plugins.timeout
+-import io.ktor.client.request.get
+ import io.ktor.http.Headers
+ import io.ktor.http.HttpStatusCode
+ import io.ktor.http.URLBuilder
+@@ -28,6 +27,7 @@ import io.ktor.http.Url
+ import io.ktor.http.path
+ import kotlin.io.encoding.Base64
+ import kotlinx.serialization.json.Json
++import org.apache.solr.client.apis.SystemApi
+ import org.apache.solr.ui.components.start.repository.StartRepository
+ import org.apache.solr.ui.data.SolrAuthData
+ import org.apache.solr.ui.domain.AuthMethod
+@@ -50,25 +50,21 @@ class HttpStartRepository(
+ ) : StartRepository {
+ 
+     override suspend fun connect(url: Url): Result<Unit> {
+-        val url = URLBuilder(url).apply {
+-            // Try getting system data for checking if Solr host exists,
+-            // since there is no explicit endpoint for the connection establishment.
+-            // TODO Consider /api/admin/authentication
+-            path("api/node/system")
+-        }.build()
+-
+-        val response = httpClient.get(url) {
++        val apiUrl = URLBuilder(url).apply { path("api") }.buildString()
++        val response = SystemApi(apiUrl, httpClient).getNodeSystemInfo {
+             timeout { connectTimeoutMillis = 5000 }
+         }
+ 
+-        return when (response.status) {
++        val rawResponse = response.response
++
++        return when (rawResponse.status) {
+             HttpStatusCode.OK -> Result.success(Unit)
+ 
+             HttpStatusCode.Unauthorized -> {
+-                val methods = getAuthMethodsFromHeader(response.headers)
++                val methods = getAuthMethodsFromHeader(rawResponse.headers)
+                 Result.failure(
+                     UnauthorizedException(
+-                        url = url,
++                        url = rawResponse.call.request.url,
+                         methods = methods,
+                         message =
+                         if (methods.isEmpty()) {
+@@ -80,7 +76,7 @@ class HttpStartRepository(
+                 )
+             }
+ 
+-            else -> Result.failure(UnknownResponseException(response))
++            else -> Result.failure(UnknownResponseException(rawResponse))
+         }
+     }
+ 
+diff --git a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/utils/HttpClientUtils.kt b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/utils/HttpClientUtils.kt
+index ca991937d4a7..8175a785cb2c 100644
+--- a/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/utils/HttpClientUtils.kt
++++ b/ui/shared/src/commonMain/kotlin/org/apache/solr/ui/utils/HttpClientUtils.kt
+@@ -19,6 +19,7 @@ package org.apache.solr.ui.utils
+ 
+ import io.ktor.client.HttpClient
+ import io.ktor.client.HttpClientConfig
++import io.ktor.client.plugins.HttpTimeout
+ import io.ktor.client.plugins.auth.Auth
+ import io.ktor.client.plugins.auth.providers.BasicAuthCredentials
+ import io.ktor.client.plugins.auth.providers.BearerTokens
+@@ -46,6 +47,8 @@ fun getDefaultClient(
+         contentType(ContentType.Application.Json)
+     }
+ 
++    install(HttpTimeout)
++
+     install(ContentNegotiation) {
+         json(
+             Json {
+diff --git a/ui/shared/src/commonTest/kotlin/org/apache/solr/ui/components/HttpRepositoriesTest.kt b/ui/shared/src/commonTest/kotlin/org/apache/solr/ui/components/HttpRepositoriesTest.kt
+new file mode 100644
+index 000000000000..3d33916c86c8
+--- /dev/null
++++ b/ui/shared/src/commonTest/kotlin/org/apache/solr/ui/components/HttpRepositoriesTest.kt
+@@ -0,0 +1,222 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.solr.ui.components
++
++import io.ktor.client.HttpClient
++import io.ktor.client.engine.mock.respond
++import io.ktor.client.plugins.HttpTimeout
++import io.ktor.client.plugins.HttpTimeoutCapability
++import io.ktor.client.plugins.auth.providers.BearerTokens
++import io.ktor.client.plugins.defaultRequest
++import io.ktor.http.HttpStatusCode
++import io.ktor.http.Url
++import io.ktor.http.headersOf
++import kotlin.io.encoding.Base64
++import kotlin.test.Test
++import kotlin.test.assertEquals
++import kotlin.test.assertIs
++import kotlin.test.assertTrue
++import kotlinx.coroutines.test.runTest
++import org.apache.solr.ui.components.auth.data.HttpBasicAuthRepository
++import org.apache.solr.ui.components.auth.data.verifySolrAccessToken
++import org.apache.solr.ui.components.configsets.data.HttpConfigsetsRepository
++import org.apache.solr.ui.components.environment.data.HttpEnvironmentRepository
++import org.apache.solr.ui.components.environment.data.SystemMode
++import org.apache.solr.ui.components.start.data.HttpStartRepository
++import org.apache.solr.ui.createMockEngine
++import org.apache.solr.ui.domain.AuthMethod
++import org.apache.solr.ui.domain.Configset
++import org.apache.solr.ui.domain.PickedFile
++import org.apache.solr.ui.errors.UnauthorizedException
++import org.apache.solr.ui.errors.UnknownResponseException
++import org.apache.solr.ui.testHttpClient
++
++/** Exercises the repositories through their configured HTTP transport. */
++class HttpRepositoriesTest {
++    @Test
++    fun `system data maps generated fields and defaults missing optional values`() = runTest {
++        val engine = createMockEngine({
++            respond(
++                """{
++                  "mode":"solrcloud","zkHost":"zk:2181","solr_home":"/solr","core_root":"/cores","node":"node1",
++                  "lucene":{"solr-spec-version":"11","lucene-impl-version":"10"},
++                  "jvm":{"version":"21","processors":8,"spec":{"vendor":"ASF"},
++                    "jre":{"name":"runtime"},"vm":{"version":"21.1"},
++                    "jmx":{"startTime":"2026-12-21T02:26:33.110Z","upTimeMS":86400000,"commandLineArgs":["-Xmx8g"]},
++                    "memory":{"used":"4 GB","raw":{"free":4294967296,"used":4294967296,"used%":50.0}}},
++                  "security":{"tls":true},
++                  "system":{"name":"Linux","totalMemorySize":17179869184,"systemLoadAverage":NaN,"future":{"nested":true}},
++                  "future":true
++                }""",
++                headers = headersOf("Content-Type", "application/json"),
++            )
++        })
++        testHttpClient(engine).use {
++            val data = HttpEnvironmentRepository(it).getSystemData().getOrThrow()
++            assertEquals(SystemMode.SolrCloud, data.mode)
++            assertEquals("zk:2181", data.zkHost)
++            assertEquals("/solr", data.solrHome)
++            assertEquals("/cores", data.coreRoot)
++            assertEquals("node1", data.node)
++            assertEquals("11", data.lucene.solrSpecVersion)
++            assertEquals("10", data.lucene.luceneImplVersion)
++            assertEquals("", data.lucene.solrImplVersion)
++            assertEquals("ASF", data.jvm.spec.vendor)
++            assertEquals("runtime", data.jvm.jre.name)
++            assertEquals("21.1", data.jvm.vm.version)
++            assertEquals(8, data.jvm.processors)
++            assertEquals(4294967296L, data.jvm.memory.raw.free)
++            assertEquals(4294967296L, data.jvm.memory.raw.used)
++            assertEquals(50.0, data.jvm.memory.raw.usedPercentage)
++            assertEquals("2026-12-21T02:26:33.110Z", data.jvm.jmx.startTime)
++            assertEquals(86400000L, data.jvm.jmx.upTimeMS)
++            assertEquals(listOf("-Xmx8g"), data.jvm.jmx.commandLineArgs)
++            assertEquals("Linux", data.system.name)
++            assertEquals(17179869184L, data.system.totalMemorySize)
++            assertTrue(data.system.systemLoadAverage.isNaN())
++            assertTrue(data.security.tls)
++        }
++    }
++
++    @Test
++    fun `Java properties map to UI key value pairs`() = runTest {
++        val engine = createMockEngine({
++            respond("""{"system.properties":{"java.version":"21","solr.home":"/solr"},"future":true}""", headers = headersOf("Content-Type", "application/json"))
++        })
++        testHttpClient(engine).use {
++            val properties = HttpEnvironmentRepository(it).getJavaProperties().getOrThrow()
++            assertEquals(listOf("java.version" to "21", "solr.home" to "/solr"), properties)
++        }
++    }
++
++    @Test
++    fun `environment failures remain failed results`() = runTest {
++        val engine = createMockEngine({ respond("not JSON", HttpStatusCode.ServiceUnavailable) })
++        testHttpClient(engine).use {
++            val repository = HttpEnvironmentRepository(it)
++            assertTrue(repository.getSystemData().isFailure)
++            assertTrue(repository.getJavaProperties().isFailure)
++        }
++    }
++
++    @Test
++    fun `connection uses supplied origin and accepts undecodable successful body`() = runTest {
++        val engine = createMockEngine({ request ->
++            assertEquals("https://other.example:8443/api/node/system", request.url.toString())
++            assertEquals(5000L, request.getCapabilityOrNull(HttpTimeoutCapability)?.connectTimeoutMillis)
++            respond("not JSON")
++        })
++        HttpClient(engine) { install(HttpTimeout); defaultRequest { url("https://solr.example:9443/") } }.use {
++            assertTrue(HttpStartRepository(it).connect(Url("https://other.example:8443/solr/ui")).isSuccess)
++        }
++    }
++
++    @Test
++    fun `connection preserves challenge headers and unknown response errors`() = runTest {
++        val authData = Base64.encode(
++            """{"client_id":"solr-ui","tokenEndpoint":"https://id.example/token","authorization_flow":"code_pkce","scope":"openid","redirect_uris":["https://solr.example/callback"],"authorizationEndpoint":"https://id.example/authorize"}""".encodeToByteArray(),
++        )
++        val engine = createMockEngine(
++            { respond("not JSON", HttpStatusCode.Unauthorized, headersOf("WWW-Authenticate", "Basic realm=\"Solr\"")) },
++            {
++                respond(
++                    "not JSON",
++                    HttpStatusCode.Unauthorized,
++                    headersOf("WWW-Authenticate" to listOf("Bearer realm=\"OIDC\""), "X-Solr-Authdata" to listOf(authData)),
++                )
++            },
++            { respond("not JSON", HttpStatusCode.BadGateway) },
++        )
++        HttpClient(engine) { install(HttpTimeout) }.use {
++            val repository = HttpStartRepository(it)
++            val error = assertIs<UnauthorizedException>(repository.connect(Url("https://solr.example:9443/")).exceptionOrNull())
++            assertEquals(listOf(AuthMethod.BasicAuthMethod(realm = "Solr")), error.methods)
++            assertEquals(Url("https://solr.example:9443/api/node/system"), error.url)
++            val oauthError = assertIs<UnauthorizedException>(repository.connect(Url("https://solr.example:9443/")).exceptionOrNull())
++            val oauth = assertIs<AuthMethod.OAuthMethod>(oauthError.methods.single())
++            assertEquals("OIDC", oauth.realm)
++            assertEquals("solr-ui", oauth.data.clientId)
++            assertEquals(Url("https://id.example/token"), oauth.data.tokenEndpoint)
++            assertIs<UnknownResponseException>(repository.connect(Url("https://solr.example:9443/")).exceptionOrNull())
++        }
++    }
++
++    @Test
++    fun `basic authentication converts response statuses to UI results`() = runTest {
++        val engine = createMockEngine(
++            { respond("not JSON") },
++            { respond("not JSON", HttpStatusCode.Unauthorized) },
++            { respond("not JSON", HttpStatusCode.BadGateway) },
++        )
++        HttpClient(engine) { install(HttpTimeout); defaultRequest { url("https://solr.example:9443/") } }.use {
++            val repository = HttpBasicAuthRepository(it)
++            assertTrue(repository.authenticate("user", "pass").isSuccess)
++            assertIs<UnauthorizedException>(repository.authenticate("user", "wrong").exceptionOrNull())
++            assertIs<UnknownResponseException>(repository.authenticate("user", "pass").exceptionOrNull())
++        }
++    }
++
++    @Test
++    fun `Solr bearer verification sends token per request and retains status errors`() = runTest {
++        val engine = createMockEngine(
++            { request ->
++                assertEquals("https://solr.example:9443/solr-proxy/api/node/system", request.url.toString())
++                assertEquals("Bearer first", request.headers["Authorization"])
++                assertEquals(5000L, request.getCapabilityOrNull(HttpTimeoutCapability)?.connectTimeoutMillis)
++                respond("not JSON")
++            },
++            { request ->
++                assertEquals("Bearer second", request.headers["Authorization"])
++                respond("not JSON", HttpStatusCode.Unauthorized)
++            },
++            { respond("not JSON", HttpStatusCode.BadGateway) },
++        )
++        HttpClient(engine) { install(HttpTimeout); defaultRequest { url("https://solr.example:9443/solr-proxy/") } }.use {
++            val tokens = BearerTokens("first", "refresh")
++            assertEquals(tokens, verifySolrAccessToken(it, tokens).getOrThrow())
++            assertIs<UnauthorizedException>(verifySolrAccessToken(it, BearerTokens("second", null)).exceptionOrNull())
++            assertIs<UnknownResponseException>(verifySolrAccessToken(it, tokens).exceptionOrNull())
++        }
++    }
++
++    @Test
++    fun `configset operations return UI domain objects`() = runTest {
++        val engine = createMockEngine(
++            { respond("""{"configSets":["_default","example"]}""", headers = headersOf("Content-Type", "application/json")) },
++            { respond("not JSON") },
++            { respond("not JSON") },
++        )
++        testHttpClient(engine).use {
++            val repository = HttpConfigsetsRepository(it)
++            assertEquals(listOf(Configset("_default"), Configset("example")), repository.loadConfigsets().getOrThrow())
++            assertEquals(Configset("new"), repository.createConfigset("new", "_default").getOrThrow())
++            assertEquals(Configset("imported"), repository.importConfigset("imported", PickedFile("file.zip", byteArrayOf(80, 75, 3, 4))).getOrThrow())
++        }
++    }
++
++    @Test
++    fun `configset errors remain failed results`() = runTest {
++        val engine = createMockEngine({ respond("not JSON", HttpStatusCode.BadRequest) })
++        testHttpClient(engine).use {
++            val repository = HttpConfigsetsRepository(it)
++            assertTrue(repository.loadConfigsets().isFailure)
++            assertTrue(repository.createConfigset("new", null).isFailure)
++            assertTrue(repository.importConfigset("new", PickedFile("file.zip", byteArrayOf())).isFailure)
++        }
++    }
++}
+diff --git a/ui/shared/src/jvmMain/kotlin/org/apache/solr/ui/components/auth/data/PlatformOAuthRepository.kt b/ui/shared/src/jvmMain/kotlin/org/apache/solr/ui/components/auth/data/PlatformOAuthRepository.kt
+index 062bb0e4d25a..8cb9ddeadc1c 100644
+--- a/ui/shared/src/jvmMain/kotlin/org/apache/solr/ui/components/auth/data/PlatformOAuthRepository.kt
++++ b/ui/shared/src/jvmMain/kotlin/org/apache/solr/ui/components/auth/data/PlatformOAuthRepository.kt
+@@ -20,12 +20,8 @@ package org.apache.solr.ui.components.auth.data
+ import io.ktor.client.HttpClient
+ import io.ktor.client.call.body
+ import io.ktor.client.plugins.auth.providers.BearerTokens
+-import io.ktor.client.plugins.timeout
+-import io.ktor.client.request.bearerAuth
+ import io.ktor.client.request.forms.submitForm
+-import io.ktor.client.request.get
+ import io.ktor.http.ContentType
+-import io.ktor.http.HttpStatusCode
+ import io.ktor.http.parameters
+ import io.ktor.server.cio.CIO
+ import io.ktor.server.engine.embeddedServer
+@@ -40,8 +36,6 @@ import org.apache.solr.ui.components.auth.repository.OAuthRepository
+ import org.apache.solr.ui.data.AuthorizationResponse
+ import org.apache.solr.ui.domain.OAuthData
+ import org.apache.solr.ui.errors.InvalidResponseException
+-import org.apache.solr.ui.errors.UnauthorizedException
+-import org.apache.solr.ui.errors.UnknownResponseException
+ 
+ /**
+  * OAuth repository implementation that uses a server instance for handling callbacks.
+@@ -92,23 +86,10 @@ actual class PlatformOAuthRepository actual constructor(private val httpClient:
+             },
+         ).body<AuthorizationResponse>()
+ 
+-        val accessToken = authResponse.accessToken
+-        val refreshToken = authResponse.refreshToken
+-
+-        val response = httpClient.get("api/node/system") {
+-            timeout { connectTimeoutMillis = 5000 }
+-            bearerAuth(token = accessToken)
+-        }
+-
+-        return when (response.status) {
+-            HttpStatusCode.OK -> Result.success(BearerTokens(accessToken, refreshToken))
+-
+-            HttpStatusCode.Unauthorized -> {
+-                Result.failure(UnauthorizedException(message = "Invalid Credentials"))
+-            }
+-
+-            else -> Result.failure(UnknownResponseException(response))
+-        }
++        return verifySolrAccessToken(
++            httpClient,
++            BearerTokens(authResponse.accessToken, authResponse.refreshToken),
++        )
+     }
+ 
+     /**
+diff --git a/ui/shared/src/wasmJsMain/kotlin/org/apache/solr/ui/components/auth/data/PlatformOAuthRepository.kt b/ui/shared/src/wasmJsMain/kotlin/org/apache/solr/ui/components/auth/data/PlatformOAuthRepository.kt
+index ecc93d855646..c9a731a0f3a1 100644
+--- a/ui/shared/src/wasmJsMain/kotlin/org/apache/solr/ui/components/auth/data/PlatformOAuthRepository.kt
++++ b/ui/shared/src/wasmJsMain/kotlin/org/apache/solr/ui/components/auth/data/PlatformOAuthRepository.kt
+@@ -21,11 +21,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
+ import io.ktor.client.HttpClient
+ import io.ktor.client.call.body
+ import io.ktor.client.plugins.auth.providers.BearerTokens
+-import io.ktor.client.plugins.timeout
+-import io.ktor.client.request.bearerAuth
+ import io.ktor.client.request.forms.submitForm
+-import io.ktor.client.request.get
+-import io.ktor.http.HttpStatusCode
+ import io.ktor.http.Url
+ import io.ktor.http.parameters
+ import kotlin.js.unsafeCast
+@@ -36,8 +32,6 @@ import org.apache.solr.ui.components.auth.repository.OAuthRepository
+ import org.apache.solr.ui.data.AuthorizationResponse
+ import org.apache.solr.ui.domain.OAuthData
+ import org.apache.solr.ui.errors.InvalidResponseException
+-import org.apache.solr.ui.errors.UnauthorizedException
+-import org.apache.solr.ui.errors.UnknownResponseException
+ import org.w3c.dom.MessageEvent
+ 
+ private val logger = KotlinLogging.logger {}
+@@ -90,23 +84,10 @@ actual class PlatformOAuthRepository actual constructor(private val httpClient:
+             },
+         ).body<AuthorizationResponse>()
+ 
+-        val accessToken = authResponse.accessToken
+-        val refreshToken = authResponse.refreshToken
+-
+-        val response = httpClient.get("api/node/system") {
+-            timeout { connectTimeoutMillis = 5000 }
+-            bearerAuth(token = accessToken)
+-        }
+-
+-        return when (response.status) {
+-            HttpStatusCode.OK -> Result.success(BearerTokens(accessToken, refreshToken))
+-
+-            HttpStatusCode.Unauthorized -> {
+-                Result.failure(UnauthorizedException(message = "Invalid Credentials"))
+-            }
+-
+-            else -> Result.failure(UnknownResponseException(response))
+-        }
++        return verifySolrAccessToken(
++            httpClient,
++            BearerTokens(authResponse.accessToken, authResponse.refreshToken),
++        )
+     }
+ 
+     /**
