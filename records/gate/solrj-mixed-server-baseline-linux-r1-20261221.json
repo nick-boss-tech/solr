@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "9bc9b0b167a336a5090169ea623ef63502762c6c",
+  "commands": [
+    "\"$SOLR_GRADLE\" :solr:core:test --rerun --console=plain --no-build-cache --no-configuration-cache --tests org.apache.solr.cloud.MixedUpdateDeliveryDiagnosticTest -Ptests.ssl=false -Ptests.seed=AC04756118EE9E42 -Ptests.jvms=1",
+    "\"$SOLR_GRADLE\" :solr:core:test --rerun --console=plain --no-build-cache --no-configuration-cache --tests org.apache.solr.cloud.MixedUpdateDeliveryDiagnosticTest -Ptests.ssl=false -Ptests.seed=A1242805599BA03C -Ptests.jvms=1",
+    "\"$SOLR_GRADLE\" :solr:core:spotlessJavaCheck --rerun --console=plain --no-build-cache --no-configuration-cache"
+  ],
+  "created_utc": "2026-12-21T19:11:29Z",
+  "environment": "Authorized Linux gate host, isolated clean checkout, JDK 21, Gradle 9.7.0, normal security manager, exclusive host execution lock. Set JAVA_HOME and SOLR_GRADLE; SOLR_GRADLE must be ./gradlew or a documented host Gradle 9.7.0 executable launcher such as solr-gradle.sh. Verify and record it. Run from the checkout root.",
+  "id": "solrj-mixed-server-baseline-linux-r1-20261221",
+  "job": "solrj-mixed-server-baseline-linux-r1-20261221",
+  "origin": "solrj-retry-mixed-iterator-linux-20261220",
+  "phase": "Initial mixed update delivery, baseline, round 1",
+  "requirements": [
+    "Claim solrj-mixed-server-baseline-linux-r1-20261221 only with a lease no longer than 30 minutes; heartbeat before each leg and every five minutes. Check board, host processes and related job solrj-mixed-server-candidate-linux-r1-20261221; serialize all builds under the host execution lock. Do not claim or execute the distinct iterator-only retry investigation.",
+    "Verify live fork ref solrj-mixed-server-baseline=78b7c278bc4a97ae6b14de3818273bf9ab24a596, clean isolated checkout and parent/base 9bc9b0b167a336a5090169ea623ef63502762c6c. Verify test file blob 4ef95ddb50e405c8ba522f92b3fe832defd291a4 matches peer test head, and record host, OS, JDK, launcher version, checkout, timestamps and clean status. Keep the normal security manager. Stop if preflight fails. No source edits, exclusions, formatting repair or upstream writes; source repair needs a superseding exact-head gate.",
+    "Run the three listed commands literally and serially from checkout root. Capture each command and actual exit with full outer console log. Save fresh class JUnit XML and full stdout before the next test invocation replaces them. After preflight, run independently runnable legs even if another fails; preserve partial logs and identify compilation, setup, timeout, assertion and missing-evidence failures separately.",
+    "Each seed must execute 30 distinct parameterized testInitialDelivery cases: 3 paths DIRECT, CLOUD_GENERAL, CLOUD_ROUTE x 2 writers XML, JAVABIN x 5 shapes MAP, ITERATOR, MIXED, CLEARED_MAP_ITERATOR, ITERATOR_DELETE. Require 30 unique corresponding MIXED_RESULT rows, no skips, errors or JUnit failures. All map-only and iterator-only controls must succeed with expected leader reads. Preserve stdout/XML even when cases fail or rows are missing. A passing observational case can record an application exception; include it and its stack trace instead of claiming every request succeeded.",
+    "For each seed and case report caller outcome, selected Cloud route IDs and endpoints, actual HTTP attempt destinations, document IDs decoded from recorded writer bytes, writer completion and parameter, iterator state, direct leader RTG values, seeded-delete presence, decoded delete/parameter where available and the two distinct target shards. Classify general Cloud fallback versus direct split from routeCalls/routes, not the case label alone. The test tees bytes supplied to the transport and queries real shard leaders; it does not claim bytes alone prove server application. Capture setup/environment and any unresolved mismatches.",
+    "After both gates have receipts, compare matching paths, writers, shapes and seeds across solrj-mixed-server-candidate-linux-r1-20261221; do not delay this receipt waiting for the other gate. Test blob equality and a single matched run do not establish production frequency. These are pre-retry observations on one-node-per-shard test clusters with no TLS; distinguish a document missing on the tested servers from claims about production loss, retry-safety, intended contract or regression.",
+    "Publish unmodified logs, fresh XML, per-case rows and SHA256 manifest to fork branch evidence-solrj-mixed-server-baseline-linux-r1-20261221 under solrj-mixed-server-baseline-linux-r1-20261221/. Verify immutable remote archive SHA, paths and checksums on readback. Post records/receipt/solrj-mixed-server-baseline-linux-r1-20261221-receipt.json with exact head and a leg for every listed command, literal command, exit or explicit unrun reason, and immutable evidence link; then report and release. No force pushes or upstream actions."
+  ],
+  "source": {
+    "branch": "solrj-mixed-server-baseline",
+    "head": "78b7c278bc4a97ae6b14de3818273bf9ab24a596",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
