@@ -1,0 +1,74 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-21T17:41:43Z",
+  "evidence_archive": "evidence-solrj-real-peer-linux-r1-20261221 75c12d84b0a6fac5b30059935ca7eb610e3a3f41",
+  "exclusions": "No legs excluded; all five literal commands ran. Antora not in this gate. Runtime/build caches and checkout excluded from archive.",
+  "head": "5f484dcd73bf6da67b271c993a828f462cbb343b",
+  "id": "solrj-real-peer-linux-r1-20261221-receipt",
+  "job": "solrj-real-peer-linux-r1-20261221",
+  "legs": [
+    {
+      "command": "python3 dev-tools/real-peer/run.py init 5f484dcd73bf6da67b271c993a828f462cbb343b",
+      "end_utc": "2026-12-21T17:37:24.392072+00:00",
+      "evidence": "75c12d84b0a6fac5b30059935ca7eb610e3a3f41:solrj-real-peer-linux-r1-20261221/init",
+      "exit": 0,
+      "head": "5f484dcd73bf6da67b271c993a828f462cbb343b",
+      "label": "init",
+      "leg": 1,
+      "outer_log": "75c12d84b0a6fac5b30059935ca7eb610e3a3f41:solrj-real-peer-linux-r1-20261221-outer/leg01-init.log",
+      "start_utc": "2026-12-21T17:37:21.188572+00:00",
+      "tests": "head+base ancestor verified, clean, JDK21/Gradle9.7.0/whitespace checks ok, launcher solr-gradle.sh recorded"
+    },
+    {
+      "command": "python3 dev-tools/real-peer/run.py 01-seed-a",
+      "end_utc": "2026-12-21T17:39:00.205537+00:00",
+      "evidence": "75c12d84b0a6fac5b30059935ca7eb610e3a3f41:solrj-real-peer-linux-r1-20261221/01-seed-a",
+      "exit": 0,
+      "head": "5f484dcd73bf6da67b271c993a828f462cbb343b",
+      "label": "01-seed-a",
+      "leg": 2,
+      "outer_log": "75c12d84b0a6fac5b30059935ca7eb610e3a3f41:solrj-real-peer-linux-r1-20261221-outer/leg02-01-seed-a.log",
+      "start_utc": "2026-12-21T17:37:29.130237+00:00",
+      "tests": "XML tests=36 failures=0 errors=0 skipped=0; seed AC04756118EE9E42; rows 36 unique, events 724 across 36 cases; ok=true dirty=''"
+    },
+    {
+      "command": "python3 dev-tools/real-peer/run.py 02-seed-b",
+      "end_utc": "2026-12-21T17:39:46.497345+00:00",
+      "evidence": "75c12d84b0a6fac5b30059935ca7eb610e3a3f41:solrj-real-peer-linux-r1-20261221/02-seed-b",
+      "exit": 0,
+      "head": "5f484dcd73bf6da67b271c993a828f462cbb343b",
+      "label": "02-seed-b",
+      "leg": 3,
+      "outer_log": "75c12d84b0a6fac5b30059935ca7eb610e3a3f41:solrj-real-peer-linux-r1-20261221-outer/leg03-02-seed-b.log",
+      "start_utc": "2026-12-21T17:39:04.936029+00:00",
+      "tests": "XML tests=36 failures=0 errors=0 skipped=0; seed A1242805599BA03C; rows 36 unique, events 724 across 36 cases; ok=true dirty=''"
+    },
+    {
+      "command": "python3 dev-tools/real-peer/run.py 03-format",
+      "end_utc": "2026-12-21T17:40:06.230341+00:00",
+      "evidence": "75c12d84b0a6fac5b30059935ca7eb610e3a3f41:solrj-real-peer-linux-r1-20261221/03-format",
+      "exit": 0,
+      "head": "5f484dcd73bf6da67b271c993a828f462cbb343b",
+      "label": "03-format",
+      "leg": 4,
+      "outer_log": "75c12d84b0a6fac5b30059935ca7eb610e3a3f41:solrj-real-peer-linux-r1-20261221-outer/leg04-03-format.log",
+      "start_utc": "2026-12-21T17:39:50.643561+00:00",
+      "tests": ":solr:solrj-jetty:spotlessJavaCheck --rerun exit 0; ok=true dirty=''"
+    },
+    {
+      "command": "python3 dev-tools/real-peer/run.py seal",
+      "end_utc": "2026-12-21T17:40:10.674313+00:00",
+      "evidence": "75c12d84b0a6fac5b30059935ca7eb610e3a3f41:solrj-real-peer-linux-r1-20261221/seal",
+      "exit": 0,
+      "head": "5f484dcd73bf6da67b271c993a828f462cbb343b",
+      "label": "seal",
+      "leg": 5,
+      "outer_log": "75c12d84b0a6fac5b30059935ca7eb610e3a3f41:solrj-real-peer-linux-r1-20261221-outer/leg05-seal.log",
+      "start_utc": "2026-12-21T17:40:10.319533+00:00",
+      "tests": "complete=true ok=true; comparison.json 36 cases x 2 seeds; SHA256SUMS 25/25 OK locally and on readback clone"
+    }
+  ],
+  "notes": "Claimed by 15m gate watch at board commit 445ef49e2d99 after census 321 jobs (129 reported, 162 released, 24 open, 6 stalled, 0 claimed), no gate runner on host (idle GradleDaemon only). Live fork ref solrj-real-peer-transport verified at head before claim; clean isolated checkout, base 54714b9e3914bf52c880d418086fab3059fa14e3 ancestor verified, status clean before and after, head before=after=5f484dcd73bf6da67b271c993a828f462cbb343b. Serialized under host queue flock, heartbeat before each leg and every 4 minutes, full outer log per leg, own outer capture run-real-peer-r1.py. Deviations: PEER_GRADLE=/home/hatch/workspace/tools/solr-gradle.sh wrapping isolated Gradle 9.7.0/JDK21/IPv4/proxy relay instead of ./gradlew (gate allows isolated 9.7.0 launcher, disclosed); gitignored gradle.properties and wrapper jar copied into checkout per host convention, status remained clean. Normal test security manager kept, no source edits, no formatting repair. Evidence published before this receipt: branch evidence-solrj-real-peer-linux-r1-20261221 at 75c12d84b0a6fac5b30059935ca7eb610e3a3f41, 36 files (26 evidence incl SHA256SUMS, 10 outer incl runner.log/claim/environment/summary), readback shallow clone head matched, SHA256SUMS 25 OK. Comparison, identical across both seeds except selected-server port: ACCEPT and IN_RANGE_GOAWAY succeed all 4 paths counter=1 attempts=1 warm=h2; CONNECT_REFUSED direct fails counter=0 (sync marker=true typed=false, async marker=false), LB sync and async both recover attempts=2 alternateApplied=1 counter=1; EXCLUDED_GOAWAY all paths fail counter=0 attempts=1 typed=true marker=false, iterator againBytes=0 vs materialized reserialization nonzero; REFUSED_STREAM all paths fail counter=0 attempts=1 typed=false marker=false, iterator againBytes=0; UNAPPLIED_EOF all paths fail counter=0; APPLIED_EOF and IN_RANGE_EOF all paths fail counter=1 primaryApplied=1 (post-application loss, no alternate attempt). No LB retry on GOAWAY/RST/EOF in any path; only connect refusal retried. Environment: phone-agent htch-runtime Linux-7.0.0-58-generic x86_64 glibc2.39, Python 3.12.3, JDK 21.0.12.1+1, Gradle 9.7.0, IPv4 loopback. Evidence file inventory with sha256 (SHA256SUMS itself included):\nc96186ef6d05a294cc39cdbcc1df8b63b3c31a6e8a841f11b01e1ed13c547756  01-seed-a/TEST-org.apache.solr.client.solrj.jetty.HttpJettyRealPeerTest.xml\n47a85c73a682726b62bd3b9748ae35b52b24f53835d1f028876df7f1e27ef9a3  01-seed-a/events.json\n8f3dad1d3e6abf2ba3c56aabb0e95dbbb1023b025964511bb4e904846d358f7d  01-seed-a/gradle.json\ne9169d2e24cf44a9cdb4d27d0ffb0f150a5a2898b75ff663a96ad2d6b415803f  01-seed-a/gradle.log\n0902315b448e1fbf4f4dc7150cb48b714ef50d73d18482e3232741b3514cbceb  01-seed-a/result.json\n71c018769afe76a47412c9d4fcf3758d2352ae7a762f31e0f28adad98af90449  01-seed-a/rows.json\n702678b6518674169f3c1d93da86f53d5ef7e9ca4164962e50a31d9999d94911  02-seed-b/TEST-org.apache.solr.client.solrj.jetty.HttpJettyRealPeerTest.xml\nac4156acc3e0c6588877cb9f13ff506883f0e829767d427367ed25e50064a4d8  02-seed-b/events.json\n1b2b0bcf9969f8ef7a9120df324199ae1eb14ecac49c0e2375fa5599cac123d8  02-seed-b/gradle.json\n1e074b3206a35dfc3d89a87887d387d675ba5ca26d572468659ff85a3ddf4513  02-seed-b/gradle.log\n8db38e3ba33e2381b9cca204cbdea190f8cada5ff4677fb425f83ac28ca2c74c  02-seed-b/result.json\n8480d38ce991ba394242192b2c43848c216681b51316a1d6363cf025693793c1  02-seed-b/rows.json\n0a87eeb319a2b3de17d8118c69f4194d24e1156c37c4da53b5c639f3b22f6688  03-format/format.json\na70ae14c3de34623407ccff42849aab63c053b9d16594ce24920e6609b6571ee  03-format/format.log\n158199264f83ea618c6ee9474e152aa6bc073df1712410dd38286fdd690fe754  03-format/result.json\n5ab2928a3ae5e6a4c17cabcf30c925db58a8941e812ff4329de133937e868967  SHA256SUMS\n3f0c60b6e687788cc646ec748619625d3a579d8911ef9a4f221987757f82b8fc  init/gradle-version.json\n3398740e1a75a642b6ddb9d2e47e4d92fa277067907e1fd4a9596995f81fca53  init/gradle-version.log\n20fef33d298adc7b47958ae0ce8c302c3aeda1bc350826d9edb0c489e0435226  init/jdk.json\n5b4412738541184e84f6b2d7520d4f4a7c2a455f60650491464c61adcbbbdeb0  init/jdk.log\n631dd0847d22b154509090b5756d1433c857427238bde7eb8532e1b0268f2afb  init/result.json\nb39cebe0590124ac56d365e4d834600353cc408271155a73be1ffb6d464d3b80  init/whitespace.json\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  init/whitespace.log\n8e52830ffac28bf8fe87e6e916ebe2bd547e2f9416f3e809bd5e3cd040d7cd77  seal/comparison.json\nb07ea444e2c3087a9c32070c865cfe6b495311cf71452cc1d60106c6dfd6ac1f  seal/legs.json\nd90331f3b5a9d47aa61dd2d9db2a335aed0a10abf3fdad5d1c1250020d11b41f  seal/result.json",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
