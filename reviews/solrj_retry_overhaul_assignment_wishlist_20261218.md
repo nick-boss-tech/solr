@@ -1,6 +1,8 @@
 # SolrJ retry overhaul: assignment wishlist
 
-> **21 December writer update.** The [direct-writer gate and contract review](solrj-mixed-update-contract-20261221.md) establish different XML and JavaBin serialization for mixed sources, with intended semantics still unclear. Matched real-server and Cloud delivery fixtures are published; their separate Linux gates are pending. This is distinct from the iterator-only retry investigation.
+> **22 December delivery update.** The [matched real-server review](solrj-mixed-delivery-receipt-review-20261222.md) records successful responses with iterator documents absent in selected requests on both heads, and XML errors after partial effects. The two seeded runs agree; the intended mixed-input contract and real-world frequency remain open. The separate iterator retry investigation is not covered by this initial-delivery test.
+
+> **21 December writer update.** The [direct-writer gate and contract review](solrj-mixed-update-contract-20261221.md) establish different XML and JavaBin serialization for mixed sources, with intended semantics still unclear. At that point, matched real-server and Cloud delivery fixtures were published with Linux gates pending; their later results are linked above. This is distinct from the iterator-only retry investigation.
 
 > **21 December update.** Start with the [retry index](solrj-retry-index.md). Packages 4–6 below now distinguish the [historical Apache retry](solrj-apache-jetty-replica-cut-20261221.md), [Jetty’s admission checks and observed failures](solrj-jetty-connection-liveness-20261221.md) and [processor effects](solrj-replica-loss-recovery-20261221.md#second-pass-on-server-side-processing). The assigned work and priorities have not changed. The evidence section dated December 18 remains a historical snapshot.
 
