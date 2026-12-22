@@ -1,0 +1,58 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-22T07:56:00Z",
+  "evidence_archive": "evidence-specular-tools-linux-r1-20261222 6d034579a13968f0366e1aa908c77c03ec15c09f",
+  "gate": "specular-tools-linux-r1-20261222",
+  "head": "106946d9cc8e6208ec0670367cc6fe2e5ba9111f",
+  "id": "specular-tools-linux-r1-20261222-receipt",
+  "job": "specular-tools-linux-r1-20261222",
+  "legs": [
+    {
+      "command": "python3 dev-tools/specular-pilot/setup_gate.py install 106946d9cc8e6208ec0670367cc6fe2e5ba9111f",
+      "end_utc": "2026-12-22T07:44:50Z",
+      "evidence": "6d034579a13968f0366e1aa908c77c03ec15c09f:specular-tools-linux-r1-20261222/install.log",
+      "exit": 0,
+      "head": "106946d9cc8e6208ec0670367cc6fe2e5ba9111f",
+      "label": "install",
+      "leg": 1,
+      "start_utc": "2026-12-22T07:43:54Z",
+      "tests": "specular 1.7.1 installed from pinned wheel SHA-256 391d246391417bd9e387ef87a2765bcb2ed050ddeef1eff10f1964db558707f5; private Maven 3.9.11 fallback installed; pip check clean"
+    },
+    {
+      "command": "python3 dev-tools/specular-pilot/setup_gate.py tools 106946d9cc8e6208ec0670367cc6fe2e5ba9111f",
+      "end_utc": "2026-12-22T07:51:38Z",
+      "evidence": "6d034579a13968f0366e1aa908c77c03ec15c09f:specular-tools-linux-r1-20261222/tools.log",
+      "exit": 0,
+      "head": "106946d9cc8e6208ec0670367cc6fe2e5ba9111f",
+      "label": "tools",
+      "leg": 2,
+      "start_utc": "2026-12-22T07:44:50Z",
+      "tests": "setup --tools-only completed; runtime tools ready; agent setup skipped"
+    },
+    {
+      "command": "python3 dev-tools/specular-pilot/setup_gate.py check 106946d9cc8e6208ec0670367cc6fe2e5ba9111f",
+      "end_utc": "2026-12-22T07:52:08Z",
+      "evidence": "6d034579a13968f0366e1aa908c77c03ec15c09f:specular-tools-linux-r1-20261222/check.log",
+      "exit": 0,
+      "head": "106946d9cc8e6208ec0670367cc6fe2e5ba9111f",
+      "label": "check",
+      "leg": 3,
+      "start_utc": "2026-12-22T07:51:39Z",
+      "tests": "setup --check reported cfa, context_control, inv_checking_tool, spec_analyzer, tla2tools.jar, tlc_tools, trace_debugger and CommunityModules-deps.jar ready; no agent integrations recorded"
+    },
+    {
+      "command": "python3 dev-tools/specular-pilot/setup_gate.py controls 106946d9cc8e6208ec0670367cc6fe2e5ba9111f",
+      "end_utc": "2026-12-22T07:52:14Z",
+      "evidence": "6d034579a13968f0366e1aa908c77c03ec15c09f:specular-tools-linux-r1-20261222/controls.log",
+      "exit": 0,
+      "head": "106946d9cc8e6208ec0670367cc6fe2e5ba9111f",
+      "label": "controls",
+      "leg": 4,
+      "start_utc": "2026-12-22T07:52:08Z",
+      "tests": "clean limit=1 TLC exit 0 with 3 generated/2 distinct states and no error; deliberate limit=2 TLC exit 12 with Invariant AtMostOnce violated and deliveries 0,1,2; TLC jar SHA-256 b6cd3c359d6b9f5ee8af6699fb8e0e87606cbbff644954fbe79fd8f4b68da6f7"
+    }
+  ],
+  "notes": "Claim specular-tools-linux-r1-20261222 by vm2; clean isolated full checkout at source head 106946d9cc8e6208ec0670367cc6fe2e5ba9111f with parent 6cc87d2fdef8dabaf26fdb34991a39de90af71bf verified before and after; git status clean before and after; all four literal commands ran in order in one checkout, account and installation directory under host lock. Environment: vm2 Linux aarch64 microvm, 4 CPUs, 7.8 GiB RAM, 25 GiB free on /tmp, JDK 21.0.12.1+1, Python 3.11.17, private Maven 3.9.11 fallback, Specular CLI 1.7.1, TLC 2026.12.16.022133. Deviations: none. Capacity limits: upstream recommends 32 GiB RAM and 100 GiB free for real workloads; this smaller host is sufficient for the tools and synthetic controls only. No agent invocation, profile setup, Gradle, Solr build or production change. Evidence pushed to fork branch evidence-specular-tools-linux-r1-20261222 at 6d034579a13968f0366e1aa908c77c03ec15c09f under specular-tools-linux-r1-20261222/ and verified by a fresh remote shallow clone; SHA256SUMS 10/10 OK. Sanitized archive omits private paths, raw logs, binaries, environments, caches and runtime trees. Private installation was kept on the same host for specular-agent-integration-r1-20261222 via an account-local locator outside the fork. Green covers isolated tools and the synthetic model only; it says nothing about agent authentication, Solr behavior or defects.",
+  "type": "receipt",
+  "verdict": "passed"
+}
