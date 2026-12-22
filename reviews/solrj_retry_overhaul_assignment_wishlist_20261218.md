@@ -144,6 +144,8 @@ diagnostic branch is eligible for promotion.
 
 ### 6. Define request and body replay contracts - Priority 1
 
+**22 December.** Compare [fresh and reused requests](solrj-mixed-update-contract-20261221.md#what-should-clearing-a-request-mean) separately from two active sources. The [route audit](solrj-mixed-delivery-receipt-review-20261222.md#second-pass-on-the-fixture) found a same-shard omission too. Control both placements in future tests. The [real-peer observations](solrj-update-delivery-map-20261222.md#follow-the-evidence-across-failures) distinguish a refused connection, rejected stream and missing response. No broader retry contract has been chosen.
+
 **Processor control.** Use the [server-side counterexample](solrj-replica-loss-recovery-20261221.md#second-pass-on-server-side-processing). Send the same scalar document to a normal handler and one with an atomic increment configured through handler defaults. Verify effective parameters, processor calls, versions and leader values after a lost reply. Include an intervening writer. Keep caller-authorized replay as an independent case. Changing the original add to opt in leaves its default availability question unanswered.
 
 - **Deliverable:** A request and writer matrix, with a prototype API only if it helps compare alternatives.
@@ -333,6 +335,8 @@ creating another job.
   the current candidate created a defect.
 
 ### 21. PR scope, overlap and release decision - Candidate decision
+
+**22 December.** Use the [delivery map](solrj-update-delivery-map-20261222.md) and [maintainer decision guide](solrj-update-design-decisions-20261222.md). The last-known-state change has merged. Keep the request-policy hold and assess the remaining response question against the merged fallback. Seek independent decisions on first delivery, replay and post-response handling.
 
 - Compare the partial-route guard, cache/reference change and post-response
   refresh handling as individually reviewable deltas. Keep a cache repair

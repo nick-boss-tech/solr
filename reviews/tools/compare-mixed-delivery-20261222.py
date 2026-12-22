@@ -24,10 +24,14 @@ ARCHIVES = {
 
 
 def run(repo, git):
+    if not __debug__:
+        raise RuntimeError("Run without -O so archive assertions are enabled")
+
     def read(sha, path):
         return subprocess.check_output([git, "-C", repo, "show", sha + ":" + path])
 
     runs = {}
+    placements = []
     for name, (sha, root) in ARCHIVES.items():
         manifest = read(sha, root + "/SHA256SUMS").decode().splitlines()
         for line in manifest:
@@ -60,11 +64,32 @@ def run(repo, git):
                 values["fallback"] = "routes=[fallback]" in row
                 values["emptyRoutes"] = "routes=[]" in row
                 values["completeBodies"] = row.count(":complete=true")
+                if key[0] == "CLOUD_ROUTE" and key[2] == "ITERATOR_DELETE":
+                    # The original fixture logged the route core, not a deleteShard field.
+                    # Compare the target in the route and queued URL with the iterator shard.
+                    iterator_shard = re.search(r"\biteratorShard=(shard\d+)", row).group(1)
+                    delete_id = re.search(r"\bdeleteId=(\d+)", row).group(1)
+                    route = re.search(
+                        r"routes=\[([^|]+/mixed_writer_delivery_(shard\d+)_replica_\w+/)"
+                        r"\|docs=\|deletes=\[(\d+)\]\|iterator=false\]", row
+                    )
+                    assert route and route.group(3) == delete_id, (name, leg, key, row)
+                    assert f"attempts=[{route.group(1)}update?" in row, row
+                    assert values["outcome"] == "ok" and values["iteratorRemaining"] == "true"
+                    assert values["iteratorPresent"] == values["deletePresent"] == "false"
+                    assert values["bodyRoles"] == ((),) and values["bodyDeletes"] == ("true",)
+                    placement = "same" if iterator_shard == route.group(2) else "different"
+                    placements.append(placement)
+                    print(f"{name} seed {leg} {key[1]}: iterator {iterator_shard}, "
+                          f"delete route {route.group(2)} ({placement})")
                 result[key] = values
             runs[(name, leg)] = result
             errors = len(re.findall(r"(?m)^org\.apache\.solr\.client\.solrj\.RemoteSolrException:.*Illegal to have multiple roots", stdout))
             print(f"{name} seed {leg}: 30 unique rows; {errors} multiple-root exceptions")
 
+    assert len(placements) == 8
+    print(f"Routed iterator + delete: {placements.count('same')} same shard, "
+          f"{placements.count('different')} different shard, iterator omitted in all")
     reference = runs[("baseline", 1)]
     for run_name, result in runs.items():
         assert result.keys() == reference.keys(), run_name

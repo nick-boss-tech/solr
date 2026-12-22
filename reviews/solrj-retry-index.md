@@ -1,17 +1,18 @@
 # SolrJ retry investigations
 
-21 December 2026 · Reading guide for the fork’s `code-review` branch · [Wishlist](solrj_retry_overhaul_assignment_wishlist_20261218.md) · [Issue tracker](solrj_cloud_issue_tracker_20261220.md) · [Workboard map](solrj_retry_workboard_map_20261220.md)
+22 December 2026 · Reading guide for the fork’s `code-review` branch · [Wishlist](solrj_retry_overhaul_assignment_wishlist_20261218.md) · [Issue tracker](solrj_cloud_issue_tracker_20261220.md) · [Workboard map](solrj_retry_workboard_map_20261220.md)
 
 **Start with the point at which the failure happened.** A failed HTTP attempt, a partially applied Cloud update and a failed refresh after a successful response give SolrJ different information. The same retry rule is unsafe across all three.
 
 | Question | Read first | Decision or limit |
 | --- | --- | --- |
-| Could a shutdown check prevent these HTTP/2 failures? | [SolrJ headers](solrj-jetty-headers-r2-20261221.md) · [Jetty reservation](solrj-jetty-admission-r2-20261221.md) · [Connection timing](solrj-jetty-connection-liveness-20261221.md) | Neither probe found an unforced committed failure with a warning. Jetty rejected all 16 reservations that saw shutdown in the immediate runs. Prioritize real-peer replay evidence. |
+| Which behavior should we keep or change? | [Delivery map](solrj-update-delivery-map-20261222.md) · [Scope and design choices](solrj-update-design-decisions-20261222.md) | Start with operations missing before any retry. Preserve working recovery and evaluate each changed default independently. |
+| Could a shutdown check prevent these HTTP/2 failures? | [SolrJ headers](solrj-jetty-headers-r2-20261221.md) · [Jetty reservation](solrj-jetty-admission-r2-20261221.md) · [Real peer results](solrj-update-delivery-map-20261222.md#follow-the-evidence-across-failures) | Neither probe found an unforced committed failure with a warning. The same closed channel occurred before and after application in controlled peer tests. |
 | Why did the Apache version pass? | [Apache and Jetty comparison](solrj-apache-jetty-replica-cut-20261221.md) | The legacy Cloud client retried missing replies. The test also allowed any-replica routing less often. |
 | Are ordinary adds safe to resend? | [Lost replies and server processors](solrj-replica-loss-recovery-20261221.md#second-pass-on-server-side-processing) | A plain value can trigger an increment. Caller consent leaves the original default failure unresolved. |
 | What if an update mixes a document map and an iterator? | [Matched real-server receipt review](solrj-mixed-delivery-receipt-review-20261222.md) · [Contract and history](solrj-mixed-update-contract-20261221.md) | Both tested heads can report success while omitting iterator documents; XML also showed an error after a partial effect. The intended mixed-input contract remains open. |
 | What if one shard already applied its part? | [Two-shard example](solrj_retry_maintainer_brief_20261219.md) → [Field guide](solrj_retry_engineering_field_guide_20261219.md) | A safe retry for one route can duplicate another. |
-| What if the update already returned success? | [Refresh failure after acknowledgement](solrj-postack-premise-second-pass-20261221.md) → [Repaired outage comparison](solrj-update-outage-r2-review-20261221.md) | Preserving the response addresses a later failure. It cannot recover a lost reply. |
+| What if SolrJ already received a reply? | [Refresh failure after acknowledgement](solrj-postack-premise-second-pass-20261221.md) → [Repaired outage comparison](solrj-update-outage-r2-review-20261221.md) | [Last-known-state fallback merged](https://github.com/apache/solr/pull/5484). Recheck the missing-cache and interruption cases on that base. |
 | Which results can we rely on? | [Eight-gate evidence review](solrj-eight-gates-evidence-review-20261220.md) → [Delivery events](solrj-jetty-connection-liveness-20261221.md#what-the-linux-traces-add) | Check the exact source head, executed test and recorded effects. A passing observation test can include a failed add. |
 
 ### How to use the archive

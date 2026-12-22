@@ -18,7 +18,22 @@ The direct update builder [routes materialized documents and delete IDs](https:/
 
 The iterator batch API was introduced in [this 2009 change](https://github.com/apache/solr/commit/54819167be0e06ee00c36eaba90866902c8a6904). The present JavaBin map-first branch traces to [a 2014 change](https://github.com/apache/solr/commit/a9670cc6e7951e02d5a8aa0a66afd8612bed9c42) about distributing per-document options. That history explains the change's stated motivation; it does not establish that mixed representations were considered or intended to be exclusive. The writer and `UpdateRequest` files are identical between the pinned Apache base `9bc9b0b167a336a5090169ea623ef63502762c6c` and candidate `54714b9e3914bf52c880d418086fab3059fa14e3`. Their Cloud client implementations differ, so do not assume the end-to-end paths match without a paired result.
 
-## Next evidence: real delivery
+## Earlier discussions and current source
+
+The [original batch request](https://issues.apache.org/jira/browse/SOLR-1038) motivated iterator-based submission. [SOLR-1162](https://issues.apache.org/jira/browse/SOLR-1162?focusedCommentId=12708789#comment-12708789) explicitly discussed combining iterator adds, materialized adds and deletes. Its focus and [the related binary issue](https://issues.apache.org/jira/browse/SOLR-1164) concern ordering. They supply a historical use case without establishing that either the proposed ordering or precedence became the contract. A search of Apache main at [6cc87d2](https://github.com/apache/solr/tree/6cc87d2fdef8dabaf26fdb34991a39de90af71bf) found only the fresh iterator helpers and the setter itself under `solr/`. See the [delivery map](solrj-update-delivery-map-20261222.md) for the call sites.
+
+### What should clearing a request mean?
+
+| Sequence | What to establish |
+| --- | --- |
+| Add A, clear, install iterator B | The tested case. Compare against a fresh iterator B. A is gone. JavaBin omits B and XML delivers it. |
+| Install iterator A, clear, send | Untested. Decide whether clearing pending documents discards the old iterator. Observe whether the caller's iterator advances. |
+| Add A, install iterator B, clear, then send without a new source | Untested. A change that starts reading B merely because the map became empty could deliver pre-clear work. Include a later delete as a separate control. |
+| Add A, retain a map reference, clear, then add C | Characterize what [the public accessors](https://github.com/apache/solr/blob/6cc87d2fdef8dabaf26fdb34991a39de90af71bf/solr/solrj/src/java/org/apache/solr/client/solrj/request/UpdateRequest.java#L357-L369) and retained reference expose. Decide what compatibility requires before changing map identity or nullability. |
+
+Simply testing for a nonempty map in [the codec](https://github.com/apache/solr/blob/6cc87d2fdef8dabaf26fdb34991a39de90af71bf/solr/solrj/src/java/org/apache/solr/client/solrj/request/JavaBinUpdateRequestCodec.java#L74-L85) still leaves a second check for a non-null document list. A retained empty map produces an empty list. Resetting the iterator alone cannot address a new iterator supplied after clearing. Choose the [caller-visible rule](solrj-update-design-decisions-20261222.md) before choosing where to implement it.
+
+## Real delivery
 
 The same test blob `4ef95ddb50e405c8ba522f92b3fe832defd291a4` is on the candidate [test head](https://github.com/nick-boss-tech/solr/blob/4a7657bc4a2d48aa0ea201471433f7a34be15c8a/solr/core/src/test/org/apache/solr/cloud/MixedUpdateDeliveryDiagnosticTest.java) and the [Apache-based test head](https://github.com/nick-boss-tech/solr/blob/78b7c278bc4a97ae6b14de3818273bf9ab24a596/solr/core/src/test/org/apache/solr/cloud/MixedUpdateDeliveryDiagnosticTest.java). The test runs against a two-shard, two-node test cluster using direct HTTP, explicitly general Cloud and ordinary Cloud route selection. It crosses both writers with map-only, iterator-only, mixed, cleared-map iterator and iterator-plus-delete shapes. Independent requests, control documents on distinct shards, actual client-side body copies, route summaries, HTTP destinations, caller outcomes and leader real-time reads are recorded. A passing observation can include a deliberately recorded server error; each simple map/iterator control must succeed.
 
