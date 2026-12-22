@@ -1,0 +1,27 @@
+{
+  "author_host": "vm2",
+  "base": "39e85236bc22a3efd8082e8405d5c86d556fc118",
+  "commands": [
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=C0A11B2026122200 --tests org.apache.solr.cloud.PeerSyncSmallGapTest"
+  ],
+  "created_utc": "2026-12-22T08:03:39Z",
+  "environment": "Authorized Linux Solr gate host, clean isolated git checkout at the exact branch head, JDK 21, repo Gradle wrapper, normal Solr test security manager, loopback only. Serialize with the host execution lock. No agents, paid runs, upstream writes or production edits. Keep build/test logs and fresh JUnit XML outside the checkout.",
+  "head": "4b5fb0e847db6772e2139a2aa9fc50556116475c",
+  "id": "specular-peersync-calibration-r1-20261222-after",
+  "job": "specular-solr-calibration-r1-20261222",
+  "origin": "specular-solr-calibration-r1-20261222",
+  "phase": "PeerSync small-gap calibration matched Solr test, after head, round 1",
+  "requirements": [
+    "Claim specular-peersync-calibration-r1-20261222-after only and use a bounded lease. Verify live remote branch specular-peersync-after equals 4b5fb0e847db6772e2139a2aa9fc50556116475c, checkout is clean at that head with parent 39e85236bc22a3efd8082e8405d5c86d556fc118, host lock is held, and no competing execution is active. Heartbeat before the command and at least every five minutes.",
+    "Run exactly `./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=C0A11B2026122200 --tests org.apache.solr.cloud.PeerSyncSmallGapTest` from the checkout root, unchanged, with the same seed as the before gate. Record start/end UTC, actual argv, environment versions, stdout/stderr, true exit code and fresh JUnit XML. Do not edit sources, run tidy repair, rerun with a different seed, or substitute a runner. Any source or test change needs a new gate.",
+    "This is the fixed branch with the same matched observation test content as specular-peersync-before. Require both PeerSyncSmallGapTest methods executed and passed with no skips, outer exit 0. Observations must show the in-window commit control and no-commit case both selecting PeerSync, indexDirReplaced=false, visible replicaDocs=310, and no PeerSync sync error.",
+    "A compile error, missing dependency, security-manager failure, cluster startup failure, seed mismatch, timeout, or any failing/skipped test must be reported as a failed gate, not repaired in place. Keep the checkout clean after the run; a wrapper/source change needs a fresh gate.",
+    "Publish only sanitized logs, JUnit XML, observation lines, environment metadata and SHA256SUMS to the designated evidence branch; keep raw profiles/credentials/private paths off the fork. Do not post upstream and do not create a new issue for this known case."
+  ],
+  "source": {
+    "branch": "specular-peersync-after",
+    "head": "4b5fb0e847db6772e2139a2aa9fc50556116475c",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
