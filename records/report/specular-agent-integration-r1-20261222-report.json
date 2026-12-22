@@ -1,0 +1,12 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-22T08:42:56Z",
+  "evidence": "code-review branch commit 331c9dae72484f59e8ed831a19f01bf50b0d4d0e path reviews/specular-agent-readiness-20261222.md; tools gate specular-tools-linux-r1-20261222 receipt records/receipt/specular-tools-linux-r1-20261222-receipt.json; calibration preparation report records/report/specular-solr-calibration-r1-20261222-report.json",
+  "id": "specular-agent-integration-r1-20261222-report",
+  "job": "specular-agent-integration-r1-20261222",
+  "limits": "No live agent invocation, interactive login, paid analysis, Gradle/Solr build, cluster access, upstream post or production change was performed. Dry-run success does not establish live agent access, trace conformance or successful Solr replay. Private install/profile paths and credentials are omitted from the fork; host-local install locator remains private.",
+  "notes": "Runbook at reviews/specular-agent-readiness-20261222.md covers status matrix, sanitized proof, required human setup, bounded single-target plan, timeout and cost controls, rollback and cleanup. Host has 4 CPUs, about 8 GiB RAM and 25 GiB free on local storage, below upstream 32 GiB RAM/100 GiB free guidance; only tiny controls are suitable here. TLC probe with isolated TLC_STATE_DIR/TMPDIR, one worker and 512 MiB heap/off-heap exited 0 with 2 states/1 distinct; resource ledger stayed in isolated TMPDIR. Calibration branches/gates are prepared only; no Solr test or agent run was performed.",
+  "summary": "Isolated Specular 1.7.1 readiness verified as far as local prerequisites allow: setup --check exit 0 with all 8 tools ready, documented single-target dry run exit 0 with all phases printed as DRY RUN and no agent started, disposable profile remained empty, shared install data/runs remained untouched, and an offline Codex plugin manifest generated 12 skills and 3 MCP server entries. Live agent run is blocked because codex CLI is absent, supported login is not verified, and live Codex skills/MCP discovery could not be tested. A direct dry run against the NFS-backed shared data root failed with Errno 31 Too many links on atomic tlc-resources.json replace; using a fresh local SPECULAR_RUN_DIR with the same install fixed it, and the partial run was removed.",
+  "type": "report",
+  "verdict": "blocked"
+}
