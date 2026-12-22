@@ -1,0 +1,27 @@
+{
+  "author_host": "vm2",
+  "base": "713cab1170b4607a21c89170847964e15b366e45",
+  "commands": [
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=C0A11B2026122200 --tests org.apache.solr.cloud.PeerSyncSmallGapTest"
+  ],
+  "created_utc": "2026-12-22T08:03:39Z",
+  "environment": "Authorized Linux Solr gate host, clean isolated git checkout at the exact branch head, JDK 21, repo Gradle wrapper, normal Solr test security manager, loopback only. Serialize with the host execution lock. No agents, paid runs, upstream writes or production edits. Keep build/test logs and fresh JUnit XML outside the checkout.",
+  "head": "af0d3317aa542ea09800264dfe69aa295d51a1b0",
+  "id": "specular-peersync-calibration-r1-20261222-before",
+  "job": "specular-solr-calibration-r1-20261222",
+  "origin": "specular-solr-calibration-r1-20261222",
+  "phase": "PeerSync small-gap calibration matched Solr test, before head, round 1",
+  "requirements": [
+    "Claim specular-peersync-calibration-r1-20261222-before only and use a bounded lease. Verify live remote branch specular-peersync-before equals af0d3317aa542ea09800264dfe69aa295d51a1b0, checkout is clean at that head with parent 713cab1170b4607a21c89170847964e15b366e45, host lock is held, and no competing execution is active. Heartbeat before the command and at least every five minutes.",
+    "Run exactly `./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=C0A11B2026122200 --tests org.apache.solr.cloud.PeerSyncSmallGapTest` from the checkout root, unchanged, with the same seed on this head and specular-peersync-after. Record start/end UTC, actual argv, environment versions, stdout/stderr, true exit code and fresh JUnit XML. Do not edit sources, run tidy repair, rerun with a different seed, or substitute a runner. Any source or test change needs a new gate.",
+    "This is the calibrated pre-fix branch with only the matched observation test added over pre-fix production code. Require both PeerSyncSmallGapTest methods executed. The in-window commit method must pass. testSmallGapRecoversWithPeerSync must fail specifically on the recovery-path/index-directory expectation, with observations showing a 100-entry leader version window without a commit, 10 missing versions, indexDirReplaced=true and visible replicaDocs=310 after fallback.",
+    "A compile error, missing dependency, security-manager failure, cluster startup failure, seed mismatch, timeout, or unrelated assertion is not the expected pre-fix failure and must be reported separately. Preserve partial logs and XML. The outer Gradle exit is expected to be nonzero because of that one calibrated failure; report the actual exit and classify it, never substitute success.",
+    "Publish only sanitized logs, JUnit XML, observation lines, environment metadata and SHA256SUMS to the designated evidence branch; keep raw profiles/credentials/private paths off the fork. Do not post upstream and do not create a new issue for this known case."
+  ],
+  "source": {
+    "branch": "specular-peersync-before",
+    "head": "af0d3317aa542ea09800264dfe69aa295d51a1b0",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
