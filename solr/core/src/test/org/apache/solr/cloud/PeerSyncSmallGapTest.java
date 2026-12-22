@@ -20,6 +20,7 @@ package org.apache.solr.cloud;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.cloud.Replica;
@@ -67,7 +68,9 @@ public class PeerSyncSmallGapTest extends SolrCloudTestCase {
     // the last updates in the leader's update log are all adds: no COMMIT record
     JettySolrRunner replicaNode = createCollectionAndIndex("smallGap", false);
     String indexDir = indexDir(replicaNode);
+    observe("beforeStop", replicaNode, indexDir);
     recoverWithGap(replicaNode);
+    observe("afterRecovery", replicaNode, indexDir);
     assertRecoveredWithPeerSync(replicaNode, indexDir);
   }
 
@@ -76,7 +79,9 @@ public class PeerSyncSmallGapTest extends SolrCloudTestCase {
     // a COMMIT record shortens the version list of the leader, which makes PeerSync succeed
     JettySolrRunner replicaNode = createCollectionAndIndex("smallGapCommit", true);
     String indexDir = indexDir(replicaNode);
+    observe("beforeStop", replicaNode, indexDir);
     recoverWithGap(replicaNode);
+    observe("afterRecovery", replicaNode, indexDir);
     assertRecoveredWithPeerSync(replicaNode, indexDir);
   }
 
@@ -129,10 +134,83 @@ public class PeerSyncSmallGapTest extends SolrCloudTestCase {
     }
   }
 
+  private List<Long> recentVersions(JettySolrRunner node) throws Exception {
+    try (SolrCore core = node.getCoreContainer().getCore(coreName(node));
+        var recent = core.getUpdateHandler().getUpdateLog().getRecentUpdates()) {
+      return recent.getVersions(NUM_RECORDS_TO_KEEP);
+    }
+  }
+
+  private void observe(String phase, JettySolrRunner replicaNode, String indexDirBefore)
+      throws Exception {
+    Slice slice = getCollectionState(collection).getSlice("shard1");
+    JettySolrRunner leaderNode = cluster.getReplicaJetty(slice.getLeader());
+    String indexDirAfter = indexDir(replicaNode);
+    long replicaDocs =
+        replicaNode
+            .getSolrClient()
+            .query(coreName(replicaNode), new SolrQuery("*:*"))
+            .getResults()
+            .getNumFound();
+    System.out.println(
+        "OBS peersync phase="
+            + phase
+            + " gap="
+            + GAP
+            + " window="
+            + NUM_RECORDS_TO_KEEP
+            + " replicaVersions="
+            + recentVersions(replicaNode)
+            + " leaderVersions="
+            + recentVersions(leaderNode)
+            + " indexDirBefore="
+            + indexDirBefore
+            + " indexDirAfter="
+            + indexDirAfter
+            + " indexDirReplaced="
+            + !indexDirBefore.equals(indexDirAfter)
+            + " replicaDocs="
+            + replicaDocs);
+    observeMetrics(phase, replicaNode);
+  }
+
+  private void observeMetrics(String phase, JettySolrRunner node) throws Exception {
+    try (SolrCore core = node.getCoreContainer().getCore(coreName(node))) {
+      var labels =
+          SolrMetricTestUtils.newCloudLabelsBuilder(core).label("category", "REPLICATION").build();
+      var syncTime =
+          SolrMetricTestUtils.getHistogramDatapoint(
+              core, "solr_core_sync_with_leader_time_milliseconds", labels);
+      var errors =
+          SolrMetricTestUtils.getCounterDatapoint(
+              core, "solr_core_sync_with_leader_errors", labels);
+      var skipped =
+          SolrMetricTestUtils.getCounterDatapoint(
+              core, "solr_core_sync_with_leader_skipped", labels);
+      Long timeCount = syncTime != null && syncTime.hasCount() ? syncTime.getCount() : null;
+      System.out.println(
+          "OBS peersync_metrics phase="
+              + phase
+              + " syncTimeCount="
+              + timeCount
+              + " syncErrors="
+              + (errors == null ? "absent" : errors.getCount())
+              + " syncSkipped="
+              + (skipped == null ? "absent" : skipped.getCount()));
+    }
+  }
+
   private void assertRecoveredWithPeerSync(JettySolrRunner replicaNode, String indexDirBefore)
       throws Exception {
     // a full index copy replaces the index directory
     assertEquals("recovery fell back to a full index copy", indexDirBefore, indexDir(replicaNode));
+    long replicaDocs =
+        replicaNode
+            .getSolrClient()
+            .query(coreName(replicaNode), new SolrQuery("*:*"))
+            .getResults()
+            .getNumFound();
+    assertEquals(3 * NUM_RECORDS_TO_KEEP + GAP, replicaDocs);
     try (SolrCore core = replicaNode.getCoreContainer().getCore(coreName(replicaNode))) {
       var labels =
           SolrMetricTestUtils.newCloudLabelsBuilder(core).label("category", "REPLICATION").build();
