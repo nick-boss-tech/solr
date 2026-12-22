@@ -336,6 +336,8 @@ creating another job.
 
 ### 21. PR scope, overlap and release decision - Candidate decision
 
+The [seven-area survey](solrj-update-survey-20261222.md) and [unsent developer list draft](solrj-update-discussion-draft-20261222.md) introduce the replay question using paired counter outcomes. These areas describe where decisions occur. A shared client contract could justify one proposal, with separate design work for server guarantees only if requested.
+
 **22 December.** Use the [delivery map](solrj-update-delivery-map-20261222.md) and [maintainer decision guide](solrj-update-design-decisions-20261222.md). The last-known-state change has merged. Keep the request-policy hold and assess the remaining response question against the merged fallback. Seek independent decisions on first delivery, replay and post-response handling.
 
 - Compare the partial-route guard, cache/reference change and post-response
