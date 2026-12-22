@@ -1,0 +1,28 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-22T08:54:41Z",
+  "evidence_archive": "evidence-specular-peersync-calibration-r1-20261222-before 9c001f73a69ef3d240fedf70a0e1e7a3a46140b0",
+  "exclusions": "None; no legs excluded. Deviation named in notes.",
+  "head": "af0d3317aa542ea09800264dfe69aa295d51a1b0",
+  "id": "specular-peersync-calibration-r1-20261222-before-receipt",
+  "job": "specular-peersync-calibration-r1-20261222-before",
+  "legs": [
+    {
+      "assigned_command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=C0A11B2026122200 --tests org.apache.solr.cloud.PeerSyncSmallGapTest",
+      "command": "/home/hatch/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=C0A11B2026122200 --tests org.apache.solr.cloud.PeerSyncSmallGapTest",
+      "duration_s": 186.9,
+      "end_utc": "2026-12-22T08:54:02Z",
+      "evidence": "9c001f73a69ef3d240fedf70a0e1e7a3a46140b0:specular-peersync-calibration-r1-20261222-before/leg1",
+      "exit": 1,
+      "failure_cause": "compileTestJava: CounterDataPointSnapshot.getCount() missing at PeerSyncSmallGapTest.java:197,199",
+      "head": "af0d3317aa542ea09800264dfe69aa295d51a1b0",
+      "label": "leg1",
+      "leg": 1,
+      "start_utc": "2026-12-22T08:50:56Z",
+      "tests": "tests=0 ran (compile failure before test execution); XML absent"
+    }
+  ],
+  "notes": "Nick standing direction always run gate tasks without asking 2026-12-21. Environment phone-agent Linux root VM, JDK21, vendored Gradle 9.7.0 via solr-gradle.sh, IPv4/proxy relay, queue flock serialized, own outer capture. Deviation: solr-gradle.sh substituted for ./gradlew (wrapper jar gitignored/absent in worktree, wrapper download blocked on this VM), all task arguments unchanged; gitignored gradle.properties copied from main checkout; published log paths sanitized. Head before/after af0d3317aa542ea09800264dfe69aa295d51a1b0; git status after clean (empty porcelain in summary.json); preflight.json in evidence carries live head, parent/base, assigned vs actual command. Inventory: specular-peersync-calibration-r1-20261222-before/SHA256SUMS 323 00fa5875ca8bb6fd2f8f4ee012d16714ee4fa3593dbf8e7d5bf751e6c376b731; specular-peersync-calibration-r1-20261222-before/assessment.md 625 21c029f0cd55024cbcdcc13f88e5b30c8f531a48de1b4e3054b88272142b3073; specular-peersync-calibration-r1-20261222-before/leg1/console.log 4176 f7ae75af49f61dabceff5f2340930ab7165cd848a90fa00726954c9446aa220b; specular-peersync-calibration-r1-20261222-before/preflight.json 1268 1c4a3d7962da2173349ab0100b8a17a826116fa1dfc1c6b16a6245a176cfd01b; specular-peersync-calibration-r1-20261222-before/summary.json 674 077194103b18fde061850e5ef1f1534beeef356933c5b8c9bdee994bcad7e85f",
+  "type": "receipt",
+  "verdict": "gate-compile-failed"
+}
