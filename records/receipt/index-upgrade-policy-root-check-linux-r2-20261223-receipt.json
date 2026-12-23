@@ -1,0 +1,41 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-23T20:46:13Z",
+  "evidence_archive": "evidence-index-upgrade-policy-root-check-linux-r2-20261223@dc82e0c6355837275b02ab63b6e4da5c8b6f1698",
+  "head": "96fe4eeae21cd37b573191f2a828d653b6df8cce",
+  "id": "index-upgrade-policy-root-check-linux-r2-20261223-receipt",
+  "job": "index-upgrade-policy-root-check-linux-r2-20261223",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 96fe4eeae21cd37b573191f2a828d653b6df8cce && test -z \"$(git status --porcelain)\"",
+      "evidence": "leg1/console.log",
+      "executed": "test \"$(git rev-parse HEAD)\" = 96fe4eeae21cd37b573191f2a828d653b6df8cce && test -z \"$(git status --porcelain)\"",
+      "exit": 0,
+      "leg": 1
+    },
+    {
+      "command": "./gradlew check -x test --dry-run",
+      "evidence": "leg2/console.log",
+      "executed": "~/workspace/tools/solr-gradle.sh check -x test --dry-run",
+      "exit": 0,
+      "leg": 2
+    },
+    {
+      "command": "./gradlew check -x test",
+      "evidence": "leg3/console.log",
+      "executed": "~/workspace/tools/solr-gradle.sh check -x test",
+      "exit": 1,
+      "leg": 3
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 96fe4eeae21cd37b573191f2a828d653b6df8cce && git diff --exit-code && git diff --cached --exit-code && test -z \"$(git status --porcelain)\"",
+      "evidence": "leg4/console.log",
+      "executed": "same",
+      "exit": 0,
+      "leg": 4
+    }
+  ],
+  "notes": "Exact root check supplement, refguide included, no -P/-x additions. Head before/after 96fe4eeae21cd37b573191f2a828d653b6df8cce clean, base 67b47ef32fbd67f2f6b89d041b3f0f5868051228, fork ref collection-index-upgrade-minimum-proof verified. JDK21, Gradle 9.7.0 via solr-gradle.sh (deviation: replaces ./gradlew only), gradle.properties copied, verified wasm zip seeded in build dir, queue flock, heartbeat each leg. r1 leg8-attempt3-antora.log reviewed first: buildLocalAntoraSite failed downloading https://nightlies.apache.org/solr/solr-reference-guide-ui-bundle/ui-bundle.zip. Bounded bundle check 2026-12-23T20:34Z: curl HEAD via proxy HTTP 200 Content-Length 962688, so bundle reachable from curl but Antora node download still fails on this host (same fatal message leg3), concrete host/setup blocker, not a source failure and not a pass. Leg2 dry-run graph includes ref-guide tasks (42 antora/ref-guide lines). Leg3 exit1 BUILD FAILED 9m2s 547 tasks, sole FAILED task :solr:solr-ref-guide:buildLocalAntoraSite npx exit1. Leg4 cleanliness exit0 run after leg3. Per assignment, stopped without rerunning unchanged and without refguide exclusion; r1 must not be represented as full exact-command green. Evidence inventory (sha256 size path in SHA256SUMS): leg1/console.log, leg2/console.log, leg3/console.log, leg4/console.log, postflight.json, preflight.json, summary.json, SHA256SUMS",
+  "type": "receipt",
+  "verdict": "gate-partial"
+}
