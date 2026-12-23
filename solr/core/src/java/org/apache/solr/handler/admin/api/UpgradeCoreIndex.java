@@ -282,7 +282,8 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
 
       if (!indexUpgraded) {
         log.error(
-            "Validation failed for core '{}'. Some data is still present in the older (<{}.x) Lucene index format.",
+            "Validation failed for core '{}'. Some data is still present in the older (<{}.x)"
+                + " Lucene index format.",
             coreName,
             Version.LATEST.major);
         throw new CoreAdminAPIBaseException(
@@ -326,6 +327,15 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
    */
   @VisibleForTesting
   protected void beforeReindexPass(SolrCore core, int pass) {}
+
+  @VisibleForTesting
+  protected int reindexBatchSize() {
+    // Finish distributed update requests periodically so long segments do not keep one stream open.
+    return 64;
+  }
+
+  @VisibleForTesting
+  protected void afterReindexBatch(SolrCore core) {}
 
   private void reindexSegmentsNeedingUpgrade(
       SolrCore core, UpdateRequestProcessorChain updateProcessorChain, int pass) throws Exception {
@@ -642,7 +652,8 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
           Version segMinVersion = si.info.getMinVersion();
           if (segMinVersion == null || segMinVersion.major != Version.LATEST.major) {
             log.warn(
-                "isIndexUpgraded(): Core: {}, Segment [{}] is still at minVersion [{}] and is not updated to the latest version [{}]; numLiveDocs: [{}]",
+                "isIndexUpgraded(): Core: {}, Segment [{}] is still at minVersion [{}] and is not"
+                    + " updated to the latest version [{}]; numLiveDocs: [{}]",
                 core.getName(),
                 si.info.name,
                 (segMinVersion == null ? 6 : segMinVersion.major),
@@ -736,53 +747,62 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
     ModifiableSolrParams params = new ModifiableSolrParams();
     params.set(CommonParams.FAIL_ON_VERSION_CONFLICTS, false);
 
-    try (SolrQueryRequestBase solrRequest = new SolrQueryRequestBase(core, params)) {
-      SolrQueryResponse rsp = new SolrQueryResponse();
-      // In SolrCloud the distributed update processor reports the achieved replication factor
-      // in the response header.
-      rsp.addResponseHeader(new SimpleOrderedMap<>());
-      UpdateRequestProcessor processor = processorChain.createProcessor(solrRequest, rsp);
-      try {
-        StoredFields storedFields = leafReader.storedFields();
-        for (int luceneDocId = 0; luceneDocId < leafReader.maxDoc(); luceneDocId++) {
-          if (liveDocs != null && !liveDocs.get(luceneDocId)) {
-            continue;
-          }
-          Document doc = storedFields.document(luceneDocId);
-          SolrInputDocument solrDoc = DocumentBuilder.toSolrInputDocument(doc, indexSchema);
+    int batchSize = cloudDescriptor == null ? Integer.MAX_VALUE : reindexBatchSize();
+    if (batchSize <= 0) {
+      throw new IllegalStateException("Reindex batch size must be positive");
+    }
+    StoredFields storedFields = leafReader.storedFields();
+    int luceneDocId = 0;
+    while (luceneDocId < leafReader.maxDoc()) {
+      int batchCount = 0;
+      try (SolrQueryRequestBase solrRequest = new SolrQueryRequestBase(core, params)) {
+        SolrQueryResponse rsp = new SolrQueryResponse();
+        // Distributed updates report the achieved replication factor in the response header.
+        rsp.addResponseHeader(new SimpleOrderedMap<>());
+        try (UpdateRequestProcessor processor = processorChain.createProcessor(solrRequest, rsp)) {
+          try {
+            while (luceneDocId < leafReader.maxDoc() && batchCount < batchSize) {
+              int currentDocId = luceneDocId++;
+              if (liveDocs != null && !liveDocs.get(currentDocId)) {
+                continue;
+              }
+              Document doc = storedFields.document(currentDocId);
+              SolrInputDocument solrDoc = DocumentBuilder.toSolrInputDocument(doc, indexSchema);
 
-          docFetcher.decorateDocValueFields(
-              solrDoc, leafReaderContext.docBase + luceneDocId, nonStoredDVFields, dvICache);
+              docFetcher.decorateDocValueFields(
+                  solrDoc, leafReaderContext.docBase + currentDocId, nonStoredDVFields, dvICache);
 
-          AddUpdateCommand currDocCmd = new AddUpdateCommand(solrRequest);
-          currDocCmd.solrDoc = solrDoc;
-          // Carry the version this pass read, so the re-add only applies if the document is
-          // still at that version. Without it the add would overwrite unconditionally.
-          SolrInputField versionField = solrDoc.getField(CommonParams.VERSION_FIELD);
-          if (versionField != null) {
-            currDocCmd.setVersion(((Number) versionField.getValue()).longValue());
-          } else if (versionsStored) {
-            throw new SolrException(
-                SolrException.ErrorCode.SERVER_ERROR,
-                "Document "
-                    + currDocCmd.getPrintableId()
-                    + " in core '"
-                    + coreName
-                    + "' has no "
-                    + CommonParams.VERSION_FIELD
-                    + " value, so it cannot be re-added safely alongside concurrent updates.");
+              AddUpdateCommand currDocCmd = new AddUpdateCommand(solrRequest);
+              currDocCmd.solrDoc = solrDoc;
+              // Carry the version this pass read, so the re-add only applies if the document is
+              // still at that version. Without it the add would overwrite unconditionally.
+              SolrInputField versionField = solrDoc.getField(CommonParams.VERSION_FIELD);
+              if (versionField != null) {
+                currDocCmd.setVersion(((Number) versionField.getValue()).longValue());
+              } else if (versionsStored) {
+                throw new SolrException(
+                    SolrException.ErrorCode.SERVER_ERROR,
+                    "Document "
+                        + currDocCmd.getPrintableId()
+                        + " in core '"
+                        + coreName
+                        + "' has no "
+                        + CommonParams.VERSION_FIELD
+                        + " value, so it cannot be re-added safely alongside concurrent updates.");
+              }
+              if (collection != null) {
+                ensureRoutesToShard(
+                    currDocCmd, collection, cloudDescriptor.getShardId(), solrRequest.getParams());
+              }
+              processor.processAdd(currDocCmd);
+              batchCount++;
+            }
+          } finally {
+            processor.finish();
           }
-          if (collection != null) {
-            ensureRoutesToShard(
-                currDocCmd, collection, cloudDescriptor.getShardId(), solrRequest.getParams());
-          }
-          processor.processAdd(currDocCmd);
         }
-      } finally {
-        // finish() must be called before close() to flush pending operations
-        processor.finish();
-        processor.close();
       }
+      if (batchCount > 0 && cloudDescriptor != null) afterReindexBatch(core);
     }
   }
 }

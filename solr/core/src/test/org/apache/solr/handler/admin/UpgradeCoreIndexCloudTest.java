@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntPredicate;
 import org.apache.lucene.index.FilterLeafReader;
 import org.apache.lucene.index.IndexWriter;
@@ -337,6 +338,90 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
       assertEquals(0, query(replica, "id:2").getResults().getNumFound());
       assertEquals(OVERWRITTEN_VALUE, inPlaceFieldValue(replica, "3"));
       assertEquals(Boolean.TRUE, upgradeIndex(replica, "checkOnly", "true").get("indexUpgraded"));
+    }
+  }
+
+  @Test
+  public void testCollectionUpgradePreservesWritesBetweenBatches() throws Exception {
+    final String collection = "collection_batch_writes";
+    createCollectionWithOldSegments(collection, 2, 0);
+    AtomicBoolean updated = new AtomicBoolean();
+    AtomicInteger completedBatches = new AtomicInteger();
+    UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
+        (coreContainer, asyncTracker, req, rsp) ->
+            new UpgradeCoreIndex(coreContainer, asyncTracker, req, rsp) {
+              @Override
+              protected int reindexBatchSize() {
+                return 2;
+              }
+
+              @Override
+              protected void afterReindexBatch(SolrCore core) {
+                completedBatches.incrementAndGet();
+                if (!updated.compareAndSet(false, true)) return;
+                try {
+                  cluster.getSolrClient().deleteById(collection, "2");
+                  for (int i = 0; i < NUM_DOCS; i++) {
+                    if (i == 2) continue;
+                    SolrInputDocument doc = new SolrInputDocument();
+                    doc.setField("id", Integer.toString(i));
+                    doc.setField(INPLACE_FIELD, OVERWRITTEN_VALUE + i);
+                    cluster.getSolrClient().add(collection, doc);
+                  }
+                } catch (Exception e) {
+                  throw new RuntimeException(e);
+                }
+              }
+            };
+
+    String requestId = "collection_upgrade_batch_writes";
+    submitCollectionUpgrade(collection, requestId);
+    assertEquals(
+        RequestStatusState.COMPLETED,
+        CollectionAdminRequest.requestStatus(requestId).waitFor(cluster.getSolrClient(), 120));
+    assertTrue("writes must occur between batches", updated.get());
+    assertTrue("more than one batch must finish", completedBatches.get() > 1);
+    cluster.getSolrClient().commit(collection);
+    for (Replica replica : replicas(collection)) {
+      assertEquals(NUM_DOCS - 1, numDocs(replica));
+      assertEquals(0, query(replica, "id:2").getResults().getNumFound());
+      for (int i = 0; i < NUM_DOCS; i++) {
+        if (i != 2) {
+          assertEquals(OVERWRITTEN_VALUE + i, inPlaceFieldValue(replica, Integer.toString(i)));
+        }
+      }
+      assertEquals(Boolean.TRUE, upgradeIndex(replica, "checkOnly", "true").get("indexUpgraded"));
+    }
+  }
+
+  @Test
+  public void testCollectionUpgradeFailsAfterBatchFailure() throws Exception {
+    final String collection = "collection_batch_failure";
+    createCollectionWithOldSegments(collection, 2, 0);
+    AtomicInteger completedBatches = new AtomicInteger();
+    UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
+        (coreContainer, asyncTracker, req, rsp) ->
+            new UpgradeCoreIndex(coreContainer, asyncTracker, req, rsp) {
+              @Override
+              protected int reindexBatchSize() {
+                return 2;
+              }
+
+              @Override
+              protected void afterReindexBatch(SolrCore core) {
+                completedBatches.incrementAndGet();
+                throw new IllegalStateException("injected batch failure");
+              }
+            };
+
+    String requestId = "collection_upgrade_batch_failure";
+    submitCollectionUpgrade(collection, requestId);
+    assertEquals(
+        RequestStatusState.FAILED,
+        CollectionAdminRequest.requestStatus(requestId).waitFor(cluster.getSolrClient(), 120));
+    assertEquals(1, completedBatches.get());
+    for (Replica replica : replicas(collection)) {
+      assertTrue(replica.getCoreName(), mergePolicy(replica) instanceof LatestVersionMergePolicy);
     }
   }
 
