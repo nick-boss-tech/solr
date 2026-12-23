@@ -1,0 +1,17 @@
+$ git worktree add --detach "${R10_SCRATCH:?}/no-op" 3155fe08bf289619170297c3837e663ebd61304a && cd "${R10_SCRATCH:?}/no-op" && test "$(git rev-parse HEAD)" = 3155fe08bf289619170297c3837e663ebd61304a && test -z "$(git status --porcelain)" && test "$(grep -Fxc '          doSync(coreName, false);' solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java)" = 1 && sed -i '/^          doSync(coreName, false);$/d' solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java && test "$(git diff --numstat | cut -f1,2 | xargs)" = '0 1' && test "$(git diff --name-only HEAD --)" = solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java && git diff --exit-code HEAD -- solr/core/src/test && git diff HEAD -- solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java
+# cwd=/home/hatch/workspace/tools/solr-16398-core-election-sync-linux-r10-20261223-checkout R10_SCRATCH=/home/hatch/workspace/tools/solr-16398-core-election-sync-linux-r10-20261223-scratch
+Preparing worktree (detached HEAD 3155fe08bf2)
+Updating files:  76% (7142/9376)Updating files:  77% (7220/9376)Updating files:  78% (7314/9376)Updating files:  79% (7408/9376)Updating files:  80% (7501/9376)Updating files:  81% (7595/9376)Updating files:  82% (7689/9376)Updating files:  83% (7783/9376)Updating files:  84% (7876/9376)Updating files:  85% (7970/9376)Updating files:  86% (8064/9376)Updating files:  87% (8158/9376)Updating files:  88% (8251/9376)Updating files:  89% (8345/9376)Updating files:  90% (8439/9376)Updating files:  91% (8533/9376)Updating files:  92% (8626/9376)Updating files:  93% (8720/9376)Updating files:  94% (8814/9376)Updating files:  95% (8908/9376)Updating files:  96% (9001/9376)Updating files:  97% (9095/9376)Updating files:  98% (9189/9376)Updating files:  99% (9283/9376)Updating files: 100% (9376/9376)Updating files: 100% (9376/9376), done.
+HEAD is now at 3155fe08bf2 Validate v2 sync targets and verify replica repair and election options
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java b/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java
+index ccca4175538..46289d3f6d9 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java
+@@ -73,7 +73,6 @@ public class RequestSyncShard extends CoreAdminAPIBase implements RequestSyncSha
+         asyncId,
+         "requestsyncshard",
+         () -> {
+-          doSync(coreName, false);
+           return new AsyncJerseyResponse();
+         });
+   }

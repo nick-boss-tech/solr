@@ -1,0 +1,26 @@
+$ git worktree add --detach "${R10_SCRATCH:?}/pull-before" 3155fe08bf289619170297c3837e663ebd61304a && cd "${R10_SCRATCH:?}/pull-before" && test "$(git rev-parse HEAD)" = 3155fe08bf289619170297c3837e663ebd61304a && test -z "$(git status --porcelain)" && git restore --worktree --source=09ebcdd0764c195608fad56097beb2415592069a -- solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java && git diff --exit-code 09ebcdd0764c195608fad56097beb2415592069a -- solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java && test "$(git diff --name-only HEAD --)" = solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java && git diff --exit-code HEAD -- solr/core/src/test && git diff HEAD -- solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java
+# cwd=/home/hatch/workspace/tools/solr-16398-core-election-sync-linux-r10-20261223-checkout R10_SCRATCH=/home/hatch/workspace/tools/solr-16398-core-election-sync-linux-r10-20261223-scratch
+Preparing worktree (detached HEAD 3155fe08bf2)
+Updating files:  50% (4740/9376)Updating files:  51% (4782/9376)Updating files:  52% (4876/9376)Updating files:  53% (4970/9376)Updating files:  54% (5064/9376)Updating files:  55% (5157/9376)Updating files:  56% (5251/9376)Updating files:  57% (5345/9376)Updating files:  58% (5439/9376)Updating files:  59% (5532/9376)Updating files:  60% (5626/9376)Updating files:  61% (5720/9376)Updating files:  62% (5814/9376)Updating files:  63% (5907/9376)Updating files:  64% (6001/9376)Updating files:  65% (6095/9376)Updating files:  66% (6189/9376)Updating files:  67% (6282/9376)Updating files:  68% (6376/9376)Updating files:  69% (6470/9376)Updating files:  70% (6564/9376)Updating files:  71% (6657/9376)Updating files:  72% (6751/9376)Updating files:  73% (6845/9376)Updating files:  74% (6939/9376)Updating files:  75% (7032/9376)Updating files:  76% (7126/9376)Updating files:  77% (7220/9376)Updating files:  77% (7265/9376)Updating files:  78% (7314/9376)Updating files:  79% (7408/9376)Updating files:  80% (7501/9376)Updating files:  81% (7595/9376)Updating files:  82% (7689/9376)Updating files:  83% (7783/9376)Updating files:  84% (7876/9376)Updating files:  85% (7970/9376)Updating files:  86% (8064/9376)Updating files:  87% (8158/9376)Updating files:  88% (8251/9376)Updating files:  89% (8345/9376)Updating files:  90% (8439/9376)Updating files:  91% (8533/9376)Updating files:  92% (8626/9376)Updating files:  93% (8720/9376)Updating files:  94% (8814/9376)Updating files:  95% (8908/9376)Updating files:  96% (9001/9376)Updating files:  97% (9095/9376)Updating files:  98% (9189/9376)Updating files:  99% (9283/9376)Updating files: 100% (9376/9376)Updating files: 100% (9376/9376), done.
+HEAD is now at 3155fe08bf2 Validate v2 sync targets and verify replica repair and election options
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java b/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java
+index ccca4175538..8c85861950b 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java
+@@ -63,7 +63,15 @@ public class RequestSyncShard extends CoreAdminAPIBase implements RequestSyncSha
+   @PermissionName(CORE_EDIT_PERM)
+   public AsyncJerseyResponse requestSyncShard(String coreName, String asyncId) throws Exception {
+     ensureRequiredParameterProvided(CORE, coreName);
+-    RequestBufferUpdates.validateCloudCoreWithUpdateLog(coreContainer, coreName);
++    if (coreContainer.getZkController() == null) {
++      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Only valid for SolrCloud");
++    }
++    try (SolrCore core = coreContainer.getCore(coreName)) {
++      if (core == null) {
++        throw new SolrException(
++            SolrException.ErrorCode.NOT_FOUND, "Core [" + coreName + "] not found");
++      }
++    }
+ 
+     final var response = instantiateJerseyResponse(AsyncJerseyResponse.class);
+     response.requestId = asyncId;
