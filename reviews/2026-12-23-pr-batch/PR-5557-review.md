@@ -11,6 +11,7 @@
 | Upstream main | `99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3` |
 | Merge base | `4f775f0ac2328aa4d102bb2377ec2ba697acf573` |
 | Discussion | [One SonarCloud comment](https://github.com/apache/solr/pull/5557#issuecomment-8006205524), no reviews or inline comments. |
+| [Description update](evidence/PR-5557/body-leader-choice.md) | 23 December 2026, 20:10:38 UTC. The live draft now favors a leader requirement for v2 core sync. A separate read at 20:10:49 UTC matched the submitted body exactly. |
 
 ## Low · An empty async ID can queue work that v2 cannot look up
 
@@ -48,4 +49,6 @@ Both [SonarCloud checks](evidence/PR-5557/checks.txt) passed. All seven [GitHub 
 
 The [description](evidence/PR-5557/body.txt) accurately scopes the test evidence, explains the breaking syntax changes and asks about command retirement, async placement and follower targets. The rejoin body alone supplies the async ID. Query-only rejoin is covered by source inspection, without an HTTP test. Direct v1 async round trips, TLOG recovery and general replica convergence remain unproven. The guide and upgrade note now cover migration, local polling and permissions.
 
-Keep the draft for human review. No source, description, draft state or upstream discussion changes were made.
+The [second review](PR-5557-second-pass.md) changed the recommendation on follower targets. At Nick's request, I updated only the Sync target paragraph of the [live draft](https://github.com/apache/solr/pull/5557) on 23 December 2026 at 20:10:38 UTC. The new wording explains both sync phases, the case for targeting a follower and the proposed leadership checks. It asks whether an existing caller needs to initiate both phases from a follower. The patch still accepts followers with update logs.
+
+The 20:10:49 UTC read-back confirmed an exact description match. The PR remained a draft at `c3d7f73cf867f741e46d288b742722f0db49c8e1`, with the same base, title and discussion. The v1 behavior, disclosure, test limits and other maintainer questions are unchanged. No source changes or new tests.
