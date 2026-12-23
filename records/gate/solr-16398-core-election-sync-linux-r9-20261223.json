@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "4f775f0ac2328aa4d102bb2377ec2ba697acf573",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 09ebcdd0764c195608fad56097beb2415592069a && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreElectionV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2PermissionTest --tests org.apache.solr.handler.admin.api.V2NodeAPIMappingTest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.RequestBufferUpdatesAPITest --tests org.apache.solr.handler.admin.api.RequestApplyCoreUpdatesAPITest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferStandaloneTest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferUnitTest --tests org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test"
+  ],
+  "created_utc": "2026-12-23T16:15:29Z",
+  "environment": "Linux, JDK 21, fresh dedicated clean checkout. Follow host lock, resource, timeout, reference-guide and heartbeat rules. Run legs sequentially, heartbeat before each leg, and stop on failure. Report source or formatting repairs without changing or pushing the branch. Respect the standing prohibition on reference-guide/Antora Gradle tasks; inspect graphs first if uncertain and report any documentation build as not run rather than silently excluding checks.",
+  "id": "solr-16398-core-election-sync-linux-r9-20261223",
+  "job": "solr-16398-core-election-sync-linux-r9-20261223",
+  "origin": "Supersedes solr-16398-core-election-sync-linux-r8-20261223 for the new source head",
+  "phase": "legacy command removal r9",
+  "requirements": [
+    "Verify the live fork ref, pinned source head, base ancestry, and clean checkout. Tidy must leave tracked files unchanged. Generate and archive OpenAPI and the generated CoresApi and NodeApi clients, inspect both paths, required fields, async placement, and verify the single upstream runCoreTask and its nested task-result shape. Record any launcher wrapper and its source or full effective arguments.",
+    "Exercise real sync and async rejoin, required inputs, mismatched identity with unchanged election entries, PULL replica pre-submission rejection without a task, and standalone behavior. Exercise sync and async shard sync, missing-core immediate 404 and notfound task, and standalone rejection before queueing.",
+    "Run the integration assertions that old sync and rejoin command-style routes return 400, with no election change, while v1 missing-core and rebalance behaviors still work and new generated-client routes work. Confirm the remaining node/core command mappings and buffer routes are unaffected. Test 403 permission boundaries. Investigate any assertion failure instead of treating it as a setup error.",
+    "Verify two-replica PeerSync in logs and record that replicas start in sync, not that divergent replicas were repaired. Record fresh JUnit XML counts for each class and all skips, errors and failures; the nightly rebalance skip is not a pass.",
+    "Inspect the changed reference-guide text for correct old and replacement paths and async placement. Report that a rendered reference-guide build was not run if host policy prohibits it. Archive exact commands, logs, XML, generated artifacts and inspection notes with an immutable evidence link, and record each gate leg in the receipt. No upstream writes."
+  ],
+  "source": {
+    "branch": "solr-16398-core-election-sync-prep",
+    "head": "09ebcdd0764c195608fad56097beb2415592069a",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
