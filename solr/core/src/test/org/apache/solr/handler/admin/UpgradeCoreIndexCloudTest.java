@@ -22,6 +22,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -30,6 +31,7 @@ import java.util.function.IntPredicate;
 import org.apache.lucene.index.FilterLeafReader;
 import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.LeafReaderContext;
+import org.apache.lucene.index.MergePolicy;
 import org.apache.lucene.index.SegmentInfo;
 import org.apache.lucene.index.SegmentReader;
 import org.apache.lucene.util.Version;
@@ -304,6 +306,12 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
   public void testCollectionUpgradePreservesConcurrentWrites() throws Exception {
     final String collection = "collection_concurrent_writes";
     createCollectionWithOldSegments(collection, 2, 0);
+    Map<String, MergePolicy> originalPolicies = new HashMap<>();
+    for (Replica replica : replicas(collection)) {
+      MergePolicy policy = mergePolicy(replica);
+      assertFalse(replica.getCoreName(), policy instanceof LatestVersionMergePolicy);
+      originalPolicies.put(replica.getCoreName(), policy);
+    }
     AtomicBoolean updated = new AtomicBoolean();
     beforePass(
         pass -> pass == 1 && updated.compareAndSet(false, true),
@@ -323,6 +331,8 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
     assertTrue("the concurrent updates must run during a pass", updated.get());
     cluster.getSolrClient().commit(collection);
     for (Replica replica : replicas(collection)) {
+      assertSame(
+          replica.getCoreName(), originalPolicies.get(replica.getCoreName()), mergePolicy(replica));
       assertEquals(NUM_DOCS - 1, numDocs(replica));
       assertEquals(0, query(replica, "id:2").getResults().getNumFound());
       assertEquals(OVERWRITTEN_VALUE, inPlaceFieldValue(replica, "3"));
@@ -334,6 +344,9 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
   public void testFailedCollectionUpgradeRetainsMergePolicies() throws Exception {
     final String collection = "collection_failed_upgrade";
     createCollectionWithOldSegments(collection, 2, 0);
+    for (Replica replica : replicas(collection)) {
+      assertFalse(replica.getCoreName(), mergePolicy(replica) instanceof LatestVersionMergePolicy);
+    }
     AtomicBoolean reachedPass = new AtomicBoolean();
     beforePass(
         pass -> reachedPass.compareAndSet(false, true),
@@ -348,16 +361,18 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
         CollectionAdminRequest.requestStatus(requestId).waitFor(cluster.getSolrClient(), 120));
     assertTrue("the failure must occur during a core pass", reachedPass.get());
     for (Replica replica : replicas(collection)) {
-      try (SolrCore core =
-          cluster.getReplicaJetty(replica).getCoreContainer().getCore(replica.getCoreName())) {
-        RefCounted<IndexWriter> writer = core.getSolrCoreState().getIndexWriter(core);
-        try {
-          assertTrue(
-              replica.getCoreName(),
-              writer.get().getConfig().getMergePolicy() instanceof LatestVersionMergePolicy);
-        } finally {
-          writer.decref();
-        }
+      assertTrue(replica.getCoreName(), mergePolicy(replica) instanceof LatestVersionMergePolicy);
+    }
+  }
+
+  private MergePolicy mergePolicy(Replica replica) throws Exception {
+    try (SolrCore core =
+        cluster.getReplicaJetty(replica).getCoreContainer().getCore(replica.getCoreName())) {
+      RefCounted<IndexWriter> writer = core.getSolrCoreState().getIndexWriter(core);
+      try {
+        return writer.get().getConfig().getMergePolicy();
+      } finally {
+        writer.decref();
       }
     }
   }
