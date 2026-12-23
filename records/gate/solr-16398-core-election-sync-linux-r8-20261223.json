@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "4f775f0ac2328aa4d102bb2377ec2ba697acf573",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 89bee815a03804c51f4b363df4d3be3d20e01553 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreElectionV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2PermissionTest --tests org.apache.solr.handler.admin.api.V2NodeAPIMappingTest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.RequestBufferUpdatesAPITest --tests org.apache.solr.handler.admin.api.RequestApplyCoreUpdatesAPITest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferStandaloneTest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferUnitTest --tests org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test"
+  ],
+  "created_utc": "2026-12-23T15:49:03Z",
+  "environment": "Linux, JDK 21, fresh dedicated clean checkout. Follow host lock, resource, timeout and heartbeat rules. Run legs sequentially, heartbeat before each leg, stop on failure; report rather than repair or push source changes.",
+  "id": "solr-16398-core-election-sync-linux-r8-20261223",
+  "job": "solr-16398-core-election-sync-linux-r8-20261223",
+  "origin": "Supersedes historical solr-16398-core-election-sync-linux-r7-20261212 for the refreshed head",
+  "phase": "post-buffer merge election and sync refresh r8",
+  "requirements": [
+    "Verify the fork ref, exact source head, base ancestry and clean checkout. Tidy must leave tracked files unchanged. Generate OpenAPI and SolrJ clients, inspect paths and async placement and confirm only one upstream runCoreTask implementation and its nested async result shape.",
+    "Test real sync and async election rejoin, the required body and fields, mismatched identity without election changes, a PULL replica rejected before async submission with no task created, and standalone rejoin before queueing with the existing v1 no-op behavior. Test sync and async shard sync, missing-core immediate 404 and notfound task status, and standalone sync before queueing.",
+    "Exercise v1 and retained old command-style mapping behavior, edit permissions, two-replica PeerSync and rebalance paths. The two replicas begin in sync; do not claim repair of a divergent replica. Record any nightly skip and the executed v1 rebalance test separately.",
+    "Run buffer and apply generated-client, async, permissions, standalone and unit tests after the merge to guard the shared helper and registrations. Record fresh per-class JUnit XML counts, failures, errors, setup failures and skips for both test commands.",
+    "Archive exact commands, logs, exit codes, JUnit XML and generated API/client artifacts. Publish a receipt for every command and a pinned evidence link. No public communications or source changes during the gate."
+  ],
+  "source": {
+    "branch": "solr-16398-core-election-sync-prep",
+    "head": "89bee815a03804c51f4b363df4d3be3d20e01553",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
