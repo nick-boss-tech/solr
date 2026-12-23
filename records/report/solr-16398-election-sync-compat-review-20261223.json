@@ -1,0 +1,12 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-23T16:00:23Z",
+  "evidence": "https://github.com/nick-boss-tech/solr/blob/8a16a64874781ab64faaa9eb2f7e1e1bc6e33ba6/reviews/2026-12-23-election-sync-compatibility-second-pass.md",
+  "id": "solr-16398-election-sync-compat-review-20261223",
+  "job": "solr-16398-election-sync-compat-review-20261223",
+  "limits": "Static review only at source head 89bee815a03804c51f4b363df4d3be3d20e01553. No external usage survey, production requests, new builds or tests. The r8 gate is claimed; no receipt was observed. No source changes or public comments were made.",
+  "notes": "The umbrella issue targets REST and JAX-RS migration; v2 guide marks v2 experimental and warns of incompatible changes; merged buffer removed old command endpoints. In-tree collection sync and leader rebalance use v1 core-admin actions, not the old command v2 routes; dynamic and external clients remain unknown. The guide lists rejoin election at /api/node, so removing that legacy route needs guide correction and an explicit compatibility note. Retention preserves direct clients but leaves divergent v2 validation and framework paths. Rejoin validation before and inside the worker is sensible but not atomic; direct v1 and retained legacy v2 retain older behavior and do not gain new privileges. If removal is chosen, modify the branch in a separate authorized implementation step and use a fresh gate for its exact head; do not cancel or assume the result of the claimed r8.",
+  "summary": "Second pass favors removal of old command-style v2 routes as a maintainer decision, qualified by unknown external use and the documented node route.",
+  "type": "report",
+  "verdict": "completed"
+}
