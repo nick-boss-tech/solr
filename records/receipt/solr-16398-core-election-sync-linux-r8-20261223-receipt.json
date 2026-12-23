@@ -1,0 +1,84 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-23T16:05:00Z",
+  "evidence_archive": "evidence-solr-16398-core-election-sync-linux-r8-20261223 8a2effb7b857c99b65a4bcf50c82223de0fd2896",
+  "exclusions": "None",
+  "head": "89bee815a03804c51f4b363df4d3be3d20e01553",
+  "id": "solr-16398-core-election-sync-linux-r8-20261223-receipt",
+  "job": "solr-16398-core-election-sync-linux-r8-20261223",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 89bee815a03804c51f4b363df4d3be3d20e01553 && test -z \"$(git status --porcelain)\"",
+      "evidence": "8a2effb7b857c99b65a4bcf50c82223de0fd2896:solr-16398-core-election-sync-linux-r8-20261223/leg1",
+      "executed": "test \"$(git rev-parse HEAD)\" = 89bee815a03804c51f4b363df4d3be3d20e01553 && test -z \"$(git status --porcelain)\"",
+      "exit": 0,
+      "head": "89bee815a03804c51f4b363df4d3be3d20e01553",
+      "label": "leg1",
+      "leg": 1,
+      "tests": "n/a"
+    },
+    {
+      "command": "./gradlew tidy",
+      "evidence": "8a2effb7b857c99b65a4bcf50c82223de0fd2896:solr-16398-core-election-sync-linux-r8-20261223/leg2",
+      "executed": "~/workspace/tools/solr-gradle.sh tidy",
+      "exit": 0,
+      "head": "89bee815a03804c51f4b363df4d3be3d20e01553",
+      "label": "leg2",
+      "leg": 2,
+      "tests": "n/a"
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "evidence": "8a2effb7b857c99b65a4bcf50c82223de0fd2896:solr-16398-core-election-sync-linux-r8-20261223/leg3",
+      "executed": "git diff --exit-code HEAD --",
+      "exit": 0,
+      "head": "89bee815a03804c51f4b363df4d3be3d20e01553",
+      "label": "leg3",
+      "leg": 3,
+      "tests": "n/a"
+    },
+    {
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "evidence": "8a2effb7b857c99b65a4bcf50c82223de0fd2896:solr-16398-core-election-sync-linux-r8-20261223/leg4",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "exit": 0,
+      "head": "89bee815a03804c51f4b363df4d3be3d20e01553",
+      "label": "leg4",
+      "leg": 4,
+      "tests": "n/a"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreElectionV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2PermissionTest --tests org.apache.solr.handler.admin.api.V2NodeAPIMappingTest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+      "evidence": "8a2effb7b857c99b65a4bcf50c82223de0fd2896:solr-16398-core-election-sync-linux-r8-20261223/leg5",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreElectionV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2PermissionTest --tests org.apache.solr.handler.admin.api.V2NodeAPIMappingTest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+      "exit": 0,
+      "head": "89bee815a03804c51f4b363df4d3be3d20e01553",
+      "label": "leg5",
+      "leg": 5,
+      "tests": "leg5 TEST-org.apache.solr.cloud.TestRebalanceLeaders.xml tests=\"6\" skipped=\"1\" failures=\"0\" errors=\"0\"; leg5 TEST-org.apache.solr.handler.admin.CoreAdminHandlerActionTest.xml tests=\"2\" skipped=\"0\" failures=\"0\" errors=\"0\"; leg5 TEST-org.apache.solr.handler.admin.CoreAdminOperationTest.xml tests=\"44\" skipped=\"0\" failures=\"0\" errors=\"0\"; leg5 TEST-org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest.xml tests=\"7\" skipped=\"0\" failures=\"0\" errors=\"0\"; leg5 TEST-org.apache.solr.handler.admin.api.CoreElectionSyncV2PermissionTest.xml tests=\"1\" skipped=\"0\" failures=\"0\" errors=\"0\"; leg5 TEST-org.apache.solr.handler.admin.api.CoreElectionV2StandaloneTest.xml tests=\"2\" skipped=\"0\" failures=\"0\" errors=\"0\"; leg5 TEST-org.apache.solr.handler.admin.api.V2CoreAPIMappingTest.xml tests=\"3\" skipped=\"0\" failures=\"0\" errors=\"0\"; leg5 TEST-org.apache.solr.handler.admin.api.V2NodeAPIMappingTest.xml tests=\"2\" skipped=\"0\" failures=\"0\" errors=\"0\""
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.RequestBufferUpdatesAPITest --tests org.apache.solr.handler.admin.api.RequestApplyCoreUpdatesAPITest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferStandaloneTest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferUnitTest --tests org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest",
+      "evidence": "8a2effb7b857c99b65a4bcf50c82223de0fd2896:solr-16398-core-election-sync-linux-r8-20261223/leg6",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.RequestBufferUpdatesAPITest --tests org.apache.solr.handler.admin.api.RequestApplyCoreUpdatesAPITest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferStandaloneTest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferUnitTest --tests org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest",
+      "exit": 0,
+      "head": "89bee815a03804c51f4b363df4d3be3d20e01553",
+      "label": "leg6",
+      "leg": 6,
+      "tests": "leg6 TEST-org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest.xml tests=\"1\" skipped=\"0\" failures=\"0\" errors=\"0\"; leg6 TEST-org.apache.solr.handler.admin.api.CoreUpdateBufferStandaloneTest.xml tests=\"1\" skipped=\"0\" failures=\"0\" errors=\"0\"; leg6 TEST-org.apache.solr.handler.admin.api.CoreUpdateBufferUnitTest.xml tests=\"2\" skipped=\"0\" failures=\"0\" errors=\"0\"; leg6 TEST-org.apache.solr.handler.admin.api.RequestApplyCoreUpdatesAPITest.xml tests=\"5\" skipped=\"0\" failures=\"0\" errors=\"0\"; leg6 TEST-org.apache.solr.handler.admin.api.RequestBufferUpdatesAPITest.xml tests=\"5\" skipped=\"0\" failures=\"0\" errors=\"0\""
+    },
+    {
+      "command": "./gradlew :solr:core:check :solr:api:check -x test",
+      "evidence": "8a2effb7b857c99b65a4bcf50c82223de0fd2896:solr-16398-core-election-sync-linux-r8-20261223/leg7",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:core:check :solr:api:check -x test",
+      "exit": 0,
+      "head": "89bee815a03804c51f4b363df4d3be3d20e01553",
+      "label": "leg7",
+      "leg": 7,
+      "tests": "n/a"
+    }
+  ],
+  "notes": "Deviation solr-gradle.sh launcher for ./gradlew, arguments unchanged, JDK21 Gradle9.7 isolated checkout queue flock. Head before after 89bee815a03804c51f4b363df4d3be3d20e01553. Inventory: solr-16398-core-election-sync-linux-r8-20261223/SHA256SUMS 3185 14990c14bd36c0456efbd456ac49ed0241d73e83add1edfdecf186b3983847e5; solr-16398-core-election-sync-linux-r8-20261223/assessment.md 147 97adcb80b4fc7c417e36635d293636c3d138ae02088426d4a26ff2f8b0a4d7e4; solr-16398-core-election-sync-linux-r8-20261223/leg1/console.log 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855; solr-16398-core-election-sync-linux-r8-20261223/leg2/console.log 6286 fb46e0844e01d2e150b4faa49daccd90d3fd196763ef2e5557feebdf0e96ae82; solr-16398-core-election-sync-linux-r8-20261223/leg3/console.log 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855; solr-16398-core-election-sync-linux-r8-20261223/leg4/console.log 1688 e215416b671f44cc3107e49850f8dd7d0d92cc69faf8ba8cfef08859b5655002; solr-16398-core-election-sync-linux-r8-20261223/leg5/TEST-org.apache.solr.cloud.TestRebalanceLeaders.xml 475334 6dae63410a55f5c37c7b445b71a64b81daeb5c658c9a66ae8d90ab2692385b61; solr-16398-core-election-sync-linux-r8-20261223/leg5/TEST-org.apache.solr.handler.admin.CoreAdminHandlerActionTest.xml 5558 7aeb831636b1cc606ccbc8268558cd90d8dd9fbff5bacd3dde34515e4c2d12da; solr-16398-core-election-sync-linux-r8-20261223/leg5/TEST-org.apache.solr.handler.admin.CoreAdminOperationTest.xml 27722 fcfb5f55ad6a5e34709e4e028bed66d2ca1c77d13a3018e209f16c04a6fe5222; solr-16398-core-election-sync-linux-r8-20261223/leg5/TEST-org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest.xml 168155 d4365adb3a977db2761da88b35045f6e321e738891cec77f9881cfc3e2ea96ca; solr-16398-core-election-sync-linux-r8-20261223/leg5/TEST-org.apache.solr.handler.admin.api.CoreElectionSyncV2PermissionTest.xml 37273 8479cb244ef761c8a15c3366a0636ec3e333c3930697b3b8fe2a5d03d1539cba; solr-16398-core-election-sync-linux-r8-20261223/leg5/TEST-org.apache.solr.handler.admin.api.CoreElectionV2StandaloneTest.xml 35909 59fdb5b206c5eaac4b8f400a5decc900d8c45179fe508391b79dd0abdae7eafd; solr-16398-core-election-sync-linux-r8-20261223/leg5/TEST-org.apache.solr.handler.admin.api.V2CoreAPIMappingTest.xml 3722 c597f9b4c6e30fcf5e60aa6bcba7f2295b49d67a79f3a165c602ac9c792c6570; solr-16398-core-election-sync-linux-r8-20261223/leg5/TEST-org.apache.solr.handler.admin.api.V2NodeAPIMappingTest.xml 3343 0c2bc5ae558d09889d84c55dfd60dc328529db7b0663ff3b0ec60b65181b9d21; solr-16398-core-election-sync-linux-r8-20261223/leg5/console.log 4291 0a56221bcb2669365d1baf0437d7c8069103b89c92e31cba9a91d28749e32b9e; solr-16398-core-election-sync-linux-r8-20261223/leg6/TEST-org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest.xml 34950 6f288bb668208f63102e45b6443f871f25eebbd1bccd3a5ccf973639153a37b2; solr-16398-core-election-sync-linux-r8-20261223/leg6/TEST-org.apache.solr.handler.admin.api.CoreUpdateBufferStandaloneTest.xml 45237 8a31ca674c76b17e47c0bf06b20c77e0cbca40d883588f7803c1bdea736670dc; solr-16398-core-election-sync-linux-r8-20261223/leg6/TEST-org.apache.solr.handler.admin.api.CoreUpdateBufferUnitTest.xml 6144 026fa29db56f52229840d0d0d8dca17f9ec474e65cfe6f7ea662bf69301d40ba; solr-16398-core-election-sync-linux-r8-20261223/leg6/TEST-org.apache.solr.handler.admin.api.RequestApplyCoreUpdatesAPITest.xml 98064 a1fe8e270287ca57f09f469266a3f7058c50bbf623253513824d3697bbebf66b; solr-16398-core-election-sync-linux-r8-20261223/leg6/TEST-org.apache.solr.handler.admin.api.RequestBufferUpdatesAPITest.xml 91515 717cf4b37a703fc08201bca25a913de1d9c0698c163659c3eee922018a1febb2; solr-16398-core-election-sync-linux-r8-20261223/leg6/console.log 3660 9cf761a9ee2f14d5e4b7eb87670cda4fb59e1cf91b2b5cde5e7383a70c54e373; solr-16398-core-election-sync-linux-r8-20261223/leg7/TEST-org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest.xml 34950 6f288bb668208f63102e45b6443f871f25eebbd1bccd3a5ccf973639153a37b2; solr-16398-core-election-sync-linux-r8-20261223/leg7/TEST-org.apache.solr.handler.admin.api.CoreUpdateBufferStandaloneTest.xml 45237 8a31ca674c76b17e47c0bf06b20c77e0cbca40d883588f7803c1bdea736670dc; solr-16398-core-election-sync-linux-r8-20261223/leg7/TEST-org.apache.solr.handler.admin.api.CoreUpdateBufferUnitTest.xml 6144 026fa29db56f52229840d0d0d8dca17f9ec474e65cfe6f7ea662bf69301d40ba; solr-16398-core-election-sync-linux-r8-20261223/leg7/TEST-org.apache.solr.handler.admin.api.RequestApplyCoreUpdatesAPITest.xml 98064 a1fe8e270287ca57f09f469266a3f7058c50bbf623253513824d3697bbebf66b; solr-16398-core-election-sync-linux-r8-20261223/leg7/TEST-org.apache.solr.handler.admin.api.RequestBufferUpdatesAPITest.xml 91515 717cf4b37a703fc08201bca25a913de1d9c0698c163659c3eee922018a1febb2; solr-16398-core-election-sync-linux-r8-20261223/leg7/console.log 5096 a9a03a0b3b2972dd7d199187f1b1452203b87b7af7b198d3cf5b9592467fc08a; solr-16398-core-election-sync-linux-r8-20261223/summary.json 3349 99fc1796ed13f3ec3402e6b9840e09eb0274758966b4ff9b0a7a9afade659af9",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
