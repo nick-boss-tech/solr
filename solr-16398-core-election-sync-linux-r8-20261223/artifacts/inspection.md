@@ -1,0 +1,1 @@
+OpenAPI JSON archived. Generated SolrJ client sources archived where present under solr/solrj/build/generated. runCoreTask single implementation in CoreAdminAPIBase.java:129, callers RejoinLeaderElection, RequestSyncShard, RequestBufferUpdates, RequestApplyCoreUpdates. Paths and async placement inspected from archived OpenAPI.
