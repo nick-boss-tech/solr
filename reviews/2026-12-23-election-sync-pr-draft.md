@@ -1,69 +1,66 @@
 # Election and sync PR draft
 
-Status: **Draft for Nick's review.** No human review or understanding of all changes has been confirmed. Do not open a public PR until Nick authorizes it.
+**For Nick’s review. No public PR has been opened.** Linux validation is pending. Update the verification block from the r10 receipt before submission. Keep the human-review box unchecked until a human confirms review and understanding.
 
 Base: `apache/solr:main` at `4f775f0ac2328aa4d102bb2377ec2ba697acf573`
 
-Head: `nick-boss-tech/solr:solr-16398-core-election-sync-prep` at `09ebcdd0764c195608fad56097beb2415592069a`
+Head: `nick-boss-tech/solr:solr-16398-core-election-sync-prep` at [`3155fe08bf289619170297c3837e663ebd61304a`](https://github.com/nick-boss-tech/solr/commit/3155fe08bf289619170297c3837e663ebd61304a)
 
 Title: `SOLR-16398: Migrate core sync and leader election v2 APIs to JAX-RS`
+
+[r10 Linux assignment](https://github.com/nick-boss-tech/solr/blob/97d3cc61a8336da5ccf56d755062362f448bef34/records/assignment/solr-16398-core-election-sync-linux-r10-20261223.json) · [Commands and evidence requirements](https://github.com/nick-boss-tech/solr/blob/97d3cc61a8336da5ccf56d755062362f448bef34/records/gate/solr-16398-core-election-sync-linux-r10-20261223.json)
 
 ---
 
 🤖 *AI text below* 🤖 *(posted on behalf of Nick Shanin)*
 
-Draft: Human review and understanding of all changes are not yet confirmed.
+**Draft.** Human review and understanding of all changes are still unconfirmed.
 
 https://issues.apache.org/jira/browse/SOLR-16398
 
-## What happens today
+## Description
 
-**Core sync and election rejoin use command-style v2 requests.**
+Clients send `request-sync-shard` to `POST /api/cores/{coreName}` and `rejoin-leader-election` to `POST /api/node`. These v2 commands call the v1 core-admin handler. Neither operation has its own JAX-RS endpoint or generated SolrJ request.
 
-Clients send `request-sync-shard` to `POST /api/cores/{coreName}` and `rejoin-leader-election` to `POST /api/node`. Both pass through the v1 core-admin handler. They have no JAX-RS routes or generated SolrJ request classes. See the [sync](https://github.com/apache/solr/blob/4f775f0ac2328aa4d102bb2377ec2ba697acf573/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShardAPI.java) and [rejoin](https://github.com/apache/solr/blob/4f775f0ac2328aa4d102bb2377ec2ba697acf573/solr/core/src/java/org/apache/solr/handler/admin/api/RejoinLeaderElectionAPI.java) handlers at the base commit.
+## Solution
 
-## What this change does
+- `POST /api/cores/{coreName}/request-sync-shard` takes no body. Pass an optional `async` ID in the query string.
+- `POST /api/node/rejoin-leader-election` takes `collection`, `coreNodeName` and `core` directly in the JSON body. Optional fields are `rejoinAtHead` (default `false`) and `async`.
 
-**The operations have JAX-RS routes and generated clients.**
+Send each request and poll its task on the SolrCloud node hosting the core. Both endpoints reject a missing core with 404 before queueing work. Sync rejects a core without an update log, including a PULL replica, with 400. Rejoin checks the collection, core node name and election eligibility.
 
-- `POST /api/cores/{coreName}/request-sync-shard` takes an optional `async` query parameter.
-- `POST /api/node/rejoin-leader-election` takes `collection`, `coreNodeName`, and `core` in a JSON body. It also accepts `rejoinAtHead` and `async` in that body.
+The old v2 commands are removed. The v1 actions remain available. The [Solr 11 upgrade notes](https://github.com/nick-boss-tech/solr/blob/3155fe08bf289619170297c3837e663ebd61304a/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-11.adoc) show how to migrate direct callers.
 
-The v1 actions remain available. The new v2 routes reject standalone mode and invalid targets before queueing work. Rejoin also checks the target identity and leader eligibility. The old command-style v2 routes are removed. The [v2 guide](https://github.com/nick-boss-tech/solr/blob/09ebcdd0764c195608fad56097beb2415592069a/solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc) names the replacement routes.
+## Tests
 
-## Proof
+**Linux verification is pending.**
 
-**The focused Linux gate passed at this head, with one nightly test skipped.**
+The sync tests withhold a document from the follower and check local reads before and after sync. Separate tests cover PULL rejection in both modes and check that the node has no task for the rejected async ID.
+
+Rejoin tests check election entries and invalid targets. A separate test captures the controller parameters for `rejoinAtHead` set to true, false or left unset.
 
 <details>
-<summary>Verification for 09ebcdd0764c195608fad56097beb2415592069a</summary>
+<summary>Verification status and earlier results</summary>
 
-The [r9 receipt](https://github.com/nick-boss-tech/solr/blob/826032f88ccf09904412c1479b8c19e7d1b1c47c/records/receipt/solr-16398-core-election-sync-linux-r9-20261223-receipt.json) records seven successful commands at `09ebcdd0764c195608fad56097beb2415592069a`. The [evidence](https://github.com/nick-boss-tech/solr/tree/049baf6c604bd149edc2293535d904b64fbc1507/solr-16398-core-election-sync-linux-r9-20261223) includes logs, JUnit XML, generated clients and OpenAPI output.
+The [r10 plan](https://github.com/nick-boss-tech/solr/blob/97d3cc61a8336da5ccf56d755062362f448bef34/records/gate/solr-16398-core-election-sync-linux-r10-20261223.json) for `3155fe08bf289619170297c3837e663ebd61304a` includes a comparison with the previous sync validation, a worker with the sync call removed, focused tests, buffer regressions, uncached compilation with Error Prone and a root check with tests and reference-guide generation excluded. Results are pending.
 
-- Tidy left the tracked tree unchanged. Generated clients, API and core compiled with Error Prone enabled. Core and API module checks passed with tests excluded.
-- Election, sync and neighboring tests: 65 tests, zero failures or errors, one skipped. `TestRebalanceLeaders.testRebalanceLeaders` is nightly and was skipped. `testRebalanceLeadersClearsAsyncIds` ran and passed.
-- Buffer regression: 14 tests, zero failures, errors or skips. Both test commands used seed `16398DEC232026`.
-- The runner used `solr-gradle.sh` in place of `./gradlew` and reports unchanged arguments. The guide text was inspected, but a rendered reference-guide build was not run under the host rule.
+On 23 December 2026, [r9](https://github.com/nick-boss-tech/solr/blob/826032f88ccf09904412c1479b8c19e7d1b1c47c/records/receipt/solr-16398-core-election-sync-linux-r9-20261223-receipt.json) tested **only** `09ebcdd0764c195608fad56097beb2415592069a`. The [archive](https://github.com/nick-boss-tech/solr/tree/049baf6c604bd149edc2293535d904b64fbc1507/solr-16398-core-election-sync-linux-r9-20261223) records 78 passes, one nightly rebalance skip and zero failures or errors. All ten new tests passed. The sync case started with matching replicas.
 
-No fail-before run has been recorded. The new endpoints and old-command rejection assertions exercise the intended behavior but do not establish a measured fail-before result.
+Tidy left the tree clean. With Error Prone enabled, core compiled while API compilation, OpenAPI generation and SolrJ compilation came from cache. The focused run rebuilt clients with Error Prone disabled. Error Prone excludes generated SolrJ sources. Core and API checks passed with tests excluded. The root check and guide build did not run.
 
 </details>
 
-## A choice to check
+## Choice
 
-**The old v2 commands are removed rather than retained as aliases.**
+Keeping the old handlers would preserve legacy behavior, including success for a missing sync core. A temporary adapter could retain the syntax while applying the new checks.
 
-Keeping them would protect existing direct callers, but it would leave two v2 interfaces with different validation and async behavior. The v2 API is experimental, and the merged [buffer migration](https://github.com/apache/solr/pull/5498) removed its old command routes. The in-tree sync and rebalance callers use v1 actions, which remain available. External use of the old v2 forms is unknown.
-
-If known clients need a transition, retaining the old routes for a defined period would avoid breaking them. Otherwise, removing them completes the migration and avoids maintaining both paths. Is removal the right choice for these two APIs?
+Collection sync and leader rebalance use v1. Given the experimental [v2 contract](https://github.com/nick-boss-tech/solr/blob/3155fe08bf289619170297c3837e663ebd61304a/solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc) and the [buffer migration](https://github.com/apache/solr/pull/5498), I favor retiring both commands now. Are there direct callers that need a transition period?
 
 ## Limits
 
-**Human review and understanding remain unconfirmed.**
+External usage is unknown. Overseer election commands are unchanged. A completed sync task alone does not guarantee that every replica has recovered.
 
-The two-replica sync test starts with replicas in sync. It does not establish repair of a divergent replica. This change does not migrate overseer election commands. It does not establish whether external clients use the removed v2 forms.
-
-Changelog: [SOLR-16398-election-core.yml](https://github.com/nick-boss-tech/solr/blob/09ebcdd0764c195608fad56097beb2415592069a/changelog/unreleased/SOLR-16398-election-core.yml)
+[Changelog](https://github.com/nick-boss-tech/solr/blob/3155fe08bf289619170297c3837e663ebd61304a/changelog/unreleased/SOLR-16398-election-core.yml)
 
 ## Checklist
 
