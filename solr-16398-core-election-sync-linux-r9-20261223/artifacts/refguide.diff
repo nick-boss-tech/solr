@@ -1,0 +1,20 @@
+diff --git a/solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc b/solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc
+index 405c250a95..6d0ab0db8c 100644
+--- a/solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc
++++ b/solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc
+@@ -53,6 +53,15 @@ Following are some v2 API URL paths and path prefixes, along with some of the op
+ |`/api/cluster` |`POST` sets the cluster rate limiter.
+ |===
+ 
++The core sync and leader election operations use the following v2 paths:
++
++* `POST /api/cores/{coreName}/request-sync-shard`, with an optional `async` query parameter.
++* `POST /api/node/rejoin-leader-election`, with `collection`, `coreNodeName`, and `core` in the JSON body. The body also accepts `rejoinAtHead` and `async`.
++
++The older command-style v2 forms, `request-sync-shard` at `/api/cores/{coreName}` and `rejoin-leader-election` at `/api/node`, have been removed.
++Clients that use these forms must switch to the paths above.
++The v1 core-admin actions remain available.
++
+ == Invocation Examples
+ 
+ For the "gettingstarted" collection, set the replication factor and whether to automatically add replicas:

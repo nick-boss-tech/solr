@@ -1,0 +1,28 @@
+{
+  "job": "solr-16398-core-election-sync-linux-r9-20261223",
+  "head_before": "09ebcdd0764c195608fad56097beb2415592069a",
+  "base": "4f775f0ac2328aa4d102bb2377ec2ba697acf573",
+  "base_ancestor": true,
+  "status_porcelain": "",
+  "fork_ref": "09ebcdd0764c195608fad56097beb2415592069a refs/heads/solr-16398-core-election-sync-prep (ls-remote before claim)",
+  "environment": "Linux VM, JDK 21 vendored, Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh launcher (deviation: replaces ./gradlew, arguments unchanged), queue flock ~/workspace/tools/.solr-test-queue.lock, own capture runner run-r9.py",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 09ebcdd0764c195608fad56097beb2415592069a && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreElectionV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2PermissionTest --tests org.apache.solr.handler.admin.api.V2NodeAPIMappingTest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.RequestBufferUpdatesAPITest --tests org.apache.solr.handler.admin.api.RequestApplyCoreUpdatesAPITest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferStandaloneTest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferUnitTest --tests org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test"
+  ],
+  "executed": [
+    "test \"$(git rev-parse HEAD)\" = 09ebcdd0764c195608fad56097beb2415592069a && test -z \"$(git status --porcelain)\"",
+    "~/workspace/tools/solr-gradle.sh tidy",
+    "git diff --exit-code HEAD --",
+    "~/workspace/tools/solr-gradle.sh :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreElectionV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreElectionSyncV2PermissionTest --tests org.apache.solr.handler.admin.api.V2NodeAPIMappingTest --tests org.apache.solr.cloud.TestRebalanceLeaders --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC232026 --tests org.apache.solr.handler.admin.api.RequestBufferUpdatesAPITest --tests org.apache.solr.handler.admin.api.RequestApplyCoreUpdatesAPITest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferStandaloneTest --tests org.apache.solr.handler.admin.api.CoreUpdateBufferUnitTest --tests org.apache.solr.handler.admin.api.CoreBufferV2PermissionTest",
+    "~/workspace/tools/solr-gradle.sh :solr:core:check :solr:api:check -x test"
+  ],
+  "started_utc": "2026-12-23T16:20:59Z"
+}
