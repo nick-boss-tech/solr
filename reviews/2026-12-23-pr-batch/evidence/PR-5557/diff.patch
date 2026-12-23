@@ -1,0 +1,1399 @@
+diff --git a/changelog/unreleased/SOLR-16398-election-core.yml b/changelog/unreleased/SOLR-16398-election-core.yml
+new file mode 100644
+index 000000000000..4858b3e5b021
+--- /dev/null
++++ b/changelog/unreleased/SOLR-16398-election-core.yml
+@@ -0,0 +1,7 @@
++title: Replace the v2 core sync and election rejoin commands with dedicated endpoints and generated SolrJ requests
++type: changed
++authors:
++  - name: Nick Shanin
++links:
++  - name: SOLR-16398
++    url: https://issues.apache.org/jira/browse/SOLR-16398
+diff --git a/solr/api/src/java/org/apache/solr/client/api/endpoint/RejoinLeaderElectionApi.java b/solr/api/src/java/org/apache/solr/client/api/endpoint/RejoinLeaderElectionApi.java
+new file mode 100644
+index 000000000000..5e25e76f797f
+--- /dev/null
++++ b/solr/api/src/java/org/apache/solr/client/api/endpoint/RejoinLeaderElectionApi.java
+@@ -0,0 +1,37 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.api.endpoint;
++
++import io.swagger.v3.oas.annotations.Operation;
++import io.swagger.v3.oas.annotations.parameters.RequestBody;
++import jakarta.ws.rs.POST;
++import jakarta.ws.rs.Path;
++import org.apache.solr.client.api.model.AsyncJerseyResponse;
++import org.apache.solr.client.api.model.RejoinLeaderElectionRequestBody;
++
++@Path("/node/rejoin-leader-election")
++public interface RejoinLeaderElectionApi {
++  @POST
++  @Operation(
++      summary = "Rejoin the leader election for a core.",
++      description = "Requires a SolrCloud replica that participates in shard leader elections.",
++      tags = {"node"})
++  AsyncJerseyResponse rejoinLeaderElection(
++      @RequestBody(description = "Leader election parameters", required = true)
++          RejoinLeaderElectionRequestBody requestBody)
++      throws Exception;
++}
+diff --git a/solr/api/src/java/org/apache/solr/client/api/endpoint/RequestSyncShardApi.java b/solr/api/src/java/org/apache/solr/client/api/endpoint/RequestSyncShardApi.java
+new file mode 100644
+index 000000000000..c3dc1e99c309
+--- /dev/null
++++ b/solr/api/src/java/org/apache/solr/client/api/endpoint/RequestSyncShardApi.java
+@@ -0,0 +1,34 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.api.endpoint;
++
++import io.swagger.v3.oas.annotations.Operation;
++import jakarta.ws.rs.POST;
++import jakarta.ws.rs.Path;
++import jakarta.ws.rs.PathParam;
++import jakarta.ws.rs.QueryParam;
++import org.apache.solr.client.api.model.AsyncJerseyResponse;
++
++@Path("/cores/{coreName}/request-sync-shard")
++public interface RequestSyncShardApi {
++  @POST
++  @Operation(
++      summary = "Request a shard sync for a core.",
++      tags = {"cores"})
++  AsyncJerseyResponse requestSyncShard(
++      @PathParam("coreName") String coreName, @QueryParam("async") String asyncId) throws Exception;
++}
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/RejoinLeaderElectionRequestBody.java b/solr/api/src/java/org/apache/solr/client/api/model/RejoinLeaderElectionRequestBody.java
+new file mode 100644
+index 000000000000..b741e5752232
+--- /dev/null
++++ b/solr/api/src/java/org/apache/solr/client/api/model/RejoinLeaderElectionRequestBody.java
+@@ -0,0 +1,38 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.api.model;
++
++import com.fasterxml.jackson.annotation.JsonProperty;
++import io.swagger.v3.oas.annotations.media.Schema;
++
++public class RejoinLeaderElectionRequestBody {
++  @JsonProperty
++  @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
++  public String collection;
++
++  @JsonProperty
++  @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
++  public String coreNodeName;
++
++  @JsonProperty
++  @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
++  public String core;
++
++  @JsonProperty public Boolean rejoinAtHead;
++
++  @JsonProperty public String async;
++}
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminHandler.java b/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminHandler.java
+index 6ef7faa97b7b..fcea5692d420 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminHandler.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminHandler.java
+@@ -62,13 +62,13 @@
+ import org.apache.solr.handler.admin.api.MergeIndexes;
+ import org.apache.solr.handler.admin.api.OverseerOperationAPI;
+ import org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPI;
+-import org.apache.solr.handler.admin.api.RejoinLeaderElectionAPI;
++import org.apache.solr.handler.admin.api.RejoinLeaderElection;
+ import org.apache.solr.handler.admin.api.ReloadCore;
+ import org.apache.solr.handler.admin.api.RenameCore;
+ import org.apache.solr.handler.admin.api.RequestApplyCoreUpdates;
+ import org.apache.solr.handler.admin.api.RequestBufferUpdates;
+ import org.apache.solr.handler.admin.api.RequestCoreRecoveryAPI;
+-import org.apache.solr.handler.admin.api.RequestSyncShardAPI;
++import org.apache.solr.handler.admin.api.RequestSyncShard;
+ import org.apache.solr.handler.admin.api.RestoreCore;
+ import org.apache.solr.handler.admin.api.SplitCoreAPI;
+ import org.apache.solr.handler.admin.api.SwapCores;
+@@ -308,12 +308,10 @@ void call() throws Exception {
+   @Override
+   public Collection<Api> getApis() {
+     final List<Api> apis = new ArrayList<>();
+-    apis.addAll(AnnotatedApi.getApis(new RejoinLeaderElectionAPI(this)));
+     apis.addAll(AnnotatedApi.getApis(new OverseerOperationAPI(this)));
+     // Internal APIs
+     apis.addAll(AnnotatedApi.getApis(new RequestCoreRecoveryAPI(this)));
+     apis.addAll(AnnotatedApi.getApis(new PrepareCoreRecoveryAPI(this)));
+-    apis.addAll(AnnotatedApi.getApis(new RequestSyncShardAPI(this)));
+ 
+     return apis;
+   }
+@@ -334,6 +332,8 @@ public Collection<Class<? extends JerseyResource>> getJerseyResources() {
+         MergeIndexes.class,
+         SplitCoreAPI.class,
+         GetNodeCommandStatus.class,
++        RequestSyncShard.class,
++        RejoinLeaderElection.class,
+         RequestBufferUpdates.class,
+         RequestApplyCoreUpdates.class);
+   }
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminOperation.java b/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminOperation.java
+index 7dd3d4347164..2a2715784f50 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminOperation.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminOperation.java
+@@ -60,10 +60,12 @@
+ import org.apache.solr.handler.admin.api.CoreSnapshot;
+ import org.apache.solr.handler.admin.api.CreateCore;
+ import org.apache.solr.handler.admin.api.GetNodeCommandStatus;
++import org.apache.solr.handler.admin.api.RejoinLeaderElection;
+ import org.apache.solr.handler.admin.api.ReloadCore;
+ import org.apache.solr.handler.admin.api.RenameCore;
+ import org.apache.solr.handler.admin.api.RequestApplyCoreUpdates;
+ import org.apache.solr.handler.admin.api.RequestBufferUpdates;
++import org.apache.solr.handler.admin.api.RequestSyncShard;
+ import org.apache.solr.handler.admin.api.SwapCores;
+ import org.apache.solr.handler.admin.api.UnloadCore;
+ import org.apache.solr.handler.api.V2ApiUtils;
+@@ -167,7 +169,16 @@ public enum CoreAdminOperation implements CoreAdminOp {
+           }
+         }
+       }),
+-  REQUESTSYNCSHARD_OP(REQUESTSYNCSHARD, new RequestSyncShardOp()),
++  REQUESTSYNCSHARD_OP(
++      REQUESTSYNCSHARD,
++      it -> {
++        String coreName = it.req.getParams().required().get(CoreAdminParams.CORE);
++        var api =
++            new RequestSyncShard(
++                it.req, it.rsp, it.handler.coreContainer, it.handler.getCoreAdminAsyncTracker());
++        V2ApiUtils.squashIntoSolrResponseWithoutHeader(
++            it.rsp, api.requestSyncShardFromV1(coreName));
++      }),
+ 
+   REQUESTBUFFERUPDATES_OP(
+       REQUESTBUFFERUPDATES,
+@@ -222,15 +233,10 @@ public enum CoreAdminOperation implements CoreAdminOp {
+   REJOINLEADERELECTION_OP(
+       REJOINLEADERELECTION,
+       it -> {
+-        ZkController zkController = it.handler.coreContainer.getZkController();
+-
+-        if (zkController != null) {
+-          zkController.rejoinShardLeaderElection(it.req.getParams());
+-        } else {
+-          log()
+-              .warn(
+-                  "zkController is null in CoreAdminHandler.handleRequestInternal:REJOINLEADERELECTION. No action taken.");
+-        }
++        var api =
++            new RejoinLeaderElection(
++                it.req, it.rsp, it.handler.coreContainer, it.handler.getCoreAdminAsyncTracker());
++        V2ApiUtils.squashIntoSolrResponseWithoutHeader(it.rsp, api.rejoin(it.req.getParams()));
+       }),
+   BACKUPCORE_OP(BACKUPCORE, new BackupCoreOp()),
+   RESTORECORE_OP(RESTORECORE, new RestoreCoreOp()),
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/RejoinLeaderElection.java b/solr/core/src/java/org/apache/solr/handler/admin/api/RejoinLeaderElection.java
+new file mode 100644
+index 000000000000..71795498d172
+--- /dev/null
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/RejoinLeaderElection.java
+@@ -0,0 +1,128 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.handler.admin.api;
++
++import static org.apache.solr.common.cloud.ZkStateReader.COLLECTION_PROP;
++import static org.apache.solr.common.cloud.ZkStateReader.CORE_NAME_PROP;
++import static org.apache.solr.common.cloud.ZkStateReader.CORE_NODE_NAME_PROP;
++import static org.apache.solr.common.cloud.ZkStateReader.REJOIN_AT_HEAD_PROP;
++import static org.apache.solr.security.PermissionNameProvider.Name.CORE_EDIT_PERM;
++
++import jakarta.inject.Inject;
++import java.lang.invoke.MethodHandles;
++import org.apache.solr.client.api.endpoint.RejoinLeaderElectionApi;
++import org.apache.solr.client.api.model.AsyncJerseyResponse;
++import org.apache.solr.client.api.model.RejoinLeaderElectionRequestBody;
++import org.apache.solr.cloud.ZkController;
++import org.apache.solr.common.SolrException;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.params.SolrParams;
++import org.apache.solr.core.CoreContainer;
++import org.apache.solr.handler.admin.CoreAdminHandler;
++import org.apache.solr.jersey.PermissionName;
++import org.apache.solr.request.SolrQueryRequest;
++import org.apache.solr.response.SolrQueryResponse;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
++/**
++ * V2 API for rejoining the leader election for a core.
++ *
++ * <p>This API (POST /v2/node/rejoin-leader-election) is equivalent to the v1
++ * /admin/cores?action=rejoinleaderelection command.
++ */
++public class RejoinLeaderElection extends CoreAdminAPIBase implements RejoinLeaderElectionApi {
++  private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
++
++  @Inject
++  public RejoinLeaderElection(
++      SolrQueryRequest solrQueryRequest,
++      SolrQueryResponse solrQueryResponse,
++      CoreContainer coreContainer,
++      CoreAdminHandler.CoreAdminAsyncTracker coreAdminAsyncTracker) {
++    super(coreContainer, coreAdminAsyncTracker, solrQueryRequest, solrQueryResponse);
++  }
++
++  @Override
++  @PermissionName(CORE_EDIT_PERM)
++  public AsyncJerseyResponse rejoinLeaderElection(RejoinLeaderElectionRequestBody requestBody)
++      throws Exception {
++    ensureRequiredRequestBodyProvided(requestBody);
++    ensureRequiredParameterProvided("collection", requestBody.collection);
++    ensureRequiredParameterProvided("coreNodeName", requestBody.coreNodeName);
++    ensureRequiredParameterProvided("core", requestBody.core);
++
++    final ZkController zkController = coreContainer.getZkController();
++    if (zkController == null) {
++      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Only valid for SolrCloud");
++    }
++    validateTarget(requestBody);
++
++    final var params = new ModifiableSolrParams();
++    params.set(COLLECTION_PROP, requestBody.collection);
++    params.set(CORE_NAME_PROP, requestBody.core);
++    params.set(CORE_NODE_NAME_PROP, requestBody.coreNodeName);
++    if (requestBody.rejoinAtHead != null) {
++      params.set(REJOIN_AT_HEAD_PROP, requestBody.rejoinAtHead);
++    }
++    final var response = instantiateJerseyResponse(AsyncJerseyResponse.class);
++    response.requestId = requestBody.async;
++    return runCoreTask(
++        response,
++        requestBody.core,
++        requestBody.async,
++        "rejoinleaderelection",
++        () -> {
++          validateTarget(requestBody);
++          zkController.rejoinShardLeaderElection(params);
++          return new AsyncJerseyResponse();
++        });
++  }
++
++  private void validateTarget(RejoinLeaderElectionRequestBody requestBody) {
++    final var descriptor = coreContainer.getCoreDescriptor(requestBody.core);
++    if (descriptor == null || descriptor.getCloudDescriptor() == null) {
++      throw new SolrException(
++          SolrException.ErrorCode.NOT_FOUND, "Core [" + requestBody.core + "] not found");
++    }
++    final var cloud = descriptor.getCloudDescriptor();
++    if (!requestBody.collection.equals(cloud.getCollectionName())
++        || !requestBody.coreNodeName.equals(cloud.getCoreNodeName())) {
++      throw new SolrException(
++          SolrException.ErrorCode.BAD_REQUEST,
++          "Collection and coreNodeName must identify the specified core");
++    }
++    if (!cloud.getReplicaType().leaderEligible) {
++      throw new SolrException(
++          SolrException.ErrorCode.BAD_REQUEST,
++          "Replica type " + cloud.getReplicaType() + " does not participate in elections");
++    }
++  }
++
++  /** Called by the v1 handler, which has already dealt with asynchronous submission. */
++  public AsyncJerseyResponse rejoin(SolrParams params) {
++    final ZkController zkController = coreContainer.getZkController();
++    if (zkController != null) {
++      zkController.rejoinShardLeaderElection(params);
++    } else {
++      log.warn(
++          "zkController is null in CoreAdminHandler.handleRequestInternal:REJOINLEADERELECTION."
++              + " No action taken.");
++    }
++    return new AsyncJerseyResponse();
++  }
++}
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/RejoinLeaderElectionAPI.java b/solr/core/src/java/org/apache/solr/handler/admin/api/RejoinLeaderElectionAPI.java
+deleted file mode 100644
+index 24ca19231df6..000000000000
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/RejoinLeaderElectionAPI.java
++++ /dev/null
+@@ -1,70 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to You under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+-package org.apache.solr.handler.admin.api;
+-
+-import static org.apache.solr.client.solrj.SolrRequest.METHOD.POST;
+-import static org.apache.solr.common.cloud.ZkStateReader.CORE_NODE_NAME_PROP;
+-import static org.apache.solr.common.params.CoreAdminParams.ACTION;
+-import static org.apache.solr.common.params.CoreAdminParams.CoreAdminAction.REJOINLEADERELECTION;
+-import static org.apache.solr.handler.ClusterAPI.wrapParams;
+-import static org.apache.solr.security.PermissionNameProvider.Name.CORE_EDIT_PERM;
+-
+-import java.util.HashMap;
+-import java.util.Locale;
+-import java.util.Map;
+-import org.apache.solr.api.Command;
+-import org.apache.solr.api.EndPoint;
+-import org.apache.solr.api.PayloadObj;
+-import org.apache.solr.client.solrj.request.beans.RejoinLeaderElectionPayload;
+-import org.apache.solr.common.util.Utils;
+-import org.apache.solr.handler.admin.CoreAdminHandler;
+-
+-/**
+- * V2 API for triggering a core to rejoin leader election for the shard it constitutes.
+- *
+- * <p>This API (POST /v2/node {'rejoin-leader-election': {...}}) is analogous to the v1
+- * /admin/cores?action=REJOINLEADERELECTION command.
+- */
+-@EndPoint(
+-    path = {"/node"},
+-    method = POST,
+-    permission = CORE_EDIT_PERM)
+-public class RejoinLeaderElectionAPI {
+-  public static final String REJOIN_LEADER_ELECTION_CMD = "rejoin-leader-election";
+-
+-  private final CoreAdminHandler coreAdminHandler;
+-
+-  public RejoinLeaderElectionAPI(CoreAdminHandler coreAdminHandler) {
+-    this.coreAdminHandler = coreAdminHandler;
+-  }
+-
+-  @Command(name = REJOIN_LEADER_ELECTION_CMD)
+-  public void rejoinLeaderElection(PayloadObj<RejoinLeaderElectionPayload> payload)
+-      throws Exception {
+-    final RejoinLeaderElectionPayload v2Body = payload.get();
+-    final Map<String, Object> v1Params = Utils.convertToMap(v2Body, new HashMap<>());
+-    v1Params.put(ACTION, REJOINLEADERELECTION.name().toLowerCase(Locale.ROOT));
+-    if (v2Body.coreNodeName != null) {
+-      v1Params.remove("coreNodeName");
+-      v1Params.put(CORE_NODE_NAME_PROP, v2Body.coreNodeName);
+-    }
+-
+-    coreAdminHandler.handleRequestBody(
+-        wrapParams(payload.getRequest(), v1Params), payload.getResponse());
+-  }
+-}
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/RequestSyncShardOp.java b/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java
+similarity index 59%
+rename from solr/core/src/java/org/apache/solr/handler/admin/RequestSyncShardOp.java
+rename to solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java
+index b1ff1dc74e84..ccca4175538e 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/RequestSyncShardOp.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShard.java
+@@ -14,45 +14,86 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
++package org.apache.solr.handler.admin.api;
+ 
+-package org.apache.solr.handler.admin;
++import static org.apache.solr.common.params.CoreAdminParams.CORE;
++import static org.apache.solr.security.PermissionNameProvider.Name.CORE_EDIT_PERM;
+ 
++import jakarta.inject.Inject;
+ import java.lang.invoke.MethodHandles;
+ import java.util.HashMap;
+ import java.util.Map;
+ import org.apache.lucene.search.MatchAllDocsQuery;
++import org.apache.solr.client.api.endpoint.RequestSyncShardApi;
++import org.apache.solr.client.api.model.AsyncJerseyResponse;
+ import org.apache.solr.cloud.SyncStrategy;
+ import org.apache.solr.cloud.ZkController;
+ import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.cloud.ZkNodeProps;
+ import org.apache.solr.common.cloud.ZkStateReader;
+-import org.apache.solr.common.params.CoreAdminParams;
+-import org.apache.solr.common.params.SolrParams;
++import org.apache.solr.core.CoreContainer;
+ import org.apache.solr.core.SolrCore;
+-import org.apache.solr.handler.admin.CoreAdminHandler.CallInfo;
++import org.apache.solr.handler.admin.CoreAdminHandler;
++import org.apache.solr.jersey.PermissionName;
++import org.apache.solr.request.SolrQueryRequest;
++import org.apache.solr.response.SolrQueryResponse;
+ import org.apache.solr.search.SolrIndexSearcher;
+ import org.apache.solr.util.RefCounted;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+-class RequestSyncShardOp implements CoreAdminHandler.CoreAdminOp {
++/**
++ * V2 API for the v1 /admin/cores?action=requestsyncshard command.
++ *
++ * <p>This API is equivalent to the v1 CoreAdmin 'requestSyncShard' command.
++ */
++public class RequestSyncShard extends CoreAdminAPIBase implements RequestSyncShardApi {
+   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+ 
++  @Inject
++  public RequestSyncShard(
++      SolrQueryRequest solrQueryRequest,
++      SolrQueryResponse solrQueryResponse,
++      CoreContainer coreContainer,
++      CoreAdminHandler.CoreAdminAsyncTracker coreAdminAsyncTracker) {
++    super(coreContainer, coreAdminAsyncTracker, solrQueryRequest, solrQueryResponse);
++  }
++
+   @Override
+-  public void execute(CallInfo it) throws Exception {
+-    final SolrParams params = it.req.getParams();
++  @PermissionName(CORE_EDIT_PERM)
++  public AsyncJerseyResponse requestSyncShard(String coreName, String asyncId) throws Exception {
++    ensureRequiredParameterProvided(CORE, coreName);
++    RequestBufferUpdates.validateCloudCoreWithUpdateLog(coreContainer, coreName);
+ 
+-    log.info("I have been requested to sync up my shard");
++    final var response = instantiateJerseyResponse(AsyncJerseyResponse.class);
++    response.requestId = asyncId;
++    return runCoreTask(
++        response,
++        coreName,
++        asyncId,
++        "requestsyncshard",
++        () -> {
++          doSync(coreName, false);
++          return new AsyncJerseyResponse();
++        });
++  }
++
++  /** Retain the v1 missing-core behavior for existing callers. */
++  public AsyncJerseyResponse requestSyncShardFromV1(String coreName) throws Exception {
++    doSync(coreName, true);
++    return new AsyncJerseyResponse();
++  }
+ 
+-    String cname = params.required().get(CoreAdminParams.CORE);
++  private void doSync(String cname, boolean allowMissing) throws Exception {
++    log.info("I have been requested to sync up my shard");
+ 
+-    ZkController zkController = it.handler.coreContainer.getZkController();
++    ZkController zkController = coreContainer.getZkController();
+     if (zkController == null) {
+       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Only valid for SolrCloud");
+     }
+ 
+     SyncStrategy syncStrategy = null;
+-    try (SolrCore core = it.handler.coreContainer.getCore(cname)) {
++    try (SolrCore core = coreContainer.getCore(cname)) {
+ 
+       if (core != null) {
+         syncStrategy = new SyncStrategy(core.getCoreContainer());
+@@ -89,6 +130,9 @@ public void execute(CallInfo it) throws Exception {
+           throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, "Sync Failed");
+         }
+       } else {
++        if (!allowMissing)
++          throw new SolrException(
++              SolrException.ErrorCode.NOT_FOUND, "Core [" + cname + "] not found");
+         log.error("Could not find core to call sync: {}", cname);
+       }
+     } finally {
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShardAPI.java b/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShardAPI.java
+deleted file mode 100644
+index 54e73c493500..000000000000
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/RequestSyncShardAPI.java
++++ /dev/null
+@@ -1,67 +0,0 @@
+-/*
+- * Licensed to the Apache Software Foundation (ASF) under one or more
+- * contributor license agreements.  See the NOTICE file distributed with
+- * this work for additional information regarding copyright ownership.
+- * The ASF licenses this file to You under the Apache License, Version 2.0
+- * (the "License"); you may not use this file except in compliance with
+- * the License.  You may obtain a copy of the License at
+- *
+- *     http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+-package org.apache.solr.handler.admin.api;
+-
+-import static org.apache.solr.client.solrj.SolrRequest.METHOD.POST;
+-import static org.apache.solr.common.params.CoreAdminParams.ACTION;
+-import static org.apache.solr.common.params.CoreAdminParams.CORE;
+-import static org.apache.solr.common.params.CoreAdminParams.CoreAdminAction.REQUESTSYNCSHARD;
+-import static org.apache.solr.handler.ClusterAPI.wrapParams;
+-import static org.apache.solr.security.PermissionNameProvider.Name.CORE_EDIT_PERM;
+-
+-import java.util.HashMap;
+-import java.util.Locale;
+-import java.util.Map;
+-import org.apache.solr.api.Command;
+-import org.apache.solr.api.EndPoint;
+-import org.apache.solr.api.PayloadObj;
+-import org.apache.solr.client.solrj.request.beans.RequestSyncShardPayload;
+-import org.apache.solr.common.util.Utils;
+-import org.apache.solr.handler.admin.CoreAdminHandler;
+-
+-/**
+- * Internal V2 API used to request a core sync with its shard leader.
+- *
+- * <p>Only valid in SolrCloud mode. This API (POST /v2/cores/coreName {'request-sync-shard': {}}) is
+- * analogous to the v1 /admin/cores?action=REQUESTSYNCSHARD command.
+- *
+- * @see org.apache.solr.client.solrj.request.beans.RequestSyncShardPayload
+- */
+-@EndPoint(
+-    path = {"/cores/{core}"},
+-    method = POST,
+-    permission = CORE_EDIT_PERM)
+-public class RequestSyncShardAPI {
+-  public static final String V2_REQUEST_SYNC_SHARD_CMD = "request-sync-shard";
+-
+-  private final CoreAdminHandler coreAdminHandler;
+-
+-  public RequestSyncShardAPI(CoreAdminHandler coreAdminHandler) {
+-    this.coreAdminHandler = coreAdminHandler;
+-  }
+-
+-  @Command(name = V2_REQUEST_SYNC_SHARD_CMD)
+-  public void requestSyncShard(PayloadObj<RequestSyncShardPayload> obj) throws Exception {
+-    final RequestSyncShardPayload v2Body = obj.get();
+-    final Map<String, Object> v1Params = Utils.convertToMap(v2Body, new HashMap<>());
+-    v1Params.put(ACTION, REQUESTSYNCSHARD.name().toLowerCase(Locale.ROOT));
+-    v1Params.put(CORE, obj.getRequest().getPathTemplateValues().get("core"));
+-
+-    coreAdminHandler.handleRequestBody(wrapParams(obj.getRequest(), v1Params), obj.getResponse());
+-  }
+-}
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/CoreElectionSyncV2IntegrationTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/CoreElectionSyncV2IntegrationTest.java
+new file mode 100644
+index 000000000000..bc1492c3c9f0
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/CoreElectionSyncV2IntegrationTest.java
+@@ -0,0 +1,323 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.solr.handler.admin.api;
++
++import java.time.Duration;
++import java.util.EnumSet;
++import org.apache.solr.client.solrj.RemoteSolrException;
++import org.apache.solr.client.solrj.SolrClient;
++import org.apache.solr.client.solrj.SolrRequest;
++import org.apache.solr.client.solrj.request.CollectionAdminRequest;
++import org.apache.solr.client.solrj.request.CoresApi;
++import org.apache.solr.client.solrj.request.GenericSolrRequest;
++import org.apache.solr.client.solrj.request.NodeApi;
++import org.apache.solr.client.solrj.request.UpdateRequest;
++import org.apache.solr.client.solrj.request.V2Request;
++import org.apache.solr.cloud.SolrCloudTestCase;
++import org.apache.solr.common.cloud.Replica;
++import org.apache.solr.common.cloud.ZkStateReader;
++import org.apache.solr.common.util.NamedList;
++import org.apache.solr.common.util.TimeSource;
++import org.apache.solr.util.TimeOut;
++import org.junit.After;
++import org.junit.BeforeClass;
++import org.junit.Test;
++
++/** Exercises the migrated core command routes. */
++public class CoreElectionSyncV2IntegrationTest extends SolrCloudTestCase {
++
++  @BeforeClass
++  public static void setupCluster() throws Exception {
++    configureCluster(2).addConfig("conf", configset("cloud-minimal")).configure();
++  }
++
++  @After
++  public void deleteCollections() throws Exception {
++    cluster.deleteAllCollections();
++  }
++
++  @Test
++  public void testRequestSyncShardRejectsMissingCore() {
++    final var error =
++        expectThrows(
++            RemoteSolrException.class,
++            () -> new CoresApi.RequestSyncShard("missingCore").process(cluster.getSolrClient()));
++    assertEquals(404, error.code());
++    assertTrue(error.getMessage().contains("not found"));
++  }
++
++  @Test
++  public void testRequestSyncShardRepairsFollower() throws Exception {
++    assertSyncRepairsGap("v2SyncCore", null);
++  }
++
++  @Test
++  public void testAsyncRequestSyncShardRepairsFollower() throws Exception {
++    assertSyncRepairsGap("v2AsyncSyncCore", "sync-" + random().nextLong());
++  }
++
++  private static void assertSyncRepairsGap(String collection, String asyncId) throws Exception {
++    CollectionAdminRequest.createCollection(collection, "conf", 1, 2)
++        .process(cluster.getSolrClient());
++    cluster.waitForActiveCollection(collection, 1, 2);
++    final var slice = getCollectionState(collection).getSlice("shard1");
++    final var leader = slice.getLeader();
++    final var follower = slice.getReplicas(r -> !r.isLeader()).getFirst();
++    final var nodeClient = cluster.getReplicaJetty(leader).getSolrClient();
++
++    // PeerSync needs overlapping version histories. Skip the follower only for the last add.
++    cluster.getSolrClient().add(collection, sdoc("id", "shared"));
++    cluster.getSolrClient().commit(collection);
++    assertTrue(hasLocalDocument(follower, "shared"));
++    final var update = new UpdateRequest();
++    update.add(sdoc("id", "missing"));
++    update.setParam("test.distrib.skip.servers", follower.getCoreUrl());
++    update.process(nodeClient, leader.getCoreName());
++    assertTrue(hasLocalDocument(leader, "missing"));
++    assertFalse(hasLocalDocument(follower, "missing"));
++
++    final var request = new CoresApi.RequestSyncShard(leader.getCoreName());
++    if (asyncId == null) {
++      assertNotNull(request.process(nodeClient));
++    } else {
++      request.setAsync(asyncId);
++      assertEquals(asyncId, request.process(nodeClient).requestId);
++      waitForTask(nodeClient, asyncId);
++    }
++    new TimeOut(Duration.ofSeconds(30), TimeSource.NANO_TIME)
++        .waitFor(
++            "Sync did not restore the missing document on " + follower.getCoreName(),
++            () -> hasLocalDocument(follower, "missing"));
++  }
++
++  private static boolean hasLocalDocument(Replica replica, String id) {
++    final var client = cluster.getReplicaJetty(replica).getSolrClient();
++    try {
++      return client.getById(replica.getCoreName(), id, params("distrib", "false")) != null;
++    } catch (Exception e) {
++      throw new AssertionError(e);
++    }
++  }
++
++  private static void waitForTask(SolrClient nodeClient, String id) throws Exception {
++    new TimeOut(Duration.ofSeconds(60), TimeSource.NANO_TIME)
++        .waitFor(
++            "Task did not complete: " + id,
++            () -> {
++              try {
++                final var status = new NodeApi.GetCommandStatus(id).process(nodeClient);
++                assertNotEquals("failed", status.status);
++                return "completed".equals(status.status);
++              } catch (Exception e) {
++                throw new AssertionError(e);
++              }
++            });
++  }
++
++  @Test
++  public void testAsyncMissingCoreRejectedBeforeSubmission() throws Exception {
++    final String id = "missing-sync-" + random().nextLong();
++    final var request = new CoresApi.RequestSyncShard("missingCore");
++    final var nodeClient = cluster.getJettySolrRunner(0).getSolrClient();
++    request.setAsync(id);
++    final var error = expectThrows(RemoteSolrException.class, () -> request.process(nodeClient));
++    assertEquals(404, error.code());
++    assertTrue(error.getMessage(), error.getMessage().contains("not found"));
++    assertEquals("notfound", new NodeApi.GetCommandStatus(id).process(nodeClient).status);
++  }
++
++  @Test
++  public void testLegacyMissingCoreBehaviorRemains() throws Exception {
++    final var v1 =
++        new GenericSolrRequest(
++            SolrRequest.METHOD.GET,
++            "/admin/cores",
++            SolrRequest.SolrRequestType.ADMIN,
++            params("action", "REQUESTSYNCSHARD", "core", "missingCore"));
++    final var header =
++        (NamedList<?>) v1.process(cluster.getSolrClient()).getResponse().get("responseHeader");
++    assertEquals(0, header.get("status"));
++    final var oldCommand =
++        expectThrows(
++            RemoteSolrException.class,
++            () ->
++                request("/cores/missingCore", "{\"request-sync-shard\":{}}")
++                    .process(cluster.getSolrClient()));
++    assertEquals(400, oldCommand.code());
++  }
++
++  @Test
++  public void testRejoinLeaderElectionIsRouted() throws Exception {
++    for (String[] example :
++        new String[][] {
++          {"{}", "collection"},
++          {"{\"collection\":\"coll\"}", "coreNodeName"},
++          {"{\"collection\":\"coll\",\"coreNodeName\":\"node\"}", "core"}
++        }) {
++      final var error =
++          expectThrows(
++              RemoteSolrException.class,
++              () ->
++                  request("/node/rejoin-leader-election", example[0])
++                      .process(cluster.getSolrClient()));
++      assertEquals(400, error.code());
++      assertTrue(error.getMessage(), error.getMessage().contains(example[1]));
++    }
++  }
++
++  @Test
++  public void testRejoinLeaderElectionWithValidFields() throws Exception {
++    final String collection = "v2RejoinElection";
++    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
++        .process(cluster.getSolrClient());
++    cluster.waitForActiveCollection(collection, 1, 1);
++    final var replica = getCollectionState(collection).getSlice("shard1").getLeader();
++    final var client = cluster.getReplicaJetty(replica).getSolrClient();
++    final var zkClient = cluster.getZkClient();
++    final String electionPath = ZkStateReader.getShardLeadersElectPath(collection, "shard1");
++    final var before = zkClient.getChildren(electionPath, null);
++    assertEquals(1, before.size());
++    final String oldCommandBody =
++        "{\"rejoin-leader-election\":{\"collection\":\""
++            + collection
++            + "\",\"coreNodeName\":\""
++            + replica.getName()
++            + "\",\"core\":\""
++            + replica.getCoreName()
++            + "\"}}";
++    assertEquals(
++        400,
++        expectThrows(
++                RemoteSolrException.class, () -> request("/node", oldCommandBody).process(client))
++            .code());
++    assertEquals(before, zkClient.getChildren(electionPath, null));
++    final var request = new NodeApi.RejoinLeaderElection();
++    request.setCoreNodeName(replica.getName());
++    request.setCore(replica.getCoreName());
++    request.setCollection("differentCollection");
++    assertRejoinRejected(client, request, 400);
++    assertEquals(before, zkClient.getChildren(electionPath, null));
++    request.setCollection(collection);
++    request.setCoreNodeName("differentCoreNode");
++    assertRejoinRejected(client, request, 400);
++    assertEquals(before, zkClient.getChildren(electionPath, null));
++    request.setCoreNodeName(replica.getName());
++    request.setCore("missingCore");
++    assertRejoinRejected(client, request, 404);
++    assertEquals(before, zkClient.getChildren(electionPath, null));
++
++    request.setCore(replica.getCoreName());
++    assertNotNull(request.process(client));
++    final var afterSync = zkClient.getChildren(electionPath, null);
++    assertEquals(1, afterSync.size());
++    assertNotEquals(before, afterSync);
++
++    final String id = "rejoin-" + random().nextLong();
++    request.setRejoinAtHead(true);
++    request.setAsync(id);
++    assertEquals(id, request.process(client).requestId);
++    waitForTask(client, id);
++    final var afterAsync = zkClient.getChildren(electionPath, null);
++    assertEquals(1, afterAsync.size());
++    assertNotEquals(afterSync, afterAsync);
++    cluster.waitForActiveCollection(collection, 1, 1);
++  }
++
++  private static void assertRejoinRejected(
++      SolrClient client, NodeApi.RejoinLeaderElection request, int status) throws Exception {
++    assertEquals(
++        status, expectThrows(RemoteSolrException.class, () -> request.process(client)).code());
++    final String id = "invalid-rejoin-" + random().nextLong();
++    request.setAsync(id);
++    assertEquals(
++        status, expectThrows(RemoteSolrException.class, () -> request.process(client)).code());
++    assertEquals("notfound", new NodeApi.GetCommandStatus(id).process(client).status);
++    request.setAsync(null);
++  }
++
++  private static Replica createPullReplica(String collection) throws Exception {
++    CollectionAdminRequest.createCollection(collection, "conf", 1, 1, 0, 1)
++        .process(cluster.getSolrClient());
++    cluster.waitForActiveCollection(collection, 1, 2);
++    return getCollectionState(collection)
++        .getSlice("shard1")
++        .getReplicas(EnumSet.of(Replica.Type.PULL))
++        .getFirst();
++  }
++
++  @Test
++  public void testRequestSyncShardRejectsPullReplica() throws Exception {
++    final var replica = createPullReplica("v2SyncPull");
++    final var client = cluster.getReplicaJetty(replica).getSolrClient();
++    final var request = new CoresApi.RequestSyncShard(replica.getCoreName());
++    final var error = expectThrows(RemoteSolrException.class, () -> request.process(client));
++    assertEquals(400, error.code());
++    assertTrue(error.getMessage(), error.getMessage().contains("has no update log"));
++  }
++
++  @Test
++  public void testAsyncRequestSyncShardRejectsPullReplica() throws Exception {
++    final var replica = createPullReplica("v2AsyncSyncPull");
++    final var client = cluster.getReplicaJetty(replica).getSolrClient();
++    final var request = new CoresApi.RequestSyncShard(replica.getCoreName());
++    final String id = "sync-pull-" + random().nextLong();
++    request.setAsync(id);
++    final var error = expectThrows(RemoteSolrException.class, () -> request.process(client));
++    assertEquals(400, error.code());
++    assertTrue(error.getMessage(), error.getMessage().contains("has no update log"));
++    assertEquals("notfound", new NodeApi.GetCommandStatus(id).process(client).status);
++  }
++
++  @Test
++  public void testRejoinLeaderElectionRejectsPullReplica() throws Exception {
++    final String collection = "v2RejoinPull";
++    final var replica = createPullReplica(collection);
++    final var client = cluster.getReplicaJetty(replica).getSolrClient();
++    final var zkClient = cluster.getZkClient();
++    final String electionPath = ZkStateReader.getShardLeadersElectPath(collection, "shard1");
++    final var before = zkClient.getChildren(electionPath, null);
++    assertEquals(1, before.size());
++
++    final var request = new NodeApi.RejoinLeaderElection();
++    request.setCollection(collection);
++    request.setCoreNodeName(replica.getName());
++    request.setCore(replica.getCoreName());
++    final var error = expectThrows(RemoteSolrException.class, () -> request.process(client));
++    assertEquals(400, error.code());
++    assertTrue(
++        error.getMessage(), error.getMessage().contains("does not participate in elections"));
++    assertEquals(before, zkClient.getChildren(electionPath, null));
++
++    final String id = "rejoin-pull-" + random().nextLong();
++    request.setAsync(id);
++    final var asyncError = expectThrows(RemoteSolrException.class, () -> request.process(client));
++    assertEquals(400, asyncError.code());
++    assertTrue(
++        asyncError.getMessage(),
++        asyncError.getMessage().contains("does not participate in elections"));
++    assertEquals("notfound", new NodeApi.GetCommandStatus(id).process(client).status);
++    assertEquals(before, zkClient.getChildren(electionPath, null));
++  }
++
++  private static V2Request request(String path, String payload) {
++    return new V2Request.Builder(path)
++        .withMethod(SolrRequest.METHOD.POST)
++        .withPayload(payload)
++        .build();
++  }
++}
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/CoreElectionSyncV2PermissionTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/CoreElectionSyncV2PermissionTest.java
+new file mode 100644
+index 000000000000..b33e4bf21e66
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/CoreElectionSyncV2PermissionTest.java
+@@ -0,0 +1,84 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.solr.handler.admin.api;
++
++import java.util.List;
++import java.util.Map;
++import org.apache.solr.client.solrj.RemoteSolrException;
++import org.apache.solr.client.solrj.SolrRequest;
++import org.apache.solr.client.solrj.request.V2Request;
++import org.apache.solr.cloud.SolrCloudTestCase;
++import org.apache.solr.common.util.Utils;
++import org.apache.solr.security.Sha256AuthenticationProvider;
++import org.junit.BeforeClass;
++import org.junit.Test;
++
++/** Checks the authorization boundary of the migrated node/core mutations. */
++public class CoreElectionSyncV2PermissionTest extends SolrCloudTestCase {
++  private static final String PASSWORD = "pwd";
++
++  @BeforeClass
++  public static void setupCluster() throws Exception {
++    String hash = Sha256AuthenticationProvider.getSaltedHashedValue(PASSWORD);
++    Map<String, Object> security =
++        Map.of(
++            "authentication",
++                Map.of(
++                    "blockUnknown",
++                    true,
++                    "class",
++                    "solr.BasicAuthPlugin",
++                    "credentials",
++                    Map.of("reader", hash, "editor", hash, "admin", hash)),
++            "authorization",
++                Map.of(
++                    "class",
++                    "solr.RuleBasedAuthorizationPlugin",
++                    "permissions",
++                    List.of(
++                        Map.of("name", "core-admin-read", "role", "reader"),
++                        Map.of("name", "core-admin-edit", "role", "editor"),
++                        Map.of("name", "all", "role", "admin")),
++                    "user-role",
++                    Map.of("reader", "reader", "editor", "editor", "admin", "admin")));
++    configureCluster(1).withSecurityJson(Utils.toJSONString(security)).configure();
++  }
++
++  @Test
++  public void testEditPermissionRequired() {
++    for (String[] example :
++        new String[][] {
++          {"/cores/missingCore/request-sync-shard", "{}", "404"},
++          {"/node/rejoin-leader-election", "{}", "400"}
++        }) {
++      assertEquals(example[0], 403, execute(example, "reader").code());
++      // Editor gets through authorization to the resource's own missing-input/core validation.
++      assertEquals(example[0], Integer.parseInt(example[2]), execute(example, "editor").code());
++    }
++  }
++
++  private static RemoteSolrException execute(String[] example, String user) {
++    final var request =
++        new V2Request.Builder(example[0])
++            .withMethod(SolrRequest.METHOD.POST)
++            .withPayload(example[1])
++            .build();
++    request.setBasicAuthCredentials(user, PASSWORD);
++    return expectThrows(RemoteSolrException.class, () -> request.process(cluster.getSolrClient()));
++  }
++}
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/CoreElectionV2StandaloneTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/CoreElectionV2StandaloneTest.java
+new file mode 100644
+index 000000000000..2b9844f89e97
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/CoreElectionV2StandaloneTest.java
+@@ -0,0 +1,82 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.solr.handler.admin.api;
++
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.client.solrj.RemoteSolrException;
++import org.apache.solr.client.solrj.SolrRequest;
++import org.apache.solr.client.solrj.request.CoresApi;
++import org.apache.solr.client.solrj.request.GenericSolrRequest;
++import org.apache.solr.client.solrj.request.NodeApi;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.util.NamedList;
++import org.apache.solr.util.SolrJettyTestRule;
++import org.junit.BeforeClass;
++import org.junit.ClassRule;
++import org.junit.Test;
++
++public class CoreElectionV2StandaloneTest extends SolrTestCase {
++  @ClassRule public static SolrJettyTestRule solrTestRule = new SolrJettyTestRule();
++
++  @BeforeClass
++  public static void setupSolr() throws Exception {
++    solrTestRule.startSolr(createTempDir());
++  }
++
++  @Test
++  public void testStandaloneRejoinRejectsV2WithoutChangingV1() throws Exception {
++    final var client = solrTestRule.getAdminClient();
++    final var request = new NodeApi.RejoinLeaderElection();
++    request.setCollection("collection");
++    request.setCoreNodeName("core_node1");
++    request.setCore("core");
++    final var error = expectThrows(RemoteSolrException.class, () -> request.process(client));
++    assertEquals(400, error.code());
++    assertTrue(error.getMessage(), error.getMessage().contains("Only valid for SolrCloud"));
++
++    request.setAsync("standalone-rejoin");
++    assertEquals(
++        400, expectThrows(RemoteSolrException.class, () -> request.process(client)).code());
++    assertEquals(
++        "notfound", new NodeApi.GetCommandStatus("standalone-rejoin").process(client).status);
++
++    final var legacy =
++        new GenericSolrRequest(
++            SolrRequest.METHOD.GET,
++            "/admin/cores",
++            SolrRequest.SolrRequestType.ADMIN,
++            ModifiableSolrParams.of("action", "REJOINLEADERELECTION", "core", "core"));
++    final var header = (NamedList<?>) legacy.process(client).getResponse().get("responseHeader");
++    assertEquals(0, header.get("status"));
++  }
++
++  @Test
++  public void testStandaloneSyncRejectedBeforeSubmission() throws Exception {
++    final var client = solrTestRule.getAdminClient();
++    final var request = new CoresApi.RequestSyncShard("core");
++    final var error = expectThrows(RemoteSolrException.class, () -> request.process(client));
++    assertEquals(400, error.code());
++    assertTrue(error.getMessage(), error.getMessage().contains("Only valid for SolrCloud"));
++
++    request.setAsync("standalone-sync");
++    assertEquals(
++        400, expectThrows(RemoteSolrException.class, () -> request.process(client)).code());
++    assertEquals(
++        "notfound", new NodeApi.GetCommandStatus("standalone-sync").process(client).status);
++  }
++}
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/RejoinLeaderElectionAPITest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/RejoinLeaderElectionAPITest.java
+new file mode 100644
+index 000000000000..b61ce03b9abf
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/RejoinLeaderElectionAPITest.java
+@@ -0,0 +1,82 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.handler.admin.api;
++
++import static org.apache.solr.SolrTestCaseJ4.assumeWorkingMockito;
++import static org.apache.solr.common.cloud.ZkStateReader.REJOIN_AT_HEAD_PROP;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.when;
++
++import java.io.ByteArrayOutputStream;
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.client.api.model.RejoinLeaderElectionRequestBody;
++import org.apache.solr.client.solrj.request.NodeApi;
++import org.apache.solr.cloud.CloudDescriptor;
++import org.apache.solr.cloud.ZkController;
++import org.apache.solr.common.cloud.Replica;
++import org.apache.solr.common.params.SolrParams;
++import org.apache.solr.core.CoreContainer;
++import org.apache.solr.core.CoreDescriptor;
++import org.apache.solr.jersey.SolrJacksonMapper;
++import org.junit.Test;
++import org.mockito.ArgumentCaptor;
++
++/** Checks the election options passed from the generated client to the controller. */
++public class RejoinLeaderElectionAPITest extends SolrTestCase {
++
++  @Test
++  public void testRejoinAtHead() throws Exception {
++    assumeWorkingMockito();
++    assertEquals(Boolean.TRUE, captureRejoinParams(true).getBool(REJOIN_AT_HEAD_PROP));
++    assertEquals(Boolean.FALSE, captureRejoinParams(false).getBool(REJOIN_AT_HEAD_PROP));
++
++    // Leave the parameter absent so ZkController applies its default of false.
++    assertNull(captureRejoinParams(null).get(REJOIN_AT_HEAD_PROP));
++  }
++
++  private static SolrParams captureRejoinParams(Boolean rejoinAtHead) throws Exception {
++    final var request = new NodeApi.RejoinLeaderElection();
++    request.setCollection("collection");
++    request.setCoreNodeName("core_node1");
++    request.setCore("core");
++    if (rejoinAtHead != null) {
++      request.setRejoinAtHead(rejoinAtHead);
++    }
++    final var out = new ByteArrayOutputStream();
++    request.getContentWriter("application/json").write(out);
++    final var body =
++        SolrJacksonMapper.getObjectMapper()
++            .readValue(out.toByteArray(), RejoinLeaderElectionRequestBody.class);
++
++    final var container = mock(CoreContainer.class);
++    final var controller = mock(ZkController.class);
++    final var descriptor = mock(CoreDescriptor.class);
++    final var cloud = mock(CloudDescriptor.class);
++    when(container.getZkController()).thenReturn(controller);
++    when(container.getCoreDescriptor("core")).thenReturn(descriptor);
++    when(descriptor.getCloudDescriptor()).thenReturn(cloud);
++    when(cloud.getCollectionName()).thenReturn("collection");
++    when(cloud.getCoreNodeName()).thenReturn("core_node1");
++    when(cloud.getReplicaType()).thenReturn(Replica.Type.NRT);
++
++    new RejoinLeaderElection(null, null, container, null).rejoinLeaderElection(body);
++    final var params = ArgumentCaptor.forClass(SolrParams.class);
++    verify(controller).rejoinShardLeaderElection(params.capture());
++    return params.getValue();
++  }
++}
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/V2CoreAPIMappingTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/V2CoreAPIMappingTest.java
+index 66a57c8a1efc..f0ffe2d09d0a 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/V2CoreAPIMappingTest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/V2CoreAPIMappingTest.java
+@@ -55,7 +55,6 @@ public void populateApiBag() {
+     final CoreAdminHandler handler = getRequestHandler();
+     apiBag.registerObject(new RequestCoreRecoveryAPI(handler));
+     apiBag.registerObject(new PrepareCoreRecoveryAPI(handler));
+-    apiBag.registerObject(new RequestSyncShardAPI(handler));
+   }
+ 
+   @Test
+@@ -91,13 +90,4 @@ public void testPrepareCoreRecoveryAllParams() throws Exception {
+     assertTrue(v1Params.getPrimitiveBool("onlyIfLeader"));
+     assertTrue(v1Params.getPrimitiveBool("onlyIfLeaderActive"));
+   }
+-
+-  @Test
+-  public void testSyncShardAllParams() throws Exception {
+-    final SolrParams v1Params =
+-        captureConvertedV1Params("/cores/coreName", "POST", "{\"request-sync-shard\": {}}");
+-
+-    assertEquals("requestsyncshard", v1Params.get(ACTION));
+-    assertEquals("coreName", v1Params.get(CORE));
+-  }
+ }
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/V2NodeAPIMappingTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/V2NodeAPIMappingTest.java
+index 6aae7f53a4a5..253c9b8b58c3 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/V2NodeAPIMappingTest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/V2NodeAPIMappingTest.java
+@@ -78,27 +78,6 @@ public void testOverseerOpApiAllProperties() throws Exception {
+     assertEquals("someNodeName", v1Params.get("electionNode"));
+   }
+ 
+-  @Test
+-  public void testRejoinLeaderElectionApiAllProperties() throws Exception {
+-    final SolrParams v1Params =
+-        captureConvertedCoreV1Params(
+-            "/node",
+-            "POST",
+-            "{"
+-                + "\"rejoin-leader-election\": {"
+-                + "\"collection\": \"someCollection\", "
+-                + "\"coreNodeName\": \"someNodeName\","
+-                + "\"core\": \"someCore\","
+-                + "\"rejoinAtHead\": true"
+-                + "}}");
+-
+-    assertEquals("rejoinleaderelection", v1Params.get(ACTION));
+-    assertEquals("someCollection", v1Params.get("collection"));
+-    assertEquals("someNodeName", v1Params.get("core_node_name"));
+-    assertEquals("someCore", v1Params.get("core"));
+-    assertEquals("true", v1Params.get("rejoinAtHead"));
+-  }
+-
+   private SolrParams captureConvertedCoreV1Params(String path, String method, String v2RequestBody)
+       throws Exception {
+     return doCaptureParams(
+@@ -138,6 +117,5 @@ public List<CommandOperation> getCommands(boolean validateInput) {
+ 
+   private static void registerAllNodeApis(ApiBag apiBag, CoreAdminHandler coreHandler) {
+     apiBag.registerObject(new OverseerOperationAPI(coreHandler));
+-    apiBag.registerObject(new RejoinLeaderElectionAPI(coreHandler));
+   }
+ }
+diff --git a/solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc b/solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc
+index 405c250a9579..cd2bdf2837a0 100644
+--- a/solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc
++++ b/solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc
+@@ -46,13 +46,49 @@ Following are some v2 API URL paths and path prefixes, along with some of the op
+ |`/api/c/\{collectionName}/shards/\{shardName}` |Delete a shard, force leader election
+ |`/api/c/\{collectionName}/shards/\{shardName}/\{replicaName}` |Delete a replica.
+ |`/api/cores` |Create a core.
+-|`/api/cores/\{coreName}` |Reload, rename, delete, and unload a core.
+-|`/api/node` |Perform overseer operation, rejoin leader election.
++|`/api/cores/\{coreName}` |Reload, rename, delete, and unload a core. Request a shard sync.
++|`/api/node` |Perform an overseer operation, rejoin a shard leader election, and check the status of a core command.
+ |`/api/cluster/nodes` |List live nodes.
+ |`/api/cluster/properties` |List, get, set, and delete cluster properties.
+ |`/api/cluster` |`POST` sets the cluster rate limiter.
+ |===
+ 
++[[core-sync-and-rejoin]]
++== Core sync and shard leader election
++
++Send these requests to the SolrCloud node that hosts the target core.
++With rule-based authorization, both operations require `core-admin-edit`.
++If you used the old v2 commands, see the xref:upgrade-notes:major-changes-in-solr-11.adoc#v2-core-sync-and-rejoin[Solr 11 migration examples].
++
++=== Request a shard sync
++
++Collection-level shard sync targets the shard leader.
++To follow that workflow, send `POST /api/cores/\{coreName}/request-sync-shard` to the leader's node with the leader's core name.
++Send no request body.
++For asynchronous execution, pass `async` as a query parameter.
++PULL replicas lack the update log that this operation requires.
++A completed sync task does not guarantee that every replica has recovered.
++
++=== Rejoin a shard leader election
++
++Send `POST /api/node/rejoin-leader-election` with the fields `collection`, `coreNodeName` and `core` in the JSON body.
++Use xref:deployment-guide:cluster-node-management.adoc#clusterstatus[cluster status] to identify the replica.
++For `coreNodeName`, use the replica's key in the shard's `replicas` map, such as `core_node2`.
++For `core`, use that replica's `core` value.
++The replica must be eligible to lead the shard.
++
++The optional `rejoinAtHead` field defaults to `false`.
++Set it to `true` to request a place at the front of the queue behind the current leader.
++This does not guarantee leadership.
++For asynchronous execution, include `async` in the JSON body.
++
++=== Check an asynchronous request
++
++Use the returned `requestid` to call `GET /api/node/commands/\{requestId}` on the same node.
++The node tracks these IDs locally and loses them when it restarts.
++With rule-based authorization, polling requires `core-admin-read`.
++See xref:coreadmin-api.adoc#coreadmin-requeststatus[CoreAdmin REQUESTSTATUS].
++
+ == Invocation Examples
+ 
+ For the "gettingstarted" collection, set the replication factor and whether to automatically add replicas:
+diff --git a/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-11.adoc b/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-11.adoc
+index 8454f5c23412..cd5d3bbfbb63 100644
+--- a/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-11.adoc
++++ b/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-11.adoc
+@@ -27,6 +27,43 @@ For example, if you are currently using Solr 10.1, you should review changes mad
+ 
+ == API Changes
+ 
++[[v2-core-sync-and-rejoin]]
++=== V2 core sync and shard leader election
++
++Solr 11 removes the `request-sync-shard` and `rejoin-leader-election` commands from the shared v2 paths.
++The v1 CoreAdmin actions remain available.
++Send each replacement request to the SolrCloud node that hosts the target core.
++
++* *Shard sync.* Replace the `request-sync-shard` command at `POST /api/cores/\{coreName}` with `POST /api/cores/\{coreName}/request-sync-shard`.
++Remove the request body.
++Keep the optional `async` ID in the query string, for example `?async=sync-42`.
++SolrJ callers can use `CoresApi.RequestSyncShard`.
++* *Election rejoin.* Replace the `rejoin-leader-election` command at `POST /api/node` with `POST /api/node/rejoin-leader-election`.
++Remove the command wrapper and send the fields directly in the JSON body.
++SolrJ callers can use `NodeApi.RejoinLeaderElection`.
++
++IMPORTANT: If you used `?async=rejoin-42` for election rejoin, move the ID into the JSON body.
++The new rejoin endpoint runs synchronously when the body omits `async`.
++
++This example requests an asynchronous rejoin and leaves `rejoinAtHead` at its default of `false`.
++
++[source,json]
++----
++{
++  "collection": "books",
++  "coreNodeName": "core_node2",
++  "core": "books_shard1_replica_n1",
++  "async": "rejoin-42"
++}
++----
++
++Poll this request with `GET /api/node/commands/rejoin-42` on the same node.
++Both endpoints return HTTP 404 for a missing core before queuing work.
++Sync returns HTTP 400 for a core without an update log, including a PULL replica.
++Rejoin returns HTTP 400 for a mismatched collection or replica ID, or a replica that cannot participate in elections.
++These errors leave no new task to poll.
++See xref:configuration-guide:v2-api.adoc#core-sync-and-rejoin[Core sync and shard leader election] for target selection and permissions.
++
+ === V2 alias and collection snapshot responses
+ 
+ `GET /api/aliases` now returns an object for each alias, containing its `name`, a `collections` array, and a `properties` map.
