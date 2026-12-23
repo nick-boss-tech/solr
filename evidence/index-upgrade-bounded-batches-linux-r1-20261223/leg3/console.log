@@ -1,0 +1,114 @@
+$ ~/workspace/tools/solr-gradle.sh :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest
+# cwd=/home/hatch/workspace/tools/index-upgrade-bounded-batches-linux-r1-20261223-checkout
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+
+> Task :build-infra:compileJava
+Note: /home/hatch/workspace/tools/index-upgrade-bounded-batches-linux-r1-20261223-checkout/build-tools/build-infra/src/main/java/org/apache/lucene/gradle/Checksum.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes
+> Task :solr:api:resolve
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper
+> Task :solr:solrj:generatedSpotless
+
+> Task :solr:solrj:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-jetty:compileJava
+Note: /home/hatch/workspace/tools/index-upgrade-bounded-batches-linux-r1-20261223-checkout/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-streaming:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-zookeeper:compileJava
+
+> Task :solr:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:processResources
+> Task :solr:core:classes
+> Task :solr:core:jar
+
+> Task :randomizationInfo
+Running tests with randomization seed: tests.seed=5406DEC1
+
+> Task :solr:api:jar
+
+> Task :solr:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:processTestResources
+> Task :solr:core:testClasses
+> Task :solr:solrj:processResources
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-jetty:classes
+> Task :solr:solrj-jetty:jar
+> Task :solr:solrj-streaming:processResources
+> Task :solr:solrj-streaming:classes
+> Task :solr:solrj-streaming:jar
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:solrj-zookeeper:classes
+> Task :solr:solrj-zookeeper:jar
+> Task :solr:test-framework:processResources
+> Task :solr:test-framework:classes
+> Task :solr:test-framework:jar
+
+> Task :solr:modules:analysis-extras:compileJava
+Note: /home/hatch/workspace/tools/index-upgrade-bounded-batches-linux-r1-20261223-checkout/solr/modules/analysis-extras/src/java/org/apache/solr/schema/ICUCollationField.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:modules:analysis-extras:processResources NO-SOURCE
+> Task :solr:modules:analysis-extras:classes
+> Task :solr:modules:analysis-extras:jar
+
+> Task :solr:core:test
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+:solr:core:test (SUCCESS): 24 test(s)
+
+> Task :solr:core:wipeTaskTemp
+The slowest tests (exceeding 500 ms) during this run:
+   4.55s UpgradeCoreIndexCloudTest.testCollectionUpgradePreservesConcurrentWrites (:solr:core)
+   4.29s UpgradeCoreIndexCloudTest.testFollowerRunAfterLeaderSeesForwardedReAdds (:solr:core)
+   3.94s UpgradeCoreIndexCloudTest.testCollectionUpgradePreservesWritesBetweenBatches (:solr:core)
+   3.47s UpgradeCoreIndexCloudTest.testCollectionUpgradeFailsAfterBatchFailure (:solr:core)
+   2.47s UpgradeCoreIndexCloudTest.testFailedCollectionUpgradeRetainsMergePolicies (:solr:core)
+   2.40s UpgradeCoreIndexCloudTest.testInPlaceUpdateDuringPassIsRetriedInNextPass (:solr:core)
+   2.24s UpgradeCoreIndexCloudTest.testConcurrentDeletesAndOverwriteWin (:solr:core)
+   2.14s UpgradeCoreIndexCloudTest.testInPlaceUpdateDuringFollowerPassIsRetried (:solr:core)
+   2.08s UpgradeCoreIndexCloudTest.testFollowerReindexesSegmentsOldOnlyOnFollower (:solr:core)
+   1.27s UpgradeCoreIndexCloudTest.testPullReplicaCannotReindexButCanBeChecked (:solr:core)
+The slowest suites (exceeding 1s) during this run:
+  34.99s UpgradeCoreIndexCloudTest (:solr:core)
+  13.90s UpgradeCoreIndexActionTest (:solr:core)
+
+BUILD SUCCESSFUL in 3m 17s
+35 actionable tasks: 35 executed

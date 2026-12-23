@@ -1,0 +1,88 @@
+[
+  {
+    "leg": 1,
+    "command": "test \"$(git rev-parse HEAD)\" = 526d6254779b47fe3d7beaea7c653d64a26163c4 && test -z \"$(git status --porcelain)\"",
+    "executed": "test \"$(git rev-parse HEAD)\" = 526d6254779b47fe3d7beaea7c653d64a26163c4 && test -z \"$(git status --porcelain)\"",
+    "exit": 0,
+    "xml": [],
+    "started_utc": "2026-12-23T20:15:28Z",
+    "ended_utc": "2026-12-23T20:15:29Z"
+  },
+  {
+    "leg": 2,
+    "command": "./gradlew :solr:core:test -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --dry-run",
+    "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --dry-run",
+    "exit": 0,
+    "xml": [],
+    "started_utc": "2026-12-23T20:15:35Z",
+    "ended_utc": "2026-12-23T20:15:55Z"
+  },
+  {
+    "leg": 3,
+    "command": "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest",
+    "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest",
+    "exit": 0,
+    "xml": [
+      "TEST-org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.xml",
+      "TEST-org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.xml"
+    ],
+    "started_utc": "2026-12-23T20:16:02Z",
+    "ended_utc": "2026-12-23T20:19:20Z"
+  },
+  {
+    "leg": 4,
+    "command": "./gradlew tidy --dry-run",
+    "executed": "~/workspace/tools/solr-gradle.sh tidy --dry-run",
+    "exit": 0,
+    "xml": [],
+    "started_utc": "2026-12-23T20:19:27Z",
+    "ended_utc": "2026-12-23T20:19:46Z"
+  },
+  {
+    "leg": 5,
+    "command": "./gradlew tidy",
+    "executed": "~/workspace/tools/solr-gradle.sh tidy",
+    "exit": 0,
+    "xml": [],
+    "started_utc": "2026-12-23T20:19:53Z",
+    "ended_utc": "2026-12-23T20:21:14Z"
+  },
+  {
+    "leg": 6,
+    "command": "git diff --exit-code && git diff --cached --exit-code && test -z \"$(git status --porcelain)\"",
+    "executed": "git diff --exit-code && git diff --cached --exit-code && test -z \"$(git status --porcelain)\"",
+    "exit": 0,
+    "xml": [],
+    "started_utc": "2026-12-23T20:21:21Z",
+    "ended_utc": "2026-12-23T20:21:22Z"
+  },
+  {
+    "leg": 7,
+    "command": "./gradlew check -x test --dry-run",
+    "executed": "~/workspace/tools/solr-gradle.sh check -x test -Prefguide.include=false --dry-run",
+    "exit": 0,
+    "xml": [],
+    "started_utc": "2026-12-23T20:21:29Z",
+    "ended_utc": "2026-12-23T20:21:44Z",
+    "dry_run_guide_hits": [
+      "refguide"
+    ]
+  },
+  {
+    "leg": 8,
+    "command": "./gradlew check -x test",
+    "executed": "~/workspace/tools/solr-gradle.sh check -x test -Prefguide.include=false",
+    "exit": 1,
+    "xml": [],
+    "started_utc": "2026-12-23T20:21:50Z",
+    "ended_utc": "2026-12-23T20:28:02Z"
+  },
+  {
+    "leg": "8-rerun",
+    "command": "./gradlew check -x test",
+    "executed": "~/workspace/tools/solr-gradle.sh check -x test -Prefguide.include=false",
+    "exit": 0,
+    "xml": [],
+    "note": "rerun after seeding fresh solr-ui-wasm.zip matching pinned sha256; attempt1 exit1 verifyUiWasm truncated download, see leg8-rerun/wasm-seed-note.txt"
+  }
+]

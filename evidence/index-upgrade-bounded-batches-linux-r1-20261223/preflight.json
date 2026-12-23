@@ -1,0 +1,29 @@
+{
+  "job": "index-upgrade-bounded-batches-linux-r1-20261223",
+  "head_before": "526d6254779b47fe3d7beaea7c653d64a26163c4",
+  "base": "96fe4eeae21cd37b573191f2a828d653b6df8cce",
+  "status_porcelain": "",
+  "fork_ref": "526d6254779b47fe3d7beaea7c653d64a26163c4\trefs/heads/collection-index-upgrade-bounded-batches",
+  "environment": "Linux VM, JDK 21 vendored, Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh launcher (deviation: replaces ./gradlew, arguments unchanged except legs 7-8 add -Prefguide.include=false per standing Antora exclusion, named not silent; gitignored gradle.properties copied into worktree), queue flock held whole run, own capture runner run-bounded-batches.py, seed 5406DEC1",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 526d6254779b47fe3d7beaea7c653d64a26163c4 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --dry-run",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest",
+    "./gradlew tidy --dry-run",
+    "./gradlew tidy",
+    "git diff --exit-code && git diff --cached --exit-code && test -z \"$(git status --porcelain)\"",
+    "./gradlew check -x test --dry-run",
+    "./gradlew check -x test"
+  ],
+  "executed": [
+    "test \"$(git rev-parse HEAD)\" = 526d6254779b47fe3d7beaea7c653d64a26163c4 && test -z \"$(git status --porcelain)\"",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --dry-run",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest",
+    "~/workspace/tools/solr-gradle.sh tidy --dry-run",
+    "~/workspace/tools/solr-gradle.sh tidy",
+    "git diff --exit-code && git diff --cached --exit-code && test -z \"$(git status --porcelain)\"",
+    "~/workspace/tools/solr-gradle.sh check -x test -Prefguide.include=false --dry-run",
+    "~/workspace/tools/solr-gradle.sh check -x test -Prefguide.include=false"
+  ],
+  "started_utc": "2026-12-23T20:15:22Z"
+}
