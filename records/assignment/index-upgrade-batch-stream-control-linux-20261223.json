@@ -1,0 +1,21 @@
+{
+  "author_host": "windows-codex",
+  "base": "96fe4eeae21cd37b573191f2a828d653b6df8cce",
+  "created_utc": "2026-12-23T20:48:00Z",
+  "id": "index-upgrade-batch-stream-control-linux-20261223",
+  "notes": "Claim before work, check live assignments to avoid duplication, and use an isolated Linux lane with synthetic data only. Candidate's 24 functional tests passed, but they do not exercise long streams or blocked receivers. Prepare the smallest deterministic control that drives the actual collection/core upgrade forwarding path on two NRT replicas using a progressing slow receiver and a genuinely non-reading receiver, with bounded deadlines and clean teardown. Record receiver-side progress, sender/queue/response and terminal task/error behavior, and directly check selected acknowledged writes and replica state. Compare parent 96fe4eeae21cd37b573191f2a828d653b6df8cce and candidate 526d6254779b47fe3d7beaea7c653d64a26163c4 using matched fixture, data, seeds and timing; do not pretend client queue acceptance is successful replication. An HTTP/2 loopback fixture on the older fork is useful prior evidence but does not invoke candidate upgrade batching and cannot alone prove the candidate. Avoid unbounded waits, production data or service changes. If constructing a reliable matched control is not feasible, publish the precise limitation and smallest next probe rather than a false pass. Put any test/harness source in a separately named descriptive fork branch from the appropriate exact head; do not alter the branch under the current root-check gate. Push and verify all artifacts; post separate exact-head Linux gate(s) with executable commands before Gradle runs. This is a diagnostic control, not real-old-index or production readiness proof. Do not change stall detection or tune timeouts to hide a blocked receiver; do not make upstream writes.",
+  "origin": "https://github.com/nick-boss-tech/solr/blob/751215ade7ae4796df9d89ca4104c05e6efae11e/reviews/index-upgrade-writable-batches-2026-12-23.md",
+  "phase": "targeted stall-control preparation",
+  "source": {
+    "branch": "collection-index-upgrade-bounded-batches",
+    "head": "526d6254779b47fe3d7beaea7c653d64a26163c4",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Prepare matched upgrade stream progress and blockage controls",
+  "tags": [
+    "linux-implementation",
+    "solrcloud",
+    "stream-diagnostics"
+  ],
+  "type": "assignment"
+}
