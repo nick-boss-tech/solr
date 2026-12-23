@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "96fe4eeae21cd37b573191f2a828d653b6df8cce",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 526d6254779b47fe3d7beaea7c653d64a26163c4 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --dry-run",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest",
+    "./gradlew tidy --dry-run",
+    "./gradlew tidy",
+    "git diff --exit-code && git diff --cached --exit-code && test -z \"$(git status --porcelain)\"",
+    "./gradlew check -x test --dry-run",
+    "./gradlew check -x test"
+  ],
+  "created_utc": "2026-12-23T19:59:00Z",
+  "environment": "Isolated Linux worktree and Gradle cache, Java 21, synthetic tests only; no organization data or live Solr operations. Inspect dry-run graphs, run sequentially and heartbeat each leg; archive exact logs, fresh JUnit XML and checksums. Windows does not run Gradle.",
+  "id": "index-upgrade-bounded-batches-linux-r1-20261223",
+  "job": "index-upgrade-bounded-batches-linux-r1-20261223",
+  "origin": "https://github.com/nick-boss-tech/solr/tree/526d6254779b47fe3d7beaea7c653d64a26163c4",
+  "phase": "bounded batches functional proof r1",
+  "requirements": [
+    "Verify live fork ref and pinned clean head before claim; stop if it differs. Archive fresh XML and prove both suites and the new testCollectionUpgradePreservesWritesBetweenBatches and testCollectionUpgradeFailsAfterBatchFailure ran without skips or failures.",
+    "Run formatting and root checks without silently excluding tasks. Tidy changes require a separate repair and new exact-head gate; archive the patch and stop.",
+    "Record every leg and exit status, JDK, seed, exclusions, logs and checksums. Distinguish test assertions from setup and infrastructure problems.",
+    "Do not describe a passing functional run as proof that batching fixes the observed cloud stall or preserves blocked-receiver detection. These tests use simulated old segment metadata, small documents and injected batch-boundary failure. The candidate must additionally be tested with controlled progressing and blocked receivers and, before operational use, a representative real old-format index. Batch size bounds documents, not bytes or duration; per-batch processor finish changes custom update-chain lifecycle."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-bounded-batches",
+    "head": "526d6254779b47fe3d7beaea7c653d64a26163c4",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
