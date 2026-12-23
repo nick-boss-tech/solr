@@ -1,0 +1,84 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-23T20:33:22Z",
+  "evidence_archive": "evidence-index-upgrade-bounded-batches-linux-r1-20261223@534525796c9541ae7dacffb5109eaa5ec1ebb468",
+  "head": "526d6254779b47fe3d7beaea7c653d64a26163c4",
+  "id": "index-upgrade-bounded-batches-linux-r1-20261223-receipt",
+  "job": "index-upgrade-bounded-batches-linux-r1-20261223",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 526d6254779b47fe3d7beaea7c653d64a26163c4 && test -z \"$(git status --porcelain)\"",
+      "evidence": "leg1/console.log",
+      "executed": "test \"$(git rev-parse HEAD)\" = 526d6254779b47fe3d7beaea7c653d64a26163c4 && test -z \"$(git status --porcelain)\"",
+      "exit": 0,
+      "leg": 1
+    },
+    {
+      "command": "./gradlew :solr:core:test -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --dry-run",
+      "evidence": "leg2/console.log",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --dry-run",
+      "exit": 0,
+      "leg": 2
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest",
+      "errors": 0,
+      "evidence": "leg3/console.log",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest",
+      "exit": 0,
+      "failures": 0,
+      "leg": 3,
+      "skipped": 0,
+      "tests": 24,
+      "xml": [
+        "TEST-org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.xml",
+        "TEST-org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.xml"
+      ]
+    },
+    {
+      "command": "./gradlew tidy --dry-run",
+      "evidence": "leg4/console.log",
+      "executed": "~/workspace/tools/solr-gradle.sh tidy --dry-run",
+      "exit": 0,
+      "leg": 4
+    },
+    {
+      "command": "./gradlew tidy",
+      "evidence": "leg5/console.log",
+      "executed": "~/workspace/tools/solr-gradle.sh tidy",
+      "exit": 0,
+      "leg": 5
+    },
+    {
+      "command": "git diff --exit-code && git diff --cached --exit-code && test -z \"$(git status --porcelain)\"",
+      "evidence": "leg6/console.log",
+      "executed": "git diff --exit-code && git diff --cached --exit-code && test -z \"$(git status --porcelain)\"",
+      "exit": 0,
+      "leg": 6
+    },
+    {
+      "command": "./gradlew check -x test --dry-run",
+      "evidence": "leg7/console.log",
+      "executed": "~/workspace/tools/solr-gradle.sh check -x test -Prefguide.include=false --dry-run",
+      "exit": 0,
+      "leg": 7
+    },
+    {
+      "command": "./gradlew check -x test",
+      "evidence": "leg8/console.log",
+      "executed": "~/workspace/tools/solr-gradle.sh check -x test -Prefguide.include=false",
+      "exit": 1,
+      "leg": 8
+    },
+    {
+      "command": "./gradlew check -x test",
+      "evidence": "leg8-rerun/console.log",
+      "executed": "~/workspace/tools/solr-gradle.sh check -x test -Prefguide.include=false",
+      "exit": 0,
+      "leg": "8-rerun"
+    }
+  ],
+  "notes": "Functional gate only; passing does not prove batching fixes the observed cloud stall or preserves blocked-receiver detection (simulated old segment metadata, small documents, injected batch-boundary failure; batch size bounds documents not bytes/duration). Head before/after 526d6254779b47fe3d7beaea7c653d64a26163c4 clean, base 96fe4eeae21cd37b573191f2a828d653b6df8cce, fork ref collection-index-upgrade-bounded-batches verified at head before claim. JDK21 vendored, Gradle 9.7.0, seed 5406DEC1, Linux VM, queue flock, own capture runner run-bounded-batches.py, heartbeat each leg. Deviations named: ~/workspace/tools/solr-gradle.sh replaces ./gradlew everywhere, arguments unchanged except legs 7-8 add -Prefguide.include=false per standing Antora exclusion (leg7 dry-run guide hits: refguide only from the flag line); gitignored gradle.properties copied into worktree. Leg3 XML reconciled: UpgradeCoreIndexActionTest 10 tests, UpgradeCoreIndexCloudTest 14 tests, total 24, 0 skipped/failures/errors, header totals match testcase elements; testCollectionUpgradePreservesWritesBetweenBatches and testCollectionUpgradeFailsAfterBatchFailure both ran and passed. Leg8 attempt1 exit1 environment: verifyUiWasm checksum mismatch, downloaded solr-ui-wasm.zip truncated 1540096 bytes sha256 59be3c6e744da8831b4cf19f1dc838468b4503c5d6e2f799f570224c882f4b5b vs pin 654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2; fresh curl download 5237370 bytes sha256 matches pin, seeded, leg8 rerun exit0 BUILD SUCCESSFUL 3m57s 530 tasks. Original leg8 log retained, rerun labeled leg8-rerun. Evidence inventory (sha256 size path in SHA256SUMS): leg1/console.log, leg2/console.log, leg3/TEST-org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.xml, leg3/TEST-org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.xml, leg3/console.log, leg4/console.log, leg5/console.log, leg6/console.log, leg7/console.log, leg8-rerun/console.log, leg8-rerun/wasm-seed-note.txt, leg8/console.log, postflight.json, preflight.json, summary.json, SHA256SUMS",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
