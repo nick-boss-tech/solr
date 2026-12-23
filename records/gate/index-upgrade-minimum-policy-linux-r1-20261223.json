@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "67b47ef32fbd67f2f6b89d041b3f0f5868051228",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 96fe4eeae21cd37b573191f2a828d653b6df8cce && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testCollectionUpgradePreservesConcurrentWrites --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testFailedCollectionUpgradeRetainsMergePolicies --dry-run",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testCollectionUpgradePreservesConcurrentWrites --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testFailedCollectionUpgradeRetainsMergePolicies",
+    "./gradlew tidy --dry-run",
+    "./gradlew tidy",
+    "git diff --exit-code && git diff --cached --exit-code && test -z \"$(git status --porcelain)\"",
+    "./gradlew check -x test --dry-run",
+    "./gradlew check -x test"
+  ],
+  "created_utc": "2026-12-23T19:42:00Z",
+  "environment": "Dedicated isolated Linux worktree and Gradle cache, JDK 21, no live or organization data. Before executing build legs inspect dry-run task graphs and report unexpected documentation/build setup problems rather than silently excluding tasks. Heartbeat before every leg, run sequentially, archive exact commands, complete logs, fresh JUnit XML and checksums. No Windows Gradle.",
+  "id": "index-upgrade-minimum-policy-linux-r1-20261223",
+  "job": "index-upgrade-minimum-policy-linux-r1-20261223",
+  "origin": "https://github.com/nick-boss-tech/solr/tree/96fe4eeae21cd37b573191f2a828d653b6df8cce",
+  "phase": "minimum policy coverage r1",
+  "requirements": [
+    "Verify the live fork ref and clean pinned head before claiming. If the source ref differs, stop and report rather than substituting another head.",
+    "Run both named methods with the fixed seed; record exactly two executed tests, zero skips or failures, and archive fresh JUnit XML. The success test checks original per-replica policies and concurrent writes; the failure test checks policy retention from a non-wrapped baseline.",
+    "A tidy change is a failed gate requiring a separate repair and new exact-head gate; preserve its diff. Do not silently commit or run later checks against a modified tree.",
+    "Record each command and exit, checksums, source head, JDK, skips, exclusions and any infrastructure failure separately from assertion failures. Do not claim proof for real historical segments, stream stalls, recovery under load, the upstream draft or production use."
+  ],
+  "source": {
+    "branch": "collection-index-upgrade-minimum-proof",
+    "head": "96fe4eeae21cd37b573191f2a828d653b6df8cce",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
