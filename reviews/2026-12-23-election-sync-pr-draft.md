@@ -1,6 +1,6 @@
 # Election and sync PR draft
 
-Status: **Draft for Nick's review. Linux verification is pending for this head.** No human review or understanding of all changes has been confirmed. Do not open a public PR until Nick authorizes it.
+Status: **Draft for Nick's review.** No human review or understanding of all changes has been confirmed. Do not open a public PR until Nick authorizes it.
 
 Base: `apache/solr:main` at `4f775f0ac2328aa4d102bb2377ec2ba697acf573`
 
@@ -12,7 +12,7 @@ Title: `SOLR-16398: Migrate core sync and leader election v2 APIs to JAX-RS`
 
 🤖 *AI text below* 🤖 *(posted on behalf of Nick Shanin)*
 
-Draft: Human review and understanding of all changes are not yet confirmed. Linux verification is pending for this head.
+Draft: Human review and understanding of all changes are not yet confirmed.
 
 https://issues.apache.org/jira/browse/SOLR-16398
 
@@ -33,14 +33,19 @@ The v1 actions remain available. The new v2 routes reject standalone mode and in
 
 ## Proof
 
-**Linux verification is pending for this head.**
+**The focused Linux gate passed at this head, with one nightly test skipped.**
 
 <details>
 <summary>Verification for 09ebcdd0764c195608fad56097beb2415592069a</summary>
 
-The [r9 gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solr-16398-core-election-sync-linux-r9-20261223.json) is pending. It covers generated clients, route removal, v1 behavior, permissions, buffer regression, formatting and module checks. No fail-before run has been recorded.
+The [r9 receipt](https://github.com/nick-boss-tech/solr/blob/826032f88ccf09904412c1479b8c19e7d1b1c47c/records/receipt/solr-16398-core-election-sync-linux-r9-20261223-receipt.json) records seven successful commands at `09ebcdd0764c195608fad56097beb2415592069a`. The [evidence](https://github.com/nick-boss-tech/solr/tree/049baf6c604bd149edc2293535d904b64fbc1507/solr-16398-core-election-sync-linux-r9-20261223) includes logs, JUnit XML, generated clients and OpenAPI output.
 
-The prior [r8 receipt](https://github.com/nick-boss-tech/solr/blob/f3529dc05c732cacf21bfab89eff8fdb3571cd20/records/receipt/solr-16398-core-election-sync-linux-r8-20261223-receipt.json) applies to the earlier head `89bee815a03804c51f4b363df4d3be3d20e01553`, which still retained the old commands. It cannot prove this removal. It recorded 67 election/sync tests with one nightly skip and 14 buffer tests with no skips.
+- Tidy left the tracked tree unchanged. Generated clients, API and core compiled with Error Prone enabled. Core and API module checks passed with tests excluded.
+- Election, sync and neighboring tests: 65 tests, zero failures or errors, one skipped. `TestRebalanceLeaders.testRebalanceLeaders` is nightly and was skipped. `testRebalanceLeadersClearsAsyncIds` ran and passed.
+- Buffer regression: 14 tests, zero failures, errors or skips. Both test commands used seed `16398DEC232026`.
+- The runner used `solr-gradle.sh` in place of `./gradlew` and reports unchanged arguments. The guide text was inspected, but a rendered reference-guide build was not run under the host rule.
+
+No fail-before run has been recorded. The new endpoints and old-command rejection assertions exercise the intended behavior but do not establish a measured fail-before result.
 
 </details>
 
@@ -54,7 +59,7 @@ If known clients need a transition, retaining the old routes for a defined perio
 
 ## Limits
 
-**The current head still needs Linux proof and human review.**
+**Human review and understanding remain unconfirmed.**
 
 The two-replica sync test starts with replicas in sync. It does not establish repair of a divergent replica. This change does not migrate overseer election commands. It does not establish whether external clients use the removed v2 forms.
 
