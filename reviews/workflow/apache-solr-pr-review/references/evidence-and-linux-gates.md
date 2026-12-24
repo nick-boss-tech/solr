@@ -2,6 +2,15 @@
 
 Use this guide to assess existing evidence, or to prepare a comparison when Nick requests proof. For ordinary review describe the most useful missing test without creating or running it. Follow the [workspace map](workspace-map.md) for the current board, publication rules and host responsibilities.
 
+## Choose who runs the checks
+
+When Nick requests execution, distinguish the two routes even when the Gradle commands are identical.
+
+- **Build-and-test at home.** The Windows agent uses the `solr-build-test-deploy` skill to drive an authorized Linux shell through SecureCRT and collect the results directly. Gradle runs only on Linux. The agent can run the gate this way without waiting for a pool worker.
+- **Linux gate for pickup.** [Publish the assignment and gate record](#issue-a-linux-gate-when-requested) on the fork's `coordination-v3` branch. An eligible pool worker or the phone agent acting as a gate worker claims the job, runs it on Linux and returns the receipt.
+
+Check existing claims, host locks and actual execution before starting either route. For a formal gate at home, the authorized Linux executor must meet the same assignment, claim, heartbeat and [receipt requirements](#read-the-return). Avoid duplicate dispatch. A standalone run can support a finding, but only a matching gate receipt establishes completion for the specified commit.
+
 ## State the strongest supported claim
 
 | Evidence | Safe inference | Check before relying on it |
