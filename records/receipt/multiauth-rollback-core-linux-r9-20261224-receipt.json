@@ -1,0 +1,261 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-24T02:20:20Z",
+  "evidence_archive": "evidence-multiauth-rollback-core-linux-r9-20261224@7131a68ac9497ce4cf774bfdab807db78fbc9cee",
+  "head": "b61215f89c9181711c06d1b5786d246e771d3224",
+  "id": "multiauth-rollback-core-linux-r9-20261224-receipt",
+  "job": "multiauth-rollback-core-linux-r9-20261224",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\"",
+      "executed": "test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\"",
+      "exit": 0,
+      "leg": 1,
+      "xml": []
+    },
+    {
+      "command": "./gradlew tidy",
+      "executed": "~/workspace/tools/solr-gradle.sh tidy",
+      "exit": 0,
+      "leg": 2,
+      "xml": []
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "executed": "git diff --exit-code HEAD --",
+      "exit": 0,
+      "leg": 3,
+      "xml": []
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest --tests org.apache.solr.handler.admin.api.UsersAPITest --tests org.apache.solr.handler.admin.api.UserRolesAPITest --tests org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest --tests org.apache.solr.handler.admin.api.PermissionsAPITest --tests org.apache.solr.handler.admin.api.SecurityV2ApiCloudTest",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest --tests org.apache.solr.handler.admin.api.UsersAPITest --tests org.apache.solr.handler.admin.api.UserRolesAPITest --tests org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest --tests org.apache.solr.handler.admin.api.PermissionsAPITest --tests org.apache.solr.handler.admin.api.SecurityV2ApiCloudTest",
+      "exit": 0,
+      "leg": 4,
+      "xml": [
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.cli.AuthToolPicocliTest.xml",
+          "skipped": 0,
+          "tests": 14
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.cli.AuthToolTest.xml",
+          "skipped": 0,
+          "tests": 14
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.SecurityConfHandlerTest.xml",
+          "skipped": 0,
+          "tests": 5
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest.xml",
+          "skipped": 0,
+          "tests": 4
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.PermissionsAPITest.xml",
+          "skipped": 0,
+          "tests": 17
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.SecurityV2ApiCloudTest.xml",
+          "skipped": 0,
+          "tests": 2
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.UserRolesAPITest.xml",
+          "skipped": 0,
+          "tests": 3
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.UsersAPITest.xml",
+          "skipped": 0,
+          "tests": 4
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.security.BasicAuthStandaloneTest.xml",
+          "skipped": 0,
+          "tests": 2
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.security.MultiAuthPluginTest.xml",
+          "skipped": 0,
+          "tests": 9
+        }
+      ]
+    },
+    {
+      "command": "./gradlew :solr:packaging:catsTests --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest --tests org.apache.solr.shell.SslTest --tests org.apache.solr.shell.StreamTest --tests org.apache.solr.shell.SecureExampleTest",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:packaging:catsTests --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest --tests org.apache.solr.shell.SslTest --tests org.apache.solr.shell.StreamTest --tests org.apache.solr.shell.SecureExampleTest",
+      "exit": 1,
+      "leg": 5,
+      "xml": [
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.cli.AuthToolPicocliTest.xml",
+          "skipped": 0,
+          "tests": 14
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.cli.AuthToolTest.xml",
+          "skipped": 0,
+          "tests": 14
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.SecurityConfHandlerTest.xml",
+          "skipped": 0,
+          "tests": 5
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest.xml",
+          "skipped": 0,
+          "tests": 4
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.PermissionsAPITest.xml",
+          "skipped": 0,
+          "tests": 17
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.SecurityV2ApiCloudTest.xml",
+          "skipped": 0,
+          "tests": 2
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.UserRolesAPITest.xml",
+          "skipped": 0,
+          "tests": 3
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.UsersAPITest.xml",
+          "skipped": 0,
+          "tests": 4
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.security.BasicAuthStandaloneTest.xml",
+          "skipped": 0,
+          "tests": 2
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.security.MultiAuthPluginTest.xml",
+          "skipped": 0,
+          "tests": 9
+        },
+        {
+          "errors": 0,
+          "failures": 2,
+          "file": "TEST-org.apache.solr.shell.AuthTest.xml",
+          "skipped": 2,
+          "tests": 4
+        },
+        {
+          "errors": 0,
+          "failures": 5,
+          "file": "TEST-org.apache.solr.shell.BasicAuthTest.xml",
+          "skipped": 0,
+          "tests": 5
+        },
+        {
+          "errors": 0,
+          "failures": 1,
+          "file": "TEST-org.apache.solr.shell.SecureExampleTest.xml",
+          "skipped": 0,
+          "tests": 2
+        },
+        {
+          "errors": 0,
+          "failures": 3,
+          "file": "TEST-org.apache.solr.shell.SslTest.xml",
+          "skipped": 4,
+          "tests": 7
+        },
+        {
+          "errors": 0,
+          "failures": 1,
+          "file": "TEST-org.apache.solr.shell.StreamTest.xml",
+          "skipped": 0,
+          "tests": 1
+        }
+      ]
+    },
+    {
+      "command": "env -u NODE_ENV ./gradlew :solr:solr-ref-guide:checkCliDocsUpToDate :solr:solr-ref-guide:checkSiteLinks",
+      "executed": "env -u NODE_ENV ~/workspace/tools/solr-gradle.sh :solr:solr-ref-guide:checkCliDocsUpToDate :solr:solr-ref-guide:checkSiteLinks",
+      "exit": 0,
+      "leg": 6,
+      "xml": []
+    },
+    {
+      "command": "env -u NODE_ENV ./gradlew check -x test -Pvalidation.errorprone=true -Prefguide.include=true",
+      "executed": "env -u NODE_ENV ~/workspace/tools/solr-gradle.sh check -x test -Pvalidation.errorprone=true -Prefguide.include=true",
+      "exit": 1,
+      "leg": 7,
+      "xml": []
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "executed": "git diff --exit-code HEAD --",
+      "exit": 0,
+      "leg": 8,
+      "xml": []
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\" && sed -i 's/if (schemeList.isEmpty()) {/if (schemeList.size() < 2) {/; s/requires at least one scheme!/requires at least two schemes!/' solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java && git diff -- solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin",
+      "executed": "test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\" && sed -i 's/if (schemeList.isEmpty()) {/if (schemeList.size() < 2) {/; s/requires at least one scheme!/requires at least two schemes!/' solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java && git diff -- solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java && ~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin",
+      "exit": 1,
+      "leg": 9,
+      "xml": [
+        {
+          "errors": 0,
+          "failures": 1,
+          "file": "TEST-org.apache.solr.security.MultiAuthPluginTest.xml",
+          "skipped": 0,
+          "tests": 1
+        }
+      ]
+    }
+  ],
+  "notes": "Self-healed after host restart legs6-9. Leg5 CATS exit1 shell failures root host. Leg7 exit1 Antora npx. Leg9 expected negative control exit1 1 failure. solr-gradle.sh replaces ./gradlew. Evidence 7131a68ac9497ce4cf774bfdab807db78fbc9cee",
+  "type": "receipt",
+  "verdict": "gate-partial"
+}
