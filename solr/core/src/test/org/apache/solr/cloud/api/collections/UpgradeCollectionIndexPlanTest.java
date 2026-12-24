@@ -29,9 +29,15 @@ import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.cloud.Slice;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 public class UpgradeCollectionIndexPlanTest extends SolrTestCaseJ4 {
+  @BeforeClass
+  public static void checkMockito() {
+    assumeWorkingMockito();
+  }
+
   @Test
   public void testWriterRolesAndOrdering() {
     Replica nrt = replica("nrt", Replica.Type.NRT, Replica.State.ACTIVE);

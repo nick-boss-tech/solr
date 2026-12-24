@@ -16,6 +16,7 @@
  */
 package org.apache.solr.handler.admin;
 
+import java.lang.invoke.MethodHandles;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -44,7 +45,7 @@ import org.slf4j.LoggerFactory;
 
 /** Opt-in test consuming a stopped, unmodified Solr 9 fixture made by produce-solr9.sh. */
 public class RealOldIndexUpgradeTest extends SolrTestCaseJ4 {
-  private static final Logger log = LoggerFactory.getLogger(RealOldIndexUpgradeTest.class);
+  private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   @BeforeClass
   public static void beforeClass() throws Exception {
