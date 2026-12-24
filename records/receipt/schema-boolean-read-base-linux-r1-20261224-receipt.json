@@ -1,0 +1,58 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-24T04:45:38Z",
+  "evidence_archive": "evidence-schema-boolean-read-base-linux-r1-20261224@578a9afc859669a8eb05aa9185a6c1ba93f6ebc5 evidence/",
+  "exclusions": "Peer head gate pending at publish time; base observation only, no pair judgment yet; single-field x_s via *_s on techproducts-derived schema_bool_probe, includeDynamic values true on yes false absent only.",
+  "head": "5a100263a18ad28d825403f3a898b37b928d1469",
+  "id": "schema-boolean-read-base-linux-r1-20261224-receipt",
+  "job": "schema-boolean-read-base-linux-r1-20261224",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-schema-boolean-read-base-r1 | cut -f1)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && java -version",
+      "ended_utc": "2026-12-24T04:41:37Z",
+      "executed": "test \"$(git rev-parse HEAD)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-schema-boolean-read-base-r1 | cut -f1)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && java -version",
+      "exit": 0,
+      "leg": 1,
+      "started_utc": "2026-12-24T04:41:33Z",
+      "xml": []
+    },
+    {
+      "command": "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java && (set -C && git show a982a852c56124dc09bfaad331299790eb19eec4:reviews/2026-12-24-query-schema-readiness/linux-probes/SchemaBooleanProbeTest.java > solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java)\" = 69427334f7626bff78b4c497e5b3a036ff48adf7 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java\"",
+      "ended_utc": "2026-12-24T04:41:55Z",
+      "executed": "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java && (set -C && git show a982a852c56124dc09bfaad331299790eb19eec4:reviews/2026-12-24-query-schema-readiness/linux-probes/SchemaBooleanProbeTest.java > solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java)\" = 69427334f7626bff78b4c497e5b3a036ff48adf7 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java\"",
+      "exit": 0,
+      "leg": 2,
+      "started_utc": "2026-12-24T04:41:46Z",
+      "xml": []
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=5C4E4D2026122401 --tests org.apache.solr.handler.admin.api.SchemaBooleanProbeTest.testHttpBooleanMatrix",
+      "ended_utc": "2026-12-24T04:44:17Z",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=5C4E4D2026122401 --tests org.apache.solr.handler.admin.api.SchemaBooleanProbeTest.testHttpBooleanMatrix",
+      "exit": 0,
+      "leg": 3,
+      "started_utc": "2026-12-24T04:42:03Z",
+      "xml": [
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.SchemaBooleanProbeTest.xml",
+          "skipped": 0,
+          "tests": 1
+        }
+      ]
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java)\" = 69427334f7626bff78b4c497e5b3a036ff48adf7 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\"",
+      "ended_utc": "2026-12-24T04:44:25Z",
+      "executed": "test \"$(git rev-parse HEAD)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java)\" = 69427334f7626bff78b4c497e5b3a036ff48adf7 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\"",
+      "exit": 0,
+      "leg": 4,
+      "started_utc": "2026-12-24T04:44:24Z",
+      "xml": []
+    }
+  ],
+  "notes": "Head before 5a100263a18ad28d825403f3a898b37b928d1469, head after 5a100263a18ad28d825403f3a898b37b928d1469, base 5a100263a18ad28d825403f3a898b37b928d1469, source branch observe-schema-boolean-read-base-r1, fork ref before 5a100263a18ad28d825403f3a898b37b928d1469\trefs/heads/observe-schema-boolean-read-base-r1, after 5a100263a18ad28d825403f3a898b37b928d1469\trefs/heads/observe-schema-boolean-read-base-r1. Environment: Linux VM, JAVA_HOME and PATH set to vendored JDK 21.0.12.1+1 bin for all legs (java -version leg), vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1 Java: openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing) OS: Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux Disk: Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   71G   67G  52% /home/hatch Legs: leg1 exit0 2026-12-24T04:41:33Z..2026-12-24T04:41:37Z; leg2 exit0 2026-12-24T04:41:46Z..2026-12-24T04:41:55Z; leg3 exit0 2026-12-24T04:42:03Z..2026-12-24T04:44:17Z [TEST-org.apache.solr.handler.admin.api.SchemaBooleanProbeTest.xml tests=1 failures=0 errors=0 skipped=0]; leg4 exit0 2026-12-24T04:44:24Z..2026-12-24T04:44:25Z. Evidence published before receipt on branch evidence-schema-boolean-read-base-linux-r1-20261224 at 578a9afc859669a8eb05aa9185a6c1ba93f6ebc5, path evidence/ in that tree. Inventory: leg1/console.log 1004B sha256=6116e5b0208bbc76fa9b2c55e2307f6a9a168da9c84430b6fb8ea8017ba00f8f; leg2/console.log 1654B sha256=51e946fc30e9cd34da9900c358509464a106ea17413d5a59a05efee2cd9fcf68; leg3/TEST-org.apache.solr.handler.admin.api.SchemaBooleanProbeTest.xml 92154B sha256=b246da9e850c0f125d136ff2d8bc689e41401456027c3ec135772163749e9216; leg3/console.log 4224B sha256=728f863309fbc5a73ddc25c906cad2f8a965d952aadf581a53fa2d3883f020e6; leg4/console.log 1179B sha256=8b8c30f014da59633c56598e86a0adf0f774acf980745860f13b1f97f3e6d1de; markers.txt 7944B sha256=2d3be1d154ba3ecfc70c684b26ce4c1a093ee8f5b4ae787596e6d6155f6d453a; postflight.json 239B sha256=017bf0e720cb0bfa475653801f1553ad8dbac67476e5c511c1a5b92b7db620d5; preflight.json 13103B sha256=b0fff1c4584437340a88aa6016b95c953a285df7630d8bb58a9d7b62c67300e7; summary.json 5099B sha256=e93031c11639c7b695a37fc7d148ddd5f3928a995717fe1a286150e587b2aa64; SHA256SUMS 789B sha256=776a9f1cb5f86d6c72f1479d07eca272fb7f8913cb3b7d54306737395ae5329a. Observed matrix from 20 PROBE_HTTP and 5 PROBE_SCHEMA markers in evidence markers.txt: PROBE_SCHEMA absent v1=false withFl=false withoutFl=false list=false; false same all false; on v1=true withFl=true withoutFl=false list=true; true same as on; yes same as on. V2 single with fl=x_s and includeDynamic true/on/yes status200 field x_s type string dynamicBase *_s; without fl all values status404 No such field x_s; v1 single true/on/yes status200, false/absent 404; v2 list fl=id,x_s true/on/yes includes x_s, false/absent id only. Leg3 1 test 0 failures 0 errors 0 skipped. Additional deviation: JAVA_HOME and PATH set to vendored JDK 21 bin for all legs; heartbeat thread every 240s; own runner run-gate-probe.py. Receipt post first attempt refused 409 board branch moved concurrently, retried.",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
