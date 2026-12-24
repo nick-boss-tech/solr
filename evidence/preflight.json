@@ -1,0 +1,78 @@
+{
+  "job": "writable-upgrade-solrj-traffic-linux-r1-20261224",
+  "assignment": {
+    "author_host": "windows-codex",
+    "base": "526d6254779b47fe3d7beaea7c653d64a26163c4",
+    "created_utc": "2026-12-24T04:13:02Z",
+    "id": "writable-upgrade-solrj-traffic-linux-r1-20261224",
+    "implementation_assignment": "writable-upgrade-solrj-workload-dev-20261224",
+    "notes": "Execution only. Gate records/gate/writable-upgrade-solrj-traffic-linux-r1-20261224.json, claim records/claim/writable-upgrade-solrj-traffic-linux-r1-20261224.json, receipt records/receipt/writable-upgrade-solrj-traffic-linux-r1-20261224-receipt.json. Read gate before claim, check for live worker and fork head. Distinct from the older transition probe. No live environment access.",
+    "origin": "https://github.com/nick-boss-tech/solr/blob/035261ea7cfd76e863695aa5131bfe60d5eeba78/solr/core/src/test/org/apache/solr/handler/admin/UpgradeCoreIndexCloudTest.java",
+    "phase": "Writable collection availability during SolrJ traffic, round 1",
+    "source": {
+      "branch": "writable-upgrade-solrj-workload",
+      "head": "035261ea7cfd76e863695aa5131bfe60d5eeba78",
+      "repository": "nick-boss-tech/solr"
+    },
+    "summary": "Run the writable collection upgrade under SolrJ traffic on two seeds",
+    "tags": [
+      "linux-gate",
+      "priority-p1",
+      "solrcloud",
+      "solrj"
+    ],
+    "type": "assignment"
+  },
+  "gate": {
+    "author_host": "windows-codex",
+    "base": "526d6254779b47fe3d7beaea7c653d64a26163c4",
+    "commands": [
+      "test \"$(git rev-parse HEAD)\" = 035261ea7cfd76e863695aa5131bfe60d5eeba78 && test -z \"$(git status --porcelain)\"",
+      "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testWritableUpgradeWithSolrJTraffic",
+      "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC2 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest",
+      "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "test \"$(git rev-parse HEAD)\" = 035261ea7cfd76e863695aa5131bfe60d5eeba78 && git diff --exit-code && test -z \"$(git status --porcelain)\""
+    ],
+    "created_utc": "2026-12-24T04:12:56Z",
+    "environment": "Linux gate pool including authorized phone gate worker. Clean isolated worktree, JDK 21, normal host serialization and approved launcher. Synthetic MiniSolrCloudCluster only. No remote TEST or organization data.",
+    "id": "writable-upgrade-solrj-traffic-linux-r1-20261224",
+    "job": "writable-upgrade-solrj-traffic-linux-r1-20261224",
+    "origin": "https://github.com/nick-boss-tech/solr/blob/035261ea7cfd76e863695aa5131bfe60d5eeba78/solr/core/src/test/org/apache/solr/handler/admin/UpgradeCoreIndexCloudTest.java",
+    "phase": "Writable collection availability during SolrJ traffic, round 1",
+    "requirements": [
+      "Verify fork ref and clean head before execution. Record actual commands, exits, JDK, seeds, logs, checksums, and fresh XML separately per leg before the next overwrites it. Heartbeat each leg. No source edits.",
+      "Verify testWritableUpgradeWithSolrJTraffic executed without skips on both seeds, second leg of tests covers both suites. On failure preserve first assertion, task status and relevant logs. Distinguish setup and test failures. No unchanged reruns or silent exclusions.",
+      "Publish evidence on an isolated fork evidence branch and canonical receipt and report. This covers simulated old metadata, two NRT replicas, default batches, real client traffic and a coordinated overlap. No live, V2, blocked receiver or sustained load claim."
+    ],
+    "source": {
+      "branch": "writable-upgrade-solrj-workload",
+      "head": "035261ea7cfd76e863695aa5131bfe60d5eeba78",
+      "repository": "nick-boss-tech/solr"
+    },
+    "type": "gate"
+  },
+  "head_before": "035261ea7cfd76e863695aa5131bfe60d5eeba78",
+  "base": "526d6254779b47fe3d7beaea7c653d64a26163c4",
+  "branch": "writable-upgrade-solrj-workload",
+  "status_porcelain": "",
+  "fork_ref": "035261ea7cfd76e863695aa5131bfe60d5eeba78\trefs/heads/writable-upgrade-solrj-workload",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+  "os": "Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   71G   68G  52% /home/hatch",
+  "environment": "Linux VM, vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 035261ea7cfd76e863695aa5131bfe60d5eeba78 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testWritableUpgradeWithSolrJTraffic",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC2 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest",
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "test \"$(git rev-parse HEAD)\" = 035261ea7cfd76e863695aa5131bfe60d5eeba78 && git diff --exit-code && test -z \"$(git status --porcelain)\""
+  ],
+  "executed": [
+    "test \"$(git rev-parse HEAD)\" = 035261ea7cfd76e863695aa5131bfe60d5eeba78 && test -z \"$(git status --porcelain)\"",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testWritableUpgradeWithSolrJTraffic",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC2 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest",
+    "~/workspace/tools/solr-gradle.sh :solr:core:spotlessJavaCheck --console=plain",
+    "test \"$(git rev-parse HEAD)\" = 035261ea7cfd76e863695aa5131bfe60d5eeba78 && git diff --exit-code && test -z \"$(git status --porcelain)\""
+  ],
+  "started_utc": "2026-12-24T04:16:16Z"
+}
