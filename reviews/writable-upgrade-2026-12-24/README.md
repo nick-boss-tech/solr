@@ -4,6 +4,8 @@
 
 The target is one collection request with a trackable outcome while writers and readers continue working. The operator should be able to distinguish an accepted job, measurable progress, successful convergence and a stopped or uncertain job without manually running per-core commands. A missing status after submission leaves the outcome unknown. Check the original task and replica state before any new submission.
 
+The [two-replica design review](design-check.md) covers read steering, write acknowledgements, hot documents and recovery after a lost reply. The [Linux traffic gate passed](https://github.com/nick-boss-tech/solr/blob/0721fb473e9cebc6892776db8d42e2c72252627f/records/receipt/writable-upgrade-solrj-traffic-linux-r1-20261224-receipt.json) on both seeds. Its per-replica checks run after the final commit. The serving replica for each foreground lookup remains unknown.
+
 ## Who can take each job
 
 [Board snapshot](https://github.com/nick-boss-tech/solr/tree/013871a15fe60010d16e5c5cc8c546afb0612463) at dispatch. Both gates and all three follow-ups were open with no claims at this snapshot. Workers claim their own job. A posted gate does not show whether a watcher is running.
