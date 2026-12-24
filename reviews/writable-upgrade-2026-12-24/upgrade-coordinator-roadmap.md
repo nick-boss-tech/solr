@@ -4,13 +4,27 @@
 
 **Build a complete writable upgrade on the fork. Offer one independently useful change at a time upstream.** An operator should be able to submit one upgrade, disconnect, return with the same ID and tell which replicas finished, which steps remain uncertain and whether cleanup succeeded. Keep the coordinator useful even if Solr never adopts a general framework.
 
-**Start next** with the upgrade lost-reply test (U1) and its CREATE control (O1) in parallel. U1 tests the actual upgrade on the fork. O1 uses a command already on main so maintainers can evaluate the lost-reply behavior without taking the upgrade implementation. The first upstream candidate is O1. The first integrated demo combines U1–U5 with O2. U2 can proceed while the lost-reply tests are being built.
+## Progress at the pause
+
+[24 December progress report](progress-20261224.md) · [Verified source](https://github.com/nick-boss-tech/solr/commit/3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7) · [Linux results and package](upgrade-rc3-20261224/README.md)
+
+**The integrated fork passed 59 positive test executions. The large collection trial has not run.** The next experiment is a fresh two-node control after the fixture's IPv4 compatibility checks are repaired and verified. The [resume sequence](progress-20261224.md#resume-in-this-order) starts with the control so a restore or workload failure can be diagnosed independently of the upgrade.
+
+| Slice | Evidence on the fork | Remaining question |
+| --- | --- | --- |
+| U1 · Lost reply | Both command modes passed. A second client read the retained result. A duplicate POST tripped the request counter. | Can we observe executor starts directly and reconcile an ambiguous child? |
+| U2 · Shard plan | The integrated candidate includes the [topology repair](upgrade-planfix-20261224/README.md). All five plan tests passed. | How should an in-flight command report a leader change? |
+| U6 · Real segments | A standalone Solr 9 index was rewritten and a repeat call found no work. | Can two replicas converge while old documents are being updated? |
+| O1 · Independent CREATE | [Compilation repair](https://github.com/nick-boss-tech/solr/commit/2a9ee915a528bb5df9d8882b3bd7d74ca982ee30) pushed. The original run executed zero tests. | Does the repaired control demonstrate retained status in both modes? |
+| U3–U5 and U7 · Coordination | Proposed. The paused test showed a complete write inside one open batch. The unpaused run was inconclusive. | Start with U3's per-child state. Use measured gaps to justify any new status surface. |
+
+O1 remains the first proposed upstream contribution once independently validated. The first integrated coordinator demo still needs U3–U5 and O2. No general framework or new retry endpoint is assumed.
 
 [Upgrade implementation](#u-demonstrate-a-writable-upgrade) · [Client observation](#o-reuse-safe-observation-across-commands) · [Failure experiments](#r-find-the-limit-of-the-upgrade-specific-design) · [Upstream release order](#upstream-release-order) · [SIP criteria](#when-to-propose-a-general-sip)
 
-## Starting point
+## Original adapter baseline
 
-The [fork adapter](https://github.com/nick-boss-tech/solr/commit/bd6448d4e9cd52d768c05270db124ed8cc92e5af) on `writable-upgrade-v2-command` submits to the existing collection coordinator. [Linux results](../writable-upgrade-v2-linux-gate-20261224.md) and the [receipt](https://github.com/nick-boss-tech/solr/blob/d4cf15d4c305d78ef04ba673052340690181a629/records/receipt/writable-upgrade-v2-linux-r1-20261224-receipt.json) cover OpenAPI, generated SolrJ, formatting, one focused traffic test and 38 combined test executions with no failures or skips. [Packaging](../writable-upgrade-v2-slim-shell-20261224.md) passed separately. The traffic fixture used simulated old metadata and two NRT replicas. Real old segments, failover, lost replies, sustained load and stronger write durability remain open.
+The [fork adapter](https://github.com/nick-boss-tech/solr/commit/bd6448d4e9cd52d768c05270db124ed8cc92e5af) on `writable-upgrade-v2-command` submits to the existing collection coordinator. [Linux results](../writable-upgrade-v2-linux-gate-20261224.md) and the [receipt](https://github.com/nick-boss-tech/solr/blob/d4cf15d4c305d78ef04ba673052340690181a629/records/receipt/writable-upgrade-v2-linux-r1-20261224-receipt.json) cover OpenAPI, generated SolrJ, formatting, one focused traffic test and 38 combined test executions with no failures or skips. [Packaging](../writable-upgrade-v2-slim-shell-20261224.md) passed separately. The traffic fixture used simulated old metadata and two NRT replicas. The [later integration](progress-20261224.md) adds lost-reply checks and a standalone conversion. Failover, sustained load and stronger write durability remain open.
 
 [Upstream collection upgrade](https://github.com/apache/solr/pull/5406) was a draft at [265589f10f72](https://github.com/apache/solr/commit/265589f10f726f5f5483797c1872108dec097907). The [author prioritized replica correctness](https://github.com/apache/solr/pull/5406#issuecomment-7781108550). Coordinate the V2 contribution with that work and compare against the current head before offering a patch. The experimental branch and upstream are different lines.
 
@@ -25,7 +39,7 @@ Keep the existing SolrCloud execution and locking paths. Start with an upgrade-s
 
 ## Fork build order
 
-Each row is one proposed review unit with its own tests. IDs belong to this roadmap. References such as A1 and C3 point to the [existing PR sequence](pr-sequence.md). An unchecked item is proposed work. Check the [live board](https://github.com/nick-boss-tech/solr/tree/coordination-v3/records) for assignments and ownership.
+Each row is one proposed review unit with its own tests. IDs belong to this roadmap. References such as A1 and C3 point to the [existing PR sequence](pr-sequence.md). The [progress table](#progress-at-the-pause) records which parts have evidence. Check the [live board](https://github.com/nick-boss-tech/solr/tree/coordination-v3/records) for assignments and ownership.
 
 ### U. Demonstrate a writable upgrade
 
@@ -36,7 +50,7 @@ Each row is one proposed review unit with its own tests. IDs belong to this road
 | U3 | Track the current shard, phase, child ID and node inside one run. Preserve the original exception. | U2 | Pause before dispatch, after acceptance and during convergence. A test observer can distinguish pending, active, validated and unknown children. No restart claim. |
 | U4 | Record which merge policies the operation changed. Guard restoration with ownership and child completion checks. | U3 | Inject a lost enable reply, a still-running child, a pre-existing policy and a failed restore. Prove an ordinary run restores only its own changes. Report ambiguous ownership and stop. Cross-process takeover stays in R4. |
 | U5 | Return per-shard validation and cleanup results through the existing command result path. Keep new fields experimental. | U3, U4 | Exercise success, partial failure and cleanup-only failure. Verify raw HTTP and generated SolrJ preserve the result and existing response fields. Do not report clean completion while restoration is unresolved. |
-| U6 | Add a real old-format fixture for one supported upgrade path. | U5 | Verify segment versions, preserved fields, deletes, unchanged records and concurrent changes on each copy. Reject unsupported input explicitly. Record when a write overlaps actual upgrade work. |
+| U6 | Extend the real old-format fixture to a writable collection. | Standalone fixture independent. U5 for full result checks. | Verify segment versions, preserved fields, deletes, unchanged records and concurrent changes on each copy. Reject unsupported input explicitly. Record when a write overlaps actual upgrade work. |
 | U7 | Expose bounded progress for the running upgrade in the fork. Start with phase, last progress and pending replica count. | U3 | Show movement and a deliberately stalled replica. Stale or unavailable data stays distinct from zero. Keep IDs out of metric labels. Review visibility and polling cost before proposing public fields. |
 
 **First demo.** Lose the POST reply while writes and searches continue. Reconnect from another node, observe the original task and show successful validation and policy restoration. Repeat with one failed cleanup and show the different operator outcome. Use U6 and U7 for the next demonstration with real segments and visible progress. Keep the [matched workload](shell-acceptance.md) separate from synthetic Linux evidence. Compare no upgrade, V1 and V2 on the same build with equivalent restores. Report staleness, latency, observed overlap, per-copy effects and remaining uncertainty.
@@ -95,4 +109,4 @@ Ask dev@ early about public contracts. Bring a [Solr Improvement Proposal](https
 
 ## Tracking each item
 
-Keep this page as a planning index. Record progress against the existing board job where one exists. For each completed slice link its fork head, Linux receipt, remaining limits and upstream disposition. Use separate states for implemented, verified on the fork, offered upstream and merged. Never infer approval, a live deployment or a claim from this list.
+Keep this page as a planning index. Record progress against the existing board job where one exists. For each completed slice link its fork head, Linux receipt or direct-run evidence, remaining limits and upstream disposition. Use separate states for implemented, verified on the fork, offered upstream and merged. Never infer approval, a live deployment or a claim from this list.

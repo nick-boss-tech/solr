@@ -6,6 +6,8 @@ The first reviewable change is a **public, synthetic test of a command whose rep
 
 See the [coordinator roadmap](upgrade-coordinator-roadmap.md) for the fork build order, evidence for each slice and the decision about a shared framework.
 
+**[A1 progress](progress-20261224.md#what-changes-for-the-api-design).** U1 passed the fork's lost-reply and duplicate controls. O1 still needs a run on its repaired CREATE test revision. Keep the two results separate when deciding whether to share an observer.
+
 ## How to split the work
 
 | Section | Can start with | Depends on | Release boundary |
@@ -17,7 +19,7 @@ See the [coordinator roadmap](upgrade-coordinator-roadmap.md) for the fork build
 | Diagnostics | D1 stream measurements and D2 progress | D3 follows stable D2 semantics | Bounded telemetry that distinguishes slow progress from stalls |
 | Durability | E1 failure model | E2 requires a maintainer decision and E1 evidence | Design review before storage or acknowledgement changes |
 
-A1, B1, C1 and D1 can run independently. Keep follow-up branches based on the smallest accepted dependency. For a prerequisite still under review, publish a fork comparison against its exact head and rebase the dependent diff once it lands. Each changed head needs its own gate. No new Jira, upstream PR, comment or approval is implied.
+A1, B1, C1 and D1 can run independently. Keep follow-up branches based on the smallest accepted dependency. For a prerequisite still under review, publish a fork comparison against its exact head and rebase the dependent diff once it lands. Verify each changed head separately and link its receipt or direct Linux evidence. No new Jira, upstream PR, comment or approval is implied.
 
 ## S · Private workload, never an Apache patch
 
@@ -29,7 +31,7 @@ A1, B1, C1 and D1 can run independently. Keep follow-up branches based on the sm
 
 | Candidate PR | Change and boundary | Proof required |
 | --- | --- | --- |
-| A1 · Observe a lost collection command response | Add a reusable MiniSolrCloudCluster test around an existing async command and a read-only status call. On the fork, run the [upgrade-specific development assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-v2-reply-loss-dev-20261224.json). No retry change. | Discard the response after accepted submission. Count executor starts, poll from a second entry node, verify repeated GET preserves history and distinguish explicit deletion from true expiry. |
+| A1 · Observe a lost collection command response | Add a reusable MiniSolrCloudCluster test around an existing async command and a read-only status call. The fork has [integrated results](upgrade-rc3-20261224/README.md) for the [upgrade-specific development assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-v2-reply-loss-dev-20261224.json). No retry change. | Discard the response after accepted submission. Count executor starts, poll from a second entry node, verify repeated GET preserves history and distinguish explicit deletion from true expiry. |
 | A2 · Finish one core task migration | Move a single suitable handler from the old shared-response helper to the existing isolated core task helper. First inventory callers and choose a still-unmigrated operation. | Synchronous, async success, exception and restart behavior with node-local lookup. No collection-status substitution. |
 | A3 · Typed upgrade adapter | Once the collection coordinator is accepted, port only the route, model, registration, generated-client tests, permissions and matching documentation from the [fork candidate](v2-handoff.md). Keep V1 and V2 on one coordinator. | Generated spec, raw HTTP parity, missing ID, alias, duplicate, permission, timeout and failure cases. Exercise concurrent writes on two copies. Verify no V1 fallback after ambiguous V2. |
 | A4 · Durable identity and child inspection | Separate proposal after A1. Specify tenant, immutable target generation, payload fingerprint, retention and tombstones. Implement read-only phase and child inspection before any takeover policy. | Coordinator loss after child acceptance, conflicting ID, authorization changes, status deletion and rollback. Refuse automatic resubmission when unresolved. |

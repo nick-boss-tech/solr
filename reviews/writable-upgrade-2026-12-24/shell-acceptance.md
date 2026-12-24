@@ -2,15 +2,16 @@
 
 [Wish list](wishlist.md) · [Readiness report][ready] · [Integration assignment][integration] · [Crash and capacity tests](buffer-experiments.md)
 
-**Current limit.** The owner-installed slim candidate was verified on disk. The observed processes were still running the earlier build. A prior collection task failed and two child results were missing. The existing assignment allows offline preparation only. No service start or restart, launcher edit, live mutation or upgrade submission is authorized by this checklist. The request shapes below are test specifications.
+**Current limit.** The [integrated snapshot](upgrade-rc3-20261224/README.md) is staged. The first disposable Cloud attempt stopped during producer readiness. The [progress report](progress-20261224.md) records the blocker and the checks required before resuming. The older installed build, its running predecessor and the newly staged build are separate. Reconcile the earlier failed collection task and missing child results before any shared TEST run. This checklist grants no operational authorization.
 
 ## Pick the right exercise
 
-Exercise A has [private fixture evidence](workload-rehearsal.md). The [next steps](pr-sequence.md) separate transport approval from live execution. The candidate slim distribution has [packaging evidence](../writable-upgrade-v2-slim-shell-20261224.md).
+Exercise A has [private fixture evidence](workload-rehearsal.md). The [next steps](pr-sequence.md) separate transport approval from live execution. See the [adapter baseline](../writable-upgrade-v2-slim-shell-20261224.md) and [integrated candidate](upgrade-rc3-20261224/README.md) separately.
 
 | Exercise | Build and environment | What a pass can establish |
 | --- | --- | --- |
-| A · Workload rehearsal | Private isolated fixture with fake endpoints | Stops on uncertainty and records usable evidence even when a worker hangs. Ready to prepare now. |
+| A · Workload rehearsal | Private isolated fixture with fake endpoints | Stops on uncertainty and records usable evidence even when a worker hangs. [Simulator checks passed](workload-rehearsal.md). |
+| [Disposable Cloud rehearsal](#disposable-cloud-rehearsal) | Isolated Solr 9 producer and two Solr 10 nodes on the pinned candidate | Real restore, old-document updates and V2 results under bounded traffic. Pending. |
 | B · Core buffer contract | Disposable SolrCloud recovery fixture on a pinned upstream build containing [the merged change](https://github.com/apache/solr/pull/5498) | Sync and async API semantics and actual replay effects on one core. Never put the TEST collection into core buffering to simulate this. |
 | C · Collection reference | Authorized disposable TEST restore on `035261ea7cfd76e863695aa5131bfe60d5eeba78` once its runtime is verified | Existing collection command under ordinary write traffic. |
 | D · V2 comparison | Same logical restore on the V2 candidate after its API gate, package and runtime have been verified | Compare V1 and V2 on that same build, with a separate parent V1 reference. |
@@ -21,6 +22,16 @@ Exercise A has [private fixture evidence](workload-rehearsal.md). The [next step
 1. Validate **without sending**. Reject any unexpected target, stale baseline, changed wrapper checksum, wrong collection, duplicate operation identity or unsupported payload. Restrict increments to the synthetic counter. Keep the original validator's other restrictions.
 2. Give the writer, query observer and watchdog independent deadlines. Simulate refusal before send, failure after application, a hung response, stale monitor, stopped counter, partial query and revoked authorization. Inject a monitor failure while the writer is blocked. Require a bounded stop, no blind replay and a retained intent for every uncertain reply.
 3. Provide a versioned private plan, immutable fixture and wrapper digests, offline test results and a machine-readable run summary. Verify an independent process can resume observation without submitting anything. The [previous eight prototype tests][ready] did not exercise this integrated transport.
+
+### Disposable Cloud rehearsal
+
+Use the [fixture runbook](https://github.com/nick-boss-tech/solr/blob/48b2467988bed39822441f0cf07b5d438de7a2f2/dev-tools/real-upgrade/CLOUD.md) as the original protocol. Apply the [preconditions for resuming](progress-20261224.md#resume-in-this-order) before another attempt. Keep raw journals, recordings and operator details private.
+
+1. Pin the launcher revision, client digest, runtime commit and distribution checksum. Verify the loaded version on both nodes. Require a single shard, a single leader, two ACTIVE NRT copies, expected listeners and healthy resource monitors.
+2. Run a no-upgrade control first. Repeat V2 with fresh identities. Match 150,000 old documents, 1,000 new documents, seed, logical corpus digest and instrumentation. Record the backup manifest and segment layout separately for each run. Stop if the document counts differ or old segments disappear during preparation.
+3. After population, verify each of 20 witness IDs in live 9.x segments on both copies. Capture the observation time. This establishes eligibility at that snapshot. Alternate 20 version-checked counter and marker updates on two old IDs. Record intent before send and require reported replication factor two. Stop on conflicts, unknown outcomes, topology changes or partial query results. Never replay an uncertain mutation.
+4. Observe distributed and direct queries independently. In the V2 run submit once, poll from the second node and compare two retained terminal results. Reconcile every intent, both copies' final totals and sampled values. Require old segments to remain eligible in the control and zero eligible segments on both copies after upgrade.
+5. Report actual operations completed, query sample counts, elapsed time, errors and incomplete runs. Separate coarse command status, samples bracketing a request and samples within its measured interval. Thread samples alone cannot demonstrate continuous progress or a particular document rewrite. If the command finishes early, report the shortfall. Do not count the rehearsal as the larger matched V1/V2 TEST comparison.
 
 ### B · Exercise the supported core API
 

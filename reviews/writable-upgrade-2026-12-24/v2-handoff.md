@@ -2,6 +2,8 @@
 
 24 December 2026 · [Design](v2-command-contract.md) · [Source inventory](v2-source-index.md) · [Wish list](wishlist.md) · [Shell acceptance](shell-acceptance.md)
 
+**Historical adapter handoff.** The [integrated progress report](progress-20261224.md) identifies the later build and the remaining Cloud rehearsal. The following results belong to the original adapter.
+
 **Implemented. Synthetic Linux tests and packaging passed.** The [source commit](https://github.com/nick-boss-tech/solr/commit/bd6448d4e9cd52d768c05270db124ed8cc92e5af) on [nick-boss-tech/solr · writable-upgrade-v2-command](https://github.com/nick-boss-tech/solr/tree/writable-upgrade-v2-command) is `bd6448d4e9cd52d768c05270db124ed8cc92e5af`. It is based on the [installed baseline source](https://github.com/nick-boss-tech/solr/commit/035261ea7cfd76e863695aa5131bfe60d5eeba78) at `035261ea7cfd76e863695aa5131bfe60d5eeba78`. The existing [slim build and scripting evidence](../writable-upgrade-slim-shell-20261224.md) covers only that parent.
 
 ## What changed
@@ -39,8 +41,8 @@ Use the clean JDK 21 Linux gate pool. Inspect the generated operation, run the t
 
 Use an authorized Linux packaging worker with private retention. Check the Node dependency on libatomic and inspect the task graph before building. Verify classes inside jars, archive contents, client version, sizes, SHA-256 and private readback. Retain matching archives for the operator. Report any dependency or audit notices separately. No binary upload to the fork. No installation, launcher edit, restart or live traffic.
 
-## Next development assignment
+## Lost-reply follow-up
 
-[Lost response and second-client recovery](https://github.com/nick-boss-tech/solr/blob/e0cd3c0ec86716cf8e95b3bd273a6b81fca69e2c/records/assignment/writable-upgrade-v2-reply-loss-dev-20261224.json) · `writable-upgrade-v2-reply-loss-dev-20261224` · claim `records/claim/writable-upgrade-v2-reply-loss-dev-20261224.json`. This is test development. It requires a new exact-head gate once probes exist. Count actual effects after a deliberately lost response. Status deletion is a separate case from natural expiry. Keep the [private workload integration](https://github.com/nick-boss-tech/solr/blob/b0a8d95d545ab5560c91067cb8b70acb312511f7/records/assignment/writable-upgrade-workload-integration-20261224.json) and [stream controls](https://github.com/nick-boss-tech/solr/blob/b0a8d95d545ab5560c91067cb8b70acb312511f7/records/assignment/writable-upgrade-stream-controls-dev-20261224.json) independent.
+[Lost response and second-client recovery](https://github.com/nick-boss-tech/solr/blob/e0cd3c0ec86716cf8e95b3bd273a6b81fca69e2c/records/assignment/writable-upgrade-v2-reply-loss-dev-20261224.json) · `writable-upgrade-v2-reply-loss-dev-20261224` · claim `records/claim/writable-upgrade-v2-reply-loss-dev-20261224.json`. The [integrated Linux run](upgrade-rc3-20261224/README.md) exercised the repaired tests in both command modes, including a separate duplicate-submission control. Dispatch counts still rely on logs. Status deletion is a separate case from natural expiry. Keep the [private workload integration](https://github.com/nick-boss-tech/solr/blob/b0a8d95d545ab5560c91067cb8b70acb312511f7/records/assignment/writable-upgrade-workload-integration-20261224.json) and [stream controls](https://github.com/nick-boss-tech/solr/blob/b0a8d95d545ab5560c91067cb8b70acb312511f7/records/assignment/writable-upgrade-stream-controls-dev-20261224.json) independent.
 
 Before a shell run, verify that the running build matches the tested commit, independently review launcher and logging permissions, use disposable TEST data with a verified recovery path, and follow the live operation's authorization and runbook. Record private evidence separately. See the [readiness report](../writable-upgrade-test-readiness-20261224.md) for the outstanding workload integration.

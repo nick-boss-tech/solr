@@ -1,10 +1,12 @@
 # One writable collection upgrade under load
 
-**[UPGRADEINDEX coordinator roadmap](upgrade-coordinator-roadmap.md)** · [API inventory](v2-coordination-inventory.csv) · [V2 Linux results](../writable-upgrade-v2-linux-gate-20261224.md)
+**[Progress report and resume sequence](progress-20261224.md)** · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [API inventory](v2-coordination-inventory.csv)
 
-**Next work** · [Stress rehearsal and limits](workload-rehearsal.md) · [PR sequence and dependencies](pr-sequence.md) · [V2 packaging evidence](../writable-upgrade-v2-slim-shell-20261224.md)
+**Paused during the Cloud rehearsal.** [Candidate `3ba93ef8d870`](upgrade-rc3-20261224/README.md) passed the standalone Solr 9 conversion and command observation tests. The two-node control stopped during producer readiness. A real collection upgrade under load, installation and promotion remain pending.
 
-**V2 candidate** · [Build handoff and exact Linux gates](v2-handoff.md) · [SolrJ retry design and migration tracker](v2-command-contract.md) · [V2 source inventory](v2-source-index.md)
+**Workload and planning** · [Stress rehearsal and limits](workload-rehearsal.md) · [PR sequence and dependencies](pr-sequence.md) · [Original V2 packaging evidence](../writable-upgrade-v2-slim-shell-20261224.md)
+
+**Original V2 adapter** · [Build handoff and exact Linux gates](v2-handoff.md) · [SolrJ retry design and migration tracker](v2-command-contract.md) · [V2 source inventory](v2-source-index.md)
 
 **Start with the [project wish list](wishlist.md) and [shell acceptance checks](shell-acceptance.md).** The [readiness review](../writable-upgrade-test-readiness-20261224.md) ended with a partial handoff. The [workload integration assignment](https://github.com/nick-boss-tech/solr/blob/082451f7379d2fe945a5e03395fb46c53ea35067/records/assignment/writable-upgrade-workload-integration-20261224.json) follows it and is outside the original six-job status view. Use `research\scratch\run-v3-board.ps1 show writable-upgrade-workload-integration-20261224` for its current record.
 
@@ -16,7 +18,7 @@ The [two-replica design review](design-check.md) covers read steering, write ack
 
 The [buffering and replay design](buffer-design.md) assumes stale searches are acceptable during maintenance and acknowledged writes must survive loss of either data host. The [measurement plan and offline models](buffer-experiments.md) cover TLOG reuse, crash boundaries and how to find the first rate that violates the write, disk or freshness budget. The numerical limits are illustrative.
 
-## Who can take each job
+## Original assignments and responsibilities
 
 [Board snapshot](https://github.com/nick-boss-tech/solr/tree/013871a15fe60010d16e5c5cc8c546afb0612463) at dispatch. Both gates and all three follow-ups were open with no claims at this snapshot. Workers claim their own job. A posted gate does not show whether a watcher is running.
 
@@ -57,7 +59,7 @@ This is an adjacency scan of the open PR list. The links identify the revisions 
 
 The [trace investigation](../index-upgrade-adjacent-code-survey-2026-12-16.md) connected receiver reads and sender errors to one operation. One operation can contain several streams. For the paired controls, join operation ID, shard, batch, destination, attempt and stream on both ends. Record sender queue depth and completions, receiver byte progress, leader effects and replica results separately. A receiver still reading with no completed response differs from a receiver that stopped reading. If the stream identities cannot be matched, record the observation as inconclusive. Keep unique IDs in bounded diagnostic records to avoid unbounded metric label cardinality.
 
-## Current status and gate handoffs
+## Original six jobs and gate handoffs
 
 Run `research\scratch\run-v3-board.ps1 census` for the board-wide queue. From the Windows workspace root, run [status.ps1](status.ps1) in this archive checkout for just the six jobs here. It verifies the local board script against the live v3 blob, calls the existing wrapper's `show` for each job and returns PowerShell objects with record links, prerequisites, tags, lease, command count and verdict. If the board changes mid-read, refresh. A past claim owner can remain visible after release. The view cannot verify a running process or activate a watcher. A stalled lease requires execution checks before reassignment.
 

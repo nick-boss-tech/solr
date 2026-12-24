@@ -6,7 +6,11 @@
 
 ## What can move now
 
-**Progress on 01, 02 and 08.** The [offline workload](workload-rehearsal.md) passed its private fixture checks. [V2 slim packaging](../writable-upgrade-v2-slim-shell-20261224.md) passed independently. The [V2 Linux gate](../writable-upgrade-v2-linux-gate-20261224.md) passed on the candidate. The [coordinator roadmap](upgrade-coordinator-roadmap.md) separates fork experiments from upstream PRs. The [PR sequence](pr-sequence.md) maps the new wishes below to independent reviews. See the [design](v2-command-contract.md) and [source inventory](v2-source-index.md) for contract details. The original planning snapshot follows.
+**[Progress and resume sequence](progress-20261224.md)** · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [PR sequence](pr-sequence.md)
+
+01 passed in the simulator. The integrated fork adds evidence for 02 and 04 through retained status and a standalone old-index conversion. Keep both open until their remaining checks pass. The disposable workload has yet to complete its control. The API compatibility matrix in 08 and real runtime checks in 15 are still pending.
+
+The original planning snapshot follows.
 
 | First handoff | Owner and output | Where to stop |
 | --- | --- | --- |
@@ -18,7 +22,8 @@ These three development assignments were open at the [board snapshot][board]. In
 
 ### Start from the right build
 
-* **Shell candidate.** [The Solr 10 fork][fork] has a [collection UPGRADEINDEX command][forkcmd] and the older [buffer][oldbuf] and [apply][oldapply] command forms. The [traffic gate][traffic] passed using two NRT replicas and simulated old metadata. [Slim plus scripting](../writable-upgrade-slim-shell-20261224.md) was packaged separately. The [readiness review][ready] verified the installed candidate and produced synthetic prototypes. The [full distribution gate][full] has its own evidence. None establishes a live upgrade pass.
+* **Integrated candidate.** [Source and direct Linux evidence](upgrade-rc3-20261224/README.md) cover the packaged snapshot. Use the [disposable Cloud checklist](shell-acceptance.md#disposable-cloud-rehearsal) before considering a larger TEST run.
+* **Original shell candidate.** [The Solr 10 fork][fork] has a [collection UPGRADEINDEX command][forkcmd] and the older [buffer][oldbuf] and [apply][oldapply] command forms. The [traffic gate][traffic] passed using two NRT replicas and simulated old metadata. [Slim plus scripting](../writable-upgrade-slim-shell-20261224.md) was packaged separately. The [readiness review][ready] verified the installed candidate and produced synthetic prototypes. The [full distribution gate][full] has its own evidence. None establishes a live upgrade pass.
 * **Upstream.** [The buffer migration](https://github.com/apache/solr/pull/5498) merged on 23 December. [The checked main revision][main] has typed core routes. It [rejects the core upgrade in SolrCloud][guard]. [The collection upgrade draft](https://github.com/apache/solr/pull/5406) moved to `265589f10f726f5f5483797c1872108dec097907` at the later PR listing. Neither the merged buffer API nor the draft supplies the complete operator experience. Do not transplant the route names in the [historical draft](../historical-local-snapshots-2026-12-13/misc/solr-16398-buffer-approved-body.md) into a current test.
 
 ## P0 · Give operators a trustworthy result

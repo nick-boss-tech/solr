@@ -4,6 +4,8 @@
 
 **Exercise A passed against a loopback HTTP simulator.** Five workers ran under a shared stop condition. The longer Linux rehearsal recorded 101 intents, 101 acknowledged responses, zero pending intents and zero unknowns. A fresh process read the ledger without dispatching anything. Solr did not serve these requests. The simulated copies share one in-memory model, and the fixture injects divergence to test the checker.
 
+**Later Cloud rehearsal.** The [progress report](progress-20261224.md) covers the separate real-index test and the interrupted Cloud control. The figures below belong to the HTTP simulator. The [Cloud checklist](shell-acceptance.md#disposable-cloud-rehearsal) requires two real copies and old-segment evidence.
+
 ## Evidence by layer
 
 | Check | Observed | What this establishes |
