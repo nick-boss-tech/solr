@@ -1,0 +1,36 @@
+ https://issues.apache.org/jira/browse/SOLR-18556
+
+🤖   _This description was written with AI assistance._
+
+# Description
+
+GPU vector indexing (`cuvs` module, `knnAlgorithm="cagra_hnsw"`) broke in Solr 10.1 because no cuvs-lucene release was compatible with Lucene 10.4+ at the time. This PR restores it with cuvs-lucene 26.12, which is built for upto Lucene 10.6. Graphs are built on the GPU and searched on the CPU, as before.
+
+  # Solution
+
+  - **Dependencies:** upgrade `cuvs-lucene` and `cuvs-java` to 26.12.0, sharing one version in `libs.versions.toml`. They now target Java 21, so the Renovate `<26` lock is removed.
+  - **Graph degree:** use cuvs-lucene's `HEURISTIC` strategy, which sets the graph degree to 2 × `cuvsHnswM`. With explicit degrees, a graph can have more neighbors per node than its segment's recorded M allows, which is unsafe for later
+  CPU merges. `cuvsGraphDegree` and `cuvsIntGraphDegree` are still accepted, but ignored with a warning.
+  - **Default `cuvsHnswM` is now 32 (was 16):** this keeps the default graph degree of 64 from Solr 10.0.
+  - **GPU distance:** follows the field's `similarityFunction`. Solr 10.0 always used Euclidean distance.
+  - **Fail early:** unsupported settings and an incompatible Lucene version now stop the core from loading, instead of failing at the first flush.
+
+  **Compatibility**
+  - Needs native libcuvs 26.12.
+  - `FLOAT32` indexes that Solr 10.0 built on the CPU can be read and merged. 
+  - `vectorEncoding="BYTE"` with `cagra_hnsw` is now rejected, even without a GPU. It worked on the CPU fallback, but on a GPU a flush or merge fails and closes the `IndexWriter`.
+  - `cuvsHnswEfConstruction` can be at most 512, a cuvs-lucene limit.
+
+
+  # Tests
+
+  - `TestCuVSCodecSupportIT` covers recall for all four similarity functions, GPU merges, CPU merges of GPU-built segments, and parameter validation. It passes on an NVIDIA H100, and without a GPU, where the two GPU-only tests are
+  skipped.
+  - Manual upgrade test: 10.0 indexes built on the CPU were merged with this branch on both GPU and CPU. CheckIndex was clean, vectors were unchanged, and recall was at least 0.99.
+  - `./gradlew check -x test` passes.
+
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
