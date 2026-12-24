@@ -15,10 +15,11 @@
 # limitations under the License.
 set -euo pipefail
 
-if [[ $# != 2 || "$1" != /* || ! "$2" =~ ^[0-9]+$ ]] || (( $2 < 1024 || $2 > 65535 )); then
+if [[ $# != 2 || "$1" != /* || ! "$2" =~ ^[0-9]+$ ]] || (( $2 < 2024 || $2 > 55535 )); then
   echo "Usage: $0 /absolute/nonexistent/scratch PORT" >&2
   exit 2
 fi
+command -v lsof >/dev/null || { echo "lsof is required to verify the producer owns the listener" >&2; exit 2; }
 scratch=$1
 port=$2
 if [[ $(id -u) == 0 ]]; then
@@ -31,8 +32,9 @@ if [[ -e "$scratch" ]]; then
 fi
 python3 - "$port" <<'PY'
 import socket, sys
-with socket.socket() as s:
-    s.bind(("127.0.0.1", int(sys.argv[1])))
+for port in (int(sys.argv[1]), int(sys.argv[1]) - 1000):
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", port))
 PY
 mkdir -p "$scratch"
 scratch=$(cd "$scratch" && pwd -P)
@@ -43,7 +45,7 @@ sha=a8b51207c898a2c59fbcde70ad5ba5cf48582d4c7bf44a0e3dbfc4cbfe70483a29b9246b1842
 curl --fail --location --silent --show-error "$url" -o "$archive"
 printf '%s  %s\n' "$sha" "$archive" | sha512sum --check
 tar -xzf "$archive" -C "$scratch"
-dist="$scratch/solr-9.11.0"
+dist="$scratch/solr-9.11.0-slim"
 home="$scratch/home"
 mkdir -p "$home/fixture/conf"
 mkdir -p "$scratch/pids" "$scratch/logs" "$scratch/tmp"
@@ -64,6 +66,21 @@ cleanup() {
 trap cleanup EXIT
 started=1
 run_solr start -s "$home" -p "$port"
+pid=$(cat "$scratch/pids/solr-$port.pid")
+[[ "$pid" =~ ^[0-9]+$ ]]
+kill -0 "$pid"
+lsof -a -p "$pid" -iTCP:"$port" -sTCP:LISTEN -t | grep -Fxq "$pid"
+ready=0
+for ((attempt=0; attempt<60; attempt++)); do
+  if curl --noproxy '*' --fail --silent --show-error \
+      "http://127.0.0.1:$port/solr/fixture/select?q=*:*&rows=0" >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  kill -0 "$pid"
+  sleep 1
+done
+if (( ! ready )); then echo "Fixture core did not become ready" >&2; exit 1; fi
 endpoint="http://127.0.0.1:$port/solr/fixture/update"
 curl --noproxy '*' --fail --silent --show-error -H 'Content-Type: application/json' "$endpoint?commit=true" --data-binary '[{"id":"a","marker":"unchanged","payload":"AAEC/w==","counter":11},{"id":"b","marker":"deleted","payload":"BAUG","counter":22}]'
 curl --noproxy '*' --fail --silent --show-error -H 'Content-Type: application/json' "$endpoint?commit=true" --data-binary '[{"id":"c","marker":"retained","payload":"gP8A","counter":33}]'

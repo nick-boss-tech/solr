@@ -11,8 +11,9 @@ The producer downloads the official `solr-9.11.0-slim.tgz` into a new private
 scratch directory and requires the SHA-512 published at
 <https://archive.apache.org/dist/solr/solr/9.11.0/solr-9.11.0-slim.tgz.sha512>.
 The hard-coded digest is also in the script. Use Java 21, `curl`, Python 3,
-`tar`, `sha512sum`, `sha256sum`, Bash and a local port known to be free. The
-producer binds the disposable server to loopback, stops it, and leaves an index
+`tar`, `sha512sum`, `sha256sum`, `lsof`, Bash and a local port known to be free
+(between 2024 and 55535, with the port 1000 lower also free). The producer
+verifies the listener belongs to its isolated process, binds to loopback, stops it, and leaves an index
 and file manifests in the scratch directory. Run as an unprivileged user. It
 does not clean up scratch or use an existing service. The test copies the index
 into a separate test directory; it never changes the producer directory.
@@ -36,14 +37,20 @@ bash dev-tools/real-upgrade/produce-solr9.sh "$SCRATCH" "$PORT" 2>&1 | tee "$SCR
 cp "$SCRATCH-producer.log" "$SCRATCH/producer.log"
 export SOLR_REAL_OLD_INDEX="$SCRATCH/home/fixture/data/index"
 test -d "$SOLR_REAL_OLD_INDEX"
-./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.RealOldIndexUpgradeTest --dry-run 2>&1 | tee "$SCRATCH/test-dry-run.log"
+TEST_INPUT="$PWD/solr/core/build/real-upgrade-input"
+test ! -e "$TEST_INPUT"
+mkdir -p "$TEST_INPUT"
+cp -a "$SOLR_REAL_OLD_INDEX/." "$TEST_INPUT/"
+diff -r "$SOLR_REAL_OLD_INDEX" "$TEST_INPUT"
+export SOLR_REAL_OLD_INDEX="$TEST_INPUT"
+./gradlew --no-daemon :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.RealOldIndexUpgradeTest --dry-run 2>&1 | tee "$SCRATCH/test-dry-run.log"
 ```
 
 Inspect the complete dry-run graph; stop if reference-guide or Antora tasks
 appear. Then run, recording the command, result and output:
 
 ```bash
-./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.RealOldIndexUpgradeTest 2>&1 | tee "$SCRATCH/test.log"
+./gradlew --no-daemon :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.RealOldIndexUpgradeTest 2>&1 | tee "$SCRATCH/test.log"
 cp solr/core/build/test-results/test/TEST-org.apache.solr.handler.admin.RealOldIndexUpgradeTest.xml "$SCRATCH/result.xml"
 python3 - "$SCRATCH/result.xml" <<'PY'
 import sys, xml.etree.ElementTree as ET
@@ -62,7 +69,12 @@ sha256sum "$SCRATCH"/*.log "$SCRATCH"/result.xml "$SCRATCH"/*sha256.txt > "$SCRA
 
 The JUnit class assumes the environment variable is absent during ordinary
 suite runs and skips in that situation. For this explicit proof, the environment
-variable, exact XML class/count and zero skips are mandatory. Preserve the
+variable, exact XML class/count and zero skips are mandatory. The verified copy
+under `solr/core/build` is necessary because the Java 21 test security policy
+permits reads below the Solr checkout, but does not generally permit arbitrary
+external scratch paths. The test copies this input again before opening it.
+`--no-daemon` starts a fresh Gradle build with the exported environment.
+Preserve the
 producer archive checksum result, config/index manifests, JUnit XML and test log
 with the logged pre/post segment IDs, codec, version, minimum version and live
 counts. Capture the producer console, actual host, Java version, checkout head,
