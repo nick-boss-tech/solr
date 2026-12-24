@@ -1,0 +1,29 @@
+{
+  "author_host": "windows",
+  "base": "526d6254779b47fe3d7beaea7c653d64a26163c4",
+  "commands": [
+    "git --no-pager rev-parse HEAD",
+    "git --no-pager status --porcelain",
+    "./gradlew :solr:modules:scripting:assemblePackaging -Prefguide.include=false --max-workers=2 --dry-run",
+    "./gradlew :solr:modules:scripting:assemblePackaging -Prefguide.include=false --max-workers=2",
+    "sha256sum solr/modules/scripting/build/packaging/scripting/lib/solr-scripting-10.2.0-SNAPSHOT.jar",
+    "git --no-pager status --porcelain"
+  ],
+  "created_utc": "2026-12-24T04:37:10Z",
+  "environment": "Same isolated authorized Linux checkout as the slim packaging gate, Java 21 and task-owned cache, no live TEST access, at most two Gradle workers.",
+  "id": "writable-upgrade-scripting-shell-20261224",
+  "job": "writable-upgrade-scripting-shell-20261224",
+  "origin": "writable-upgrade-slim-shell-r2-20261224",
+  "phase": "Package scripting module for slim TEST candidate",
+  "requirements": [
+    "Verify pinned clean head before execution and review the dry-run graph; do not execute Antora or reference-guide tasks.",
+    "Record build exit and module tree with checksums and preserve evidence. A successful packaging task alone is not a live startup or compatibility test.",
+    "Keep internal host details and logs private; no service start, start.sh changes or live installation under this gate."
+  ],
+  "source": {
+    "branch": "writable-upgrade-solrj-workload",
+    "head": "035261ea7cfd76e863695aa5131bfe60d5eeba78",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
