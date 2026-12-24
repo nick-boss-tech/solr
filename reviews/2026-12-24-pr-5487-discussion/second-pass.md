@@ -1,5 +1,7 @@
 # [PR 5487](https://github.com/apache/solr/pull/5487) · Second pass on rollback and the HTTP 400
 
+> [Linux results and follow-up](linux-results.md) supersede the in-progress status below. The Docker coverage limits remain unchanged.
+
 **Keep the local policy assertions. Leave cross-version query forwarding open.** The follow-up replaces the request that failed. It makes the rollback test more specific, but a green run could now coexist with the same 400. I would ask for a controlled comparison before attributing the failure to Jetty or ruling out the security transition. The [reply](reply.md) and [description](description.md) are drafts.
 
 ## What I checked

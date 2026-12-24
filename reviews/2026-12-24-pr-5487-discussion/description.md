@@ -18,22 +18,19 @@ Before restarting older nodes, pause security edits and run `bin/solr auth rollb
 
 ## Proof
 
-**The revised Docker test has yet to run at [b61215f89c9](https://github.com/nick-boss-tech/solr/commit/b61215f89c9181711c06d1b5786d246e771d3224).** Linux checks are in progress. The [test](https://github.com/nick-boss-tech/solr/blob/b61215f89c9181711c06d1b5786d246e771d3224/solr/docker/src/test/org/apache/solr/docker/RollingUpgradeTest.java#L328-L390) checks document access on an upgraded node after rollback. On the old node it checks password rotation, role removal and a new permission that denies `LIST` to a reader who can still get `CLUSTERSTATUS`.
+**The revised Docker test is unverified at [b61215f89c9](https://github.com/nick-boss-tech/solr/commit/b61215f89c9181711c06d1b5786d246e771d3224).** The [test](https://github.com/nick-boss-tech/solr/blob/b61215f89c9181711c06d1b5786d246e771d3224/solr/docker/src/test/org/apache/solr/docker/RollingUpgradeTest.java#L328-L390) checks document access on an upgraded node after rollback. On the old node it checks password rotation, role removal and a new permission that denies `LIST` to a reader who can still get `CLUSTERSTATUS`.
 
-[Eric's December 23 Docker run](https://github.com/apache/solr/pull/5487#issuecomment-8008105873) at `c6857fe3099` used `solr:10-slim` and 11.0.0-SNAPSHOT with seed `382B89F0A91579E8`. The unsecured test passed. The secured test verified both stored formats, then hit HTTP 400 when node 4 forwarded a query to an upgraded node. The revised test no longer sends that query through the old node. The cause of the 400 remains open.
+[Eric's December 23 Docker run](https://github.com/apache/solr/pull/5487#issuecomment-8008105873) at `c6857fe3099` used `solr:10-slim` and 11.0.0-SNAPSHOT with seed `382B89F0A91579E8`. The unsecured test passed. The secured test verified both stored formats, then hit HTTP 400 when node 4 forwarded a query to an upgraded node. The revised test omits that route. The 400 remains open.
 
 <details>
-<summary>Earlier Linux verification at 4c402a8ed83793e5678a22edd499c07112737319, December 11</summary>
+<summary>Linux verification at b61215f89c9181711c06d1b5786d246e771d3224, December 24</summary>
 
-Seed `DEC102026`. These results predate the December 23 changes.
+Seed `382B89F0A91579E8`. [Results](https://github.com/nick-boss-tech/solr/blob/1645f12574458e03b5053707212f8f6bab2ede10/records/receipt/multiauth-rollback-core-linux-r9-20261224-receipt.json) and [test evidence](https://github.com/nick-boss-tech/solr/tree/7131a68ac9497ce4cf774bfdab807db78fbc9cee/evidence).
 
-- `AuthToolTest` 9/9.
-- `AuthToolPicocliTest` 9/9.
-- `SecurityConfHandlerTest` 3/3.
-- `MultiAuthPluginTest` 7/7.
-- `BasicAuthStandaloneTest` 2/2.
-
-`testMultiAuthWithSinglePlugin` failed with the base authorization guard restored because the configuration had only one scheme. It passed with the guard changed. Tidy and the root check with tests and the guide site tasks excluded also passed. The secured and unsecured Docker methods did not run. [Linux receipt](https://github.com/nick-boss-tech/solr/blob/e0a4499bf1ff7ec0ebe8c77367fa8648c90f6ecb/records/receipt/multiauth-rollback-policy-docker-linux-gate-r7-20261211-receipt.json)
+- All 74 focused core tests passed. Restoring the two-scheme guard made `testMultiAuthWithSinglePlugin` fail with “requires at least two schemes!”
+- Tidy left a clean diff. The CLI docs and site link checks passed separately with `NODE_ENV` unset.
+- Packaging recorded one pass, 12 failures and six skips. All 12 failures reported that Solr refused to start as root.
+- With `NODE_ENV` unset, `check -x test` with Error Prone and the guide enabled stopped when Antora could not download its UI bundle. Packaging and the full check need another run.
 
 </details>
 
