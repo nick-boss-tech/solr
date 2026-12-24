@@ -1,0 +1,55 @@
+Jira: N/A (documentation only, no release note)
+
+🤖 This description and the changes were written by Claude Code.
+
+# Description
+
+## Summary
+
+Closes some of the documentation gaps found by the readiness report in https://github.com/apache/solr/pull/5558. The two PRs can be merged independently.
+
+# Solution
+
+**Done**
+
+| Report item | Change |
+|---|---|
+| 5 | Source layout in `AGENTS.md` |
+| 10 | Format, check and single-test commands in `README.md` |
+| 24 (partly) | `AGENTS.md` says `ui/` needs its own check; there is still no single command |
+| 32 (passed, gap noted) | `AGENTS.md` points to `cloud-script.adoc` |
+| 40 | Actions that need approval in `AGENTS.md`; no direct push to `main` in `git.adoc`, as `.asf.yaml` requires a PR |
+
+**Not done**
+
+| Report item | Missing | Why not here |
+|---|---|---|
+| 13-16 | Spec template | New process, needs project agreement |
+| 24 (rest) | One task that runs every check | Build change, not docs |
+| 36 | Secret scanning | CI change, not docs |
+| 41 | Release branch protection | Repo settings and release workflow, needs project agreement |
+| 42 | Advice on limiting an agent's GitHub token | Changes Solr's AI guidance, needs project agreement |
+
+# Tests
+
+## Evidence
+
+- **Before:** a dry run of root `gradlew check` lists no `ui` tasks, and `AGENTS.md` did not say so.
+  **After:** `AGENTS.md` names `gradlew -p ui check`, and `./gradlew -p ui check --dry-run` resolves.
+- **Before:** "Simple commits" pushed straight to `main`.
+  **After:** in a throwaway repo, the documented branch and push commands leave `main` alone, and a later plain `git push` goes to the branch on the fork.
+- `./gradlew check -x test` is `BUILD SUCCESSFUL`. The UI checks and the full test suite were not run, as only documentation changed.
+
+## Merge Danger
+
+**Door:** two-way. Reverting restores the old text.
+
+**Blast Radius:** Instructions
+
+Coding agents that read `AGENTS.md` will ask before pushing to `apache/solr`, publishing, or posting publicly, unless the user directly requested that action.
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

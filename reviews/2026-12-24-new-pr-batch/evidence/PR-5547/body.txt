@@ -1,0 +1,41 @@
+https://issues.apache.org/jira/browse/SOLR-18776
+
+# Description
+
+SOLR-18741 made `CloudSolrClient` keep its own last known state when it can't refresh it during a ZooKeeper outage. That doesn't help a client that has no state yet, e.g. one starting in a newly started pod: it asks a node for CLUSTERSTATUS, and every node fails, even though they can still serve queries.
+
+There were two reasons CLUSTERSTATUS failed while ZooKeeper is unreachable:
+- `ClusterStatus` read `/live_nodes` directly from ZooKeeper on every request, instead of using the live nodes `ZkStateReader` already keeps.
+- For collections the node doesn't host, `ZkStateReader`'s lazy collection ref threw `Could not load collection from ZK` once its short cache time had passed, discarding the state it already had.
+
+# Solution
+
+- `ClusterStatus` uses the node's cached live nodes when ZooKeeper can't be read.
+- `LazyCollectionRef` keeps returning its last known state while ZooKeeper is unreachable, and when a reload fails because of a connection problem. When ZooKeeper is connected, nothing changes.
+- CLUSTERSTATUS adds `zkConnected` to the response header, as `SearchHandler` already does, so clients can tell a cached answer from a live one.
+- The v2 `GET /collections?detailed=true` (`ListCollections`) shares the same code, so it falls back too. It reports the same flag as `responseHeader.zkConnected`, through a new nullable `zkConnected` on the v2 `ResponseHeader` model. It's omitted when unset, so other v2 responses don't change.
+- `BaseHttpClusterStateProvider` still uses a cached answer (it's as good as what the client would keep itself), but logs a warning.
+
+Limitations / follow-ups:
+- A node can only answer for a collection it doesn't host if it loaded that collection's state at some point before the outage.
+- Clients could use the flag to refresh a cached answer sooner than the normal TTL.
+
+# Tests
+
+- New `ClusterStatusZkOutageTest`: a two-node cluster with the collection on one node. ZooKeeper is stopped, then the other node's CLUSTERSTATUS returns the collection and both live nodes with `zkConnected=false`, and a new `CloudSolrClient` built with that node's URL queries the collection. Without the change, the test fails with `ConnectionLoss for /solr/live_nodes`. With only the `ClusterStatus` change, it fails with `Could not load collection from ZK`.
+- `CloudSolrClientZkOutageTest`: the ZooKeeper-based state provider now returns its last known state itself, so `CloudSolrClient`'s own fallback warning isn't guaranteed to fire. The test still checks that queries work and the same state is reused.
+- `ClusterStatusZkOutageTest` also checks the v2 detailed collection list, through the generated `CollectionsApi.ListCollections` client, before and during the outage. Without the `ListCollections` change, it fails because `zkConnected` is missing.
+- `ClusterStatusTest`, `TestCollectionAPI`, `ListCollectionsDetailedTest`, `ZkStateReaderTest`, `ClusterStateProviderTest`, `CloudSolrClientCacheTest`, `CloudHttp2SolrClientTest` and `BaseHttpClusterStateProviderTest` pass.
+
+# Checklist
+
+- [x] I have reviewed the guidelines for How to Contribute and my code conforms to the standards described there to the best of my ability.
+- [x] I have created a Jira issue and added the issue ID to my pull request title.
+- [x] I have given Solr maintainers access to contribute to my PR branch.
+- [x] I have developed this patch against the `main` branch.
+- [ ] I have run `./gradlew check`. (Not yet: only the affected modules' tests, ecjLint, forbiddenApis and spotlessCheck have been run.)
+- [x] I have added tests for my changes.
+- [ ] I have added documentation for the Reference Guide
+- [x] I have added a changelog entry for my change
+
+

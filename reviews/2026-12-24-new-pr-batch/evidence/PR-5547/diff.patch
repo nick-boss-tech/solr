@@ -1,0 +1,429 @@
+diff --git a/changelog/unreleased/SOLR-18776-clusterstatus-cached-state.yml b/changelog/unreleased/SOLR-18776-clusterstatus-cached-state.yml
+new file mode 100644
+index 000000000000..f3ba370f82f4
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18776-clusterstatus-cached-state.yml
+@@ -0,0 +1,11 @@
++title: >
++  CLUSTERSTATUS now answers from the node's last known cluster state when ZooKeeper is unreachable,
++  instead of failing, and reports zkConnected=false in the response header. The same goes for the
++  v2 GET /collections?detailed=true. A CloudSolrClient configured with Solr URLs can now start up
++  and route requests while ZooKeeper is down, e.g. in a newly started pod.
++type: fixed
++authors:
++  - name: Houston Putman
++links:
++  - name: SOLR-18776
++    url: https://issues.apache.org/jira/browse/SOLR-18776
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/SolrJerseyResponse.java b/solr/api/src/java/org/apache/solr/client/api/model/SolrJerseyResponse.java
+index 59e528c91f8d..be0fd494c771 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/model/SolrJerseyResponse.java
++++ b/solr/api/src/java/org/apache/solr/client/api/model/SolrJerseyResponse.java
+@@ -48,6 +48,13 @@ public static class ResponseHeader implements ReflectWritable {
+     @JsonProperty("partialResults")
+     public Boolean partialResults;
+ 
++    /**
++     * Whether the node could read ZooKeeper while answering, set by APIs that return cluster state.
++     * When {@code false}, the cluster state returned is the node's last known state.
++     */
++    @JsonProperty("zkConnected")
++    public Boolean zkConnected;
++
+     private Map<String, Object> unknownFields = new HashMap<>();
+ 
+     @JsonAnyGetter
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/ClusterStatus.java b/solr/core/src/java/org/apache/solr/handler/admin/ClusterStatus.java
+index 0b21e64668bc..9bee79050356 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/ClusterStatus.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/ClusterStatus.java
+@@ -16,6 +16,7 @@
+  */
+ package org.apache.solr.handler.admin;
+ 
++import java.lang.invoke.MethodHandles;
+ import java.util.ArrayList;
+ import java.util.Collection;
+ import java.util.HashMap;
+@@ -35,6 +36,7 @@
+ import org.apache.solr.common.cloud.DocCollection;
+ import org.apache.solr.common.cloud.PerReplicaStates;
+ import org.apache.solr.common.cloud.Replica;
++import org.apache.solr.common.cloud.SolrZkClient;
+ import org.apache.solr.common.cloud.ZkStateReader;
+ import org.apache.solr.common.params.ShardParams;
+ import org.apache.solr.common.params.SolrParams;
+@@ -42,12 +44,23 @@
+ import org.apache.solr.common.util.SimpleOrderedMap;
+ import org.apache.solr.common.util.Utils;
+ import org.apache.zookeeper.KeeperException;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
+ public class ClusterStatus {
+ 
++  private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
++
++  /**
++   * Response header key telling whether this node could read ZooKeeper while answering. When it is
++   * {@code false} the cluster state was answered from this node's last known (cached) state.
++   */
++  public static final String ZK_CONNECTED = "zkConnected";
++
+   private final ZkStateReader zkStateReader;
+   private final SolrParams solrParams;
+   private final String collection; // maybe null
++  private boolean zkConnected = true;
+ 
+   public static final String INCLUDE_ALL = "includeAll";
+   public static final String LIVENODES_PROP = "liveNodes";
+@@ -117,7 +130,7 @@ public void getClusterStatus(NamedList<Object> results, SolrVersion solrVersion)
+     // Replica state is cross-checked against live nodes whenever the collection tree is built,
+     // including when the caller asked for that tree without the live-node list itself.
+     if (withLiveNodes || withCollection) {
+-      liveNodes = zkStateReader.getZkClient().getChildren(ZkStateReader.LIVE_NODES_ZKNODE, null);
++      liveNodes = fetchLiveNodes();
+       if (withLiveNodes) clusterStatus.add("live_nodes", liveNodes);
+     }
+ 
+@@ -144,6 +157,40 @@ public void getClusterStatus(NamedList<Object> results, SolrVersion solrVersion)
+     }
+ 
+     results.add("cluster", clusterStatus);
++    checkZkConnected();
++  }
++
++  /**
++   * Whether ZooKeeper could be read while answering. When {@code false}, the live nodes, collection
++   * states, aliases and cluster properties are this node's last known values, which stop updating
++   * while ZooKeeper is unreachable.
++   */
++  public boolean isZkConnected() {
++    return zkConnected;
++  }
++
++  /**
++   * The live nodes from ZooKeeper, or this node's last known live nodes if ZooKeeper can't be read.
++   */
++  private List<String> fetchLiveNodes() throws KeeperException, InterruptedException {
++    SolrZkClient zkClient = zkStateReader.getZkClient();
++    if (zkClient.isConnected()) {
++      try {
++        return zkClient.getChildren(ZkStateReader.LIVE_NODES_ZKNODE, null);
++      } catch (KeeperException.ConnectionLossException
++          | KeeperException.SessionExpiredException e) {
++        log.warn("Failed reading live_nodes from ZooKeeper. Using the last known live_nodes", e);
++      }
++    }
++    zkConnected = false;
++    return new ArrayList<>(zkStateReader.getClusterState().getLiveNodes());
++  }
++
++  /** Also covers state read from the local caches only, e.g. aliases and cluster properties. */
++  private void checkZkConnected() {
++    if (!zkStateReader.getZkClient().isConnected()) {
++      zkConnected = false;
++    }
+   }
+ 
+   /**
+@@ -155,12 +202,12 @@ public void getClusterStatus(NamedList<Object> results, SolrVersion solrVersion)
+    * that point at it. The live-node list, the alias map, and cluster properties are not returned.
+    */
+   public Map<String, Object> getCollectionStatuses() throws KeeperException, InterruptedException {
+-    List<String> liveNodes =
+-        zkStateReader.getZkClient().getChildren(ZkStateReader.LIVE_NODES_ZKNODE, null);
++    List<String> liveNodes = fetchLiveNodes();
+     Aliases aliases = zkStateReader.getAliases();
+     Map<String, Object> collections = new LinkedHashMap<>();
+     forEachCollectionStatus(
+         liveNodes, aliases, (name, status) -> collections.put(name, copyForJackson(status)));
++    checkZkConnected();
+     return collections;
+   }
+ 
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/CollectionsHandler.java b/solr/core/src/java/org/apache/solr/handler/admin/CollectionsHandler.java
+index 946dde0fd7b3..df1c6885d035 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/CollectionsHandler.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/CollectionsHandler.java
+@@ -790,8 +790,15 @@ collection, propName, new UpdateCollectionPropertyRequestBody(val))
+     CLUSTERSTATUS_OP(
+         CLUSTERSTATUS,
+         (req, rsp, h) -> {
+-          new ClusterStatus(h.coreContainer.getZkController().getZkStateReader(), req.getParams())
+-              .getClusterStatus(rsp.getValues(), req.getHttpSolrCall().getUserAgentSolrVersion());
++          ClusterStatus clusterStatus =
++              new ClusterStatus(
++                  h.coreContainer.getZkController().getZkStateReader(), req.getParams());
++          clusterStatus.getClusterStatus(
++              rsp.getValues(), req.getHttpSolrCall().getUserAgentSolrVersion());
++          NamedList<Object> responseHeader = rsp.getResponseHeader();
++          if (responseHeader != null) {
++            responseHeader.add(ClusterStatus.ZK_CONNECTED, clusterStatus.isZkConnected());
++          }
+           return null;
+         }),
+     ADDREPLICAPROP_OP(
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/ListCollections.java b/solr/core/src/java/org/apache/solr/handler/admin/api/ListCollections.java
+index 831e5929b25b..6098446f287b 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/ListCollections.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/ListCollections.java
+@@ -78,6 +78,7 @@ public ListCollectionsResponse listCollections(
+       final ClusterStatus clusterStatus =
+           new ClusterStatus(coreContainer.getZkController().getZkStateReader(), params);
+       response.collectionsDetail = typedCollections(clusterStatus.getCollectionStatuses());
++      response.responseHeader.zkConnected = clusterStatus.isZkConnected();
+       return response;
+     }
+ 
+diff --git a/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/ZkStateReader.java b/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/ZkStateReader.java
+index e82909ae8c26..853289da5a27 100644
+--- a/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/ZkStateReader.java
++++ b/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/ZkStateReader.java
+@@ -764,6 +764,11 @@ public synchronized DocCollection get(boolean allowCached) {
+           || System.nanoTime() - lastUpdateTime > LAZY_CACHE_TIME) {
+         boolean shouldFetch = true;
+         if (cachedDocCollection != null) {
++          if (!zkClient.isConnected()) {
++            // Keep the last known state while ZooKeeper is unreachable; lastUpdateTime is left as
++            // is, so the next call checks ZooKeeper again.
++            return cachedDocCollection;
++          }
+           Stat freshStats = null;
+           try {
+             freshStats = zkClient.exists(DocCollection.getCollectionPath(collName), null);
+@@ -777,7 +782,18 @@ public synchronized DocCollection get(boolean allowCached) {
+           }
+         }
+         if (shouldFetch) {
+-          cachedDocCollection = getCollectionLive(collName);
++          try {
++            cachedDocCollection = getCollectionLive(collName);
++          } catch (SolrException e) {
++            if (cachedDocCollection == null || !isConnectionProblem(e)) {
++              throw e;
++            }
++            log.warn(
++                "Failed loading the state of collection {} from ZooKeeper. Using the last known state",
++                collName,
++                e);
++            return cachedDocCollection;
++          }
+           lastUpdateTime = System.nanoTime();
+         }
+       }
+@@ -1453,6 +1469,14 @@ public DocCollection getCollectionLive(String coll) {
+     }
+   }
+ 
++  /** Whether reading ZooKeeper failed because it is unreachable, not because of the data read. */
++  private boolean isConnectionProblem(SolrException e) {
++    Throwable cause = e.getCause();
++    return cause instanceof KeeperException.ConnectionLossException
++        || cause instanceof KeeperException.SessionExpiredException
++        || (cause instanceof KeeperException && !zkClient.isConnected());
++  }
++
+   @SuppressWarnings("unchecked")
+   private DocCollection fetchCollectionState(String coll, Watcher watcher)
+       throws KeeperException, InterruptedException {
+diff --git a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProvider.java b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProvider.java
+index 64b0655a0729..15f0b98c64ee 100644
+--- a/solr/solrj/src/java/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProvider.java
++++ b/solr/solrj/src/java/org/apache/solr/client/solrj/impl/BaseHttpClusterStateProvider.java
+@@ -46,6 +46,7 @@
+ import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.util.CollectionUtil;
+ import org.apache.solr.common.util.EnvUtils;
++import org.apache.solr.common.util.NamedList;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+ import org.apache.solr.common.util.SolrNamedThreadFactory;
+ import org.apache.solr.common.util.URLUtil;
+@@ -219,7 +220,14 @@ private SimpleOrderedMap<?> submitClusterStateRequest(
+     }
+     params.set("prs", true);
+     var request = new GenericSolrRequest(METHOD.GET, "/admin/collections", params);
+-    return (SimpleOrderedMap<?>) client.request(request).get("cluster");
++    NamedList<Object> response = client.request(request);
++    if (Boolean.FALSE.equals(response._get(List.of("responseHeader", "zkConnected"), null))) {
++      // Still usable: it's the node's last known state, as good as what this client would cache.
++      log.warn(
++          "The node answering CLUSTERSTATUS ({}) can't reach ZooKeeper. Using its last known cluster state",
++          requestType);
++    }
++    return (SimpleOrderedMap<?>) response.get("cluster");
+   }
+ 
+   @Override
+diff --git a/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientZkOutageTest.java b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientZkOutageTest.java
+index 0e054cf0be6a..7db6b7e41538 100644
+--- a/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientZkOutageTest.java
++++ b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/CloudSolrClientZkOutageTest.java
+@@ -24,7 +24,6 @@
+ import org.apache.solr.cloud.SolrCloudTestCase;
+ import org.apache.solr.common.SolrInputDocument;
+ import org.apache.solr.common.util.TimeSource;
+-import org.apache.solr.util.LogListener;
+ import org.apache.solr.util.TimeOut;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+@@ -79,12 +78,9 @@ public void testQueriesUseLastKnownStateWhileZkIsDown() throws Exception {
+               "cached collection state did not expire",
+               () -> loaded.isExpired(client.collectionStateCache.timeToLiveMs));
+ 
+-      try (LogListener warnings =
+-          LogListener.warn(CloudSolrClient.class).substring("Using the last known state")) {
+-        assertEquals(numDocs, numFound(client));
+-        assertTrue("Expected the fallback to be logged", warnings.getCount() > 0);
+-        warnings.clearQueue();
+-      }
++      // The ZooKeeper state provider already returns its last known state while disconnected, so
++      // CloudSolrClient's own fallback (and its warning) may not be needed for the query to work.
++      assertEquals(numDocs, numFound(client));
+       assertSame(loaded.cached, client.collectionStateCache.peek(COLLECTION).cached);
+     }
+   }
+diff --git a/solr/solrj/src/test/org/apache/solr/client/solrj/impl/ClusterStatusZkOutageTest.java b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/ClusterStatusZkOutageTest.java
+new file mode 100644
+index 000000000000..8fa2fe750bb1
+--- /dev/null
++++ b/solr/solrj/src/test/org/apache/solr/client/solrj/impl/ClusterStatusZkOutageTest.java
+@@ -0,0 +1,138 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.solrj.impl;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Set;
++import java.util.concurrent.TimeUnit;
++import org.apache.solr.client.api.model.ListCollectionsResponse;
++import org.apache.solr.client.solrj.SolrClient;
++import org.apache.solr.client.solrj.SolrRequest.METHOD;
++import org.apache.solr.client.solrj.request.CollectionAdminRequest;
++import org.apache.solr.client.solrj.request.CollectionsApi;
++import org.apache.solr.client.solrj.request.GenericSolrRequest;
++import org.apache.solr.client.solrj.request.SolrQuery;
++import org.apache.solr.cloud.SolrCloudTestCase;
++import org.apache.solr.common.SolrInputDocument;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.util.NamedList;
++import org.apache.solr.common.util.TimeSource;
++import org.apache.solr.embedded.JettySolrRunner;
++import org.apache.solr.util.TimeOut;
++import org.junit.BeforeClass;
++import org.junit.Test;
++
++/**
++ * Tests that a node still answers CLUSTERSTATUS from its last known cluster state while ZooKeeper
++ * is down, so that a {@link CloudSolrClient} created during the outage (e.g. in a new pod) can
++ * still route requests.
++ */
++public class ClusterStatusZkOutageTest extends SolrCloudTestCase {
++
++  private static final String COLLECTION = "zkOutageClusterStatus";
++  private static int numDocs;
++  private static JettySolrRunner hostingNode;
++  private static JettySolrRunner otherNode;
++
++  @BeforeClass
++  public static void setupCluster() throws Exception {
++    configureCluster(2)
++        .addConfig("conf", getFile("solrj/solr/configsets/streaming/conf"))
++        .configure();
++    hostingNode = cluster.getJettySolrRunner(0);
++    otherNode = cluster.getJettySolrRunner(1);
++
++    // Only one node hosts the collection, so the other node doesn't watch its state
++    CollectionAdminRequest.createCollection(COLLECTION, "conf", 1, 1)
++        .setCreateNodeSet(hostingNode.getNodeName())
++        .process(cluster.getSolrClient());
++    cluster.waitForActiveCollection(COLLECTION, 1, 1);
++
++    numDocs = atLeast(10);
++    List<SolrInputDocument> docs = new ArrayList<>(numDocs);
++    for (int i = 0; i < numDocs; i++) {
++      docs.add(new SolrInputDocument("id", Integer.toString(i)));
++    }
++    cluster.getSolrClient().add(COLLECTION, docs);
++    cluster.getSolrClient().commit(COLLECTION);
++  }
++
++  @Test
++  public void testNewClientWorksWhileZkIsDown() throws Exception {
++    // The other node only knows the collection's state once something asked it for it
++    NamedList<Object> connected = clusterStatus(otherNode.getSolrClient(), COLLECTION);
++    assertEquals(Boolean.TRUE, zkConnected(connected));
++    assertNotNull(collectionStatus(connected));
++    ListCollectionsResponse connectedV2 = listCollectionsDetailed(otherNode.getSolrClient());
++    assertEquals(Boolean.TRUE, connectedV2.responseHeader.zkConnected);
++    assertNotNull(connectedV2.collectionsDetail.get(COLLECTION));
++
++    // ZooKeeper stays down for the rest of the suite, as there is only this one test.
++    cluster.getZkServer().shutdown();
++    for (JettySolrRunner node : List.of(hostingNode, otherNode)) {
++      new TimeOut(30, TimeUnit.SECONDS, TimeSource.NANO_TIME)
++          .waitFor(
++              "node did not notice ZooKeeper is down",
++              () -> !node.getCoreContainer().getZkController().getZkClient().isConnected());
++    }
++
++    NamedList<Object> cached = clusterStatus(otherNode.getSolrClient(), COLLECTION);
++    assertEquals(Boolean.FALSE, zkConnected(cached));
++    assertNotNull("Expected the last known collection state", collectionStatus(cached));
++    assertEquals(
++        Set.of(hostingNode.getNodeName(), otherNode.getNodeName()),
++        Set.copyOf((List<?>) cached._get(List.of("cluster", "live_nodes"), null)));
++
++    ListCollectionsResponse cachedV2 = listCollectionsDetailed(otherNode.getSolrClient());
++    assertEquals(Boolean.FALSE, cachedV2.responseHeader.zkConnected);
++    assertNotNull(
++        "Expected the last known collection state", cachedV2.collectionsDetail.get(COLLECTION));
++
++    // A client created now has no state of its own, so it relies on the node's cached state
++    try (CloudSolrClient client =
++        new CloudSolrClient.Builder(List.of(otherNode.getBaseUrl().toString())).build()) {
++      assertEquals(
++          numDocs, client.query(COLLECTION, new SolrQuery("*:*")).getResults().getNumFound());
++    }
++  }
++
++  private static NamedList<Object> clusterStatus(SolrClient client, String collection)
++      throws Exception {
++    ModifiableSolrParams params = new ModifiableSolrParams();
++    params.set("action", "CLUSTERSTATUS");
++    params.set("collection", collection);
++    return client.request(new GenericSolrRequest(METHOD.GET, "/admin/collections", params));
++  }
++
++  private static Object zkConnected(NamedList<Object> response) {
++    return response._get(List.of("responseHeader", "zkConnected"), null);
++  }
++
++  /** The v2 equivalent of the collection part of CLUSTERSTATUS. */
++  private static ListCollectionsResponse listCollectionsDetailed(SolrClient client)
++      throws Exception {
++    var request = new CollectionsApi.ListCollections();
++    request.setDetailed(true);
++    request.setCollection(COLLECTION);
++    return request.process(client);
++  }
++
++  private static Object collectionStatus(NamedList<Object> response) {
++    return response._get(List.of("cluster", "collections", COLLECTION), null);
++  }
++}

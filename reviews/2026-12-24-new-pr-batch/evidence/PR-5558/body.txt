@@ -1,0 +1,39 @@
+Jira: N/A (documentation only, no release note)
+
+🤖 This description and the report were written by Claude Code.
+
+# Description
+
+## Summary
+
+Adds an audit of how ready this repo is for AI coding agents: 46 checks against `main` at `4f775f0ac2`, of which 35 passed and 11 failed.
+
+| Area | Main gaps |
+|---|---|
+| Context | `AGENTS.md` has no source layout; the README does not say how to check a change |
+| Specs | No template for planned changes (four of the failures) |
+| Verification | No single command runs every check; `gradlew check` skips `ui/` |
+| Safety | No visible secret scanning; no list of actions that need approval; release branches are not covered by the PR ruleset; no advice on agent credentials |
+
+# Solution
+
+One new file, `AINE-REPORT.md`. Each answer cites the file or command it is based on, and each failure has a recommendation. It is a snapshot and will go out of date, so if the project would rather not keep it in the repo, it can be used as input for follow-up work instead.
+
+# Tests
+
+## Evidence
+
+- **Before:** without a license header, `./gradlew check -x test` failed on `:rat`: `/AINE-REPORT.md  Unknown license`
+  **After:** `./gradlew rat` is `BUILD SUCCESSFUL`. The test suite was not run, as no code changed.
+
+## Merge Danger
+
+**Door:** two-way. Reverting removes one file.
+
+**Blast Radius:** None
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

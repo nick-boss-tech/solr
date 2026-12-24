@@ -1,0 +1,86 @@
+diff --git a/changelog/unreleased/SOLR-18771-current-tlog-size-metric.yml b/changelog/unreleased/SOLR-18771-current-tlog-size-metric.yml
+new file mode 100644
+index 00000000000..a3b6dac2fc8
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18771-current-tlog-size-metric.yml
+@@ -0,0 +1,7 @@
++title: Add new metric solr_core_update_log_current_log_size_bytes for the size of the current tlog
++type: added
++authors:
++  - name: Adam Quigley
++links:
++  - name: SOLR-18771
++    url: https://issues.apache.org/jira/browse/SOLR-18771
+diff --git a/solr/core/src/java/org/apache/solr/update/UpdateLog.java b/solr/core/src/java/org/apache/solr/update/UpdateLog.java
+index cfe671f36df..cd422726a0f 100644
+--- a/solr/core/src/java/org/apache/solr/update/UpdateLog.java
++++ b/solr/core/src/java/org/apache/solr/update/UpdateLog.java
+@@ -658,6 +658,14 @@ public void initializeMetrics(SolrMetricsContext parentContext, Attributes attri
+         }),
+         OtelUnit.BYTES);
+ 
++    solrMetricsContext.observableLongGauge(
++        "solr.core.update_log.current_log_size",
++        "The size in bytes of the tlog currently being written to",
++        (observableLongMeasurement -> {
++          observableLongMeasurement.record(getCurrentLogSizeFromStream(), baseAttributes);
++        }),
++        OtelUnit.BYTES);
++
+     solrMetricsContext.observableLongGauge(
+         "solr.core.update_log.state",
+         "The current state of the update log. Replaying (0), buffering (1), applying buffered (2), active (3)",
+diff --git a/solr/core/src/test/org/apache/solr/update/UpdateLogTest.java b/solr/core/src/test/org/apache/solr/update/UpdateLogTest.java
+index d98ce25efa1..205228d46be 100644
+--- a/solr/core/src/test/org/apache/solr/update/UpdateLogTest.java
++++ b/solr/core/src/test/org/apache/solr/update/UpdateLogTest.java
+@@ -33,6 +33,7 @@
+ import org.apache.solr.common.SolrInputDocument;
+ import org.apache.solr.handler.component.RealTimeGetComponent;
+ import org.apache.solr.request.SolrQueryRequest;
++import org.apache.solr.util.SolrMetricTestUtils;
+ import org.junit.AfterClass;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+@@ -240,6 +241,29 @@ public void testLogCleanupWhenNewTransactionLogConstructionFails() throws Except
+         ulog, null, sdoc("id", "1", "title_s", "title1", "val1_i_dvo", "1", "_version_", "100"));
+   }
+ 
++  @Test
++  public void testCurrentLogSizeMetric() {
++    ulogCommit(ulog);
++    assertEquals(0.0, getCurrentLogSizeMetric(), 0.0);
++
++    ulogAdd(ulog, null, sdoc("id", "1", "val1_i_dvo", "1", "_version_", "100"));
++    assertTrue(getCurrentLogSizeMetric() > 0);
++    assertEquals((double) ulog.getCurrentLogSizeFromStream(), getCurrentLogSizeMetric(), 0.0);
++
++    ulogCommit(ulog);
++    assertEquals(0.0, getCurrentLogSizeMetric(), 0.0);
++  }
++
++  private static double getCurrentLogSizeMetric() {
++    var labels =
++        SolrMetricTestUtils.newStandaloneLabelsBuilder(h.getCore())
++            .label("category", "TLOG")
++            .build();
++    return SolrMetricTestUtils.getGaugeDatapoint(
++            h.getCore(), "solr_core_update_log_current_log_size_bytes", labels)
++        .getValue();
++  }
++
+   /** Simulate a commit on a given updateLog */
+   private static void ulogCommit(UpdateLog ulog) {
+     try (SolrQueryRequest req = req()) {
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/performance-statistics-reference.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/performance-statistics-reference.adoc
+index 19fe32dcdff..902465d4fe9 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/performance-statistics-reference.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/performance-statistics-reference.adoc
+@@ -152,6 +152,7 @@ The following describes the specific statistics you can get:
+ |`solr_core_update_log_buffered_ops` |Gauge for current number of buffered operations.
+ |`solr_core_update_log_replay_logs_remaining` |Gauge current number of tlogs remaining to be replayed.
+ |`solr_core_update_log_size_remaining` |Gauge total size in bytes of all tlogs remaining to be replayed.
++|`solr_core_update_log_current_log_size_bytes` |Gauge size in bytes of the tlog currently being written to.
+ |`solr_core_update_log_state` |Gauge The current state of the update log. Replaying (0), buffering (1), applying buffered (2), active (3).
+ |`solr_core_update_log_applied_buffered_ops` |Counter number of buffered operations applied.
+ |===

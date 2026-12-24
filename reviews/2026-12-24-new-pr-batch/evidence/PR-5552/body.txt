@@ -1,0 +1,40 @@
+https://issues.apache.org/jira/browse/SOLR-18703
+
+(no-changelog because this just amends the yet unreleased functionality, including updated changelogs).
+
+# Description
+
+Follow-up to #5486 and #5509. Some facts that people and programs, such as AI agents, need to write correct queries can't be read from a field's type: the unit of a number, which document a key points to, what kinds of documents a collection holds, and whether a field is only a copy of others.
+
+- **`sample_techproducts_configs` now states these facts** with DCMI terms: units and currency (`weight`, `price`), the link from `manu_id_s` to a manufacturer document, the standards behind coded values, and the kinds of documents (`dc:type` on the schema). `manu_id_s` is now an explicit field so that it can have its own metadata.
+- **New derived key `solr:copiedFrom`** lists the sources that copyField rules copy into a field or dynamic field, for example `"solr:copiedFrom": ["author", "title"]`. Like the other `solr:` keys, it is returned only with `includeMetadata=true&showSolrMetadata=true` and is never stored.
+
+It also marks the fields that schemaless mode adds, so that readers of the schema can tell them from fields somebody designed.
+
+# Solution
+
+- Ref guide: a new "Describing What Values Mean" guidance section in `fields.adoc`, plus `solr:copiedFrom` in `fields.adoc` and `schema-api.adoc`. The existing SOLR-18703 and SOLR-18750 changelog entries are extended.
+- The schemaless mode page describes the `meta` option and how to change or remove it.
+- `IndexSchema.getDerivedMetadata` computes `solr:copiedFrom` from the static and dynamic copyField rules. When the destination has a wildcard, a concrete field gets its own source: with a rule from `*_t` to `*_s`, `a_s` is copied from `a_t`. A source is listed only if it exists in the schema and the rule really copies it into that field.
+- Fields matched by a dynamic field can now have this derived key, but still never `solr:role` or `solr:internal`.
+- On input, `solr:copiedFrom` with any list is dropped from a field or dynamic field, because the rules may have changed since the metadata was read. A value that isn't a list, or the key on another element, is rejected.
+
+**Fields added by schemaless mode**
+- `AddSchemaFieldsUpdateProcessorFactory` has a new optional `meta` list: metadata stored with every field it adds. Without it, nothing changes. Invalid metadata stops the core from loading.
+- `_default` and `_multilingual` use it to set `dc:provenance` to "Added by schemaless mode. Its type was guessed from the first values indexed." These fields get no `dc:description`, so the ones that still need one are easy to find. Existing collections don't change.
+- If this metadata would take the schema over the total size limit, Solr logs a warning and adds the fields without it, so the document is still indexed.
+
+# Tests
+
+New tests in `TestSchemaMetadata` cover:
+
+- static, dynamic and wildcard-to-wildcard rules, and Schema API reads with and without `showSolrMetadata`
+- rules whose source has no wildcard, and sources that don't exist in the schema
+- dropping or rejecting the key on input, never persisting it, and updating it after a copyField rule is deleted
+- New tests in `AddSchemaFieldsUpdateProcessorFactoryTest` cover metadata on several new fields at once and in child documents, no metadata without the option, invalid metadata, and indexing when the size limit is reached.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+
+🤖 Generated with assistance from [Claude Code](https://claude.com/claude-code)

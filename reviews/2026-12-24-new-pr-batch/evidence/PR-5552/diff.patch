@@ -1,0 +1,1596 @@
+diff --git a/changelog/unreleased/SOLR-18703-default-schema-metadata.yml b/changelog/unreleased/SOLR-18703-default-schema-metadata.yml
+index a9255450d6ac..28ee8a7243bf 100644
+--- a/changelog/unreleased/SOLR-18703-default-schema-metadata.yml
++++ b/changelog/unreleased/SOLR-18703-default-schema-metadata.yml
+@@ -1,7 +1,12 @@
+ title: >
+   The _default and _multilingual configsets describe their schema, fields, dynamic fields and
+   field types with DCMI terms in schema metadata. sample_techproducts_configs does so for its
+-  schema, field types and dynamic fields, and for the fields whose purpose its sample data shows.
++  schema, field types and dynamic fields, and for the fields whose purpose its sample data shows,
++  including units, links between documents and the kinds of documents.
++  AddSchemaFieldsUpdateProcessorFactory has a new "meta" option with metadata for the fields it adds;
++  _default and _multilingual use it to mark fields added by schemaless mode.
++  With showSolrMetadata=true the Schema API lists the values of enum fields, all of them in
++  solr:enumValues or, for long enums, the first 20 in solr:enumValuesPartial.
+ type: added
+ authors:
+   - name: Andrzej Białecki
+diff --git a/changelog/unreleased/SOLR-18750-schema-metadata-solr-role.yml b/changelog/unreleased/SOLR-18750-schema-metadata-solr-role.yml
+index 19589c5ad1ed..307ab484a067 100644
+--- a/changelog/unreleased/SOLR-18750-schema-metadata-solr-role.yml
++++ b/changelog/unreleased/SOLR-18750-schema-metadata-solr-role.yml
+@@ -1,7 +1,8 @@
+ title: >
+   Schema API reads with includeMetadata=true and showSolrMetadata=true add a solr:role metadata key
+-  to the fields Solr uses itself, solr:internal=true to all of them except the uniqueKey field, and
+-  a solr:prefix map of prefixes to namespaces to the schema's metadata. The v2 field, dynamic field
++  to the fields Solr uses itself, solr:internal=true to all of them except the uniqueKey field,
++  solr:copiedFrom with the sources of the copyField rules to the fields they fill, and a solr:prefix
++  map of prefixes to namespaces to the schema's metadata. The v2 field, dynamic field
+   and field type reads now declare both parameters in the OpenAPI spec, so the generated clients can
+   set them.
+ type: added
+diff --git a/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java b/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
+index 0feb85744a35..ab7e6d5cf3bd 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
++++ b/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
+@@ -46,7 +46,8 @@ public interface GetSchemaApi {
+   String INCLUDE_METADATA_DESCRIPTION = "Whether to include metadata. Defaults to false.";
+   String SHOW_SOLR_METADATA_DESCRIPTION =
+       "With includeMetadata, whether to include the solr: metadata keys that Solr derives for the"
+-          + " schema and for the fields it uses itself. Defaults to false.";
++          + " schema, for the fields it uses itself and for the targets of copyField rules. Defaults"
++          + " to false.";
+ 
+   @Path(INDEX_PATH_PREFIX + "/schema")
+   interface Fields {
+diff --git a/solr/core/src/java/org/apache/solr/schema/DerivedMetadata.java b/solr/core/src/java/org/apache/solr/schema/DerivedMetadata.java
+index a20bf1452120..0d61884a7fba 100644
+--- a/solr/core/src/java/org/apache/solr/schema/DerivedMetadata.java
++++ b/solr/core/src/java/org/apache/solr/schema/DerivedMetadata.java
+@@ -18,11 +18,16 @@
+ 
+ import static org.apache.solr.common.schema.SchemaMetadataVocabulary.DC_NAMESPACE;
+ import static org.apache.solr.common.schema.SchemaMetadataVocabulary.DC_PREFIX;
++import static org.apache.solr.common.schema.SchemaMetadataVocabulary.ENUM_FIRST;
++import static org.apache.solr.common.schema.SchemaMetadataVocabulary.ENUM_TOTAL;
+ import static org.apache.solr.common.schema.SchemaMetadataVocabulary.ROLE_NEST_PARENT;
+ import static org.apache.solr.common.schema.SchemaMetadataVocabulary.ROLE_NEST_PATH;
+ import static org.apache.solr.common.schema.SchemaMetadataVocabulary.ROLE_ROOT;
+ import static org.apache.solr.common.schema.SchemaMetadataVocabulary.ROLE_UNIQUE_KEY;
+ import static org.apache.solr.common.schema.SchemaMetadataVocabulary.ROLE_VERSION;
++import static org.apache.solr.common.schema.SchemaMetadataVocabulary.SOLR_COPIED_FROM;
++import static org.apache.solr.common.schema.SchemaMetadataVocabulary.SOLR_ENUM_VALUES;
++import static org.apache.solr.common.schema.SchemaMetadataVocabulary.SOLR_ENUM_VALUES_PARTIAL;
+ import static org.apache.solr.common.schema.SchemaMetadataVocabulary.SOLR_INTERNAL;
+ import static org.apache.solr.common.schema.SchemaMetadataVocabulary.SOLR_NAMESPACE;
+ import static org.apache.solr.common.schema.SchemaMetadataVocabulary.SOLR_PREFIX;
+@@ -30,15 +35,19 @@
+ import static org.apache.solr.common.schema.SchemaMetadataVocabulary.SOLR_ROLE;
+ 
+ import java.util.Collections;
++import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
++import java.util.stream.IntStream;
+ import org.apache.solr.common.params.CommonParams;
+ import org.apache.solr.common.schema.SchemaMetadataVocabulary;
+ import org.apache.solr.common.util.Utils;
++import org.apache.solr.schema.EnumFieldType.EnumMapping;
+ 
+ /**
+- * The {@code solr:} metadata keys Solr derives for the schema and for the fields it uses itself.
+- * They are never stored; see {@link SchemaMetadataVocabulary}.
++ * The {@code solr:} metadata keys Solr derives for the schema, for the fields it uses itself, for
++ * the fields that copyField rules fill and for the fields with an enum type. They are never stored;
++ * see {@link SchemaMetadataVocabulary}.
+  */
+ final class DerivedMetadata {
+ 
+@@ -59,11 +68,48 @@ IndexSchema.NEST_PATH_FIELD_NAME, internal(ROLE_NEST_PATH),
+   /** Users choose and change the uniqueKey field, so it isn't internal. */
+   private static final Map<String, Object> UNIQUE_KEY_ENTRIES = Map.of(SOLR_ROLE, ROLE_UNIQUE_KEY);
+ 
+-  private static final List<String> KEYS = List.of(SOLR_ROLE, SOLR_INTERNAL, SOLR_PREFIXES);
++  private static final List<String> KEYS =
++      List.of(
++          SOLR_ROLE,
++          SOLR_INTERNAL,
++          SOLR_COPIED_FROM,
++          SOLR_ENUM_VALUES,
++          SOLR_ENUM_VALUES_PARTIAL,
++          SOLR_PREFIXES);
+ 
+   /** Names the derived keys in error messages. */
+   static final String KEYS_DESCRIPTION = String.join(", ", KEYS);
+ 
++  /** The longest enum that is listed completely. */
++  private static final int MAX_ENUM_VALUES = 20;
++
++  /**
++   * Stands for any value of a kind in the entries that {@link #acceptedForField} returns, see
++   * {@link SchemaMetadataVocabulary}.
++   */
++  enum AnyValue {
++    LIST(List.class, "a list"),
++    MAP(Map.class, "a map");
++
++    private final Class<?> valueClass;
++    final String description;
++
++    AnyValue(Class<?> valueClass, String description) {
++      this.valueClass = valueClass;
++      this.description = description;
++    }
++
++    boolean matches(Object value) {
++      return valueClass.isInstance(value);
++    }
++  }
++
++  private static final Map<String, Object> CHANGEABLE_ENTRIES =
++      Map.of(
++          SOLR_COPIED_FROM, AnyValue.LIST,
++          SOLR_ENUM_VALUES, AnyValue.LIST,
++          SOLR_ENUM_VALUES_PARTIAL, AnyValue.MAP);
++
+   private DerivedMetadata() {}
+ 
+   private static Map<String, Object> internal(String role) {
+@@ -77,7 +123,8 @@ static Map<String, Object> forSchema() {
+   }
+ 
+   /**
+-   * Returns the derived entries of a field, empty if Solr doesn't use it itself.
++   * Returns the derived entries that depend only on a field's name, empty if Solr doesn't use the
++   * field itself.
+    *
+    * @param uniqueKeyFieldName name of the schema's {@code uniqueKey} field, may be null
+    */
+@@ -92,6 +139,32 @@ static Map<String, Object> forField(String fieldName, String uniqueKeyFieldName)
+     return fieldName.equals(uniqueKeyFieldName) ? UNIQUE_KEY_ENTRIES : Map.of();
+   }
+ 
++  /** Returns the derived entries of a field that has the given enum as its type. */
++  static Map<String, Object> forEnum(EnumMapping enumMapping) {
++    int total = enumMapping.enumIntToStringMap.size();
++    List<String> values =
++        IntStream.range(0, Math.min(total, MAX_ENUM_VALUES))
++            .mapToObj(enumMapping.enumIntToStringMap::get)
++            .toList();
++    if (total <= MAX_ENUM_VALUES) {
++      return Map.of(SOLR_ENUM_VALUES, values);
++    }
++    return Map.of(
++        SOLR_ENUM_VALUES_PARTIAL,
++        Collections.unmodifiableMap(Utils.<Object>makeMap(ENUM_FIRST, values, ENUM_TOTAL, total)));
++  }
++
++  /**
++   * Returns the derived entries that Solr accepts, and drops, in the metadata of a field or dynamic
++   * field: those of {@link #forField}, and the entries that can change independently of the field,
++   * with an {@link AnyValue}.
++   */
++  static Map<String, Object> acceptedForField(String fieldName, String uniqueKeyFieldName) {
++    Map<String, Object> result = new LinkedHashMap<>(CHANGEABLE_ENTRIES);
++    result.putAll(forField(fieldName, uniqueKeyFieldName));
++    return Collections.unmodifiableMap(result);
++  }
++
+   /**
+    * Returns true if the key is one that Solr derives. As with all prefixes, the {@code solr:}
+    * prefix is case-insensitive and the name is case-sensitive.
+diff --git a/solr/core/src/java/org/apache/solr/schema/IndexSchema.java b/solr/core/src/java/org/apache/solr/schema/IndexSchema.java
+index 2f3e85701143..1196953cc37c 100644
+--- a/solr/core/src/java/org/apache/solr/schema/IndexSchema.java
++++ b/solr/core/src/java/org/apache/solr/schema/IndexSchema.java
+@@ -30,6 +30,7 @@
+ import java.util.Collections;
+ import java.util.HashMap;
+ import java.util.HashSet;
++import java.util.LinkedHashMap;
+ import java.util.LinkedHashSet;
+ import java.util.List;
+ import java.util.Locale;
+@@ -38,6 +39,7 @@
+ import java.util.Properties;
+ import java.util.Set;
+ import java.util.SortedMap;
++import java.util.SortedSet;
+ import java.util.TreeMap;
+ import java.util.TreeSet;
+ import java.util.function.Function;
+@@ -67,6 +69,7 @@
+ import org.apache.solr.common.params.CommonParams;
+ import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.params.SolrParams;
++import org.apache.solr.common.schema.SchemaMetadataVocabulary;
+ import org.apache.solr.common.util.NamedList;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+ import org.apache.solr.core.ConfigSetService;
+@@ -736,7 +739,7 @@ protected synchronized Map<String, Boolean> loadFields(ConfigNode n) {
+       }
+       SchemaMetadata metadata =
+           SchemaMetadata.fromConfigNode(
+-              node, "field '" + name + "'", DerivedMetadata.forField(name, uniqueKeyName));
++              node, "field '" + name + "'", DerivedMetadata.acceptedForField(name, uniqueKeyName));
+ 
+       SchemaField f = SchemaField.create(name, ft, args, metadata);
+ 
+@@ -1167,6 +1170,16 @@ static DynamicPattern createPattern(String regex) {
+        */
+       abstract String subst(String replacement);
+ 
++      /**
++       * Returns true if a name can match both this pattern and the other, both with an asterisk.
++       */
++      boolean overlaps(DynamicPattern other) {
++        // a prefix and a suffix can always be combined
++        return regex.startsWith("*") != other.regex.startsWith("*")
++            || matches(other.regex)
++            || other.matches(regex);
++      }
++
+       /** Returns the length of the original regex, including the asterisk, if any. */
+       public int length() {
+         return regex.length();
+@@ -1343,6 +1356,22 @@ public SchemaField getTargetField(String sourceField) {
+       return destination.makeSchemaField(targetFieldName);
+     }
+ 
++    /**
++     * The inverse of {@link #getTargetField}: returns the name of the source copied into a field
++     * that the destination matches. With {@code *_t} copied to {@code *_s}, the source of {@code
++     * a_s} is {@code a_t}. A destination without a wildcard has the source pattern as its source.
++     * Returns null if nothing is copied into the field: a source without a wildcard, such as {@code
++     * a_t}, is copied only into {@code _s}.
++     */
++    String getSourceName(String targetField) {
++      if (!getDestFieldName().contains("*")) {
++        return getRegex();
++      }
++      String source = pattern.subst(destination.pattern.remainder(targetField));
++      String target = destination.pattern.subst(pattern.remainder(source));
++      return target.equals(targetField) ? source : null;
++    }
++
+     @Override
+     public String toString() {
+       return destination.prototype.toString();
+@@ -1543,13 +1572,7 @@ public List<String> getCopySources(String destField) {
+       return List.of();
+     }
+     List<String> fieldNames = new ArrayList<>();
+-    for (Map.Entry<String, List<CopyField>> cfs : copyFieldsMap.entrySet()) {
+-      for (CopyField copyField : cfs.getValue()) {
+-        if (copyField.getDestination().getName().equals(destField)) {
+-          fieldNames.add(copyField.getSource().getName());
+-        }
+-      }
+-    }
++    addStaticCopySources(destField, fieldNames);
+     for (DynamicCopy dynamicCopy : dynamicCopyFields) {
+       if (dynamicCopy.getDestFieldName().equals(destField)) {
+         fieldNames.add(dynamicCopy.getRegex());
+@@ -1558,6 +1581,17 @@ public List<String> getCopySources(String destField) {
+     return fieldNames;
+   }
+ 
++  /** Adds the sources of the static copy fields that have the given destination. */
++  private void addStaticCopySources(String destField, Collection<String> sources) {
++    for (List<CopyField> copyFields : copyFieldsMap.values()) {
++      for (CopyField copyField : copyFields) {
++        if (copyField.getDestination().getName().equals(destField)) {
++          sources.add(copyField.getSource().getName());
++        }
++      }
++    }
++  }
++
+   /**
+    * Get all copy fields for a specified source field, both static and dynamic ones.
+    *
+@@ -1594,11 +1628,59 @@ public boolean isCopyFieldTarget(SchemaField f) {
+   }
+ 
+   /**
+-   * Returns the {@code solr:} metadata entries Solr derives for a field, empty if Solr doesn't use
+-   * the field itself. They are never stored.
++   * Returns the {@code solr:} metadata entries Solr derives for a field, a dynamic field or a field
++   * matched by a dynamic field. They are never stored. Only an explicit field can have a role.
+    */
+   Map<String, Object> getDerivedMetadata(String fieldName) {
+-    return DerivedMetadata.forField(fieldName, uniqueKeyFieldName);
++    Map<String, Object> entries = new LinkedHashMap<>();
++    if (fields.containsKey(fieldName)) {
++      entries.putAll(DerivedMetadata.forField(fieldName, uniqueKeyFieldName));
++    }
++    SortedSet<String> copySources = copySourceNames(fieldName);
++    if (!copySources.isEmpty()) {
++      entries.put(SchemaMetadataVocabulary.SOLR_COPIED_FROM, List.copyOf(copySources));
++    }
++    if (getFieldTypeNoEx(fieldName) instanceof EnumFieldType enumType) {
++      entries.putAll(DerivedMetadata.forEnum(enumType.getEnumMapping()));
++    }
++    return Collections.unmodifiableMap(entries);
++  }
++
++  /**
++   * Returns the sorted sources of the copyField rules that fill a field, given its name, or a
++   * dynamic field, given its pattern. Unlike {@link #getCopySources}, resolves rules with a pattern
++   * as their destination, see {@link DynamicCopy#getSourceName}, and leaves out a source that
++   * {@link #canExist can't exist}.
++   */
++  private SortedSet<String> copySourceNames(String fieldName) {
++    SortedSet<String> sources = new TreeSet<>();
++    addStaticCopySources(fieldName, sources);
++    for (DynamicCopy dynamicCopy : dynamicCopyFields) {
++      if (dynamicCopy.getDestination().matches(fieldName)) {
++        String source = dynamicCopy.getSourceName(fieldName);
++        if (source != null && canExist(source)) {
++          sources.add(source);
++        }
++      }
++    }
++    return sources;
++  }
++
++  /**
++   * Returns true if the name is a field of this schema, or a valid pattern that a field or a name
++   * matched by a dynamic field can match.
++   */
++  private boolean canExist(String nameOrPattern) {
++    if (!nameOrPattern.contains("*")) {
++      return getFieldOrNull(nameOrPattern) != null;
++    }
++    if (!isValidFieldGlob(nameOrPattern)) {
++      return false;
++    }
++    DynamicReplacement.DynamicPattern pattern =
++        DynamicReplacement.DynamicPattern.createPattern(nameOrPattern);
++    return fields.keySet().stream().anyMatch(pattern::matches)
++        || Arrays.stream(dynamicFields).anyMatch(f -> f.pattern.overlaps(pattern));
+   }
+ 
+   /**
+@@ -1766,12 +1848,13 @@ SimpleOrderedMap<Object> getProperties(FieldType ft) {
+ 
+     SimpleOrderedMap<Object> getProperties(SchemaField sf) {
+       boolean dynamic = schema.isDynamicField(sf.name);
+-      // Solr derives keys only for explicit fields; a field matched by a dynamic field has none
+       SimpleOrderedMap<Object> result =
+           sf.getNamedPropertyValues(
+               showDefaults,
+               includeMetadata,
+-              showSolrMetadata && !dynamic ? schema.getDerivedMetadata(sf.getName()) : Map.of());
++              includeMetadata && showSolrMetadata
++                  ? schema.getDerivedMetadata(sf.getName())
++                  : Map.of());
+       if (dynamic) {
+         String dynamicBase = schema.getDynamicPattern(sf.getName());
+         // Add dynamicBase property if it's different from the field name.
+diff --git a/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchema.java b/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchema.java
+index d9218871b14e..a5acdb2d968b 100644
+--- a/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchema.java
++++ b/solr/core/src/java/org/apache/solr/schema/ManagedIndexSchema.java
+@@ -1343,7 +1343,7 @@ public SchemaField newField(String fieldName, String fieldType, Map<String, ?> o
+           log.error(msg);
+           throw new SolrException(ErrorCode.BAD_REQUEST, msg);
+         }
+-        sf = SchemaField.create(fieldName, type, options, getDerivedMetadata(fieldName));
++        sf = createField(fieldName, type, options);
+       } catch (SolrException e) {
+         throw e;
+       } catch (Exception e) {
+@@ -1374,7 +1374,7 @@ public SchemaField newDynamicField(
+           log.error(msg);
+           throw new SolrException(ErrorCode.BAD_REQUEST, msg);
+         }
+-        sf = SchemaField.create(fieldNamePattern, type, options);
++        sf = createField(fieldNamePattern, type, options);
+         if (!isValidDynamicField(Arrays.asList(dynamicFields), sf)) {
+           String msg = "Invalid dynamic field '" + fieldNamePattern + "'";
+           log.error(msg);
+@@ -1421,6 +1421,12 @@ public FieldType newFieldType(String typeName, String className, Map<String, ?>
+     return ft;
+   }
+ 
++  /** Creates a field or dynamic field, whose metadata may repeat the entries Solr derives. */
++  private SchemaField createField(String name, FieldType type, Map<String, ?> args) {
++    return SchemaField.create(
++        name, type, args, DerivedMetadata.acceptedForField(name, uniqueKeyFieldName));
++  }
++
+   /**
+    * Creates the replacement of a field or dynamic field. A replacement that has no {@value
+    * SchemaMetadata#META} property, or a null one, keeps the metadata of the element it replaces; an
+@@ -1429,7 +1435,7 @@ public FieldType newFieldType(String typeName, String className, Map<String, ?>
+   private SchemaField createReplacement(
+       String name, FieldType type, Map<String, ?> args, SchemaMetadata existingMetadata) {
+     if (args.get(SchemaMetadata.META) != null) {
+-      return SchemaField.create(name, type, args, getDerivedMetadata(name));
++      return createField(name, type, args);
+     }
+     Map<String, Object> declared = new HashMap<>(args);
+     declared.remove(SchemaMetadata.META);
+diff --git a/solr/core/src/java/org/apache/solr/schema/SchemaField.java b/solr/core/src/java/org/apache/solr/schema/SchemaField.java
+index 007d89950a10..74ec13929e81 100644
+--- a/solr/core/src/java/org/apache/solr/schema/SchemaField.java
++++ b/solr/core/src/java/org/apache/solr/schema/SchemaField.java
+@@ -318,17 +318,11 @@ public void checkFieldCacheSource() throws SolrException {
+ 
+   /**
+    * Creates a field from declared properties. A {@value SchemaMetadata#META} property, if present,
+-   * holds the field's metadata as a map (e.g. parsed JSON).
+-   */
+-  static SchemaField create(String name, FieldType ft, Map<String, ?> props) {
+-    return create(name, ft, props, Map.of());
+-  }
+-
+-  /**
+-   * Like {@link #create(String, FieldType, Map)}, for a field that Solr derives {@code solr:}
+-   * metadata for. The metadata may repeat the derived entries; other values for them are rejected.
++   * holds the field's metadata as a map (e.g. parsed JSON). The metadata may repeat the {@code
++   * solr:} entries that Solr derives for the field; other values for them are rejected.
+    *
+-   * @param derived the field's derived entries, see {@link IndexSchema#getDerivedMetadata(String)}
++   * @param derived the derived entries accepted for the field, see {@link
++   *     DerivedMetadata#acceptedForField(String, String)}
+    */
+   static SchemaField create(
+       String name, FieldType ft, Map<String, ?> props, Map<String, Object> derived) {
+@@ -356,7 +350,7 @@ static SchemaField create(
+    *     java.util.Map)}
+    * @param defValue The default Value for the field
+    * @return The SchemaField
+-   * @see #create(String, FieldType, java.util.Map)
++   * @see #create(String, FieldType, Map, Map)
+    */
+   static SchemaField create(String name, FieldType ft, int props, String defValue) {
+     return new SchemaField(name, ft, props, defValue);
+diff --git a/solr/core/src/java/org/apache/solr/schema/SchemaMetadata.java b/solr/core/src/java/org/apache/solr/schema/SchemaMetadata.java
+index cecdf8bf011a..e0025c839f37 100644
+--- a/solr/core/src/java/org/apache/solr/schema/SchemaMetadata.java
++++ b/solr/core/src/java/org/apache/solr/schema/SchemaMetadata.java
+@@ -31,6 +31,7 @@
+ import org.apache.solr.common.schema.SchemaMetadataValidator;
+ import org.apache.solr.common.schema.SchemaMetadataVocabulary;
+ import org.apache.solr.common.util.DOMUtil;
++import org.apache.solr.common.util.NamedList;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+ import org.apache.solr.response.SchemaXmlWriter;
+ 
+@@ -61,8 +62,8 @@ public final class SchemaMetadata {
+ 
+   /**
+    * Boolean Schema API read parameter, default false: whether the metadata of the schema and of the
+-   * fields that Solr uses itself includes the {@code solr:} keys that Solr derives. Takes effect
+-   * only with {@link #INCLUDE_METADATA}, and never in the {@code schema.xml} format.
++   * fields includes the {@code solr:} keys that Solr derives. Takes effect only with {@link
++   * #INCLUDE_METADATA}, and never in the {@code schema.xml} format.
+    */
+   public static final String SHOW_SOLR_METADATA = "showSolrMetadata";
+ 
+@@ -157,11 +158,11 @@ public static SchemaMetadata fromObject(Object value, String context) {
+   }
+ 
+   /**
+-   * Builds metadata from a property value: an existing {@link SchemaMetadata} or a {@link Map}
+-   * (e.g. parsed JSON). Integral numbers become {@link Integer} when they fit, otherwise {@link
+-   * Long}; other numbers keep their type, except {@link BigDecimal} which becomes {@link Double}. A
+-   * {@code solr:} key with the value Solr derives for the element is dropped; any other {@code
+-   * solr:} key is rejected.
++   * Builds metadata from a property value: an existing {@link SchemaMetadata}, a {@link Map} (e.g.
++   * parsed JSON) or a {@link NamedList} (e.g. plugin configuration). Integral numbers become {@link
++   * Integer} when they fit, otherwise {@link Long}; other numbers keep their type, except {@link
++   * BigDecimal} which becomes {@link Double}. A {@code solr:} key with the value Solr derives for
++   * the element is dropped; any other {@code solr:} key is rejected.
+    *
+    * @param value the property value, may be null
+    * @param context names the owning element in error messages, e.g. {@code field 'id'}
+@@ -175,7 +176,7 @@ static SchemaMetadata fromObject(Object value, String context, Map<String, Objec
+     if (value instanceof SchemaMetadata metadata) {
+       return metadata;
+     }
+-    if (!(value instanceof Map)) {
++    if (!(value instanceof Map || value instanceof NamedList)) {
+       throw error(context, "expected an object, got " + describe(value));
+     }
+     @SuppressWarnings("unchecked")
+@@ -197,7 +198,8 @@ private static SchemaMetadata of(
+   /**
+    * Checks {@code solr:} keys, which {@link #of} then removes. A {@code solr:} key must be one Solr
+    * derives, with the value Solr derives for the element, so that metadata read with the derived
+-   * keys can be sent back.
++   * keys can be sent back. For a {@link DerivedMetadata.AnyValue} the value can be any of that
++   * kind.
+    */
+   private static void checkSolrKeys(
+       Map<String, Object> entries, String context, Map<String, Object> derived) {
+@@ -229,15 +231,20 @@ private static void checkSolrKeys(
+             context,
+             path + " is derived by Solr and can't be set; Solr doesn't derive it for this element");
+       }
+-      if (!expected.equals(e.getValue())) {
++      boolean accepted =
++          expected instanceof DerivedMetadata.AnyValue any
++              ? any.matches(e.getValue())
++              : expected.equals(e.getValue());
++      if (!accepted) {
+         throw error(
+             context,
+             path
+-                + " is derived by Solr and can't be set. Its value must be the "
++                + " is derived by Solr and can't be set. Its value must be "
+                 + switch (expected) {
+-                  case String s -> "string '" + s + "'";
+-                  case Boolean b -> "boolean " + b;
+-                  default -> "map " + expected;
++                  case String s -> "the string '" + s + "'";
++                  case Boolean b -> "the boolean " + b;
++                  case DerivedMetadata.AnyValue any -> any.description;
++                  default -> "the map " + expected;
+                 });
+       }
+     }
+@@ -336,6 +343,21 @@ private static Object normalize(Object value, String context, String path, int d
+     if (value instanceof BigDecimal bigDecimal) {
+       return bigDecimal.doubleValue();
+     }
++    if (value instanceof NamedList<?> namedList) {
++      checkNesting(context, path, depth);
++      Map<String, Object> result = new LinkedHashMap<>();
++      for (Map.Entry<String, ?> e : namedList) {
++        String key = e.getKey();
++        if (key == null) {
++          throw error(context, "missing name at '" + path + "'");
++        }
++        if (result.containsKey(key)) {
++          throw error(context, "duplicate key '" + path + "/" + key + "'");
++        }
++        result.put(key, normalize(e.getValue(), context, path + "/" + key, depth + 1));
++      }
++      return Collections.unmodifiableMap(result);
++    }
+     if (value instanceof Map<?, ?> map) {
+       checkNesting(context, path, depth);
+       Map<String, Object> result = new LinkedHashMap<>();
+@@ -421,6 +443,12 @@ static void validateTotalSize(IndexSchema schema) {
+         SchemaMetadataValidator.Limits.fromSystemProperties());
+   }
+ 
++  /** Returns true if all metadata in the schema stays within the total size limit. */
++  public static boolean fitsTotalSize(IndexSchema schema) {
++    return totalSize(schema)
++        <= SchemaMetadataValidator.Limits.fromSystemProperties().maxTotalSize();
++  }
++
+   /**
+    * Returns the size of all {@code <meta>} elements in the schema file, in UTF-8 bytes, as checked
+    * by the total limit.
+diff --git a/solr/core/src/java/org/apache/solr/update/processor/AddSchemaFieldsUpdateProcessorFactory.java b/solr/core/src/java/org/apache/solr/update/processor/AddSchemaFieldsUpdateProcessorFactory.java
+index c5eaf0a7a23d..7f97bc65e47b 100644
+--- a/solr/core/src/java/org/apache/solr/update/processor/AddSchemaFieldsUpdateProcessorFactory.java
++++ b/solr/core/src/java/org/apache/solr/update/processor/AddSchemaFieldsUpdateProcessorFactory.java
+@@ -33,6 +33,7 @@
+ import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.SolrInputDocument;
+ import org.apache.solr.common.SolrInputField;
++import org.apache.solr.common.schema.SchemaMetadataValidator;
+ import org.apache.solr.common.util.NamedList;
+ import org.apache.solr.core.SolrCore;
+ import org.apache.solr.core.SolrResourceLoader;
+@@ -41,6 +42,7 @@
+ import org.apache.solr.schema.IndexSchema;
+ import org.apache.solr.schema.ManagedIndexSchema;
+ import org.apache.solr.schema.SchemaField;
++import org.apache.solr.schema.SchemaMetadata;
+ import org.apache.solr.update.AddUpdateCommand;
+ import org.apache.solr.update.processor.FieldMutatingUpdateProcessor.FieldNameSelector;
+ import org.apache.solr.update.processor.FieldMutatingUpdateProcessorFactory.SelectorParams;
+@@ -82,10 +84,17 @@
+  * specify the destination field or dynamic field in a <code>&lt;str&gt;</code>; and "maxChars" may
+  * optionally be specified in an <code>&lt;int&gt;</code>.
+  *
++ * <p>An optional "meta" <code>&lt;lst&gt;</code> holds metadata to store with every field that this
++ * processor adds. If it would take the schema's metadata over its total size limit, the fields are
++ * added without it.
++ *
+  * <p>Example configuration:
+  *
+  * <pre class="prettyprint">
+  * &lt;updateProcessor class="solr.AddSchemaFieldsUpdateProcessorFactory" name="add-schema-fields"&gt;
++ *   &lt;lst name="meta"&gt;
++ *     &lt;str name="dc:provenance"&gt;Added by schemaless mode.&lt;/str&gt;
++ *   &lt;/lst&gt;
+  *   &lt;lst name="typeMapping"&gt;
+  *     &lt;str name="valueClass"&gt;java.lang.String&lt;/str&gt;
+  *     &lt;str name="fieldType"&gt;text_general&lt;/str&gt;
+@@ -135,6 +144,7 @@ public class AddSchemaFieldsUpdateProcessorFactory extends UpdateRequestProcesso
+   private Collection<SelectorParams> exclusions = new ArrayList<>();
+   private SolrResourceLoader solrResourceLoader = null;
+   private String defaultFieldType;
++  private SchemaMetadata fieldMetadata = SchemaMetadata.EMPTY;
+ 
+   @Override
+   public UpdateRequestProcessor getInstance(
+@@ -161,6 +171,7 @@ public void init(NamedList<?> args) {
+       defaultFieldType = defaultFieldTypeParam.toString();
+     }
+ 
++    fieldMetadata = parseFieldMetadata(args);
+     typeMappings = parseTypeMappings(args);
+     if (null == defaultFieldType && typeMappings.stream().noneMatch(TypeMapping::isDefault)) {
+       throw new SolrException(
+@@ -182,6 +193,15 @@ public void inform(SolrCore core) {
+     }
+   }
+ 
++  private static SchemaMetadata parseFieldMetadata(NamedList<?> args) {
++    Object metaObj = args.remove(SchemaMetadata.META);
++    if (null != args.get(SchemaMetadata.META)) {
++      throw new SolrException(
++          SERVER_ERROR, "Only one '" + SchemaMetadata.META + "' init param is allowed");
++    }
++    return SchemaMetadata.fromObject(metaObj, "AddSchemaFieldsUpdateProcessorFactory");
++  }
++
+   private static List<TypeMapping> parseTypeMappings(NamedList<?> args) {
+     List<TypeMapping> typeMappings = new ArrayList<>();
+     List<?> typeMappingsParams = args.getAll(TYPE_MAPPING_PARAM);
+@@ -427,6 +447,8 @@ public void processAdd(AddUpdateCommand cmd) throws IOException {
+       // can be updated during processing.  Using the cmd's schema guarantees
+       // this will be detected and the cmd's schema updated.
+       IndexSchema oldSchema = cmd.getReq().getSchema();
++      final Map<String, ?> fieldOptions =
++          fieldMetadata.isEmpty() ? Map.of() : Map.of(SchemaMetadata.META, fieldMetadata);
+       for (; ; ) {
+         List<SchemaField> newFields = new ArrayList<>();
+         // Group copyField defs per field and then per maxChar, to adapt to IndexSchema API
+@@ -449,7 +471,7 @@ public void processAdd(AddUpdateCommand cmd) throws IOException {
+                       .collect(Collectors.groupingBy(CopyFieldDef::getMaxChars)));
+             }
+           }
+-          newFields.add(oldSchema.newField(fieldName, fieldTypeName, Map.of()));
++          newFields.add(oldSchema.newField(fieldName, fieldTypeName, fieldOptions));
+         }
+         if (newFields.isEmpty() && newCopyFields.isEmpty()) {
+           // nothing to do - no fields will be added - exit from the retry loop
+@@ -494,6 +516,15 @@ public void processAdd(AddUpdateCommand cmd) throws IOException {
+         synchronized (oldSchema.getSchemaUpdateLock()) {
+           try {
+             IndexSchema newSchema = oldSchema.addFields(newFields, Map.of(), false);
++            if (!fieldMetadata.isEmpty() && !SchemaMetadata.fitsTotalSize(newSchema)) {
++              log.warn(
++                  "Adding fields {} without the configured metadata, which would take the schema over"
++                      + " the limit set by {}",
++                  unknownFields.keySet(),
++                  SchemaMetadataValidator.PROP_TOTAL_SIZE_MAX);
++              newSchema =
++                  oldSchema.addFields(withoutMetadata(oldSchema, newFields), Map.of(), false);
++            }
+             // Add copyFields
+             for (Map.Entry<String, Map<Integer, List<CopyFieldDef>>> entry :
+                 newCopyFields.entrySet()) {
+@@ -532,6 +563,12 @@ public void processAdd(AddUpdateCommand cmd) throws IOException {
+       super.processAdd(cmd);
+     }
+ 
++    private List<SchemaField> withoutMetadata(IndexSchema schema, List<SchemaField> fields) {
++      return fields.stream()
++          .map(f -> schema.newField(f.getName(), f.getType().getTypeName(), Map.of()))
++          .toList();
++    }
++
+     /** Recursively find unknown fields in the given doc and its child documents, if any. */
+     private void getUnknownFields(
+         FieldNameSelector selector,
+diff --git a/solr/core/src/test-files/solr/collection1/conf/solrconfig-add-schema-fields-update-processor-chains.xml b/solr/core/src/test-files/solr/collection1/conf/solrconfig-add-schema-fields-update-processor-chains.xml
+index f2a5e48b0575..cffaec2c0f7d 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/solrconfig-add-schema-fields-update-processor-chains.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/solrconfig-add-schema-fields-update-processor-chains.xml
+@@ -104,6 +104,27 @@
+     <processor class="solr.RunUpdateProcessorFactory" />
+   </updateRequestProcessorChain>
+ 
++  <updateRequestProcessorChain name="add-fields-meta">
++    <processor class="solr.AddSchemaFieldsUpdateProcessorFactory">
++      <str name="defaultFieldType">text</str>
++      <lst name="meta">
++        <str name="dc:provenance">guessed</str>
++        <arr name="dc:language">
++          <str>en</str>
++          <str>pl</str>
++        </arr>
++        <lst name="acme:review">
++          <bool name="done">false</bool>
++        </lst>
++      </lst>
++      <lst name="typeMapping">
++        <str name="valueClass">java.lang.Integer</str>
++        <str name="fieldType">pints</str>
++      </lst>
++    </processor>
++    <processor class="solr.RunUpdateProcessorFactory" />
++  </updateRequestProcessorChain>
++
+   <updateRequestProcessorChain name="add-fields-maxchars">
+     <processor class="solr.AddSchemaFieldsUpdateProcessorFactory">
+       <str name="defaultFieldType">text</str>
+diff --git a/solr/core/src/test-files/solr/configsets/_default/conf/solrconfig.xml b/solr/core/src/test-files/solr/configsets/_default/conf/solrconfig.xml
+index 5f63a60eb90c..da25d1679312 100644
+--- a/solr/core/src/test-files/solr/configsets/_default/conf/solrconfig.xml
++++ b/solr/core/src/test-files/solr/configsets/_default/conf/solrconfig.xml
+@@ -58,6 +58,10 @@
+     -->
+   <updateProcessor class="solr.UUIDUpdateProcessorFactory" name="uuid"/>
+   <updateProcessor class="solr.AddSchemaFieldsUpdateProcessorFactory" name="add-schema-fields">
++    <!-- Metadata for every field added. Change it, or remove it to add fields without metadata. -->
++    <lst name="meta">
++      <str name="dc:provenance">Added by schemaless mode. Its type was guessed from the first values indexed.</str>
++    </lst>
+     <lst name="typeMapping">
+       <str name="valueClass">java.lang.String</str>
+       <str name="fieldType">text_general</str>
+diff --git a/solr/core/src/test/org/apache/solr/schema/TestSchemaMetadata.java b/solr/core/src/test/org/apache/solr/schema/TestSchemaMetadata.java
+index de6f3cfec122..72556fbec730 100644
+--- a/solr/core/src/test/org/apache/solr/schema/TestSchemaMetadata.java
++++ b/solr/core/src/test/org/apache/solr/schema/TestSchemaMetadata.java
+@@ -33,6 +33,7 @@
+ import java.util.Set;
+ import java.util.regex.Matcher;
+ import java.util.regex.Pattern;
++import java.util.stream.IntStream;
+ import javax.xml.parsers.DocumentBuilderFactory;
+ import org.apache.lucene.util.Version;
+ import org.apache.solr.SolrTestCase;
+@@ -320,7 +321,7 @@ public void testInvalidMetaFailsLoad() {
+   }
+ 
+   private ManagedIndexSchema loadManaged(String xml) throws IOException {
+-    Path instanceDir = createTempDir();
++    Path instanceDir = loader.getInstancePath();
+     Files.createDirectories(instanceDir.resolve("conf"));
+     Files.writeString(
+         instanceDir.resolve("conf").resolve("solrconfig.xml"),
+@@ -573,7 +574,8 @@ public void testCreateFromJsonMap() {
+     props.put("stored", "true");
+     props.put(SchemaMetadata.META, meta);
+ 
+-    SchemaField field = SchemaField.create("json", schema.getFieldTypeByName("string"), props);
++    SchemaField field =
++        SchemaField.create("json", schema.getFieldTypeByName("string"), props, Map.of());
+     Map<String, Object> entries = field.getMetadata().getEntries();
+     assertEquals(5, entries.get("ext:small"));
+     assertEquals(5000000000L, entries.get("ext:large"));
+@@ -591,7 +593,8 @@ public void testCreateFromJsonMap() {
+     SolrException e =
+         expectThrows(
+             SolrException.class,
+-            () -> SchemaField.create("bad", schema.getFieldTypeByName("string"), badProps));
++            () ->
++                SchemaField.create("bad", schema.getFieldTypeByName("string"), badProps, Map.of()));
+     assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, e.code());
+   }
+ 
+@@ -953,7 +956,7 @@ public void testDerivedRoleRead() throws IOException {
+             elements(
+                 schema.getNamedPropertyValues(null, readParams(true, true)), "dynamicFields")));
+ 
+-    // a field matched by a dynamic field has no derived keys, even with a reserved name
++    // a field matched by a dynamic field has no role, even with a reserved name
+     IndexSchema dynamicOnly =
+         load(
+             ROLE_SCHEMA
+@@ -1158,6 +1161,299 @@ public void testDerivedRoleInSchemaChanges() throws IOException {
+         Map.of("dc:description", "the key"), current.getField("key").getMetadata().getEntries());
+   }
+ 
++  private static final String COPY_SCHEMA =
++      """
++      <schema name="copies" version="1.7">
++        <fieldType name="string" class="solr.StrField" multiValued="true"/>
++        <field name="b" type="string"/>
++        <field name="a" type="string"/>
++        <field name="all" type="string"/>
++        <field name="_root_" type="string"/>
++        <dynamicField name="*_t" type="string"/>
++        <dynamicField name="*_s" type="string"/>
++        <copyField source="b" dest="all"/>
++        <copyField source="a" dest="all"/>
++        <copyField source="*_t" dest="all"/>
++        <copyField source="*_t" dest="*_s"/>
++        <copyField source="a" dest="a_s"/>
++        <copyField source="a" dest="_root_"/>
++      </schema>
++      """;
++
++  private static String dynamicTag(String pattern) {
++    return "<dynamicField name=\"" + pattern + "\" type=\"string\"/>";
++  }
++
++  private static Object copiedFrom(IndexSchema schema, String fieldName) {
++    return schema.getDerivedMetadata(fieldName).get(SchemaMetadataVocabulary.SOLR_COPIED_FROM);
++  }
++
++  @Test
++  @SuppressWarnings("unchecked")
++  public void testDerivedCopiedFrom() throws IOException {
++    IndexSchema schema = load(COPY_SCHEMA);
++    assertEquals(List.of("*_t", "a", "b"), copiedFrom(schema, "all"));
++    assertEquals(List.of("*_t"), copiedFrom(schema, "*_s"));
++    assertEquals(List.of("x_t"), copiedFrom(schema, "x_s"));
++    assertEquals(List.of("a", "a_t"), copiedFrom(schema, "a_s"));
++    for (String name : List.of("a", "b", "*_t", "x_t")) {
++      assertEquals(name, Map.of(), schema.getDerivedMetadata(name));
++    }
++    assertEquals(
++        List.of(
++            SchemaMetadataVocabulary.SOLR_ROLE,
++            SchemaMetadataVocabulary.SOLR_INTERNAL,
++            SchemaMetadataVocabulary.SOLR_COPIED_FROM),
++        new ArrayList<>(schema.getDerivedMetadata(IndexSchema.ROOT_FIELD_NAME).keySet()));
++
++    // the Schema API returns it for fields, dynamic fields and fields matched by a dynamic field
++    for (Map.Entry<String, String> e :
++        Map.of("all", "fields", "a_s", "fields", "*_s", "dynamicfields").entrySet()) {
++      ModifiableSolrParams params =
++          readParams(true, true).set("includeDynamic", true).set(CommonParams.FL, e.getKey());
++      assertEquals(
++          Map.of(SchemaMetadataVocabulary.SOLR_COPIED_FROM, copiedFrom(schema, e.getKey())),
++          (Map<String, Object>)
++              fieldsByName(schema, e.getValue(), params).get(e.getKey()).get(SchemaMetadata.META));
++    }
++    assertNull(fieldsByName(schema, "fields", readParams(true, false)).get("all").get("meta"));
++    assertFalse(persist(schema).contains("solr:"));
++  }
++
++  @Test
++  public void testDerivedCopiedFromSourceWithoutWildcard() {
++    IndexSchema schema =
++        load(COPY_SCHEMA.replace("source=\"*_t\" dest=\"*_s\"", "source=\"b_t\" dest=\"*_s\""));
++    assertEquals("_s", schema.getCopyFieldsList("b_t").get(1).getDestination().getName());
++    assertEquals(List.of("b_t"), copiedFrom(schema, "_s"));
++    assertEquals(List.of("a"), copiedFrom(schema, "a_s"));
++    for (String name : List.of("x_s", "b_s", "*_s")) {
++      assertNull(name, copiedFrom(schema, name));
++    }
++  }
++
++  @Test
++  public void testDerivedCopiedFromOnlyExistingSources() {
++    IndexSchema schema =
++        load(
++            COPY_SCHEMA
++                .replace(
++                    "<field name=\"b\"", "<field name=\"title\" type=\"string\"/><field name=\"b\"")
++                .replace("source=\"*_t\" dest=\"*_s\"", "source=\"ti*\" dest=\"*_s\""));
++    assertEquals("tle_s", schema.getCopyFieldsList("title").get(0).getDestination().getName());
++    assertEquals(List.of("title"), copiedFrom(schema, "tle_s"));
++    assertEquals(List.of("ti*"), copiedFrom(schema, "*_s"));
++    assertNull(schema.getFieldOrNull("tix"));
++    assertNull(copiedFrom(schema, "x_s"));
++  }
++
++  @Test
++  public void testDerivedCopiedFromOnlyPossiblePatterns() {
++    IndexSchema schema =
++        load(
++            """
++            <schema name="patterns" version="1.7">
++              <fieldType name="string" class="solr.StrField"/>
++              <field name="title" type="string"/>
++              <field name="all" type="string"/>
++              <dynamicField name="*_long_s" type="string"/>
++              <dynamicField name="*_s" type="string"/>
++              <dynamicField name="attr_*" type="string"/>
++              <copyField source="ti*" dest="*_s"/>
++              <copyField source="ti*" dest="all"/>
++              <copyField source="*_foo" dest="all"/>
++              <copyField source="attr_x_*" dest="all"/>
++              <copyField source="at*" dest="all"/>
++              <copyField source="*_x_s" dest="all"/>
++            </schema>
++            """);
++    assertEquals(List.of("ti*"), copiedFrom(schema, "*_s"));
++    // the source would be ti*_long, which is not a valid pattern
++    assertNull(copiedFrom(schema, "*_long_s"));
++    // attr_a_foo is a possible source for *_foo
++    assertEquals(List.of("*_foo", "*_x_s", "at*", "attr_x_*", "ti*"), copiedFrom(schema, "all"));
++
++    IndexSchema noMatch =
++        load(
++            """
++            <schema name="no-match" version="1.7">
++              <fieldType name="string" class="solr.StrField"/>
++              <field name="all" type="string"/>
++              <dynamicField name="*_s" type="string"/>
++              <copyField source="*_foo" dest="all"/>
++              <copyField source="*_s" dest="all"/>
++            </schema>
++            """);
++    assertEquals(List.of("*_s"), copiedFrom(noMatch, "all"));
++  }
++
++  @Test
++  public void testDerivedCopiedFromIsDropped() throws IOException {
++    // any list is dropped, even one that doesn't match the rules
++    String stale = "<arr name=\"solr:copiedFrom\"><str>gone</str></arr>";
++    for (String tag : List.of(fieldTag("b"), dynamicTag("*_t"))) {
++      assertFalse(persist(load(withMeta(COPY_SCHEMA, tag, stale))).contains("solr:"));
++    }
++    assertLoadFails(
++        withMeta(COPY_SCHEMA, dynamicTag("*_t"), "<str name=\"solr:copiedFrom\">a</str>"),
++        "'meta/solr:copiedFrom' is derived by Solr and can't be set. Its value must be a list");
++    String schemaTag = "<schema name=\"copies\" version=\"1.7\">";
++    assertLoadFails(
++        COPY_SCHEMA.replace(schemaTag, schemaTag + "<meta>" + stale + "</meta>"),
++        "Solr doesn't derive it for this element");
++
++    ManagedIndexSchema schema = loadManaged(COPY_SCHEMA);
++    FieldType string = schema.getFieldTypeByName("string");
++    Map<String, Object> read =
++        Map.of("dc:title", "All", SchemaMetadataVocabulary.SOLR_COPIED_FROM, List.of("a", "b"));
++    Map<String, Object> attributes = Map.of(SchemaMetadata.META, read);
++    Map<String, Object> stored = Map.of("dc:title", "All");
++    assertEquals(stored, schema.newField("n", "string", attributes).getMetadata().getEntries());
++    assertEquals(
++        stored, schema.newDynamicField("*_n", "string", attributes).getMetadata().getEntries());
++    schema = schema.replaceField("all", string, attributes);
++    schema = schema.replaceDynamicField("*_s", string, attributes);
++    assertEquals(stored, schema.getField("all").getMetadata().getEntries());
++    assertFalse(persist(schema).contains("solr:"));
++    // replacing the fields keeps the rules
++    assertEquals(List.of("*_t", "a", "b"), copiedFrom(schema, "all"));
++    assertEquals(List.of("*_t"), copiedFrom(schema, "*_s"));
++
++    schema = schema.deleteCopyFields(Map.of("a", List.of("all")));
++    assertEquals(List.of("*_t", "b"), copiedFrom(schema, "all"));
++
++    ManagedIndexSchema current = schema;
++    SolrException e =
++        expectThrows(
++            SolrException.class,
++            () ->
++                current.replaceField(
++                    "all", string, meta(SchemaMetadataVocabulary.SOLR_COPIED_FROM, "a")));
++    assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, e.code());
++    assertTrue(e.getMessage(), e.getMessage().contains("Its value must be a list"));
++  }
++
++  private static final String ENUM_SCHEMA =
++      """
++      <schema name="enums" version="1.7">
++        <fieldType name="string" class="solr.StrField"/>
++        <fieldType name="short" class="solr.EnumFieldType" docValues="true" enumsConfig="enums.xml" enumName="short"/>
++        <fieldType name="max" class="solr.EnumFieldType" docValues="true" enumsConfig="enums.xml" enumName="max"/>
++        <fieldType name="long" class="solr.EnumFieldType" docValues="true" enumsConfig="enums.xml" enumName="long"/>
++        <field name="plain" type="string"/>
++        <field name="severity" type="short"/>
++        <field name="severity_copy" type="short"/>
++        <field name="level" type="max"/>
++        <field name="country" type="long"/>
++        <dynamicField name="*_severity" type="short"/>
++        <copyField source="severity" dest="severity_copy"/>
++      </schema>
++      """;
++
++  private static List<String> enumValues(int count) {
++    return IntStream.range(0, count).mapToObj(i -> "v" + i).toList();
++  }
++
++  private static String enumElement(String name, List<String> values) {
++    return "<enum name=\""
++        + name
++        + "\"><value>"
++        + String.join("</value><value>", values)
++        + "</value></enum>";
++  }
++
++  private void writeEnums() throws IOException {
++    Files.writeString(
++        Files.createDirectories(loader.getConfigPath()).resolve("enums.xml"),
++        "<enumsConfig>"
++            + enumElement("short", List.of("Low", "Medium", "High"))
++            + enumElement("max", enumValues(20))
++            + enumElement("long", enumValues(21))
++            + "</enumsConfig>");
++  }
++
++  @Test
++  @SuppressWarnings("unchecked")
++  public void testDerivedEnumValues() throws IOException {
++    writeEnums();
++    IndexSchema schema = load(ENUM_SCHEMA);
++    Map<String, Object> complete =
++        Map.of(SchemaMetadataVocabulary.SOLR_ENUM_VALUES, List.of("Low", "Medium", "High"));
++    Map<String, Map<String, Object>> expected =
++        Map.of(
++            "severity",
++            complete,
++            "level",
++            Map.of(SchemaMetadataVocabulary.SOLR_ENUM_VALUES, enumValues(20)),
++            "country",
++            Map.of(
++                SchemaMetadataVocabulary.SOLR_ENUM_VALUES_PARTIAL,
++                Map.of("first", enumValues(20), "total", 21)),
++            "x_severity",
++            complete,
++            "severity_copy",
++            Map.of(
++                SchemaMetadataVocabulary.SOLR_COPIED_FROM,
++                List.of("severity"),
++                SchemaMetadataVocabulary.SOLR_ENUM_VALUES,
++                List.of("Low", "Medium", "High")));
++    ModifiableSolrParams params =
++        readParams(true, true)
++            .set("includeDynamic", true)
++            .set(CommonParams.FL, String.join(",", expected.keySet()));
++    Map<String, SimpleOrderedMap<Object>> fields = fieldsByName(schema, "fields", params);
++    expected.forEach(
++        (name, meta) ->
++            assertEquals(
++                name, meta, (Map<String, Object>) fields.get(name).get(SchemaMetadata.META)));
++    Map<String, SimpleOrderedMap<Object>> dynamicFields =
++        fieldsByName(schema, "dynamicfields", readParams(true, true));
++    assertEquals(
++        complete, (Map<String, Object>) dynamicFields.get("*_severity").get(SchemaMetadata.META));
++
++    assertEquals(Map.of(), schema.getDerivedMetadata("plain"));
++    assertNull(fieldsByName(schema, "fields", readParams(true, false)).get("severity").get("meta"));
++    assertFalse(persist(schema).contains("solr:"));
++  }
++
++  @Test
++  public void testDerivedEnumValuesAreDropped() throws IOException {
++    writeEnums();
++    ManagedIndexSchema schema = loadManaged(ENUM_SCHEMA);
++    FieldType enumType = schema.getFieldTypeByName("short");
++    // any list or map is dropped, because the enum may have changed since it was read
++    Map<String, Object> read =
++        Map.of(
++            "dc:title",
++            "Severity",
++            SchemaMetadataVocabulary.SOLR_ENUM_VALUES,
++            List.of("gone"),
++            SchemaMetadataVocabulary.SOLR_ENUM_VALUES_PARTIAL,
++            Map.of("first", List.of("gone"), "total", 99));
++    ManagedIndexSchema replaced =
++        schema
++            .replaceField("severity", enumType, Map.of(SchemaMetadata.META, read))
++            .replaceDynamicField("*_severity", enumType, Map.of(SchemaMetadata.META, read));
++    assertEquals(
++        Map.of("dc:title", "Severity"), replaced.getField("severity").getMetadata().getEntries());
++    assertFalse(persist(replaced).contains("solr:"));
++
++    for (Map.Entry<String, String> e :
++        Map.of(
++                SchemaMetadataVocabulary.SOLR_ENUM_VALUES, "a list",
++                SchemaMetadataVocabulary.SOLR_ENUM_VALUES_PARTIAL, "a map")
++            .entrySet()) {
++      SolrException rejected =
++          expectThrows(
++              SolrException.class,
++              () -> schema.replaceField("severity", enumType, meta(e.getKey(), "Low")));
++      assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, rejected.code());
++      assertTrue(
++          rejected.getMessage(),
++          rejected.getMessage().contains("Its value must be " + e.getValue()));
++    }
++  }
++
+   @Test
+   @SuppressWarnings("unchecked")
+   public void testDerivedSchemaPrefixes() throws IOException {
+diff --git a/solr/core/src/test/org/apache/solr/update/processor/AddSchemaFieldsUpdateProcessorFactoryTest.java b/solr/core/src/test/org/apache/solr/update/processor/AddSchemaFieldsUpdateProcessorFactoryTest.java
+index e38e8fe4f0c0..7aec26dd4e71 100644
+--- a/solr/core/src/test/org/apache/solr/update/processor/AddSchemaFieldsUpdateProcessorFactoryTest.java
++++ b/solr/core/src/test/org/apache/solr/update/processor/AddSchemaFieldsUpdateProcessorFactoryTest.java
+@@ -23,12 +23,17 @@
+ import java.time.ZoneOffset;
+ import java.time.format.DateTimeFormatter;
+ import java.util.Date;
++import java.util.List;
+ import java.util.Locale;
++import java.util.Map;
+ import java.util.Set;
+ import org.apache.commons.io.file.PathUtils;
+ import org.apache.lucene.tests.mockfile.FilterPath;
++import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.SolrInputDocument;
+ import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.schema.SchemaMetadataValidator;
++import org.apache.solr.common.util.NamedList;
+ import org.apache.solr.schema.IndexSchema;
+ import org.junit.After;
+ import org.junit.Before;
+@@ -347,6 +352,72 @@ public void testCopyFieldByIndexing() throws Exception {
+         "//lst[@name='mynewfield_str']/int[@name='This is a '][.='1']");
+   }
+ 
++  public void testConfiguredMetadata() throws Exception {
++    SolrInputDocument child = doc(f("id", "1-1"), f("childField", "Jane"));
++    SolrInputDocument parent = doc(f("id", "1"), f("textField", "Joe"), f("intField", 7));
++    parent.addChildDocument(child);
++    assertNotNull(processAdd("add-fields-meta", parent));
++
++    Map<String, Object> expected =
++        Map.of(
++            "dc:provenance", "guessed",
++            "dc:language", List.of("en", "pl"),
++            "acme:review", Map.of("done", false));
++    IndexSchema schema = h.getCore().getLatestSchema();
++    assertEquals("pints", schema.getFieldType("intField").getTypeName());
++    for (String fieldName : List.of("textField", "intField", "childField")) {
++      assertEquals(fieldName, expected, schema.getField(fieldName).getMetadata().getEntries());
++    }
++
++    h.reload();
++    schema = h.getCore().getLatestSchema();
++    assertEquals(expected, schema.getField("intField").getMetadata().getEntries());
++  }
++
++  public void testNoMetadataByDefault() throws Exception {
++    assertNotNull(processAdd("add-fields", doc(f("id", "1"), f("plainField", "Joe"))));
++    assertTrue(h.getCore().getLatestSchema().getField("plainField").getMetadata().isEmpty());
++  }
++
++  public void testMetadataOverTotalSizeLimit() throws Exception {
++    System.setProperty(SchemaMetadataValidator.PROP_TOTAL_SIZE_MAX, "10");
++    assertNotNull(
++        processAdd("add-fields-meta", doc(f("id", "1"), f("textField", "Joe"), f("intField", 7))));
++    IndexSchema schema = h.getCore().getLatestSchema();
++    assertTrue(schema.getField("textField").getMetadata().isEmpty());
++    assertTrue(schema.getField("intField").getMetadata().isEmpty());
++    assertEquals("pints", schema.getFieldType("intField").getTypeName());
++    assertU(commit());
++    assertQ(req("id:1"), "//arr[@name='intField']/int[.='7']");
++  }
++
++  public void testInvalidMetadata() {
++    assertInitFails("expected an object", namedList("meta", "text"));
++    assertInitFails("dc:nosuchterm", namedList("meta", namedList("dc:nosuchterm", "text")));
++    assertInitFails("solr:role", namedList("meta", namedList("solr:role", "uniqueKey")));
++    NamedList<Object> duplicate = namedList("dc:title", "one");
++    duplicate.add("dc:title", "two");
++    assertInitFails("duplicate key 'meta/dc:title'", namedList("meta", duplicate));
++
++    NamedList<Object> twice = namedList("meta", namedList("dc:title", "one"));
++    twice.add("meta", namedList("dc:title", "two"));
++    assertInitFails("Only one 'meta'", twice);
++  }
++
++  private static NamedList<Object> namedList(String name, Object value) {
++    NamedList<Object> result = new NamedList<>();
++    result.add(name, value);
++    return result;
++  }
++
++  private static void assertInitFails(String expectedMessage, NamedList<Object> args) {
++    args.add("defaultFieldType", "text");
++    SolrException e =
++        expectThrows(
++            SolrException.class, () -> new AddSchemaFieldsUpdateProcessorFactory().init(args));
++    assertTrue(e.getMessage(), e.getMessage().contains(expectedMessage));
++  }
++
+   @After
+   public void deleteCoreAndTempSolrHomeDirectory() {
+     deleteCore();
+diff --git a/solr/server/solr/configsets/_default/conf/managed-schema.xml b/solr/server/solr/configsets/_default/conf/managed-schema.xml
+index 7e9df4b2dbc1..5af51d941715 100644
+--- a/solr/server/solr/configsets/_default/conf/managed-schema.xml
++++ b/solr/server/solr/configsets/_default/conf/managed-schema.xml
+@@ -41,8 +41,8 @@
+ 
+ <schema name="default-config" version="1.7">
+     <meta>
+-      <str name="dc:title">Solr default schema</str>
+-      <str name="dc:description">Data-driven (schemaless) starting point. Declares id, _version_, _root_, _nest_path_ and _text_; the add-unknown-fields-to-the-schema update chain adds other fields on first use, and field name suffixes such as _s or _dt select a type.</str>
++      <str name="dc:title">Default schema template</str>
++      <str name="dc:description">Nobody has described this collection yet: replace this text and the title with what its documents are. The schema starts with id, _version_, _root_, _nest_path_ and _text_. Schemaless mode adds other fields on first use.</str>
+     </meta>
+ 
+     <!-- attribute "name" is the name of this schema and is only used for display purposes.
+diff --git a/solr/server/solr/configsets/_default/conf/solrconfig.xml b/solr/server/solr/configsets/_default/conf/solrconfig.xml
+index 2f5d33ea7f63..760690c3a733 100644
+--- a/solr/server/solr/configsets/_default/conf/solrconfig.xml
++++ b/solr/server/solr/configsets/_default/conf/solrconfig.xml
+@@ -856,6 +856,10 @@
+     </arr>
+   </updateProcessor>
+   <updateProcessor class="solr.AddSchemaFieldsUpdateProcessorFactory" name="add-schema-fields">
++    <!-- Metadata for every field added. Change it, or remove it to add fields without metadata. -->
++    <lst name="meta">
++      <str name="dc:provenance">Added by schemaless mode. Its type was guessed from the first values indexed.</str>
++    </lst>
+     <lst name="typeMapping">
+       <str name="valueClass">java.lang.String</str>
+       <str name="fieldType">text_general</str>
+diff --git a/solr/server/solr/configsets/_multilingual/conf/managed-schema.xml b/solr/server/solr/configsets/_multilingual/conf/managed-schema.xml
+index 046e4bffd853..2eab88797153 100644
+--- a/solr/server/solr/configsets/_multilingual/conf/managed-schema.xml
++++ b/solr/server/solr/configsets/_multilingual/conf/managed-schema.xml
+@@ -40,8 +40,8 @@
+ 
+ <schema name="multilingual-config" version="1.7">
+     <meta>
+-      <str name="dc:title">Solr multilingual schema</str>
+-      <str name="dc:description">Like the default schema, but its general text types don't remove stop words or apply synonyms. It adds text analysis for many languages, in dynamic fields named *_txt_ plus a language code, such as title_txt_fr. Other fields are guessed on first use. It powers the Schema Designer's language support.</str>
++      <str name="dc:title">Multilingual schema template</str>
++      <str name="dc:description">Nobody has described this collection yet: replace this text and the title with what its documents are. Like the default schema, but its general text types don't remove stop words or apply synonyms. It has text analysis for many languages, in dynamic fields named *_txt_ plus a language code, such as title_txt_fr.</str>
+     </meta>
+ 
+     <!-- attribute "name" is the name of this schema and is only used for display purposes.
+diff --git a/solr/server/solr/configsets/_multilingual/conf/solrconfig.xml b/solr/server/solr/configsets/_multilingual/conf/solrconfig.xml
+index 2f5d33ea7f63..760690c3a733 100644
+--- a/solr/server/solr/configsets/_multilingual/conf/solrconfig.xml
++++ b/solr/server/solr/configsets/_multilingual/conf/solrconfig.xml
+@@ -856,6 +856,10 @@
+     </arr>
+   </updateProcessor>
+   <updateProcessor class="solr.AddSchemaFieldsUpdateProcessorFactory" name="add-schema-fields">
++    <!-- Metadata for every field added. Change it, or remove it to add fields without metadata. -->
++    <lst name="meta">
++      <str name="dc:provenance">Added by schemaless mode. Its type was guessed from the first values indexed.</str>
++    </lst>
+     <lst name="typeMapping">
+       <str name="valueClass">java.lang.String</str>
+       <str name="fieldType">text_general</str>
+diff --git a/solr/server/solr/configsets/sample_techproducts_configs/conf/managed-schema.xml b/solr/server/solr/configsets/sample_techproducts_configs/conf/managed-schema.xml
+index 24624fc668cf..7aa8c8a24fae 100644
+--- a/solr/server/solr/configsets/sample_techproducts_configs/conf/managed-schema.xml
++++ b/solr/server/solr/configsets/sample_techproducts_configs/conf/managed-schema.xml
+@@ -48,7 +48,8 @@
+ <schema name="example" version="1.7">
+   <meta>
+     <str name="dc:title">Solr techproducts sample schema</str>
+-    <str name="dc:description">Schema of the techproducts sample data: electronics products, books and rich documents extracted with Solr Cell.</str>
++    <str name="dc:description">Schema of the techproducts sample data. Books have book in cat and currencies have currency in cat, manufacturers have compName_s, and rich documents are extracted with Solr Cell and have content_type.</str>
++    <arr name="dc:type"><str>product</str><str>book</str><str>manufacturer</str><str>currency</str><str>rich document</str></arr>
+   </meta>
+ 
+   <!-- attribute "name" is the name of this schema and is only used for display purposes.
+@@ -151,6 +152,12 @@
+    <field name="manu" type="text_gen_sort" indexed="true" stored="true" omitNorms="true" multiValued="false" useDocValuesAsStored="true">
+      <meta><str name="dc:description">Name of the manufacturer of a product, for example Apache Software Foundation.</str></meta>
+    </field>
++   <field name="manu_id_s" type="string" indexed="true" stored="true">
++     <meta>
++       <str name="dc:description">Id of the manufacturer of a product. The currency records also have one, but no matching manufacturer document.</str>
++       <str name="dc:relation">id of a manufacturer document in the same collection</str>
++     </meta>
++   </field>
+    <field name="cat" type="string" indexed="true" stored="true" multiValued="true">
+      <meta><str name="dc:description">Category labels of a product or book, for example electronics, memory, software or paperback.</str></meta>
+    </field>
+@@ -162,10 +169,18 @@
+    </field>
+ 
+    <field name="weight" type="pfloat" indexed="true" stored="true">
+-     <meta><str name="dc:description">Weight of a product.</str></meta>
++     <meta>
++       <str name="dc:description">Weight of a product.</str>
++       <str name="dc:format">ounces, UCUM code [oz_av]</str>
++       <str name="dc:conformsTo">UCUM</str>
++     </meta>
+    </field>
+    <field name="price"  type="pfloat" indexed="true" stored="true">
+-     <meta><str name="dc:description">Price of a product or book. The copyField into price_c also keeps it as an amount with a currency.</str></meta>
++     <meta>
++       <str name="dc:description">Price of a product or book. The copyField into price_c also keeps it as an amount with a currency.</str>
++       <str name="dc:format">US dollars, currency code USD</str>
++       <str name="dc:conformsTo">ISO 4217</str>
++     </meta>
+    </field>
+    <field name="popularity" type="pint" indexed="true" stored="true">
+      <meta><str name="dc:description">Popularity of a product, as a whole number; the sample data uses 0 to 10, where a higher number is more popular.</str></meta>
+@@ -218,7 +233,10 @@
+      <meta><str name="dc:description">Address (URL) of a rich document, as extracted by Solr Cell.</str></meta>
+    </field>
+    <field name="content_type" type="string" indexed="true" stored="true" multiValued="true">
+-     <meta><str name="dc:description">Content type (MIME type) of a rich document, taken from the HTTP headers of the incoming stream.</str></meta>
++     <meta>
++       <str name="dc:description">Content type (MIME type) of a rich document, taken from the HTTP headers of the incoming stream.</str>
++       <str name="dc:conformsTo">IANA media types (RFC 6838)</str>
++     </meta>
+    </field>
+    <field name="last_modified" type="pdate" indexed="true" stored="true">
+      <meta>
+@@ -361,6 +379,7 @@
+      <meta>
+        <str name="dc:description">Amount with a currency.</str>
+        <str name="dc:format">amount,currency, for example 1000.00,EUR</str>
++       <str name="dc:conformsTo">ISO 4217 (currency code)</str>
+        <arr name="dc:references"><str>currency.xml</str></arr>
+      </meta>
+    </dynamicField>
+@@ -944,6 +963,7 @@
+       <meta>
+         <str name="dc:description">Monetary amount in a currency, converted with the exchange rates in currency.xml. Amounts without a currency use USD.</str>
+         <str name="dc:format">amount,currency, for example 1000.00,EUR</str>
++        <str name="dc:conformsTo">ISO 4217 (currency code)</str>
+         <arr name="dc:references"><str>currency.xml</str></arr>
+       </meta>
+     </fieldType>
+diff --git a/solr/solr-ref-guide/modules/indexing-guide/pages/enum-fields.adoc b/solr/solr-ref-guide/modules/indexing-guide/pages/enum-fields.adoc
+index 6b75e9b23207..a65f4dde138a 100644
+--- a/solr/solr-ref-guide/modules/indexing-guide/pages/enum-fields.adoc
++++ b/solr/solr-ref-guide/modules/indexing-guide/pages/enum-fields.adoc
+@@ -52,6 +52,8 @@ The name of the specific enumeration in the `enumsConfig` file to use for this t
+ 
+ Note that `docValues="true"` must be specified either in the field type or field definition.
+ 
++The Schema API can return the values of the enum with each field that has this type, see xref:fields.adoc#keys-derived-by-solr[Keys Derived by Solr].
++
+ == Defining the EnumFieldType Configuration File
+ 
+ The file named with the `enumsConfig` parameter can contain multiple enumeration value lists with different names if there are multiple uses for enumerations in your Solr schema.
+diff --git a/solr/solr-ref-guide/modules/indexing-guide/pages/fields.adoc b/solr/solr-ref-guide/modules/indexing-guide/pages/fields.adoc
+index 0ab32a985e0e..7ec3db2c94bb 100644
+--- a/solr/solr-ref-guide/modules/indexing-guide/pages/fields.adoc
++++ b/solr/solr-ref-guide/modules/indexing-guide/pages/fields.adoc
+@@ -118,6 +118,23 @@ Keys inside a nested `lst` are not checked against the vocabulary, and need no p
+ Prefixes are case-insensitive, so `DC:title` is the same key as `dc:title`, and `Solr:role` is the same key as `solr:role`.
+ Names are case-sensitive, including the names of DCMI Terms, for example `accessRights`.
+ 
++=== Describing What Values Mean
++
++Some facts about the data can't be read from a field's type, but people and programs, such as AI agents, need them to write correct queries.
++Use these DCMI Terms for them:
++
++[%autowidth.stretch,options="header"]
++|===
++|To state |Use |Example
++|The unit or currency of a number |`dc:format`, and `dc:conformsTo` for the standard that defines the unit |`dc:format`: `US dollars, currency code USD`; `dc:conformsTo`: `ISO 4217`
++|What the values of a coded field mean |`dc:conformsTo` with the name of the standard that defines the codes |`ISO 3166-1 alpha-2`
++|That a field holds the key of another document |`dc:relation` with the field it points to, and the collection if it is another one |`id of a manufacturer document in the same collection`
++|The kinds of documents in the collection |`dc:type` on the schema, with one value for each kind |`<arr name="dc:type"><str>product</str><str>manufacturer</str></arr>`
++|Who may see or use the data |`dc:accessRights` |`Personal data, support staff only`
++|===
++
++Solr doesn't act on any of these: `dc:accessRights`, for example, doesn't restrict access to a field.
++
+ === Keys Derived by Solr
+ 
+ For some fields with special meaning to Solr the `solr:role` key is added to the metadata of the fields that Solr uses itself, to say what it uses the field for.
+@@ -133,7 +150,19 @@ All of them except the `uniqueKey` field also get `solr:internal`, which is alwa
+ |`_nest_parent_` |`nestParent` |`true`
+ |===
+ 
+-Tools can use these keys, for example, to hide internal fields from a list of fields to edit, or to warn before a field with a predefined role is changed or removed.
++A field or dynamic field that xref:copy-fields.adoc[copyField rules] fill gets `solr:copiedFrom`, a sorted list of the sources they copy from, for example `"solr:copiedFrom": ["author", "title"]`.
++A source with a wildcard is listed as its pattern, such as `*_t`.
++When the destination has a wildcard too, a field gets the name of its own source: with a rule from `*_t` to `*_s`, the field `a_s` is copied from `a_t`.
++
++A field or dynamic field with an xref:enum-fields.adoc[enum type] gets the values of the enum, in their sort order:
++
++* `solr:enumValues` always has all values, for example `"solr:enumValues": ["Low", "Medium", "High"]`.
++* An enum with more than 20 values has `solr:enumValuesPartial` instead, with the `first` 20 values and the `total` number of values, for example `"solr:enumValuesPartial": {"first": ["AD", "AE", ...], "total": 249}`.
++The full list is in the file that the field type names in `enumsConfig`.
++
++A field matched by a dynamic field also gets these keys, but never `solr:role` or `solr:internal`.
++
++Tools can use these keys, for example, to hide internal fields from a list of fields to edit, to warn before a field with a predefined role is changed or removed, to tell a copy made for searching or sorting from the original field, or to filter on values that an enum field can have.
+ 
+ The metadata of the schema itself gets `solr:prefix`, which maps each predefined prefix to the namespace it stands for, so that tools can expand keys to full URIs or to consult online documentation for the full semantics of used terms:
+ 
+@@ -148,7 +177,13 @@ Other reads return exactly the metadata that was stored.
+ 
+ Metadata read with these keys can be sent back unchanged to the same element.
+ When Solr receives a derived key with the value Solr derives for the element, in a schema file or through the Schema API, it drops the key.
+-Any other `solr:` key is rejected: a key Solr doesn't derive, a derived key with another value, or a derived key on an element Solr doesn't derive it for, such as `solr:role` on a field type, a dynamic field, the schema itself or a field that has no role, `solr:internal` on the `uniqueKey` field, or `solr:prefix` on anything but the schema itself.
++It drops `solr:copiedFrom` and `solr:enumValues` from a field or dynamic field with any list as their value, and `solr:enumValuesPartial` with any object, because the copyField rules or the enum may have changed since the metadata was read.
++Any other `solr:` key is rejected:
++
++* a key Solr doesn't derive
++* another derived key with a different value
++* a derived key on an element Solr doesn't derive it for, such as `solr:role` on a field that has no role, `solr:prefix` on a field or `solr:copiedFrom` on a field type
++
+ To reuse metadata on another element, for example to copy a field definition, remove the `solr:` keys first.
+ 
+ === Metadata Limits
+@@ -182,9 +217,24 @@ The xref:schema-api.adoc[Schema API] returns metadata as a `meta` object in the
+ The `_default` and `_multilingual` configsets add a `dc:description` to the schema, every field, every dynamic field and every field type.
+ `sample_techproducts_configs` describes its schema, all its field types and dynamic fields, and the fields whose purpose its sample data shows.
+ Where it helps, they also use other DCMI Terms, such as `dc:format` for the syntax of a value, `dc:temporal` for date types, `dc:spatial` for spatial and geospatial types, `dc:conformsTo` for a standard and `dc:language` for a language.
++`sample_techproducts_configs` also shows `dc:type`, `dc:relation` and units, as in <<Describing What Values Mean>>.
+ A key with several values is an `arr`: the `text_cjk` field type analyzes Chinese, Japanese and Korean text, so its metadata has `<arr name="dc:language"><str>zh</str><str>ja</str><str>ko</str></arr>`.
+ They show what metadata can say, and you can change or remove them in your own copy.
+ 
++The title and description of the schema in `_default` and `_multilingual` are placeholders.
++Replace them in each new collection with what its documents are, for example with xref:schema-api.adoc#set-schema-metadata[`set-schema-meta`]:
++
++[source,bash]
++----
++curl 'http://localhost:8983/api/collections/gettingstarted/schema/bulk' -H 'Content-type:application/json' --data-binary '[
++  { "operationType":"set-schema-meta", "meta":{
++      "dc:title":"Support tickets",
++      "dc:description":"Customer support tickets since 2020, one document per ticket." } }
++]'
++----
++
++Fields that xref:schemaless-mode.adoc#metadata-of-added-fields[schemaless mode] adds with the `_default` and `_multilingual` configsets get a `dc:provenance` that says so, and no `dc:description`.
++
+ [NOTE]
+ ====
+ Solr versions without metadata support ignore the `<meta>` element.
+diff --git a/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc b/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
+index bc5703dff69d..da8d21f23bdb 100644
+--- a/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
++++ b/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
+@@ -936,7 +936,7 @@ See xref:fields.adoc#field-metadata[Field Metadata].
+ |Optional |Default: `false`
+ |===
+ +
+-If `true` and `includeMetadata=true`, the metadata of the schema includes the `solr:prefix` key, and the fields that Solr uses itself get the `solr:role` and `solr:internal` keys that Solr derives; see xref:fields.adoc#keys-derived-by-solr[Keys Derived by Solr].
++If `true` and `includeMetadata=true`, the metadata of the schema includes the `solr:prefix` key, the fields that Solr uses itself get the `solr:role` and `solr:internal` keys that Solr derives, the fields that copyField rules fill get `solr:copiedFrom`, and the fields with an enum type get `solr:enumValues` or `solr:enumValuesPartial`; see xref:fields.adoc#keys-derived-by-solr[Keys Derived by Solr].
+ With `wt=schema.xml` this parameter is ignored, so that the output can be loaded as a schema file.
+ 
+ ==== Retrieve Schema Response
+@@ -1189,7 +1189,7 @@ See xref:fields.adoc#field-metadata[Field Metadata].
+ |Optional |Default: `false`
+ |===
+ +
+-If `true` and `includeMetadata=true`, the fields that Solr uses itself also get the `solr:role` and `solr:internal` keys that Solr derives; see xref:fields.adoc#keys-derived-by-solr[Keys Derived by Solr].
++If `true` and `includeMetadata=true`, the fields that Solr uses itself also get the `solr:role` and `solr:internal` keys that Solr derives, the fields that copyField rules fill get `solr:copiedFrom`, and the fields with an enum type get `solr:enumValues` or `solr:enumValuesPartial`; see xref:fields.adoc#keys-derived-by-solr[Keys Derived by Solr].
+ 
+ ==== List Fields Response
+ 
+diff --git a/solr/solr-ref-guide/modules/indexing-guide/pages/schemaless-mode.adoc b/solr/solr-ref-guide/modules/indexing-guide/pages/schemaless-mode.adoc
+index 0e27019e9677..ae9a89e05700 100644
+--- a/solr/solr-ref-guide/modules/indexing-guide/pages/schemaless-mode.adoc
++++ b/solr/solr-ref-guide/modules/indexing-guide/pages/schemaless-mode.adoc
+@@ -141,10 +141,13 @@ To start, you should define it as follows (see the javadoc links below for updat
+     </arr>
+   </updateProcessor>
+   <updateProcessor class="solr.AddSchemaFieldsUpdateProcessorFactory" name="add-schema-fields"> <!--3-->
++    <lst name="meta"> <!--4-->
++      <str name="dc:provenance">Added by schemaless mode. Its type was guessed from the first values indexed.</str>
++    </lst>
+     <lst name="typeMapping">
+-      <str name="valueClass">java.lang.String</str> <!--4-->
++      <str name="valueClass">java.lang.String</str> <!--5-->
+       <str name="fieldType">text_general</str>
+-      <lst name="copyField"> <!--5-->
++      <lst name="copyField"> <!--6-->
+         <str name="dest">*_str</str>
+         <int name="maxChars">256</int>
+       </lst>
+@@ -160,7 +163,7 @@ To start, you should define it as follows (see the javadoc links below for updat
+       <str name="fieldType">pdates</str>
+     </lst>
+     <lst name="typeMapping">
+-      <str name="valueClass">java.lang.Long</str> <!--6-->
++      <str name="valueClass">java.lang.Long</str> <!--7-->
+       <str name="valueClass">java.lang.Integer</str>
+       <str name="fieldType">plongs</str>
+     </lst>
+@@ -172,7 +175,7 @@ To start, you should define it as follows (see the javadoc links below for updat
+ 
+   <!-- The update.autoCreateFields property can be turned to false to disable schemaless mode -->
+   <updateRequestProcessorChain name="add-unknown-fields-to-the-schema" default="${update.autoCreateFields:true}"
+-           processor="uuid,remove-blank,field-name-mutating,parse-boolean,parse-long,parse-double,parse-date,add-schema-fields"> <!--7-->
++           processor="uuid,remove-blank,field-name-mutating,parse-boolean,parse-long,parse-double,parse-date,add-schema-fields"> <!--8-->
+     <processor class="solr.LogUpdateProcessorFactory"/>
+     <processor class="solr.DistributedUpdateProcessorFactory"/>
+     <processor class="solr.RunUpdateProcessorFactory"/>
+@@ -190,15 +193,17 @@ Note the ParseDateFieldUpdateProcessorFactory includes a long list of possible d
+ If you have a custom date, you could add it to this list (see the link to the Javadocs below to get information on how).
+ <3> Once the fields have been parsed, we define the field types that will be assigned to those fields.
+ You can modify any of these that you would like to change.
+-<4> In this definition, if the parsing step decides the incoming data in a field is a string, we will put this into a field in Solr with the field type `text_general`.
++<4> This optional xref:fields.adoc#field-metadata[metadata] is stored with every field that is added, so that people and tools reading the schema can tell these fields from the ones somebody defined.
++See <<Metadata of Added Fields>>.
++<5> In this definition, if the parsing step decides the incoming data in a field is a string, we will put this into a field in Solr with the field type `text_general`.
+ This field type by default allows Solr to query on this field.
+-<5> After we've added the `text_general` field, we have also defined a copy field rule that will copy all data from the new `text_general` field to a field with the same name suffixed with `_str`.
++<6> After we've added the `text_general` field, we have also defined a copy field rule that will copy all data from the new `text_general` field to a field with the same name suffixed with `_str`.
+ This is done by Solr's dynamic fields feature.
+ By defining the target of the copy field rule as a dynamic field in this way, you can control the field type used in your schema.
+ The default selection allows Solr to facet, highlight, and sort on these fields.
+-<6> This is another example of a mapping rule.
++<7> This is another example of a mapping rule.
+ In this case we define that when either of the `Long` or `Integer` field parsers identify a field, they should both map their fields to the `plongs` field type.
+-<7> Finally, we add a chain definition that calls the list of plugins.
++<8> Finally, we add a chain definition that calls the list of plugins.
+ These plugins are each called by the names we gave to them when we defined them.
+ We can also add other processors to the chain, as shown here.
+ Note we have also given the entire chain a `name` ("add-unknown-fields-to-the-schema").
+@@ -219,6 +224,20 @@ If you're interested in more information about the classes used in this chain, h
+ * {solr-core-javadocs}/org/apache/solr/update/processor/ParseDateFieldUpdateProcessorFactory.html[ParseDateFieldUpdateProcessorFactory]
+ * {solr-core-javadocs}/org/apache/solr/update/processor/AddSchemaFieldsUpdateProcessorFactory.html[AddSchemaFieldsUpdateProcessorFactory]
+ 
++==== Metadata of Added Fields
++
++The `meta` list of `AddSchemaFieldsUpdateProcessorFactory` takes the same names and values as a xref:fields.adoc#field-metadata[`<meta>` element] in the schema.
++Change it to store something else, or remove it to add fields without metadata.
++A core with invalid metadata here doesn't load.
++Changes apply only to fields added later, and a field's own metadata can be changed with the xref:schema-api.adoc#metadata-in-schema-changes[Schema API].
++
++Once you know what an added field contains, replace this metadata with a `dc:description`.
++
++If the metadata would take the schema over the xref:fields.adoc#metadata-limits[total size limit], Solr logs a warning and adds the fields without it, so the document is still indexed.
++Metadata you then try to add with the Schema API is rejected until you raise the limit or remove other metadata.
++With the default metadata and limit this takes more than 1,500 added fields.
++If you lower the limit or expect that many fields, use a shorter `meta` or remove it.
++
+ === Set the Default UpdateRequestProcessorChain
+ 
+ Once the UpdateRequestProcessorChain has been defined, you must instruct your UpdateRequestHandlers to use it when working with index updates (i.e., adding, removing, replacing documents).
+diff --git a/solr/solrj/src/java/org/apache/solr/client/solrj/response/schema/SchemaResponse.java b/solr/solrj/src/java/org/apache/solr/client/solrj/response/schema/SchemaResponse.java
+index 4ba146fb5be8..c1256e23b701 100644
+--- a/solr/solrj/src/java/org/apache/solr/client/solrj/response/schema/SchemaResponse.java
++++ b/solr/solrj/src/java/org/apache/solr/client/solrj/response/schema/SchemaResponse.java
+@@ -59,8 +59,11 @@ public class SchemaResponse extends SolrResponseBase {
+    *
+    * <p>When the request had {@code showSolrMetadata=true}, a field that Solr uses itself also has
+    * the derived key {@link SchemaMetadataVocabulary#SOLR_ROLE} and, unless it is the {@code
+-   * uniqueKey} field, {@link SchemaMetadataVocabulary#SOLR_INTERNAL}. Solr never stores them, and
+-   * drops them when they are sent back unchanged.
++   * uniqueKey} field, {@link SchemaMetadataVocabulary#SOLR_INTERNAL}, and the target of a copyField
++   * rule has {@link SchemaMetadataVocabulary#SOLR_COPIED_FROM}. A field with an enum type has
++   * {@link SchemaMetadataVocabulary#SOLR_ENUM_VALUES}, or {@link
++   * SchemaMetadataVocabulary#SOLR_ENUM_VALUES_PARTIAL} if the enum is too long to list. Solr never
++   * stores them, and drops them when they are sent back unchanged.
+    *
+    * @param attributes the attributes of a field or dynamic field
+    * @return the metadata, or null if the attributes have none
+diff --git a/solr/solrj/src/java/org/apache/solr/common/schema/SchemaMetadataVocabulary.java b/solr/solrj/src/java/org/apache/solr/common/schema/SchemaMetadataVocabulary.java
+index 7deae478606b..7157baddde9a 100644
+--- a/solr/solrj/src/java/org/apache/solr/common/schema/SchemaMetadataVocabulary.java
++++ b/solr/solrj/src/java/org/apache/solr/common/schema/SchemaMetadataVocabulary.java
+@@ -31,11 +31,15 @@
+  *
+  * <p>{@code solr:} keys are derived by Solr and never stored. A field that Solr uses itself has
+  * {@link #SOLR_ROLE}, which says what Solr uses it for. Except for the {@code uniqueKey} field,
+- * which users choose, it also has {@link #SOLR_INTERNAL} set to {@code true}. The schema itself has
+- * {@link #SOLR_PREFIXES}, which maps prefixes to the namespaces they stand for. Schema API reads
+- * return them with {@code includeMetadata=true&showSolrMetadata=true}. Solr drops a derived key
+- * that it receives with the derived value, so metadata read with them can be sent back to the same
+- * element, and rejects any other {@code solr:} key.
++ * which users choose, it also has {@link #SOLR_INTERNAL} set to {@code true}. A field or dynamic
++ * field that copyField rules fill has {@link #SOLR_COPIED_FROM}, and one with an enum type has
++ * {@link #SOLR_ENUM_VALUES} or {@link #SOLR_ENUM_VALUES_PARTIAL}. The schema itself has {@link
++ * #SOLR_PREFIXES}, which maps prefixes to the namespaces they stand for. Schema API reads return
++ * them with {@code includeMetadata=true&showSolrMetadata=true}. Solr drops a derived key that it
++ * receives with the derived value, so metadata read with them can be sent back to the same element,
++ * and rejects any other {@code solr:} key. It drops {@link #SOLR_COPIED_FROM} and {@link
++ * #SOLR_ENUM_VALUES} with any list, and {@link #SOLR_ENUM_VALUES_PARTIAL} with any map, because the
++ * copyField rules or the enum may have changed since the metadata was read.
+  */
+ public final class SchemaMetadataVocabulary {
+ 
+@@ -62,6 +66,31 @@ public final class SchemaMetadataVocabulary {
+    */
+   public static final String SOLR_INTERNAL = SOLR_PREFIX + ":internal";
+ 
++  /**
++   * Derived key listing the sources that copyField rules copy into a field or dynamic field, sorted
++   * by name. A source is a field name or a pattern such as {@code *_t}.
++   */
++  public static final String SOLR_COPIED_FROM = SOLR_PREFIX + ":copiedFrom";
++
++  /**
++   * Derived key listing all values of the enum that a field or dynamic field has as its type, in
++   * their sort order. An enum with too many values to list has {@link #SOLR_ENUM_VALUES_PARTIAL}
++   * instead.
++   */
++  public static final String SOLR_ENUM_VALUES = SOLR_PREFIX + ":enumValues";
++
++  /**
++   * Derived key of a field or dynamic field whose enum has too many values to list: a map with the
++   * {@link #ENUM_FIRST} values in their sort order and the {@link #ENUM_TOTAL} number of values.
++   */
++  public static final String SOLR_ENUM_VALUES_PARTIAL = SOLR_PREFIX + ":enumValuesPartial";
++
++  /** Key in {@link #SOLR_ENUM_VALUES_PARTIAL} of the list of the first values. */
++  public static final String ENUM_FIRST = "first";
++
++  /** Key in {@link #SOLR_ENUM_VALUES_PARTIAL} of the number of values that the enum has. */
++  public static final String ENUM_TOTAL = "total";
++
+   /**
+    * Derived key of the schema's metadata: a map from each predefined prefix to the namespace it
+    * stands for: {@link #DC_PREFIX} to {@link #DC_NAMESPACE} and {@link #SOLR_PREFIX} to {@link

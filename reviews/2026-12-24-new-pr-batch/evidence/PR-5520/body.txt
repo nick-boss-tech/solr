@@ -1,0 +1,25 @@
+🤖 AI Assisted
+
+https://issues.apache.org/jira/browse/SOLR-18767
+
+# Description
+
+`/sql` (V1) only read the statement from the `stmt` param, so `curl --data-binary @query.sql` failed with "stmt parameter cannot be null".
+
+# Solution
+
+- `SQLHandler` reads the statement from a request body with content type `application/sql` or `text/plain` (charset from Content-Type, default UTF-8) when `stmt` is absent.
+- Other params stay in the query string.
+- `stmt` plus a body → 400.
+- Ref guide: body example in `sql-query.adoc`. Changelog entry added.
+- v2 endpoint from the issue is left for a follow-up.
+
+# Tests
+
+- New `TestSQLHandler.testStatementInRequestBody` (fails before, passes after).
+- `:solr:modules:sql:test`, `tidy`, `check -x test`: pass.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)

@@ -1,0 +1,100 @@
+diff --git a/changelog/unreleased/SOLR-18698-duplicate-sort-values.yml b/changelog/unreleased/SOLR-18698-duplicate-sort-values.yml
+new file mode 100644
+index 000000000000..08c7315dab12
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18698-duplicate-sort-values.yml
+@@ -0,0 +1,10 @@
++title: >
++  Combined queries no longer compute and add field sort values twice for each sub-query
++  when fsv=true.
++type: fixed
++authors:
++  - name: Anton Zvonovskii
++    nick: eggrevolver
++links:
++  - name: SOLR-18698
++    url: https://issues.apache.org/jira/browse/SOLR-18698
+diff --git a/solr/core/src/java/org/apache/solr/handler/component/CombinedQueryComponent.java b/solr/core/src/java/org/apache/solr/handler/component/CombinedQueryComponent.java
+index 9a905d99962c..93fa1491bc08 100644
+--- a/solr/core/src/java/org/apache/solr/handler/component/CombinedQueryComponent.java
++++ b/solr/core/src/java/org/apache/solr/handler/component/CombinedQueryComponent.java
+@@ -207,7 +207,6 @@ public void process(ResponseBuilder rb) throws IOException {
+           }
+           setMaxHitsTerminatedEarly |= queryResult.getMaxHitsTerminatedEarly();
+         }
+-        doFieldSortValues(thisRb, crb.req.getSearcher());
+         NamedList<Object[]> sortValues =
+             (NamedList<Object[]>) thisRb.rsp.getValues().get("sort_values");
+         crb.rsp.add(String.format(Locale.ROOT, "sort_values_%s", rbIndex), sortValues);
+diff --git a/solr/core/src/test/org/apache/solr/handler/component/CombinedQuerySearchHandlerTest.java b/solr/core/src/test/org/apache/solr/handler/component/CombinedQuerySearchHandlerTest.java
+index 387bb80c0ea2..ea7430338c8b 100644
+--- a/solr/core/src/test/org/apache/solr/handler/component/CombinedQuerySearchHandlerTest.java
++++ b/solr/core/src/test/org/apache/solr/handler/component/CombinedQuerySearchHandlerTest.java
+@@ -18,9 +18,11 @@
+ 
+ import java.io.IOException;
+ import java.util.ArrayList;
++import java.util.List;
+ import org.apache.solr.SolrTestCaseJ4;
+ import org.apache.solr.common.params.CombinerParams;
+ import org.apache.solr.common.util.NamedList;
++import org.apache.solr.common.util.SimpleOrderedMap;
+ import org.apache.solr.core.SolrCore;
+ import org.apache.solr.request.SolrQueryRequest;
+ import org.apache.solr.response.SolrQueryResponse;
+@@ -73,4 +75,55 @@ public void testCombinedResponseBuilder() {
+       fail("Exception when closing CombinedQuerySearchHandler");
+     }
+   }
++
++  /**
++   * Each sub-query response carries sort_values only once, and they reach the combined response as
++   * sort_values_N.
++   */
++  @Test
++  public void testSortValuesAddedOncePerSubQuery() throws Exception {
++    assertU(adoc("id", "1"));
++    assertU(adoc("id", "2"));
++    assertU(commit());
++    CombinedQueryComponent component =
++        (CombinedQueryComponent)
++            h.getCore().getSearchComponent(CombinedQueryComponent.COMPONENT_NAME);
++    try (SolrQueryRequest request =
++        req(
++            "q",
++            "*:*",
++            CombinerParams.COMBINER,
++            "true",
++            CombinerParams.COMBINER_QUERY,
++            "q1",
++            CombinerParams.COMBINER_QUERY,
++            "q2",
++            "q1",
++            "id:1",
++            "q2",
++            "id:2",
++            "sort",
++            "id asc",
++            ResponseBuilder.FIELD_SORT_VALUES,
++            "true")) {
++      SolrQueryResponse response = new SolrQueryResponse();
++      response.addResponseHeader(new SimpleOrderedMap<>());
++      CombinedQueryResponseBuilder crb =
++          new CombinedQueryResponseBuilder(request, response, List.of(component));
++      component.prepare(crb);
++      component.process(crb);
++      assertEquals(2, crb.responseBuilders.size());
++      for (ResponseBuilder subRb : crb.responseBuilders) {
++        assertEquals(1, subRb.rsp.getValues().getAll("sort_values").size());
++      }
++      String[] expectedIds = {"1", "2"};
++      for (int i = 0; i < expectedIds.length; i++) {
++        List<Object> perQuery = response.getValues().getAll("sort_values_" + i);
++        assertEquals(1, perQuery.size());
++        NamedList<?> sortValues = (NamedList<?>) perQuery.getFirst();
++        assertEquals(1, sortValues.size());
++        assertArrayEquals(new Object[] {expectedIds[i]}, (Object[]) sortValues.get("id"));
++      }
++    }
++  }
+ }

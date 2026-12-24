@@ -1,0 +1,22 @@
+# Description
+
+https://issues.apache.org/jira/browse/SOLR-18771
+
+Solr doesn't have a metric for the size of the transaction size being currently written to. It does report a metric called `solr_core_update_log_size_remaining_bytes`, but this reports the size of the old transaction logs kept on disk and not the currently written to transaction log (see: [SOLR-18770](https://issues.apache.org/jira/browse/SOLR-18770)).
+
+This is usually not an issue under normal operating circumstances. However, in certain cases, like the regression seen in [SOLR-18690](https://issues.apache.org/jira/browse/SOLR-18690) that caused the current transaction log files on TLOG replicas to continuously grow, this metric would have been useful to have.
+
+# Solution
+
+- Adds a new per-core metric `solr_core_update_log_current_log_size_bytes` that reports the size in bytes of the transaction log currently being written to 
+
+# Tests
+
+- New unit test introduced in `UpdateLogTest.java`
+- Manually tested on locally running build
+
+# Checklist
+
+- [X] A human has reviewed and understands all changes in this PR.
+
+🤖 AI Assisted

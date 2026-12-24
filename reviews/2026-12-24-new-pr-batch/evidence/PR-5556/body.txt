@@ -1,0 +1,28 @@
+https://issues.apache.org/jira/browse/SOLR-18778
+
+# Description
+
+In v2, `GET /schema/fields/<name>?includeDynamic=true` returns 404 when the name only matches a dynamic field. v1 returns the field.
+
+`IndexSchema` matches a name against dynamic fields only if the name is in `fl`. The v1 handler copies the name from the path into `fl`, but the v2 endpoint didn't. For the same reason, v2 returned 404 for an existing field or dynamic field when the client sent an `fl` that didn't list it.
+
+# Solution
+
+- `GetSchemaField` sets `fl` to the name in the path, for fields and dynamic fields, in both v1 and v2. Without a name in the path, `fl` works as before.
+- The v2 endpoint declares `includeDynamic`, so it is in the OpenAPI spec and the generated clients.
+- `fl` is split on commas and whitespace, so it can't hold a name that contains them. For such names `fl` is dropped, and the response header has a `warnings` list. On a 404, the error message gives the reason instead.
+
+**Behaviour change in v1:** an explicit field with a comma or whitespace in its name used to return 404. It is now returned, with the warning.
+
+# Tests
+
+- New `V2SchemaSingleFieldApiTest` covers `includeDynamic`, `fl` and a name with a space over HTTP. Its `includeDynamic`, unrelated `fl` and warning cases failed before the fix.
+- New `SchemaHandlerTest` covers copying the warnings into the v1 header.
+- New cases in `GetSchemaFieldsAPITest`, `TestFieldResource` and `TestDynamicFieldResource`.
+- `gradlew check -x test` passes, and v1 and v2 return the same field for the ticket's `curl` commands.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+
+🤖 Generated with assistance from [Claude Code](https://claude.com/claude-code)

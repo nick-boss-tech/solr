@@ -1,0 +1,693 @@
+diff --git a/changelog/unreleased/SOLR-18778-v2-include-dynamic.yml b/changelog/unreleased/SOLR-18778-v2-include-dynamic.yml
+new file mode 100644
+index 00000000000..169c9e8c97b
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18778-v2-include-dynamic.yml
+@@ -0,0 +1,12 @@
++title: >
++  The v2 Schema API reads of a single field now honour includeDynamic=true, as v1 does, and declare
++  it in the OpenAPI spec. The v2 reads of a single field or dynamic field ignore the fl parameter
++  instead of returning 404 when it doesn't list the name in the path. If that name contains a comma
++  or whitespace, v1 and v2 responses have a warning in the response header, and v1 now finds such
++  explicit fields.
++type: fixed
++authors:
++  - name: Andrzej Białecki
++links:
++  - name: SOLR-18778
++    url: https://issues.apache.org/jira/browse/SOLR-18778
+diff --git a/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java b/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
+index 0feb85744a3..1b723199465 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
++++ b/solr/api/src/java/org/apache/solr/client/api/endpoint/GetSchemaApi.java
+@@ -43,6 +43,8 @@
+ @Path(INDEX_PATH_PREFIX + "/schema")
+ public interface GetSchemaApi {
+ 
++  String INCLUDE_DYNAMIC_DESCRIPTION =
++      "Whether the name can also match a dynamic field. Defaults to false.";
+   String INCLUDE_METADATA_DESCRIPTION = "Whether to include metadata. Defaults to false.";
+   String SHOW_SOLR_METADATA_DESCRIPTION =
+       "With includeMetadata, whether to include the solr: metadata keys that Solr derives for the"
+@@ -67,10 +69,14 @@ SchemaListFieldsResponse listSchemaFields(
+     @Path("/fields/{fieldName}")
+     @StoreApiParameters
+     @Operation(
+-        summary = "Get detailed info about a single non-dynamic field",
++        summary =
++            "Get detailed info about a single field. With includeDynamic=true, the name can also"
++                + " match a dynamic field.",
+         tags = {"schema"})
+     SchemaGetFieldInfoResponse getFieldInfo(
+         @PathParam("fieldName") String fieldName,
++        @Parameter(description = INCLUDE_DYNAMIC_DESCRIPTION) @QueryParam("includeDynamic")
++            Boolean includeDynamic,
+         @Parameter(description = INCLUDE_METADATA_DESCRIPTION) @QueryParam("includeMetadata")
+             Boolean includeMetadata,
+         @Parameter(description = SHOW_SOLR_METADATA_DESCRIPTION) @QueryParam("showSolrMetadata")
+diff --git a/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java b/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java
+index 7586d12ae2b..842d221b89a 100644
+--- a/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java
++++ b/solr/core/src/java/org/apache/solr/handler/SchemaHandler.java
+@@ -35,6 +35,7 @@
+ import java.util.stream.Collectors;
+ import org.apache.solr.api.Api;
+ import org.apache.solr.api.JerseyResource;
++import org.apache.solr.client.api.model.SolrJerseyResponse;
+ import org.apache.solr.client.solrj.SolrRequest;
+ import org.apache.solr.common.SolrErrorWrappingException;
+ import org.apache.solr.common.SolrException;
+@@ -221,10 +222,10 @@ private void handleGET(SolrQueryRequest req, SolrQueryResponse rsp) {
+                 case "fields":
+                   {
+                     if (parts.size() > 2) {
+-                      V2ApiUtils.squashIntoSolrResponseWithoutHeader(
++                      squashWithWarnings(
+                           rsp,
+                           new GetSchemaField(req.getSchema(), req.getParams())
+-                              .getFieldInfo(parts.get(2), null, null));
++                              .getFieldInfo(parts.get(2), null, null, null));
+                     } else {
+                       V2ApiUtils.squashIntoSolrResponseWithoutHeader(
+                           rsp,
+@@ -242,7 +243,7 @@ private void handleGET(SolrQueryRequest req, SolrQueryResponse rsp) {
+                 case "dynamicfields":
+                   {
+                     if (parts.size() > 2) {
+-                      V2ApiUtils.squashIntoSolrResponseWithoutHeader(
++                      squashWithWarnings(
+                           rsp,
+                           new GetSchemaField(req.getSchema(), req.getParams())
+                               .getDynamicFieldInfo(parts.get(2), null, null));
+@@ -284,6 +285,14 @@ private void handleGET(SolrQueryRequest req, SolrQueryResponse rsp) {
+     }
+   }
+ 
++  /** Copies a v2 response, without its header except for any warnings, into the v1 response. */
++  static void squashWithWarnings(SolrQueryResponse rsp, SolrJerseyResponse response) {
++    V2ApiUtils.squashIntoSolrResponseWithoutHeader(rsp, response);
++    GetSchemaField.appendWarnings(
++        rsp.getResponseHeader(),
++        response.responseHeader.unknownProperties().get(GetSchemaField.WARNINGS));
++  }
++
+   private static final Set<String> subPaths =
+       new HashSet<>(
+           Set.of(
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java b/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java
+index 34afe4c37d6..8bd6207d19e 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/GetSchemaField.java
+@@ -18,9 +18,12 @@
+ package org.apache.solr.handler.admin.api;
+ 
+ import jakarta.inject.Inject;
++import java.util.ArrayList;
++import java.util.Collection;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Set;
++import java.util.regex.Pattern;
+ import org.apache.solr.api.JerseyResource;
+ import org.apache.solr.client.api.endpoint.GetSchemaApi;
+ import org.apache.solr.client.api.model.SchemaGetDynamicFieldInfoResponse;
+@@ -33,6 +36,7 @@
+ import org.apache.solr.common.MapWriter;
+ import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.cloud.SolrClassLoader;
++import org.apache.solr.common.params.CommonParams;
+ import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.NamedList;
+@@ -60,6 +64,11 @@
+  */
+ public class GetSchemaField extends JerseyResource implements GetSchemaApi.Fields {
+ 
++  /** Response header key for the list of warnings about a request. */
++  public static final String WARNINGS = "warnings";
++
++  private static final Pattern FIELD_LIST_SEPARATOR = Pattern.compile("[,\\s]");
++
+   private final IndexSchema indexSchema;
+   private final SolrParams params;
+ 
+@@ -87,7 +96,7 @@ public SchemaListFieldsResponse listSchemaFields(
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_READ_PERM)
+   public SchemaGetFieldInfoResponse getFieldInfo(
+-      String fieldName, Boolean includeMetadata, Boolean showSolrMetadata) {
++      String fieldName, Boolean includeDynamic, Boolean includeMetadata, Boolean showSolrMetadata) {
+     if (fieldName == null) {
+       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Field name must not be null");
+     }
+@@ -95,14 +104,26 @@ public SchemaGetFieldInfoResponse getFieldInfo(
+         instantiateJerseyResponse(SchemaGetFieldInfoResponse.class);
+     final String realName = "fields";
+ 
+-    SimpleOrderedMap<Object> fieldInfo =
+-        retrieveFieldInfoOfType(
+-            realName, fieldName, withMetadataArgs(includeMetadata, showSolrMetadata));
++    final var fieldParams =
++        withNameAsFieldList(fieldName, withMetadataArgs(includeMetadata, showSolrMetadata));
++    if (includeDynamic != null) {
++      fieldParams.set("includeDynamic", includeDynamic);
++    }
++    final String warning =
++        isSplitAsFieldList(fieldName)
++            ? "Field name ["
++                + fieldName
++                + "] contains a comma or whitespace, so 'fl' was dropped and 'includeDynamic'"
++                + " can't match it"
++            : null;
++
++    SimpleOrderedMap<Object> fieldInfo = retrieveFieldInfoOfType(realName, fieldName, fieldParams);
+     if (fieldInfo != null) {
+       response.fieldInfo = fieldInfo;
++      appendWarnings(response.responseHeader.unknownProperties(), warning);
+       return response;
+     }
+-    throw new SolrException(SolrException.ErrorCode.NOT_FOUND, "No such field [" + fieldName + "]");
++    throw notFound("No such field [" + fieldName + "]", warning);
+   }
+ 
+   @Override
+@@ -155,15 +176,25 @@ public SchemaGetDynamicFieldInfoResponse getDynamicFieldInfo(
+         instantiateJerseyResponse(SchemaGetDynamicFieldInfoResponse.class);
+     final String realName = "dynamicfields";
+ 
++    final String warning =
++        isSplitAsFieldList(dynamicFieldName)
++            ? "Dynamic field name ["
++                + dynamicFieldName
++                + "] contains a comma or whitespace, so 'fl' was dropped"
++            : null;
++
+     SimpleOrderedMap<Object> dynamicFieldInfo =
+         retrieveFieldInfoOfType(
+-            realName, dynamicFieldName, withMetadataArgs(includeMetadata, showSolrMetadata));
++            realName,
++            dynamicFieldName,
++            withNameAsFieldList(
++                dynamicFieldName, withMetadataArgs(includeMetadata, showSolrMetadata)));
+     if (dynamicFieldInfo != null) {
+       response.dynamicFieldInfo = dynamicFieldInfo;
++      appendWarnings(response.responseHeader.unknownProperties(), warning);
+       return response;
+     }
+-    throw new SolrException(
+-        SolrException.ErrorCode.NOT_FOUND, "No such dynamic field [" + dynamicFieldName + "]");
++    throw notFound("No such dynamic field [" + dynamicFieldName + "]", warning);
+   }
+ 
+   @Override
+@@ -222,6 +253,54 @@ private SolrParams withMetadataArgs(Boolean includeMetadata, Boolean showSolrMet
+     return SolrParams.wrapDefaults(overrides, params);
+   }
+ 
++  /**
++   * Returns a copy of the given params with {@code fl} set to the name in the path, because {@link
++   * IndexSchema} matches dynamic fields only for the names in {@code fl}. If the name contains a
++   * comma or whitespace, {@code fl} is removed instead.
++   */
++  private static ModifiableSolrParams withNameAsFieldList(String name, SolrParams params) {
++    final var result = new ModifiableSolrParams(params);
++    if (isSplitAsFieldList(name)) {
++      result.remove(CommonParams.FL);
++    } else {
++      result.set(CommonParams.FL, name);
++    }
++    return result;
++  }
++
++  /**
++   * Returns true if the name contains a comma or whitespace. Such a name can't be passed in {@code
++   * fl}, which is split on those characters.
++   */
++  private static boolean isSplitAsFieldList(String name) {
++    return FIELD_LIST_SEPARATOR.matcher(name).find();
++  }
++
++  /**
++   * Appends to the warnings already in a response header. Does nothing if either argument is null.
++   *
++   * @param warnings one warning or a collection of them
++   */
++  public static void appendWarnings(Map<String, Object> header, Object warnings) {
++    if (header == null || warnings == null) {
++      return;
++    }
++    final var merged = new ArrayList<Object>();
++    for (Object value : new Object[] {header.get(WARNINGS), warnings}) {
++      if (value instanceof Collection<?> collection) {
++        merged.addAll(collection);
++      } else if (value != null) {
++        merged.add(value);
++      }
++    }
++    header.put(WARNINGS, merged);
++  }
++
++  private static SolrException notFound(String message, String warning) {
++    return new SolrException(
++        SolrException.ErrorCode.NOT_FOUND, warning == null ? message : message + ". " + warning);
++  }
++
+   private List<Object> listAllFieldsOfType(String realName, SolrParams params) {
+     String camelCaseRealName = IndexSchema.nameMapping.get(realName);
+     Map<String, Object> propertyValues = indexSchema.getNamedPropertyValues(realName, params);
+diff --git a/solr/core/src/test-files/solr/collection1/conf/schema-rest.xml b/solr/core/src/test-files/solr/collection1/conf/schema-rest.xml
+index 2abfa8fc92b..59b0ca388a4 100644
+--- a/solr/core/src/test-files/solr/collection1/conf/schema-rest.xml
++++ b/solr/core/src/test-files/solr/collection1/conf/schema-rest.xml
+@@ -584,6 +584,8 @@
+   <field name="test_basictv" type="text" termVectors="true"/>
+   <field name="test_notv" type="text" termVectors="false"/>
+   <field name="test_postv" type="text" termVectors="true" termPositions="true"/>
++  <!-- Schema API reads by name must cope with characters that separate names in "fl" -->
++  <field name="name with space" type="string"/>
+   <field name="test_offtv" type="text" termVectors="true" termOffsets="true"/>
+   <field name="test_posofftv" type="text" termVectors="true"
+          termPositions="true" termOffsets="true"/>
+diff --git a/solr/core/src/test/org/apache/solr/handler/SchemaHandlerTest.java b/solr/core/src/test/org/apache/solr/handler/SchemaHandlerTest.java
+new file mode 100644
+index 00000000000..9b5f46b5f28
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/handler/SchemaHandlerTest.java
+@@ -0,0 +1,57 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.handler;
++
++import java.util.List;
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.client.api.model.SolrJerseyResponse;
++import org.apache.solr.common.util.SimpleOrderedMap;
++import org.apache.solr.response.SolrQueryResponse;
++import org.junit.Test;
++
++/** Unit tests for {@link SchemaHandler} */
++public class SchemaHandlerTest extends SolrTestCase {
++
++  private static SolrJerseyResponse v2Response(String warning) {
++    final var response = new SolrJerseyResponse();
++    if (warning != null) {
++      response.responseHeader.setUnknownProperty("warnings", List.of(warning));
++    }
++    return response;
++  }
++
++  @Test
++  public void testSquashWithWarningsAppendsToExistingWarnings() {
++    final var rsp = new SolrQueryResponse();
++    rsp.addResponseHeader(new SimpleOrderedMap<>());
++
++    SchemaHandler.squashWithWarnings(rsp, v2Response(null));
++    assertNull(rsp.getResponseHeader().get("warnings"));
++
++    SchemaHandler.squashWithWarnings(rsp, v2Response("first"));
++    SchemaHandler.squashWithWarnings(rsp, v2Response("second"));
++    assertEquals(List.of(List.of("first", "second")), rsp.getResponseHeader().getAll("warnings"));
++  }
++
++  @Test
++  public void testSquashWithWarningsWithoutResponseHeader() {
++    final var rsp = new SolrQueryResponse();
++    assertNull(rsp.getResponseHeader());
++    SchemaHandler.squashWithWarnings(rsp, v2Response("warning"));
++    assertNull(rsp.getResponseHeader());
++  }
++}
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java
+index cebc0383bf2..073e84fccb2 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/GetSchemaFieldsAPITest.java
+@@ -17,6 +17,7 @@
+ 
+ package org.apache.solr.handler.admin.api;
+ 
++import static org.mockito.ArgumentMatchers.any;
+ import static org.mockito.ArgumentMatchers.argThat;
+ import static org.mockito.ArgumentMatchers.eq;
+ import static org.mockito.Mockito.mock;
+@@ -26,6 +27,8 @@
+ import java.util.List;
+ import java.util.Map;
+ import org.apache.solr.SolrTestCaseJ4;
++import org.apache.solr.client.api.model.SolrJerseyResponse;
++import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+@@ -74,13 +77,102 @@ public void testReliesOnIndexSchemaWhenFetchingAllFields() {
+ 
+   @Test
+   public void testReliesOnIndexSchemaWhenFetchingSpecificField() {
+-    when(mockSchema.getNamedPropertyValues("fields", mockParams))
++    when(mockSchema.getNamedPropertyValues(eq("fields"), argThat(p -> "id".equals(p.get("fl")))))
+         .thenReturn(Map.of("fields", mockFieldList));
+ 
+-    final var response = api.getFieldInfo("id", null, null);
++    final var response =
++        new GetSchemaField(mockSchema, new ModifiableSolrParams())
++            .getFieldInfo("id", null, null, null);
+ 
+     assertNotNull(response);
+     assertCorrectField((SimpleOrderedMap<?>) response.fieldInfo);
++    assertNull(response.responseHeader.unknownProperties().get("warnings"));
++  }
++
++  @Test
++  public void testNameInPathReplacesFieldListParam() {
++    final var requestParams = ModifiableSolrParams.of("fl", "other", "showDefaults", "true");
++    final var apiWithRealParams = new GetSchemaField(mockSchema, requestParams);
++    when(mockSchema.getNamedPropertyValues(
++            eq("fields"),
++            argThat(p -> "id".equals(p.get("fl")) && p.getBool("showDefaults", false))))
++        .thenReturn(Map.of("fields", mockFieldList));
++    when(mockSchema.getNamedPropertyValues(
++            eq("dynamicfields"), argThat(p -> "id".equals(p.get("fl")))))
++        .thenReturn(Map.of("dynamicFields", mockFieldList));
++
++    assertCorrectField(
++        (SimpleOrderedMap<?>) apiWithRealParams.getFieldInfo("id", null, null, null).fieldInfo);
++    assertCorrectField(
++        (SimpleOrderedMap<?>)
++            apiWithRealParams.getDynamicFieldInfo("id", null, null).dynamicFieldInfo);
++    assertEquals("request params must not change", "other", requestParams.get("fl"));
++  }
++
++  @Test
++  public void testIncludeDynamicArgumentAndRequestParam() {
++    when(mockSchema.getNamedPropertyValues(eq("fields"), any()))
++        .thenAnswer(
++            invocation ->
++                invocation.<SolrParams>getArgument(1).getBool("includeDynamic", false)
++                    ? Map.of("fields", mockFieldList)
++                    : Map.of("fields", List.of()));
++
++    final var noParam = new GetSchemaField(mockSchema, new ModifiableSolrParams());
++    assertCorrectField(
++        (SimpleOrderedMap<?>) noParam.getFieldInfo("id", true, null, null).fieldInfo);
++    expectThrows(SolrException.class, () -> noParam.getFieldInfo("id", null, null, null));
++
++    final var withParam =
++        new GetSchemaField(mockSchema, ModifiableSolrParams.of("includeDynamic", "true"));
++    assertCorrectField(
++        (SimpleOrderedMap<?>) withParam.getFieldInfo("id", null, null, null).fieldInfo);
++    expectThrows(SolrException.class, () -> withParam.getFieldInfo("id", false, null, null));
++  }
++
++  @Test
++  public void testNamesThatFieldListParamWouldSplit() {
++    final var apiWithRealParams =
++        new GetSchemaField(mockSchema, ModifiableSolrParams.of("fl", "other"));
++    when(mockSchema.getNamedPropertyValues(any(), argThat(p -> p.get("fl") == null)))
++        .thenReturn(Map.of("fields", mockFieldList, "dynamicFields", mockFieldList));
++
++    for (String name : List.of("my field", "my,field")) {
++      mockField.setVal(mockField.indexOf("name"), name);
++
++      final var fieldResponse = apiWithRealParams.getFieldInfo(name, null, null, null);
++      assertSame(mockField, fieldResponse.fieldInfo);
++      assertSplitNameWarning(name, fieldResponse);
++
++      final var dynamicFieldResponse = apiWithRealParams.getDynamicFieldInfo(name, null, null);
++      assertSame(mockField, dynamicFieldResponse.dynamicFieldInfo);
++      assertSplitNameWarning(name, dynamicFieldResponse);
++
++      final var e =
++          expectThrows(
++              SolrException.class,
++              () -> apiWithRealParams.getFieldInfo("not " + name, true, null, null));
++      assertEquals(SolrException.ErrorCode.NOT_FOUND.code, e.code());
++      assertTrue(e.getMessage(), e.getMessage().contains("comma or whitespace"));
++    }
++  }
++
++  @Test
++  public void testAppendWarningsKeepsExistingWarnings() {
++    final var header = new SolrJerseyResponse().responseHeader.unknownProperties();
++    GetSchemaField.appendWarnings(header, null);
++    assertNull(header.get("warnings"));
++
++    GetSchemaField.appendWarnings(header, "first");
++    GetSchemaField.appendWarnings(header, "second");
++    assertEquals(List.of("first", "second"), header.get("warnings"));
++  }
++
++  private static void assertSplitNameWarning(String name, SolrJerseyResponse response) {
++    final var warnings = (List<?>) response.responseHeader.unknownProperties().get("warnings");
++    assertEquals(1, warnings.size());
++    final String warning = warnings.get(0).toString();
++    assertTrue(warning, warning.contains("[" + name + "] contains a comma or whitespace"));
+   }
+ 
+   @Test
+@@ -107,10 +199,13 @@ public void testReliesOnIndexSchemaWhenFetchingDynamicFields() {
+ 
+   @Test
+   public void testReliesOnIndexSchemaWhenFetchingSpecificDynamicField() {
+-    when(mockSchema.getNamedPropertyValues("dynamicfields", mockParams))
++    when(mockSchema.getNamedPropertyValues(
++            eq("dynamicfields"), argThat(p -> "id".equals(p.get("fl")))))
+         .thenReturn(Map.of("dynamicFields", mockFieldList));
+ 
+-    final var response = api.getDynamicFieldInfo("id", null, null);
++    final var response =
++        new GetSchemaField(mockSchema, new ModifiableSolrParams())
++            .getDynamicFieldInfo("id", null, null);
+ 
+     assertNotNull(response);
+     assertCorrectField((SimpleOrderedMap<?>) response.dynamicFieldInfo);
+@@ -153,7 +248,7 @@ public void testMetadataArgumentsOverrideRequestParams() {
+ 
+     assertCorrectListFields(apiWithRealParams.listSchemaFields(true, true).fields);
+     assertCorrectField(
+-        (SimpleOrderedMap<?>) apiWithRealParams.getFieldInfo("id", true, true).fieldInfo);
++        (SimpleOrderedMap<?>) apiWithRealParams.getFieldInfo("id", null, true, true).fieldInfo);
+   }
+ 
+   @Test
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/V2SchemaSingleFieldApiTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/V2SchemaSingleFieldApiTest.java
+new file mode 100644
+index 00000000000..e350971cdcf
+--- /dev/null
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/V2SchemaSingleFieldApiTest.java
+@@ -0,0 +1,143 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.handler.admin.api;
++
++import static org.apache.solr.core.CoreContainer.ALLOW_PATHS_SYSPROP;
++
++import java.nio.file.Path;
++import java.util.List;
++import java.util.Map;
++import org.apache.commons.io.file.PathUtils;
++import org.apache.solr.SolrTestCase;
++import org.apache.solr.client.api.model.IndexType;
++import org.apache.solr.client.solrj.RemoteSolrException;
++import org.apache.solr.client.solrj.SolrRequest;
++import org.apache.solr.client.solrj.request.GenericV2SolrRequest;
++import org.apache.solr.client.solrj.request.SchemaApi;
++import org.apache.solr.client.solrj.request.schema.SchemaRequest;
++import org.apache.solr.common.SolrException.ErrorCode;
++import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.util.EnvUtils;
++import org.apache.solr.common.util.NamedList;
++import org.apache.solr.util.ExternalPaths;
++import org.apache.solr.util.SolrJettyTestRule;
++import org.junit.BeforeClass;
++import org.junit.ClassRule;
++import org.junit.Test;
++
++/**
++ * Tests how the v2 field and dynamic field reads use {@code includeDynamic} and {@code fl}, with
++ * and without a name in the path.
++ */
++public class V2SchemaSingleFieldApiTest extends SolrTestCase {
++
++  private static final String COLLECTION = "v2SchemaSingleField";
++  private static final String NAME_WITH_SPACE = "my field";
++
++  @ClassRule public static SolrJettyTestRule solrTestRule = new SolrJettyTestRule();
++
++  @BeforeClass
++  public static void setupSolr() throws Exception {
++    // a copy, because adding a field writes to the configset
++    final Path configSet = createTempDir("configset");
++    PathUtils.copyDirectory(ExternalPaths.DEFAULT_CONFIGSET, configSet.resolve("conf"));
++    EnvUtils.setProperty(ALLOW_PATHS_SYSPROP, configSet.toAbsolutePath().toString());
++    solrTestRule.startSolr();
++    solrTestRule.newCollection(COLLECTION).withConfigSet(configSet).create();
++    new SchemaRequest.AddField(Map.of("name", NAME_WITH_SPACE, "type", "string"))
++        .process(solrTestRule.getSolrClient(COLLECTION));
++  }
++
++  /** Sends a v2 GET for the given path under {@code /schema}, which must already be encoded. */
++  private static NamedList<Object> get(String path, String... params) throws Exception {
++    return new GenericV2SolrRequest(
++            SolrRequest.METHOD.GET,
++            "/cores/" + COLLECTION + "/schema" + path,
++            ModifiableSolrParams.of(params))
++        .process(solrTestRule.getAdminClient())
++        .getResponse();
++  }
++
++  private static RemoteSolrException assertNotFound(String path, String... params) {
++    final var e = expectThrows(RemoteSolrException.class, () -> get(path, params));
++    assertEquals(ErrorCode.NOT_FOUND.code, e.code());
++    return e;
++  }
++
++  private static List<?> names(Object items) {
++    return ((List<?>) items).stream().map(item -> ((Map<?, ?>) item).get("name")).toList();
++  }
++
++  @Test
++  public void testIncludeDynamicMatchesDynamicField() throws Exception {
++    final var field = (Map<?, ?>) get("/fields/x_s", "includeDynamic", "true").get("field");
++    assertEquals("x_s", field.get("name"));
++    assertEquals("*_s", field.get("dynamicBase"));
++
++    final var request = new SchemaApi.GetFieldInfo(IndexType.CORE, COLLECTION, "x_s");
++    request.setIncludeDynamic(true);
++    final var typedField = (Map<?, ?>) request.process(solrTestRule.getAdminClient()).fieldInfo;
++    assertEquals("*_s", typedField.get("dynamicBase"));
++  }
++
++  @Test
++  public void testDynamicMatchNeedsIncludeDynamic() {
++    assertNotFound("/fields/x_s");
++    assertNotFound("/fields/x_s", "includeDynamic", "false");
++  }
++
++  @Test
++  public void testExplicitField() throws Exception {
++    for (String[] params : new String[][] {{}, {"includeDynamic", "true"}}) {
++      final var response = get("/fields/id", params);
++      final var field = (Map<?, ?>) response.get("field");
++      assertEquals("id", field.get("name"));
++      assertNull(field.get("dynamicBase"));
++      assertNull(response._get(List.of("responseHeader", "warnings"), null));
++    }
++  }
++
++  @Test
++  public void testNameInPathOverridesFl() throws Exception {
++    final var field = (Map<?, ?>) get("/fields/id", "fl", "_version_").get("field");
++    assertEquals("id", field.get("name"));
++    final var dynamicField =
++        (Map<?, ?>) get("/dynamicfields/*_s", "fl", "_version_").get("dynamicField");
++    assertEquals("*_s", dynamicField.get("name"));
++  }
++
++  @Test
++  public void testFlSelectsFieldsWithoutNameInPath() throws Exception {
++    assertEquals(List.of("id"), names(get("/fields", "fl", "id,x_s").get("fields")));
++    assertEquals(
++        List.of("id", "x_s"),
++        names(get("/fields", "fl", "id,x_s", "includeDynamic", "true").get("fields")));
++    assertEquals(List.of("*_s"), names(get("/dynamicfields", "fl", "*_s").get("dynamicFields")));
++  }
++
++  @Test
++  public void testNameWithSpace() throws Exception {
++    final var response = get("/fields/my%20field");
++    assertEquals(NAME_WITH_SPACE, ((Map<?, ?>) response.get("field")).get("name"));
++    final var warnings = (List<?>) response._get(List.of("responseHeader", "warnings"), null);
++    assertEquals(1, warnings.size());
++    assertTrue(warnings.toString(), warnings.get(0).toString().contains("comma or whitespace"));
++
++    final var e = assertNotFound("/fields/other%20x_s", "includeDynamic", "true");
++    assertTrue(e.getMessage(), e.getMessage().contains("comma or whitespace"));
++  }
++}
+diff --git a/solr/core/src/test/org/apache/solr/rest/schema/TestDynamicFieldResource.java b/solr/core/src/test/org/apache/solr/rest/schema/TestDynamicFieldResource.java
+index 2df5e70aab7..b8b028f7945 100644
+--- a/solr/core/src/test/org/apache/solr/rest/schema/TestDynamicFieldResource.java
++++ b/solr/core/src/test/org/apache/solr/rest/schema/TestDynamicFieldResource.java
+@@ -52,6 +52,13 @@ public void testGetNotFoundDynamicField() {
+         "/response/lst[@name='error']/int[@name='code'] = '404'");
+   }
+ 
++  @Test
++  public void testNameInPathOverridesFl() {
++    assertQ(
++        "/schema/dynamicfields/*_i?indent=on&wt=xml&fl=*_s",
++        "/response/lst[@name='dynamicField']/str[@name='name'] = '*_i'");
++  }
++
+   @Test
+   public void testJsonGetDynamicField() throws Exception {
+     final boolean expectedDocValues = Boolean.getBoolean(NUMERIC_DOCVALUES_SYSPROP);
+diff --git a/solr/core/src/test/org/apache/solr/rest/schema/TestFieldResource.java b/solr/core/src/test/org/apache/solr/rest/schema/TestFieldResource.java
+index 205777e77f5..0ea8bca27ca 100644
+--- a/solr/core/src/test/org/apache/solr/rest/schema/TestFieldResource.java
++++ b/solr/core/src/test/org/apache/solr/rest/schema/TestFieldResource.java
+@@ -88,6 +88,25 @@ public void testGetFieldIncludeDynamic() {
+         "/response/lst[@name='field']/str[@name='dynamicBase'] = '*_i'");
+   }
+ 
++  @Test
++  public void testNameInPathOverridesFl() {
++    assertQ(
++        "/schema/fields/id?indent=on&wt=xml&fl=test_postv&echoParams=all",
++        "/response/lst[@name='field']/str[@name='name'] = 'id'",
++        "/response/lst[@name='responseHeader']/lst[@name='params']/str[@name='fl'] = 'id'",
++        "count(/response/lst[@name='responseHeader']/arr[@name='warnings']) = 0");
++  }
++
++  @Test
++  public void testGetFieldWithSpaceInName() {
++    assertQ(
++        "/schema/fields/name with space?indent=on&wt=xml",
++        "/response/lst[@name='field']/str[@name='name'] = 'name with space'",
++        "count(/response/lst[@name='responseHeader']/arr[@name='warnings']/str) = 1",
++        "contains(/response/lst[@name='responseHeader']/arr[@name='warnings']/str,"
++            + " 'comma or whitespace')");
++  }
++
+   @Test
+   public void testGetFieldDontShowDefaults() {
+     String[] tests = {
+diff --git a/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc b/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
+index bc5703dff69..b59b1ed13ae 100644
+--- a/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
++++ b/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
+@@ -1147,6 +1147,7 @@ The options are `json` or `xml`.
+ +
+ Comma- or space-separated list of one or more fields to return.
+ If not specified, all fields will be returned by default.
++Ignored if the `fieldname` path parameter is used.
+ 
+ `includeDynamic`::
+ +

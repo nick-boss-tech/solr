@@ -1,0 +1,338 @@
+diff --git a/changelog/unreleased/SOLR-18767-sql-body.yml b/changelog/unreleased/SOLR-18767-sql-body.yml
+new file mode 100644
+index 000000000000..17f147ff0ce5
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18767-sql-body.yml
+@@ -0,0 +1,8 @@
++title: The /sql handler accepts the SQL statement as the request body, with content type application/sql or text/plain
++type: added
++authors:
++  - name: Jan Høydahl
++    nick: janhoy
++links:
++  - name: SOLR-18767
++    url: https://issues.apache.org/jira/browse/SOLR-18767
+diff --git a/solr/core/src/java/org/apache/solr/util/ContentStreamBase.java b/solr/core/src/java/org/apache/solr/util/ContentStreamBase.java
+index 72e4bdb0caf3..cf2047a23aa8 100644
+--- a/solr/core/src/java/org/apache/solr/util/ContentStreamBase.java
++++ b/solr/core/src/java/org/apache/solr/util/ContentStreamBase.java
+@@ -68,7 +68,13 @@ public static String getCharsetFromContentType(String contentType) {
+     if (contentType != null) {
+       int idx = contentType.toLowerCase(Locale.ROOT).indexOf("charset=");
+       if (idx > 0) {
+-        return contentType.substring(idx + "charset=".length()).trim();
++        String charset = contentType.substring(idx + "charset=".length());
++        int end = charset.indexOf(';');
++        charset = (end < 0 ? charset : charset.substring(0, end)).trim();
++        if (charset.length() > 1 && charset.startsWith("\"") && charset.endsWith("\"")) {
++          charset = charset.substring(1, charset.length() - 1);
++        }
++        return charset;
+       }
+     }
+     return null;
+diff --git a/solr/core/src/test/org/apache/solr/util/ContentStreamTest.java b/solr/core/src/test/org/apache/solr/util/ContentStreamTest.java
+index 8aab92cc2da8..a9f52b85841f 100644
+--- a/solr/core/src/test/org/apache/solr/util/ContentStreamTest.java
++++ b/solr/core/src/test/org/apache/solr/util/ContentStreamTest.java
+@@ -42,6 +42,17 @@ public void testStringStream() throws IOException {
+     assertEquals(input, StrUtils.stringFromReader(stream.getReader()));
+   }
+ 
++  public void testCharsetFromContentType() {
++    assertNull(ContentStreamBase.getCharsetFromContentType(null));
++    assertNull(ContentStreamBase.getCharsetFromContentType("text/plain"));
++    assertEquals("UTF-8", ContentStreamBase.getCharsetFromContentType("text/plain; charset=UTF-8"));
++    assertEquals(
++        "ISO-8859-1",
++        ContentStreamBase.getCharsetFromContentType("text/plain;charset=\"ISO-8859-1\""));
++    assertEquals(
++        "utf-8", ContentStreamBase.getCharsetFromContentType("text/plain; charset=utf-8; foo=bar"));
++  }
++
+   public void testFileStream() throws IOException {
+     Path file = createTempDir().resolve("README");
+     try (SolrResourceLoader srl = new SolrResourceLoader(Path.of("").toAbsolutePath());
+diff --git a/solr/modules/sql/src/java/org/apache/solr/handler/sql/SQLHandler.java b/solr/modules/sql/src/java/org/apache/solr/handler/sql/SQLHandler.java
+index 1aa7ace83efa..267c084f87f1 100644
+--- a/solr/modules/sql/src/java/org/apache/solr/handler/sql/SQLHandler.java
++++ b/solr/modules/sql/src/java/org/apache/solr/handler/sql/SQLHandler.java
+@@ -17,7 +17,9 @@
+ package org.apache.solr.handler.sql;
+ 
+ import java.io.IOException;
++import java.io.InputStream;
+ import java.lang.invoke.MethodHandles;
++import java.nio.charset.StandardCharsets;
+ import java.sql.ResultSetMetaData;
+ import java.sql.SQLException;
+ import java.util.ArrayList;
+@@ -31,18 +33,23 @@
+ import org.apache.solr.client.solrj.io.comp.StreamComparator;
+ import org.apache.solr.client.solrj.io.stream.ExceptionStream;
+ import org.apache.solr.client.solrj.io.stream.TupleStream;
++import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.params.CommonParams;
+ import org.apache.solr.common.params.ModifiableSolrParams;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.common.util.EnvUtils;
++import org.apache.solr.common.util.IOUtils;
+ import org.apache.solr.core.CoreContainer;
+ import org.apache.solr.core.SolrCore;
+ import org.apache.solr.handler.RequestHandlerBase;
+ import org.apache.solr.handler.StreamHandler;
++import org.apache.solr.handler.UpdateRequestHandler;
+ import org.apache.solr.request.SolrQueryRequest;
+ import org.apache.solr.response.SolrQueryResponse;
+ import org.apache.solr.security.AuthorizationContext;
+ import org.apache.solr.security.PermissionNameProvider;
++import org.apache.solr.util.ContentStream;
++import org.apache.solr.util.ContentStreamBase;
+ import org.apache.solr.util.plugin.SolrCoreAware;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+@@ -74,6 +81,9 @@ public class SQLHandler extends RequestHandlerBase
+           "timeZone",
+           "locale");
+ 
++  /** Content types of a request body that holds the SQL statement. */
++  static final Set<String> STATEMENT_BODY_CONTENT_TYPES = Set.of("application/sql", "text/plain");
++
+   private boolean isCloud = false;
+ 
+   @Override
+@@ -95,11 +105,11 @@ public PermissionNameProvider.Name getPermissionName(AuthorizationContext reques
+ 
+   @Override
+   public void handleRequestBody(SolrQueryRequest req, SolrQueryResponse rsp) throws Exception {
++    String sql = getStatement(req);
+     ModifiableSolrParams params = new ModifiableSolrParams(req.getParams());
+     params = adjustParams(params);
+     req.setParams(params);
+ 
+-    String sql = params.get("stmt");
+     // Set defaults for parameters
+     params.set("numWorkers", params.getInt("numWorkers", 1));
+     params.set("aggregationMode", params.get("aggregationMode", "facet"));
+@@ -223,6 +233,60 @@ public Tuple read() throws IOException {
+     }
+   }
+ 
++  /**
++   * Returns the statement from the {@code stmt} parameter, or from a raw request body with a
++   * content type in {@link #STATEMENT_BODY_CONTENT_TYPES}. The body may not exceed {@code
++   * formdataUploadLimitInKB}.
++   */
++  static String getStatement(SolrQueryRequest req) throws IOException {
++    String stmt = req.getParams().get("stmt");
++    // The raw request body; a part of a multipart request has a name
++    ContentStream body = null;
++    Iterable<ContentStream> streams = req.getContentStreams();
++    if (streams != null) {
++      for (ContentStream stream : streams) {
++        if (stream.getName() == null && isStatementBody(stream.getContentType())) {
++          body = stream;
++          break;
++        }
++      }
++    }
++    if (body == null) {
++      return stmt;
++    }
++    String sql = readBody(body, req.getCore().getSolrConfig().getFormUploadLimitKB());
++    if (sql.isBlank()) {
++      return stmt;
++    }
++    if (stmt != null) {
++      throw new SolrException(
++          SolrException.ErrorCode.BAD_REQUEST,
++          "Send the SQL statement either as the 'stmt' parameter or as the request body, not both");
++    }
++    return sql;
++  }
++
++  private static boolean isStatementBody(String contentType) {
++    String baseType = UpdateRequestHandler.baseContentType(contentType);
++    return baseType != null && STATEMENT_BODY_CONTENT_TYPES.contains(baseType);
++  }
++
++  private static String readBody(ContentStream body, int limitKB) throws IOException {
++    int limit = (int) Math.min(limitKB * 1024L, Integer.MAX_VALUE - 8);
++    byte[] bytes;
++    try (InputStream in = body.getStream()) {
++      bytes = in.readNBytes(limit + 1);
++    }
++    if (bytes.length > limit) {
++      throw new SolrException(
++          SolrException.ErrorCode.BAD_REQUEST,
++          "SQL statement body exceeds formdataUploadLimitInKB (" + limitKB + ")");
++    }
++    String charset = ContentStreamBase.getCharsetFromContentType(body.getContentType());
++    return new String(
++        bytes, charset == null ? StandardCharsets.UTF_8 : IOUtils.charsetForName(charset));
++  }
++
+   static Set<String> allowedConnectionParams() {
+     List<String> override = EnvUtils.getPropertyAsList(ALLOWED_CONNECTION_PARAMS_PROP);
+     return override != null ? Set.copyOf(override) : DEFAULT_CONNECTION_PARAMS;
+diff --git a/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml b/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml
+index 059e58f447c2..fc297c8ec468 100644
+--- a/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml
++++ b/solr/modules/sql/src/test-files/solr/configsets/sql/conf/solrconfig.xml
+@@ -36,6 +36,10 @@
+     <updateLog></updateLog>
+   </updateHandler>
+ 
++  <requestDispatcher>
++    <requestParsers formdataUploadLimitInKB="64"/>
++  </requestDispatcher>
++
+   <requestHandler name="/select" class="solr.SearchHandler">
+     <lst name="defaults">
+       <str name="echoParams">explicit</str>
+diff --git a/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandler.java b/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandler.java
+index e130403d566e..df3d57450134 100644
+--- a/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandler.java
++++ b/solr/modules/sql/src/test/org/apache/solr/handler/sql/TestSQLHandler.java
+@@ -17,6 +17,12 @@
+ package org.apache.solr.handler.sql;
+ 
+ import java.io.IOException;
++import java.net.URI;
++import java.net.URLEncoder;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
++import java.nio.charset.StandardCharsets;
+ import java.text.DecimalFormat;
+ import java.text.DecimalFormatSymbols;
+ import java.text.NumberFormat;
+@@ -27,6 +33,7 @@
+ import java.util.Date;
+ import java.util.List;
+ import java.util.Locale;
++import java.util.Map;
+ import java.util.stream.Collectors;
+ import org.apache.lucene.tests.util.LuceneTestCase;
+ import org.apache.solr.SolrTestCaseJ4;
+@@ -39,6 +46,7 @@
+ import org.apache.solr.cloud.SolrCloudTestCase;
+ import org.apache.solr.common.SolrInputDocument;
+ import org.apache.solr.common.params.SolrParams;
++import org.apache.solr.common.util.Utils;
+ import org.junit.Before;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+@@ -2282,6 +2290,89 @@ public void testIn() throws Exception {
+     assertEquals(3, tuples.size());
+   }
+ 
++  @Test
++  @SuppressWarnings("unchecked")
++  public void testStatementInRequestBody() throws Exception {
++    new UpdateRequest()
++        .add("id", "1", "str_s", "a", "field_i", "7")
++        .add("id", "2", "str_s", "b", "field_i", "8")
++        .commit(cluster.getSolrClient(), COLLECTIONORALIAS);
++
++    String sql = "select id, field_i\nfrom collection1\nwhere str_s = 'a'";
++    for (String contentType : List.of("application/sql", "text/plain; charset=UTF-8")) {
++      HttpResponse<String> rsp = postSql(sql, contentType, "");
++      assertEquals(rsp.body(), 200, rsp.statusCode());
++      List<Map<String, Object>> docs =
++          (List<Map<String, Object>>)
++              Utils.getObjectByPath(Utils.fromJSONString(rsp.body()), false, "result-set/docs");
++      assertEquals(rsp.body(), 2, docs.size());
++      assertEquals("1", docs.get(0).get("id"));
++      assertEquals(Boolean.TRUE, docs.get(1).get("EOF"));
++    }
++
++    String stmtParam = "&stmt=" + URLEncoder.encode(sql, StandardCharsets.UTF_8);
++    assertEquals(400, postSql(sql, "application/sql", stmtParam).statusCode());
++
++    // An empty body does not conflict with stmt
++    HttpResponse<String> rsp = postSql("", "application/sql", stmtParam);
++    assertEquals(rsp.body(), 200, rsp.statusCode());
++    assertTrue(rsp.body(), rsp.body().contains("\"id\":\"1\""));
++
++    // The body may use another charset, also quoted
++    new UpdateRequest()
++        .add("id", "3", "str_s", "blåbær", "field_i", "9")
++        .commit(cluster.getSolrClient(), COLLECTIONORALIAS);
++    String latin1Sql = "select id from collection1 where str_s = 'blåbær'";
++    rsp =
++        postSql(
++            latin1Sql.getBytes(StandardCharsets.ISO_8859_1),
++            "text/plain; charset=\"ISO-8859-1\"",
++            "");
++    assertEquals(rsp.body(), 200, rsp.statusCode());
++    assertTrue(rsp.body(), rsp.body().contains("\"id\":\"3\""));
++
++    // A text/plain part of a multipart request is not the statement
++    String boundary = "sqlboundary";
++    String multipart =
++        "--"
++            + boundary
++            + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.txt\""
++            + "\r\nContent-Type: text/plain\r\n\r\nnot sql\r\n--"
++            + boundary
++            + "--\r\n";
++    rsp =
++        postSql(
++            multipart.getBytes(StandardCharsets.UTF_8),
++            "multipart/form-data; boundary=" + boundary,
++            stmtParam);
++    assertEquals(rsp.body(), 200, rsp.statusCode());
++    assertTrue(rsp.body(), rsp.body().contains("\"id\":\"1\""));
++
++    // The body is limited by formdataUploadLimitInKB
++    String largeSql = sql + " ".repeat(65 * 1024);
++    rsp = postSql(largeSql, "application/sql", "");
++    assertEquals(rsp.body(), 400, rsp.statusCode());
++    assertTrue(rsp.body(), rsp.body().contains("formdataUploadLimitInKB"));
++  }
++
++  private HttpResponse<String> postSql(String body, String contentType, String extraParams)
++      throws Exception {
++    return postSql(body.getBytes(StandardCharsets.UTF_8), contentType, extraParams);
++  }
++
++  private HttpResponse<String> postSql(byte[] body, String contentType, String extraParams)
++      throws Exception {
++    URI uri = URI.create(sqlUrl() + "/" + COLLECTIONORALIAS + "/sql?wt=json" + extraParams);
++    HttpRequest request =
++        HttpRequest.newBuilder(uri)
++            .header("Content-Type", contentType)
++            .POST(HttpRequest.BodyPublishers.ofByteArray(body))
++            .build();
++    try (HttpClient client = HttpClient.newHttpClient()) {
++      return client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
++    }
++  }
++
+   private String sqlUrl() {
+     return cluster.getJettySolrRunners().getFirst().getBaseUrl().toString();
+   }
+diff --git a/solr/solr-ref-guide/modules/query-guide/pages/sql-query.adoc b/solr/solr-ref-guide/modules/query-guide/pages/sql-query.adoc
+index fc34a359d22a..c30acdebde9b 100644
+--- a/solr/solr-ref-guide/modules/query-guide/pages/sql-query.adoc
++++ b/solr/solr-ref-guide/modules/query-guide/pages/sql-query.adoc
+@@ -449,6 +449,18 @@ Below is sample result set:
+ Notice that the result set is an array of tuples with key/value pairs that match the SQL column list.
+ The final tuple contains the EOF flag which signals the end of the stream.
+ 
++The statement can also be sent as the request body, with content type `application/sql` or `text/plain`.
++This avoids URL-encoding long statements.
++Other parameters such as `aggregationMode` stay in the query string.
++Sending both a `stmt` parameter and a statement body is an error.
++The body may not exceed `formdataUploadLimitInKB`, see xref:configuration-guide:requestdispatcher.adoc[].
++Unlike `stmt`, a statement body is not recorded in request logs or audit logs.
++
++[source,bash]
++----
++curl -H 'Content-Type: application/sql' --data-binary @query.sql 'http://localhost:8983/solr/collection4/sql?aggregationMode=facet'
++----
++
+ == Best Practices
+ 
+ === Separate Worker Collection
