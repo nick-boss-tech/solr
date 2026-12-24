@@ -1,0 +1,77 @@
+{
+  "job": "schema-boolean-read-base-linux-r1-20261224",
+  "assignment": {
+    "author_host": "windows",
+    "base": "5a100263a18ad28d825403f3a898b37b928d1469",
+    "created_utc": "2026-12-24T04:09:11Z",
+    "id": "schema-boolean-read-base-linux-r1-20261224",
+    "implementation_assignment": "prepare-query-schema-comparisons-20261224",
+    "notes": "Gate ID and job schema-boolean-read-base-linux-r1-20261224. Gate records/gate/schema-boolean-read-base-linux-r1-20261224.json. Claim records/claim/schema-boolean-read-base-linux-r1-20261224.json. Receipt records/receipt/schema-boolean-read-base-linux-r1-20261224-receipt.json. Fork nick-boss-tech/solr branch observe-schema-boolean-read-base-r1 at 5a100263a18ad28d825403f3a898b37b928d1469. Independent base leg, no predecessor or superseded run. Pair with schema-boolean-read-head-linux-r1-20261224 at f818000d01314a8cbcce194ecc294a8f4a8f6ede. Claim separately after both assignment and gate exist. Use only the pinned external test, never a product patch. Compare both receipts before judging the finding.",
+    "origin": "Apache Solr PR 5556 base observation. https://github.com/apache/solr/pull/5556 | https://github.com/nick-boss-tech/solr/blob/91c96e88ce5c49ed8cdff4c2abcb7c821539aa5b/reviews/2026-12-24-query-schema-readiness/PR-5556-review.md | https://github.com/nick-boss-tech/solr/blob/a982a852c56124dc09bfaad331299790eb19eec4/reviews/2026-12-24-query-schema-readiness/linux-probes/README.md",
+    "phase": "Matched Linux HTTP reproduction R1, base leg",
+    "source": {
+      "branch": "observe-schema-boolean-read-base-r1",
+      "head": "5a100263a18ad28d825403f3a898b37b928d1469",
+      "repository": "nick-boss-tech/solr"
+    },
+    "summary": "Observe single-field schema Boolean binding on the unchanged base",
+    "tags": [
+      "linux-gate",
+      "review-probe",
+      "matched-pair"
+    ],
+    "type": "assignment"
+  },
+  "gate": {
+    "author_host": "windows",
+    "base": "5a100263a18ad28d825403f3a898b37b928d1469",
+    "commands": [
+      "test \"$(git rev-parse HEAD)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-schema-boolean-read-base-r1 | cut -f1)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && java -version",
+      "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java && (set -C && git show a982a852c56124dc09bfaad331299790eb19eec4:reviews/2026-12-24-query-schema-readiness/linux-probes/SchemaBooleanProbeTest.java > solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java)\" = 69427334f7626bff78b4c497e5b3a036ff48adf7 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java\"",
+      "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=5C4E4D2026122401 --tests org.apache.solr.handler.admin.api.SchemaBooleanProbeTest.testHttpBooleanMatrix",
+      "test \"$(git rev-parse HEAD)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java)\" = 69427334f7626bff78b4c497e5b3a036ff48adf7 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\""
+    ],
+    "created_utc": "2026-12-24T04:09:11Z",
+    "environment": "Authorized Linux Solr gate host, JDK 21, new isolated checkout pinned to 5a100263a18ad28d825403f3a898b37b928d1469, loopback Jetty and ZooKeeper only, normal test policies, writable scratch outside checkout. Preserve identical environment across the pair.",
+    "id": "schema-boolean-read-base-linux-r1-20261224",
+    "job": "schema-boolean-read-base-linux-r1-20261224",
+    "origin": "Apache Solr PR 5556 base observation. https://github.com/apache/solr/pull/5556 | https://github.com/nick-boss-tech/solr/blob/91c96e88ce5c49ed8cdff4c2abcb7c821539aa5b/reviews/2026-12-24-query-schema-readiness/PR-5556-review.md | https://github.com/nick-boss-tech/solr/blob/a982a852c56124dc09bfaad331299790eb19eec4/reviews/2026-12-24-query-schema-readiness/linux-probes/README.md",
+    "phase": "Matched Linux HTTP reproduction R1, base leg",
+    "requirements": [
+      "Claim only this job before running. Verify the current assignment and gate, exact fork branch and SHA, clean disposable checkout, source and test blob. Use JDK 21, record vendor, version, OS, Gradle and seed. Take host execution lock, heartbeat before each leg and at least every five minutes. Serialize on the host. No live Solr or maintenance hosts, no production edits, upstream writes or public comments.",
+      "Run each command from checkout root under Bash and capture actual UTC times, cwd, argv, output and exit. Stop on failed setup. The only temporary file allowed in the tracked source area is solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java from code-review a982a852c56124dc09bfaad331299790eb19eec4 blob 69427334f7626bff78b4c497e5b3a036ff48adf7. Archive identity and test log before guarded cleanup, including on a test failure. Preserve failures. Do not change the seed, repair, rerun, tidy or substitute checks. A changed probe requires a new matched pair. No root check or formatter is requested for this reproduction.",
+      "Require fresh JUnit XML for org.apache.solr.handler.admin.api.SchemaBooleanProbeTest with one executed method, no skips and captured output including all markers. Keep stdout, stderr, relevant OUTPUT files and XML outside the checkout, including partial evidence. Record every command as a separate receipt leg with actual exit or explicit unrun reason. Distinguish dependency, setup, compile, timeout, missing control and assertion failures from a reproduction. Test exit alone is not the outcome.",
+      "Require all 20 PROBE_HTTP observations and five PROBE_SCHEMA rows. For true, on, yes, false and absent, compare raw GET v1 single and v2 single with and without fl=x_s plus v2 list with fl=id,x_s. Preserve response status, field name, dynamicBase, list membership and error. Use the techproducts collection and the actual Jetty/Jersey routes. Do not substitute typed requests.",
+      "Require canonical true with matching fl to resolve x_s from *_s, false and absent to miss, and v1 and list to accept on and yes. Compare true without fl for the intended 404 to 200 fix. Compare on and yes individually WITH the same matching fl. A 200 base to 404 head here supports the compatibility difference. A no-fl miss on the base alone does not. Document other outcomes as observed and distinguish missing controls from a negative result.",
+      "Publish sanitized logs and XML with SHA-256 manifest on a dedicated evidence branch on nick-boss-tech/solr. Verify remote full commit and paths. Post records/receipt/schema-boolean-read-base-linux-r1-20261224-receipt.json for 5a100263a18ad28d825403f3a898b37b928d1469 and then a report. Pair with records/receipt/schema-boolean-read-head-linux-r1-20261224-receipt.json at f818000d01314a8cbcce194ecc294a8f4a8f6ede using identical probe blob, seed and JDK. If peer is pending say so. Last finisher compare both records and report reproduced, not observed, mixed or inconclusive with exact observations. No claims of user frequency or contract from this probe."
+    ],
+    "source": {
+      "branch": "observe-schema-boolean-read-base-r1",
+      "head": "5a100263a18ad28d825403f3a898b37b928d1469",
+      "repository": "nick-boss-tech/solr"
+    },
+    "type": "gate"
+  },
+  "head_before": "5a100263a18ad28d825403f3a898b37b928d1469",
+  "base": "5a100263a18ad28d825403f3a898b37b928d1469",
+  "branch": "observe-schema-boolean-read-base-r1",
+  "status_porcelain": "",
+  "fork_ref": "5a100263a18ad28d825403f3a898b37b928d1469\trefs/heads/observe-schema-boolean-read-base-r1",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+  "os": "Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   71G   67G  52% /home/hatch",
+  "environment": "Linux VM, JAVA_HOME and PATH set to vendored JDK 21.0.12.1+1 bin for all legs (java -version leg), vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-schema-boolean-read-base-r1 | cut -f1)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && java -version",
+    "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java && (set -C && git show a982a852c56124dc09bfaad331299790eb19eec4:reviews/2026-12-24-query-schema-readiness/linux-probes/SchemaBooleanProbeTest.java > solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java)\" = 69427334f7626bff78b4c497e5b3a036ff48adf7 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java\"",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=5C4E4D2026122401 --tests org.apache.solr.handler.admin.api.SchemaBooleanProbeTest.testHttpBooleanMatrix",
+    "test \"$(git rev-parse HEAD)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java)\" = 69427334f7626bff78b4c497e5b3a036ff48adf7 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\""
+  ],
+  "executed": [
+    "test \"$(git rev-parse HEAD)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-schema-boolean-read-base-r1 | cut -f1)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && java -version",
+    "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java && (set -C && git show a982a852c56124dc09bfaad331299790eb19eec4:reviews/2026-12-24-query-schema-readiness/linux-probes/SchemaBooleanProbeTest.java > solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java)\" = 69427334f7626bff78b4c497e5b3a036ff48adf7 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java\"",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=5C4E4D2026122401 --tests org.apache.solr.handler.admin.api.SchemaBooleanProbeTest.testHttpBooleanMatrix",
+    "test \"$(git rev-parse HEAD)\" = 5a100263a18ad28d825403f3a898b37b928d1469 && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java)\" = 69427334f7626bff78b4c497e5b3a036ff48adf7 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/handler/admin/api/SchemaBooleanProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\""
+  ],
+  "started_utc": "2026-12-24T04:41:24Z"
+}
