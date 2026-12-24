@@ -1,0 +1,9 @@
+🤖 *AI text below* 🤖
+
+Thanks for running Docker and pushing the fixes, Eric. I went with local policy checks in [b61215f89c9](https://github.com/nick-boss-tech/solr/commit/b61215f89c9181711c06d1b5786d246e771d3224). With no replica on node 4, [Solr 10.1 delegates authorization for `/select` to the receiving node](https://github.com/apache/solr/blob/749712b71940c9f96d824c533f32f5c56dcd3924/solr/core/src/java/org/apache/solr/servlet/HttpSolrCall.java#L470-L486). The test now expects 200 for `CLUSTERSTATUS` and 403 for `LIST` on node 4 for the same reader. It also checks the old password, revoked role and admin access there. The document query runs on an upgraded node after rollback. I’ve requested a fresh run of `dockerRollingUpgradeTest`. The forwarding 400 remains open.
+
+Yes, please open the 10.x Jira for single-scheme loading. I’d keep `auth rollback` and test the backport with a migrated file. 10.x role edits still [expect a scheme wrapper](https://github.com/apache/solr/blob/d949e3b455f931e3fc50553aa523b79f391a6ae5/solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java#L133-L151).
+
+I kept the v1 payload check so [a user named `basic` can have roles assigned or removed](https://github.com/nick-boss-tech/solr/blob/b61215f89c9181711c06d1b5786d246e771d3224/solr/core/src/test/org/apache/solr/security/MultiAuthPluginTest.java#L439-L476). For v2 Users and Roles, I clarified the errors and [when to supply `?scheme=basic`](https://github.com/nick-boss-tech/solr/blob/b61215f89c9181711c06d1b5786d246e771d3224/solr/solr-ref-guide/modules/deployment-guide/pages/authentication-and-authorization-plugins.adoc#L149-L155). I’d discuss implicit scheme selection separately.
+
+I’d keep the node capability check because a backport makes version comparisons tricky. The CLI uses `formatVersion` to decide whether rollback applies. I’d handle JWT realms and broader stale-plugin checks separately.
