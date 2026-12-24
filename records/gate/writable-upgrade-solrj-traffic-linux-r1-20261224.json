@@ -1,0 +1,28 @@
+{
+  "author_host": "windows-codex",
+  "base": "526d6254779b47fe3d7beaea7c653d64a26163c4",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 035261ea7cfd76e863695aa5131bfe60d5eeba78 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testWritableUpgradeWithSolrJTraffic",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC2 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest",
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "test \"$(git rev-parse HEAD)\" = 035261ea7cfd76e863695aa5131bfe60d5eeba78 && git diff --exit-code && test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-24T04:12:56Z",
+  "environment": "Linux gate pool including authorized phone gate worker. Clean isolated worktree, JDK 21, normal host serialization and approved launcher. Synthetic MiniSolrCloudCluster only. No remote TEST or organization data.",
+  "id": "writable-upgrade-solrj-traffic-linux-r1-20261224",
+  "job": "writable-upgrade-solrj-traffic-linux-r1-20261224",
+  "origin": "https://github.com/nick-boss-tech/solr/blob/035261ea7cfd76e863695aa5131bfe60d5eeba78/solr/core/src/test/org/apache/solr/handler/admin/UpgradeCoreIndexCloudTest.java",
+  "phase": "Writable collection availability during SolrJ traffic, round 1",
+  "requirements": [
+    "Verify fork ref and clean head before execution. Record actual commands, exits, JDK, seeds, logs, checksums, and fresh XML separately per leg before the next overwrites it. Heartbeat each leg. No source edits.",
+    "Verify testWritableUpgradeWithSolrJTraffic executed without skips on both seeds, second leg of tests covers both suites. On failure preserve first assertion, task status and relevant logs. Distinguish setup and test failures. No unchanged reruns or silent exclusions.",
+    "Publish evidence on an isolated fork evidence branch and canonical receipt and report. This covers simulated old metadata, two NRT replicas, default batches, real client traffic and a coordinated overlap. No live, V2, blocked receiver or sustained load claim."
+  ],
+  "source": {
+    "branch": "writable-upgrade-solrj-workload",
+    "head": "035261ea7cfd76e863695aa5131bfe60d5eeba78",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
