@@ -124,7 +124,11 @@ public class UpgradeCounterPathTest extends SolrCloudTestCase {
       var required = increment(after);
       required.setParam(UpdateParams.REQUIRE_PARTIAL_DOC_UPDATES_INPLACE, "true");
       if (inPlace) {
-        assertEquals(0, required.process(client).getStatus());
+        var requiredResponse = required.process(client);
+        assertEquals(0, requiredResponse.getStatus());
+        assertEquals(
+            2,
+            ((Number) requiredResponse.getResponseHeader().get(UpdateRequest.REPFACT)).intValue());
         long next = assertOperation(copies, after, true);
         cloud.commit(collection);
         assertEquals(next, assertCopies(copies, 43L));
