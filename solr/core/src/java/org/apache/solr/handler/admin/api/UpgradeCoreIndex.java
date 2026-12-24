@@ -330,6 +330,12 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
   @VisibleForTesting
   protected void beforeReindexPass(SolrCore core, int pass) {}
 
+  /** The pass reader is borrowed for this callback only. */
+  @VisibleForTesting
+  protected void beforeReindexPass(SolrCore core, int pass, SolrIndexSearcher passReader) {
+    beforeReindexPass(core, pass);
+  }
+
   @VisibleForTesting
   protected int reindexBatchSize() {
     // Finish distributed update requests periodically so long segments do not keep one stream open.
@@ -343,12 +349,16 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
   @VisibleForTesting
   protected void duringReindexBatch(SolrCore core) {}
 
+  /** A returned attempt can also be a dropped version conflict. Doc IDs refer to this pass. */
+  @VisibleForTesting
+  protected void afterReindexAttempt(SolrCore core, int docId, int attemptInBatch) {}
+
   private void reindexSegmentsNeedingUpgrade(
       SolrCore core, UpdateRequestProcessorChain updateProcessorChain, int pass) throws Exception {
     RefCounted<SolrIndexSearcher> searcherRef = core.getSearcher();
     try {
       SolrIndexSearcher searcher = searcherRef.get();
-      beforeReindexPass(core, pass);
+      beforeReindexPass(core, pass, searcher);
       DocValuesIteratorCache dvICache = new DocValuesIteratorCache(searcher);
       for (LeafReaderContext lrc : searcher.getIndexReader().leaves()) {
         if (shouldUpgradeSegment(lrc)) {
@@ -812,6 +822,9 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
               }
               processor.processAdd(currDocCmd);
               batchCount++;
+              if (cloudDescriptor != null) {
+                afterReindexAttempt(core, leafReaderContext.docBase + currentDocId, batchCount);
+              }
               if (batchCount == 1 && cloudDescriptor != null) duringReindexBatch(core);
             }
           } finally {
