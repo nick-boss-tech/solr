@@ -1,0 +1,78 @@
+{
+  "job": "cloud-mlt-deadline-base-linux-r2-20261224",
+  "assignment": {
+    "author_host": "windows",
+    "base": "6ed5127fea4e89e26bfe9739c031607fe0587379",
+    "created_utc": "2026-12-24T04:39:47Z",
+    "id": "cloud-mlt-deadline-base-linux-r2-20261224",
+    "implementation_assignment": "correct-mlt-observation-control-20261224",
+    "notes": "Gate ID and job cloud-mlt-deadline-base-linux-r2-20261224. Gate records/gate/cloud-mlt-deadline-base-linux-r2-20261224.json. Claim records/claim/cloud-mlt-deadline-base-linux-r2-20261224.json. Receipt records/receipt/cloud-mlt-deadline-base-linux-r2-20261224-receipt.json. Fork nick-boss-tech/solr branch observe-cloud-mlt-deadline-base-r1 at 6ed5127fea4e89e26bfe9739c031607fe0587379. Independent base leg, supersedes cloud-mlt-deadline-base-linux-r1-20261224 for comparison. R1 failed the ID representation control before the timeout. Keep the archived R1 runs intact and use only the R2 peer. Do not overlap active R1 execution. Pair with cloud-mlt-deadline-head-linux-r2-20261224 at 39c4b97293ef378a1fce7a4678e4724b4d65aed1. Claim separately after both assignment and gate exist. Use only the pinned external test, never a product patch. Compare both receipts before judging the finding.",
+    "origin": "Apache Solr PR 5512 base observation. https://github.com/apache/solr/pull/5512 | https://github.com/nick-boss-tech/solr/blob/91c96e88ce5c49ed8cdff4c2abcb7c821539aa5b/reviews/2026-12-24-query-schema-readiness/PR-5512-review.md | https://github.com/nick-boss-tech/solr/blob/7dd288d4d46dd7d05bb703dfa63bb4f153817458/reviews/2026-12-24-query-schema-readiness/linux-probes/README.md",
+    "phase": "Matched Linux HTTP reproduction R2, base leg",
+    "source": {
+      "branch": "observe-cloud-mlt-deadline-base-r1",
+      "head": "6ed5127fea4e89e26bfe9739c031607fe0587379",
+      "repository": "nick-boss-tech/solr"
+    },
+    "summary": "Observe Cloud MLT nested lookup deadline on the unchanged base",
+    "tags": [
+      "linux-gate",
+      "review-probe",
+      "matched-pair"
+    ],
+    "type": "assignment"
+  },
+  "gate": {
+    "author_host": "windows",
+    "base": "6ed5127fea4e89e26bfe9739c031607fe0587379",
+    "commands": [
+      "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-cloud-mlt-deadline-base-r1 | cut -f1)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && java -version",
+      "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java && (set -C && git show 7dd288d4d46dd7d05bb703dfa63bb4f153817458:reviews/2026-12-24-query-schema-readiness/linux-probes/CloudMltDeadlineProbeTest.java > solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java)\" = 623ae9b967f6e058bc20510a44a717fecb108c88 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java\"",
+      "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=4D4C542026122401 --tests org.apache.solr.search.mlt.CloudMltDeadlineProbeTest.testNestedLookupDeadline",
+      "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java)\" = 623ae9b967f6e058bc20510a44a717fecb108c88 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\""
+    ],
+    "created_utc": "2026-12-24T04:39:47Z",
+    "environment": "Authorized Linux Solr gate host, JDK 21, new isolated checkout pinned to 6ed5127fea4e89e26bfe9739c031607fe0587379, loopback Jetty and ZooKeeper only, normal test policies, writable scratch outside checkout. Preserve identical environment across the pair.",
+    "id": "cloud-mlt-deadline-base-linux-r2-20261224",
+    "job": "cloud-mlt-deadline-base-linux-r2-20261224",
+    "origin": "Apache Solr PR 5512 base observation. https://github.com/apache/solr/pull/5512 | https://github.com/nick-boss-tech/solr/blob/91c96e88ce5c49ed8cdff4c2abcb7c821539aa5b/reviews/2026-12-24-query-schema-readiness/PR-5512-review.md | https://github.com/nick-boss-tech/solr/blob/7dd288d4d46dd7d05bb703dfa63bb4f153817458/reviews/2026-12-24-query-schema-readiness/linux-probes/README.md",
+    "phase": "Matched Linux HTTP reproduction R2, base leg",
+    "requirements": [
+      "Supersedes cloud-mlt-deadline-base-linux-r1-20261224. The R1 base probe stopped on the diagnostic string of a Lucene field. This revision uses IndexSchema.printableUniqueKey(doc) on the same ID and keeps every assertion. Start after the corresponding R1 execution has stopped. Pair only with the R2 peer. Verify the exact test blob on each side. Record any authorized Linux launcher and JDK path adjustments explicitly, use the same environment on both sides and preserve all Gradle arguments.",
+      "Claim only this job before running. Verify the current assignment and gate, exact fork branch and SHA, clean disposable checkout, source and test blob. Use JDK 21, record vendor, version, OS, Gradle and seed. Take host execution lock, heartbeat before each leg and at least every five minutes. Serialize on the host. No live Solr or maintenance hosts, no production edits, upstream writes or public comments.",
+      "Run each command from checkout root under Bash and capture actual UTC times, cwd, argv, output and exit. Stop on failed setup. The only temporary file allowed in the tracked source area is solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java from code-review 7dd288d4d46dd7d05bb703dfa63bb4f153817458 blob 623ae9b967f6e058bc20510a44a717fecb108c88. Archive identity and test log before guarded cleanup, including on a test failure. Preserve failures. Do not change the seed, repair, rerun, tidy or substitute checks. A changed probe requires a new matched pair. No root check or formatter is requested for this reproduction.",
+      "Require fresh JUnit XML for org.apache.solr.search.mlt.CloudMltDeadlineProbeTest with one executed method, no skips and captured output including all markers. Keep stdout, stderr, relevant OUTPUT files and XML outside the checkout, including partial evidence. Record every command as a separate receipt leg with actual exit or explicit unrun reason. Distinguish dependency, setup, compile, timeout, missing control and assertion failures from a reproduction. Test exit alone is not the outcome.",
+      "Use all six PROBE_MLT and PROBE_INNER observations with PROBE_HTTP status and body. Require one shard, one active NRT replica, local short circuit, an ID-only inner request with no deadline, and a full update-log ADD for 17. Ample-time 17 before and after must return a real doc and 200. Missing 999 must give present null doc and the expected 400. No global injected limits. Only the real outer budget expires between handler entry and nested dispatch on the three delayed requests.",
+      "Record doc key presence, value, empty response, status, message, partialResults and details separately. Compare the two delayed true cases and one false case. The predicted base can return a doc internally then 200 partial or omitted. The head may omit the key and return a missing-ID 400. Report the actual outcomes, including mixed timing. A shared 400 or only an inner change does not demonstrate a new HTTP error. If controls, routing or timing fail, mark inconclusive.",
+      "Publish sanitized logs and XML with SHA-256 manifest on a dedicated evidence branch on nick-boss-tech/solr. Verify remote full commit and paths. Post records/receipt/cloud-mlt-deadline-base-linux-r2-20261224-receipt.json for 6ed5127fea4e89e26bfe9739c031607fe0587379 and then a report. Pair with records/receipt/cloud-mlt-deadline-head-linux-r2-20261224-receipt.json at 39c4b97293ef378a1fce7a4678e4724b4d65aed1 using identical probe blob, seed and JDK. If peer is pending say so. Last finisher compare both records and report reproduced, not observed, mixed or inconclusive with exact observations. No claims of user frequency or contract from this probe."
+    ],
+    "source": {
+      "branch": "observe-cloud-mlt-deadline-base-r1",
+      "head": "6ed5127fea4e89e26bfe9739c031607fe0587379",
+      "repository": "nick-boss-tech/solr"
+    },
+    "type": "gate"
+  },
+  "head_before": "6ed5127fea4e89e26bfe9739c031607fe0587379",
+  "base": "6ed5127fea4e89e26bfe9739c031607fe0587379",
+  "branch": "observe-cloud-mlt-deadline-base-r1",
+  "status_porcelain": "",
+  "fork_ref": "6ed5127fea4e89e26bfe9739c031607fe0587379\trefs/heads/observe-cloud-mlt-deadline-base-r1",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+  "os": "Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   73G   66G  53% /home/hatch",
+  "environment": "Linux VM, JAVA_HOME and PATH set to vendored JDK 21.0.12.1+1 bin for all legs (java -version leg), vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-cloud-mlt-deadline-base-r1 | cut -f1)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && java -version",
+    "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java && (set -C && git show 7dd288d4d46dd7d05bb703dfa63bb4f153817458:reviews/2026-12-24-query-schema-readiness/linux-probes/CloudMltDeadlineProbeTest.java > solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java)\" = 623ae9b967f6e058bc20510a44a717fecb108c88 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java\"",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=4D4C542026122401 --tests org.apache.solr.search.mlt.CloudMltDeadlineProbeTest.testNestedLookupDeadline",
+    "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java)\" = 623ae9b967f6e058bc20510a44a717fecb108c88 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\""
+  ],
+  "executed": [
+    "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-cloud-mlt-deadline-base-r1 | cut -f1)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && java -version",
+    "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java && (set -C && git show 7dd288d4d46dd7d05bb703dfa63bb4f153817458:reviews/2026-12-24-query-schema-readiness/linux-probes/CloudMltDeadlineProbeTest.java > solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java)\" = 623ae9b967f6e058bc20510a44a717fecb108c88 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java\"",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=4D4C542026122401 --tests org.apache.solr.search.mlt.CloudMltDeadlineProbeTest.testNestedLookupDeadline",
+    "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java)\" = 623ae9b967f6e058bc20510a44a717fecb108c88 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\""
+  ],
+  "started_utc": "2026-12-24T06:36:08Z"
+}
