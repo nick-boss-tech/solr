@@ -337,10 +337,10 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
   static Map<String, String> topology(DocCollection collection) {
     Map<String, String> topology = new LinkedHashMap<>();
     for (Slice shard : collection.getSlices()) {
-      topology.put(shard.getName() + "/leader", shard.getLeader().getName());
+      topology.put("leader/" + shard.getName(), shard.getLeader().getName());
       for (Replica replica : shard.getReplicas()) {
         topology.put(
-            shard.getName() + "/" + replica.getName(),
+            "replica/" + shard.getName() + "/" + replica.getName(),
             replica.getNodeName() + "/" + replica.getCoreName() + "/" + replica.getType());
       }
     }

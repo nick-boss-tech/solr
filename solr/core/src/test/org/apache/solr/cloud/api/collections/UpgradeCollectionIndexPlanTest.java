@@ -55,7 +55,20 @@ public class UpgradeCollectionIndexPlanTest extends SolrTestCaseJ4 {
   }
 
   @Test
+  public void testLeaderChangeWithStableReplicaMembership() {
+    Replica first = replica("core_node1", Replica.Type.NRT, Replica.State.ACTIVE);
+    Replica second = replica("core_node2", Replica.Type.TLOG, Replica.State.ACTIVE);
+    Slice shard = shard(first, List.of(first, second));
+    DocCollection collection = mock(DocCollection.class);
+    when(collection.getSlices()).thenReturn(List.of(shard));
+    Map<String, String> before = UpgradeCollectionIndexCmd.topology(collection);
+    when(shard.getLeader()).thenReturn(second);
+    assertNotEquals(before, UpgradeCollectionIndexCmd.topology(collection));
+  }
+
+  @Test
   public void testUnhealthyAndStaleTopologyRejected() {
+    // The replica name must not overwrite the entry that identifies the elected leader.
     Replica leader = replica("leader", Replica.Type.NRT, Replica.State.ACTIVE);
     Replica follower = replica("follower", Replica.Type.TLOG, Replica.State.ACTIVE);
     Slice shard = shard(leader, List.of(leader, follower));
