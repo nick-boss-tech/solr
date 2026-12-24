@@ -1,0 +1,75 @@
+$ ~/workspace/tools/solr-gradle.sh :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiNodePickerTest --tests org.apache.solr.webapp.AdminUiCollectionsScreenTest -Dtests.selenium.chrome.binary=/home/hatch/workspace/tools/agent-browser/chrome-linux64/chrome
+# original: ./gradlew :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiNodePickerTest --tests org.apache.solr.webapp.AdminUiCollectionsScreenTest
+# cwd=/home/hatch/workspace/tools/admin-ui-selection-test-coverage-linux-r1-20261215-checkout
+# started_utc=2026-12-24T14:29:34Z
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+Starting a Gradle Daemon, 2 busy and 2 incompatible Daemons could not be reused, use --status for details
+> Task :build-infra:compileJava FROM-CACHE
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava FROM-CACHE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:api:jar
+> Task :solr:api:resolve FROM-CACHE
+> Task :solr:solrj:openApiGenerate FROM-CACHE
+> Task :solr:solrj:generatedSpotlessHelper FROM-CACHE
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava FROM-CACHE
+> Task :solr:solrj-jetty:compileJava FROM-CACHE
+> Task :solr:solrj-streaming:compileJava FROM-CACHE
+> Task :solr:solrj-zookeeper:compileJava FROM-CACHE
+> Task :solr:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:processResources
+> Task :solr:core:classes
+> Task :solr:core:jar
+> Task :solr:solrj:processResources
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-jetty:classes UP-TO-DATE
+> Task :solr:solrj-jetty:jar
+> Task :solr:solrj-streaming:processResources
+> Task :solr:solrj-streaming:classes
+> Task :solr:solrj-streaming:jar
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:solrj-zookeeper:classes UP-TO-DATE
+> Task :solr:solrj-zookeeper:jar
+
+> Task :solr:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:test-framework:processResources
+> Task :solr:test-framework:classes
+> Task :solr:test-framework:jar
+> Task :solr:webapp:compileJava NO-SOURCE
+> Task :solr:webapp:downloadUiWasm
+> Task :solr:webapp:verifyUiWasm FAILED
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Script '/home/hatch/workspace/tools/admin-ui-selection-test-coverage-linux-r1-20261215-checkout/gradle/solr/solr-ui.gradle' line: 125
+
+* What went wrong:
+Execution failed for task ':solr:webapp:verifyUiWasm' (registered in script 'gradle/solr/solr-ui.gradle').
+> Checksum mismatch for solr-ui-wasm.zip: expected 654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2 but got e1b35d94b0ffe655e2bc1544541c8595c4fdf501233053109c0a3bb2a0dbcb06. The downloaded artifact does not match gradle.properties and will not be used.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 53s
+30 actionable tasks: 21 executed, 9 from cache

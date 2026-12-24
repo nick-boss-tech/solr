@@ -1,0 +1,99 @@
+{
+  "job": "admin-ui-selection-test-coverage-linux-r1-20261215",
+  "assignment": {
+    "author_host": "windows-codex",
+    "base": "31c7c1f184b444e748fe72c7afecf0235ff515ec",
+    "created_utc": "2026-12-15T17:04:00Z",
+    "id": "admin-ui-selection-test-coverage-linux-r1-20261215",
+    "implementation_assignment": "admin-ui-selection-test-coverage-20261215",
+    "notes": "Gate records/gate/admin-ui-selection-test-coverage-linux-r1-20261215.json. Canonical claim records/claim/admin-ui-selection-test-coverage-linux-r1-20261215.json. Expected receipt records/receipt/admin-ui-selection-test-coverage-linux-r1-20261215-receipt.json. This gate covers a separate test branch, not a replacement for the unclaimed source gate admin-menu-route-selection-linux-r1-20261215.",
+    "phase": "test coverage verification r1",
+    "source": {
+      "branch": "admin-ui-selection-test-coverage",
+      "head": "0559cec9a3b368fc48ed236cbd85f8eee2716ad8",
+      "repository": "nick-boss-tech/solr"
+    },
+    "summary": "Verify fresh node selection and alias overview browser tests",
+    "tags": [
+      "linux-gate",
+      "browser",
+      "test-coverage"
+    ],
+    "type": "assignment"
+  },
+  "gate": {
+    "author_host": "windows-codex",
+    "base": "31c7c1f184b444e748fe72c7afecf0235ff515ec",
+    "commands": [
+      "test \"$(git rev-parse HEAD)\" = 0559cec9a3b368fc48ed236cbd85f8eee2716ad8 && test -z \"$(git status --porcelain)\"",
+      "./gradlew :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiNodePickerTest --tests org.apache.solr.webapp.AdminUiCollectionsScreenTest",
+      "./gradlew tidy",
+      "./gradlew check -x test",
+      "test -z \"$(git status --porcelain)\"",
+      "test \"$(git rev-parse HEAD)\" = 0f9bb4c53762d7d6d2e3f821e1d5e335979cbd7a && test -z \"$(git status --porcelain)\"",
+      "git show 0559cec9a3b368fc48ed236cbd85f8eee2716ad8:solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java > solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java",
+      "git show 0559cec9a3b368fc48ed236cbd85f8eee2716ad8:solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java > solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java",
+      "./gradlew :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiNodePickerTest.testCorePageWithoutNodeSelectionTargetsLocalNode",
+      "./gradlew :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiCollectionsScreenTest.testAliasCollectionsAndPropertiesDisplay",
+      "git restore -- solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java && test -z \"$(git status --porcelain)\""
+    ],
+    "created_utc": "2026-12-15T17:04:00Z",
+    "environment": "Linux, JDK 21 and working Chrome/Chromium with matching driver. Use a clean test-branch checkout for legs 1-5 and a separate disposable checkout at upstream base 0f9bb4c53762d7d6d2e3f821e1d5e335979cbd7a for legs 6-11. Make the test-branch commit available as a Git object in the base checkout. Run sequentially, heartbeat before each leg, save independent logs and fresh JUnit XML. A formatting/source repair changes the source head and requires a superseding gate. Restore the two temporary files in the disposable base checkout after recording evidence; never push them to the base.",
+    "id": "admin-ui-selection-test-coverage-linux-r1-20261215",
+    "job": "admin-ui-selection-test-coverage-linux-r1-20261215",
+    "origin": "Separate test-coverage branch based on the existing PR head; see https://github.com/nick-boss-tech/solr/blob/4d78330e9bc271c4348e2ed62965314e72ee8f21/reviews/2026-12-15-pr-5282-test-premise.md",
+    "phase": "test coverage verification r1",
+    "requirements": [
+      "On the test branch run both full named Selenium classes; record executed/passed/failed/skipped counts and browser version. A disabled Selenium group or unavailable browser is not a pass.",
+      "On the pre-fix base run both transplanted methods separately with the same seed. Both are negative-proof attempts: record the actual assertion, timeout, or pass for each. A compile, driver, fixture, or cluster setup error is not a product fail-before observation; a base pass means that test did not establish fail-before and must not be reported as one. Continue to the second attempt even if the first fails.",
+      "Verify the node test starts its fresh application with the storage key absent, and the alias test checks the overview name, collection links and property. Keep the baseline test files temporary and record their exact hashes.",
+      "Run full tidy and root check excluding tests, with no other exclusions; archive independent per-leg commands, exits, logs, JUnit XML, failure screenshots where available, evidence archive location and checksum. Report skipped legs and environment limitations explicitly."
+    ],
+    "source": {
+      "branch": "admin-ui-selection-test-coverage",
+      "head": "0559cec9a3b368fc48ed236cbd85f8eee2716ad8",
+      "repository": "nick-boss-tech/solr"
+    },
+    "type": "gate"
+  },
+  "head_before": "0559cec9a3b368fc48ed236cbd85f8eee2716ad8",
+  "base": "31c7c1f184b444e748fe72c7afecf0235ff515ec",
+  "branch": "admin-ui-selection-test-coverage",
+  "status_porcelain": "",
+  "fork_ref": "0559cec9a3b368fc48ed236cbd85f8eee2716ad8\trefs/heads/admin-ui-selection-test-coverage",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+  "os": "Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   75G   64G  54% /home/hatch",
+  "base_checkout_head": "0f9bb4c53762d7d6d2e3f821e1d5e335979cbd7a",
+  "base_status_porcelain": "",
+  "chrome_version": "Google Chrome for Testing 154.0.8037.92",
+  "node_version": "v24.22.1",
+  "environment": "Linux VM, vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew, exact args otherwise plus -Dtests.selenium.chrome.binary=/home/hatch/workspace/tools/agent-browser/chrome-linux64/chrome on selenium legs because app Chromium cannot serve Admin UI Selenium; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkouts; legs1-5 head checkout, legs6-11 separate base checkout at 0f9bb4c53762d7d6d2e3f821e1d5e335979cbd7a per gate environment; queue flock held; own runner run-admin-ui-coverage.py; full log per leg; fresh XML and screenshots copied per leg; transplanted file hashes recorded; all legs run regardless of earlier failure except setup failure stops before leg1",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 0559cec9a3b368fc48ed236cbd85f8eee2716ad8 && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiNodePickerTest --tests org.apache.solr.webapp.AdminUiCollectionsScreenTest",
+    "./gradlew tidy",
+    "./gradlew check -x test",
+    "test -z \"$(git status --porcelain)\"",
+    "test \"$(git rev-parse HEAD)\" = 0f9bb4c53762d7d6d2e3f821e1d5e335979cbd7a && test -z \"$(git status --porcelain)\"",
+    "git show 0559cec9a3b368fc48ed236cbd85f8eee2716ad8:solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java > solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java",
+    "git show 0559cec9a3b368fc48ed236cbd85f8eee2716ad8:solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java > solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java",
+    "./gradlew :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiNodePickerTest.testCorePageWithoutNodeSelectionTargetsLocalNode",
+    "./gradlew :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiCollectionsScreenTest.testAliasCollectionsAndPropertiesDisplay",
+    "git restore -- solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java && test -z \"$(git status --porcelain)\""
+  ],
+  "executed": [
+    "test \"$(git rev-parse HEAD)\" = 0559cec9a3b368fc48ed236cbd85f8eee2716ad8 && test -z \"$(git status --porcelain)\"",
+    "~/workspace/tools/solr-gradle.sh :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiNodePickerTest --tests org.apache.solr.webapp.AdminUiCollectionsScreenTest -Dtests.selenium.chrome.binary=/home/hatch/workspace/tools/agent-browser/chrome-linux64/chrome",
+    "~/workspace/tools/solr-gradle.sh tidy",
+    "~/workspace/tools/solr-gradle.sh check -x test",
+    "test -z \"$(git status --porcelain)\"",
+    "test \"$(git rev-parse HEAD)\" = 0f9bb4c53762d7d6d2e3f821e1d5e335979cbd7a && test -z \"$(git status --porcelain)\"",
+    "git show 0559cec9a3b368fc48ed236cbd85f8eee2716ad8:solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java > solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java",
+    "git show 0559cec9a3b368fc48ed236cbd85f8eee2716ad8:solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java > solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java",
+    "~/workspace/tools/solr-gradle.sh :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiNodePickerTest.testCorePageWithoutNodeSelectionTargetsLocalNode -Dtests.selenium.chrome.binary=/home/hatch/workspace/tools/agent-browser/chrome-linux64/chrome",
+    "~/workspace/tools/solr-gradle.sh :solr:webapp:test -Ptests.selenium=true -Ptests.seed=5282DEC15 --tests org.apache.solr.webapp.AdminUiCollectionsScreenTest.testAliasCollectionsAndPropertiesDisplay -Dtests.selenium.chrome.binary=/home/hatch/workspace/tools/agent-browser/chrome-linux64/chrome",
+    "git restore -- solr/webapp/src/test/org/apache/solr/webapp/AdminUiNodePickerTest.java solr/webapp/src/test/org/apache/solr/webapp/AdminUiCollectionsScreenTest.java && test -z \"$(git status --porcelain)\""
+  ],
+  "started_utc": "2026-12-24T14:29:20Z"
+}
