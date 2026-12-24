@@ -1,0 +1,58 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-24T06:52:47Z",
+  "evidence_archive": "evidence-edismax-mlt-deadline-base-linux-r1-20261224@c01810d7b66a2e5f22bfc8346181e57c443eb4b1 evidence/",
+  "exclusions": "Base leg only, peer edismax-mlt-deadline-head-linux-r1-20261224 pending. Controls passed (ample id17 HTTP200 foundId17 fullAdd local; miss id999 HTTP400 docKey present foundId null). First delayed partialResults=true id17: boost timing crossed budget before nested get, inner foundId17 fullAdd local docKey present, HTTP500 ExitingReaderException request took too long to iterate over terms TimeAllowedLimit, QTime2029 budget2000; probe assertion failed and aborted, so remaining delayed true/false rows, id=null no-MLT controls and ample-after unobserved (3 PROBE_MLT rows, not eight). Aborted probe is inconclusive per gate requirements; no reproduced/not-observed judgment from this leg alone, no frequency claim.",
+  "head": "6ed5127fea4e89e26bfe9739c031607fe0587379",
+  "id": "edismax-mlt-deadline-base-linux-r1-20261224-receipt",
+  "job": "edismax-mlt-deadline-base-linux-r1-20261224",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-cloud-mlt-deadline-base-r1 | cut -f1)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && java -version",
+      "ended_utc": "2026-12-24T06:49:51Z",
+      "executed": "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-cloud-mlt-deadline-base-r1 | cut -f1)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && java -version",
+      "exit": 0,
+      "leg": 1,
+      "started_utc": "2026-12-24T06:49:49Z",
+      "xml": []
+    },
+    {
+      "command": "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java && (set -C && git show 6eaa6491311308fdb7690e907900d122c525a61a:reviews/2026-12-24-query-schema-readiness/linux-probes/EdismaxMltDeadlineProbeTest.java > solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java)\" = 5bdaeda358ba3091765ab976675cc8fa0035aaef && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java\"",
+      "ended_utc": "2026-12-24T06:49:58Z",
+      "executed": "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java && (set -C && git show 6eaa6491311308fdb7690e907900d122c525a61a:reviews/2026-12-24-query-schema-readiness/linux-probes/EdismaxMltDeadlineProbeTest.java > solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java)\" = 5bdaeda358ba3091765ab976675cc8fa0035aaef && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java\"",
+      "exit": 0,
+      "leg": 2,
+      "started_utc": "2026-12-24T06:49:55Z",
+      "xml": []
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=45444D2026122401 --tests org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.testBoostDeadline",
+      "ended_utc": "2026-12-24T06:52:12Z",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=45444D2026122401 --tests org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.testBoostDeadline",
+      "exit": 1,
+      "leg": 3,
+      "started_utc": "2026-12-24T06:50:02Z",
+      "xml": [
+        {
+          "errors": 0,
+          "failures": 1,
+          "file": "TEST-org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.xml",
+          "skipped": 0,
+          "tests": 1
+        }
+      ]
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java)\" = 5bdaeda358ba3091765ab976675cc8fa0035aaef && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\"",
+      "ended_utc": "2026-12-24T06:52:17Z",
+      "executed": "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java)\" = 5bdaeda358ba3091765ab976675cc8fa0035aaef && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\"",
+      "exit": 0,
+      "leg": 4,
+      "started_utc": "2026-12-24T06:52:16Z",
+      "xml": []
+    }
+  ],
+  "notes": "Head before 6ed5127fea4e89e26bfe9739c031607fe0587379, head after 6ed5127fea4e89e26bfe9739c031607fe0587379, base 6ed5127fea4e89e26bfe9739c031607fe0587379, source branch observe-cloud-mlt-deadline-base-r1, fork ref before 6ed5127fea4e89e26bfe9739c031607fe0587379\trefs/heads/observe-cloud-mlt-deadline-base-r1, after 6ed5127fea4e89e26bfe9739c031607fe0587379\trefs/heads/observe-cloud-mlt-deadline-base-r1. Environment: Linux VM, JAVA_HOME and PATH set to vendored JDK 21.0.12.1+1 bin for all legs (java -version leg), vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1 Java: openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing) OS: Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux Disk: Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   73G   65G  53% /home/hatch Legs: leg1 exit0 2026-12-24T06:49:49Z..2026-12-24T06:49:51Z; leg2 exit0 2026-12-24T06:49:55Z..2026-12-24T06:49:58Z; leg3 exit1 2026-12-24T06:50:02Z..2026-12-24T06:52:12Z [TEST-org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.xml tests=1 failures=1 errors=0 skipped=0]; leg4 exit0 2026-12-24T06:52:16Z..2026-12-24T06:52:17Z. Evidence published before receipt on branch evidence-edismax-mlt-deadline-base-linux-r1-20261224 at c01810d7b66a2e5f22bfc8346181e57c443eb4b1, path evidence/ in that tree. Inventory: leg1/console.log 1003B sha256=c15cc06f3244810613820f9666db962922ecdf390011eeefcb6dd01b3ff5e80d; leg2/console.log 1649B sha256=8aafc58c5e5e8641e6a9f4ff638220dcda8e67b36ccb8360fd4d7e711aa05f4e; leg3/TEST-org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.xml 85353B sha256=2ba4149a2f4548374b92f18f9baf6345eff5d68264e2a3796585100580ecbb02; leg3/console.log 99134B sha256=49af6fb0b7e62603714aca5ff491a143836eb6ccbc208bb14e05b1abdbbe0ef2; leg4/console.log 1168B sha256=7be7fc82275a2f0a9fcf29fb496a02254efbfeea789e0e55c386076b7cab019e; markers.txt 16702B sha256=8d7d964c6d4b915093021e162489920baa00d4708272de478e676524db001040; postflight.json 238B sha256=53540915bd01fb437f1a34b2e42b4a7dc704423b6fe5398148bd3dd9b862f391; preflight.json 13737B sha256=d25a3d81c3c70848d03edd72d51ae0cb36def994fc07c71114bc3b833765be4a; summary.json 5062B sha256=d3741a3f06db75acddb240f027b18329a686a55a44f095ac08bed6e93bd7a955; SHA256SUMS 787B sha256=d0259d1306a17209d6ab81de1bedff0de026171a3a8f08bac097ae1207a88507. Fresh XML leg3 EdismaxMltDeadlineProbeTest tests=1 failures=1 errors=0 skipped=0 seed 45444D2026122401. Markers 24 lines. Runner run-gate-probe.py (own capture).",
+  "type": "receipt",
+  "verdict": "inconclusive"
+}
