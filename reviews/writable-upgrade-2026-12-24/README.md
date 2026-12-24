@@ -1,8 +1,8 @@
 # One writable collection upgrade under load
 
-**[Progress report and resume sequence](progress-20261224.md)** · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [API inventory](v2-coordination-inventory.csv)
+**[Handoff after the Cloud rehearsal](handoff-after-cloud-rehearsal.md)** · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [API inventory](v2-coordination-inventory.csv)
 
-**Paused during the Cloud rehearsal.** [Candidate `3ba93ef8d870`](upgrade-rc3-20261224/README.md) passed the standalone Solr 9 conversion and command observation tests. The two-node control stopped during producer readiness. A real collection upgrade under load, installation and promotion remain pending.
+**Both disposable runs completed.** On [candidate `3ba93ef8d870`](upgrade-rc3-20261224/README.md), the [two-node rehearsal](disposable-cloud-rehearsal-20261224.md) showed convergence on both replicas after V2. Whether an acknowledged write overlapped a rewrite batch remains unknown. The large TEST trial and promotion remain pending.
 
 **Workload and planning** · [Stress rehearsal and limits](workload-rehearsal.md) · [PR sequence and dependencies](pr-sequence.md) · [Original V2 packaging evidence](../writable-upgrade-v2-slim-shell-20261224.md)
 

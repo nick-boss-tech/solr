@@ -2,7 +2,7 @@
 
 [Wish list](wishlist.md) · [Readiness report][ready] · [Integration assignment][integration] · [Crash and capacity tests](buffer-experiments.md)
 
-**Current limit.** The [integrated snapshot](upgrade-rc3-20261224/README.md) is staged. The first disposable Cloud attempt stopped during producer readiness. The [progress report](progress-20261224.md) records the blocker and the checks required before resuming. The older installed build, its running predecessor and the newly staged build are separate. Reconcile the earlier failed collection task and missing child results before any shared TEST run. This checklist grants no operational authorization.
+**Current limit.** The [disposable Cloud rehearsal](disposable-cloud-rehearsal-20261224.md) completed on the [integrated snapshot](upgrade-rc3-20261224/README.md). Write overlap remains unknown. Verify the running revision on each target, reconcile the earlier failed collection task and account for missing child results before any shared TEST run. This checklist grants no operational authorization.
 
 ## Pick the right exercise
 
@@ -11,7 +11,7 @@ Exercise A has [private fixture evidence](workload-rehearsal.md). The [next step
 | Exercise | Build and environment | What a pass can establish |
 | --- | --- | --- |
 | A · Workload rehearsal | Private isolated fixture with fake endpoints | Stops on uncertainty and records usable evidence even when a worker hangs. [Simulator checks passed](workload-rehearsal.md). |
-| [Disposable Cloud rehearsal](#disposable-cloud-rehearsal) | Isolated Solr 9 producer and two Solr 10 nodes on the pinned candidate | Real restore, old-document updates and V2 results under bounded traffic. Pending. |
+| [Disposable Cloud rehearsal](#disposable-cloud-rehearsal) | Isolated Solr 9 producer and two Solr 10 nodes on the pinned candidate | Real restore, sampled updates and replica convergence observed. Direct evidence of rewrite overlap remains open. |
 | B · Core buffer contract | Disposable SolrCloud recovery fixture on a pinned upstream build containing [the merged change](https://github.com/apache/solr/pull/5498) | Sync and async API semantics and actual replay effects on one core. Never put the TEST collection into core buffering to simulate this. |
 | C · Collection reference | Authorized disposable TEST restore on `035261ea7cfd76e863695aa5131bfe60d5eeba78` once its runtime is verified | Existing collection command under ordinary write traffic. |
 | D · V2 comparison | Same logical restore on the V2 candidate after its API gate, package and runtime have been verified | Compare V1 and V2 on that same build, with a separate parent V1 reference. |
@@ -25,7 +25,7 @@ Exercise A has [private fixture evidence](workload-rehearsal.md). The [next step
 
 ### Disposable Cloud rehearsal
 
-Use the [fixture runbook](https://github.com/nick-boss-tech/solr/blob/48b2467988bed39822441f0cf07b5d438de7a2f2/dev-tools/real-upgrade/CLOUD.md) as the original protocol. Apply the [preconditions for resuming](progress-20261224.md#resume-in-this-order) before another attempt. Keep raw journals, recordings and operator details private.
+The steps below describe the [completed exercise](disposable-cloud-rehearsal-20261224.md) with the [repaired launcher](https://github.com/nick-boss-tech/solr/blob/a8bc206a7629add58349fe7308e5129c4a13a5e0/dev-tools/real-upgrade/CLOUD.md). For the next experiment, add the [rewrite and document version checks](handoff-after-cloud-rehearsal.md#what-to-test-next). Keep raw journals, recordings and operator details private.
 
 1. Pin the launcher revision, client digest, runtime commit and distribution checksum. Verify the loaded version on both nodes. Require a single shard, a single leader, two ACTIVE NRT copies, expected listeners and healthy resource monitors.
 2. Run a no-upgrade control first. Repeat V2 with fresh identities. Match 150,000 old documents, 1,000 new documents, seed, logical corpus digest and instrumentation. Record the backup manifest and segment layout separately for each run. Stop if the document counts differ or old segments disappear during preparation.

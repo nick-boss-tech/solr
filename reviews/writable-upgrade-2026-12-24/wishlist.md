@@ -6,9 +6,9 @@
 
 ## What can move now
 
-**[Progress and resume sequence](progress-20261224.md)** · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [PR sequence](pr-sequence.md)
+**[Handoff after the Cloud rehearsal](handoff-after-cloud-rehearsal.md)** · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [PR sequence](pr-sequence.md)
 
-01 passed in the simulator. The integrated fork adds evidence for 02 and 04 through retained status and a standalone old-index conversion. Keep both open until their remaining checks pass. The disposable workload has yet to complete its control. The API compatibility matrix in 08 and real runtime checks in 15 are still pending.
+01 passed in the simulator. The [control and V2 runs](disposable-cloud-rehearsal-20261224.md) completed on real old segments. Keep 02 open for executor counts and expiry, and 04 open for verified write overlap, policy restoration and the matched TEST runs. The next workload checks cover the real transport (15) and counter path (18). The compatibility matrix (08) remains pending.
 
 The original planning snapshot follows.
 

@@ -4,17 +4,17 @@
 
 **Build a complete writable upgrade on the fork. Offer one independently useful change at a time upstream.** An operator should be able to submit one upgrade, disconnect, return with the same ID and tell which replicas finished, which steps remain uncertain and whether cleanup succeeded. Keep the coordinator useful even if Solr never adopts a general framework.
 
-## Progress at the pause
+## Progress after the Cloud rehearsal
 
 [24 December progress report](progress-20261224.md) · [Verified source](https://github.com/nick-boss-tech/solr/commit/3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7) · [Linux results and package](upgrade-rc3-20261224/README.md)
 
-**The integrated fork passed 59 positive test executions. The large collection trial has not run.** The next experiment is a fresh two-node control after the fixture's IPv4 compatibility checks are repaired and verified. The [resume sequence](progress-20261224.md#resume-in-this-order) starts with the control so a restore or workload failure can be diagnosed independently of the upgrade.
+**The integrated fork passed 59 positive test executions.** The [disposable Cloud rehearsal](disposable-cloud-rehearsal-20261224.md) subsequently completed both the control and V2 runs. The [current handoff](handoff-after-cloud-rehearsal.md) separates U6 overlap evidence from U3 coordinator development. The large TEST trial remains pending.
 
 | Slice | Evidence on the fork | Remaining question |
 | --- | --- | --- |
 | U1 · Lost reply | Both command modes passed. A second client read the retained result. A duplicate POST tripped the request counter. | Can we observe executor starts directly and reconcile an ambiguous child? |
 | U2 · Shard plan | The integrated candidate includes the [topology repair](upgrade-planfix-20261224/README.md). All five plan tests passed. | How should an in-flight command report a leader change? |
-| U6 · Real segments | A standalone Solr 9 index was rewritten and a repeat call found no work. | Can two replicas converge while old documents are being updated? |
+| U6 · Real segments | Standalone conversion passed. Both Cloud replicas retained one eligible segment in the control and reached zero after V2. | Did a complete write overlap an unpaused batch? Was its target version still in an old segment at send time? |
 | O1 · Independent CREATE | [Compilation repair](https://github.com/nick-boss-tech/solr/commit/2a9ee915a528bb5df9d8882b3bd7d74ca982ee30) pushed. The original run executed zero tests. | Does the repaired control demonstrate retained status in both modes? |
 | U3–U5 and U7 · Coordination | Proposed. The paused test showed a complete write inside one open batch. The unpaused run was inconclusive. | Start with U3's per-child state. Use measured gaps to justify any new status surface. |
 
@@ -39,7 +39,7 @@ Keep the existing SolrCloud execution and locking paths. Start with an upgrade-s
 
 ## Fork build order
 
-Each row is one proposed review unit with its own tests. IDs belong to this roadmap. References such as A1 and C3 point to the [existing PR sequence](pr-sequence.md). The [progress table](#progress-at-the-pause) records which parts have evidence. Check the [live board](https://github.com/nick-boss-tech/solr/tree/coordination-v3/records) for assignments and ownership.
+Each row is one proposed review unit with its own tests. IDs belong to this roadmap. References such as A1 and C3 point to the [existing PR sequence](pr-sequence.md). The [progress table](#progress-after-the-cloud-rehearsal) records which parts have evidence. Check the [live board](https://github.com/nick-boss-tech/solr/tree/coordination-v3/records) for assignments and ownership.
 
 ### U. Demonstrate a writable upgrade
 
