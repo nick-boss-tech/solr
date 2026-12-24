@@ -1,0 +1,548 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.webapp.AdminUiNodePickerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:12:13.852Z" hostname="htch-runtime" time="27.415">
+  <properties/>
+  <testcase name="testCloudLandingShowsNodesAndEmptyNodeSelector" classname="org.apache.solr.webapp.AdminUiNodePickerTest" time="9.69"/>
+  <testcase name="testLoggingLevelsHidesNodeBadge" classname="org.apache.solr.webapp.AdminUiNodePickerTest" time="2.928"/>
+  <testcase name="testNodeSelectionSurvivesInAppNavigation" classname="org.apache.solr.webapp.AdminUiNodePickerTest" time="1.832"/>
+  <testcase name="testSelectRemoteNodeUpdatesDashboardAndPersistsAcrossReload" classname="org.apache.solr.webapp.AdminUiNodePickerTest" time="2.146"/>
+  <testcase name="testCorePageWithoutNodeSelectionTargetsLocalNode" classname="org.apache.solr.webapp.AdminUiNodePickerTest" time="3.3"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 24, 2026 4:12:15 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+3150 INFO  (SUITE-AdminUiNodePickerTest-seed#[5282DEC15]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/server/solr/configsets/_default/conf'
+3190 INFO  (SUITE-AdminUiNodePickerTest-seed#[5282DEC15]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/build/tmp/tests-tmp/org.apache.solr.webapp.AdminUiNodePickerTest_5282DEC15-001/data-dir-1-001
+3206 INFO  (SUITE-AdminUiNodePickerTest-seed#[5282DEC15]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+3269 INFO  (SUITE-AdminUiNodePickerTest-seed#[5282DEC15]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+3353 WARN  (SUITE-AdminUiNodePickerTest-seed#[5282DEC15]-worker) [] o.e.j.u.r.ResourceFactory Leaked /home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3353 INFO  (SUITE-AdminUiNodePickerTest-seed#[5282DEC15]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.SolrTestCaseJ4.SuppressSSL(bugUrl="Admin UI browser tests drive plain http")
+3376 INFO  (SUITE-AdminUiNodePickerTest-seed#[5282DEC15]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+FYU 24, 2026 10:12:21 COMME org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
+WARNING: Unable to find CDP implementation matching 154
+9236 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.SolrTestCaseJ4 ###Starting testCloudLandingShowsNodesAndEmptyNodeSelector
+9377 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 2 servers in /home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/build/tmp/tests-tmp/org.apache.solr.webapp.AdminUiNodePickerTest_5282DEC15-001/tempDir-001
+9394 WARN  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.ZkTestServer TEST_PATH() does not exist - solrj test?
+9413 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+9435 WARN  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.ZkTestServer ZkTestServer requires the 'stat' command, temporarily manipulating your whitelist
+9442 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+9442 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+9562 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+9640 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.ZkTestServer start zk server on port: 44135
+9963 WARN  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9966 WARN  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10115 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10188 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10215 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10224 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10225 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10241 WARN  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10242 WARN  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10243 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10245 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10247 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10248 WARN  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10248 WARN  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10249 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10249 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10250 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10251 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10253 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10254 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10255 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10263 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+10826 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+10826 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+10830 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+10830 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+10836 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+10836 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+10844 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+10844 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+10873 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@6d628c44{/solr,/solr,b=file:///home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/web/,a=AVAILABLE,h=oeje10s.ServletHandler@647a4f69{STARTED}}
+10873 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@8a38003{/solr,/solr,b=file:///home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/web/,a=AVAILABLE,h=oeje10s.ServletHandler@2c26a523{STARTED}}
+10881 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=41579, zkHost=127.0.0.1:44135/solr}
+10881 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=35969, zkHost=127.0.0.1:44135/solr}
+10893 ERROR (jetty-launcher-8-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+10893 ERROR (jetty-launcher-8-thread-2) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+10893 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+10893 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+10908 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0-SNAPSHOT 31c7c1f184b444e748fe72c7afecf0235ff515ec [snapshot build, details omitted]
+10908 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0-SNAPSHOT 31c7c1f184b444e748fe72c7afecf0235ff515ec [snapshot build, details omitted]
+10909 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+10909 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+10909 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr
+10909 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr
+10909 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-24T16:12:23.089796498Z
+10909 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-24T16:12:23.089931139Z
+11168 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/build/tmp/tests-tmp/org.apache.solr.webapp.AdminUiNodePickerTest_5282DEC15-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+11168 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/build/tmp/tests-tmp/org.apache.solr.webapp.AdminUiNodePickerTest_5282DEC15-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+11268 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11268 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11268 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11268 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11269 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+11270 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+11272 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+11273 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+11274 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+11277 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+11277 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+11279 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+11279 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+11280 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+11280 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+11283 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+11383 INFO  (jetty-launcher-8-thread-2) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/build/tmp/tests-tmp/org.apache.solr.webapp.AdminUiNodePickerTest_5282DEC15-001/tempDir-001/node2/solr.xml
+11385 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/build/tmp/tests-tmp/org.apache.solr.webapp.AdminUiNodePickerTest_5282DEC15-001/tempDir-001/node1/solr.xml
+11749 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+11769 INFO  (jetty-launcher-8-thread-2) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+11769 INFO  (jetty-launcher-8-thread-1) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+12420 INFO  (jetty-launcher-8-thread-2) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:44135/solr
+12420 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:44135/solr
+12452 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12452 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12454 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12454 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12455 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+12455 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+12457 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+12459 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+12461 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+12462 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12462 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+12463 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12463 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+12465 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12466 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+12466 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12580 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:35969_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+12580 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+12583 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:35969_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+12584 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+12585 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+12586 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+12587 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12588 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12589 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12589 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+12666 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:35969_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+12666 WARN  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+12737 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+12737 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:35969_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+12807 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:41579_solr
+12809 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:35969_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:35969_solr
+12817 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.a.s.c.Overseer Overseer (id=72057648349970440-127.0.0.1:41579_solr-n_0000000000) starting
+12826 INFO  (zkCallback-39-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+12826 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+12854 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.a.s.c.ZkController Publish node=127.0.0.1:41579_solr as DOWN
+12855 INFO  (OverseerStateUpdate-72057648349970440-127.0.0.1:41579_solr-n_0000000000) [n:127.0.0.1:41579_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:41579_solr
+12859 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:41579_solr
+12865 INFO  (zkCallback-39-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+12869 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+12926 WARN  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+12926 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:35969_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+13116 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:35969_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/build/tmp/tests-tmp/org.apache.solr.webapp.AdminUiNodePickerTest_5282DEC15-001/tempDir-001/node1
+13116 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/build/tmp/tests-tmp/org.apache.solr.webapp.AdminUiNodePickerTest_5282DEC15-001/tempDir-001/node2
+14136 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@6d628c44{/solr,/solr,b=file:///home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/web/,a=AVAILABLE,h=oeje10s.ServletHandler@647a4f69{STARTED}}
+14136 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:35969_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@8a38003{/solr,/solr,b=file:///home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/web/,a=AVAILABLE,h=oeje10s.ServletHandler@2c26a523{STARTED}}
+14140 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@7d9bef54{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:41579}
+14140 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:35969_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@30af96f8{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:35969}
+14142 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:35969_solr] o.e.j.s.Server Started oejs.Server@2a651c0f{STARTING}[12.1.14,sto=0] @3310ms
+14142 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41579_solr] o.e.j.s.Server Started oejs.Server@76e43084{STARTING}[12.1.14,sto=0] @3310ms
+14154 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=2
+14154 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:35969_solr
+14154 WARN  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14155 WARN  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14156 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+14157 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+14160 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+14161 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14161 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14163 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+14164 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:44135/solr ready
+14165 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:41579_solr
+15950 INFO  (qtp1358111565-73-null-1) [n:127.0.0.1:35969_solr t:null-1] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128747684&indexInfo=false} entity={} status=0 QTime=364
+15980 INFO  (qtp1358111565-75-null-2) [n:127.0.0.1:35969_solr t:null-2] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128747687} entity={} status=0 QTime=407
+16479 INFO  (qtp1358111565-135-null-3) [n:127.0.0.1:35969_solr t:null-3] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128748637} entity={} status=0 QTime=17
+16517 INFO  (qtp1358111565-79-null-4) [n:127.0.0.1:35969_solr t:null-4] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128748638} entity={} status=0 QTime=53
+16532 INFO  (qtp1358111565-77-null-5) [n:127.0.0.1:35969_solr t:null-5] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128748669} entity={} status=0 QTime=14
+16544 INFO  (qtp1358111565-81-null-6) [n:127.0.0.1:35969_solr t:null-6] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128748671&detailed=true} entity={} status=0 QTime=23
+16570 INFO  (qtp1358111565-75-null-9) [n:127.0.0.1:35969_solr t:null-9] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128748742} entity={} status=0 QTime=3
+16613 INFO  (qtp1358111565-71-null-8) [n:127.0.0.1:35969_solr t:null-8] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128748741} entity={} status=0 QTime=47
+16616 INFO  (qtp1358111565-73-null-7) [n:127.0.0.1:35969_solr t:null-7] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128748741} entity={} status=0 QTime=49
+16721 INFO  (qtp1358111565-81-null-13) [n:127.0.0.1:35969_solr t:null-13] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128748844} entity={} status=0 QTime=50
+16857 INFO  (qtp1358111565-73-null-14) [n:127.0.0.1:35969_solr t:null-14] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128749021} entity={} status=0 QTime=10
+16913 INFO  (qtp1358111565-81-null-15) [n:127.0.0.1:35969_solr t:null-15] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128749051} entity={} status=0 QTime=2
+16877 INFO  (qtp1358111565-71-null-16) [n:127.0.0.1:35969_solr t:null-16] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128749052} entity={} status=0 QTime=1
+16928 INFO  (qtp1358111565-75-null-17) [n:127.0.0.1:35969_solr t:null-17] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128749100} entity={} status=0 QTime=5
+17213 INFO  (qtp1358111565-141-null-10) [n:127.0.0.1:35969_solr t:null-10] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=66
+17230 INFO  (qtp1560443174-78-null-10) [n:127.0.0.1:41579_solr t:null-10] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=83
+17816 INFO  (qtp1358111565-135-null-10) [n:127.0.0.1:35969_solr t:null-10] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128748803&nodes=127.0.0.1:35969_solr,127.0.0.1:41579_solr} entity={} status=0 QTime=1189
+17843 INFO  (qtp1358111565-141-null-18) [n:127.0.0.1:35969_solr t:null-18] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750006&indexInfo=false} entity={} status=0 QTime=7
+FYU 24, 2026 10:12:30 COMME org.glassfish.jersey.server.ServerRuntime$Responder writeResponse
+SEVERE: An I/O error has occurred while writing a response message entity to the container output stream.
+org.glassfish.jersey.server.internal.process.MappableException: org.eclipse.jetty.io.EofException: Broken pipe
+	at org.glassfish.jersey.server.internal.MappableExceptionWrapperInterceptor.aroundWriteTo(MappableExceptionWrapperInterceptor.java:67)
+	at org.glassfish.jersey.message.internal.WriterInterceptorExecutor.proceed(WriterInterceptorExecutor.java:139)
+	at org.glassfish.jersey.message.internal.MessageBodyFactory.writeTo(MessageBodyFactory.java:1118)
+	at org.glassfish.jersey.server.ServerRuntime$Responder.writeResponse(ServerRuntime.java:691)
+	at org.glassfish.jersey.server.ServerRuntime$Responder.processResponse(ServerRuntime.java:398)
+	at org.glassfish.jersey.server.ServerRuntime$Responder.process(ServerRuntime.java:388)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:277)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:733)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:499)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:420)
+	at org.eclipse.jetty.server.internal.HttpConnection$FillableCallback.succeeded(HttpConnection.java:1789)
+	at org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)
+	at org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.eclipse.jetty.io.EofException: Broken pipe
+	at org.eclipse.jetty.io.SocketChannelEndPoint.flush(SocketChannelEndPoint.java:118)
+	at org.eclipse.jetty.io.WriteFlusher.flush(WriteFlusher.java:461)
+	at org.eclipse.jetty.io.WriteFlusher.write(WriteFlusher.java:309)
+	at org.eclipse.jetty.io.WriteFlusher.write(WriteFlusher.java:288)
+	at org.eclipse.jetty.io.AbstractEndPoint.write(AbstractEndPoint.java:350)
+	at org.eclipse.jetty.server.internal.HttpConnection$SendCallback.process(HttpConnection.java:948)
+	at org.eclipse.jetty.util.IteratingCallback.processing(IteratingCallback.java:376)
+	at org.eclipse.jetty.util.IteratingCallback.iterate(IteratingCallback.java:353)
+	at org.eclipse.jetty.server.internal.HttpConnection$HttpStreamOverHTTP1.send(HttpConnection.java:1548)
+	at org.eclipse.jetty.server.HttpStream$Wrapper.send(HttpStream.java:202)
+	at org.eclipse.jetty.server.internal.HttpChannelState$ChannelResponse.write(HttpChannelState.java:1430)
+	at org.eclipse.jetty.server.Response$Wrapper.write(Response.java:841)
+	at org.eclipse.jetty.server.handler.ContextResponse.write(ContextResponse.java:56)
+	at org.eclipse.jetty.ee10.servlet.ServletContextResponse.write(ServletContextResponse.java:230)
+	at org.eclipse.jetty.ee10.servlet.HttpOutput.channelWrite(HttpOutput.java:249)
+	at org.eclipse.jetty.ee10.servlet.HttpOutput.channelWrite(HttpOutput.java:242)
+	at org.eclipse.jetty.ee10.servlet.HttpOutput.write(HttpOutput.java:907)
+	at org.apache.solr.servlet.ServletOutputStreamWrapper.write(ServletOutputStreamWrapper.java:157)
+	at org.glassfish.jersey.message.internal.CommittingOutputStream.write(CommittingOutputStream.java:210)
+	at org.glassfish.jersey.message.internal.WriterInterceptorExecutor$UnCloseableOutputStream.write(WriterInterceptorExecutor.java:276)
+	at com.fasterxml.jackson.core.json.UTF8JsonGenerator._flushBuffer(UTF8JsonGenerator.java:2293)
+	at com.fasterxml.jackson.core.json.UTF8JsonGenerator.flush(UTF8JsonGenerator.java:1202)
+	at com.fasterxml.jackson.databind.ObjectWriter.writeValue(ObjectWriter.java:1063)
+	at org.glassfish.jersey.jackson.internal.jackson.jaxrs.base.ProviderBase.writeTo(ProviderBase.java:671)
+	at org.glassfish.jersey.message.internal.WriterInterceptorExecutor$TerminalWriterInterceptor.invokeWriteTo(WriterInterceptorExecutor.java:242)
+	at org.glassfish.jersey.message.internal.WriterInterceptorExecutor$TerminalWriterInterceptor.aroundWriteTo(WriterInterceptorExecutor.java:227)
+	at org.glassfish.jersey.message.internal.WriterInterceptorExecutor.proceed(WriterInterceptorExecutor.java:139)
+	at org.glassfish.jersey.server.internal.JsonWithPaddingInterceptor.aroundWriteTo(JsonWithPaddingInterceptor.java:85)
+	at org.glassfish.jersey.message.internal.WriterInterceptorExecutor.proceed(WriterInterceptorExecutor.java:139)
+	at org.glassfish.jersey.server.internal.MappableExceptionWrapperInterceptor.aroundWriteTo(MappableExceptionWrapperInterceptor.java:61)
+	... 63 more
+Caused by: java.io.IOException: Broken pipe
+	at java.base/sun.nio.ch.SocketDispatcher.writev0(Native Method)
+	at java.base/sun.nio.ch.SocketDispatcher.writev(SocketDispatcher.java:70)
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:227)
+	at java.base/sun.nio.ch.IOUtil.write(IOUtil.java:158)
+	at java.base/sun.nio.ch.SocketChannelImpl.write(SocketChannelImpl.java:574)
+	at java.base/java.nio.channels.SocketChannel.write(SocketChannel.java:660)
+	at org.eclipse.jetty.io.SocketChannelEndPoint.flush(SocketChannelEndPoint.java:112)
+	... 92 more
+
+17854 INFO  (qtp1358111565-73-null-11) [n:127.0.0.1:35969_solr t:null-11] o.a.s.s.HttpSolrCall [admin] path=/admin/metrics params={name=solr_disk_space_megabytes,solr_core_index_size_megabytes,solr_core_indexsearcher_index_num_docs,solr_core_indexsearcher_index_docs,solr_core_indexsearcher_open_time_milliseconds&wt=prometheus} status=0 QTime=706
+17913 INFO  (qtp1560443174-80-null-12) [n:127.0.0.1:41579_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/metrics params={name=solr_disk_space_megabytes,solr_core_index_size_megabytes,solr_core_indexsearcher_index_num_docs,solr_core_indexsearcher_index_docs,solr_core_indexsearcher_open_time_milliseconds&wt=prometheus} status=0 QTime=766
+17923 INFO  (qtp1358111565-144-null-19) [n:127.0.0.1:35969_solr t:null-19] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750010} entity={} status=0 QTime=87
+17959 INFO  (qtp1358111565-141-null-20) [n:127.0.0.1:35969_solr t:null-20] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750129} entity={} status=0 QTime=6
+17966 INFO  (qtp1358111565-135-null-21) [n:127.0.0.1:35969_solr t:null-21] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750131} entity={} status=0 QTime=10
+18045 INFO  (qtp1358111565-77-null-23) [n:127.0.0.1:35969_solr t:null-23] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750211&detailed=true} entity={} status=0 QTime=8
+18049 INFO  (qtp1358111565-142-null-22) [n:127.0.0.1:35969_solr t:null-22] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750210} entity={} status=0 QTime=15
+18066 INFO  (qtp1358111565-73-null-24) [n:127.0.0.1:35969_solr t:null-24] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750234} entity={} status=0 QTime=4
+18067 INFO  (qtp1358111565-75-null-25) [n:127.0.0.1:35969_solr t:null-25] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750239} entity={} status=0 QTime=2
+18070 INFO  (qtp1358111565-79-null-26) [n:127.0.0.1:35969_solr t:null-26] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750239} entity={} status=0 QTime=3
+18135 INFO  (qtp1358111565-144-null-28) [n:127.0.0.1:35969_solr t:null-28] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=5
+18145 INFO  (qtp1358111565-77-null-27) [n:127.0.0.1:35969_solr t:null-27] o.a.s.s.HttpSolrCall [admin] path=/admin/metrics params={name=solr_disk_space_megabytes,solr_core_index_size_megabytes,solr_core_indexsearcher_index_num_docs,solr_core_indexsearcher_index_docs,solr_core_indexsearcher_open_time_milliseconds&wt=prometheus} status=0 QTime=12
+18147 INFO  (qtp1560443174-72-null-29) [n:127.0.0.1:41579_solr t:null-29] o.a.s.s.HttpSolrCall [admin] path=/admin/metrics params={name=solr_disk_space_megabytes,solr_core_index_size_megabytes,solr_core_indexsearcher_index_num_docs,solr_core_indexsearcher_index_docs,solr_core_indexsearcher_open_time_milliseconds&wt=prometheus} status=0 QTime=12
+18149 INFO  (qtp1560443174-70-null-28) [n:127.0.0.1:41579_solr t:null-28] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=8
+18215 INFO  (qtp1358111565-141-null-28) [n:127.0.0.1:35969_solr t:null-28] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750295&nodes=127.0.0.1:35969_solr,127.0.0.1:41579_solr} entity={} status=0 QTime=92
+18221 INFO  (qtp1358111565-142-null-30) [n:127.0.0.1:35969_solr t:null-30] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750339} entity={} status=0 QTime=58
+18444 INFO  (qtp1358111565-81-null-31) [n:127.0.0.1:35969_solr t:null-31] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750613} entity={} status=0 QTime=7
+18453 INFO  (qtp1358111565-73-null-32) [n:127.0.0.1:35969_solr t:null-32] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750628} entity={} status=0 QTime=1
+18454 INFO  (qtp1358111565-75-null-33) [n:127.0.0.1:35969_solr t:null-33] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750628} entity={} status=0 QTime=1
+18463 INFO  (qtp1358111565-143-null-34) [n:127.0.0.1:35969_solr t:null-34] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750637} entity={} status=0 QTime=3
+18724 INFO  (qtp1358111565-79-null-35) [n:127.0.0.1:35969_solr t:null-35] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750877} entity={} status=0 QTime=24
+18734 INFO  (qtp1358111565-77-null-37) [n:127.0.0.1:35969_solr t:null-37] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750909} entity={} status=0 QTime=1
+18736 INFO  (qtp1358111565-135-null-38) [n:127.0.0.1:35969_solr t:null-38] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750910} entity={} status=0 QTime=0
+18738 INFO  (qtp1560443174-74-null-36) [n:127.0.0.1:41579_solr t:null-36] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750878} entity={} status=0 QTime=4
+18748 INFO  (qtp1358111565-71-null-39) [n:127.0.0.1:35969_solr t:null-39] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750920} entity={} status=0 QTime=3
+18754 INFO  (qtp1560443174-76-null-40) [n:127.0.0.1:41579_solr t:null-40] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128750922&indexInfo=false} entity={} status=0 QTime=2
+18857 INFO  (TEST-AdminUiNodePickerTest.testCloudLandingShowsNodesAndEmptyNodeSelector-seed#[5282DEC15]) [] o.a.s.SolrTestCaseJ4 ###Ending testCloudLandingShowsNodesAndEmptyNodeSelector
+18887 INFO  (TEST-AdminUiNodePickerTest.testLoggingLevelsHidesNodeBadge-seed#[5282DEC15]) [] o.a.s.SolrTestCaseJ4 ###Starting testLoggingLevelsHidesNodeBadge
+19425 INFO  (qtp1358111565-71-null-42) [n:127.0.0.1:35969_solr t:null-42] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128751553&indexInfo=false} entity={} status=0 QTime=3
+19432 INFO  (qtp1358111565-81-null-41) [n:127.0.0.1:35969_solr t:null-41] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128751553} entity={} status=0 QTime=15
+19444 INFO  (qtp1358111565-75-null-43) [n:127.0.0.1:35969_solr t:null-43] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128751620} entity={} status=0 QTime=2
+19444 INFO  (qtp1358111565-77-null-44) [n:127.0.0.1:35969_solr t:null-44] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128751620} entity={} status=0 QTime=2
+19535 INFO  (qtp1358111565-141-null-45) [n:127.0.0.1:35969_solr t:null-45] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128751704} entity={} status=0 QTime=8
+19547 INFO  (qtp1358111565-79-null-46) [n:127.0.0.1:35969_solr t:null-46] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128751705&detailed=true} entity={} status=0 QTime=15
+19616 INFO  (qtp1358111565-81-null-49) [n:127.0.0.1:35969_solr t:null-49] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128751741} entity={} status=0 QTime=49
+19616 INFO  (qtp1358111565-143-null-48) [n:127.0.0.1:35969_solr t:null-48] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128751740} entity={} status=0 QTime=50
+19619 INFO  (qtp1358111565-135-null-47) [n:127.0.0.1:35969_solr t:null-47] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128751740} entity={} status=0 QTime=53
+19656 INFO  (qtp1560443174-78-null-51) [n:127.0.0.1:41579_solr t:null-51] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=14
+19663 INFO  (qtp1358111565-142-null-51) [n:127.0.0.1:35969_solr t:null-51] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=14
+19715 INFO  (qtp1358111565-144-null-51) [n:127.0.0.1:35969_solr t:null-51] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128751809&nodes=127.0.0.1:35969_solr,127.0.0.1:41579_solr} entity={} status=0 QTime=78
+19716 INFO  (qtp1358111565-141-null-50) [n:127.0.0.1:35969_solr t:null-50] o.a.s.s.HttpSolrCall [admin] path=/admin/metrics params={name=solr_disk_space_megabytes,solr_core_index_size_megabytes,solr_core_indexsearcher_index_num_docs,solr_core_indexsearcher_index_docs,solr_core_indexsearcher_open_time_milliseconds&wt=prometheus} status=0 QTime=61
+19721 INFO  (qtp1560443174-80-null-52) [n:127.0.0.1:41579_solr t:null-52] o.a.s.s.HttpSolrCall [admin] path=/admin/metrics params={name=solr_disk_space_megabytes,solr_core_index_size_megabytes,solr_core_indexsearcher_index_num_docs,solr_core_indexsearcher_index_docs,solr_core_indexsearcher_open_time_milliseconds&wt=prometheus} status=0 QTime=60
+19724 INFO  (qtp1358111565-73-null-53) [n:127.0.0.1:35969_solr t:null-53] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128751833} entity={} status=0 QTime=55
+19961 INFO  (qtp1358111565-79-null-55) [n:127.0.0.1:35969_solr t:null-55] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752134} entity={} status=0 QTime=4
+19967 INFO  (qtp1358111565-71-null-54) [n:127.0.0.1:35969_solr t:null-54] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752135} entity={} status=0 QTime=10
+19973 INFO  (qtp1358111565-143-null-57) [n:127.0.0.1:35969_solr t:null-57] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752148} entity={} status=0 QTime=1
+19976 INFO  (qtp1358111565-71-null-56) [n:127.0.0.1:35969_solr t:null-56] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752147} entity={} status=0 QTime=4
+20026 INFO  (qtp1358111565-135-null-58) [n:127.0.0.1:35969_solr t:null-58] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752195} entity={} status=0 QTime=6
+20035 INFO  (qtp1358111565-142-null-59) [n:127.0.0.1:35969_solr t:null-59] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752204&indexInfo=false} entity={} status=0 QTime=5
+20286 INFO  (qtp1358111565-141-null-60) [n:127.0.0.1:35969_solr t:null-60] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752459} entity={} status=0 QTime=4
+20315 INFO  (qtp1358111565-77-null-62) [n:127.0.0.1:35969_solr t:null-62] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752473} entity={} status=0 QTime=1
+20316 INFO  (qtp1358111565-75-null-63) [n:127.0.0.1:35969_solr t:null-63] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752472} entity={} status=0 QTime=0
+20318 INFO  (qtp1560443174-72-null-61) [n:127.0.0.1:41579_solr t:null-61] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752459} entity={} status=0 QTime=5
+20329 INFO  (qtp1560443174-70-null-64) [n:127.0.0.1:41579_solr t:null-64] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752501&indexInfo=false} entity={} status=0 QTime=1
+20335 INFO  (qtp1358111565-79-null-65) [n:127.0.0.1:35969_solr t:null-65] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752502} entity={} status=0 QTime=11
+20455 INFO  (qtp1358111565-143-null-66) [n:127.0.0.1:35969_solr t:null-66] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752625} entity={} status=0 QTime=7
+20459 INFO  (qtp1560443174-74-null-67) [n:127.0.0.1:41579_solr t:null-67] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752625&since=0} entity={} status=0 QTime=7
+20513 INFO  (qtp1358111565-75-null-68) [n:127.0.0.1:35969_solr t:null-68] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752646} entity={} status=0 QTime=1
+20516 INFO  (qtp1358111565-77-null-69) [n:127.0.0.1:35969_solr t:null-69] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752646} entity={} status=0 QTime=48
+20570 INFO  (qtp1358111565-144-null-70) [n:127.0.0.1:35969_solr t:null-70] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752741} entity={} status=0 QTime=6
+20572 INFO  (qtp1560443174-76-null-71) [n:127.0.0.1:41579_solr t:null-71] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752741&indexInfo=false} entity={} status=0 QTime=1
+20682 INFO  (qtp1358111565-81-null-72) [n:127.0.0.1:35969_solr t:null-72] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752856} entity={} status=0 QTime=4
+20691 INFO  (qtp1358111565-142-null-75) [n:127.0.0.1:35969_solr t:null-75] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752867} entity={} status=0 QTime=1
+20713 INFO  (qtp1358111565-141-null-74) [n:127.0.0.1:35969_solr t:null-74] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752868} entity={} status=0 QTime=23
+20713 INFO  (qtp1358111565-135-null-73) [n:127.0.0.1:35969_solr t:null-73] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752856} entity={} status=0 QTime=35
+20732 INFO  (qtp1358111565-71-null-77) [n:127.0.0.1:35969_solr t:null-77] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752903} entity={} status=0 QTime=2
+20733 INFO  (qtp1560443174-78-null-76) [n:127.0.0.1:41579_solr t:null-76] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128752903&indexInfo=false} entity={} status=0 QTime=1
+21808 INFO  (TEST-AdminUiNodePickerTest.testLoggingLevelsHidesNodeBadge-seed#[5282DEC15]) [] o.a.s.SolrTestCaseJ4 ###Ending testLoggingLevelsHidesNodeBadge
+21814 INFO  (TEST-AdminUiNodePickerTest.testNodeSelectionSurvivesInAppNavigation-seed#[5282DEC15]) [] o.a.s.SolrTestCaseJ4 ###Starting testNodeSelectionSurvivesInAppNavigation
+21920 INFO  (qtp1358111565-77-null-78) [n:127.0.0.1:35969_solr t:null-78] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754056} entity={} status=0 QTime=41
+21934 INFO  (qtp1358111565-144-null-80) [n:127.0.0.1:35969_solr t:null-80] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754109} entity={} status=0 QTime=2
+21936 INFO  (qtp1358111565-79-null-81) [n:127.0.0.1:35969_solr t:null-81] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754109} entity={} status=0 QTime=1
+21950 INFO  (qtp1560443174-72-null-83) [n:127.0.0.1:41579_solr t:null-83] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754125&indexInfo=false} entity={} status=0 QTime=1
+21950 INFO  (qtp1358111565-81-null-82) [n:127.0.0.1:35969_solr t:null-82] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754120} entity={} status=0 QTime=5
+21952 INFO  (qtp1560443174-80-null-79) [n:127.0.0.1:41579_solr t:null-79] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754056} entity={} status=0 QTime=16
+22428 INFO  (qtp1358111565-81-null-84) [n:127.0.0.1:35969_solr t:null-84] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754601&indexInfo=false} entity={} status=0 QTime=3
+22433 INFO  (qtp1358111565-77-null-85) [n:127.0.0.1:35969_solr t:null-85] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754601} entity={} status=0 QTime=8
+22450 INFO  (qtp1358111565-144-null-86) [n:127.0.0.1:35969_solr t:null-86] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754626} entity={} status=0 QTime=1
+22453 INFO  (qtp1358111565-141-null-87) [n:127.0.0.1:35969_solr t:null-87] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754627} entity={} status=0 QTime=1
+22538 INFO  (qtp1358111565-75-null-89) [n:127.0.0.1:35969_solr t:null-89] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754707&detailed=true} entity={} status=0 QTime=5
+22549 INFO  (qtp1358111565-79-null-88) [n:127.0.0.1:35969_solr t:null-88] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754706} entity={} status=0 QTime=18
+22552 INFO  (qtp1358111565-142-null-90) [n:127.0.0.1:35969_solr t:null-90] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754724} entity={} status=0 QTime=6
+22615 INFO  (qtp1560443174-70-null-91) [n:127.0.0.1:41579_solr t:null-91] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=52
+22615 INFO  (qtp1358111565-81-null-92) [n:127.0.0.1:35969_solr t:null-92] o.a.s.s.HttpSolrCall [admin] path=/admin/metrics params={name=solr_disk_space_megabytes,solr_core_index_size_megabytes,solr_core_indexsearcher_index_num_docs,solr_core_indexsearcher_index_docs,solr_core_indexsearcher_open_time_milliseconds&wt=prometheus} status=0 QTime=37
+22624 INFO  (qtp1358111565-77-null-91) [n:127.0.0.1:35969_solr t:null-91] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=9
+22630 INFO  (qtp1358111565-144-null-94) [n:127.0.0.1:35969_solr t:null-94] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754797} entity={} status=0 QTime=1
+22638 INFO  (qtp1560443174-74-null-93) [n:127.0.0.1:41579_solr t:null-93] o.a.s.s.HttpSolrCall [admin] path=/admin/metrics params={name=solr_disk_space_megabytes,solr_core_index_size_megabytes,solr_core_indexsearcher_index_num_docs,solr_core_indexsearcher_index_docs,solr_core_indexsearcher_open_time_milliseconds&wt=prometheus} status=0 QTime=8
+22653 INFO  (qtp1358111565-71-null-91) [n:127.0.0.1:35969_solr t:null-91] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754737&nodes=127.0.0.1:35969_solr,127.0.0.1:41579_solr} entity={} status=0 QTime=93
+22656 INFO  (qtp1358111565-141-null-95) [n:127.0.0.1:35969_solr t:null-95] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754796} entity={} status=0 QTime=1
+22715 INFO  (qtp1358111565-135-null-96) [n:127.0.0.1:35969_solr t:null-96] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128754832} entity={} status=0 QTime=50
+22926 INFO  (qtp1358111565-75-null-97) [n:127.0.0.1:35969_solr t:null-97] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755099} entity={} status=0 QTime=4
+22935 INFO  (qtp1358111565-79-null-99) [n:127.0.0.1:35969_solr t:null-99] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755111} entity={} status=0 QTime=1
+22938 INFO  (qtp1358111565-143-null-100) [n:127.0.0.1:35969_solr t:null-100] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755112} entity={} status=0 QTime=1
+22942 INFO  (qtp1358111565-142-null-98) [n:127.0.0.1:35969_solr t:null-98] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755099} entity={} status=0 QTime=11
+22951 INFO  (qtp1358111565-144-null-101) [n:127.0.0.1:35969_solr t:null-101] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755127&indexInfo=false} entity={} status=0 QTime=1
+22961 INFO  (qtp1358111565-81-null-102) [n:127.0.0.1:35969_solr t:null-102] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755127} entity={} status=0 QTime=9
+23240 INFO  (qtp1358111565-77-null-104) [n:127.0.0.1:35969_solr t:null-104] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755406} entity={} status=0 QTime=9
+23240 INFO  (qtp1560443174-76-null-103) [n:127.0.0.1:41579_solr t:null-103] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755407} entity={} status=0 QTime=5
+23251 INFO  (qtp1358111565-71-null-105) [n:127.0.0.1:35969_solr t:null-105] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755426} entity={} status=0 QTime=2
+23253 INFO  (qtp1358111565-141-null-106) [n:127.0.0.1:35969_solr t:null-106] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755426} entity={} status=0 QTime=3
+23264 INFO  (qtp1358111565-135-null-108) [n:127.0.0.1:35969_solr t:null-108] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755438} entity={} status=0 QTime=3
+23266 INFO  (qtp1560443174-78-null-107) [n:127.0.0.1:41579_solr t:null-107] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755439&indexInfo=false} entity={} status=0 QTime=2
+23396 INFO  (qtp1560443174-72-null-109) [n:127.0.0.1:41579_solr t:null-109] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755568} entity={} status=0 QTime=2
+23417 INFO  (qtp1358111565-142-null-110) [n:127.0.0.1:35969_solr t:null-110] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755567} entity={} status=0 QTime=26
+23477 INFO  (qtp1358111565-81-null-111) [n:127.0.0.1:35969_solr t:null-111] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755654} entity={} status=0 QTime=1
+23479 INFO  (qtp1358111565-144-null-112) [n:127.0.0.1:35969_solr t:null-112] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755653} entity={} status=0 QTime=3
+23541 INFO  (qtp1560443174-80-null-114) [n:127.0.0.1:41579_solr t:null-114] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755715&indexInfo=false} entity={} status=0 QTime=1
+23544 INFO  (qtp1358111565-77-null-113) [n:127.0.0.1:35969_solr t:null-113] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755713} entity={} status=0 QTime=9
+23641 INFO  (TEST-AdminUiNodePickerTest.testNodeSelectionSurvivesInAppNavigation-seed#[5282DEC15]) [] o.a.s.SolrTestCaseJ4 ###Ending testNodeSelectionSurvivesInAppNavigation
+23646 INFO  (TEST-AdminUiNodePickerTest.testSelectRemoteNodeUpdatesDashboardAndPersistsAcrossReload-seed#[5282DEC15]) [] o.a.s.SolrTestCaseJ4 ###Starting testSelectRemoteNodeUpdatesDashboardAndPersistsAcrossReload
+23665 INFO  (qtp1358111565-71-null-115) [n:127.0.0.1:35969_solr t:null-115] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755837} entity={} status=0 QTime=6
+23674 INFO  (qtp1358111565-75-null-118) [n:127.0.0.1:35969_solr t:null-118] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755849} entity={} status=0 QTime=1
+23674 INFO  (qtp1358111565-135-null-117) [n:127.0.0.1:35969_solr t:null-117] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755849} entity={} status=0 QTime=2
+23719 INFO  (qtp1560443174-70-null-116) [n:127.0.0.1:41579_solr t:null-116] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755837} entity={} status=0 QTime=47
+23721 INFO  (qtp1560443174-74-null-119) [n:127.0.0.1:41579_solr t:null-119] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755895&indexInfo=false} entity={} status=0 QTime=1
+23730 INFO  (qtp1358111565-142-null-120) [n:127.0.0.1:35969_solr t:null-120] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128755896} entity={} status=0 QTime=10
+24164 INFO  (qtp1358111565-71-null-121) [n:127.0.0.1:35969_solr t:null-121] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756334&indexInfo=false} entity={} status=0 QTime=7
+24218 INFO  (qtp1358111565-75-null-122) [n:127.0.0.1:35969_solr t:null-122] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756334} entity={} status=0 QTime=60
+24232 INFO  (qtp1358111565-142-null-124) [n:127.0.0.1:35969_solr t:null-124] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756407} entity={} status=0 QTime=1
+24232 INFO  (qtp1358111565-77-null-123) [n:127.0.0.1:35969_solr t:null-123] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756407} entity={} status=0 QTime=1
+24318 INFO  (qtp1358111565-144-null-125) [n:127.0.0.1:35969_solr t:null-125] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756438} entity={} status=0 QTime=58
+24326 INFO  (qtp1358111565-141-null-126) [n:127.0.0.1:35969_solr t:null-126] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756438&detailed=true} entity={} status=0 QTime=63
+24334 INFO  (qtp1358111565-79-null-127) [n:127.0.0.1:35969_solr t:null-127] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756505} entity={} status=0 QTime=1
+24335 INFO  (qtp1358111565-141-null-128) [n:127.0.0.1:35969_solr t:null-128] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756504} entity={} status=0 QTime=1
+24355 INFO  (qtp1358111565-135-null-129) [n:127.0.0.1:35969_solr t:null-129] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756520} entity={} status=0 QTime=6
+24416 INFO  (qtp1358111565-75-null-130) [n:127.0.0.1:35969_solr t:null-130] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756524} entity={} status=0 QTime=66
+24422 INFO  (qtp1560443174-76-null-133) [n:127.0.0.1:41579_solr t:null-133] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=5
+24428 INFO  (qtp1358111565-144-null-132) [n:127.0.0.1:35969_solr t:null-132] o.a.s.s.HttpSolrCall [admin] path=/admin/metrics params={name=solr_disk_space_megabytes,solr_core_index_size_megabytes,solr_core_indexsearcher_index_num_docs,solr_core_indexsearcher_index_docs,solr_core_indexsearcher_open_time_milliseconds&wt=prometheus} status=0 QTime=8
+24430 INFO  (qtp1358111565-79-null-133) [n:127.0.0.1:35969_solr t:null-133] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=6
+24432 INFO  (qtp1560443174-78-null-131) [n:127.0.0.1:41579_solr t:null-131] o.a.s.s.HttpSolrCall [admin] path=/admin/metrics params={name=solr_disk_space_megabytes,solr_core_index_size_megabytes,solr_core_indexsearcher_index_num_docs,solr_core_indexsearcher_index_docs,solr_core_indexsearcher_open_time_milliseconds&wt=prometheus} status=0 QTime=8
+24438 INFO  (qtp1358111565-77-null-133) [n:127.0.0.1:35969_solr t:null-133] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756540&nodes=127.0.0.1:35969_solr,127.0.0.1:41579_solr} entity={} status=0 QTime=25
+24677 INFO  (qtp1358111565-81-null-134) [n:127.0.0.1:35969_solr t:null-134] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756849} entity={} status=0 QTime=5
+24684 INFO  (qtp1358111565-71-null-136) [n:127.0.0.1:35969_solr t:null-136] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756861} entity={} status=0 QTime=0
+24684 INFO  (qtp1358111565-135-null-137) [n:127.0.0.1:35969_solr t:null-137] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756861} entity={} status=0 QTime=0
+24689 INFO  (qtp1358111565-141-null-135) [n:127.0.0.1:35969_solr t:null-135] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756849} entity={} status=0 QTime=7
+24716 INFO  (qtp1358111565-143-null-138) [n:127.0.0.1:35969_solr t:null-138] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756868&indexInfo=false} entity={} status=0 QTime=2
+24720 INFO  (qtp1358111565-75-null-139) [n:127.0.0.1:35969_solr t:null-139] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128756869} entity={} status=0 QTime=5
+24981 INFO  (qtp1560443174-72-null-140) [n:127.0.0.1:41579_solr t:null-140] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757154} entity={} status=0 QTime=3
+24982 INFO  (qtp1358111565-79-null-141) [n:127.0.0.1:35969_solr t:null-141] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757153} entity={} status=0 QTime=6
+25017 INFO  (qtp1358111565-142-null-143) [n:127.0.0.1:35969_solr t:null-143] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757192} entity={} status=0 QTime=1
+25019 INFO  (qtp1358111565-73-null-142) [n:127.0.0.1:35969_solr t:null-142] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757166} entity={} status=0 QTime=3
+25033 INFO  (qtp1560443174-80-null-145) [n:127.0.0.1:41579_solr t:null-145] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757208&indexInfo=false} entity={} status=0 QTime=1
+25033 INFO  (qtp1358111565-77-null-144) [n:127.0.0.1:35969_solr t:null-144] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757207} entity={} status=0 QTime=4
+25468 INFO  (qtp1358111565-79-null-146) [n:127.0.0.1:35969_solr t:null-146] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757642&indexInfo=false} entity={} status=0 QTime=1
+25517 INFO  (qtp1358111565-142-null-147) [n:127.0.0.1:35969_solr t:null-147] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757643} entity={} status=0 QTime=48
+25532 INFO  (qtp1358111565-77-null-149) [n:127.0.0.1:35969_solr t:null-149] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757708} entity={} status=0 QTime=1
+25532 INFO  (qtp1358111565-73-null-148) [n:127.0.0.1:35969_solr t:null-148] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757707} entity={} status=0 QTime=2
+25545 INFO  (qtp1560443174-70-null-150) [n:127.0.0.1:41579_solr t:null-150] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757716&indexInfo=false} entity={} status=0 QTime=3
+25558 INFO  (qtp1560443174-74-null-151) [n:127.0.0.1:41579_solr t:null-151] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757717} entity={} status=0 QTime=5
+25561 INFO  (qtp1358111565-135-null-152) [n:127.0.0.1:35969_solr t:null-152] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128757725} entity={} status=0 QTime=10
+25787 INFO  (TEST-AdminUiNodePickerTest.testSelectRemoteNodeUpdatesDashboardAndPersistsAcrossReload-seed#[5282DEC15]) [] o.a.s.SolrTestCaseJ4 ###Ending testSelectRemoteNodeUpdatesDashboardAndPersistsAcrossReload
+25793 INFO  (TEST-AdminUiNodePickerTest.testCorePageWithoutNodeSelectionTargetsLocalNode-seed#[5282DEC15]) [] o.a.s.SolrTestCaseJ4 ###Starting testCorePageWithoutNodeSelectionTargetsLocalNode
+26020 INFO  (qtp1358111565-141-null-153) [n:127.0.0.1:35969_solr c:pickercore t:null-153] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+26059 INFO  (DistributedCollectionApiCommandExecutor-50-thread-1-processing-127.0.0.1:35969_solr null-153 pickercore) [n:127.0.0.1:35969_solr c:pickercore t:null-154] o.a.s.c.a.c.CreateCollectionCmd Create collection pickercore
+26060 INFO  (DistributedCollectionApiCommandExecutor-50-thread-1-processing-127.0.0.1:35969_solr null-153 pickercore) [n:127.0.0.1:35969_solr c:pickercore t:null-154] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+26174 INFO  (DistributedCollectionApiCommandExecutor-50-thread-1-processing-127.0.0.1:35969_solr null-153 pickercore) [n:127.0.0.1:35969_solr c:pickercore t:null-154] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"pickercore_shard1_replica_n1",
+  "node_name":"127.0.0.1:35969_solr",
+  "base_url":"http://127.0.0.1:35969/solr",
+  "collection":"pickercore",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+26227 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr x:pickercore_shard1_replica_n1 t:null-154] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@5dfba7fa"
+26339 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+27051 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+27051 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.CoreContainer Creating SolrCore 'pickercore_shard1_replica_n1' using configuration from configset pickercore
+27097 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.SolrCore Opening new SolrCore at [/home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/build/tmp/tests-tmp/org.apache.solr.webapp.AdminUiNodePickerTest_5282DEC15-001/tempDir-001/node1/pickercore_shard1_replica_n1], dataDir=[/home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/build/tmp/tests-tmp/org.apache.solr.webapp.AdminUiNodePickerTest_5282DEC15-001/tempDir-001/node1/pickercore_shard1_replica_n1/data/]
+28208 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+28209 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+28210 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+28305 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/pickercore
+28308 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/pickercore
+28313 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/pickercore/managed-schema.xml
+28315 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+28339 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+28350 INFO  (searcherExecutor-68-thread-1-processing-127.0.0.1:35969_solr pickercore_shard1_replica_n1 null-154 pickercore shard1 core_node2) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+28353 INFO  (searcherExecutor-68-thread-1-processing-127.0.0.1:35969_solr pickercore_shard1_replica_n1 null-154 pickercore shard1 core_node2) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+28371 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.ZkShardTerms Successful update of terms at /collections/pickercore/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+28374 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/pickercore/leaders/shard1
+28392 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+28393 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+28393 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:35969/solr/pickercore_shard1_replica_n1/
+28394 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+28395 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.SyncStrategy http://127.0.0.1:35969/solr/pickercore_shard1_replica_n1/ has no replicas
+28396 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/pickercore/leaders/shard1/leader after winning as /collections/pickercore/leader_elect/shard1/election/72057648349970439-core_node2-n_0000000000
+28416 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:35969/solr/pickercore_shard1_replica_n1/ shard1
+28419 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1 t:null-154] o.a.s.c.ZkController I am the leader, no recovery necessary
+28435 INFO  (qtp1358111565-142-null-154) [n:127.0.0.1:35969_solr t:null-154] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=pickercore&newCollection=true&name=pickercore_shard1_replica_n1&action=CREATE&numShards=1&collection=pickercore&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=2238
+28456 INFO  (qtp1358111565-141-null-153) [n:127.0.0.1:35969_solr c:pickercore t:null-153] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+28458 INFO  (qtp1358111565-141-null-153) [n:127.0.0.1:35969_solr c:pickercore t:null-153] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=pickercore&name=pickercore&nrtReplicas=1&action=CREATE&numShards=1&createNodeSet=127.0.0.1:35969_solr&wt=javabin} status=0 QTime=2504
+28460 INFO  (TEST-AdminUiNodePickerTest.testCorePageWithoutNodeSelectionTargetsLocalNode-seed#[5282DEC15]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: pickercore
+28487 INFO  (qtp1358111565-77-null-155) [n:127.0.0.1:35969_solr t:null-155] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128760657} entity={} status=0 QTime=8
+28516 INFO  (qtp1358111565-75-null-157) [n:127.0.0.1:35969_solr t:null-157] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128760673} entity={} status=0 QTime=1
+28517 INFO  (qtp1358111565-71-null-158) [n:127.0.0.1:35969_solr t:null-158] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128760675} entity={} status=0 QTime=2
+28866 INFO  (qtp1358111565-142-null-159) [n:127.0.0.1:35969_solr t:null-159] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128761038&indexInfo=false} entity={} status=0 QTime=5
+28919 INFO  (qtp1358111565-81-null-160) [n:127.0.0.1:35969_solr t:null-160] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128761038} entity={} status=0 QTime=58
+28933 INFO  (qtp1358111565-141-null-163) [n:127.0.0.1:35969_solr t:null-163] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128761110} entity={} status=0 QTime=1
+28933 INFO  (qtp1358111565-79-null-162) [n:127.0.0.1:35969_solr t:null-162] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128761110} entity={} status=0 QTime=1
+28951 INFO  (qtp1358111565-77-null-164) [n:127.0.0.1:35969_solr t:null-164] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128761126} entity={} status=0 QTime=2
+28951 INFO  (qtp1358111565-71-null-165) [n:127.0.0.1:35969_solr t:null-165] o.a.s.s.HttpSolrCall method=GET path= query-params={_=1798128761127&indexInfo=false} entity={} status=0 QTime=1
+29087 INFO  (TEST-AdminUiNodePickerTest.testCorePageWithoutNodeSelectionTargetsLocalNode-seed#[5282DEC15]) [] o.a.s.SolrTestCaseJ4 ###Ending testCorePageWithoutNodeSelectionTargetsLocalNode
+29242 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+29369 INFO  (jetty-closer-74-thread-1) [] o.e.j.s.Server Stopped oejs.Server@2a651c0f{STOPPING}[12.1.14,sto=0]
+29369 INFO  (jetty-closer-74-thread-2) [] o.e.j.s.Server Stopped oejs.Server@76e43084{STOPPING}[12.1.14,sto=0]
+29371 INFO  (jetty-closer-74-thread-2) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@7d9bef54{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+29372 INFO  (jetty-closer-74-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@30af96f8{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+29380 INFO  (jetty-closer-74-thread-2) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1276840549
+29380 INFO  (jetty-closer-74-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1606160051
+29381 INFO  (jetty-closer-74-thread-1) [n:127.0.0.1:35969_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:35969_solr
+29381 INFO  (jetty-closer-74-thread-2) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:41579_solr
+29384 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+29384 INFO  (zkCallback-39-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+29386 INFO  (jetty-closer-74-thread-2) [] o.a.s.c.ZkController Publish this node as DOWN...
+29386 INFO  (jetty-closer-74-thread-2) [] o.a.s.c.ZkController Publish node=127.0.0.1:41579_solr as DOWN
+29386 INFO  (jetty-closer-74-thread-1) [n:127.0.0.1:35969_solr] o.a.s.c.ZkController Publish this node as DOWN...
+29386 INFO  (jetty-closer-74-thread-1) [n:127.0.0.1:35969_solr] o.a.s.c.ZkController Publish node=127.0.0.1:35969_solr as DOWN
+29394 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/pickercore/state.json zxid: -1] for collection [pickercore] has occurred - updating... (live nodes size: [0])
+FYU 24, 2026 10:12:41 COMME io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+29402 INFO  (closeThreadPool-79-thread-1) [] o.a.s.c.Overseer Overseer (id=72057648349970440-127.0.0.1:41579_solr-n_0000000000) closing
+29402 INFO  (OverseerStateUpdate-72057648349970440-127.0.0.1:41579_solr-n_0000000000) [n:127.0.0.1:41579_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:41579_solr
+29404 INFO  (closeThreadPool-79-thread-2) [] o.a.s.c.Overseer Overseer (id=72057648349970440-127.0.0.1:41579_solr-n_0000000000) closing
+29404 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+29406 INFO  (coreCloseExecutor-80-thread-1-processing-127.0.0.1:35969_solr) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1b6f6d3a pickercore_shard1_replica_n1
+29408 INFO  (coreCloseExecutor-80-thread-1-processing-127.0.0.1:35969_solr) [n:127.0.0.1:35969_solr c:pickercore s:shard1 r:core_node2 x:pickercore_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+FYU 24, 2026 10:12:41 COMME io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+29418 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+29507 INFO  (jetty-closer-74-thread-2) [] o.a.s.c.Overseer Overseer (id=72057648349970440-127.0.0.1:41579_solr-n_0000000000) closing
+29519 INFO  (jetty-closer-74-thread-2) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@6d628c44{/solr,/solr,b=file:///home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/web/,a=AVAILABLE,h=oeje10s.ServletHandler@647a4f69{STOPPED}}
+29522 INFO  (jetty-closer-74-thread-1) [n:127.0.0.1:35969_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@8a38003{/solr,/solr,b=file:///home/hatch/workspace/tools/admin-menu-route-selection-linux-r1-20261215-checkout/solr/webapp/web/,a=AVAILABLE,h=oeje10s.ServletHandler@2c26a523{STOPPED}}
+29524 INFO  (SUITE-AdminUiNodePickerTest-seed#[5282DEC15]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+29524 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+29627 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+29741 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	3	/solr/aliases.json
+	3	/solr/clusterprops.json
+	2	/solr/packages.json
+	2	/solr/security.json
+	2	/solr/collections/pickercore/terms/shard1
+
+Maximum concurrent data watches above limit:
+
+	20	/zookeeper/config
+	2	/solr/collections/pickercore/state.json
+
+Maximum concurrent children watches above limit:
+
+	9	/solr/live_nodes
+	6	/solr/collections
+
+29765 INFO  (SUITE-AdminUiNodePickerTest-seed#[5282DEC15]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 0 log messages
+]]></system-err>
+</testsuite>
