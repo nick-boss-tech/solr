@@ -1,0 +1,18 @@
+{
+  "author_host": "windows-u3",
+  "created_utc": "2026-12-24T18:56:56Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/408327fe3e9d80e85422ec7bb3d60b03f9c06d21",
+    "https://github.com/nick-boss-tech/solr/blob/408327fe3e9d80e85422ec7bb3d60b03f9c06d21/solr/core/src/java/org/apache/solr/cloud/api/collections/UpgradeCollectionIndexCmd.java",
+    "https://github.com/nick-boss-tech/solr/blob/408327fe3e9d80e85422ec7bb3d60b03f9c06d21/solr/core/src/test/org/apache/solr/cloud/api/collections/UpgradeCollectionIndexStateTest.java",
+    "https://github.com/nick-boss-tech/solr/blob/408327fe3e9d80e85422ec7bb3d60b03f9c06d21/solr/core/src/test/org/apache/solr/handler/admin/UpgradeCoreIndexActionTest.java",
+    "https://github.com/nick-boss-tech/solr/blob/408327fe3e9d80e85422ec7bb3d60b03f9c06d21/solr/solr-ref-guide/modules/configuration-guide/pages/coreadmin-api.adoc"
+  ],
+  "id": "upgrade-child-state-dev-20261224",
+  "job": "upgrade-child-state-dev-20261224",
+  "limits": "Static review only. No Windows builds, Linux executions or live operations. State exists within one invocation and its retained terminal result. Missing node replies can look like failed operations, so these children conservatively remain unknown. A per-invocation owner identifies an attempted change and grants no authorization. The read-only capability probe cannot fence a restart or a version change after the probe. No durable takeover, replay safety or fault-tolerant write guarantee. Check terminal field mapping and cleanup-only failures on the integrated Cloud test head.",
+  "notes": "Verified the normal push, source ref and all eight remote blob hashes, standalone Google Java Format 1.35.0 dry-run, selected source patterns and git diff --check. Direct JDK 21 Linux clean checkout: ./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24051 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest . Use 8 state, 5 plan, 11 action tests and all Cloud methods, no skips. Repeat Cloud suite with solr.cloud.overseer.enabled=false, verify actual dispatch mode and retain fresh XML for each leg. Run core spotlessJavaCheck, tidy and clean diff, root check -x test. Rerun the relevant tests on the exact integration head before promotion.",
+  "summary": "Pushed upgrade-child-state at 408327fe3e9d80e85422ec7bb3d60b03f9c06d21. The collection command retains child IDs and nodes, tracks submission and uncertainty, preflights every writer for owner support, restores only its own temporary policies after validation and preserves per-shard results on failure. Includes eight command tests, one new core ownership test and operator guidance.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
