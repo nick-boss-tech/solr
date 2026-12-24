@@ -364,7 +364,8 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     if (!topology(current).equals(expected)) {
       throw new SolrException(
           SolrException.ErrorCode.SERVER_ERROR,
-          "Collection topology changed during UPGRADEINDEX; retry after it stabilizes");
+          "Collection topology changed during UPGRADEINDEX. Inspect shardResults, core tasks and"
+              + " replica state before taking further action.");
     }
     return current;
   }
