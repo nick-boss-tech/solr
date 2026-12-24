@@ -25,6 +25,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -39,6 +40,7 @@ import org.apache.lucene.index.SegmentReader;
 import org.apache.lucene.util.Version;
 import org.apache.solr.client.api.model.GetClusterCommandStatusResponse.CommandStatus.RequestState;
 import org.apache.solr.client.solrj.RemoteSolrException;
+import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.ClusterApi;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
@@ -46,6 +48,7 @@ import org.apache.solr.client.solrj.request.CollectionsApi;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.client.solrj.response.RequestStatusState;
+import org.apache.solr.cloud.MiniSolrCloudCluster;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrException;
@@ -58,7 +61,9 @@ import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.embedded.JettySolrRunner;
+import org.apache.solr.handler.admin.UpgradeReplyProbe.Reply;
 import org.apache.solr.handler.admin.api.UpgradeCoreIndex;
+import org.apache.solr.handler.component.TrackingShardHandlerFactory;
 import org.apache.solr.index.LatestVersionMergePolicy;
 import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.search.SolrIndexSearcher;
@@ -89,7 +94,13 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
 
   @BeforeClass
   public static void setupCluster() throws Exception {
-    configureCluster(2).addConfig(CONFIG, configset("cloud-minimal-inplace-updates")).configure();
+    configureCluster(2)
+        .withSolrXml(
+            MiniSolrCloudCluster.DEFAULT_CLOUD_SOLR_XML.replace(
+                "HttpShardHandlerFactory", TrackingShardHandlerFactory.class.getName()))
+        .withJettyConfig(b -> b.withFilter(UpgradeReplyProbe.Ingress.class, "/*"))
+        .addConfig(CONFIG, configset("cloud-minimal-inplace-updates"))
+        .configure();
     segmentInfoMinVersionHandle =
         MethodHandles.privateLookupIn(SegmentInfo.class, MethodHandles.lookup())
             .findVarHandle(SegmentInfo.class, "minVersion", Version.class);
@@ -628,6 +639,164 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
     String id = "upgrade_read_only";
     submitV2Upgrade(collection, id);
     waitForUpgrade(id, RequestState.FAILED);
+  }
+
+  @Test
+  public void testV2UpgradeReplyLoss() throws Exception {
+    observeUpgrade("reply_control", Reply.DELIVER, false);
+    observeUpgrade("reply_lost", Reply.DROP, false);
+    // Negative control: a rejected extra POST must still be visible at ingress.
+    observeUpgrade("reply_conflict", Reply.DELIVER, true);
+  }
+
+  private void observeUpgrade(String collection, Reply reply, boolean conflict) throws Exception {
+    createCollectionWithOldSegments(collection, 2, 0);
+    String id = UUID.randomUUID().toString();
+    List<String> writers =
+        List.of(leader(collection).getCoreName(), follower(collection).getCoreName());
+    Map<String, MergePolicy> original = new HashMap<>();
+    for (Replica target : replicas(collection)) {
+      original.put(target.getCoreName(), mergePolicy(target));
+    }
+    var started = new CountDownLatch(1);
+    var resume = new CountDownLatch(1);
+    beforePass(
+        pass -> true,
+        () -> {
+          started.countDown();
+          if (!resume.await(60, TimeUnit.SECONDS))
+            throw new IllegalStateException("Writer never ran");
+        });
+
+    try (var probe = new UpgradeReplyProbe(cluster, collection, id)) {
+      probe.submit(reply);
+      try (var observer = probe.newObserver()) {
+        try {
+          assertTrue("No upgrade pass for " + id, started.await(60, TimeUnit.SECONDS));
+          assertEquals(RequestState.RUNNING, readStatus(observer, id));
+          if (conflict) {
+            var duplicate =
+                expectThrows(RemoteSolrException.class, () -> probe.submit(Reply.CONFLICT));
+            assertEquals(400, duplicate.code());
+            assertThat(duplicate.getMessage(), containsString("same requestid"));
+          }
+          var update = sdoc("id", UPDATED_DOC_ID, INPLACE_FIELD, Map.of("inc", INPLACE_INCREMENT));
+          assertEquals(0, cluster.getSolrClient().add(collection, update).getStatus());
+          assertEquals(0, cluster.getSolrClient().deleteById(collection, "1").getStatus());
+          assertEquals(
+              0,
+              cluster
+                  .getSolrClient()
+                  .add(collection, sdoc("id", "2", INPLACE_FIELD, OVERWRITTEN_VALUE))
+                  .getStatus());
+          assertEquals(
+              0,
+              cluster
+                  .getSolrClient()
+                  .add(collection, sdoc("id", "new", INPLACE_FIELD, 7))
+                  .getStatus());
+          assertEquals(RequestState.RUNNING, readStatus(observer, id));
+        } finally {
+          resume.countDown();
+        }
+        int reads = 2 + awaitRetainedResult(observer, id, RequestState.COMPLETED);
+        probe.assertTraffic(conflict ? 2 : 1, reads, 0);
+        probe.assertDispatches(writers);
+        var deleted = new ClusterApi.DeleteClusterCommandStatus(id).process(observer);
+        assertEquals("successfully removed stored response for [" + id + "]", deleted.status);
+        assertEquals(RequestState.NOT_FOUND, readStatus(observer, id));
+        probe.assertTraffic(conflict ? 2 : 1, reads + 1, 1);
+      }
+    } finally {
+      resume.countDown();
+      restoreUpgradeFactory();
+    }
+    // Deleting status proves nothing about the original effects.
+    cluster.getSolrClient().commit(collection);
+    assertAllReplicasUpgraded(collection);
+    assertInPlaceUpdatePreserved(collection);
+    Map<String, Long> versions = new HashMap<>();
+    for (Replica target : replicas(collection)) {
+      assertSame(original.get(target.getCoreName()), mergePolicy(target));
+      assertEquals(0, query(target, "id:1").getResults().getNumFound());
+      assertEquals(OVERWRITTEN_VALUE, inPlaceFieldValue(target, "2"));
+      assertEquals(7, inPlaceFieldValue(target, "new"));
+      Map<String, Long> actual = new HashMap<>();
+      for (SolrDocument doc : query(target, "*:*", NUM_DOCS).getResults()) {
+        String key = doc.getFieldValue("id").toString();
+        assertNull(key, actual.put(key, ((Number) doc.getFieldValue("_version_")).longValue()));
+      }
+      assertEquals(NUM_DOCS, actual.size());
+      if (versions.isEmpty()) versions.putAll(actual);
+      assertEquals(target.getCoreName(), versions, actual);
+    }
+    CollectionAdminRequest.deleteCollection(collection).process(cluster.getSolrClient());
+  }
+
+  @Test
+  public void testV2UpgradeReplyBoundaries() throws Exception {
+    String collection = "reply_boundaries";
+    createCollectionWithDocs(collection, 1, 0);
+    String missing = UUID.randomUUID().toString();
+    try (var probe = new UpgradeReplyProbe(cluster, collection, missing);
+        var observer = probe.newObserver()) {
+      assertEquals(RequestState.NOT_FOUND, readStatus(observer, missing));
+      probe.assertTraffic(0, 1, 0);
+      probe.assertNoDispatch();
+    }
+    try (var probe = new UpgradeReplyProbe(cluster, collection, missing)) {
+      probe.submit(Reply.BEFORE_DISPATCH);
+      try (var observer = probe.newObserver()) {
+        assertEquals(RequestState.NOT_FOUND, readStatus(observer, missing));
+        probe.assertTraffic(1, 1, 0);
+        probe.assertNoDispatch();
+      }
+    }
+
+    CollectionAdminRequest.modifyCollection(collection, Map.of("readOnly", true))
+        .process(cluster.getSolrClient());
+    waitForState("collection did not become read-only", collection, DocCollection::isReadOnly);
+    String failed = UUID.randomUUID().toString();
+    try (var probe = new UpgradeReplyProbe(cluster, collection, failed)) {
+      probe.submit(Reply.DROP);
+      try (var observer = probe.newObserver()) {
+        int reads = awaitRetainedResult(observer, failed, RequestState.FAILED);
+        probe.assertTraffic(1, reads, 0);
+        probe.assertDispatches(List.of());
+        new ClusterApi.DeleteClusterCommandStatus(failed).process(observer);
+        probe.assertTraffic(1, reads, 1);
+      }
+    }
+    CollectionAdminRequest.deleteCollection(collection).process(cluster.getSolrClient());
+  }
+
+  private static RequestState readStatus(SolrClient observer, String id) throws Exception {
+    var result = new ClusterApi.GetClusterCommandStatus(id).process(observer);
+    if (result.status.state == RequestState.COMPLETED) {
+      assertNotNull(
+          "Missing upgrade result for " + id, result.unknownProperties().get("shardResults"));
+    }
+    return result.status.state;
+  }
+
+  private static int awaitRetainedResult(SolrClient observer, String id, RequestState expected)
+      throws Exception {
+    var timeout = new TimeOut(120, TimeUnit.SECONDS, TimeSource.NANO_TIME);
+    int reads = 0;
+    do {
+      var state = readStatus(observer, id);
+      reads++;
+      if (state == RequestState.COMPLETED || state == RequestState.FAILED) {
+        assertEquals(id, expected, state);
+        assertEquals(id, expected, readStatus(observer, id));
+        return reads + 1;
+      }
+      assertTrue(
+          "Unexpected state for " + id + ": " + state,
+          state == RequestState.RUNNING || state == RequestState.SUBMITTED);
+      timeout.sleep(250);
+    } while (!timeout.hasTimedOut());
+    throw new AssertionError("No terminal status for " + id);
   }
 
   private void submitV2Upgrade(String collection, String requestId) throws Exception {
