@@ -74,12 +74,15 @@ def save(path, obj):
     os.replace(temporary, path)
 
 
-def run(argv, *, env=None, timeout=60, log=None):
-    result = subprocess.run(argv, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+def run(argv, *, env=None, timeout=60, log=None, separate_stderr=False):
+    result = subprocess.run(argv, env=env, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE if separate_stderr else subprocess.STDOUT,
                             text=True, timeout=timeout, check=False)
     if log is not None:
         with open(log, "a", encoding="utf-8") as output:
             output.write("$ " + repr(argv) + "\n" + result.stdout + "\n")
+            if separate_stderr:
+                output.write("[stderr]\n" + result.stderr + "\n")
     require(result.returncode == 0, f"command failed ({result.returncode}): {argv[0]}; see {log}")
     return result.stdout.strip()
 
@@ -716,7 +719,8 @@ def proof(args):
         require(check.get("indexUpgraded") is False and check.get("numSegmentsEligibleForUpgrade", 0) > 0,
                 "no old segment remains on core")
         lines = run([str(java_home / "bin/java"), "-Xmx128m", "-cp", str(jar) + ":" + str(lib / "*"), "OldSegmentInspector",
-                     str(index), *ids], env=inspector_env, timeout=8, log=root / "inspector.log").splitlines()
+                     str(index), *ids], env=inspector_env, timeout=8, log=root / "inspector.log",
+                    separate_stderr=True).splitlines()
         require(len(lines) == len(ids), "inspector returned wrong row count")
         rows = []
         for expected, line in zip(ids, lines):

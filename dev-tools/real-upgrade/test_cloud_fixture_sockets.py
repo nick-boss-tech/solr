@@ -2,6 +2,8 @@
 import errno
 import importlib.util
 from pathlib import Path
+import subprocess
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -55,6 +57,17 @@ class ClusterIdentityTest(unittest.TestCase):
                 else:
                     with self.assertRaises(RuntimeError):
                         fixture.wait_empty_cluster(18083, expected)
+
+
+class InspectorOutputTest(unittest.TestCase):
+    def test_stderr_warnings_are_logged_but_not_counted_as_rows(self):
+        result = SimpleNamespace(stdout='old_0000\tsegment\t9\t9\n', stderr='warning\n', returncode=0)
+        with tempfile.TemporaryDirectory() as root, patch.object(fixture.subprocess, 'run', return_value=result) as run:
+            log = Path(root) / 'inspector.log'
+            rows = fixture.run(['inspector'], log=log, separate_stderr=True).splitlines()
+            self.assertEqual(rows, ['old_0000\tsegment\t9\t9'])
+            self.assertIn('warning', log.read_text())
+            self.assertEqual(run.call_args.kwargs['stderr'], subprocess.PIPE)
 
 
 if __name__ == '__main__':
