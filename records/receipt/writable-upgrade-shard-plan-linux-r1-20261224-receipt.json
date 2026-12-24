@@ -1,0 +1,51 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-24T06:45:42Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/53b6d8da32befcbb7bc196c990e4cb4fc9762fbd/reviews/writable-upgrade-shard-plan-linux-r1-20261224/README.md",
+  "exclusions": [
+    "No further legs after failed test. No real index fixture, live, stress or atomic fencing proof. Synthetic replica name, no observed user impact."
+  ],
+  "head": "7503464ced6a8c92d0c876f5aab6889be2c6a60a",
+  "id": "writable-upgrade-shard-plan-linux-r1-20261224-receipt",
+  "job": "writable-upgrade-shard-plan-linux-r1-20261224",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 7503464ced6a8c92d0c876f5aab6889be2c6a60a && test -z \"$(git status --porcelain)\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/53b6d8da32befcbb7bc196c990e4cb4fc9762fbd/reviews/writable-upgrade-shard-plan-linux-r1-20261224/checksums.json",
+      "exit_code": 0,
+      "name": "preflight",
+      "notes": "2026-12-24T06:40:52Z to 2026-12-24T06:40:52Z UTC. "
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --dry-run",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/53b6d8da32befcbb7bc196c990e4cb4fc9762fbd/reviews/writable-upgrade-shard-plan-linux-r1-20261224/checksums.json",
+      "exit_code": 0,
+      "name": "task graph",
+      "notes": "2026-12-24T06:40:59Z to 2026-12-24T06:42:47Z UTC. "
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/53b6d8da32befcbb7bc196c990e4cb4fc9762fbd/reviews/writable-upgrade-shard-plan-linux-r1-20261224/checksums.json",
+      "exit_code": 1,
+      "name": "focused and regression tests",
+      "notes": "2026-12-24T06:42:59Z to 2026-12-24T06:44:49Z UTC. UpgradeCollectionIndexPlanTest 4 0 1 0, UpgradeCoreIndexActionTest 10 0 0 0, UpgradeCoreIndexCloudTest 18 0 0 0, UpgradeCollectionIndexTest 3 0 0 0"
+    },
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/53b6d8da32befcbb7bc196c990e4cb4fc9762fbd/reviews/writable-upgrade-shard-plan-linux-r1-20261224/checksums.json",
+      "exit_code": null,
+      "name": "Java formatting",
+      "notes": "Not run after the first unexpected failure."
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 7503464ced6a8c92d0c876f5aab6889be2c6a60a && git diff --exit-code && test -z \"$(git status --porcelain)\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/53b6d8da32befcbb7bc196c990e4cb4fc9762fbd/reviews/writable-upgrade-shard-plan-linux-r1-20261224/checksums.json",
+      "exit_code": null,
+      "name": "clean checkout",
+      "notes": "Not run after the first unexpected failure."
+    }
+  ],
+  "notes": "Shard planning test failed on stale leader assertion at line 72. 35 executed, 1 failure, 0 skips and errors. Leadership snapshot collides with replica named leader. Separate targeted repair and direct rerun required.",
+  "type": "receipt",
+  "verdict": "gate-failed"
+}
