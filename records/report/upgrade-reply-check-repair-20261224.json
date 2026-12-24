@@ -1,0 +1,16 @@
+{
+  "author_host": "windows",
+  "created_utc": "2026-12-24T07:00:45Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/c18bf188fdcd74781e8b3c793156946ef6b3e752",
+    "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/README.md",
+    "https://github.com/nick-boss-tech/solr/blob/5a0cdb7d552c73b3cf5d98aaf6191b0e4215b944/reviews/writable-upgrade-2026-12-24/u1-candidate-review-r2.md"
+  ],
+  "id": "upgrade-reply-check-repair-20261224",
+  "job": "upgrade-reply-check-repair-20261224",
+  "limits": "No Windows build or tests. The earlier 47 no-skip executions, formatting and tidy apply only to b0a2eee444fdd32212614b3f904b85d91bb86617; root check failed there and mutation leg was unrun. New head requires fresh proof. Request timeouts and guards bound intended I/O; OS/JVM scheduling can still delay return. Servlet counts arrivals, not transmissions that never arrive. Synthetic old metadata, no failover, real expiry, live or production claim.",
+  "notes": "Direct Linux execution in clean isolated JDK 21 checkout: rerun original r1 focused legs in both modes at this head and include org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testRetainedResultAndDeadlineGuards alongside the original three focused methods; require four executions per mode, zero skips. Rerun original five-suite regression seed DEC24032, core spotless, tidy/clean and root check excluding tests. In a separate disposable checkout at this head apply original r1 gate leg 11 mutation verbatim: its assertEquals(failure.toString(), 1, drops.get()) anchor remains exactly once and connect(sender) remains unchanged. The mutated focused test must fail only expected 1 actual 2 in assertTraffic after HTTP 400; preserve diff, XML and logs. No new gate advertised per owner direction. Formatter applied independently, diff --check and source-pattern regex inspection passed, branch ref and both blobs verified.",
+  "summary": "Published c18bf188fdcd74781e8b3c793156946ef6b3e752 on upgrade-reply-probe-repair. Fixed var/diamond parser source pattern, required equal non-null retained shard results with validatedReplicas on two successful reads, and bounded observer connection/request plus 120-second polling budget. Negative guards reject changed or missing results and insufficient remaining read budget.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
