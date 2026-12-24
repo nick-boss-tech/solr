@@ -1,0 +1,80 @@
+{
+  "job": "writable-upgrade-shard-plan-linux-r1-20261224",
+  "source": {
+    "branch": "upgrade-shard-plan",
+    "head": "7503464ced6a8c92d0c876f5aab6889be2c6a60a",
+    "repository": "nick-boss-tech/solr"
+  },
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 7503464ced6a8c92d0c876f5aab6889be2c6a60a && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --dry-run",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest",
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "test \"$(git rev-parse HEAD)\" = 7503464ced6a8c92d0c876f5aab6889be2c6a60a && git diff --exit-code && test -z \"$(git status --porcelain)\""
+  ],
+  "results": [
+    {
+      "n": 1,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T06:40:52Z",
+        "2026-12-24T06:40:52Z"
+      ],
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "xml": []
+    },
+    {
+      "n": 2,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T06:40:59Z",
+        "2026-12-24T06:42:47Z"
+      ],
+      "sha": "02044bb967b621699bf21a14ffef73a4d390d3083dc3e002bfeb22edce27e295",
+      "xml": []
+    },
+    {
+      "n": 3,
+      "rc": 1,
+      "utc": [
+        "2026-12-24T06:42:59Z",
+        "2026-12-24T06:44:49Z"
+      ],
+      "sha": "4b9623b5901a2e3b7d7752bded09c4e9cb85855840ab30dc4427174b41905d16",
+      "xml": [
+        [
+          "UpgradeCollectionIndexPlanTest",
+          4,
+          0,
+          1,
+          0,
+          "37335fae6a32cd8bf23eed8e71d7873af725e33371ff58f24a57c961d825da5d"
+        ],
+        [
+          "UpgradeCoreIndexActionTest",
+          10,
+          0,
+          0,
+          0,
+          "e4267379a8461311c59cf7657609ad5101b5a682fe1c89f28b66885e68e3514e"
+        ],
+        [
+          "UpgradeCoreIndexCloudTest",
+          18,
+          0,
+          0,
+          0,
+          "e7b4843a17dfc8264ab294b8c511b06bfdc8ee219cfa9ba729c5ea3a25d3a32f"
+        ],
+        [
+          "UpgradeCollectionIndexTest",
+          3,
+          0,
+          0,
+          0,
+          "c7b4c78347369603348cdb293208225071d740bba438706430af3626ef5079ef"
+        ]
+      ]
+    }
+  ]
+}
