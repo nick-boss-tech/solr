@@ -30,7 +30,7 @@ Seed `382B89F0A91579E8`. [Results](https://github.com/nick-boss-tech/solr/blob/1
 - All 74 focused core tests passed. Restoring the two-scheme guard made `testMultiAuthWithSinglePlugin` fail with “requires at least two schemes!”
 - Tidy left a clean diff. The CLI docs and site link checks passed separately with `NODE_ENV` unset.
 - Packaging recorded one pass, 12 failures and six skips. All 12 failures reported that Solr refused to start as root.
-- With `NODE_ENV` unset, `check -x test` with Error Prone and the guide enabled stopped when Antora could not download its UI bundle. Packaging and the full check need another run.
+- With `NODE_ENV` unset, `check -x test` with Error Prone and the guide enabled stopped when Antora could not download its UI bundle. [Packaging](https://github.com/apache/solr/actions/runs/51482810985) and [Gradle Precommit](https://github.com/apache/solr/actions/runs/51482811219) await CI approval.
 
 </details>
 

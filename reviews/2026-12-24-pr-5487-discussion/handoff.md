@@ -1,6 +1,6 @@
 # [PR 5487](https://github.com/apache/solr/pull/5487) · MultiAuth rollback follow-up
 
-> **[Round 9 results and round 10 handoff](linux-results.md)** · 74 core tests passed. Packaging and the full non-test check need a rerun. Docker remains withdrawn. The assignments below are historical.
+> **[Linux results and CI status](linux-results.md)** · 74 core tests passed. The packaging and build retry was withdrawn before claim. Docker remains withdrawn. The assignments below are historical.
 
 **Implemented, proof pending.** [The three-file change](https://github.com/nick-boss-tech/solr/compare/6b849ac4ece135a2e8c069eaaa0bdab88b1df7a0...b61215f89c9181711c06d1b5786d246e771d3224) fast-forwarded `nick-boss-tech/solr:multiauth-single-scheme-authorization` to [`b61215f89c9181711c06d1b5786d246e771d3224`](https://github.com/nick-boss-tech/solr/commit/b61215f89c9181711c06d1b5786d246e771d3224). GitHub reported the same head on the open PR. Base and merge base were `99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3`. No public comment, body edit, status change or Jira action. [Reply draft](reply.md) and [proposed description](description.md) are unsent and supersede the draft in the [discussion review](PR-5487-review.md). Refresh the test status before posting.
 

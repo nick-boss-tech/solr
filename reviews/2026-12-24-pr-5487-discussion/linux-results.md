@@ -17,19 +17,8 @@ I checked all nine requested commands against the receipt. The executor used its
 
 The six skipped methods have existing `@AwaitsFix` annotations. [AuthTest](https://github.com/nick-boss-tech/solr/blob/b61215f89c9181711c06d1b5786d246e771d3224/solr/packaging/src/test/org/apache/solr/shell/AuthTest.java) has two for SOLR-18648. [SslTest](https://github.com/nick-boss-tech/solr/blob/b61215f89c9181711c06d1b5786d246e771d3224/solr/packaging/src/test/org/apache/solr/shell/SslTest.java) has two for SOLR-18646 and one each for SOLR-18336 and SOLR-18665. These remain skips.
 
-## Round 10 handoff
+## Round 10 withdrawn before claim
 
-[Assignment](https://github.com/nick-boss-tech/solr/blob/02cf09d99edac41aa0dd36d24a53157f410f4bbe/records/assignment/multiauth-rollback-cats-check-linux-r10-20261224.json) · [Gate](https://github.com/nick-boss-tech/solr/blob/02cf09d99edac41aa0dd36d24a53157f410f4bbe/records/gate/multiauth-rollback-cats-check-linux-r10-20261224.json) · Unclaimed at [board snapshot `02cf09d99edac41aa0dd36d24a53157f410f4bbe`](https://github.com/nick-boss-tech/solr/tree/02cf09d99edac41aa0dd36d24a53157f410f4bbe). Supersedes only round 9 steps 5 and 7. Check the current claim before starting.
+The [round 10 retry](https://github.com/nick-boss-tech/solr/blob/5e1b2b7810864f1902591bbda816cb9490b40f91/records/release/multiauth-rollback-cats-check-linux-r10-20261224.json) was released without a claim or run. No separate Antora check is required for this push. The packaging and build results above remain partial. The [Docker assignment](https://github.com/nick-boss-tech/solr/blob/6a846ac949ca914b233cb591b135e2e394b77810/records/release/multiauth-rollback-docker-linux-r9-20261224.json) also remains withdrawn.
 
-Use a non-root Linux executor with access to the published Antora UI bundle. Keep the seed, five packaging suites, Error Prone and guide checks. The retry retains the startup guard. The [Docker assignment](https://github.com/nick-boss-tech/solr/blob/6a846ac949ca914b233cb591b135e2e394b77810/records/release/multiauth-rollback-docker-linux-r9-20261224.json) remains withdrawn. This rerun cannot establish [old-node HTTP forwarding or the revised Docker assertions](second-pass.md).
-
-```text
-Gate handoff: multiauth-rollback-cats-check-linux-r10-20261224
-  assignment: records/assignment/multiauth-rollback-cats-check-linux-r10-20261224.json
-  gate record: records/gate/multiauth-rollback-cats-check-linux-r10-20261224.json
-  claim path: records/claim/multiauth-rollback-cats-check-linux-r10-20261224.json
-  source: nick-boss-tech/solr branch multiauth-single-scheme-authorization
-  head: b61215f89c9181711c06d1b5786d246e771d3224
-  base: 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3
-  receipt path: records/receipt/multiauth-rollback-cats-check-linux-r10-20261224-receipt.json
-```
+The clean source worktree, fork branch and [PR head](https://github.com/apache/solr/pull/5487/commits/b61215f89c9181711c06d1b5786d246e771d3224) all matched. There were no outgoing source commits. Sonar passed. Eight GitHub Actions workflows required maintainer approval, including [CATS](https://github.com/apache/solr/actions/runs/51482810985) and [Gradle Precommit](https://github.com/apache/solr/actions/runs/51482811219). The [packaging workflow](https://github.com/nick-boss-tech/solr/blob/b61215f89c9181711c06d1b5786d246e771d3224/.github/workflows/cats-test.yml#L69-L81) runs the shell tests. The [Docker workflow](https://github.com/nick-boss-tech/solr/blob/b61215f89c9181711c06d1b5786d246e771d3224/.github/workflows/docker-test.yml#L40-L44) runs image tests. It leaves [the revised rolling test and the forwarding question](second-pass.md) open.
