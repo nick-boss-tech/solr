@@ -36,6 +36,7 @@ import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.handler.component.ShardHandler;
+import org.apache.solr.util.TestInjection;
 import org.apache.solr.util.TimeOut;
 
 /** Coordinates an online rewrite of old-format segments in a SolrCloud collection. */
@@ -55,6 +56,7 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
   public void call(AdminCmdContext context, ZkNodeProps message, NamedList<Object> results)
       throws Exception {
     String collectionName = message.getStr(NAME);
+    assert TestInjection.injectUpgradeCommandStart(collectionName, context.getAsyncId());
     if (collectionName == null || collectionName.isBlank()) {
       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Collection name is required");
     }

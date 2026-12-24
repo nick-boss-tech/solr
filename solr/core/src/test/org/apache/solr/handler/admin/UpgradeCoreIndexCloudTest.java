@@ -18,6 +18,7 @@ package org.apache.solr.handler.admin;
 
 import static org.hamcrest.CoreMatchers.containsString;
 
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -47,8 +49,10 @@ import org.apache.solr.client.solrj.request.ClusterApi;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.CollectionsApi;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
+import org.apache.solr.client.solrj.request.GenericV2SolrRequest;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.client.solrj.response.RequestStatusState;
+import org.apache.solr.client.solrj.response.json.JsonMapResponseParser;
 import org.apache.solr.cloud.MiniSolrCloudCluster;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.SolrDocument;
@@ -434,6 +438,23 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
 
     String requestId = "collection_upgrade_batch_failure";
     submitCollectionUpgrade(collection, requestId);
+    // Read the original failure twice before waitFor consumes the retained result.
+    try (var observer = UpgradeReplyProbe.newObserver(cluster.getJettySolrRunner(1))) {
+      var result = awaitRetainedResult(observer, requestId, RequestState.FAILED);
+      var shard = result.shard();
+      assertEquals("UPGRADE", shard.get("phase"));
+      assertEquals("PENDING", shard.get("validation"));
+      assertEquals("DEFERRED", shard.get("cleanup"));
+      var children = resultMap(shard.get("children"));
+      var first = leader(collection);
+      var attempted = resultMap(children.get(first.getCoreName()));
+      assertEquals(first.getNodeName(), attempted.get("node"));
+      assertEquals("UNKNOWN", attempted.get("state"));
+      assertTrue(attempted.get("id") instanceof String id && id.startsWith(requestId));
+      var pending = resultMap(children.get(follower(collection).getCoreName()));
+      assertEquals("PENDING", pending.get("state"));
+      assertNull(pending.get("id"));
+    }
     assertEquals(
         RequestStatusState.FAILED,
         CollectionAdminRequest.requestStatus(requestId).waitFor(cluster.getSolrClient(), 120));
@@ -441,6 +462,52 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
     for (Replica replica : replicas(collection)) {
       assertTrue(replica.getCoreName(), mergePolicy(replica) instanceof LatestVersionMergePolicy);
     }
+  }
+
+  @Test
+  public void testV2CleanupFailureRetainsValidation() throws Exception {
+    String collection = "upgrade_v2_cleanup_failure";
+    createCollectionWithOldSegments(collection, 2, 0);
+    Replica first = leader(collection);
+    Replica other = follower(collection);
+    MergePolicy original = mergePolicy(other);
+    var failures = new AtomicInteger();
+    UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
+        (container, tracker, req, rsp) ->
+            new UpgradeCoreIndex(container, tracker, req, rsp) {
+              @Override
+              public PolicyChange setLatestVersionMergePolicy(
+                  String coreName, boolean enable, String owner) throws IOException {
+                if (!enable && first.getCoreName().equals(coreName)) {
+                  failures.incrementAndGet();
+                  throw new IOException("injected policy restore failure");
+                }
+                return super.setLatestVersionMergePolicy(coreName, enable, owner);
+              }
+            };
+    var id = UUID.randomUUID().toString();
+    try (var probe = new UpgradeReplyProbe(cluster, collection, id)) {
+      probe.submit(Reply.DELIVER);
+      try (var observer = probe.newObserver()) {
+        var result = awaitRetainedResult(observer, id, RequestState.FAILED);
+        probe.assertTraffic(1, result.reads(), 0);
+        var writers = List.of(first.getCoreName(), other.getCoreName());
+        var shard = result.shard();
+        assertEquals("CLEANUP", shard.get("phase"));
+        assertEquals("FAILED", shard.get("cleanup"));
+        assertValidatedWriters(
+            collection, shard, probe.assertDispatches(writers), first.getCoreName());
+        new ClusterApi.DeleteClusterCommandStatus(id).process(observer);
+        probe.assertTraffic(1, result.reads(), 1);
+      }
+    } finally {
+      restoreUpgradeFactory();
+    }
+    assertEquals(1, failures.get());
+    assertTrue(mergePolicy(first) instanceof LatestVersionMergePolicy);
+    assertSame(original, mergePolicy(other));
+    assertAllReplicasUpgraded(collection);
+    CollectionAdminRequest.deleteCollection(collection).process(cluster.getSolrClient());
   }
 
   @Test
@@ -701,9 +768,13 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
         } finally {
           resume.countDown();
         }
-        int reads = 2 + awaitRetainedResult(observer, id, RequestState.COMPLETED);
+        var result = awaitRetainedResult(observer, id, RequestState.COMPLETED);
+        int reads = 2 + result.reads();
         probe.assertTraffic(conflict ? 2 : 1, reads, 0);
-        probe.assertDispatches(writers);
+        var shard = result.shard();
+        assertEquals("COMPLETE", shard.get("phase"));
+        assertEquals("COMPLETE", shard.get("cleanup"));
+        assertValidatedWriters(collection, shard, probe.assertDispatches(writers), null);
         var deleted = new ClusterApi.DeleteClusterCommandStatus(id).process(observer);
         assertEquals("successfully removed stored response for [" + id + "]", deleted.status);
         assertEquals(RequestState.NOT_FOUND, readStatus(observer, id));
@@ -762,7 +833,9 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
     try (var probe = new UpgradeReplyProbe(cluster, collection, failed)) {
       probe.submit(Reply.DROP);
       try (var observer = probe.newObserver()) {
-        int reads = awaitRetainedResult(observer, failed, RequestState.FAILED);
+        var result = awaitRetainedResult(observer, failed, RequestState.FAILED);
+        assertNull("Preflight failure must precede shard dispatch", result.shardResults());
+        int reads = result.reads();
         probe.assertTraffic(1, reads, 0);
         probe.assertDispatches(List.of());
         new ClusterApi.DeleteClusterCommandStatus(failed).process(observer);
@@ -811,8 +884,40 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
     return remainingNanos >= STATUS_REQUEST_TIMEOUT_NANOS;
   }
 
-  private static int awaitRetainedResult(SolrClient observer, String id, RequestState expected)
-      throws Exception {
+  private void assertValidatedWriters(
+      String collection, Map<?, ?> shard, Map<String, String> childIds, String failedRestore) {
+    assertEquals("VALIDATED", shard.get("validation"));
+    assertTrue(
+        shard.get("validatedReplicas") instanceof List<?> validated
+            && validated.size() == childIds.size()
+            && validated.containsAll(childIds.keySet()));
+    var children = resultMap(shard.get("children"));
+    assertEquals(childIds.keySet(), children.keySet());
+    for (Replica writer : replicas(collection)) {
+      String core = writer.getCoreName();
+      var child = resultMap(children.get(core));
+      assertEquals(writer.getNodeName(), child.get("node"));
+      assertEquals(childIds.get(core), child.get("id"));
+      assertEquals("VALIDATED", child.get("state"));
+      assertEquals(core.equals(failedRestore) ? "UNKNOWN" : "RESTORED", child.get("policy"));
+    }
+  }
+
+  private static Map<?, ?> resultMap(Object value) {
+    assertTrue("Expected an object, got " + value, value instanceof Map<?, ?>);
+    return (Map<?, ?>) value;
+  }
+
+  private record RetainedResult(int reads, Object shardResults) {
+    Map<?, ?> shard() {
+      var results = resultMap(shardResults);
+      assertEquals(Set.of(SHARD), results.keySet());
+      return resultMap(results.get(SHARD));
+    }
+  }
+
+  private static RetainedResult awaitRetainedResult(
+      SolrClient observer, String id, RequestState expected) throws Exception {
     long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(120);
     int reads = 0;
     while (canStartStatusRead(deadline - System.nanoTime())) {
@@ -832,12 +937,30 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
           throw new AssertionError("Retained status read exceeded deadline for " + id);
         }
         assertEquals(id, expected, second.status.state);
+        Object shards = first.unknownProperties().get("shardResults");
+        Object retained = second.unknownProperties().get("shardResults");
         if (state == RequestState.COMPLETED) {
-          assertStableShardResults(
-              first.unknownProperties().get("shardResults"),
-              second.unknownProperties().get("shardResults"));
+          assertStableShardResults(shards, retained);
+        } else {
+          assertEquals("Retained failure changed", shards, retained);
         }
-        return reads + 1;
+        // Check the JSON response independently of the generated model and its unknown fields.
+        if (!canStartStatusRead(deadline - System.nanoTime())) {
+          throw new AssertionError("No time for JSON status read for " + id);
+        }
+        var get =
+            new GenericV2SolrRequest(
+                SolrRequest.METHOD.GET,
+                "/cluster/commands/" + id,
+                SolrRequest.SolrRequestType.ADMIN);
+        get.setResponseParser(new JsonMapResponseParser());
+        var json = observer.request(get);
+        if (deadline - System.nanoTime() <= 0) {
+          throw new AssertionError("JSON status read exceeded deadline for " + id);
+        }
+        assertEquals(state.getKey(), resultMap(json.get("status")).get("state"));
+        assertEquals("JSON and generated client disagree", shards, json.get("shardResults"));
+        return new RetainedResult(reads + 2, shards);
       }
       assertTrue(
           "Unexpected state for " + id + ": " + state,

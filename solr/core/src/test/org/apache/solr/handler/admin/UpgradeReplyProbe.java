@@ -37,7 +37,9 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -56,6 +58,7 @@ import org.apache.solr.embedded.JettySolrRunner;
 import org.apache.solr.handler.component.TrackingShardHandlerFactory;
 import org.apache.solr.handler.component.TrackingShardHandlerFactory.ShardRequestAndParams;
 import org.apache.solr.util.LogListener;
+import org.apache.solr.util.TestInjection;
 import org.eclipse.jetty.ee10.servlet.ServletContextRequest;
 
 /** Observe one isolated upgrade at HTTP ingress, command dispatch and shard submission. */
@@ -91,6 +94,7 @@ public class UpgradeReplyProbe implements AutoCloseable {
   private final ConcurrentLinkedQueue<ShardRequestAndParams> children =
       new ConcurrentLinkedQueue<>();
   private final ConcurrentLinkedQueue<String> unexpected = new ConcurrentLinkedQueue<>();
+  private final ConcurrentLinkedQueue<String> executions = new ConcurrentLinkedQueue<>();
   private final AtomicInteger posts = new AtomicInteger();
   private final AtomicInteger forwarded = new AtomicInteger();
   private final AtomicInteger drops = new AtomicInteger();
@@ -122,6 +126,10 @@ public class UpgradeReplyProbe implements AutoCloseable {
                 .regex("(?i)processMessage : upgradeindex ");
     TrackingShardHandlerFactory.setTrackingQueue(cluster, children);
     assertTrue(ACTIVE.compareAndSet(null, this));
+    TestInjection.upgradeCommandStarted =
+        (name, requestId) -> {
+          if (collection.equals(name)) executions.add(String.valueOf(requestId));
+        };
   }
 
   private boolean record(HttpServletRequest request) {
@@ -157,7 +165,11 @@ public class UpgradeReplyProbe implements AutoCloseable {
   }
 
   HttpJettySolrClient newObserver() {
-    return new HttpJettySolrClient.Builder(reader.getBaseUrl().toString())
+    return newObserver(reader);
+  }
+
+  static HttpJettySolrClient newObserver(JettySolrRunner node) {
+    return new HttpJettySolrClient.Builder(node.getBaseUrl().toString())
         .withConnectionTimeout(5, TimeUnit.SECONDS)
         .withRequestTimeout(5, TimeUnit.SECONDS)
         .build();
@@ -276,11 +288,13 @@ public class UpgradeReplyProbe implements AutoCloseable {
   }
 
   void assertNoDispatch() {
+    assertTrue(executions.toString(), executions.isEmpty());
     assertEquals(0, dispatches.getCount());
     assertTrue(children.isEmpty());
   }
 
-  void assertDispatches(List<String> expectedWriters) {
+  Map<String, String> assertDispatches(List<String> expectedWriters) {
+    assertEquals(List.of(id), List.copyOf(executions));
     assertEquals(1, dispatches.getCount());
     var message = dispatches.pollMessage();
     assertNotNull(message);
@@ -292,6 +306,7 @@ public class UpgradeReplyProbe implements AutoCloseable {
             .toList();
     var enabled = new ArrayList<String>();
     var writes = new ArrayList<String>();
+    var childIds = new HashMap<String, String>();
     var disabled = new ArrayList<String>();
     var checked = new ArrayList<String>();
     for (var params : upgrades) {
@@ -302,6 +317,7 @@ public class UpgradeReplyProbe implements AutoCloseable {
       else if (params.getBool("checkOnly", false)) checked.add(core);
       else {
         assertTrue(params.toString(), params.get("async", "").startsWith(id));
+        childIds.put(core, params.get("async"));
         writes.add(core);
       }
     }
@@ -317,10 +333,12 @@ public class UpgradeReplyProbe implements AutoCloseable {
             Collections.frequency(checked, writer) * expectedWriters.size(), checked.size());
       }
     }
+    return childIds;
   }
 
   @Override
   public void close() {
+    TestInjection.upgradeCommandStarted = null;
     ACTIVE.compareAndSet(this, null);
     TrackingShardHandlerFactory.setTrackingQueue(cluster, null);
     dispatches.close();

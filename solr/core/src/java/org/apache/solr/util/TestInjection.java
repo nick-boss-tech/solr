@@ -36,6 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.lucene.index.IndexWriter;
@@ -167,6 +168,17 @@ public class TestInjection {
 
   public static volatile AtomicInteger cpuTimerDelayInjectedNS = null;
 
+  /** Test observer of collection upgrade executor entries, keyed by collection and async ID. */
+  public static volatile BiConsumer<String, String> upgradeCommandStarted;
+
+  public static boolean injectUpgradeCommandStart(String collection, String asyncId) {
+    var observer = upgradeCommandStarted;
+    if (LUCENE_TEST_CASE != null && observer != null) {
+      observer.accept(collection, asyncId);
+    }
+    return true;
+  }
+
   private static final KeyPairGenerator kpg;
 
   static {
@@ -213,6 +225,7 @@ public class TestInjection {
     splitLatch = null;
     directUpdateLatch = null;
     reindexLatch = null;
+    upgradeCommandStarted = null;
     reindexFailure = null;
     prepRecoveryOpPauseForever = null;
     countPrepRecoveryOpPauseForever = new AtomicInteger(0);
