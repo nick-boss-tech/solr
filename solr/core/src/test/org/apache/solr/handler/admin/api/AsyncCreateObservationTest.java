@@ -145,13 +145,15 @@ public class AsyncCreateObservationTest extends SolrCloudTestCase {
       assertEquals(2, proxy.attempts.get());
       assertEquals(2, ArrivalFilter.count(collection, first.getBaseUrl().getPort()));
       assertEquals(1, starts.getCount());
-      log.info(
-          "mode={} duplicate id={} attempts={} arrivals={} starts={}",
-          overseer,
-          id,
-          proxy.attempts.get(),
-          ArrivalFilter.count(collection, first.getBaseUrl().getPort()),
-          starts.getCount());
+      if (log.isInfoEnabled()) {
+        log.info(
+            "mode={} duplicate id={} attempts={} arrivals={} starts={}",
+            overseer,
+            id,
+            proxy.attempts.get(),
+            ArrivalFilter.count(collection, first.getBaseUrl().getPort()),
+            starts.getCount());
+      }
       starts.clearQueue();
       expectThrows(AssertionError.class, () -> assertSingleAttempt(proxy.attempts.get()));
       new ClusterApi.DeleteClusterCommandStatus(id).process(cleanup);
@@ -219,15 +221,17 @@ public class AsyncCreateObservationTest extends SolrCloudTestCase {
                 .getClusterStateProvider()
                 .getClusterState()
                 .hasCollection(collection));
-        log.info(
-            "mode={} fault={} id={} sender={} observer={} attempts={} arrivals=0 starts=0"
-                + " status=NOT_FOUND",
-            overseer,
-            fault,
-            id,
-            first.getNodeName(),
-            second.getNodeName(),
-            proxy.attempts.get());
+        if (log.isInfoEnabled()) {
+          log.info(
+              "mode={} fault={} id={} sender={} observer={} attempts={} arrivals=0 starts=0"
+                  + " status=NOT_FOUND",
+              overseer,
+              fault,
+              id,
+              first.getNodeName(),
+              second.getNodeName(),
+              proxy.attempts.get());
+        }
         return;
       }
       assertEquals(1, proxy.forwarded.get());
@@ -252,17 +256,19 @@ public class AsyncCreateObservationTest extends SolrCloudTestCase {
       cluster.waitForActiveCollection(collection, 30, TimeUnit.SECONDS, 1, 1);
       // The INFO event occurs after alias refresh, before existing-name validation.
       assertEquals(1, starts.getCount());
-      log.info(
-          "mode={} fault={} id={} sender={} observer={} attempts={} arrivals={} starts={}"
-              + " retained=COMPLETED twice",
-          overseer,
-          fault,
-          id,
-          first.getNodeName(),
-          second.getNodeName(),
-          proxy.attempts.get(),
-          ArrivalFilter.count(collection, first.getBaseUrl().getPort()),
-          starts.getCount());
+      if (log.isInfoEnabled()) {
+        log.info(
+            "mode={} fault={} id={} sender={} observer={} attempts={} arrivals={} starts={}"
+                + " retained=COMPLETED twice",
+            overseer,
+            fault,
+            id,
+            first.getNodeName(),
+            second.getNodeName(),
+            proxy.attempts.get(),
+            ArrivalFilter.count(collection, first.getBaseUrl().getPort()),
+            starts.getCount());
+      }
       starts.clearQueue();
       assertEquals(
           "successfully removed stored response for [" + id + "]",
