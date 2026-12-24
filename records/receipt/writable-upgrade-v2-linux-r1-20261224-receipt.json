@@ -1,0 +1,65 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-24T05:55:00Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/648c98ee83137ae035708315eb23cd84dfecfd1d/reviews/writable-upgrade-v2-linux-gate-20261224.md",
+  "exclusions": [
+    "Synthetic old segment metadata, two NRT replicas only; no live TEST data or production, genuine old index, sustained load, failover, lost-response recovery or replay durability proof."
+  ],
+  "head": "bd6448d4e9cd52d768c05270db124ed8cc92e5af",
+  "id": "writable-upgrade-v2-linux-r1-20261224-receipt",
+  "job": "writable-upgrade-v2-linux-r1-20261224",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = bd6448d4e9cd52d768c05270db124ed8cc92e5af && test -z \"$(git status --porcelain)\"",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "initial head and clean checkout",
+      "notes": "Git used --no-pager; clean isolated checkout and exact full head."
+    },
+    {
+      "command": "./gradlew :solr:api:validateOpenApiSpec :solr:solrj:openApiGenerate :solr:solrj:compileJava --console=plain",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "OpenAPI validation and SolrJ compile",
+      "notes": "Exit 0, 118 seconds, fresh task-owned Gradle cache."
+    },
+    {
+      "command": "python3 -c 'import glob,json; f,=glob.glob(\"solr/api/build/generated/openapi/solr-openapi-*.json\"); s=json.load(open(f)); op=s[\"paths\"][\"/collections/{collectionName}/upgrade-index\"][\"post\"]; print(op); assert op[\"operationId\"]==\"upgradeCollectionIndex\" and op[\"requestBody\"][\"required\"] and \"async\" in s[\"components\"][\"schemas\"][\"UpgradeCollectionIndexRequestBody\"][\"required\"]'",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "generated operation and model assertion",
+      "notes": "Exit 0; additionally verified GET status path and documented API base."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=DEC24021 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testWritableV2UpgradeWithSolrJTraffic",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "focused V2 traffic seed DEC24021",
+      "notes": "Exit 0, 76 seconds; 1 test, zero failures/errors/skips; XML preserved separately."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=DEC24022 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "combined suites seed DEC24022",
+      "notes": "Exit 0, 88 seconds; 38 tests across five classes, zero failures/errors/skips; V1 and V2 traffic cases executed."
+    },
+    {
+      "command": "./gradlew :solr:api:spotlessJavaCheck :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "API and core formatting",
+      "notes": "Exit 0, 32 seconds."
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = bd6448d4e9cd52d768c05270db124ed8cc92e5af && test -z \"$(git status --porcelain)\" && git diff --exit-code",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "final head and clean checkout",
+      "notes": "Equivalent checks used Git --no-pager and exact head variable; exit 0."
+    }
+  ],
+  "notes": "Exact-head isolated Linux gate passed; focused traffic 1 test, combined suites 38 tests, no failures/errors/skips. Per-leg logs and separately preserved XML were checksum recorded and archived privately. Two Gradle workers maximum in task-owned gradle.properties; one test JVM. No existing Solr instances started or restarted.",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
