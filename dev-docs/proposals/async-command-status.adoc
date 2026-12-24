@@ -1,0 +1,87 @@
+= Checking an asynchronous collection command after a lost reply
+
+This is a worked example of the link:TEMPLATE.adoc[optional proposal template].
+The design is open for discussion and has not been approved.
+The checks below describe proposed tests.
+
+== Decision
+
+Should we document how a second SolrJ client can check an asynchronous collection command when the first client loses the reply?
+Start with an example and a test to see whether callers need a new helper.
+
+== Problem
+
+An application asks SolrCloud to create a collection named `books`.
+Solr accepts the command, but the connection closes before the application receives the reply.
+Another process takes over with no access to the original request object.
+The application cannot tell from the connection error whether the collection is being created.
+Submitting another `CREATE` could start a second attempt.
+
+== Approach and alternatives
+
+Have the application save the cluster, a fresh request ID and the intended command together *before* submitting it.
+SolrJ already lets the caller supply the ID with `processAsync(String asyncId, SolrClient client)`.
+When SolrJ generates the ID, the original request object exposes it through `getAsyncId()` even if the reply is lost.
+Saving an ID up front lets the other process look it up independently.
+
+A second authorized client can use `ClusterApi.GetClusterCommandStatus` to read
+`GET /api/cluster/commands/{requestId}` on the same cluster.
+While the state is `SUBMITTED` or `RUNNING`, poll within a fixed time budget.
+Report the recorded state and any available result for `COMPLETED` or `FAILED`.
+Treat `NOT_FOUND` as an unknown outcome. Never resubmit from the status check.
+Leave deletion to the caller so that another reader can inspect the result while it is retained.
+
+Using `CollectionAdminRequest.RequestStatus.waitFor` would save polling code, but that method deletes completed and failed records.
+Keeping the existing behavior avoids changing cleanup for its callers.
+A shared read-only helper would reduce duplication at the cost of another public API to maintain.
+
+== Non-goals
+
+This example covers cluster-level collection commands only.
+It does not cover node-local CoreAdmin status, restarting unfinished work on another coordinator, or retrying document updates.
+A request ID alone gives no guarantee of exactly-once execution.
+
+== Acceptance criteria
+
+Extend `ClusterCommandsTest` to use two nodes and two independent clients.
+Run the cases with both the Overseer and distributed collection command execution.
+Use a new collection and a fresh ID for each run.
+
+[cols="1,2,3",options="header"]
+|===
+|Case |Action |Expected observation
+
+|Control
+|Submit one asynchronous `CREATE` and deliver the reply.
+|The returned ID matches the saved ID. The second client observes `COMPLETED` and the collection exists.
+
+|Lost reply
+|Intercept the successful acceptance response before it reaches the submitting client. Query the saved ID through the other node.
+|The submitter sees a transport error. The second client observes `COMPLETED` within the test deadline and verifies that the collection exists. Two successive reads return the same terminal state and leave the result available.
+
+|Missing result
+|After completion, explicitly delete the stored status and repeat the lookup.
+|The lookup returns `NOT_FOUND`. The collection still exists. The observer reports the outcome as unknown and sends no new `CREATE`.
+|===
+
+Count submission requests and starts of the top-level create command separately.
+Expect one of each in both the control and lost-reply runs, and no deletion by the observer.
+Checking only that `books` exists would miss a duplicate attempt that failed.
+
+== Failure and rollback
+
+If the lookup is denied, the deadline expires or the ID cannot be reliably tied to the original request, report the reason and leave the outcome unknown.
+An absent record cannot establish that the command never ran.
+Check the collection and reconcile any effects before deciding on further action.
+Even a recorded failure can leave partial work.
+
+The test owns cleanup of its collections and retained records.
+Reverting the proposed documentation and test requires no data migration.
+Deleting status does not undo a collection creation.
+
+== Compatibility and open questions
+
+The proposal uses the existing status API and leaves retention and SolrJ defaults unchanged.
+If the server does not support the lookup, the client must preserve the uncertainty.
+Would a second collection command need the same polling and error handling?
+Compare that use case before adding a public helper or describing lookup support in OpenAPI.

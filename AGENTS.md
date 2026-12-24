@@ -73,6 +73,7 @@ Internals:
 
 Process & tooling:
 
+- `dev-docs/proposals/TEMPLATE.adoc` and `dev-docs/proposals/async-command-status.adoc` provide an optional change proposal outline and a worked example
 - `dev-docs/solr-source-code.adoc`, `git.adoc`, `IDEs.adoc`, `jvms.adoc` — build and dev environment
 - `dev-docs/writing-tests.adoc` — the test harnesses, how to choose one, lifecycle and randomization conventions
 - `dev-docs/ref-guide/` — ref-guide authoring (AsciiDoc syntax, Antora templates)
