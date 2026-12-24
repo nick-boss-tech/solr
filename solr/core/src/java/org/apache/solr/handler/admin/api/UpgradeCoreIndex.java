@@ -337,6 +337,10 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
   @VisibleForTesting
   protected void afterReindexBatch(SolrCore core) {}
 
+  /** Test hook after the first re-add attempt returns, while the batch processor is still open. */
+  @VisibleForTesting
+  protected void duringReindexBatch(SolrCore core) {}
+
   private void reindexSegmentsNeedingUpgrade(
       SolrCore core, UpdateRequestProcessorChain updateProcessorChain, int pass) throws Exception {
     RefCounted<SolrIndexSearcher> searcherRef = core.getSearcher();
@@ -796,6 +800,7 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
               }
               processor.processAdd(currDocCmd);
               batchCount++;
+              if (batchCount == 1 && cloudDescriptor != null) duringReindexBatch(core);
             }
           } finally {
             processor.finish();
