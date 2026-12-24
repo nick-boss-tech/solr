@@ -86,7 +86,7 @@ public class CloudMltDeadlineProbeTest extends SolrCloudTestCase {
       super.handleRequestBody(req, rsp);
       var rb = info.getResponseBuilder();
       var values = rsp.getValues();
-      String found = values.get("doc") instanceof SolrDocument doc ? String.valueOf(doc.get("id")) : null;
+      String found = values.get("doc") instanceof SolrDocument doc ? req.getSchema().printableUniqueKey(doc) : null;
       Observation o = new Observation(id, fullAdd, budget, entry, dispatch,
           rb != null && rb.req == req && !rb.isDistributed() && rb.shortCircuitedURL != null,
           values.indexOf("doc", 0) >= 0, found,
