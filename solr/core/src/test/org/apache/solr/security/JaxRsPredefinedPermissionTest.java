@@ -18,7 +18,9 @@ package org.apache.solr.security;
 
 import java.util.List;
 import java.util.Map;
+import org.apache.solr.client.api.model.GetClusterCommandStatusResponse.CommandStatus.RequestState;
 import org.apache.solr.client.solrj.RemoteSolrException;
+import org.apache.solr.client.solrj.request.ClusterApi;
 import org.apache.solr.client.solrj.request.CollectionsApi;
 import org.apache.solr.client.solrj.request.LoggingApi;
 import org.apache.solr.cloud.SolrCloudTestCase;
@@ -69,6 +71,17 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
     // Only an authorized client should reach collection validation.
     assertEquals(403, tryUpgrade("reader").code());
     assertEquals(404, tryUpgrade("editor").code());
+  }
+
+  @Test
+  public void testCommandStatusDenialIsDistinctFromMissing() throws Exception {
+    var client = cluster.getJettySolrRunner(0).getSolrClient();
+    var denied = new ClusterApi.GetClusterCommandStatus("upgrade-permission");
+    denied.setBasicAuthCredentials("editor", PASSWORD);
+    assertEquals(403, expectThrows(RemoteSolrException.class, () -> denied.process(client)).code());
+    var allowed = new ClusterApi.GetClusterCommandStatus("upgrade-permission");
+    allowed.setBasicAuthCredentials("admin", PASSWORD);
+    assertEquals(RequestState.NOT_FOUND, allowed.process(client).status.state);
   }
 
   private static RemoteSolrException tryUpgrade(String user) {
