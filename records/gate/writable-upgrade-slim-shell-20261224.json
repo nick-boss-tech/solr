@@ -1,0 +1,27 @@
+{
+  "author_host": "windows",
+  "base": "526d6254779b47fe3d7beaea7c653d64a26163c4",
+  "commands": [
+    "Verify exact branch head, clean isolated checkout, JDK, space, competing build activity and required tools",
+    "./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2 --dry-run",
+    "./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2",
+    "Verify slim archive and installed tree, checksum, version and clean source head"
+  ],
+  "created_utc": "2026-12-24T04:21:30Z",
+  "environment": "Authorized Linux shell lane with a private isolated task directory, JDK 21, bounded CPU and disk, explicit Gradle and temporary directories, and Node/UI prerequisites. Preserve private host-specific logs outside public archives. No live Solr service, credentials, production data or Windows Gradle.",
+  "id": "writable-upgrade-slim-shell-20261224",
+  "job": "writable-upgrade-slim-shell-20261224",
+  "phase": "Slim package for later TEST deployment",
+  "requirements": [
+    "Stop if the pinned fork head changed, the checkout is dirty, resources are insufficient or the dry-run graph schedules Antora or reference-guide tasks.",
+    "Capture commands, timestamps, exit codes and logs. Limit resource use. Record any setup or network failure accurately; do not call it a Solr test failure.",
+    "Produce a custom non-release 10.2.0-SNAPSHOT slim archive; inspect its contents and SHA-256, run bin/solr version without starting a server, and report omitted modules or examples and exact artifact retention.",
+    "No deployment to a live instance, no service changes, no start.sh modification and no server start as part of this gate. Keep private host paths and logs off public records; do not upload binaries publicly."
+  ],
+  "source": {
+    "branch": "writable-upgrade-solrj-workload",
+    "head": "035261ea7cfd76e863695aa5131bfe60d5eeba78",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
