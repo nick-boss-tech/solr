@@ -1,0 +1,28 @@
+{
+  "author_host": "windows-terra-u2",
+  "base": "bd6448d4e9cd52d768c05270db124ed8cc92e5af",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 7503464ced6a8c92d0c876f5aab6889be2c6a60a && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --dry-run",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=5406DEC1 --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest",
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "test \"$(git rev-parse HEAD)\" = 7503464ced6a8c92d0c876f5aab6889be2c6a60a && git diff --exit-code && test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-24T06:29:00Z",
+  "environment": "Authorized capable Linux gate host, Java 21, isolated clean checkout and synthetic MiniSolrCloudCluster only. Observe host locks and heartbeat before every leg. No production or live TEST access, no Windows Gradle, no source repair in this gate.",
+  "id": "writable-upgrade-shard-plan-linux-r1-20261224",
+  "job": "writable-upgrade-shard-plan-linux-r1-20261224",
+  "phase": "U2 round 1 Linux proof",
+  "requirements": [
+    "Verify live fork branch and clean checkout match the full source head before claim and execution; stop if changed. Record host, UTC, JDK, checkout and build launcher. Capture exact commands, exits and fresh logs.",
+    "Inspect dry-run graph before test leg; stop if it schedules Antora or reference-guide tasks. Run all four named classes, retain fresh JUnit XML and logs before any later test overwrites them. Verify each named class and every selected test ran with zero skipped, failed or errored; distinguish setup failure from assertion failure. Do not silently rerun or change exclusions.",
+    "Run formatting check and final clean/head checks. Preserve leg-by-leg evidence with checksums on an isolated fork evidence branch and provide canonical receipt with each exact command and result. A formatting or code repair needs a new source head and superseding gate.",
+    "The focused tests cover role order, unhealthy and stale snapshots, changed restoration target, unrelated shard drift and accumulated restoration failures. They do not establish atomic fencing or full end-to-end injected topology races; state that limit in the receipt."
+  ],
+  "source": {
+    "branch": "upgrade-shard-plan",
+    "head": "7503464ced6a8c92d0c876f5aab6889be2c6a60a",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
