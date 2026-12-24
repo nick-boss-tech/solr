@@ -31,6 +31,7 @@ import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.cloud.SolrCloudTestCase;
+import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.common.params.ModifiableSolrParams;
@@ -46,7 +47,7 @@ import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** A bounded deterministic control for a write inside a non-empty core rewrite batch. */
+/** Bounded paused and unpaused observations of a non-empty core rewrite batch. */
 public class UpgradeRewriteOverlapTest extends SolrCloudTestCase {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private static VarHandle minVersion;
@@ -113,6 +114,15 @@ public class UpgradeRewriteOverlapTest extends SolrCloudTestCase {
         Verdict.NOT_PROVEN,
         new Observation(7, 10, 50, 5, 20, true, true, true, true, true, false).classify(7));
     assertEquals(
+        Verdict.NOT_PROVEN,
+        new Observation(7, 10, 50, 10, 30, true, true, true, true, true, false).classify(7));
+    assertEquals(
+        Verdict.NOT_PROVEN,
+        new Observation(7, 10, 50, 20, 50, true, true, true, true, true, false).classify(7));
+    assertEquals(
+        Verdict.UNKNOWN,
+        new Observation(7, 10, 50, 20, 30, false, true, true, true, true, false).classify(7));
+    assertEquals(
         Verdict.UNKNOWN,
         new Observation(7, 10, 50, 20, 30, true, false, true, true, true, false).classify(7));
     assertEquals(
@@ -130,6 +140,9 @@ public class UpgradeRewriteOverlapTest extends SolrCloudTestCase {
     assertEquals(
         Verdict.UNKNOWN,
         new Observation(7, 50, 10, 20, 30, true, true, true, true, true, false).classify(7));
+    assertEquals(
+        Verdict.UNKNOWN,
+        new Observation(7, 10, 50, 30, 20, true, true, true, true, true, false).classify(7));
   }
 
   @Test
@@ -149,6 +162,10 @@ public class UpgradeRewriteOverlapTest extends SolrCloudTestCase {
     cluster.getSolrClient().add(collection, sdoc("id", "old", "inplace_updatable_int", 1));
     cluster.getSolrClient().commit(collection);
     Replica leader = cluster.getZkStateReader().getLeaderRetry(collection, "shard1");
+    var original = readLeader(leader, "old");
+    assertNotNull(original);
+    Object originalVersion = original.getFieldValue("_version_");
+    assertNotNull("Original document version is required", originalVersion);
     try (SolrCore core =
         cluster.getReplicaJetty(leader).getCoreContainer().getCore(leader.getCoreName())) {
       RefCounted<SolrIndexSearcher> searcher = core.getSearcher();
@@ -235,7 +252,7 @@ public class UpgradeRewriteOverlapTest extends SolrCloudTestCase {
       long writeStart;
       long writeEnd;
       try {
-        assertTrue("No successful first re-add", entered.await(30, TimeUnit.SECONDS));
+        assertTrue("No returned first re-add attempt", entered.await(30, TimeUnit.SECONDS));
         try (var writer =
             new HttpJettySolrClient.Builder(cluster.getReplicaJetty(leader).getBaseUrl().toString())
                 .withConnectionTimeout(5, TimeUnit.SECONDS)
@@ -252,6 +269,16 @@ public class UpgradeRewriteOverlapTest extends SolrCloudTestCase {
       var result = upgrade.get(60, TimeUnit.SECONDS);
       assertEquals("UPGRADE_SUCCESSFUL", result.get("upgradeStatus"));
       assertTrue("No completed non-empty batch", finished.get());
+      // This verifies an eventual effect, not that the particular observed attempt applied.
+      var rewritten = readLeader(leader, "old");
+      assertNotNull("Original document must remain present", rewritten);
+      assertNotNull("Rewritten document version is required", rewritten.getFieldValue("_version_"));
+      assertNotEquals(
+          "Expected an applied re-add", originalVersion, rewritten.getFieldValue("_version_"));
+      assertEquals(1, ((Number) rewritten.getFieldValue("inplace_updatable_int")).intValue());
+      var written = readLeader(leader, "new");
+      assertNotNull("Acknowledged write must remain present", written);
+      assertEquals(7, ((Number) written.getFieldValue("inplace_updatable_int")).intValue());
       var observation =
           new Observation(
               generation,
@@ -308,6 +335,17 @@ public class UpgradeRewriteOverlapTest extends SolrCloudTestCase {
       executor.shutdownNow();
       assertTrue("Upgrade client did not stop", executor.awaitTermination(60, TimeUnit.SECONDS));
       restoreFactory();
+    }
+  }
+
+  private SolrDocument readLeader(Replica leader, String id) throws Exception {
+    try (var client =
+        new HttpJettySolrClient.Builder(cluster.getReplicaJetty(leader).getBaseUrl().toString())
+            .withDefaultCollection(leader.getCoreName())
+            .withConnectionTimeout(5, TimeUnit.SECONDS)
+            .withRequestTimeout(15, TimeUnit.SECONDS)
+            .build()) {
+      return client.getById(id);
     }
   }
 }

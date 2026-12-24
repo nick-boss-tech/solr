@@ -337,7 +337,7 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
   @VisibleForTesting
   protected void afterReindexBatch(SolrCore core) {}
 
-  /** Test hook after the first successful re-add, while the batch processor is still open. */
+  /** Test hook after the first re-add attempt returns, while the batch processor is still open. */
   @VisibleForTesting
   protected void duringReindexBatch(SolrCore core) {}
 
