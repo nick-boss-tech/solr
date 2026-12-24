@@ -39,5 +39,23 @@ class SocketInventoryTest(unittest.TestCase):
             self.check(FileNotFoundError(), OSError(errno.EMFILE, 'resource limit'))
 
 
+class ClusterIdentityTest(unittest.TestCase):
+    def test_empty_cluster_requires_only_exact_loopback_node(self):
+        expected = {'127.0.0.1:18083_solr'}
+        for nodes, collections, accepted in [
+            (['127.0.0.1:18083_solr'], {}, True),
+            (['127.0.0.1_18083_solr'], {}, False),
+            (['127.0.0.1:18083_solr', 'other:18083_solr'], {}, False),
+            (['127.0.0.1:18083_solr'], {'unexpected': {}}, False),
+        ]:
+            status = {'cluster': {'live_nodes': nodes, 'collections': collections}}
+            with self.subTest(nodes=nodes, collections=collections), patch.object(fixture, 'request', return_value=status):
+                if accepted:
+                    fixture.wait_empty_cluster(18083, expected)
+                else:
+                    with self.assertRaises(RuntimeError):
+                        fixture.wait_empty_cluster(18083, expected)
+
+
 if __name__ == '__main__':
     unittest.main()

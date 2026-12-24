@@ -489,7 +489,7 @@ def build(args):
         run([str(olddist / "bin/solr"), "zk", "upconfig", "-z", f"127.0.0.1:{ports[0]+1000}",
              "-n", "fixtureconf", "-d", str(config)], env=env9, timeout=90, log=root / "producer.log")
         collection = "fixture_" + nonce
-        oldnode = f"127.0.0.1_{ports[0]}_solr"
+        oldnode = f"127.0.0.1:{ports[0]}_solr"
         wait_empty_cluster(ports[0], {oldnode})
         request(ports[0], "/solr/admin/collections", {"action": "CREATE", "name": collection,
                 "numShards": 1, "nrtReplicas": 1, "collection.configName": "fixtureconf", "wt": "json"}, timeout=180)
@@ -558,7 +558,7 @@ def build(args):
         versions = [x["lucene"]["solr-impl-version"] for x in (system1, system2)]
         require(versions[0] == versions[1] and versions[0].startswith("10.")
                 and args.runtime_head in versions[0], "runtime version/source mismatch")
-        expected_nodes = {f"127.0.0.1_{ports[1]}_solr", f"127.0.0.1_{ports[2]}_solr"}
+        expected_nodes = {f"127.0.0.1:{ports[1]}_solr", f"127.0.0.1:{ports[2]}_solr"}
         wait_empty_cluster(ports[1], expected_nodes)
         request(ports[1], "/solr/admin/collections", {"action": "RESTORE", "name": "fixture_backup",
                 "collection": collection, "location": backup.as_uri(), "nrtReplicas": 2, "wt": "json"}, timeout=240)
@@ -578,7 +578,7 @@ def build(args):
         nodes = []
         proof = {}
         for port, proc, version in ((ports[1], first, versions[0]), (ports[2], second, versions[1])):
-            name = f"127.0.0.1_{port}_solr"
+            name = f"127.0.0.1:{port}_solr"
             matches = [r for r in replicas if r["node_name"] == name]
             require(len(matches) == 1 and matches[0]["state"] == "active"
                     and matches[0].get("type") == "NRT"
