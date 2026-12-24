@@ -9,6 +9,15 @@ check-only counts and the old document values are all observed. It never
 targets an existing Solr service or uses production data. Stop on any failure;
 do not substitute synthetic segment metadata.
 
+This fixture branch also declares `load_inplace_l` as a single-valued numeric
+DocValues-only field. Together with its DocValues-only `_version_`, it permits
+a separate in-place update experiment. The existing `load_count_l` remains a
+stored/indexed ordinary-atomic control. Verify the effective schema and empty
+copy-field list, explicitly require in-place execution on an increment, and
+check both replicas; schema eligibility alone is not execution-path proof.
+Backups from this schema are not interchangeable with the original fixture's
+schema-pinned U6 staging protocol.
+
 The launcher checks PID, start tick, user, nonce, working directory, network
 namespace, CPU affinity, `-Xmx384m` and loopback listener ownership. Solr and
 embedded ZooKeeper must bind only to loopback. All HTTP destinations are
