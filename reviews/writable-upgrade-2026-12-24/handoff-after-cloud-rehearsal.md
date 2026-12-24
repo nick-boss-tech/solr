@@ -1,5 +1,7 @@
 # UPGRADEINDEX after the two-node rehearsal
 
+**Follow-up** · The [next Linux build plan](next-build-20261224.md) covers all three development tracks together. The priorities below explain what prompted that work. The new candidate still needs Linux proof.
+
 24 December 2026 · [Rehearsal results](disposable-cloud-rehearsal-20261224.md) · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [Wish list](wishlist.md) · [Shell checks](shell-acceptance.md)
 
 **For the large collection trial, first prove that a write overlaps real rewrite work (U6, item 04). For the coordinator, start U3 independently.** Keep the [tested candidate](upgrade-rc3-20261224/README.md) as the baseline. Repeating the same workload or rebuilding that revision unchanged cannot answer the timing question.

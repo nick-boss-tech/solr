@@ -1,5 +1,7 @@
 # One writable collection upgrade under load
 
+**[Next Linux build and test](next-build-20261224.md)** · The three development branches are integrated at [`ab845ae43d8f`](https://github.com/nick-boss-tech/solr/commit/ab845ae43d8f031808a49fe5e1956036b2f4c9f8). Run the coordinator, counter and real Cloud tests in both command modes. Linux proof is pending.
+
 **[Handoff after the Cloud rehearsal](handoff-after-cloud-rehearsal.md)** · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [API inventory](v2-coordination-inventory.csv)
 
 **Both disposable runs completed.** On [candidate `3ba93ef8d870`](upgrade-rc3-20261224/README.md), the [two-node rehearsal](disposable-cloud-rehearsal-20261224.md) showed convergence on both replicas after V2. Whether an acknowledged write overlapped a rewrite batch remains unknown. The large TEST trial and promotion remain pending.

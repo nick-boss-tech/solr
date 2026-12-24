@@ -6,6 +6,8 @@
 
 ## What can move now
 
+**[Run the integrated candidate on Linux](next-build-20261224.md)** · Executor counts (02), overlap and cleanup (04), and both counter paths (18) now have executable tests on one commit. The transport supervisor (15) passed offline controls only. Keep these items open until the corresponding runtime checks pass.
+
 **[Handoff after the Cloud rehearsal](handoff-after-cloud-rehearsal.md)** · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [PR sequence](pr-sequence.md)
 
 01 passed in the simulator. The [control and V2 runs](disposable-cloud-rehearsal-20261224.md) completed on real old segments. Keep 02 open for executor counts and expiry, and 04 open for verified write overlap, policy restoration and the matched TEST runs. The next workload checks cover the real transport (15) and counter path (18). The compatibility matrix (08) remains pending.

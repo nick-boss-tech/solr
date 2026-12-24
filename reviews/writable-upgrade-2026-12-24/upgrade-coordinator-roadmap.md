@@ -6,9 +6,11 @@
 
 ## Progress after the Cloud rehearsal
 
+**[Next Linux build](next-build-20261224.md)** · The new candidate includes U1 executor counts, U3–U5 child and cleanup reporting, and U6 real-backup controls. All require Linux verification. Keep the prior results below tied to their tested commit.
+
 [24 December progress report](progress-20261224.md) · [Verified source](https://github.com/nick-boss-tech/solr/commit/3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7) · [Linux results and package](upgrade-rc3-20261224/README.md)
 
-**The integrated fork passed 59 positive test executions.** The [disposable Cloud rehearsal](disposable-cloud-rehearsal-20261224.md) subsequently completed both the control and V2 runs. The [current handoff](handoff-after-cloud-rehearsal.md) separates U6 overlap evidence from U3 coordinator development. The large TEST trial remains pending.
+**The previous candidate passed 59 positive test executions.** The [disposable Cloud rehearsal](disposable-cloud-rehearsal-20261224.md) subsequently completed both the control and V2 runs. The [post-rehearsal handoff](handoff-after-cloud-rehearsal.md) separates U6 overlap evidence from U3 coordinator development. The large TEST trial remains pending.
 
 | Slice | Evidence on the fork | Remaining question |
 | --- | --- | --- |
@@ -16,9 +18,10 @@
 | U2 · Shard plan | The integrated candidate includes the [topology repair](upgrade-planfix-20261224/README.md). All five plan tests passed. | How should an in-flight command report a leader change? |
 | U6 · Real segments | Standalone conversion passed. Both Cloud replicas retained one eligible segment in the control and reached zero after V2. | Did a complete write overlap an unpaused batch? Was its target version still in an old segment at send time? |
 | O1 · Independent CREATE | [Compilation repair](https://github.com/nick-boss-tech/solr/commit/2a9ee915a528bb5df9d8882b3bd7d74ca982ee30) pushed. The original run executed zero tests. | Does the repaired control demonstrate retained status in both modes? |
-| U3–U5 and U7 · Coordination | Proposed. The paused test showed a complete write inside one open batch. The unpaused run was inconclusive. | Start with U3's per-child state. Use measured gaps to justify any new status surface. |
+| U3–U5 · Coordination | The fork records per-child state, checks ownership and returns partial validation and cleanup results. | Do success, partial failure and cleanup-only failure survive both execution modes and both client views? |
+| U7 · Progress | Proposed. The instrumented U6 test observes one leader in one JVM. | What progress information would an external observer still need when a replica stalls? |
 
-O1 remains the first proposed upstream contribution once independently validated. The first integrated coordinator demo still needs U3–U5 and O2. No general framework or new retry endpoint is assumed.
+O1 remains the first proposed upstream contribution once independently validated. The first integrated coordinator demo still needs U3–U5 execution evidence and O2. No general framework or new retry endpoint is assumed.
 
 [Upgrade implementation](#u-demonstrate-a-writable-upgrade) · [Client observation](#o-reuse-safe-observation-across-commands) · [Failure experiments](#r-find-the-limit-of-the-upgrade-specific-design) · [Upstream release order](#upstream-release-order) · [SIP criteria](#when-to-propose-a-general-sip)
 
