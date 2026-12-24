@@ -1,0 +1,260 @@
+diff --git a/changelog/unreleased/SOLR-18775-duplicate-watchers.yml b/changelog/unreleased/SOLR-18775-duplicate-watchers.yml
+new file mode 100644
+index 000000000000..71ae3642b813
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18775-duplicate-watchers.yml
+@@ -0,0 +1,10 @@
++title: >
++  Fixed duplicated ZK watch callbacks when a collection state is modified. This was happening when a collection
++  is watched, unwatched and watched again. This reproduce on every waitForState() call made by
++  Collection API commands for a collection not already watched by the Solr node.
++type: fixed
++authors:
++  - name: Pierre Salagnac
++links:
++  - name: SOLR-18775
++    url: https://issues.apache.org/jira/browse/SOLR-18775
+diff --git a/solr/core/src/java/org/apache/solr/cloud/ActiveReplicaWatcher.java b/solr/core/src/java/org/apache/solr/cloud/ActiveReplicaWatcher.java
+index 30cd1ba165db..6ea5ea1d9c56 100644
+--- a/solr/core/src/java/org/apache/solr/cloud/ActiveReplicaWatcher.java
++++ b/solr/core/src/java/org/apache/solr/cloud/ActiveReplicaWatcher.java
+@@ -118,10 +118,8 @@ public String toString() {
+         + '}';
+   }
+ 
+-  // synchronized due to SOLR-11535
+-  // TODO: can we remove `synchronized`, now that SOLR-11535 is fixed?
+   @Override
+-  public synchronized boolean onStateChanged(Set<String> liveNodes, DocCollection collectionState) {
++  public boolean onStateChanged(Set<String> liveNodes, DocCollection collectionState) {
+     if (log.isDebugEnabled()) {
+       log.debug(
+           "-- onStateChanged@{}: replicaIds={}, solrCoreNames={} {}\ncollectionState {}",
+diff --git a/solr/core/src/java/org/apache/solr/cloud/ZkController.java b/solr/core/src/java/org/apache/solr/cloud/ZkController.java
+index 393d61f34297..a40ea42d35c2 100644
+--- a/solr/core/src/java/org/apache/solr/cloud/ZkController.java
++++ b/solr/core/src/java/org/apache/solr/cloud/ZkController.java
+@@ -3006,9 +3006,7 @@ public UnloadCoreOnDeletedWatcher(String coreNodeName, String shard, String core
+     }
+ 
+     @Override
+-    // synchronized due to SOLR-11535
+-    // TODO: can we remove `synchronized`, now that SOLR-11535 is fixed?
+-    public synchronized boolean onStateChanged(DocCollection collectionState) {
++    public boolean onStateChanged(DocCollection collectionState) {
+       if (getCoreContainer().getCoreDescriptor(coreName) == null) return true;
+ 
+       boolean replicaRemoved = getReplicaOrNull(collectionState, shard, coreNodeName) == null;
+diff --git a/solr/core/src/test/org/apache/solr/cloud/overseer/ZkStateReaderTest.java b/solr/core/src/test/org/apache/solr/cloud/overseer/ZkStateReaderTest.java
+index 388f96ec5ab0..cb7c62cb0682 100644
+--- a/solr/core/src/test/org/apache/solr/cloud/overseer/ZkStateReaderTest.java
++++ b/solr/core/src/test/org/apache/solr/cloud/overseer/ZkStateReaderTest.java
+@@ -54,6 +54,7 @@
+ import org.apache.solr.common.cloud.PerReplicaStatesOps;
+ import org.apache.solr.common.cloud.Replica;
+ import org.apache.solr.common.cloud.Slice;
++import org.apache.solr.common.cloud.SolrZKMetricsListener;
+ import org.apache.solr.common.cloud.SolrZkClient;
+ import org.apache.solr.common.cloud.ZkStateReader;
+ import org.apache.solr.common.util.CommonTestInjection;
+@@ -269,6 +270,64 @@ public void testWatchedCollectionCreation() throws Exception {
+     assertEquals(Instant.ofEpochMilli(stat.getCtime()), ref.get().getCreationTime());
+   }
+ 
++  /**
++   * A collection that is watched, unwatched and watched again should still have a single ZK watch
++   * on its state.json. Otherwise, every change of state.json triggers one full fetch and parse of
++   * the collection state per accumulated watcher.
++   */
++  public void testSingleStateWatcherPerCollection() throws Exception {
++    ZkStateWriter writer = fixture.writer;
++    ZkStateReader reader = fixture.reader;
++
++    fixture.zkClient.makePath(DocCollection.getCollectionPathRoot("c1"), true);
++    DocCollection state =
++        DocCollection.create(
++            "c1",
++            new HashMap<>(),
++            Map.of(ZkStateReader.CONFIGNAME_PROP, ConfigSetsHandler.DEFAULT_CONFIGSET_NAME),
++            null,
++            1,
++            Instant.now(),
++            null);
++    ZkWriteCommand wc = new ZkWriteCommand("c1", state);
++    writer.enqueueUpdate(reader.getClusterState(), List.of(wc), null);
++    writer.writePendingUpdates();
++
++    // Same pattern as waitForState(), used by Collection API commands: temporarily watch the
++    // collection, then stop watching it.
++    DocCollectionWatcher watcher = collection -> false;
++    for (int i = 0; i < 5; i++) {
++      reader.registerDocCollectionWatcher("c1", watcher);
++      reader.removeDocCollectionWatcher("c1", watcher);
++    }
++    reader.registerDocCollectionWatcher("c1", watcher);
++
++    // Change state.json once, and count how many ZK watchers are notified.
++    SolrZKMetricsListener metrics = fixture.zkClient.getMetrics();
++    long watchesFiredBefore = metrics.getWatchesFired();
++    String path = DocCollection.getCollectionPath("c1");
++    byte[] data = fixture.zkClient.getData(path, null, null);
++    fixture.zkClient.setData(path, data);
++    reader.waitForState(
++        "c1",
++        TIMEOUT,
++        TimeUnit.SECONDS,
++        c -> {
++          int aaa = c.getZNodeVersion();
++          System.out.println(aaa);
++          return c != null && c.getZNodeVersion() == 1;
++        });
++
++    // Sleeps 500 ms to let the remaining (unexpected) notifications arrive if any. It is the weak
++    // spot of this test approach. It can't flakily fail, but it can make the test pass wrongly
++    // while the bug is still there.
++    Thread.sleep(500);
++    assertEquals(
++        "Unexpected number of ZK watchers notified",
++        1,
++        metrics.getWatchesFired() - watchesFiredBefore);
++  }
++
+   /**
+    * Verifies that znode and child versions are correct and version changes trigger cluster state
+    * updates
+diff --git a/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/ZkStateReader.java b/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/ZkStateReader.java
+index e82909ae8c26..31fcec36e658 100644
+--- a/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/ZkStateReader.java
++++ b/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/ZkStateReader.java
+@@ -350,22 +350,6 @@ private StatefulCollectionWatch compute(
+ 
+   private static class StatefulCollectionWatch extends CollectionWatch<DocCollectionWatcher> {
+     private DocCollection currentState;
+-
+-    /**
+-     * The {@link StateWatcher} that is associated with this {@link StatefulCollectionWatch}. It is
+-     * necessary to track this because of the way {@link StateWatcher} instances expire
+-     * asynchronously: once registered with ZooKeeper, a {@link StateWatcher} cannot be removed, and
+-     * its {@link StateWatcher#process(WatchedEvent)} method will be invoked upon node update.
+-     * Because it is not possible to synchronously remove the {@link StateWatcher} as part of a
+-     * transaction with {@link ZkStateReader#collectionWatches}, we keep track of a unique {@link
+-     * StateWatcher} here, so that all other {@link StateWatcher}s may properly expire in a deferred
+-     * way.
+-     */
+-    private volatile StateWatcher associatedWatcher;
+-
+-    private StatefulCollectionWatch(StateWatcher associatedWatcher) {
+-      this.associatedWatcher = associatedWatcher;
+-    }
+   }
+ 
+   public static final Set<String> KNOWN_CLUSTER_PROPS =
+@@ -657,10 +641,8 @@ private void constructState(Set<String> changedCollections) {
+ 
+   /** Refresh collections. */
+   private void refreshCollections() {
+-    for (Entry<String, StatefulCollectionWatch> e : collectionWatches.watchedCollectionEntries()) {
+-      StateWatcher newStateWatcher = new StateWatcher(e.getKey());
+-      e.getValue().associatedWatcher = newStateWatcher;
+-      newStateWatcher.refreshAndWatch();
++    for (String coll : collectionWatches.watchedCollections()) {
++      new StateWatcher(coll).refreshAndWatch();
+     }
+   }
+ 
+@@ -1280,8 +1262,8 @@ public void process(WatchedEvent event) {
+       }
+ 
+       StatefulCollectionWatch scw = collectionWatches.statefulWatchesByCollectionName.get(coll);
+-      if (scw == null || scw.associatedWatcher != this) {
+-        // Collection no longer interesting, or we have been replaced by a different watcher.
++      if (!collectionWatches.watchedCollections().contains(coll)) {
++        // This collection is no longer interesting, stop watching.
+         log.debug("Uninteresting collection {}", coll);
+         return;
+       }
+@@ -1363,6 +1345,29 @@ private void refreshAndWatchChildren() throws KeeperException, InterruptedExcept
+         log.info("{} is deleted, stop watching children", collectionPath);
+       }
+     }
++
++    private ZkStateReader reader() {
++      return ZkStateReader.this;
++    }
++
++    /**
++     * All instances watching the same collection for the same reader behave the same, so they are
++     * equal. The ZK client keeps a set of watchers per path, so this ensures a single watch is
++     * registered per collection, regardless of how many instances were created.
++     */
++    @Override
++    public boolean equals(Object o) {
++      if (this == o) return true;
++      if (!(o instanceof StateWatcher other)) {
++        return false;
++      }
++      return Objects.equals(reader(), other.reader()) && coll.equals(other.coll);
++    }
++
++    @Override
++    public int hashCode() {
++      return coll.hashCode();
++    }
+   }
+ 
+   /** Watches /collections children . */
+@@ -1515,21 +1520,19 @@ private DocCollection fetchCollectionState(String coll, Watcher watcher)
+    * @see ZkStateReader#unregisterCore(String)
+    */
+   public void registerCore(String collection) {
+-    AtomicReference<StateWatcher> newWatcherRef = new AtomicReference<>();
++    AtomicBoolean reconstructState = new AtomicBoolean(false);
+     collectionWatches.compute(
+         collection,
+         (k, v) -> {
+           if (v == null) {
+-            StateWatcher stateWatcher = new StateWatcher(collection);
+-            newWatcherRef.set(stateWatcher);
+-            v = new StatefulCollectionWatch(stateWatcher);
++            reconstructState.set(true);
++            v = new StatefulCollectionWatch();
+           }
+           v.coreRefCount++;
+           return v;
+         });
+-    StateWatcher newWatcher = newWatcherRef.get();
+-    if (newWatcher != null) {
+-      newWatcher.refreshAndWatch();
++    if (reconstructState.get()) {
++      new StateWatcher(collection).refreshAndWatch();
+     }
+   }
+ 
+@@ -1604,22 +1607,20 @@ public void registerCollectionStateWatcher(
+   public void registerDocCollectionWatcher(
+       String collection, DocCollectionWatcher docCollectionWatcher) {
+     log.debug("registerDocCollectionWatcher collection={}", collection);
+-    AtomicReference<StateWatcher> newWatcherRef = new AtomicReference<>();
++    AtomicBoolean watchSet = new AtomicBoolean(false);
+     collectionWatches.compute(
+         collection,
+         (k, v) -> {
+           if (v == null) {
+-            StateWatcher stateWatcher = new StateWatcher(collection);
+-            newWatcherRef.set(stateWatcher);
+-            v = new StatefulCollectionWatch(stateWatcher);
++            v = new StatefulCollectionWatch();
++            watchSet.set(true);
+           }
+           v.stateWatchers.add(docCollectionWatcher);
+           return v;
+         });
+ 
+-    StateWatcher newWatcher = newWatcherRef.get();
+-    if (newWatcher != null) {
+-      newWatcher.refreshAndWatch();
++    if (watchSet.get()) {
++      new StateWatcher(collection).refreshAndWatch();
+     }
+ 
+     DocCollection state = clusterState.getCollectionOrNull(collection);
