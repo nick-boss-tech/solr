@@ -1,0 +1,21 @@
+# Disposable writable upgrade rehearsal · 24 December 2026
+
+The no-upgrade control and V2 run completed on an isolated Linux shell against Solr candidate [`3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7`](https://github.com/nick-boss-tech/solr/commit/3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7). This is direct-run evidence, not a formal Linux gate receipt or a live TEST result. The existing build was reused; no Solr build was run for this rehearsal.
+
+The two fresh fixtures each produced and restored a deterministic 150,000-document Solr 9.11 corpus to a one-shard Solr 10 cluster with two ACTIVE NRT replicas. Each then added 1,000 documents and performed 10 counter and 10 marker updates. Before traffic, both copies passed the live old-segment witness checks for 20 IDs. The client recorded RF 2 for the mutations, no conflicts, no unknown responses and no pending intents. Final counts were 151,000 on each replica in both runs; selected old and new documents were checked. This is sampled content verification, not a full comparison of every document or crash-durability proof.
+
+| Observation | Control | V2 |
+| --- | --- | --- |
+| Upgrade submissions | 0 | 1 acknowledged |
+| Direct query samples per replica | 9 each, all complete | 15 each, all complete |
+| Distributed query samples | 9 complete | 15 complete |
+| Final eligible old segments per copy | 1, 1 | 0, 0 |
+| Status | Not applicable | 28 RUNNING observations; 2 COMPLETED observations from the second node |
+
+The client reported matching retained terminal reads, but its journal records only the state, not the complete terminal payload. The journal summarizer could not independently compare those payload details. The matching-workload comparison passed its input and accounting checks but returned `inconclusive_no_rewrite_witness`: coarse RUNNING status and JFR thread samples do not establish that any update overlapped a rewrite batch or that its document was still in an old segment at send time. The JFR correlation was `outer_bracket_only`; it is not a direct rewrite witness. The two runs created separate physical backups; equal intended logical corpus hashes do not establish identical segment layout or runtime content. No performance, failover, safe replay or general write-durability conclusion follows.
+
+The prior attempts exposed fixture defects. One stopped before collection creation because the expected node name used an underscore instead of Solr's colon before the port. Another restored both replicas and populated the workload but its old-segment proof counted JVM stderr warnings as stdout rows; its results are incomplete. Both were stopped and their evidence retained. A later V2 launch stopped before starting a process because the control's sockets remained in TIME-WAIT; the successful V2 run used a fresh fixture after they cleared. The public launcher fixes and Linux checks are on [`a8bc206a7629add58349fe7308e5129c4a13a5e0`](https://github.com/nick-boss-tech/solr/commit/a8bc206a7629add58349fe7308e5129c4a13a5e0); five focused tests passed. The updated private workload packet passed 19 synthetic tests locally and on Linux. Both final fixtures stopped their recorded processes, and their listeners and host lock were absent on read-back.
+
+The runtime slim archive SHA-256 is `d9cba2567c713ee4077f9d1eba85d9f2c54da021cd5e5f8c3ad6b809b1b396d1`. The control journal SHA-256 is `bed0846a0b26549ee1a6a2aaf5bd4bfa2346dcc42aaf5a29c9b44da9f1f8b862`; the V2 journal SHA-256 is `8667745cfa83c7c8fc8607153acf7fec68779d150790ec637bf6ee9cdc1493ed`. The private client packet SHA-256 is `cb2214a2951cb8389555e8f0a78647858dea8fdf9ca940698489c4ef0ba5eceb`. Raw journals, logs, recordings and fixture identifiers remain in private scratch.
+
+Next: add an independently validated rewrite/at-send membership witness before asserting real overlap. A production-derived TEST trial also requires the separately reviewed real transport, fresh restore-specific plan, current runtime and replica verification, capacity and recovery preflight. U3–U5 remain planned coordinator work; host-loss durability needs its own fault experiments. See the [roadmap](upgrade-coordinator-roadmap.md) and [shell acceptance checks](shell-acceptance.md).
