@@ -26,6 +26,8 @@ This review covers [the experimental fork at 035261ea](https://github.com/nick-b
 
 ## Could we log writes and index them later?
 
+Follow-up · [Durable intake and restart design](buffer-design.md) · [Capacity, crash checks and TEST comparisons](buffer-experiments.md). Stale searches during an upgrade are acceptable to the team. Real-time reads and write preconditions are separate questions.
+
 **Yes for the second copy today. Deferring application on the leader changes what a successful write means.** No per-write hard commit is required to accept an ordinary update. Deferring hard commits alone leaves the leader doing indexing work. In the fork's [ordinary replacement path](https://github.com/nick-boss-tech/solr/blob/035261ea7cfd76e863695aa5131bfe60d5eeba78/solr/core/src/java/org/apache/solr/update/DirectUpdateHandler2.java#L534-L550) Lucene accepts the change before Solr appends it to the update log. Search visibility, the log reaching stable storage and a hard index commit are separate events. The [log sync setting](https://solr.apache.org/guide/solr/latest/configuration-guide/commits-transaction-logs.html) defaults to FLUSH. A two-copy acknowledgement alone does not establish two fsyncs.
 
 | Design for a shard with two copies | During the upgrade | What needs proof |
