@@ -1,5 +1,7 @@
 # SolrJ retry overhaul: assignment wishlist
 
+**24 December follow-up.** The [writable upgrade and V2 wish list](writable-upgrade-2026-12-24/wishlist.md) applies the retry and delivery controls to a two-replica workload. Its [shell checks](writable-upgrade-2026-12-24/shell-acceptance.md) distinguish client retries, core recovery and collection maintenance.
+
 > **22 December delivery update.** The [matched real-server review](solrj-mixed-delivery-receipt-review-20261222.md) records successful responses with iterator documents absent in selected requests on both heads, and XML errors after partial effects. The two seeded runs agree; the intended mixed-input contract and real-world frequency remain open. The separate iterator retry investigation is not covered by this initial-delivery test.
 
 > **21 December writer update.** The [direct-writer gate and contract review](solrj-mixed-update-contract-20261221.md) establish different XML and JavaBin serialization for mixed sources, with intended semantics still unclear. At that point, matched real-server and Cloud delivery fixtures were published with Linux gates pending; their later results are linked above. This is distinct from the iterator-only retry investigation.
