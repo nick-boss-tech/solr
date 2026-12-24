@@ -1,0 +1,87 @@
+{
+  "job": "async-create-reply-observation-linux-r1-20261224",
+  "assignment": {
+    "author_host": "windows-terra-o1",
+    "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+    "created_utc": "2026-12-24T06:37:09Z",
+    "id": "async-create-reply-observation-linux-r1-20261224",
+    "implementation_assignment": "async-create-reply-loss-dev-20261224",
+    "notes": "Gate-only Linux work. Gate ID and job async-create-reply-observation-linux-r1-20261224; read records/gate/async-create-reply-observation-linux-r1-20261224.json and claim records/claim/async-create-reply-observation-linux-r1-20261224.json before execution. Source nick-boss-tech/solr branch async-create-reply-observation at full head 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb. Expected receipt records/receipt/async-create-reply-observation-linux-r1-20261224-receipt.json. Synthetic fixture, HTTP/1 with TLS disabled, no live/deploy/upstream writes. No source repair during gate; report failures and seek a new gate for any new head.",
+    "origin": "async-create-reply-loss-dev-20261224",
+    "phase": "O1 first exact-head test-only gate; no supersession",
+    "source": {
+      "branch": "async-create-reply-observation",
+      "head": "29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb",
+      "repository": "nick-boss-tech/solr"
+    },
+    "summary": "Verify retained async CREATE status and lost-success response fixture",
+    "tags": [
+      "linux-gate",
+      "solrcloud",
+      "solrj",
+      "v2-api",
+      "test-only"
+    ],
+    "type": "assignment"
+  },
+  "gate": {
+    "author_host": "windows-terra-o1",
+    "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+    "commands": [
+      "set -o pipefail && test \"$(git rev-parse HEAD)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb && test \"$(git rev-parse HEAD^)\" = 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/async-create-reply-observation | cut -f1)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb && test -z \"$(git status --porcelain --untracked-files=all)\" && git diff --check 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && java -version",
+      "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE01 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest",
+      "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE02 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest",
+      "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE03 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.ClusterCommandsTest",
+      "./gradlew tidy --no-build-cache --console=plain && git diff --exit-code && test -z \"$(git status --porcelain --untracked-files=all)\"",
+      "./gradlew check -x test --no-build-cache --console=plain",
+      "test \"$(git rev-parse HEAD)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/async-create-reply-observation | cut -f1)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb"
+    ],
+    "created_utc": "2026-12-24T06:37:09Z",
+    "environment": "Authorized Linux gate host, host lock, isolated clean checkout, JDK 21, standard build prerequisites, synthetic MiniSolrCloudCluster only. The new fixture deliberately uses HTTP/1 with SSL disabled; do not infer TLS coverage. No live systems or deployment.",
+    "id": "async-create-reply-observation-linux-r1-20261224",
+    "job": "async-create-reply-observation-linux-r1-20261224",
+    "origin": "async-create-reply-loss-dev-20261224",
+    "phase": "O1 first exact-head test-only gate; no supersession",
+    "requirements": [
+      "Before execution verify assignment, gate, live ref and actual host availability and acquire the host lock. Claim records/claim/async-create-reply-observation-linux-r1-20261224.json; heartbeat every leg and at least every five minutes. Run commands in order, preserving fresh full logs and JUnit XML outside checkout before each following test leg overwrites them. No source edits or unapproved exclusions. Stop on failure, stale ref or unexpected setup; preserve failure and report unrun legs rather than silently retrying.",
+      "For each of the first two test legs require all five AsyncCreateObservationTest methods in both explicitly selected and asserted modes (ten executions), zero skipped or ignored, no setup failure. Record mode, seed, observed sender and observer nodes, proxy attempts, tagged server arrivals, command-event count, fault firing and retained status. The duplicate case must actually observe two physical attempts and one command INFO event and assert that its one-attempt guard fails. The guard-control case must reject FAILED and expired deadline. The pre-forward case must report zero forwarded, tagged arrivals and starts. Delivered and dropped-success cases must observe one attempt, one tagged arrival and one command event. The drop must buffer and validate a successful matching JavaBin response before withholding all response bytes; require sender IOException-rooted transport error, two retained terminal reads, explicit per-ID removal and NOT_FOUND with collection intact. Do not treat any skipped case or mere collection existence as proof.",
+      "Require ClusterCommandsTest regression XML to show all cases executed and zero skips, as well as successful tidy with a clean tree and root check excluding tests. The existing regression helper can assume on FAILED or timeout; any skip is a failure for this gate. Preserve exact per-leg outcomes, test names/counts, stdout logs and fresh XML, plus JDK, hostname, seed and environment. Distinguish missing module, compile, fixture, timeout or transport setup failure from an assertion about Solr behavior.",
+      "Limit the inference: synthetic test-only HTTP/1 path, no TLS, failover or live cluster. CREATE arrivals are counted only for proxy-tagged requests at each node, not arbitrary out-of-band calls. The exact command count is the matching INFO event after alias refresh and before existing-name validation, not literal method entry. Record shutdown/drain time and any resource leak. Status results do not establish replay safety or rollback. If a failure needs a code or formatting change, record evidence and request a new head and superseding gate; do not repair within this gate.",
+      "Publish sanitized evidence and SHA-256 manifest on an isolated fork evidence branch; verify remote commit and paths. Post records/receipt/async-create-reply-observation-linux-r1-20261224-receipt.json with each command, exit, evidence, skips and limits, then report, read back and release the gate claim. No upstream posts."
+    ],
+    "source": {
+      "branch": "async-create-reply-observation",
+      "head": "29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb",
+      "repository": "nick-boss-tech/solr"
+    },
+    "type": "gate"
+  },
+  "head_before": "29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb",
+  "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+  "branch": "async-create-reply-observation",
+  "status_porcelain": "",
+  "fork_ref": "29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb\trefs/heads/async-create-reply-observation",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+  "os": "Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   74G   65G  54% /home/hatch",
+  "environment": "Linux VM, JAVA_HOME and PATH set to vendored JDK 21.0.12.1+1 bin for all legs (java -version leg), vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1",
+  "commands": [
+    "set -o pipefail && test \"$(git rev-parse HEAD)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb && test \"$(git rev-parse HEAD^)\" = 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/async-create-reply-observation | cut -f1)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb && test -z \"$(git status --porcelain --untracked-files=all)\" && git diff --check 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && java -version",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE01 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE02 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE03 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.ClusterCommandsTest",
+    "./gradlew tidy --no-build-cache --console=plain && git diff --exit-code && test -z \"$(git status --porcelain --untracked-files=all)\"",
+    "./gradlew check -x test --no-build-cache --console=plain",
+    "test \"$(git rev-parse HEAD)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/async-create-reply-observation | cut -f1)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb"
+  ],
+  "executed": [
+    "set -o pipefail && test \"$(git rev-parse HEAD)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb && test \"$(git rev-parse HEAD^)\" = 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/async-create-reply-observation | cut -f1)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb && test -z \"$(git status --porcelain --untracked-files=all)\" && git diff --check 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && java -version",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE01 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE02 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE03 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.ClusterCommandsTest",
+    "~/workspace/tools/solr-gradle.sh tidy --no-build-cache --console=plain && git diff --exit-code && test -z \"$(git status --porcelain --untracked-files=all)\"",
+    "~/workspace/tools/solr-gradle.sh check -x test --no-build-cache --console=plain",
+    "test \"$(git rev-parse HEAD)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/async-create-reply-observation | cut -f1)\" = 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb"
+  ],
+  "started_utc": "2026-12-24T06:59:35Z"
+}

@@ -1,0 +1,97 @@
+$ ~/workspace/tools/solr-gradle.sh :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE03 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.ClusterCommandsTest
+# original: ./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE03 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.ClusterCommandsTest
+# cwd=/home/hatch/workspace/tools/async-create-reply-observation-linux-r1-20261224-checkout
+# started_utc=2026-12-24T07:01:20Z
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+
+> Task :build-infra:compileJava
+Note: /home/hatch/workspace/tools/async-create-reply-observation-linux-r1-20261224-checkout/build-tools/build-infra/src/main/java/org/apache/lucene/gradle/Checksum.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes
+> Task :solr:api:resolve
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava
+
+> Task :solr:solrj-jetty:compileJava
+Note: /home/hatch/workspace/tools/async-create-reply-observation-linux-r1-20261224-checkout/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-streaming:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-zookeeper:compileJava
+
+> Task :solr:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:processResources
+> Task :solr:core:classes
+> Task :solr:core:jar
+> Task :solr:api:jar
+
+> Task :solr:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:compileTestJava
+/home/hatch/workspace/tools/async-create-reply-observation-linux-r1-20261224-checkout/solr/core/src/test/org/apache/solr/handler/admin/api/AsyncCreateObservationTest.java:124: warning: [try] auto-closeable resource CreateReplyProxy has a member method close() that could throw InterruptedException
+    try (CreateReplyProxy proxy =
+                          ^
+/home/hatch/workspace/tools/async-create-reply-observation-linux-r1-20261224-checkout/solr/core/src/test/org/apache/solr/handler/admin/api/AsyncCreateObservationTest.java:171: warning: [try] auto-closeable resource CreateReplyProxy has a member method close() that could throw InterruptedException
+    try (CreateReplyProxy proxy =
+                          ^
+error: warnings found and -Werror specified
+/home/hatch/workspace/tools/async-create-reply-observation-linux-r1-20261224-checkout/solr/core/src/test/org/apache/solr/handler/admin/api/CreateReplyProxy.java:40: warning: [try] auto-closeable resource CreateReplyProxy has a member method close() that could throw InterruptedException
+final class CreateReplyProxy implements AutoCloseable {
+      ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error
+3 warnings
+
+> Task :solr:core:compileTestJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:core:compileTestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/hatch/workspace/tools/async-create-reply-observation-linux-r1-20261224-checkout/solr/core/src/test/org/apache/solr/handler/admin/api/AsyncCreateObservationTest.java:124: warning: [try] auto-closeable resource CreateReplyProxy has a member method close() that could throw InterruptedException
+      try (CreateReplyProxy proxy =
+                            ^
+  /home/hatch/workspace/tools/async-create-reply-observation-linux-r1-20261224-checkout/solr/core/src/test/org/apache/solr/handler/admin/api/AsyncCreateObservationTest.java:171: warning: [try] auto-closeable resource CreateReplyProxy has a member method close() that could throw InterruptedException
+      try (CreateReplyProxy proxy =
+                            ^
+  /home/hatch/workspace/tools/async-create-reply-observation-linux-r1-20261224-checkout/solr/core/src/test/org/apache/solr/handler/admin/api/CreateReplyProxy.java:40: warning: [try] auto-closeable resource CreateReplyProxy has a member method close() that could throw InterruptedException
+  final class CreateReplyProxy implements AutoCloseable {
+        ^
+  error: warnings found and -Werror specified
+  Note: Some input files use or override a deprecated API.
+  1 error
+  3 warnings
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+
+BUILD FAILED in 1m 31s
+21 actionable tasks: 21 executed
