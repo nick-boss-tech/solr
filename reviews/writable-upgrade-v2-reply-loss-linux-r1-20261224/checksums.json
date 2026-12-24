@@ -1,0 +1,151 @@
+{
+  "job": "writable-upgrade-v2-reply-loss-linux-r1-20261224",
+  "source": {
+    "branch": "observe-upgrade-reply-loss",
+    "head": "b0a2eee444fdd32212614b3f904b85d91bb86617",
+    "repository": "nick-boss-tech/solr"
+  },
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = b0a2eee444fdd32212614b3f904b85d91bb86617 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-upgrade-reply-loss | cut -f1)\" = b0a2eee444fdd32212614b3f904b85d91bb86617 && test \"$(git rev-parse HEAD^)\" = bd6448d4e9cd52d768c05270db124ed8cc92e5af && git diff --check bd6448d4e9cd52d768c05270db124ed8cc92e5af HEAD && java -version",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyBoundaries --tests org.apache.solr.security.JaxRsPredefinedPermissionTest.testCommandStatusDenialIsDistinctFromMissing --dry-run",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyBoundaries --tests org.apache.solr.security.JaxRsPredefinedPermissionTest.testCommandStatusDenialIsDistinctFromMissing",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=false' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyBoundaries --tests org.apache.solr.security.JaxRsPredefinedPermissionTest.testCommandStatusDenialIsDistinctFromMissing",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24032 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest",
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "./gradlew tidy --console=plain && git diff --exit-code && test -z \"$(git status --porcelain)\"",
+    "./gradlew check -x test --console=plain",
+    "test \"$(git rev-parse HEAD)\" = b0a2eee444fdd32212614b3f904b85d91bb86617 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-upgrade-reply-loss | cut -f1)\" = b0a2eee444fdd32212614b3f904b85d91bb86617",
+    "test \"$(git rev-parse HEAD)\" = b0a2eee444fdd32212614b3f904b85d91bb86617 && test -z \"$(git status --porcelain)\" && test -f solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java",
+    "python3 - <<'PY'\nfrom pathlib import Path\np=Path(\"solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java\")\ns=p.read_text()\nneedle=\"          assertEquals(failure.toString(), 1, drops.get());\"\nassert s.count(needle)==1\nextra=\"\"\"\n          if (mode == Reply.DROP) {\n            reply = Reply.CONFLICT;\n            try (var replay = connect(sender)) {\n              request.process(replay);\n              throw new AssertionError(\"Duplicate unexpectedly accepted\");\n            } catch (org.apache.solr.client.solrj.RemoteSolrException duplicate) {\n              assertEquals(400, duplicate.code());\n            }\n          }\"\"\"\np.write_text(s.replace(needle, needle+extra))\nPY",
+    "git diff -- solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java && test \"$(git diff --name-only)\" = solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss",
+    "test \"$(git rev-parse HEAD)\" = b0a2eee444fdd32212614b3f904b85d91bb86617 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-upgrade-reply-loss | cut -f1)\" = b0a2eee444fdd32212614b3f904b85d91bb86617"
+  ],
+  "results": [
+    {
+      "n": 1,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T06:46:14Z",
+        "2026-12-24T06:46:14Z"
+      ],
+      "sha": "3f85e4bd9ae2589bc6d4e6ef692c510848b3f71273c4025f8b92ab16f76cb764",
+      "xml": []
+    },
+    {
+      "n": 2,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T06:46:23Z",
+        "2026-12-24T06:48:12Z"
+      ],
+      "sha": "efcdc1ec786403850ca874f3d07ba700a036d67d7529621059895cffeff4a45f",
+      "xml": []
+    },
+    {
+      "n": 3,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T06:48:22Z",
+        "2026-12-24T06:49:50Z"
+      ],
+      "sha": "33ac5aa28456b2542882d5b9843609a13576f7c356ec32de9cd0dd7e8cddfe35",
+      "xml": [
+        [
+          "UpgradeCoreIndexCloudTest",
+          2,
+          0,
+          0,
+          0,
+          "116cdd64173cf27747af904834386529b970f3a7e1269fe66d6dc31211df2453"
+        ],
+        [
+          "JaxRsPredefinedPermissionTest",
+          1,
+          0,
+          0,
+          0,
+          "b8ecf87459329adeffb77b1b7971e80706b1c5dd27c2803c69c05df3919fce00"
+        ]
+      ]
+    },
+    {
+      "n": 4,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T06:50:14Z",
+        "2026-12-24T06:50:42Z"
+      ],
+      "sha": "485a06846fdd9f9836e030bdf6763324cab88a3311cb8d002bc9a068fd138411",
+      "xml": [
+        [
+          "UpgradeCoreIndexCloudTest",
+          2,
+          0,
+          0,
+          0,
+          "fe7c3691f8f149dcbcb5aeb028d74ccff746abed07c7fc03032adf1c7e9c03ca"
+        ],
+        [
+          "JaxRsPredefinedPermissionTest",
+          1,
+          0,
+          0,
+          0,
+          "163997859783cafcd4278ae69ea229cc93ae2642fd28d78ea050635827bed708"
+        ]
+      ]
+    },
+    {
+      "n": 5,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T06:51:06Z",
+        "2026-12-24T06:52:17Z"
+      ],
+      "sha": "42b77cc9ea14f4e1e0ef23268545827c22144090f44e2a8c3afd22e0de747601",
+      "xml": [
+        [
+          "UpgradeCoreIndexActionTest",
+          10,
+          0,
+          0,
+          0,
+          "9f5784831797564e69e27acdfe302b26d07d247f662774ba19d7b5cc62106ca2"
+        ],
+        [
+          "UpgradeCoreIndexCloudTest",
+          20,
+          0,
+          0,
+          0,
+          "16371ad3aac3f4a61d73c75034682965a4b1a1a788e060cc335b8525df1c9a47"
+        ],
+        [
+          "ClusterCommandsTest",
+          4,
+          0,
+          0,
+          0,
+          "537e1432b18202a704acf7ed9c1b0b1af2d6ff7ef46bc94d688db8c563b6fa6a"
+        ],
+        [
+          "UpgradeCollectionIndexTest",
+          3,
+          0,
+          0,
+          0,
+          "ef8d726932e51a37a9ec4347edfafe8d3f0c35c529edf8d03bf86551ee76dc7f"
+        ],
+        [
+          "JaxRsPredefinedPermissionTest",
+          4,
+          0,
+          0,
+          0,
+          "4a04a68996643be7a09b1da5bd628bc90bc9b905fa789b64ccfbe69453e916af"
+        ]
+      ]
+    }
+  ]
+}
