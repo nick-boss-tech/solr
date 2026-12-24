@@ -1,0 +1,114 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-24T06:56:18Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/README.md",
+  "exclusions": [
+    "Stopped at required first unexpected failure. No mutation proof. Dispatch observed through logging. No real old index, failover or stress conclusion."
+  ],
+  "head": "b0a2eee444fdd32212614b3f904b85d91bb86617",
+  "id": "writable-upgrade-v2-reply-loss-linux-r1-20261224-receipt",
+  "job": "writable-upgrade-v2-reply-loss-linux-r1-20261224",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = b0a2eee444fdd32212614b3f904b85d91bb86617 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-upgrade-reply-loss | cut -f1)\" = b0a2eee444fdd32212614b3f904b85d91bb86617 && test \"$(git rev-parse HEAD^)\" = bd6448d4e9cd52d768c05270db124ed8cc92e5af && git diff --check bd6448d4e9cd52d768c05270db124ed8cc92e5af HEAD && java -version",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": 0,
+      "name": "preflight",
+      "notes": "2026-12-24T06:46:14Z to 2026-12-24T06:46:14Z UTC. "
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyBoundaries --tests org.apache.solr.security.JaxRsPredefinedPermissionTest.testCommandStatusDenialIsDistinctFromMissing --dry-run",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": 0,
+      "name": "task graph",
+      "notes": "2026-12-24T06:46:23Z to 2026-12-24T06:48:12Z UTC. "
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyBoundaries --tests org.apache.solr.security.JaxRsPredefinedPermissionTest.testCommandStatusDenialIsDistinctFromMissing",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": 0,
+      "name": "Overseer focus",
+      "notes": "2026-12-24T06:48:22Z to 2026-12-24T06:49:50Z UTC. UpgradeCoreIndexCloudTest 2 0 0 0, JaxRsPredefinedPermissionTest 1 0 0 0"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=false' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyBoundaries --tests org.apache.solr.security.JaxRsPredefinedPermissionTest.testCommandStatusDenialIsDistinctFromMissing",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": 0,
+      "name": "distributed focus",
+      "notes": "2026-12-24T06:50:14Z to 2026-12-24T06:50:42Z UTC. UpgradeCoreIndexCloudTest 2 0 0 0, JaxRsPredefinedPermissionTest 1 0 0 0"
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24032 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": 0,
+      "name": "regression",
+      "notes": "2026-12-24T06:51:06Z to 2026-12-24T06:52:17Z UTC. UpgradeCoreIndexActionTest 10 0 0 0, UpgradeCoreIndexCloudTest 20 0 0 0, ClusterCommandsTest 4 0 0 0, UpgradeCollectionIndexTest 3 0 0 0, JaxRsPredefinedPermissionTest 4 0 0 0"
+    },
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": 0,
+      "name": "format",
+      "notes": "2026-12-24T06:52:52Z to 2026-12-24T06:53:26Z UTC. "
+    },
+    {
+      "command": "./gradlew tidy --console=plain && git diff --exit-code && test -z \"$(git status --porcelain)\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": 0,
+      "name": "tidy",
+      "notes": "2026-12-24T06:53:45Z to 2026-12-24T06:54:19Z UTC. "
+    },
+    {
+      "command": "./gradlew check -x test --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": 1,
+      "name": "root checks",
+      "notes": "2026-12-24T06:54:31Z to 2026-12-24T06:55:02Z UTC. "
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = b0a2eee444fdd32212614b3f904b85d91bb86617 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-upgrade-reply-loss | cut -f1)\" = b0a2eee444fdd32212614b3f904b85d91bb86617",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": null,
+      "name": "pristine head",
+      "notes": "Not run after the first unexpected failure."
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = b0a2eee444fdd32212614b3f904b85d91bb86617 && test -z \"$(git status --porcelain)\" && test -f solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": null,
+      "name": "control checkout",
+      "notes": "Not run after the first unexpected failure."
+    },
+    {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\np=Path(\"solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java\")\ns=p.read_text()\nneedle=\"          assertEquals(failure.toString(), 1, drops.get());\"\nassert s.count(needle)==1\nextra=\"\"\"\n          if (mode == Reply.DROP) {\n            reply = Reply.CONFLICT;\n            try (var replay = connect(sender)) {\n              request.process(replay);\n              throw new AssertionError(\"Duplicate unexpectedly accepted\");\n            } catch (org.apache.solr.client.solrj.RemoteSolrException duplicate) {\n              assertEquals(400, duplicate.code());\n            }\n          }\"\"\"\np.write_text(s.replace(needle, needle+extra))\nPY",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": null,
+      "name": "mutation",
+      "notes": "Not run after the first unexpected failure."
+    },
+    {
+      "command": "git diff -- solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java && test \"$(git diff --name-only)\" = solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": null,
+      "name": "control diff",
+      "notes": "Not run after the first unexpected failure."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": null,
+      "name": "negative control",
+      "notes": "Not run after the first unexpected failure."
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = b0a2eee444fdd32212614b3f904b85d91bb86617 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-upgrade-reply-loss | cut -f1)\" = b0a2eee444fdd32212614b3f904b85d91bb86617",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/967fb2572502486ff9b2a92cb1ca7c3079692654/reviews/writable-upgrade-v2-reply-loss-linux-r1-20261224/checksums.json",
+      "exit_code": null,
+      "name": "final head",
+      "notes": "Not run after the first unexpected failure."
+    }
+  ],
+  "notes": "47 passing executions, no skips. Core Java formatting and tidy passed. Root check failed at validateSourcePatterns on var and diamond in UpgradeReplyProbe. Needs separate correction and direct shell rerun.",
+  "type": "receipt",
+  "verdict": "gate-failed"
+}
