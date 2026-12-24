@@ -1,0 +1,15 @@
+{
+  "author_host": "windows-b0-s1",
+  "created_utc": "2026-12-24T18:56:54Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/37f36866877908b89aaf4d697427962443d9b316",
+    "https://github.com/nick-boss-tech/solr/blob/37f36866877908b89aaf4d697427962443d9b316/solr/core/src/test/org/apache/solr/update/UpgradeCounterPathTest.java"
+  ],
+  "id": "upgrade-counter-path-dev-20261224",
+  "job": "upgrade-counter-path-dev-20261224",
+  "limits": "No Java compilation or execution, Linux run, gate, installation or live access. Transaction-log flags and per-copy effects need runtime proof. Replay and host loss remain outside this test. Private supervisor uses a fake executable and rejects legacy capability or missing release. Real authenticated observers, approved wrapper release, actual schema and target checks, old task reconciliation and rollback remain pending.",
+  "notes": "Verified upgrade-counter-path at 37f36866877908b89aaf4d697427962443d9b316 and the source blob. Standalone formatter and whitespace checks passed. Direct Linux JDK 21: ./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=DEC24051 --tests org.apache.solr.update.UpgradeCounterPathTest . Require both methods and zero skips. Repeat seed DEC24052, run :solr:core:spotlessJavaCheck, tidy with clean diff and check -x test at the integrated head. Inspect each log before commit for ADD versus UPDATE_INPLACE and previous version, verify both stored results, and require rejection of the forced in-place control on the ordinary schema. The private offline packet exercises watchdog interruption, stale plans, version conflicts, lost replies, no replay and independent ledger inspection. A first synthetic conflict included contradictory success data and correctly remained unknown. The corrected suite separates both outcomes. Packet and hash supplied privately to the integration owner.",
+  "summary": "Added a two-schema Cloud test for versioned counter increments on two NRT replicas. The private offline workload supervisor passed 15 synthetic subprocess tests.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
