@@ -16,17 +16,16 @@
  */
 package org.apache.solr.handler.admin.api;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -35,6 +34,11 @@ import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.JavaBinCodec;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
+import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee10.servlet.ServletContextRequest;
+import org.eclipse.jetty.ee10.servlet.ServletHolder;
+import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.server.ServerConnector;
 
 /** A single-purpose HTTP/1 proxy which buffers a complete CREATE response before dropping it. */
 final class CreateReplyProxy implements AutoCloseable {
@@ -44,7 +48,8 @@ final class CreateReplyProxy implements AutoCloseable {
     DROP_BEFORE_FORWARD
   }
 
-  private final HttpServer server;
+  private final Server server;
+  private final ServerConnector connector;
   private final ExecutorService executor =
       ExecutorUtil.newMDCAwareSingleThreadExecutor(
           new SolrNamedThreadFactory("create-reply-proxy"));
@@ -63,37 +68,85 @@ final class CreateReplyProxy implements AutoCloseable {
   final AtomicReference<Throwable> failure = new AtomicReference<>();
   private boolean stopped;
 
-  CreateReplyProxy(URI target, String id, String collection, Fault fault) throws IOException {
+  CreateReplyProxy(URI target, String id, String collection, Fault fault) throws Exception {
     this.target = target;
     this.id = id;
     this.collection = collection;
     this.fault = fault;
-    server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 16);
-    server.setExecutor(executor);
-    server.createContext(target.getPath() + "/admin/collections", this::handle);
-    server.start();
+    server = new Server();
+    server.setStopTimeout(TimeUnit.SECONDS.toMillis(20));
+    connector = new ServerConnector(server);
+    connector.setHost("127.0.0.1");
+    connector.setPort(0);
+    server.addConnector(connector);
+    var context = new ServletContextHandler("/", ServletContextHandler.NO_SESSIONS);
+    context.addServlet(
+        new ServletHolder(
+            new HttpServlet() {
+              @Override
+              protected void service(HttpServletRequest request, HttpServletResponse response) {
+                try {
+                  executor.submit(() -> handle(request, response)).get();
+                } catch (InterruptedException e) {
+                  Thread.currentThread().interrupt();
+                  failure.compareAndSet(null, e);
+                  closeConnection(request);
+                } catch (ExecutionException | RuntimeException e) {
+                  failure.compareAndSet(null, e);
+                  closeConnection(request);
+                }
+              }
+            }),
+        "/*");
+    server.setHandler(context);
+    try {
+      server.start();
+    } catch (Exception e) {
+      executor.shutdownNow();
+      upstream.shutdownNow();
+      try {
+        server.stop();
+      } catch (Exception stop) {
+        e.addSuppressed(stop);
+      }
+      throw e;
+    }
   }
 
   String baseUrl() {
-    return "http://localhost:" + server.getAddress().getPort() + target.getPath();
+    return "http://127.0.0.1:" + connector.getLocalPort() + target.getPath();
   }
 
-  private void handle(HttpExchange exchange) {
+  private static void closeConnection(HttpServletRequest request) {
+    ServletContextRequest.getServletContextRequest(request)
+        .getConnectionMetaData()
+        .getConnection()
+        .getEndPoint()
+        .close();
+  }
+
+  private void handle(HttpServletRequest exchange, HttpServletResponse downstream) {
     attempts.incrementAndGet();
-    try (exchange) {
-      byte[] body = exchange.getRequestBody().readAllBytes();
-      if (fault == Fault.DROP_BEFORE_FORWARD) return;
-      String query = exchange.getRequestURI().getRawQuery();
+    try {
+      if (!exchange.getRequestURI().equals(target.getPath() + "/admin/collections")) {
+        throw new AssertionError("unexpected proxy path: " + exchange.getRequestURI());
+      }
+      byte[] body = exchange.getInputStream().readAllBytes();
+      if (fault == Fault.DROP_BEFORE_FORWARD) {
+        closeConnection(exchange);
+        return;
+      }
+      String query = exchange.getQueryString();
       URI destination =
           URI.create(target + "/admin/collections" + (query == null ? "" : "?" + query));
       HttpRequest.Builder request =
           HttpRequest.newBuilder(destination).timeout(Duration.ofSeconds(15));
       request.header("X-Test-Create-Collection", collection);
-      String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
+      String contentType = exchange.getHeader("Content-Type");
       if (contentType != null) request.header("Content-Type", contentType);
-      String accept = exchange.getRequestHeaders().getFirst("Accept");
+      String accept = exchange.getHeader("Accept");
       if (accept != null) request.header("Accept", accept);
-      request.method(exchange.getRequestMethod(), HttpRequest.BodyPublishers.ofByteArray(body));
+      request.method(exchange.getMethod(), HttpRequest.BodyPublishers.ofByteArray(body));
       forwarded.incrementAndGet();
       HttpResponse<byte[]> response =
           upstream.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
@@ -113,17 +166,20 @@ final class CreateReplyProxy implements AutoCloseable {
           }
         }
         droppedSuccess.incrementAndGet();
+        closeConnection(exchange);
         return;
       }
       response
           .headers()
           .firstValue("content-type")
-          .ifPresent(v -> exchange.getResponseHeaders().set("Content-Type", v));
-      exchange.sendResponseHeaders(response.statusCode(), response.body().length);
-      exchange.getResponseBody().write(response.body());
+          .ifPresent(v -> downstream.setHeader("Content-Type", v));
+      downstream.setStatus(response.statusCode());
+      downstream.setContentLength(response.body().length);
+      downstream.getOutputStream().write(response.body());
     } catch (Throwable t) {
       if (t instanceof InterruptedException) Thread.currentThread().interrupt();
       failure.compareAndSet(null, t);
+      closeConnection(exchange);
     }
   }
 
@@ -165,8 +221,12 @@ final class CreateReplyProxy implements AutoCloseable {
     if (stopped) return;
     stopped = true;
     try {
-      server.stop(20);
-    } catch (RuntimeException | Error e) {
+      server.stop();
+    } catch (Exception e) {
+      executor.shutdownNow();
+      if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+      throw new AssertionError("proxy server did not stop", e);
+    } catch (Error e) {
       executor.shutdownNow();
       throw e;
     }
