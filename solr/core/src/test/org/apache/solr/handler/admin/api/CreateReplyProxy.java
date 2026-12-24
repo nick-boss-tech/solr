@@ -122,29 +122,69 @@ final class CreateReplyProxy implements AutoCloseable {
       exchange.sendResponseHeaders(response.statusCode(), response.body().length);
       exchange.getResponseBody().write(response.body());
     } catch (Throwable t) {
+      if (t instanceof InterruptedException) Thread.currentThread().interrupt();
       failure.compareAndSet(null, t);
     }
   }
 
   @Override
-  public void close() throws Exception {
+  public void close() {
+    Throwable primary = null;
     try {
       finish();
+    } catch (RuntimeException | Error e) {
+      primary = e;
+      throw e;
     } finally {
-      upstream.close();
+      try {
+        closeUpstream();
+      } catch (RuntimeException | Error e) {
+        if (primary == null) throw e;
+        primary.addSuppressed(e);
+      }
+    }
+  }
+
+  private void closeUpstream() {
+    upstream.shutdownNow();
+    boolean interrupted = Thread.interrupted();
+    try {
+      if (!upstream.awaitTermination(Duration.ofSeconds(5))) {
+        throw new AssertionError("proxy HTTP client did not terminate");
+      }
+    } catch (InterruptedException e) {
+      interrupted = true;
+      throw new AssertionError("interrupted while closing proxy HTTP client", e);
+    } finally {
+      if (interrupted) Thread.currentThread().interrupt();
     }
   }
 
   /** Stop accepting, wait for handlers, then inspect counts only after the sender has closed. */
-  void finish() throws Exception {
+  void finish() {
     if (stopped) return;
     stopped = true;
-    server.stop(20);
-    executor.shutdown();
-    if (!executor.awaitTermination(20, TimeUnit.SECONDS)) {
+    try {
+      server.stop(20);
+    } catch (RuntimeException | Error e) {
       executor.shutdownNow();
-      throw new AssertionError("proxy did not drain");
+      throw e;
     }
+    executor.shutdown();
+    awaitDrain(executor);
     if (failure.get() != null) throw new AssertionError("proxy failed", failure.get());
+  }
+
+  static void awaitDrain(ExecutorService executor) {
+    try {
+      if (!executor.awaitTermination(20, TimeUnit.SECONDS)) {
+        executor.shutdownNow();
+        throw new AssertionError("proxy did not drain");
+      }
+    } catch (InterruptedException e) {
+      executor.shutdownNow();
+      Thread.currentThread().interrupt();
+      throw new AssertionError("interrupted while draining proxy", e);
+    }
   }
 }
