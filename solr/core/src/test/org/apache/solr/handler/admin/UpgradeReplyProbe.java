@@ -151,12 +151,16 @@ public class UpgradeReplyProbe implements AutoCloseable {
 
   private static HttpJettySolrClient connect(JettySolrRunner node) {
     return new HttpJettySolrClient.Builder(node.getBaseUrl().toString())
+        .withConnectionTimeout(5, TimeUnit.SECONDS)
         .withRequestTimeout(15, TimeUnit.SECONDS)
         .build();
   }
 
   HttpJettySolrClient newObserver() {
-    return connect(reader);
+    return new HttpJettySolrClient.Builder(reader.getBaseUrl().toString())
+        .withConnectionTimeout(5, TimeUnit.SECONDS)
+        .withRequestTimeout(5, TimeUnit.SECONDS)
+        .build();
   }
 
   // Hold back the real JSON response. Closing a dedicated connection must never interrupt
@@ -185,7 +189,7 @@ public class UpgradeReplyProbe implements AutoCloseable {
     if (response.isCommitted() || response.getStatus() != 200) {
       throw new ServletException("Expected an uncommitted successful response for " + id);
     }
-    var parser = new JacksonDataBindResponseParser<>(AsyncJerseyResponse.class);
+    var parser = new JacksonDataBindResponseParser<AsyncJerseyResponse>(AsyncJerseyResponse.class);
     var ack =
         (AsyncJerseyResponse)
             parser.processResponse(new ByteArrayInputStream(bytes), null).get("response");

@@ -38,6 +38,7 @@ import org.apache.lucene.index.MergePolicy;
 import org.apache.lucene.index.SegmentInfo;
 import org.apache.lucene.index.SegmentReader;
 import org.apache.lucene.util.Version;
+import org.apache.solr.client.api.model.GetClusterCommandStatusResponse;
 import org.apache.solr.client.api.model.GetClusterCommandStatusResponse.CommandStatus.RequestState;
 import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrClient;
@@ -89,6 +90,7 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
   private static final int REPLICATION_TIMEOUT_SECS = 30;
   private static final int OVERWRITTEN_VALUE = 999;
   private static final long MISPLACED_DOC_VERSION = 1234L;
+  private static final long STATUS_REQUEST_TIMEOUT_NANOS = TimeUnit.SECONDS.toNanos(5);
 
   private static VarHandle segmentInfoMinVersionHandle;
 
@@ -771,31 +773,79 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
   }
 
   private static RequestState readStatus(SolrClient observer, String id) throws Exception {
+    return readStatusResponse(observer, id).status.state;
+  }
+
+  private static GetClusterCommandStatusResponse readStatusResponse(SolrClient observer, String id)
+      throws Exception {
     var result = new ClusterApi.GetClusterCommandStatus(id).process(observer);
+    assertNull("Lookup error for " + id, result.error);
+    assertNotNull("Missing status for " + id, result.status);
+    assertNotNull("Missing state for " + id, result.status.state);
     if (result.status.state == RequestState.COMPLETED) {
       assertNotNull(
           "Missing upgrade result for " + id, result.unknownProperties().get("shardResults"));
     }
-    return result.status.state;
+    return result;
+  }
+
+  private static void assertStableShardResults(Object first, Object second) {
+    assertNotNull("Missing first shard result", first);
+    assertNotNull("Missing second shard result", second);
+    assertThat(String.valueOf(first), containsString("validatedReplicas"));
+    assertEquals("Retained shard results changed", first, second);
+  }
+
+  @Test
+  public void testRetainedResultAndDeadlineGuards() {
+    var first = Map.of("shard1", Map.of("validatedReplicas", List.of("core1")));
+    var different = Map.of("shard1", Map.of("validatedReplicas", List.of("core2")));
+    assertStableShardResults(first, first);
+    expectThrows(AssertionError.class, () -> assertStableShardResults(first, different));
+    expectThrows(AssertionError.class, () -> assertStableShardResults(first, null));
+    assertTrue(canStartStatusRead(STATUS_REQUEST_TIMEOUT_NANOS));
+    assertFalse(canStartStatusRead(STATUS_REQUEST_TIMEOUT_NANOS - 1));
+  }
+
+  private static boolean canStartStatusRead(long remainingNanos) {
+    return remainingNanos >= STATUS_REQUEST_TIMEOUT_NANOS;
   }
 
   private static int awaitRetainedResult(SolrClient observer, String id, RequestState expected)
       throws Exception {
-    var timeout = new TimeOut(120, TimeUnit.SECONDS, TimeSource.NANO_TIME);
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(120);
     int reads = 0;
-    do {
-      var state = readStatus(observer, id);
+    while (canStartStatusRead(deadline - System.nanoTime())) {
+      var first = readStatusResponse(observer, id);
+      var state = first.status.state;
       reads++;
+      if (deadline - System.nanoTime() <= 0) {
+        throw new AssertionError("Status read exceeded deadline for " + id);
+      }
       if (state == RequestState.COMPLETED || state == RequestState.FAILED) {
         assertEquals(id, expected, state);
-        assertEquals(id, expected, readStatus(observer, id));
+        if (!canStartStatusRead(deadline - System.nanoTime())) {
+          throw new AssertionError("No time for retained status read for " + id);
+        }
+        var second = readStatusResponse(observer, id);
+        if (deadline - System.nanoTime() <= 0) {
+          throw new AssertionError("Retained status read exceeded deadline for " + id);
+        }
+        assertEquals(id, expected, second.status.state);
+        if (state == RequestState.COMPLETED) {
+          assertStableShardResults(
+              first.unknownProperties().get("shardResults"),
+              second.unknownProperties().get("shardResults"));
+        }
         return reads + 1;
       }
       assertTrue(
           "Unexpected state for " + id + ": " + state,
           state == RequestState.RUNNING || state == RequestState.SUBMITTED);
-      timeout.sleep(250);
-    } while (!timeout.hasTimedOut());
+      long remaining = deadline - System.nanoTime();
+      if (remaining <= 0) break;
+      TimeUnit.NANOSECONDS.sleep(Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(250)));
+    }
     throw new AssertionError("No terminal status for " + id);
   }
 
