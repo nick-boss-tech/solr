@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import org.apache.solr.cloud.api.collections.CollectionHandlingUtils.ShardRequestTracker;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.ClusterState;
@@ -73,12 +74,13 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     ClusterState state = ccc.getZkStateReader().getClusterState();
     DocCollection collection = requireHealthyCollection(state, collectionName);
     Map<String, String> topology = topology(collection);
+    List<ShardPlan> plans = collection.getSlices().stream().map(ShardPlan::create).toList();
     Map<String, Object> shardResults = new LinkedHashMap<>();
-    for (Slice shard : collection.getSlices()) {
+    for (ShardPlan plan : plans) {
       requireUnchangedTopology(collectionName, topology);
       NamedList<Object> shardResult = new NamedList<>();
-      upgradeShard(context, collectionName, shard, topology, timeoutSecs, shardResult);
-      shardResults.put(shard.getName(), shardResult);
+      upgradeShard(context, collectionName, plan, topology, timeoutSecs, shardResult);
+      shardResults.put(plan.shardName(), shardResult);
     }
     requireUnchangedTopology(collectionName, topology);
     results.add("shardResults", shardResults);
@@ -87,23 +89,15 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
   private void upgradeShard(
       AdminCmdContext context,
       String collectionName,
-      Slice shard,
+      ShardPlan plan,
       Map<String, String> topology,
       int timeoutSecs,
       NamedList<Object> results)
       throws Exception {
-    Replica leader = shard.getLeader();
-    List<Replica> writers = new ArrayList<>();
-    writers.add(leader);
-    for (Replica replica : shard.getReplicas()) {
-      if (replica.getType() == Replica.Type.NRT && !replica.getName().equals(leader.getName())) {
-        writers.add(replica);
-      }
-    }
     List<Replica> attemptedPolicyChanges = new ArrayList<>();
     boolean upgradeValidated = false;
     try {
-      for (Replica replica : writers) {
+      for (Replica replica : plan.writers()) {
         requireUnchangedTopology(collectionName, topology);
         attemptedPolicyChanges.add(replica);
         NamedList<Object> response = send(context, replica, policyParams(replica, "enable"), false);
@@ -113,48 +107,106 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
               "Merge policy was not enabled for " + replica.getCoreName());
         }
       }
-      for (Replica replica : writers) {
+      for (Replica replica : plan.writers()) {
         requireUnchangedTopology(collectionName, topology);
         send(context, replica, upgradeParams(replica), true);
       }
-      waitForConvergence(context, collectionName, shard.getName(), topology, timeoutSecs);
-      results.add(
-          "validatedReplicas", shard.getReplicas().stream().map(Replica::getCoreName).toList());
+      waitForConvergence(context, collectionName, plan.shardName(), topology, timeoutSecs);
+      results.add("validatedReplicas", plan.replicas().stream().map(Replica::getCoreName).toList());
       upgradeValidated = true;
     } catch (Exception e) {
       if (attemptedPolicyChanges.isEmpty()) throw e;
       throw new SolrException(
           SolrException.ErrorCode.SERVER_ERROR,
           "UPGRADEINDEX stopped before validating shard "
-              + shard.getName()
+              + plan.shardName()
               + ". An internal request may still be running; merge policies may remain enabled on "
               + attemptedPolicyChanges.stream().map(Replica::getCoreName).toList()
               + ". Inspect the core operations and restore policies only after they have stopped.",
           e);
     } finally {
       if (upgradeValidated) {
-        Exception cleanupFailure = null;
-        for (Replica replica : attemptedPolicyChanges) {
-          try {
-            send(context, replica, policyParams(replica, "disable"), false);
-          } catch (Exception cleanupError) {
-            if (cleanupFailure == null) {
-              cleanupFailure = cleanupError;
-            } else {
-              cleanupFailure.addSuppressed(cleanupError);
-            }
-          }
-        }
+        Exception cleanupFailure =
+            restorePolicies(
+                attemptedPolicyChanges,
+                replica ->
+                    requireStableRestorationTarget(
+                        ccc.getZkStateReader().getClusterState(), collectionName, plan, replica),
+                replica -> send(context, replica, policyParams(replica, "disable"), false));
         if (cleanupFailure != null) {
           throw new SolrException(
               SolrException.ErrorCode.SERVER_ERROR,
               "UPGRADEINDEX validated shard "
-                  + shard.getName()
+                  + plan.shardName()
                   + " but could not restore every temporary merge policy on "
                   + attemptedPolicyChanges.stream().map(Replica::getCoreName).toList(),
               cleanupFailure);
         }
       }
+    }
+  }
+
+  static Exception restorePolicies(
+      List<Replica> replicas, Consumer<Replica> checkTarget, Consumer<Replica> restore) {
+    Exception failure = null;
+    for (Replica replica : replicas) {
+      try {
+        checkTarget.accept(replica);
+        restore.accept(replica);
+      } catch (Exception error) {
+        if (failure == null) {
+          failure = error;
+        } else {
+          failure.addSuppressed(error);
+        }
+      }
+    }
+    return failure;
+  }
+
+  static void requireStableRestorationTarget(
+      ClusterState state, String collectionName, ShardPlan plan, Replica target) {
+    DocCollection collection = state.getCollectionOrNull(collectionName);
+    Slice shard = collection == null ? null : collection.getSlice(plan.shardName());
+    Replica leader = shard == null ? null : shard.getLeader();
+    Replica current = shard == null ? null : shard.getReplica(target.getName());
+    if (shard == null
+        || shard.getState() != Slice.State.ACTIVE
+        || leader == null
+        || !sameReplica(leader, plan.writers().get(0))
+        || !leader.isActive(state.getLiveNodes())
+        || current == null
+        || !current.isActive(state.getLiveNodes())
+        || !sameReplica(current, target)) {
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR,
+          "Shard or target changed before restoring merge policy on " + target.getCoreName());
+    }
+  }
+
+  private static boolean sameReplica(Replica current, Replica expected) {
+    return current.getName().equals(expected.getName())
+        && current.getNodeName().equals(expected.getNodeName())
+        && current.getCoreName().equals(expected.getCoreName())
+        && current.getType() == expected.getType();
+  }
+
+  record ShardPlan(String shardName, List<Replica> writers, List<Replica> replicas) {
+    static ShardPlan create(Slice shard) {
+      Replica leader = shard.getLeader();
+      if (leader == null || !leader.getType().leaderEligible) {
+        throw new SolrException(
+            SolrException.ErrorCode.BAD_REQUEST,
+            "Shard has no eligible leader: " + shard.getName());
+      }
+      List<Replica> writers = new ArrayList<>();
+      writers.add(leader);
+      for (Replica replica : shard.getReplicas()) {
+        if (replica.getType() == Replica.Type.NRT && !replica.getName().equals(leader.getName())) {
+          writers.add(replica);
+        }
+      }
+      return new ShardPlan(shard.getName(), List.copyOf(writers), List.copyOf(shard.getReplicas()));
     }
   }
 
@@ -241,8 +293,13 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
 
   private DocCollection requireUnchangedTopology(
       String collectionName, Map<String, String> expected) {
-    DocCollection current =
-        requireHealthyCollection(ccc.getZkStateReader().getClusterState(), collectionName);
+    return requireUnchangedTopology(
+        ccc.getZkStateReader().getClusterState(), collectionName, expected);
+  }
+
+  static DocCollection requireUnchangedTopology(
+      ClusterState state, String collectionName, Map<String, String> expected) {
+    DocCollection current = requireHealthyCollection(state, collectionName);
     if (!topology(current).equals(expected)) {
       throw new SolrException(
           SolrException.ErrorCode.SERVER_ERROR,
@@ -251,7 +308,7 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     return current;
   }
 
-  private static DocCollection requireHealthyCollection(ClusterState state, String name) {
+  static DocCollection requireHealthyCollection(ClusterState state, String name) {
     DocCollection collection = state.getCollectionOrNull(name);
     if (collection == null || collection.isReadOnly()) {
       throw new SolrException(
@@ -277,7 +334,7 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     return collection;
   }
 
-  private static Map<String, String> topology(DocCollection collection) {
+  static Map<String, String> topology(DocCollection collection) {
     Map<String, String> topology = new LinkedHashMap<>();
     for (Slice shard : collection.getSlices()) {
       topology.put(shard.getName() + "/leader", shard.getLeader().getName());
