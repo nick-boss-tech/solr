@@ -1,0 +1,15 @@
+{
+  "author_host": "windows",
+  "created_utc": "2026-12-24T07:14:47Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/2a9ee915a528bb5df9d8882b3bd7d74ca982ee30",
+    "https://github.com/nick-boss-tech/solr/blob/be4c4c7ea02e0a4c341d0ecf6ea7a7b86539b44b/evidence/leg2/console.log"
+  ],
+  "id": "async-create-observation-repair-20261224",
+  "job": "async-create-observation-repair-20261224",
+  "limits": "No Windows build or tests. Phone receipt at 29a20ac4843e8abedd9bb4b9c3bf965c97b8dbfb had zero test executions, compileTestJava failed under -Werror, and tidy passed; it proves nothing for this new head. The new controls mock executor drain interruption and timeout; real proxy cancellation/resource behavior requires the Linux fixture. Synthetic HTTP/1, no TLS, failover, or live proof.",
+  "notes": "Direct Linux JDK 21 on clean exact head: ./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=C0FFEE01 -Ptests.ssl=false --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest --tests org.apache.solr.handler.admin.api.CreateReplyProxyCleanupTest. Require 10 parameterized observation cases and 2 cleanup cases, zero skips; repeat seed C0FFEE02, run ClusterCommandsTest seed C0FFEE03, tidy/clean and check -x test. Duplicate control must show two proxy attempts and tagged arrivals, one command log and a caught one-attempt assertion. Formatter applied independently, diff --check and local source-pattern scan passed; JDK21 exposes HttpClient.shutdownNow and awaitTermination. Branch/ref and both blobs verified. Initial global credential-setup write was denied; retry with process-local credential helper made a normal non-force fork push. No new gate advertised per owner direction.",
+  "summary": "Pushed test-only proxy cleanup repair at 2a9ee915a528bb5df9d8882b3bd7d74ca982ee30. close() and finish() no longer declare checked interruption; interrupted executor drain restores the flag and requests shutdown, and HTTP client shutdown waits at most five seconds while preserving primary failures. Added focused interrupt and timeout controls.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
