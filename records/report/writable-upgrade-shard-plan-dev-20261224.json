@@ -1,0 +1,19 @@
+{
+  "author_host": "windows-terra-u2",
+  "created_utc": "2026-12-24T06:30:00Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/7503464ced6a8c92d0c876f5aab6889be2c6a60a",
+    "https://github.com/nick-boss-tech/solr/blob/166f4dce239a9764ecd6d9bc8d3b29417ad51902/records/assignment/writable-upgrade-shard-plan-linux-r1-20261224.json",
+    "https://github.com/nick-boss-tech/solr/blob/166f4dce239a9764ecd6d9bc8d3b29417ad51902/records/gate/writable-upgrade-shard-plan-linux-r1-20261224.json"
+  ],
+  "id": "writable-upgrade-shard-plan-dev-20261224",
+  "job": "writable-upgrade-shard-plan-dev-20261224",
+  "limits": [
+    "Linux tests and formatting have not run. Plan and topology checks are snapshots, not atomic fencing; the tests do not exercise end-to-end injected topology races.",
+    "PULL leaders are newly rejected before any mutation. On validated cleanup, a changed or inactive target or shard leader now blocks that target's disable and is reported; independent targets are still attempted. Unrelated shard drift does not block cleanup. As before, pre-validation failures may leave policies enabled pending operator investigation."
+  ],
+  "notes": "NRT and TLOG leaders are eligible; leader is first, followed by other NRT replicas in original order. TLOG/PULL followers remain convergence participants. Whole-collection health and topology guards remain in forward work and final success. No recovery protocol, U3 state, public API changes, Windows test runs or live access.",
+  "summary": "Extracted shard plans, targeted cleanup checks, and focused tests; exact-head Linux gate is open.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
