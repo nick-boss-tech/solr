@@ -268,6 +268,52 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
   }
 
   @Test
+  public void testTemporaryPolicyBelongsToOneCollectionInvocation() throws Exception {
+    SolrCore core = h.getCore();
+    String name = core.getName();
+    String owner = "latestVersionMergePolicyOwner";
+    String policy = "latestVersionMergePolicy";
+    String changed = "latestVersionMergePolicyChanged";
+    MergePolicy original = currentMergePolicy(core);
+    var probe = upgradeIndex(name, "checkOnly", "true", "checkPolicyOwnership", "true");
+    assertEquals(Boolean.TRUE, probe.get("latestVersionMergePolicyOwnerSupported"));
+    assertSame(original, currentMergePolicy(core));
+    assertEquals(Boolean.TRUE, upgradeIndex(name, policy, "enable", owner, "first").get(changed));
+    try {
+      MergePolicy owned = currentMergePolicy(core);
+      assertTrue(owned instanceof LatestVersionMergePolicy);
+      for (String action : List.of("enable", "disable")) {
+        SolrException conflict =
+            expectThrows(
+                SolrException.class, () -> upgradeIndex(name, policy, action, owner, "other"));
+        assertEquals(409, conflict.code());
+      }
+      // A stale, unowned cleanup request must not unwrap a successor's policy.
+      expectThrows(SolrException.class, () -> toggleMergePolicy(name, "disable"));
+      assertSame(owned, currentMergePolicy(core));
+    } finally {
+      assertEquals(
+          Boolean.TRUE, upgradeIndex(name, policy, "disable", owner, "first").get(changed));
+    }
+    assertSame(original, currentMergePolicy(core));
+    expectThrows(SolrException.class, () -> upgradeIndex(name, policy, "disable", owner, "first"));
+
+    // A wrapper enabled before this run must survive its cleanup.
+    assertEquals(Boolean.TRUE, toggleMergePolicy(name, "enable"));
+    try {
+      MergePolicy prior = currentMergePolicy(core);
+      assertEquals(
+          Boolean.FALSE, upgradeIndex(name, policy, "enable", owner, "second").get(changed));
+      expectThrows(
+          SolrException.class, () -> upgradeIndex(name, policy, "disable", owner, "second"));
+      assertSame(prior, currentMergePolicy(core));
+    } finally {
+      assertEquals(Boolean.FALSE, toggleMergePolicy(name, "disable"));
+    }
+    assertSame(original, currentMergePolicy(core));
+  }
+
+  @Test
   public void testUpgradeRemovesMergePolicyItInstalled() throws Exception {
     final SolrCore core = h.getCore();
     final Class<?> configuredPolicy = currentMergePolicy(core).getClass();

@@ -81,9 +81,10 @@ class UpgradeCoreIndexOp implements CoreAdminHandler.CoreAdminOp {
                 + "'");
       }
       it.rsp.add("core", cname);
-      it.rsp.add(
-          "latestVersionMergePolicyEnabled",
-          upgradeCoreIndexApi.setLatestVersionMergePolicy(cname, enable));
+      String owner = params.get("latestVersionMergePolicyOwner");
+      var change = upgradeCoreIndexApi.setLatestVersionMergePolicy(cname, enable, owner);
+      it.rsp.add("latestVersionMergePolicyEnabled", change.enabled());
+      if (owner != null) it.rsp.add("latestVersionMergePolicyChanged", change.changed());
       return;
     }
 
@@ -94,6 +95,10 @@ class UpgradeCoreIndexOp implements CoreAdminHandler.CoreAdminOp {
     final UpgradeCoreIndexResponse response =
         upgradeCoreIndexApi.upgradeCoreIndex(cname, requestBody);
     V2ApiUtils.squashIntoSolrResponseWithoutHeader(it.rsp, response);
+    if (Boolean.TRUE.equals(requestBody.checkOnly)
+        && params.getBool("checkPolicyOwnership", false)) {
+      it.rsp.add("latestVersionMergePolicyOwnerSupported", true);
+    }
 
     if (isAsync) {
       final var opResponse = new NamedList<>();

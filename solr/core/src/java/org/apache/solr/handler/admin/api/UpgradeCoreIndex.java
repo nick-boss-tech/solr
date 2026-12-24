@@ -22,6 +22,7 @@ import com.google.common.annotations.VisibleForTesting;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.DirectoryReader;
@@ -102,8 +103,9 @@ import org.slf4j.LoggerFactory;
  * <p>In SolrCloud, the re-adds go through the normal distributed update path: the shard leader
  * checks versions and forwards accepted documents to the other replicas. Only NRT replicas and the
  * shard leader can be upgraded this way; PULL and non-leader TLOG replicas receive the upgraded
- * index by replication. {@link #setLatestVersionMergePolicy} lets the Collections API protect every
- * replica of a shard with the in-memory merge policy for the duration of a collection upgrade.
+ * index by replication. {@link #setLatestVersionMergePolicy(String, boolean, String)} lets the
+ * Collections API protect every replica of a shard with the in-memory merge policy for the duration
+ * of a collection upgrade.
  *
  * @see LatestVersionMergePolicy
  * @see UpgradeCoreIndexRequestBody
@@ -416,75 +418,85 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
    * @return whether a {@link LatestVersionMergePolicy} is active after the call
    */
   public boolean setLatestVersionMergePolicy(String coreName, boolean enable) throws IOException {
+    return setLatestVersionMergePolicy(coreName, enable, null).enabled();
+  }
+
+  /** Result observed under the same writer lock as the change. */
+  public record PolicyChange(boolean enabled, boolean changed) {}
+
+  /**
+   * An upgrade owner identifies one invocation, not a reusable client request ID. An unowned
+   * wrapper can predate the collection operation. Neither that wrapper nor a configured policy
+   * belongs to this invocation.
+   */
+  public PolicyChange setLatestVersionMergePolicy(String coreName, boolean enable, String owner)
+      throws IOException {
+    if (owner != null && owner.isBlank()) {
+      throw new SolrException(BAD_REQUEST, "Merge policy owner must not be blank");
+    }
     try (SolrCore core = coreContainer.getCore(coreName)) {
       if (core == null) {
         throw new SolrException(BAD_REQUEST, "Core '" + coreName + "' not found");
       }
       ensureReplicaCanReindex(core);
-      if (enable) {
-        installLatestVersionMergePolicy(core);
-      } else {
-        removeInstalledLatestVersionMergePolicy(core);
-      }
-      RefCounted<IndexWriter> iwRef = core.getSolrCoreState().getIndexWriter(core);
-      try {
-        return iwRef.get().getConfig().getMergePolicy() instanceof LatestVersionMergePolicy;
-      } finally {
-        iwRef.decref();
-      }
+      return changeMergePolicy(core, enable, owner);
     }
   }
 
-  /**
-   * Wraps the core's merge policy in a {@link LatestVersionMergePolicy}, unless one is already in
-   * place (installed earlier, or configured in solrconfig.xml). Only holds the IndexWriter for the
-   * duration of the call, since a held reference blocks core reloads and recovery.
-   *
-   * @return true if this call installed it
-   */
   private static boolean installLatestVersionMergePolicy(SolrCore core) throws IOException {
-    RefCounted<IndexWriter> iwRef = core.getSolrCoreState().getIndexWriter(core);
-    try {
-      IndexWriter iw = iwRef.get();
-      synchronized (iw) {
-        MergePolicy current = iw.getConfig().getMergePolicy();
-        if (current instanceof LatestVersionMergePolicy) {
-          return false;
-        }
-        iw.getConfig().setMergePolicy(new InstalledLatestVersionMergePolicy(current));
-        return true;
-      }
-    } finally {
-      iwRef.decref();
-    }
+    return changeMergePolicy(core, true, null).changed();
   }
 
-  /**
-   * Removes a {@link LatestVersionMergePolicy} installed by {@link
-   * #installLatestVersionMergePolicy}. One configured in solrconfig.xml is left alone.
-   */
   private static void removeInstalledLatestVersionMergePolicy(SolrCore core) throws IOException {
+    changeMergePolicy(core, false, null);
+  }
+
+  private static PolicyChange changeMergePolicy(SolrCore core, boolean enable, String owner)
+      throws IOException {
     RefCounted<IndexWriter> iwRef = core.getSolrCoreState().getIndexWriter(core);
     try {
       IndexWriter iw = iwRef.get();
       synchronized (iw) {
         MergePolicy current = iw.getConfig().getMergePolicy();
-        if (current instanceof InstalledLatestVersionMergePolicy) {
-          iw.getConfig().setMergePolicy(((InstalledLatestVersionMergePolicy) current).unwrap());
+        if (enable) {
+          if (current instanceof InstalledLatestVersionMergePolicy installed
+              && owner != null
+              && installed.owner != null) {
+            // Even a repeated enable cannot establish whether the first reply was lost.
+            throw new SolrException(
+                SolrException.ErrorCode.CONFLICT,
+                "Merge policy already owned on " + core.getName());
+          }
+          if (current instanceof LatestVersionMergePolicy) {
+            return new PolicyChange(true, false);
+          }
+          iw.getConfig().setMergePolicy(new InstalledLatestVersionMergePolicy(current, owner));
+          return new PolicyChange(true, true);
         }
+        if (current instanceof InstalledLatestVersionMergePolicy installed
+            && Objects.equals(installed.owner, owner)) {
+          iw.getConfig().setMergePolicy(installed.unwrap());
+          return new PolicyChange(false, true);
+        }
+        if (owner != null || current instanceof InstalledLatestVersionMergePolicy) {
+          throw new SolrException(
+              SolrException.ErrorCode.CONFLICT,
+              "Merge policy ownership changed on " + core.getName());
+        }
+        return new PolicyChange(current instanceof LatestVersionMergePolicy, false);
       }
     } finally {
       iwRef.decref();
     }
   }
 
-  /**
-   * A {@link LatestVersionMergePolicy} installed in memory by UPGRADEINDEX. The distinct type tells
-   * it apart from one configured through {@code LatestVersionMergePolicyFactory}.
-   */
+  /** Distinguishes a temporary wrapper from a configured LatestVersionMergePolicy. */
   private static final class InstalledLatestVersionMergePolicy extends LatestVersionMergePolicy {
-    InstalledLatestVersionMergePolicy(MergePolicy in) {
+    private final String owner;
+
+    InstalledLatestVersionMergePolicy(MergePolicy in, String owner) {
       super(in);
+      this.owner = owner;
     }
   }
 

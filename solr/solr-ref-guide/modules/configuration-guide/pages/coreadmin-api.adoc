@@ -1043,6 +1043,23 @@ A timeout or `notfound` does not prove that the work stopped.
 Do not resubmit or restore temporary merge policies until outstanding core operations and replica state have been reconciled.
 After a failure, check which replicas still have old segments and whether policy cleanup finished.
 
+Use the same experimental build on every node.
+The coordinator checks each writer for merge policy ownership support before it changes any policy.
+This check cannot protect against a restart or a version change during the job.
+
+Once the coordinator has a plan, its terminal `shardResults` includes the last `phase`, `validation`, `cleanup`, and `children` for each planned shard.
+Each writer entry under `children` uses its core name as the key and records the node, the child ID when available, the child state and the merge policy outcome.
+An `UNKNOWN` child may still be running.
+The `lastConfirmed` field records how far the coordinator got before losing certainty.
+Only the node that accepted the child can report its local status.
+
+A shard can report `validation=VALIDATED` and list its `validatedReplicas` even when `cleanup=FAILED`.
+Cleanup only attempts to remove wrappers installed by this invocation after all of its shard's children complete and all copies validate.
+The coordinator leaves pre-existing policies in place and defers cleanup if validation is incomplete.
+For an unresolved policy, `policyOwner` identifies the invocation that attempted to install the wrapper.
+This value is a comparison key, not evidence of ownership or permission to change a core.
+It does not establish that a child stopped or enable automatic recovery after a coordinator restart.
+
 ==== Manual upgrade alternative
 
 The equivalent goal -- making the index compatible with the next Solr major version -- can also be achieved by reindexing all documents while `LatestVersionMergePolicyFactory` is the active merge policy on the collection.
