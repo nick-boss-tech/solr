@@ -15,6 +15,8 @@ The source passed a local whitespace check and a standalone Java formatter check
 
 ## Linux work
 
+**Later update.** [Private slim and scripting packaging](../writable-upgrade-v2-slim-shell-20261224.md) passed on the source above. The [receipt](https://github.com/nick-boss-tech/solr/blob/5f406c9ed682c013790e489e243e2220724e6a73/records/receipt/writable-upgrade-v2-slim-shell-r1-20261224-receipt.json) covers packaging. REST and SolrJ execution remain pending. The [offline rehearsal](workload-rehearsal.md) exercises a simulated endpoint. The original handoff snapshot follows.
+
 Both round-one jobs use the source above. Each was **unclaimed** with no receipt at [board snapshot](https://github.com/nick-boss-tech/solr/tree/b0a8d95d545ab5560c91067cb8b70acb312511f7) `b0a8d95d545ab5560c91067cb8b70acb312511f7`. Check current status with `board.py show <job-id>`. The two gates can run independently. A binary stays private pending same-head proof.
 
 ### REST, OpenAPI and SolrJ

@@ -6,12 +6,14 @@
 
 ## Pick the right exercise
 
+Exercise A has [private fixture evidence](workload-rehearsal.md). The [next steps](pr-sequence.md) separate transport approval from live execution. The candidate slim distribution has [packaging evidence](../writable-upgrade-v2-slim-shell-20261224.md).
+
 | Exercise | Build and environment | What a pass can establish |
 | --- | --- | --- |
 | A · Workload rehearsal | Private isolated fixture with fake endpoints | Stops on uncertainty and records usable evidence even when a worker hangs. Ready to prepare now. |
 | B · Core buffer contract | Disposable SolrCloud recovery fixture on a pinned upstream build containing [the merged change](https://github.com/apache/solr/pull/5498) | Sync and async API semantics and actual replay effects on one core. Never put the TEST collection into core buffering to simulate this. |
 | C · Collection reference | Authorized disposable TEST restore on `035261ea7cfd76e863695aa5131bfe60d5eeba78` once its runtime is verified | Existing collection command under ordinary write traffic. |
-| D · V2 comparison | Same logical restore on the future V2 candidate with its own gate and package | Equivalent behavior through a single typed collection request. |
+| D · V2 comparison | Same logical restore on the V2 candidate after its API gate, package and runtime have been verified | Compare V1 and V2 on that same build, with a separate parent V1 reference. |
 | E · Durable replay | Future protected-intake implementation in an isolated crash fixture | Acknowledged effects survive faults and retries. Requires the [separate protocol](buffer-design.md). |
 
 ### A · Turn the prototypes into a usable workload
@@ -33,6 +35,8 @@ Use a disposable core on its owning node with an update log. Test raw HTTP and t
 Check [pre-queue validation][bufimpl] for a missing core (404), standalone mode and absent update log (400). Check denied access, wrong state, duplicate async ID, interrupted replay and a failed final commit. Never accept a success label alone. The [existing seeded test][inject] bypasses normal routing. A real forwarded-write control belongs in the instrumented Linux fixture. Do not forge internal distribution parameters from a shell.
 
 ### C and D · Run matched collection trials
+
+Label each counter by the verified execution path. A stored or indexed field cannot satisfy the [in-place predicate](https://github.com/nick-boss-tech/solr/blob/bd6448d4e9cd52d768c05270db124ed8cc92e5af/solr/core/src/java/org/apache/solr/update/processor/AtomicUpdateDocumentMerger.java#L217-L223). First prove the ordinary atomic control preserves all fields. Use a separately validated numeric DocValues-only field and a suitable version field for an in-place trial. Do not change the live schema as part of a rehearsal.
 
 **Preflight.** Follow the SecureCRT operating rules and operation runbook from the authorized workspace. Verify exact channel, host and runtime root, authenticated wrapper, service identity, running revision on every replica, enabled modules, topology, executor state, policy ownership, rollback point, disk reserve and a fresh old-format baseline. Stop on ambiguous children or a mismatched binary. Use a new restore for each trial. Keep sensitive inputs private.
 
