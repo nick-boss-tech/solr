@@ -1,0 +1,363 @@
+{
+  "source": {
+    "branch": "writable-upgrade-stress-candidate",
+    "head": "3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7",
+    "repository": "nick-boss-tech/solr"
+  },
+  "commands": [
+    "set -eu\ntest \"$(git rev-parse HEAD)\" = 3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/writable-upgrade-stress-candidate | cut -f1)\" = 3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7\njava -version\nsha256sum --check --quiet $SCRATCH/fixture/index-sha256.txt\nsha256sum --check --quiet $SCRATCH/fixture/config-sha256.txt\nexport SOLR_REAL_OLD_INDEX=\"$PWD/solr/core/build/real-upgrade-input\"\ntest ! -e \"$SOLR_REAL_OLD_INDEX\"\nmkdir -p \"$SOLR_REAL_OLD_INDEX\"\ncp -a $SCRATCH/fixture/home/fixture/data/index/. \"$SOLR_REAL_OLD_INDEX/\"\ndiff -r $SCRATCH/fixture/home/fixture/data/index \"$SOLR_REAL_OLD_INDEX\"\necho INDEX_READY",
+    "export SOLR_REAL_OLD_INDEX=\"$PWD/solr/core/build/real-upgrade-input\"\n./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyBoundaries --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testRetainedResultAndDeadlineGuards --tests org.apache.solr.security.JaxRsPredefinedPermissionTest.testCommandStatusDenialIsDistinctFromMissing --tests org.apache.solr.handler.admin.RealOldIndexUpgradeTest --dry-run",
+    "export SOLR_REAL_OLD_INDEX=\"$PWD/solr/core/build/real-upgrade-input\"\n./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyBoundaries --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testRetainedResultAndDeadlineGuards --tests org.apache.solr.security.JaxRsPredefinedPermissionTest.testCommandStatusDenialIsDistinctFromMissing --tests org.apache.solr.handler.admin.RealOldIndexUpgradeTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=false' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyBoundaries --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testRetainedResultAndDeadlineGuards --tests org.apache.solr.security.JaxRsPredefinedPermissionTest.testCommandStatusDenialIsDistinctFromMissing",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24032 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest",
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "./gradlew tidy --console=plain && git diff --exit-code && test -z \"$(git status --porcelain)\"",
+    "./gradlew check -x test --console=plain",
+    "test \"$(git rev-parse HEAD)\" = 3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/writable-upgrade-stress-candidate | cut -f1)\" = 3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7",
+    "test \"$(git rev-parse HEAD)\" = 3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7 && test -z \"$(git status --porcelain)\" && test -f solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java",
+    "python3 - <<'PY'\nfrom pathlib import Path\np=Path(\"solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java\")\ns=p.read_text()\nneedle=\"          assertEquals(failure.toString(), 1, drops.get());\"\nassert s.count(needle)==1\nextra=\"\"\"\n          if (mode == Reply.DROP) {\n            reply = Reply.CONFLICT;\n            try (var replay = connect(sender)) {\n              request.process(replay);\n              throw new AssertionError(\"Duplicate unexpectedly accepted\");\n            } catch (org.apache.solr.client.solrj.RemoteSolrException duplicate) {\n              assertEquals(400, duplicate.code());\n            }\n          }\"\"\"\np.write_text(s.replace(needle, needle+extra))\nPY",
+    "git diff -- solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java && test \"$(git diff --name-only)\" = solr/core/src/test/org/apache/solr/handler/admin/UpgradeReplyProbe.java",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24031 '-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m -Dsolr.cloud.overseer.enabled=true' --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testV2UpgradeReplyLoss",
+    "test \"$(git rev-parse HEAD)\" = 3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/writable-upgrade-stress-candidate | cut -f1)\" = 3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24041 --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest",
+    "export LD_LIBRARY_PATH=$VERIFIED_LIBATOMIC_DIR\n./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar :solr:modules:scripting:assemblePackaging -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2 --console=plain --dry-run",
+    "export LD_LIBRARY_PATH=$VERIFIED_LIBATOMIC_DIR\n./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar :solr:modules:scripting:assemblePackaging -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2 --console=plain",
+    "test \"$(git rev-parse HEAD)\" = 3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/writable-upgrade-stress-candidate | cut -f1)\" = 3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7"
+  ],
+  "results": [
+    {
+      "n": 1,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:23:11Z",
+        "2026-12-24T07:23:11Z"
+      ],
+      "sha": "ca94b4562475c6df18d7e881d6b0ae14b09e9ee1746c096b12ac521506a4eec6",
+      "xml": []
+    },
+    {
+      "n": 2,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:23:11Z",
+        "2026-12-24T07:23:30Z"
+      ],
+      "sha": "f503a8e9eae590885bb9ec486945b4ec5d9b3fa747f53e22d13fb22e4351ac2f",
+      "xml": []
+    },
+    {
+      "n": 3,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:26:45Z",
+        "2026-12-24T07:27:32Z"
+      ],
+      "sha": "1169e9e3234893e8acf563ef999abcc846b6774362cc48ea3559559a789687bd",
+      "xml": [
+        [
+          "RealOldIndexUpgradeTest",
+          1,
+          0,
+          0,
+          0,
+          "620ca3a700bed792f7366c5f591d4577ba458b616a0fb89771bca0672f5e2e99"
+        ],
+        [
+          "UpgradeCoreIndexCloudTest",
+          3,
+          0,
+          0,
+          0,
+          "47c7aed337361a71212716d566b3b0a1b3ba5c11065f383504e362f2abb0573b"
+        ],
+        [
+          "JaxRsPredefinedPermissionTest",
+          1,
+          0,
+          0,
+          0,
+          "3c5d355c31a768e4031c9793d19e8e0109f6ab3f13174fff16613d1d5d9ec9ba"
+        ]
+      ]
+    },
+    {
+      "n": 4,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:27:32Z",
+        "2026-12-24T07:28:02Z"
+      ],
+      "sha": "ccc2480522ca89e2c406aa2c2a5cc10c336528691d1bf336334efb4066f87c3d",
+      "xml": [
+        [
+          "UpgradeCoreIndexCloudTest",
+          3,
+          0,
+          0,
+          0,
+          "0ecda5120392e1fa6d2d15bd74642f50c9612e6e2f341c71d67925cd3e795b0d"
+        ],
+        [
+          "JaxRsPredefinedPermissionTest",
+          1,
+          0,
+          0,
+          0,
+          "db0e5a11220b3b2ef5b18ccd4f602b049bc1282ddff32fc4ff6007cc63acf348"
+        ]
+      ]
+    },
+    {
+      "n": 5,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:28:03Z",
+        "2026-12-24T07:29:16Z"
+      ],
+      "sha": "3bae4c0b6e9b68edb90c45c0b8062a476587ec06c1aab92e5d3b958c36cb5930",
+      "xml": [
+        [
+          "UpgradeCollectionIndexPlanTest",
+          5,
+          0,
+          0,
+          0,
+          "418aaf99c26f2814ca47503bd07ebf13ca2f3af71aeafaa6fe9232f85322ef79"
+        ],
+        [
+          "UpgradeCoreIndexActionTest",
+          10,
+          0,
+          0,
+          0,
+          "8b5745f6e7ebb00d961a9a6768c7df625babde63aa732b8388d1e48aa13b260a"
+        ],
+        [
+          "UpgradeCoreIndexCloudTest",
+          21,
+          0,
+          0,
+          0,
+          "39e52ea5736902880ed59cea4a5b33ffd631d5bb81b4764d36ecc63be45efbb4"
+        ],
+        [
+          "ClusterCommandsTest",
+          4,
+          0,
+          0,
+          0,
+          "3c89f6b5e72c244e2eb2be48fbc531e2c24a2b07fbcc47eeb7258f514066a9d5"
+        ],
+        [
+          "UpgradeCollectionIndexTest",
+          3,
+          0,
+          0,
+          0,
+          "68182ac3e47ca3d6b0bbbbc8494f72bdf04b9a55b38d759b056f58efc9a8a90b"
+        ],
+        [
+          "JaxRsPredefinedPermissionTest",
+          4,
+          0,
+          0,
+          0,
+          "9abe1d4e2987f494ce312d3e006b841c620b45f603b9f7315615a97cf5b6332b"
+        ]
+      ]
+    },
+    {
+      "n": 6,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:29:36Z",
+        "2026-12-24T07:30:07Z"
+      ],
+      "sha": "6ff55e64bcdbcec3e58846bd3e7866fdd55cf19663cb3162df50623c0430aef2",
+      "xml": []
+    },
+    {
+      "n": 7,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:30:07Z",
+        "2026-12-24T07:30:40Z"
+      ],
+      "sha": "6a92f4db42cf04ae969c223c91f7867a6554770d1523e1ea79b0f4a738b39b52",
+      "xml": []
+    },
+    {
+      "n": 8,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:30:40Z",
+        "2026-12-24T07:33:50Z"
+      ],
+      "sha": "fb0d79250ff03dd55dc2834b84540db0913d165877b37f937c82cf8371943cc0",
+      "xml": []
+    },
+    {
+      "n": 9,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:33:50Z",
+        "2026-12-24T07:33:50Z"
+      ],
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "xml": []
+    },
+    {
+      "n": 10,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:33:53Z",
+        "2026-12-24T07:33:54Z"
+      ],
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "xml": []
+    },
+    {
+      "n": 11,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:33:54Z",
+        "2026-12-24T07:33:54Z"
+      ],
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "xml": []
+    },
+    {
+      "n": 12,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:33:54Z",
+        "2026-12-24T07:33:54Z"
+      ],
+      "sha": "e22a74795c86ecb807b14772f3039b00e753198d4d83b6be6da389ccfddedcaf",
+      "xml": []
+    },
+    {
+      "n": 13,
+      "rc": 1,
+      "utc": [
+        "2026-12-24T07:33:54Z",
+        "2026-12-24T07:35:07Z"
+      ],
+      "sha": "c03338580586faed4dab344b7bfecc26551e41ca1a556c608e547c5477528b52",
+      "xml": [
+        [
+          "UpgradeCoreIndexCloudTest",
+          1,
+          0,
+          1,
+          0,
+          "da638d8aa680677dcd1c9d19386e6428b207654a39009e0c61cd4d9984acdae8"
+        ]
+      ]
+    },
+    {
+      "n": 14,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:35:13Z",
+        "2026-12-24T07:35:13Z"
+      ],
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "xml": []
+    },
+    {
+      "n": 15,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:29:16Z",
+        "2026-12-24T07:29:36Z"
+      ],
+      "sha": "a6926a78e1546a5d160125d11a5c91f885a3348eeee2142f3e9111ba6b4af888",
+      "xml": [
+        [
+          "UpgradeRewriteOverlapTest",
+          3,
+          0,
+          0,
+          0,
+          "71cf8ae5922ba54bbf5bcca6dedf2fa09f928339ded50e1a34a99c929d84d7ea"
+        ]
+      ]
+    },
+    {
+      "n": 16,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:23:30Z",
+        "2026-12-24T07:23:36Z"
+      ],
+      "sha": "a96802adec67e312f3ef4883e68953028622df5077595f0cdf05531f891241b8",
+      "xml": []
+    },
+    {
+      "n": 17,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:23:36Z",
+        "2026-12-24T07:26:44Z"
+      ],
+      "sha": "41c3c178dbcc328c42ba717f0a3d0569f5445b5bd58ebeae09229199ad4b971a",
+      "xml": []
+    },
+    {
+      "n": 18,
+      "rc": 0,
+      "utc": [
+        "2026-12-24T07:26:44Z",
+        "2026-12-24T07:26:45Z"
+      ],
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "xml": []
+    }
+  ],
+  "producer": {
+    "id": "realold",
+    "source": {
+      "branch": "upgrade-real-segment-fixture",
+      "head": "ef1921419f8a3e2d48e7b5e4e61e3156599ba513",
+      "repository": "nick-boss-tech/solr"
+    },
+    "commands": [
+      "bash dev-tools/real-upgrade/produce-solr9.sh $SCRATCH/fixture $PORT",
+      "compare index source and stage byte-for-byte"
+    ],
+    "results": [
+      {
+        "n": 1,
+        "rc": 0,
+        "utc": [
+          "2026-12-24T07:02:17Z",
+          "2026-12-24T07:02:40Z"
+        ],
+        "sha": "823721b8450b2f9fa13910660863dc23c3c83b30ca3c09bcf8d853b35ebc6571",
+        "xml": []
+      }
+    ]
+  },
+  "execution_order": [
+    1,
+    2,
+    16,
+    17,
+    18,
+    3,
+    4,
+    5,
+    15,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "note": "Only legs with results ran. Commands use placeholders for private scratch locations and host dependencies. XML fields are suite, tests, skipped, failures, errors, SHA-256."
+}
