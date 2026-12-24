@@ -1,0 +1,29 @@
+{
+  "author_host": "windows-codex",
+  "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+  "commands": [
+    "test \"$(id -u)\" -ne 0 && test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\"",
+    "curl -fsSL --max-time 90 -o /dev/null https://nightlies.apache.org/solr/solr-reference-guide-ui-bundle/ui-bundle.zip",
+    "./gradlew :solr:packaging:catsTests --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest --tests org.apache.solr.shell.SslTest --tests org.apache.solr.shell.StreamTest --tests org.apache.solr.shell.SecureExampleTest",
+    "env -u NODE_ENV ./gradlew check -x test -Pvalidation.errorprone=true -Prefguide.include=true",
+    "git diff --exit-code HEAD -- && test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\""
+  ],
+  "created_utc": "2026-12-24T02:27:49Z",
+  "environment": "Linux with JDK 21, Bash, the packaging test prerequisites, guide tooling and outbound access to the published UI bundle. Before claiming, verify id -u is nonzero in the build environment, bundle availability and a matching open PR and fork head. Check current board state, prior executions and host locks. Use one fresh, disposable, user-owned checkout and fresh output directories. No concurrent Gradle runs there. Leave open for a capable executor if prerequisites are unavailable. No live cluster, Docker, source, upstream or Jira changes.",
+  "id": "multiauth-rollback-cats-check-linux-r10-20261224",
+  "job": "multiauth-rollback-cats-check-linux-r10-20261224",
+  "origin": "Follow-up to multiauth-rollback-core-linux-r9-20261224, same source head. Supersedes only round 9 legs 5 and 7. Receipt https://github.com/nick-boss-tech/solr/blob/1645f12574458e03b5053707212f8f6bab2ede10/records/receipt/multiauth-rollback-core-linux-r9-20261224-receipt.json and evidence https://github.com/nick-boss-tech/solr/tree/7131a68ac9497ce4cf774bfdab807db78fbc9cee/evidence. Round 9 was released. All 12 packaging failures contain the Solr root-start refusal. Antora could not download the hosted UI bundle during check. The 74 core tests, tidy, separate guide checks and negative control are already verified at this head. Docker is withdrawn and independent.",
+  "phase": "round 10, packaging and full non-test check after round 9 environment failures",
+  "requirements": [
+    "Keep the same five packaging suites and seed 382B89F0A91579E8 as round 9. All runnable tests must pass. Report per-suite counts from fresh packaging XML, each skip and why. The six previously skipped methods have AwaitsFix annotations. Check that SecureExampleTest starts the authenticated nodes and StreamTest runs past suite setup. Never force root startup or bypass a security check.",
+    "Run the original non-test check with Error Prone and guide enabled, including buildLocalAntoraSite, checkCliDocsUpToDate and checkSiteLinks. Keep NODE_ENV unset as specified. No additional exclusions, no disabled guide, no skipped failing suites. Record actual executed commands and any wrapper substitutions. Require a final clean head and tree.",
+    "Account for every command with exits and fresh logs. Separate environmental blocks from test failures. Diagnose any failure before retry. Record interruptions or skips explicitly, with no success for skipped commands. No repair in this gate. Any source or formatting repair needs a fresh pushed head and new verification.",
+    "Publish sanitized evidence on a dedicated fork evidence branch with pinned link and SHA-256 manifest covering logs and JUnit XML. Exclude secrets, credentials, credential hashes, private host details and environment dumps. Keep commit messages free of autolinked issue or pull references. Post the v3 receipt, report and release. This assignment cannot establish Docker or forwarding behavior."
+  ],
+  "source": {
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "b61215f89c9181711c06d1b5786d246e771d3224",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
