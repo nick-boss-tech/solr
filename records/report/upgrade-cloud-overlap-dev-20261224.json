@@ -1,0 +1,15 @@
+{
+  "author_host": "windows-u6",
+  "created_utc": "2026-12-24T18:56:48Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/0a6e7a56ab27e561ffa48aab9a9f0a1101d471d9",
+    "https://github.com/nick-boss-tech/solr/blob/0a6e7a56ab27e561ffa48aab9a9f0a1101d471d9/dev-tools/real-upgrade/CLOUD-OVERLAP.md"
+  ],
+  "id": "upgrade-cloud-overlap-dev-20261224",
+  "job": "upgrade-cloud-overlap-dev-20261224",
+  "limits": "No Gradle, Java test, live operation or Linux run. The single leader trace assumes a bounded, entirely old and live index, one ordered pass and one isolated foreground writer. It measures returned attempts, not proof that a particular re-add succeeded. An unpaused run with no complete acknowledged old-target write and observed movement fails the opt-in evidence criterion as inconclusive. No performance, recovery, host-loss durability or takeover claim.",
+  "notes": "Verified branch and all six remote blobs, git diff --check, standalone Java formatting and five offline synthetic backup staging controls. Use JDK 21 on clean exact head. Follow dev-tools/real-upgrade/CLOUD-OVERLAP.md with verified stopped disposable input. Run ./gradlew :solr:core:test --rerun --no-build-cache --console=plain -Ptests.ssl=false -Ptests.jvms=1 -Ptests.seed=DEC24061 --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest and separately with SOLR_REAL_CLOUD_BACKUP set, --no-daemon and --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest. Require two and one XML methods respectively, zero skips. Repeat on integration head, run regression, formatting, tidy and root checks.",
+  "summary": "Pushed upgrade-cloud-overlap at 0a6e7a56ab27e561ffa48aab9a9f0a1101d471d9. Added a genuine Solr 9 Cloud backup staging helper, an opt-in two-NRT V2 test with restored control, paused and unpaused arms, strict timing and old-version evidence plus full per-copy checks.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
