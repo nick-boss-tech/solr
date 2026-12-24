@@ -98,6 +98,7 @@ public class SolrCmdDistributorTest extends BaseDistributedSearchTestCase {
 
   @Test
   @ShardsFixed(num = 1)
+  @SuppressWarnings("try")
   public void testSynchronousReplicaResponseIsCountedOnlyOnSuccess() throws Exception {
     ZkNodeProps properties =
         new ZkNodeProps(
