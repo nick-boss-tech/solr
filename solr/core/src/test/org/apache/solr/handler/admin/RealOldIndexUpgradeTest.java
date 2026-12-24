@@ -98,15 +98,17 @@ public class RealOldIndexUpgradeTest extends SolrTestCaseJ4 {
             SegmentReader reader = (SegmentReader) FilterLeafReader.unwrap(leaf.reader());
             var info = reader.getSegmentInfo().info;
             String id = HexFormat.of().formatHex(info.getId());
-            log.info(
-                "segment name={} id={} codec={} version={} minVersion={} live={} deleted={}",
-                info.name,
-                id,
-                info.getCodec().getName(),
-                info.getVersion(),
-                info.getMinVersion(),
-                reader.numDocs(),
-                reader.numDeletedDocs());
+            if (log.isInfoEnabled()) {
+              log.info(
+                  "segment name={} id={} codec={} version={} minVersion={} live={} deleted={}",
+                  info.name,
+                  id,
+                  info.getCodec().getName(),
+                  info.getVersion(),
+                  info.getMinVersion(),
+                  reader.numDocs(),
+                  reader.numDeletedDocs());
+            }
             if (reader.numDocs() > 0
                 && info.getVersion().major == 9
                 && info.getMinVersion() != null
