@@ -1,0 +1,106 @@
+$ ~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.ReindexCollectionTest --tests org.apache.solr.cloud.ReindexCollectionErrorResponseTest
+# original: ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.ReindexCollectionTest --tests org.apache.solr.cloud.ReindexCollectionErrorResponseTest
+# cwd=/home/hatch/workspace/tools/solr-16398-reindex-linux-r3-20261212-checkout
+# started_utc=2026-12-24T10:34:01Z
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes
+> Task :solr:api:resolve UP-TO-DATE
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper UP-TO-DATE
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava
+
+> Task :solr:solrj-jetty:compileJava
+Note: /home/hatch/workspace/tools/solr-16398-reindex-linux-r3-20261212-checkout/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-streaming:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-zookeeper:compileJava
+
+> Task :solr:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:processResources
+> Task :solr:core:classes
+> Task :solr:core:jar
+> Task :solr:api:jar
+
+> Task :solr:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:processTestResources
+> Task :solr:core:testClasses
+> Task :solr:solrj:processResources
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-jetty:classes
+> Task :solr:solrj-jetty:jar
+> Task :solr:solrj-streaming:processResources
+> Task :solr:solrj-streaming:classes
+> Task :solr:solrj-streaming:jar
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:solrj-zookeeper:classes
+> Task :solr:solrj-zookeeper:jar
+> Task :solr:test-framework:processResources
+> Task :solr:test-framework:classes
+> Task :solr:test-framework:jar
+
+> Task :solr:modules:analysis-extras:compileJava
+Note: /home/hatch/workspace/tools/solr-16398-reindex-linux-r3-20261212-checkout/solr/modules/analysis-extras/src/java/org/apache/solr/schema/ICUCollationField.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:modules:analysis-extras:processResources NO-SOURCE
+> Task :solr:modules:analysis-extras:classes
+> Task :solr:modules:analysis-extras:jar
+
+> Task :solr:core:test
+Running tests with randomization seed: tests.seed=16398DEC122026
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+:solr:core:test (SUCCESS): 13 test(s)
+
+> Task :solr:core:wipeTaskTemp
+The slowest tests (exceeding 500 ms) during this run:
+  33.02s ReindexCollectionTest.testSameTargetReindexing (:solr:core)
+  10.99s ReindexCollectionTest.testLossySchema (:solr:core)
+   7.45s ReindexCollectionTest.testBasicReindexing (:solr:core)
+   6.75s ReindexCollectionTest.testReshapeReindexing (:solr:core)
+   5.74s ReindexCollectionTest.testV2ReindexAndStatus (:solr:core)
+   5.72s ReindexCollectionTest.testV2ReindexWithLayoutAndQuery (:solr:core)
+   4.95s ReindexCollectionErrorResponseTest.testSynchronousErrorRetainsStatus (:solr:core)
+   4.69s ReindexCollectionTest.testFailure (:solr:core)
+   3.85s ReindexCollectionTest.testAbortWithAliasedTarget (:solr:core)
+   1.69s ReindexCollectionTest.testAbort (:solr:core)
+The slowest suites (exceeding 1s) during this run:
+  85.97s ReindexCollectionTest (:solr:core)
+  15.42s ReindexCollectionErrorResponseTest (:solr:core)
+
+BUILD SUCCESSFUL in 3m 29s
+34 actionable tasks: 28 executed, 6 up-to-date

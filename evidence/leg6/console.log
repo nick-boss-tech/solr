@@ -1,0 +1,84 @@
+$ ~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.cloud.ReindexCollectionTest --tests org.apache.solr.cloud.ReindexCollectionErrorResponseTest
+# original: ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.cloud.ReindexCollectionTest --tests org.apache.solr.cloud.ReindexCollectionErrorResponseTest
+# cwd=/home/hatch/workspace/tools/solr-16398-reindex-linux-r3-20261212-checkout
+# started_utc=2026-12-24T10:37:36Z
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava UP-TO-DATE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:api:resolve UP-TO-DATE
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper UP-TO-DATE
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava
+> Task :solr:solrj-jetty:compileJava UP-TO-DATE
+> Task :solr:solrj-streaming:compileJava UP-TO-DATE
+> Task :solr:solrj-zookeeper:compileJava UP-TO-DATE
+> Task :solr:core:compileJava UP-TO-DATE
+> Task :solr:core:processResources UP-TO-DATE
+> Task :solr:core:classes UP-TO-DATE
+> Task :solr:core:jar UP-TO-DATE
+> Task :solr:api:jar UP-TO-DATE
+> Task :solr:test-framework:compileJava UP-TO-DATE
+> Task :solr:core:compileTestJava UP-TO-DATE
+> Task :solr:core:processTestResources UP-TO-DATE
+> Task :solr:core:testClasses UP-TO-DATE
+> Task :solr:solrj:processResources UP-TO-DATE
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar UP-TO-DATE
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-jetty:classes UP-TO-DATE
+> Task :solr:solrj-jetty:jar UP-TO-DATE
+> Task :solr:solrj-streaming:processResources UP-TO-DATE
+> Task :solr:solrj-streaming:classes UP-TO-DATE
+> Task :solr:solrj-streaming:jar UP-TO-DATE
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:solrj-zookeeper:classes UP-TO-DATE
+> Task :solr:solrj-zookeeper:jar UP-TO-DATE
+> Task :solr:test-framework:processResources UP-TO-DATE
+> Task :solr:test-framework:classes UP-TO-DATE
+> Task :solr:test-framework:jar UP-TO-DATE
+> Task :solr:modules:analysis-extras:compileJava UP-TO-DATE
+> Task :solr:modules:analysis-extras:processResources NO-SOURCE
+> Task :solr:modules:analysis-extras:classes UP-TO-DATE
+> Task :solr:modules:analysis-extras:jar UP-TO-DATE
+
+> Task :solr:core:test
+Running tests with randomization seed: tests.seed=16398DEC122026
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+:solr:core:test (SUCCESS): 13 test(s)
+
+> Task :solr:core:wipeTaskTemp
+The slowest tests (exceeding 500 ms) during this run:
+  33.08s ReindexCollectionTest.testSameTargetReindexing (:solr:core)
+  10.37s ReindexCollectionTest.testLossySchema (:solr:core)
+   7.22s ReindexCollectionTest.testBasicReindexing (:solr:core)
+   6.29s ReindexCollectionTest.testReshapeReindexing (:solr:core)
+   5.37s ReindexCollectionTest.testV2ReindexAndStatus (:solr:core)
+   5.30s ReindexCollectionTest.testV2ReindexWithLayoutAndQuery (:solr:core)
+   5.24s ReindexCollectionErrorResponseTest.testSynchronousErrorRetainsStatus (:solr:core)
+   3.70s ReindexCollectionTest.testFailure (:solr:core)
+   3.23s ReindexCollectionTest.testAbortWithAliasedTarget (:solr:core)
+   1.37s ReindexCollectionTest.testV2ReindexAsyncRequestId (:solr:core)
+The slowest suites (exceeding 1s) during this run:
+  80.45s ReindexCollectionTest (:solr:core)
+  15.03s ReindexCollectionErrorResponseTest (:solr:core)
+
+BUILD SUCCESSFUL in 2m 19s
+34 actionable tasks: 7 executed, 27 up-to-date
