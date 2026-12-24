@@ -1,0 +1,33 @@
+{
+  "job": "multiauth-rollback-core-linux-r9-20261224",
+  "head_before": "b61215f89c9181711c06d1b5786d246e771d3224",
+  "negctl_head_before": "b61215f89c9181711c06d1b5786d246e771d3224",
+  "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+  "status_porcelain": "",
+  "fork_ref": "b61215f89c9181711c06d1b5786d246e771d3224\trefs/heads/multiauth-single-scheme-authorization",
+  "docker": "docker command not found on this host; companion docker gate left open",
+  "environment": "Linux VM JDK21 vendored Gradle 9.7.0 via solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise); gitignored gradle.properties copied to both checkouts; seeded verified wasm zip in build/ui-download; queue flock; own runner run-multiauth-r9.py; legs1-8 main checkout, leg9 second disposable checkout; all legs run regardless of earlier failure so every command is accounted",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest --tests org.apache.solr.handler.admin.api.UsersAPITest --tests org.apache.solr.handler.admin.api.UserRolesAPITest --tests org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest --tests org.apache.solr.handler.admin.api.PermissionsAPITest --tests org.apache.solr.handler.admin.api.SecurityV2ApiCloudTest",
+    "./gradlew :solr:packaging:catsTests --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest --tests org.apache.solr.shell.SslTest --tests org.apache.solr.shell.StreamTest --tests org.apache.solr.shell.SecureExampleTest",
+    "env -u NODE_ENV ./gradlew :solr:solr-ref-guide:checkCliDocsUpToDate :solr:solr-ref-guide:checkSiteLinks",
+    "env -u NODE_ENV ./gradlew check -x test -Pvalidation.errorprone=true -Prefguide.include=true",
+    "git diff --exit-code HEAD --",
+    "test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\" && sed -i 's/if (schemeList.isEmpty()) {/if (schemeList.size() < 2) {/; s/requires at least one scheme!/requires at least two schemes!/' solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java && git diff -- solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin"
+  ],
+  "executed": [
+    "test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\"",
+    "~/workspace/tools/solr-gradle.sh tidy",
+    "git diff --exit-code HEAD --",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest --tests org.apache.solr.handler.admin.api.UsersAPITest --tests org.apache.solr.handler.admin.api.UserRolesAPITest --tests org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest --tests org.apache.solr.handler.admin.api.PermissionsAPITest --tests org.apache.solr.handler.admin.api.SecurityV2ApiCloudTest",
+    "~/workspace/tools/solr-gradle.sh :solr:packaging:catsTests --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest --tests org.apache.solr.shell.SslTest --tests org.apache.solr.shell.StreamTest --tests org.apache.solr.shell.SecureExampleTest",
+    "env -u NODE_ENV ~/workspace/tools/solr-gradle.sh :solr:solr-ref-guide:checkCliDocsUpToDate :solr:solr-ref-guide:checkSiteLinks",
+    "env -u NODE_ENV ~/workspace/tools/solr-gradle.sh check -x test -Pvalidation.errorprone=true -Prefguide.include=true",
+    "git diff --exit-code HEAD --",
+    "test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\" && sed -i 's/if (schemeList.isEmpty()) {/if (schemeList.size() < 2) {/; s/requires at least one scheme!/requires at least two schemes!/' solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java && git diff -- solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java && ~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin"
+  ],
+  "started_utc": "2026-12-24T01:37:48Z"
+}

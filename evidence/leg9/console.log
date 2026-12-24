@@ -1,0 +1,289 @@
+diff --git a/solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java b/solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java
+index c157406a8fc..3d7d4a31911 100644
+--- a/solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java
++++ b/solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java
+@@ -62,10 +62,10 @@ public class MultiAuthRuleBasedAuthorizationPlugin extends RuleBasedAuthorizatio
+     }
+ 
+     List<Object> schemeList = (List<Object>) o;
+-    if (schemeList.isEmpty()) {
++    if (schemeList.size() < 2) {
+       throw new SolrException(
+           SolrException.ErrorCode.SERVER_ERROR,
+-          "Invalid config: " + getClass().getName() + " requires at least one scheme!");
++          "Invalid config: " + getClass().getName() + " requires at least two schemes!");
+     }
+ 
+     for (Object s : schemeList) {
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+
+> Task :build-infra:compileJava
+Note: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/build-tools/build-infra/src/main/java/org/apache/lucene/gradle/Checksum.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+> Task :gitStatus
+> Task :checkJdkInternalsExportedToGradle
+
+> Task :solr:api:compileJava
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes
+> Task :solr:api:resolve
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper
+> Task :solr:solrj:generatedSpotless
+
+> Task :solr:solrj:compileJava
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+
+> Task :solr:solrj-jetty:compileJava
+Note: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-streaming:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-zookeeper:compileJava
+> Task :solr:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:processResources
+> Task :solr:core:classes
+> Task :solr:core:jar
+> Task :solr:api:jar
+
+> Task :solr:test-framework:compileJava
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:compileTestJava
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:processTestResources
+> Task :solr:core:testClasses
+> Task :solr:solrj:processResources
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-jetty:classes
+> Task :solr:solrj-jetty:jar
+> Task :solr:solrj-streaming:processResources
+> Task :solr:solrj-streaming:classes
+> Task :solr:solrj-streaming:jar
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:solrj-zookeeper:classes
+> Task :solr:solrj-zookeeper:jar
+> Task :solr:test-framework:processResources
+> Task :solr:test-framework:classes
+> Task :solr:test-framework:jar
+
+> Task :solr:modules:analysis-extras:compileJava
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+Note: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/modules/analysis-extras/src/java/org/apache/solr/schema/ICUCollationField.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:modules:analysis-extras:processResources NO-SOURCE
+> Task :solr:modules:analysis-extras:classes
+> Task :solr:modules:analysis-extras:jar
+
+> Task :solr:core:test
+Running tests with randomization seed: tests.seed=382B89F0A91579E8
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+
+MultiAuthPluginTest > testMultiAuthWithSinglePlugin FAILED
+    org.apache.solr.common.SolrException: Invalid config: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin requires at least two schemes!
+        at __randomizedtesting.SeedInfo.seed([382B89F0A91579E8:C6A1CBC3406B28DA]:0)
+        at app//org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin.init(MultiAuthRuleBasedAuthorizationPlugin.java:68)
+        at app//org.apache.solr.core.CoreContainer.initializeAuthorizationPlugin(CoreContainer.java:486)
+        at app//org.apache.solr.core.CoreContainer.reloadSecurityProperties(CoreContainer.java:1120)
+        at app//org.apache.solr.core.CoreContainer.securityNodeChanged(CoreContainer.java:1112)
+        at app//org.apache.solr.handler.admin.SecurityConfHandlerLocal.securityConfEdited(SecurityConfHandlerLocal.java:122)
+        at app//org.apache.solr.handler.admin.SecurityConfHandlerLocalForTesting.securityConfEdited(SecurityConfHandlerLocalForTesting.java:36)
+        at app//org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin(MultiAuthPluginTest.java:418)
+        at java.base@21.0.12.1/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base@21.0.12.1/java.lang.reflect.Method.invoke(Method.java:580)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at app//com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at app//org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at app//org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at app//org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at app//org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at app//com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at app//com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at app//org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+        at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at app//org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at app//org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+        at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+
+org.apache.solr.security.MultiAuthPluginTest > test suite's output saved to /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/test-results/test/outputs/OUTPUT-org.apache.solr.security.MultiAuthPluginTest.txt, copied below:
+  2> Dec 23, 2026 9:19:58 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+  2> 2580 INFO  (SUITE-MultiAuthPluginTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/server/solr/configsets/_default/conf'
+  2> 2597 INFO  (SUITE-MultiAuthPluginTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+  2> 2616 INFO  (SUITE-MultiAuthPluginTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_382B89F0A91579E8-001/data-dir-1-001
+  2> 2645 INFO  (SUITE-MultiAuthPluginTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+  2> 2687 INFO  (SUITE-MultiAuthPluginTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+  2> 2756 WARN  (SUITE-MultiAuthPluginTest-seed#[382B89F0A91579E8]-worker) [] o.e.j.u.r.ResourceFactory Leaked /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+  2> 2757 INFO  (SUITE-MultiAuthPluginTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (true) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+  2> 2811 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.SolrTestCaseJ4 ###Starting testMultiAuthWithSinglePlugin
+  2> 3347 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+  2> 3349 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+  2> 3358 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+  2> 3378 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+  2> 3381 WARN  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@7a268674{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@41a3a62e{STOPPED}}. May not be supported in future releases.
+  2> 3391 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-cwd/
+  2> 3405 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@7a268674{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@41a3a62e{STARTED}}
+  2> 3415 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=36421}
+  2> 3427 ERROR (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+  2> 3428 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+  2> 3433 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+  2> 3434 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+  2> 3434 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr
+  2> 3435 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-24T02:19:59.560089139Z
+  2> 3531 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_382B89F0A91579E8-001/inst-001 (source: servlet config: solr.solr.home)
+  2> 3559 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+  2> 3560 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/server/solr/solr.xml
+  2> 3784 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+  2> 3797 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+  2> 6011 WARN  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+  2> 6493 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_382B89F0A91579E8-001/inst-001
+  2> 7308 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@7a268674{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@41a3a62e{STARTED}}
+  2> 7312 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@1dda51d5{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:36421}
+  2> 7313 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.e.j.s.Server Started oejs.Server@6b16475a{STARTING}[12.1.14,sto=0] @3962ms
+  2> 7658 INFO  (qtp374232523-25-null-1) [ t:null-1] o.a.s.s.HttpSolrCall [admin] path=/admin/authentication params={} status=0 QTime=108
+  2> 7736 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+  2> 7737 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.c.CoreContainer Initializing authorization plugin: solr.MultiAuthRuleBasedAuthorizationPlugin
+  2> 7763 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.e.j.s.Server Stopped oejs.Server@6b16475a{STOPPING}[12.1.14,sto=0]
+  2> 7764 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@1dda51d5{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+  2> 7767 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=455120424
+  2> 12-р сар 23, 2026 9:20:03 Ү.Х. io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+  2> WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+  2> 7778 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@7a268674{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@41a3a62e{STOPPED}}
+  2> 7780 INFO  (TEST-MultiAuthPluginTest.testMultiAuthWithSinglePlugin-seed#[382B89F0A91579E8]) [] o.a.s.SolrTestCaseJ4 ###Ending testMultiAuthWithSinglePlugin
+   >     org.apache.solr.common.SolrException: Invalid config: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin requires at least two schemes!
+   >         at __randomizedtesting.SeedInfo.seed([382B89F0A91579E8:C6A1CBC3406B28DA]:0)
+   >         at app//org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin.init(MultiAuthRuleBasedAuthorizationPlugin.java:68)
+   >         at app//org.apache.solr.core.CoreContainer.initializeAuthorizationPlugin(CoreContainer.java:486)
+   >         at app//org.apache.solr.core.CoreContainer.reloadSecurityProperties(CoreContainer.java:1120)
+   >         at app//org.apache.solr.core.CoreContainer.securityNodeChanged(CoreContainer.java:1112)
+   >         at app//org.apache.solr.handler.admin.SecurityConfHandlerLocal.securityConfEdited(SecurityConfHandlerLocal.java:122)
+   >         at app//org.apache.solr.handler.admin.SecurityConfHandlerLocalForTesting.securityConfEdited(SecurityConfHandlerLocalForTesting.java:36)
+   >         at app//org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin(MultiAuthPluginTest.java:418)
+   >         at java.base@21.0.12.1/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+   >         at java.base@21.0.12.1/java.lang.reflect.Method.invoke(Method.java:580)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at app//com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at app//org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at app//org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at app//org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at app//org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at app//com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at app//com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at app//org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at app//com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+   >         at app//org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at app//org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at app//org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at app//org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at app//com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at app//com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+   >         at java.base@21.0.12.1/java.lang.Thread.run(Thread.java:1583)
+  2> NOTE: reproduce with: gradlew test --tests MultiAuthPluginTest.testMultiAuthWithSinglePlugin -Dtests.seed=382B89F0A91579E8 -Dtests.locale=mn -Dtests.timezone=Chile/EasterIsland -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> 7790 INFO  (SUITE-MultiAuthPluginTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 0 log messages
+  2> NOTE: leaving temporary files on disk at: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.security.MultiAuthPluginTest_382B89F0A91579E8-001
+  2> NOTE: test params are: codec=Asserting(Lucene104): {}, docValues:{}, maxPointsInLeafNode=1280, maxMBSortInHeap=5.39210289738483, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=mn, timezone=Chile/EasterIsland
+  2> NOTE: Linux 7.0.0-58-generic amd64/Eclipse Adoptium 21.0.12.1 (64-bit)/cpus=1,threads=1,free=199444888,total=324534272
+  2> NOTE: All tests run in this JVM: [MultiAuthPluginTest]
+
+:solr:core:test (FAILURE): 1 test(s), 1 failure(s)
+
+1 test completed, 1 failed
+
+> Task :solr:core:test FAILED
+> Task :solr:core:wipeTaskTemp
+ERROR: The following test(s) have failed:
+  - org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin (:solr:core)
+    Test history: https://develocity.apache.org/scans/tests?search.rootProjectNames=solr-root&tests.container=org.apache.solr.security.MultiAuthPluginTest&tests.test=testMultiAuthWithSinglePlugin http://fucit.org/solr-jenkins-reports/history-trend-of-recent-failures.html#series/org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin
+    Test output: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/test-results/test/outputs/OUTPUT-org.apache.solr.security.MultiAuthPluginTest.txt
+    Reproduce with: ./gradlew :solr:core:test --tests "org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin" "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m" -Ptests.seed=382B89F0A91579E8 -Ptests.useSecurityManager=true -Ptests.file.encoding=UTF-8 -Ptests.docker=null
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:core:test'.
+> There were failing tests. See the results at: file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-negctl-checkout/solr/core/build/test-results/test/
+
+BUILD FAILED in 5m 7s
+34 actionable tasks: 34 executed

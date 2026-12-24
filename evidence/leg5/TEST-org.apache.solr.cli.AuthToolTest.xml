@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cli.AuthToolTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-24T01:47:03.605Z" hostname="htch-runtime" time="2.51">
+  <properties/>
+  <testcase name="testEnableAuthAllowsUsernameEqualPasswordWithEscapeHatch" classname="org.apache.solr.cli.AuthToolTest" time="0.255"/>
+  <testcase name="testMigrationReportsNodesWithoutSupportAfterCheck" classname="org.apache.solr.cli.AuthToolTest" time="0.017"/>
+  <testcase name="testRollbackWritesCurrentPolicyAndCanBeRetried" classname="org.apache.solr.cli.AuthToolTest" time="0.238"/>
+  <testcase name="testExistingMultiAuthReportsRollbackEligibility" classname="org.apache.solr.cli.AuthToolTest" time="0.02"/>
+  <testcase name="testMigrationAndRollbackRespectZooKeeperAcl" classname="org.apache.solr.cli.AuthToolTest" time="0.254"/>
+  <testcase name="testRollbackAcceptsMixedCaseBasicScheme" classname="org.apache.solr.cli.AuthToolTest" time="0.011"/>
+  <testcase name="testMigrationWriteRejectsChangedRegistration" classname="org.apache.solr.cli.AuthToolTest" time="0.022"/>
+  <testcase name="testEnableAuthOnSecuredClusterExplainsHowToDisable" classname="org.apache.solr.cli.AuthToolTest" time="0.125"/>
+  <testcase name="testEnableAuthWritesLegacyFormatWhileNodesLackSupport" classname="org.apache.solr.cli.AuthToolTest" time="0.021"/>
+  <testcase name="testConvertWithoutSecurityJsonExplainsMissingConfig" classname="org.apache.solr.cli.AuthToolTest" time="0.013"/>
+  <testcase name="testEnableAuthWritesFormatVersion2OnUpgradedCluster" classname="org.apache.solr.cli.AuthToolTest" time="0.294"/>
+  <testcase name="testMigrateAuthPreservesConfigurationAndCanBeRetried" classname="org.apache.solr.cli.AuthToolTest" time="0.241"/>
+  <testcase name="testMigrationRejectsUnsupportedVersion" classname="org.apache.solr.cli.AuthToolTest" time="0.012"/>
+  <testcase name="testEnableAuthRejectsUsernameEqualPassword" classname="org.apache.solr.cli.AuthToolTest" time="0.126"/>
+  <system-out><![CDATA[
+IMPORTANT: The following template users have been created with NO password set and cannot log in until passwords are assigned:
+  - admin  (roles: admin, index, search)
+  - index  (roles: index, search)
+  - search  (roles: search)
+Set their passwords using the Admin UI Security page or the authentication API.
+Security is already enabled. You can disable it with 'bin/solr auth disable'. Existing security.json: 
+{
+  "authentication": {"class": "solr.BasicAuthPlugin", "credentials": {}},
+  "authorization": {"class": "solr.RuleBasedAuthorizationPlugin", "user-role": {}}
+}
+
+
+IMPORTANT: The following template users have been created with NO password set and cannot log in until passwords are assigned:
+  - admin  (roles: admin, index, search)
+  - index  (roles: index, search)
+  - search  (roles: search)
+Set their passwords using the Admin UI Security page or the authentication API.
+]]></system-out>
+  <system-err><![CDATA[10480 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/server/solr/configsets/_default/conf'
+10481 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+10482 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.cli.AuthToolTest_382B89F0A91579E8-001/data-dir-2-001
+10482 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-2 for ERROR logs matching regex: ignore_exception
+10483 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 Using TrieFields (NUMERIC_POINTS_SYSPROP=false) w/NUMERIC_DOCVALUES_SYSPROP=true
+10486 WARN  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.e.j.u.r.ResourceFactory Leaked /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+10486 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+10487 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.cli.AuthToolTest_382B89F0A91579E8-001/tempDir-001
+10487 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+10488 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+10488 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+10490 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+10588 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 36253
+10591 WARN  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10591 WARN  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10592 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10594 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10598 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10601 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10601 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10604 WARN  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10605 WARN  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10606 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10608 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10611 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10612 WARN  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10613 WARN  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10613 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10614 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10615 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10617 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10620 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10623 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10624 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10627 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+10732 INFO  (jetty-launcher-83-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+10732 INFO  (jetty-launcher-83-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+10732 INFO  (jetty-launcher-83-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+10735 INFO  (jetty-launcher-83-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+10735 WARN  (jetty-launcher-83-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@75d1e36{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@8ab6817{STOPPED}}. May not be supported in future releases.
+10736 INFO  (jetty-launcher-83-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/
+10737 INFO  (jetty-launcher-83-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@75d1e36{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@8ab6817{STARTED}}
+10737 INFO  (jetty-launcher-83-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=39715, zkHost=127.0.0.1:36253/solr}
+10737 ERROR (jetty-launcher-83-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+10737 INFO  (jetty-launcher-83-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+10738 INFO  (jetty-launcher-83-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+10738 INFO  (jetty-launcher-83-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+10738 INFO  (jetty-launcher-83-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr
+10738 INFO  (jetty-launcher-83-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-24T01:47:03.895383046Z
+10738 INFO  (jetty-launcher-83-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.cli.AuthToolTest_382B89F0A91579E8-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+10739 WARN  (jetty-launcher-83-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10739 WARN  (jetty-launcher-83-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10740 INFO  (jetty-launcher-83-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10743 INFO  (jetty-launcher-83-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10745 INFO  (jetty-launcher-83-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10747 INFO  (jetty-launcher-83-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10747 INFO  (jetty-launcher-83-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10748 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+10851 INFO  (jetty-launcher-83-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.cli.AuthToolTest_382B89F0A91579E8-001/tempDir-001/node1/solr.xml
+10858 INFO  (jetty-launcher-83-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+10860 INFO  (jetty-launcher-83-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+10886 INFO  (jetty-launcher-83-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:36253/solr
+10886 WARN  (jetty-launcher-83-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10886 WARN  (jetty-launcher-83-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+10887 INFO  (jetty-launcher-83-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+10890 INFO  (jetty-launcher-83-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+10892 INFO  (jetty-launcher-83-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+10894 INFO  (jetty-launcher-83-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10894 INFO  (jetty-launcher-83-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+10894 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+10998 INFO  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+11000 INFO  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+11002 INFO  (jetty-launcher-83-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+11004 INFO  (jetty-launcher-83-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+11004 INFO  (jetty-launcher-83-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+11042 WARN  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+11048 INFO  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+11075 INFO  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:39715_solr
+11077 INFO  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.a.s.c.Overseer Overseer (id=72058018418720773-127.0.0.1:39715_solr-n_0000000000) starting
+11085 INFO  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:39715_solr
+11085 INFO  (OverseerStateUpdate-72058018418720773-127.0.0.1:39715_solr-n_0000000000) [n:127.0.0.1:39715_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:39715_solr
+11090 INFO  (OverseerStateUpdate-72058018418720773-127.0.0.1:39715_solr-n_0000000000) [n:127.0.0.1:39715_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+11092 WARN  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+11118 INFO  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.cli.AuthToolTest_382B89F0A91579E8-001/tempDir-001/node1
+11277 INFO  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@75d1e36{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@8ab6817{STARTED}}
+11278 INFO  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@3112a89f{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:39715}
+11279 INFO  (jetty-launcher-83-thread-1) [n:127.0.0.1:39715_solr] o.e.j.s.Server Started oejs.Server@e5b80c5{STARTING}[12.1.14,sto=0] @546ms
+11285 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+11285 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:39715_solr
+11285 WARN  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11286 WARN  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11286 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+11289 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+11291 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+11293 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+11294 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+11296 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+11298 INFO  (SUITE-AuthToolTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36253/solr ready
+11315 INFO  (TEST-AuthToolTest.testEnableAuthAllowsUsernameEqualPasswordWithEscapeHatch-seed#[382B89F0A91579E8]) [] o.a.s.SolrTestCaseJ4 ###Starting testEnableAuthAllowsUsernameEqualPasswordWithEscapeHatch
+11320 INFO  (zkCallback-99-thread-1) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+11335 WARN  (TEST-AuthToolTest.testEnableAuthAllowsUsernameEqualPasswordWithEscapeHatch-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11335 WARN  (TEST-AuthToolTest.testEnableAuthAllowsUsernameEqualPasswordWithEscapeHatch-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11447 WARN  (TEST-AuthToolTest.testEnableAuthAllowsUsernameEqualPasswordWithEscapeHatch-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11447 WARN  (TEST-AuthToolTest.testEnableAuthAllowsUsernameEqualPasswordWithEscapeHatch-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11592 WARN  (TEST-AuthToolTest.testRollbackWritesCurrentPolicyAndCanBeRetried-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11592 WARN  (TEST-AuthToolTest.testRollbackWritesCurrentPolicyAndCanBeRetried-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11707 WARN  (TEST-AuthToolTest.testRollbackWritesCurrentPolicyAndCanBeRetried-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11707 WARN  (TEST-AuthToolTest.testRollbackWritesCurrentPolicyAndCanBeRetried-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11832 ERROR (zkCallback-99-thread-1) [] o.a.s.c.c.SecurityNodeWatcher Error running collections node listener
+java.lang.IllegalStateException: No users configured yet. At least one user must be configured in security.json
+	at org.apache.solr.security.Sha256AuthenticationProvider.init(Sha256AuthenticationProvider.java:95)
+	at org.apache.solr.security.BasicAuthPlugin.getAuthenticationProvider(BasicAuthPlugin.java:107)
+	at org.apache.solr.security.BasicAuthPlugin.init(BasicAuthPlugin.java:81)
+	at org.apache.solr.security.MultiAuthPlugin.initPluginForScheme(MultiAuthPlugin.java:199)
+	at org.apache.solr.security.MultiAuthPlugin.init(MultiAuthPlugin.java:170)
+	at org.apache.solr.core.CoreContainer.initializeAuthenticationPlugin(CoreContainer.java:589)
+	at org.apache.solr.core.CoreContainer.reloadSecurityProperties(CoreContainer.java:1122)
+	at org.apache.solr.core.CoreContainer.securityNodeChanged(CoreContainer.java:1112)
+	at org.apache.solr.cloud.ZkController.lambda$new$0(ZkController.java:378)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.lambda$new$0(SecurityNodeWatcher.java:52)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.process(SecurityNodeWatcher.java:77)
+	at org.apache.solr.common.cloud.SolrZkClient$ProcessWatchWithExecutor.lambda$process$0(SolrZkClient.java:1072)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+11835 ERROR (zkCallback-99-thread-1) [] o.a.s.c.c.SecurityNodeWatcher Error running collections node listener
+java.lang.IllegalStateException: No users configured yet. At least one user must be configured in security.json
+	at org.apache.solr.security.Sha256AuthenticationProvider.init(Sha256AuthenticationProvider.java:95)
+	at org.apache.solr.security.BasicAuthPlugin.getAuthenticationProvider(BasicAuthPlugin.java:107)
+	at org.apache.solr.security.BasicAuthPlugin.init(BasicAuthPlugin.java:81)
+	at org.apache.solr.security.MultiAuthPlugin.initPluginForScheme(MultiAuthPlugin.java:199)
+	at org.apache.solr.security.MultiAuthPlugin.init(MultiAuthPlugin.java:170)
+	at org.apache.solr.core.CoreContainer.initializeAuthenticationPlugin(CoreContainer.java:589)
+	at org.apache.solr.core.CoreContainer.reloadSecurityProperties(CoreContainer.java:1122)
+	at org.apache.solr.core.CoreContainer.securityNodeChanged(CoreContainer.java:1112)
+	at org.apache.solr.cloud.ZkController.lambda$new$0(ZkController.java:378)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.lambda$new$0(SecurityNodeWatcher.java:52)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.process(SecurityNodeWatcher.java:77)
+	at org.apache.solr.common.cloud.SolrZkClient$ProcessWatchWithExecutor.lambda$process$0(SolrZkClient.java:1072)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+11852 ERROR (zkCallback-99-thread-1) [] o.a.s.c.c.SecurityNodeWatcher Error running collections node listener
+java.lang.IllegalStateException: No users configured yet. At least one user must be configured in security.json
+	at org.apache.solr.security.Sha256AuthenticationProvider.init(Sha256AuthenticationProvider.java:95)
+	at org.apache.solr.security.BasicAuthPlugin.getAuthenticationProvider(BasicAuthPlugin.java:107)
+	at org.apache.solr.security.BasicAuthPlugin.init(BasicAuthPlugin.java:81)
+	at org.apache.solr.core.CoreContainer.initializeAuthenticationPlugin(CoreContainer.java:589)
+	at org.apache.solr.core.CoreContainer.reloadSecurityProperties(CoreContainer.java:1122)
+	at org.apache.solr.core.CoreContainer.securityNodeChanged(CoreContainer.java:1112)
+	at org.apache.solr.cloud.ZkController.lambda$new$0(ZkController.java:378)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.lambda$new$0(SecurityNodeWatcher.java:52)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.process(SecurityNodeWatcher.java:77)
+	at org.apache.solr.common.cloud.SolrZkClient$ProcessWatchWithExecutor.lambda$process$0(SolrZkClient.java:1072)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+11852 WARN  (TEST-AuthToolTest.testMigrationAndRollbackRespectZooKeeperAcl-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11858 WARN  (TEST-AuthToolTest.testMigrationAndRollbackRespectZooKeeperAcl-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+11877 ERROR (zkCallback-99-thread-1) [] o.a.s.c.c.SecurityNodeWatcher Error running collections node listener
+java.lang.IllegalStateException: No users configured yet. At least one user must be configured in security.json
+	at org.apache.solr.security.Sha256AuthenticationProvider.init(Sha256AuthenticationProvider.java:95)
+	at org.apache.solr.security.BasicAuthPlugin.getAuthenticationProvider(BasicAuthPlugin.java:107)
+	at org.apache.solr.security.BasicAuthPlugin.init(BasicAuthPlugin.java:81)
+	at org.apache.solr.security.MultiAuthPlugin.initPluginForScheme(MultiAuthPlugin.java:199)
+	at org.apache.solr.security.MultiAuthPlugin.init(MultiAuthPlugin.java:170)
+	at org.apache.solr.core.CoreContainer.initializeAuthenticationPlugin(CoreContainer.java:589)
+	at org.apache.solr.core.CoreContainer.reloadSecurityProperties(CoreContainer.java:1122)
+	at org.apache.solr.core.CoreContainer.securityNodeChanged(CoreContainer.java:1112)
+	at org.apache.solr.cloud.ZkController.lambda$new$0(ZkController.java:378)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.lambda$new$0(SecurityNodeWatcher.java:52)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.process(SecurityNodeWatcher.java:77)
+	at org.apache.solr.common.cloud.SolrZkClient$ProcessWatchWithExecutor.lambda$process$0(SolrZkClient.java:1072)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+11884 ERROR (zkCallback-99-thread-1) [] o.a.s.c.c.SecurityNodeWatcher Error running collections node listener
+java.lang.IllegalStateException: No users configured yet. At least one user must be configured in security.json
+	at org.apache.solr.security.Sha256AuthenticationProvider.init(Sha256AuthenticationProvider.java:95)
+	at org.apache.solr.security.BasicAuthPlugin.getAuthenticationProvider(BasicAuthPlugin.java:107)
+	at org.apache.solr.security.BasicAuthPlugin.init(BasicAuthPlugin.java:81)
+	at org.apache.solr.core.CoreContainer.initializeAuthenticationPlugin(CoreContainer.java:589)
+	at org.apache.solr.core.CoreContainer.reloadSecurityProperties(CoreContainer.java:1122)
+	at org.apache.solr.core.CoreContainer.securityNodeChanged(CoreContainer.java:1112)
+	at org.apache.solr.cloud.ZkController.lambda$new$0(ZkController.java:378)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.lambda$new$0(SecurityNodeWatcher.java:52)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.process(SecurityNodeWatcher.java:77)
+	at org.apache.solr.common.cloud.SolrZkClient$ProcessWatchWithExecutor.lambda$process$0(SolrZkClient.java:1072)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+12138 ERROR (zkCallback-99-thread-2) [] o.a.s.c.c.SecurityNodeWatcher Error running collections node listener
+java.lang.IllegalStateException: No users configured yet. At least one user must be configured in security.json
+	at org.apache.solr.security.Sha256AuthenticationProvider.init(Sha256AuthenticationProvider.java:95)
+	at org.apache.solr.security.BasicAuthPlugin.getAuthenticationProvider(BasicAuthPlugin.java:107)
+	at org.apache.solr.security.BasicAuthPlugin.init(BasicAuthPlugin.java:81)
+	at org.apache.solr.core.CoreContainer.initializeAuthenticationPlugin(CoreContainer.java:589)
+	at org.apache.solr.core.CoreContainer.reloadSecurityProperties(CoreContainer.java:1122)
+	at org.apache.solr.core.CoreContainer.securityNodeChanged(CoreContainer.java:1112)
+	at org.apache.solr.cloud.ZkController.lambda$new$0(ZkController.java:378)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.lambda$new$0(SecurityNodeWatcher.java:52)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.process(SecurityNodeWatcher.java:77)
+	at org.apache.solr.common.cloud.SolrZkClient$ProcessWatchWithExecutor.lambda$process$0(SolrZkClient.java:1072)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+12139 WARN  (TEST-AuthToolTest.testEnableAuthOnSecuredClusterExplainsHowToDisable-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12139 WARN  (TEST-AuthToolTest.testEnableAuthOnSecuredClusterExplainsHowToDisable-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+
+ERROR: exit() not allowed in tests
+
+12270 ERROR (zkCallback-99-thread-2) [] o.a.s.c.c.SecurityNodeWatcher Error running collections node listener
+java.lang.IllegalStateException: No users configured yet. At least one user must be configured in security.json
+	at org.apache.solr.security.Sha256AuthenticationProvider.init(Sha256AuthenticationProvider.java:95)
+	at org.apache.solr.security.BasicAuthPlugin.getAuthenticationProvider(BasicAuthPlugin.java:107)
+	at org.apache.solr.security.BasicAuthPlugin.init(BasicAuthPlugin.java:81)
+	at org.apache.solr.core.CoreContainer.initializeAuthenticationPlugin(CoreContainer.java:589)
+	at org.apache.solr.core.CoreContainer.reloadSecurityProperties(CoreContainer.java:1122)
+	at org.apache.solr.core.CoreContainer.securityNodeChanged(CoreContainer.java:1112)
+	at org.apache.solr.cloud.ZkController.lambda$new$0(ZkController.java:378)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.lambda$new$0(SecurityNodeWatcher.java:52)
+	at org.apache.solr.common.cloud.SecurityNodeWatcher.process(SecurityNodeWatcher.java:77)
+	at org.apache.solr.common.cloud.SolrZkClient$ProcessWatchWithExecutor.lambda$process$0(SolrZkClient.java:1072)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+12350 WARN  (TEST-AuthToolTest.testEnableAuthWritesFormatVersion2OnUpgradedCluster-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12351 WARN  (TEST-AuthToolTest.testEnableAuthWritesFormatVersion2OnUpgradedCluster-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12461 WARN  (TEST-AuthToolTest.testEnableAuthWritesFormatVersion2OnUpgradedCluster-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12461 WARN  (TEST-AuthToolTest.testEnableAuthWritesFormatVersion2OnUpgradedCluster-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+
+ERROR: Migration requires --confirm-upgraded after all SolrCloud nodes are upgraded and older nodes are prevented from joining.
+
+12593 WARN  (TEST-AuthToolTest.testMigrateAuthPreservesConfigurationAndCanBeRetried-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12593 WARN  (TEST-AuthToolTest.testMigrateAuthPreservesConfigurationAndCanBeRetried-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12709 WARN  (TEST-AuthToolTest.testMigrateAuthPreservesConfigurationAndCanBeRetried-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12710 WARN  (TEST-AuthToolTest.testMigrateAuthPreservesConfigurationAndCanBeRetried-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12845 WARN  (TEST-AuthToolTest.testEnableAuthRejectsUsernameEqualPassword-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+12845 WARN  (TEST-AuthToolTest.testEnableAuthRejectsUsernameEqualPassword-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+Error: username and password must not be identical. This credential would never authenticate.
+
+ERROR: exit() not allowed in tests
+
+13065 INFO  (jetty-closer-149-thread-1) [] o.e.j.s.Server Stopped oejs.Server@e5b80c5{STOPPING}[12.1.14,sto=0]
+13066 INFO  (jetty-closer-149-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@3112a89f{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+13195 INFO  (jetty-closer-149-thread-1) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@75d1e36{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@8ab6817{STOPPED}}
+13404 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	2	/solr/aliases.json
+	2	/solr/security.json
+	2	/solr/clusterprops.json
+
+Maximum concurrent data watches above limit:
+
+	38	/zookeeper/config
+	27	/solr/security.json
+
+Maximum concurrent children watches above limit:
+
+	4	/solr/live_nodes
+	2	/solr/collections
+
+]]></system-err>
+</testsuite>

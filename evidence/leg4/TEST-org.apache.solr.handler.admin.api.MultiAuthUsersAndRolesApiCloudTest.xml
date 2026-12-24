@@ -1,0 +1,1053 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T01:47:07.774Z" hostname="htch-runtime" time="6.606">
+  <properties/>
+  <testcase name="testUsersAreIsolatedPerScheme" classname="org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest" time="2.731"/>
+  <testcase name="testUnknownSchemeIsNotFound" classname="org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest" time="1.283"/>
+  <testcase name="testMissingSchemeIsBadRequest" classname="org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest" time="1.246"/>
+  <testcase name="testRolesAreIsolatedPerScheme" classname="org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest" time="1.302"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[14642 INFO  (SUITE-MultiAuthUsersAndRolesApiCloudTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/server/solr/configsets/_default/conf'
+14642 INFO  (SUITE-MultiAuthUsersAndRolesApiCloudTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+14644 INFO  (SUITE-MultiAuthUsersAndRolesApiCloudTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/data-dir-4-001
+14644 INFO  (SUITE-MultiAuthUsersAndRolesApiCloudTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-4 for ERROR logs matching regex: ignore_exception
+14645 INFO  (SUITE-MultiAuthUsersAndRolesApiCloudTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+14661 WARN  (SUITE-MultiAuthUsersAndRolesApiCloudTest-seed#[382B89F0A91579E8]-worker) [] o.e.j.u.r.ResourceFactory Leaked /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+14661 INFO  (SUITE-MultiAuthUsersAndRolesApiCloudTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+14670 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.SolrTestCaseJ4 ###Starting testUsersAreIsolatedPerScheme
+14671 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-001
+14671 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+14672 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+14672 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+14674 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+14772 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer start zk server on port: 35011
+14775 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14775 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14776 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+14778 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+14782 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+14783 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14783 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14786 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14786 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14786 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+14788 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+14791 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+14791 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14791 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14792 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+14793 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14793 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14794 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+14796 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+14797 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14797 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14802 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+14961 INFO  (jetty-launcher-161-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+14961 INFO  (jetty-launcher-161-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+14961 INFO  (jetty-launcher-161-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+14964 INFO  (jetty-launcher-161-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+14965 WARN  (jetty-launcher-161-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@51cb9520{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@221092b{STOPPED}}. May not be supported in future releases.
+14966 INFO  (jetty-launcher-161-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/
+14966 INFO  (jetty-launcher-161-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@51cb9520{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@221092b{STARTED}}
+14966 INFO  (jetty-launcher-161-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=36899, zkHost=127.0.0.1:35011/solr}
+14966 ERROR (jetty-launcher-161-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+14966 INFO  (jetty-launcher-161-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+14967 INFO  (jetty-launcher-161-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+14967 INFO  (jetty-launcher-161-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+14967 INFO  (jetty-launcher-161-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr
+14967 INFO  (jetty-launcher-161-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-24T01:47:08.124477217Z
+14968 INFO  (jetty-launcher-161-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+14968 WARN  (jetty-launcher-161-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14968 WARN  (jetty-launcher-161-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+14969 INFO  (jetty-launcher-161-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+14971 INFO  (jetty-launcher-161-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+14974 INFO  (jetty-launcher-161-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+14975 INFO  (jetty-launcher-161-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14975 INFO  (jetty-launcher-161-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+14976 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+15080 INFO  (jetty-launcher-161-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-001/node1/solr.xml
+15086 INFO  (jetty-launcher-161-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+15088 INFO  (jetty-launcher-161-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+15100 WARN  (jetty-launcher-161-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@41de0a04[provider=null,keyStore=null,trustStore=null]
+15101 WARN  (jetty-launcher-161-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@41de0a04[provider=null,keyStore=null,trustStore=null]
+15105 WARN  (jetty-launcher-161-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@1d48dd4d[provider=null,keyStore=null,trustStore=null]
+15105 WARN  (jetty-launcher-161-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@1d48dd4d[provider=null,keyStore=null,trustStore=null]
+15109 WARN  (jetty-launcher-161-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@60255069[provider=null,keyStore=null,trustStore=null]
+15110 WARN  (jetty-launcher-161-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@60255069[provider=null,keyStore=null,trustStore=null]
+15114 WARN  (jetty-launcher-161-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@209bfd2[provider=null,keyStore=null,trustStore=null]
+15114 WARN  (jetty-launcher-161-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@209bfd2[provider=null,keyStore=null,trustStore=null]
+15116 INFO  (jetty-launcher-161-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:35011/solr
+15116 WARN  (jetty-launcher-161-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+15116 WARN  (jetty-launcher-161-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+15117 INFO  (jetty-launcher-161-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+15119 INFO  (jetty-launcher-161-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+15121 INFO  (jetty-launcher-161-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+15123 INFO  (jetty-launcher-161-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+15123 INFO  (jetty-launcher-161-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+15123 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+15226 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+15229 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+15231 INFO  (jetty-launcher-161-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+15232 INFO  (jetty-launcher-161-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+15232 INFO  (jetty-launcher-161-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+15272 WARN  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+15278 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+15288 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:36899_solr
+15290 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.a.s.c.Overseer Overseer (id=72058018692923397-127.0.0.1:36899_solr-n_0000000000) starting
+15298 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:36899_solr
+15298 INFO  (OverseerStateUpdate-72058018692923397-127.0.0.1:36899_solr-n_0000000000) [n:127.0.0.1:36899_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:36899_solr
+15302 INFO  (OverseerStateUpdate-72058018692923397-127.0.0.1:36899_solr-n_0000000000) [n:127.0.0.1:36899_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+15306 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin
+15306 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.MultiAuthPlugin
+15307 WARN  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.a.s.c.CoreContainer Solr authentication is enabled, but SSL is off.  Consider enabling SSL to protect user credentials and data with encryption.
+15333 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-001/node1
+15481 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@51cb9520{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@221092b{STARTED}}
+15483 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@facbe36{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:36899}
+15484 INFO  (jetty-launcher-161-thread-1) [n:127.0.0.1:36899_solr] o.e.j.s.Server Started oejs.Server@76821207{STARTING}[12.1.14,sto=0] @522ms
+15487 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@59e3c652[provider=null,keyStore=null,trustStore=null]
+15488 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@59e3c652[provider=null,keyStore=null,trustStore=null]
+15490 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+15490 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:36899_solr
+15490 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+15490 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+15491 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+15493 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+15495 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+15496 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+15496 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+15498 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+15499 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:35011/solr ready
+16601 INFO  (qtp62463398-299-null-1) [n:127.0.0.1:36899_solr t:null-1] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=basic&wt=json} entity={} status=0 QTime=219
+16815 INFO  (qtp62463398-300-null-2) [n:127.0.0.1:36899_solr t:null-2] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=other&wt=json} entity={} status=0 QTime=8
+16860 INFO  (zkCallback-177-thread-1) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+16861 INFO  (zkCallback-177-thread-1) [] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin
+16861 INFO  (zkCallback-177-thread-1) [] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.MultiAuthPlugin
+16863 INFO  (qtp62463398-301-null-3) [n:127.0.0.1:36899_solr t:null-3] o.a.s.s.HttpSolrCall method=PUT path= query-params={scheme=other&wt=json} entity={  "password":"NewUserPass123"} status=0 QTime=22
+16875 INFO  (qtp62463398-302-null-4) [n:127.0.0.1:36899_solr t:null-4] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=other&wt=json} entity={} status=0 QTime=3
+16883 INFO  (qtp62463398-297-null-5) [n:127.0.0.1:36899_solr t:null-5] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=basic&wt=json} entity={} status=0 QTime=3
+16897 ERROR (qtp62463398-298-null-6) [n:127.0.0.1:36899_solr t:null-6] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: No such user [newuser]
+	at org.apache.solr.handler.admin.api.Users.requireUser(Users.java:129)
+	at org.apache.solr.handler.admin.api.Users.getUser(Users.java:69)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.MultiAuthPlugin.doAuthenticate(MultiAuthPlugin.java:285)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+16906 INFO  (qtp62463398-298-null-6) [n:127.0.0.1:36899_solr t:null-6] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=basic&wt=json} entity={} status=404 QTime=17
+16929 INFO  (qtp62463398-299-null-7) [n:127.0.0.1:36899_solr t:null-7] o.a.s.s.HttpSolrCall method=DELETE path= query-params={scheme=other&wt=json} entity={} status=0 QTime=6
+16930 INFO  (zkCallback-177-thread-1) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+16930 INFO  (zkCallback-177-thread-1) [] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin
+16930 INFO  (zkCallback-177-thread-1) [] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.MultiAuthPlugin
+16937 INFO  (qtp62463398-300-null-8) [n:127.0.0.1:36899_solr t:null-8] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=other&wt=json} entity={} status=0 QTime=3
+16940 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+17060 INFO  (jetty-closer-193-thread-1) [] o.e.j.s.Server Stopped oejs.Server@76821207{STOPPING}[12.1.14,sto=0]
+17061 INFO  (jetty-closer-193-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@facbe36{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:0}
+17061 INFO  (jetty-closer-193-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=2021352830
+17061 INFO  (jetty-closer-193-thread-1) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:36899_solr
+17064 INFO  (zkCallback-177-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+17065 INFO  (jetty-closer-193-thread-1) [] o.a.s.c.ZkController Publish this node as DOWN...
+17065 INFO  (jetty-closer-193-thread-1) [] o.a.s.c.ZkController Publish node=127.0.0.1:36899_solr as DOWN
+17069 INFO  (closeThreadPool-196-thread-1) [] o.a.s.c.Overseer Overseer (id=72058018692923397-127.0.0.1:36899_solr-n_0000000000) closing
+17070 INFO  (OverseerStateUpdate-72058018692923397-127.0.0.1:36899_solr-n_0000000000) [n:127.0.0.1:36899_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:36899_solr
+17071 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+17072 INFO  (closeThreadPool-196-thread-2) [] o.a.s.c.Overseer Overseer (id=72058018692923397-127.0.0.1:36899_solr-n_0000000000) closing
+17174 INFO  (jetty-closer-193-thread-1) [] o.a.s.c.Overseer Overseer (id=72058018692923397-127.0.0.1:36899_solr-n_0000000000) closing
+17176 INFO  (jetty-closer-193-thread-1) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@51cb9520{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@221092b{STOPPED}}
+17177 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+17177 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+17280 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+17383 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	2	/solr/aliases.json
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	2	/solr/security.json
+	2	/solr/clusterprops.json
+
+Maximum concurrent children watches above limit:
+
+	4	/solr/live_nodes
+	2	/solr/overseer/queue
+	2	/solr/collections
+
+17390 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUsersAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.SolrTestCaseJ4 ###Ending testUsersAreIsolatedPerScheme
+17399 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.SolrTestCaseJ4 ###Starting testUnknownSchemeIsNotFound
+17400 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-002
+17400 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+17401 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+17401 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+17403 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+17501 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer start zk server on port: 43805
+17503 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+17504 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+17505 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+17507 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+17511 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+17512 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17512 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17514 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+17514 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+17514 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+17516 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+17518 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+17519 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+17519 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+17520 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+17521 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17522 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17522 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+17525 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+17526 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17526 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17530 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+17650 INFO  (jetty-launcher-203-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+17650 INFO  (jetty-launcher-203-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+17651 INFO  (jetty-launcher-203-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+17653 INFO  (jetty-launcher-203-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+17653 WARN  (jetty-launcher-203-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@7c885c13{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@5aec6ef{STOPPED}}. May not be supported in future releases.
+17655 INFO  (jetty-launcher-203-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/
+17655 INFO  (jetty-launcher-203-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@7c885c13{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@5aec6ef{STARTED}}
+17656 INFO  (jetty-launcher-203-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=34395, zkHost=127.0.0.1:43805/solr}
+17656 ERROR (jetty-launcher-203-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+17656 INFO  (jetty-launcher-203-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+17656 INFO  (jetty-launcher-203-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+17656 INFO  (jetty-launcher-203-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+17656 INFO  (jetty-launcher-203-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr
+17656 INFO  (jetty-launcher-203-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-24T01:47:10.813904573Z
+17657 INFO  (jetty-launcher-203-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-002/node1 (source: servlet config: solr.solr.home)
+17657 WARN  (jetty-launcher-203-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+17657 WARN  (jetty-launcher-203-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+17658 INFO  (jetty-launcher-203-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+17660 INFO  (jetty-launcher-203-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+17662 INFO  (jetty-launcher-203-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+17663 INFO  (jetty-launcher-203-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17663 INFO  (jetty-launcher-203-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17664 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+17766 INFO  (jetty-launcher-203-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-002/node1/solr.xml
+17775 INFO  (jetty-launcher-203-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+17786 WARN  (jetty-launcher-203-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@32a3d949[provider=null,keyStore=null,trustStore=null]
+17786 WARN  (jetty-launcher-203-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@32a3d949[provider=null,keyStore=null,trustStore=null]
+17791 WARN  (jetty-launcher-203-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@669c7b96[provider=null,keyStore=null,trustStore=null]
+17791 WARN  (jetty-launcher-203-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@669c7b96[provider=null,keyStore=null,trustStore=null]
+17794 WARN  (jetty-launcher-203-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@3d119241[provider=null,keyStore=null,trustStore=null]
+17795 WARN  (jetty-launcher-203-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@3d119241[provider=null,keyStore=null,trustStore=null]
+17798 WARN  (jetty-launcher-203-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@3d616ff2[provider=null,keyStore=null,trustStore=null]
+17798 WARN  (jetty-launcher-203-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@3d616ff2[provider=null,keyStore=null,trustStore=null]
+17800 INFO  (jetty-launcher-203-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:43805/solr
+17800 WARN  (jetty-launcher-203-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+17800 WARN  (jetty-launcher-203-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+17800 INFO  (jetty-launcher-203-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+17802 INFO  (jetty-launcher-203-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+17804 INFO  (jetty-launcher-203-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+17805 INFO  (jetty-launcher-203-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17805 INFO  (jetty-launcher-203-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17806 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+17909 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+17911 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+17913 INFO  (jetty-launcher-203-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+17914 INFO  (jetty-launcher-203-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17914 INFO  (jetty-launcher-203-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+17954 WARN  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+17960 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+17970 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:34395_solr
+17971 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.a.s.c.Overseer Overseer (id=72058018871705605-127.0.0.1:34395_solr-n_0000000000) starting
+17979 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:34395_solr
+17979 INFO  (OverseerStateUpdate-72058018871705605-127.0.0.1:34395_solr-n_0000000000) [n:127.0.0.1:34395_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:34395_solr
+17985 INFO  (OverseerStateUpdate-72058018871705605-127.0.0.1:34395_solr-n_0000000000) [n:127.0.0.1:34395_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+17987 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin
+17987 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.MultiAuthPlugin
+17987 WARN  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.a.s.c.CoreContainer Solr authentication is enabled, but SSL is off.  Consider enabling SSL to protect user credentials and data with encryption.
+18010 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-002/node1
+18126 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@7c885c13{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@5aec6ef{STARTED}}
+18128 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@3db1e927{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:34395}
+18128 INFO  (jetty-launcher-203-thread-1) [n:127.0.0.1:34395_solr] o.e.j.s.Server Started oejs.Server@1844191d{STARTING}[12.1.14,sto=0] @477ms
+18131 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@281c868c[provider=null,keyStore=null,trustStore=null]
+18131 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@281c868c[provider=null,keyStore=null,trustStore=null]
+18133 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+18133 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:34395_solr
+18133 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+18133 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+18134 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+18136 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+18138 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+18139 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+18139 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+18141 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+18143 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:43805/solr ready
+18209 ERROR (qtp2017916970-375-null-9) [n:127.0.0.1:34395_solr t:null-9] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Scheme [nope] has no users in Solr
+	at org.apache.solr.handler.admin.api.Users.requireUserStore(Users.java:122)
+	at org.apache.solr.handler.admin.api.Users.listUsers(Users.java:59)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.MultiAuthPlugin.doAuthenticate(MultiAuthPlugin.java:285)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+18211 INFO  (qtp2017916970-375-null-9) [n:127.0.0.1:34395_solr t:null-9] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=nope&wt=json} entity={} status=404 QTime=9
+18227 ERROR (qtp2017916970-376-null-10) [n:127.0.0.1:34395_solr t:null-10] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Scheme [nope] has no user roles in Solr
+	at org.apache.solr.handler.admin.api.Roles.requireRoleStore(Roles.java:125)
+	at org.apache.solr.handler.admin.api.Roles.setUserRoles(Roles.java:83)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.MultiAuthPlugin.doAuthenticate(MultiAuthPlugin.java:285)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+18229 INFO  (qtp2017916970-376-null-10) [n:127.0.0.1:34395_solr t:null-10] o.a.s.s.HttpSolrCall method=PUT path= query-params={scheme=nope&wt=json} entity={  "roles":["admin"]} status=404 QTime=7
+18233 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+18342 INFO  (jetty-closer-235-thread-1) [] o.e.j.s.Server Stopped oejs.Server@1844191d{STOPPING}[12.1.14,sto=0]
+18343 INFO  (jetty-closer-235-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@3db1e927{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:0}
+18343 INFO  (jetty-closer-235-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1825243834
+18343 INFO  (jetty-closer-235-thread-1) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:34395_solr
+18346 INFO  (zkCallback-219-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+18347 INFO  (jetty-closer-235-thread-1) [] o.a.s.c.ZkController Publish this node as DOWN...
+18347 INFO  (jetty-closer-235-thread-1) [] o.a.s.c.ZkController Publish node=127.0.0.1:34395_solr as DOWN
+18353 INFO  (closeThreadPool-238-thread-2) [] o.a.s.c.Overseer Overseer (id=72058018871705605-127.0.0.1:34395_solr-n_0000000000) closing
+18353 INFO  (OverseerStateUpdate-72058018871705605-127.0.0.1:34395_solr-n_0000000000) [n:127.0.0.1:34395_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:34395_solr
+18355 INFO  (closeThreadPool-238-thread-1) [] o.a.s.c.Overseer Overseer (id=72058018871705605-127.0.0.1:34395_solr-n_0000000000) closing
+18356 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+18458 INFO  (jetty-closer-235-thread-1) [] o.a.s.c.Overseer Overseer (id=72058018871705605-127.0.0.1:34395_solr-n_0000000000) closing
+18460 INFO  (jetty-closer-235-thread-1) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@7c885c13{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@5aec6ef{STOPPED}}
+18461 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+18461 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+18564 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+18667 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	2	/solr/aliases.json
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	2	/solr/clusterprops.json
+
+Maximum concurrent children watches above limit:
+
+	4	/solr/live_nodes
+	2	/solr/overseer/queue
+	2	/solr/collections
+
+18674 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testUnknownSchemeIsNotFound-seed#[382B89F0A91579E8]) [] o.a.s.SolrTestCaseJ4 ###Ending testUnknownSchemeIsNotFound
+18681 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.SolrTestCaseJ4 ###Starting testMissingSchemeIsBadRequest
+18682 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-003
+18682 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+18683 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+18683 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+18685 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+18783 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer start zk server on port: 33619
+18785 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+18785 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+18786 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+18788 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+18791 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+18792 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+18792 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+18795 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+18795 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+18795 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+18797 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+18800 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+18800 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+18800 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+18801 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+18801 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+18801 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+18802 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+18804 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+18805 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+18805 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+18810 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+18928 INFO  (jetty-launcher-245-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+18928 INFO  (jetty-launcher-245-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+18928 INFO  (jetty-launcher-245-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+18930 INFO  (jetty-launcher-245-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+18930 WARN  (jetty-launcher-245-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@1b164d86{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@2d89ad8d{STOPPED}}. May not be supported in future releases.
+18931 INFO  (jetty-launcher-245-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/
+18932 INFO  (jetty-launcher-245-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@1b164d86{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2d89ad8d{STARTED}}
+18932 INFO  (jetty-launcher-245-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=35813, zkHost=127.0.0.1:33619/solr}
+18932 ERROR (jetty-launcher-245-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+18932 INFO  (jetty-launcher-245-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+18932 INFO  (jetty-launcher-245-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+18932 INFO  (jetty-launcher-245-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+18932 INFO  (jetty-launcher-245-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr
+18932 INFO  (jetty-launcher-245-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-24T01:47:12.089998024Z
+18933 INFO  (jetty-launcher-245-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-003/node1 (source: servlet config: solr.solr.home)
+18933 WARN  (jetty-launcher-245-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+18933 WARN  (jetty-launcher-245-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+18934 INFO  (jetty-launcher-245-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+18935 INFO  (jetty-launcher-245-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+18937 INFO  (jetty-launcher-245-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+18938 INFO  (jetty-launcher-245-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+18939 INFO  (jetty-launcher-245-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+18940 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+19042 INFO  (jetty-launcher-245-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-003/node1/solr.xml
+19048 INFO  (jetty-launcher-245-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+19058 WARN  (jetty-launcher-245-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@3d3325f4[provider=null,keyStore=null,trustStore=null]
+19058 WARN  (jetty-launcher-245-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@3d3325f4[provider=null,keyStore=null,trustStore=null]
+19062 WARN  (jetty-launcher-245-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@268dc2ab[provider=null,keyStore=null,trustStore=null]
+19062 WARN  (jetty-launcher-245-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@268dc2ab[provider=null,keyStore=null,trustStore=null]
+19066 WARN  (jetty-launcher-245-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@3969bb39[provider=null,keyStore=null,trustStore=null]
+19066 WARN  (jetty-launcher-245-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@3969bb39[provider=null,keyStore=null,trustStore=null]
+19070 WARN  (jetty-launcher-245-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@62b79a3a[provider=null,keyStore=null,trustStore=null]
+19071 WARN  (jetty-launcher-245-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@62b79a3a[provider=null,keyStore=null,trustStore=null]
+19072 INFO  (jetty-launcher-245-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:33619/solr
+19072 WARN  (jetty-launcher-245-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+19072 WARN  (jetty-launcher-245-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+19073 INFO  (jetty-launcher-245-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+19075 INFO  (jetty-launcher-245-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+19077 INFO  (jetty-launcher-245-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+19078 INFO  (jetty-launcher-245-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+19078 INFO  (jetty-launcher-245-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+19079 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+19182 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+19184 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+19186 INFO  (jetty-launcher-245-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+19187 INFO  (jetty-launcher-245-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+19187 INFO  (jetty-launcher-245-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+19227 WARN  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+19232 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+19243 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:35813_solr
+19245 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.a.s.c.Overseer Overseer (id=72058018955722757-127.0.0.1:35813_solr-n_0000000000) starting
+19252 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:35813_solr
+19252 INFO  (OverseerStateUpdate-72058018955722757-127.0.0.1:35813_solr-n_0000000000) [n:127.0.0.1:35813_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:35813_solr
+19255 INFO  (OverseerStateUpdate-72058018955722757-127.0.0.1:35813_solr-n_0000000000) [n:127.0.0.1:35813_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+19258 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin
+19258 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.MultiAuthPlugin
+19259 WARN  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.a.s.c.CoreContainer Solr authentication is enabled, but SSL is off.  Consider enabling SSL to protect user credentials and data with encryption.
+19281 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-003/node1
+19387 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@1b164d86{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2d89ad8d{STARTED}}
+19389 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@3c4c8528{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:35813}
+19389 INFO  (jetty-launcher-245-thread-1) [n:127.0.0.1:35813_solr] o.e.j.s.Server Started oejs.Server@225aa64a{STARTING}[12.1.14,sto=0] @461ms
+19392 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@6c0ff12c[provider=null,keyStore=null,trustStore=null]
+19392 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@6c0ff12c[provider=null,keyStore=null,trustStore=null]
+19394 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+19394 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:35813_solr
+19394 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+19394 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+19395 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+19397 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+19399 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+19400 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+19400 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+19401 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+19403 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:33619/solr ready
+19460 ERROR (qtp280352575-450-null-11) [n:127.0.0.1:35813_solr t:null-11] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Missing required parameter 'scheme' for MultiAuth
+	at org.apache.solr.handler.admin.api.SecuritySchemes.resolve(SecuritySchemes.java:39)
+	at org.apache.solr.handler.admin.api.Users.requireUserStore(Users.java:113)
+	at org.apache.solr.handler.admin.api.Users.listUsers(Users.java:59)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.MultiAuthPlugin.doAuthenticate(MultiAuthPlugin.java:285)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+19462 INFO  (qtp280352575-450-null-11) [n:127.0.0.1:35813_solr t:null-11] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=400 QTime=6
+19470 ERROR (qtp280352575-451-null-12) [n:127.0.0.1:35813_solr t:null-12] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Missing required parameter 'scheme' for MultiAuth
+	at org.apache.solr.handler.admin.api.SecuritySchemes.resolve(SecuritySchemes.java:39)
+	at org.apache.solr.handler.admin.api.Roles.requireRoleStore(Roles.java:116)
+	at org.apache.solr.handler.admin.api.Roles.listUserRoles(Roles.java:60)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.MultiAuthPlugin.doAuthenticate(MultiAuthPlugin.java:285)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+19471 INFO  (qtp280352575-451-null-12) [n:127.0.0.1:35813_solr t:null-12] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=400 QTime=3
+19477 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+19589 INFO  (jetty-closer-277-thread-1) [] o.e.j.s.Server Stopped oejs.Server@225aa64a{STOPPING}[12.1.14,sto=0]
+19590 INFO  (jetty-closer-277-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@3c4c8528{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:0}
+19590 INFO  (jetty-closer-277-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=352918930
+19590 INFO  (jetty-closer-277-thread-1) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:35813_solr
+19593 INFO  (zkCallback-261-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+19594 INFO  (jetty-closer-277-thread-1) [] o.a.s.c.ZkController Publish this node as DOWN...
+19594 INFO  (jetty-closer-277-thread-1) [] o.a.s.c.ZkController Publish node=127.0.0.1:35813_solr as DOWN
+19599 INFO  (closeThreadPool-280-thread-1) [] o.a.s.c.Overseer Overseer (id=72058018955722757-127.0.0.1:35813_solr-n_0000000000) closing
+19600 INFO  (OverseerStateUpdate-72058018955722757-127.0.0.1:35813_solr-n_0000000000) [n:127.0.0.1:35813_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:35813_solr
+19602 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+19602 INFO  (closeThreadPool-280-thread-2) [] o.a.s.c.Overseer Overseer (id=72058018955722757-127.0.0.1:35813_solr-n_0000000000) closing
+19705 INFO  (jetty-closer-277-thread-1) [] o.a.s.c.Overseer Overseer (id=72058018955722757-127.0.0.1:35813_solr-n_0000000000) closing
+19707 INFO  (jetty-closer-277-thread-1) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@1b164d86{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@2d89ad8d{STOPPED}}
+19708 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+19709 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+19811 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+19917 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	2	/solr/aliases.json
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	2	/solr/clusterprops.json
+
+Maximum concurrent children watches above limit:
+
+	4	/solr/live_nodes
+	2	/solr/overseer/queue
+	2	/solr/collections
+
+19920 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testMissingSchemeIsBadRequest-seed#[382B89F0A91579E8]) [] o.a.s.SolrTestCaseJ4 ###Ending testMissingSchemeIsBadRequest
+19927 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.SolrTestCaseJ4 ###Starting testRolesAreIsolatedPerScheme
+19929 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-004
+19929 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+19929 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+19930 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+19931 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+20029 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer start zk server on port: 44615
+20032 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20032 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20032 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+20034 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+20039 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+20040 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20040 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20042 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20042 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20043 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+20044 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+20046 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+20047 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20047 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20047 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+20048 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20048 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20049 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+20050 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+20052 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20053 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20057 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+20164 INFO  (jetty-launcher-287-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+20164 INFO  (jetty-launcher-287-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+20164 INFO  (jetty-launcher-287-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+20166 INFO  (jetty-launcher-287-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+20166 WARN  (jetty-launcher-287-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@17f06d58{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@2b0d127c{STOPPED}}. May not be supported in future releases.
+20167 INFO  (jetty-launcher-287-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/
+20167 INFO  (jetty-launcher-287-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@17f06d58{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2b0d127c{STARTED}}
+20168 INFO  (jetty-launcher-287-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=40867, zkHost=127.0.0.1:44615/solr}
+20168 ERROR (jetty-launcher-287-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+20168 INFO  (jetty-launcher-287-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+20168 INFO  (jetty-launcher-287-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+20168 INFO  (jetty-launcher-287-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+20168 INFO  (jetty-launcher-287-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr
+20168 INFO  (jetty-launcher-287-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-24T01:47:13.325377376Z
+20168 INFO  (jetty-launcher-287-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-004/node1 (source: servlet config: solr.solr.home)
+20168 WARN  (jetty-launcher-287-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20168 WARN  (jetty-launcher-287-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20169 INFO  (jetty-launcher-287-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+20171 INFO  (jetty-launcher-287-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+20173 INFO  (jetty-launcher-287-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+20174 INFO  (jetty-launcher-287-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20175 INFO  (jetty-launcher-287-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20175 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+20278 INFO  (jetty-launcher-287-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-004/node1/solr.xml
+20283 INFO  (jetty-launcher-287-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+20290 WARN  (jetty-launcher-287-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@4188af5f[provider=null,keyStore=null,trustStore=null]
+20290 WARN  (jetty-launcher-287-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@4188af5f[provider=null,keyStore=null,trustStore=null]
+20294 WARN  (jetty-launcher-287-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@66cdf7a6[provider=null,keyStore=null,trustStore=null]
+20294 WARN  (jetty-launcher-287-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@66cdf7a6[provider=null,keyStore=null,trustStore=null]
+20297 WARN  (jetty-launcher-287-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@4e110252[provider=null,keyStore=null,trustStore=null]
+20297 WARN  (jetty-launcher-287-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@4e110252[provider=null,keyStore=null,trustStore=null]
+20301 WARN  (jetty-launcher-287-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@206cd702[provider=null,keyStore=null,trustStore=null]
+20301 WARN  (jetty-launcher-287-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@206cd702[provider=null,keyStore=null,trustStore=null]
+20302 INFO  (jetty-launcher-287-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:44615/solr
+20302 WARN  (jetty-launcher-287-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20302 WARN  (jetty-launcher-287-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20303 INFO  (jetty-launcher-287-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+20306 INFO  (jetty-launcher-287-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+20307 INFO  (jetty-launcher-287-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+20308 INFO  (jetty-launcher-287-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20308 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+20308 INFO  (jetty-launcher-287-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20411 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+20414 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+20416 INFO  (jetty-launcher-287-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+20417 INFO  (jetty-launcher-287-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20417 INFO  (jetty-launcher-287-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20455 WARN  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+20460 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+20468 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:40867_solr
+20470 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.a.s.c.Overseer Overseer (id=72058019037380613-127.0.0.1:40867_solr-n_0000000000) starting
+20477 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:40867_solr
+20477 INFO  (OverseerStateUpdate-72058019037380613-127.0.0.1:40867_solr-n_0000000000) [n:127.0.0.1:40867_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:40867_solr
+20479 INFO  (OverseerStateUpdate-72058019037380613-127.0.0.1:40867_solr-n_0000000000) [n:127.0.0.1:40867_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+20482 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin
+20483 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.MultiAuthPlugin
+20483 WARN  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.a.s.c.CoreContainer Solr authentication is enabled, but SSL is off.  Consider enabling SSL to protect user credentials and data with encryption.
+20505 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest_382B89F0A91579E8-001/tempDir-004/node1
+20621 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@17f06d58{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@2b0d127c{STARTED}}
+20623 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@2feb4086{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:40867}
+20623 INFO  (jetty-launcher-287-thread-1) [n:127.0.0.1:40867_solr] o.e.j.s.Server Started oejs.Server@4404aa5c{STARTING}[12.1.14,sto=0] @459ms
+20626 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@338cb6fe[provider=null,keyStore=null,trustStore=null]
+20626 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@338cb6fe[provider=null,keyStore=null,trustStore=null]
+20628 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+20628 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:40867_solr
+20628 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20628 WARN  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+20628 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+20631 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+20633 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+20634 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20634 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+20635 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+20637 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:44615/solr ready
+20690 INFO  (qtp497965750-524-null-13) [n:127.0.0.1:40867_solr t:null-13] o.a.s.s.HttpSolrCall method=PUT path= query-params={scheme=other&wt=json} entity={  "roles":["dev"]} status=0 QTime=7
+20692 INFO  (zkCallback-303-thread-1) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+20692 INFO  (zkCallback-303-thread-1) [] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin
+20692 INFO  (zkCallback-303-thread-1) [] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.MultiAuthPlugin
+20701 INFO  (qtp497965750-525-null-14) [n:127.0.0.1:40867_solr t:null-14] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=other&wt=json} entity={} status=0 QTime=4
+20715 ERROR (qtp497965750-526-null-15) [n:127.0.0.1:40867_solr t:null-15] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: User [seed] has no roles assigned
+	at org.apache.solr.handler.admin.api.Roles.requireAssignment(Roles.java:132)
+	at org.apache.solr.handler.admin.api.Roles.getUserRoles(Roles.java:73)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.MultiAuthPlugin.doAuthenticate(MultiAuthPlugin.java:285)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+20716 INFO  (qtp497965750-526-null-15) [n:127.0.0.1:40867_solr t:null-15] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=basic&wt=json} entity={} status=404 QTime=5
+20729 INFO  (qtp497965750-527-null-16) [n:127.0.0.1:40867_solr t:null-16] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=other&wt=json} entity={} status=0 QTime=4
+20740 INFO  (qtp497965750-522-null-17) [n:127.0.0.1:40867_solr t:null-17] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=basic&wt=json} entity={} status=0 QTime=3
+20764 INFO  (qtp497965750-523-null-18) [n:127.0.0.1:40867_solr t:null-18] o.a.s.s.HttpSolrCall method=DELETE path= query-params={scheme=other&wt=json} entity={} status=0 QTime=19
+20765 INFO  (zkCallback-303-thread-1) [] o.a.s.c.CoreContainer Security node changed, reloading security.json
+20766 INFO  (zkCallback-303-thread-1) [] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.MultiAuthRuleBasedAuthorizationPlugin
+20766 INFO  (zkCallback-303-thread-1) [] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.MultiAuthPlugin
+20776 INFO  (qtp497965750-524-null-19) [n:127.0.0.1:40867_solr t:null-19] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=other&wt=json} entity={} status=0 QTime=5
+20780 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+20886 INFO  (jetty-closer-319-thread-1) [] o.e.j.s.Server Stopped oejs.Server@4404aa5c{STOPPING}[12.1.14,sto=0]
+20887 INFO  (jetty-closer-319-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@2feb4086{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:0}
+20888 INFO  (jetty-closer-319-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=398408387
+20888 INFO  (jetty-closer-319-thread-1) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:40867_solr
+20891 INFO  (zkCallback-303-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+20893 INFO  (jetty-closer-319-thread-1) [] o.a.s.c.ZkController Publish this node as DOWN...
+20893 INFO  (jetty-closer-319-thread-1) [] o.a.s.c.ZkController Publish node=127.0.0.1:40867_solr as DOWN
+20898 INFO  (closeThreadPool-322-thread-1) [] o.a.s.c.Overseer Overseer (id=72058019037380613-127.0.0.1:40867_solr-n_0000000000) closing
+20901 INFO  (OverseerStateUpdate-72058019037380613-127.0.0.1:40867_solr-n_0000000000) [n:127.0.0.1:40867_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:40867_solr
+20902 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+20903 INFO  (closeThreadPool-322-thread-2) [] o.a.s.c.Overseer Overseer (id=72058019037380613-127.0.0.1:40867_solr-n_0000000000) closing
+21009 INFO  (jetty-closer-319-thread-1) [] o.a.s.c.Overseer Overseer (id=72058019037380613-127.0.0.1:40867_solr-n_0000000000) closing
+21011 INFO  (jetty-closer-319-thread-1) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@17f06d58{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@2b0d127c{STOPPED}}
+21013 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+21013 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+21116 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+21219 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	2	/solr/aliases.json
+
+Maximum concurrent data watches above limit:
+
+	14	/zookeeper/config
+	2	/solr/security.json
+	2	/solr/clusterprops.json
+
+Maximum concurrent children watches above limit:
+
+	4	/solr/live_nodes
+	2	/solr/overseer/queue
+	2	/solr/collections
+
+21221 INFO  (TEST-MultiAuthUsersAndRolesApiCloudTest.testRolesAreIsolatedPerScheme-seed#[382B89F0A91579E8]) [] o.a.s.SolrTestCaseJ4 ###Ending testRolesAreIsolatedPerScheme
+21223 INFO  (SUITE-MultiAuthUsersAndRolesApiCloudTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+21224 INFO  (SUITE-MultiAuthUsersAndRolesApiCloudTest-seed#[382B89F0A91579E8]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-4 after muting 0 log messages
+]]></system-err>
+</testsuite>

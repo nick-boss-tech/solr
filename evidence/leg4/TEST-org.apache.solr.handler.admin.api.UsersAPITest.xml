@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.api.UsersAPITest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T01:47:25.139Z" hostname="htch-runtime" time="1.056">
+  <properties/>
+  <testcase name="testUsersLifecycle" classname="org.apache.solr.handler.admin.api.UsersAPITest" time="0.1"/>
+  <testcase name="testUnknownUserIsNotFound" classname="org.apache.solr.handler.admin.api.UsersAPITest" time="0.015"/>
+  <testcase name="testConcurrentUserEdits" classname="org.apache.solr.handler.admin.api.UsersAPITest" time="0.218"/>
+  <testcase name="testSchemeRejectedWithoutMultiAuth" classname="org.apache.solr.handler.admin.api.UsersAPITest" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[32007 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/server/solr/configsets/_default/conf'
+32010 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+32011 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+32011 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+32014 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+32015 WARN  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@3b46a2d8{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@64f89473{STOPPED}}. May not be supported in future releases.
+32016 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/
+32016 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@3b46a2d8{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@64f89473{STARTED}}
+32017 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=33691}
+32017 ERROR (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+32017 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+32017 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+32017 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in standalone mode on port null
+32017 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr
+32017 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-24T01:47:25.174835070Z
+32018 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.UsersAPITest_382B89F0A91579E8-001/tempDir-001 (source: servlet config: solr.solr.home)
+32018 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.SolrXmlConfig solr.xml not found in SOLR_HOME, using built-in default
+32018 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/server/solr/solr.xml
+32065 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+32545 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32546 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32546 WARN  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.CoreContainer Solr authentication is enabled, but SSL is off.  Consider enabling SSL to protect user credentials and data with encryption.
+32558 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.UsersAPITest_382B89F0A91579E8-001/tempDir-001
+32680 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@3b46a2d8{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@64f89473{STARTED}}
+32681 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.e.j.s.AbstractConnector Started oejs.ServerConnector@36f2203{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:33691}
+32681 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.e.j.s.Server Started oejs.Server@e13c041{STARTING}[12.1.14,sto=0] @670ms
+32681 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.u.SolrJettyTestRule Jetty Assigned Port#33691
+32699 INFO  (qtp409360848-912-null-460) [ t:null-460] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=3
+32704 INFO  (qtp409360848-913-null-461) [ t:null-461] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32704 INFO  (qtp409360848-913-null-461) [ t:null-461] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32704 INFO  (qtp409360848-913-null-461) [ t:null-461] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32705 INFO  (qtp409360848-913-null-461) [ t:null-461] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"TomIsCool"} status=0 QTime=3
+32709 INFO  (qtp409360848-914-null-462) [ t:null-462] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+32712 INFO  (qtp409360848-915-null-463) [ t:null-463] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+32759 INFO  (qtp409360848-911-null-465) [ t:null-465] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32760 INFO  (qtp409360848-911-null-465) [ t:null-465] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32760 INFO  (qtp409360848-911-null-465) [ t:null-465] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32761 INFO  (qtp409360848-911-null-465) [ t:null-465] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=3
+32777 INFO  (qtp409360848-912-null-466) [ t:null-466] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+32781 INFO  (qtp409360848-913-null-467) [ t:null-467] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=409 QTime=1
+32791 ERROR (qtp409360848-914-null-468) [ t:null-468] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: No such user [does-not-exist]
+	at org.apache.solr.handler.admin.api.Users.requireUser(Users.java:129)
+	at org.apache.solr.handler.admin.api.Users.getUser(Users.java:69)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+32792 INFO  (qtp409360848-914-null-468) [ t:null-468] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=404 QTime=2
+32796 ERROR (qtp409360848-915-null-469) [ t:null-469] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: No such user [does-not-exist]
+	at org.apache.solr.handler.admin.api.Users.requireUser(Users.java:129)
+	at org.apache.solr.handler.admin.api.Users.deleteUser(Users.java:98)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+32797 INFO  (qtp409360848-915-null-469) [ t:null-469] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=404 QTime=2
+32812 INFO  (qtp409360848-911-null-471) [ t:null-471] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32812 INFO  (qtp409360848-911-null-471) [ t:null-471] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32812 INFO  (qtp409360848-911-null-471) [ t:null-471] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32813 INFO  (qtp409360848-911-null-471) [ t:null-471] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass4"} status=0 QTime=5
+32814 INFO  (qtp409360848-913-null-474) [ t:null-474] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32814 INFO  (qtp409360848-913-null-474) [ t:null-474] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32814 INFO  (qtp409360848-913-null-474) [ t:null-474] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32815 INFO  (qtp409360848-913-null-474) [ t:null-474] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass19"} status=0 QTime=3
+32815 INFO  (qtp409360848-951-null-477) [ t:null-477] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32819 INFO  (qtp409360848-951-null-477) [ t:null-477] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32821 INFO  (qtp409360848-951-null-477) [ t:null-477] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32822 INFO  (qtp409360848-950-null-473) [ t:null-473] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32823 INFO  (qtp409360848-951-null-477) [ t:null-477] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass6"} status=0 QTime=9
+32824 INFO  (qtp409360848-950-null-473) [ t:null-473] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32824 INFO  (qtp409360848-950-null-473) [ t:null-473] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32825 INFO  (qtp409360848-950-null-473) [ t:null-473] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass5"} status=0 QTime=13
+32862 INFO  (qtp409360848-912-null-472) [ t:null-472] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32863 INFO  (qtp409360848-912-null-472) [ t:null-472] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32863 INFO  (qtp409360848-912-null-472) [ t:null-472] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32865 INFO  (qtp409360848-912-null-472) [ t:null-472] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass2"} status=0 QTime=54
+32866 INFO  (qtp409360848-950-null-488) [ t:null-488] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32867 INFO  (qtp409360848-950-null-488) [ t:null-488] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32867 INFO  (qtp409360848-950-null-488) [ t:null-488] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32867 INFO  (qtp409360848-950-null-488) [ t:null-488] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass17"} status=0 QTime=3
+32868 INFO  (qtp409360848-910-null-470) [ t:null-470] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32868 INFO  (qtp409360848-910-null-470) [ t:null-470] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32868 INFO  (qtp409360848-910-null-470) [ t:null-470] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32869 INFO  (qtp409360848-910-null-470) [ t:null-470] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass1"} status=0 QTime=61
+32871 INFO  (qtp409360848-961-null-489) [ t:null-489] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32871 INFO  (qtp409360848-961-null-489) [ t:null-489] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32871 INFO  (qtp409360848-961-null-489) [ t:null-489] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32872 INFO  (qtp409360848-961-null-489) [ t:null-489] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass18"} status=0 QTime=7
+32872 INFO  (qtp409360848-951-null-487) [ t:null-487] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32872 INFO  (qtp409360848-951-null-487) [ t:null-487] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32873 INFO  (qtp409360848-951-null-487) [ t:null-487] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32873 INFO  (qtp409360848-951-null-487) [ t:null-487] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass16"} status=0 QTime=11
+32874 INFO  (qtp409360848-959-null-486) [ t:null-486] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32874 INFO  (qtp409360848-959-null-486) [ t:null-486] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32874 INFO  (qtp409360848-959-null-486) [ t:null-486] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32875 INFO  (qtp409360848-959-null-486) [ t:null-486] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass15"} status=0 QTime=51
+32875 INFO  (qtp409360848-958-null-485) [ t:null-485] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32876 INFO  (qtp409360848-958-null-485) [ t:null-485] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32876 INFO  (qtp409360848-958-null-485) [ t:null-485] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32877 INFO  (qtp409360848-958-null-485) [ t:null-485] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass13"} status=0 QTime=55
+32877 INFO  (qtp409360848-957-null-484) [ t:null-484] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32878 INFO  (qtp409360848-957-null-484) [ t:null-484] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32878 INFO  (qtp409360848-957-null-484) [ t:null-484] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32879 INFO  (qtp409360848-957-null-484) [ t:null-484] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass14"} status=0 QTime=58
+32879 INFO  (qtp409360848-953-null-480) [ t:null-480] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32880 INFO  (qtp409360848-953-null-480) [ t:null-480] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32880 INFO  (qtp409360848-953-null-480) [ t:null-480] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32881 INFO  (qtp409360848-953-null-480) [ t:null-480] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass9"} status=0 QTime=63
+32881 INFO  (qtp409360848-956-null-483) [ t:null-483] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32882 INFO  (qtp409360848-956-null-483) [ t:null-483] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32882 INFO  (qtp409360848-956-null-483) [ t:null-483] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32883 INFO  (qtp409360848-955-null-482) [ t:null-482] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32883 INFO  (qtp409360848-956-null-483) [ t:null-483] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass12"} status=0 QTime=63
+32884 INFO  (qtp409360848-955-null-482) [ t:null-482] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32884 INFO  (qtp409360848-955-null-482) [ t:null-482] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32884 INFO  (qtp409360848-955-null-482) [ t:null-482] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass11"} status=0 QTime=65
+32885 INFO  (qtp409360848-913-null-481) [ t:null-481] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32886 INFO  (qtp409360848-913-null-481) [ t:null-481] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32887 INFO  (qtp409360848-913-null-481) [ t:null-481] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32887 INFO  (qtp409360848-913-null-481) [ t:null-481] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass10"} status=0 QTime=69
+32888 INFO  (qtp409360848-952-null-478) [ t:null-478] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32888 INFO  (qtp409360848-952-null-478) [ t:null-478] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32889 INFO  (qtp409360848-952-null-478) [ t:null-478] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32889 INFO  (qtp409360848-952-null-478) [ t:null-478] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass8"} status=0 QTime=73
+32890 INFO  (qtp409360848-911-null-479) [ t:null-479] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32890 INFO  (qtp409360848-911-null-479) [ t:null-479] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32890 INFO  (qtp409360848-911-null-479) [ t:null-479] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32891 INFO  (qtp409360848-911-null-479) [ t:null-479] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass7"} status=0 QTime=75
+32892 INFO  (qtp409360848-914-null-475) [ t:null-475] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32892 INFO  (qtp409360848-914-null-475) [ t:null-475] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32892 INFO  (qtp409360848-914-null-475) [ t:null-475] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32893 INFO  (qtp409360848-914-null-475) [ t:null-475] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass0"} status=0 QTime=80
+32894 INFO  (qtp409360848-915-null-476) [ t:null-476] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32894 INFO  (qtp409360848-915-null-476) [ t:null-476] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32895 INFO  (qtp409360848-915-null-476) [ t:null-476] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32895 INFO  (qtp409360848-915-null-476) [ t:null-476] o.a.s.s.HttpSolrCall method=PUT path= query-params={wt=json} entity={  "password":"pass3"} status=0 QTime=82
+32900 INFO  (qtp409360848-960-null-490) [ t:null-490] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+32908 INFO  (qtp409360848-912-null-491) [ t:null-491] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32909 INFO  (qtp409360848-912-null-491) [ t:null-491] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32909 INFO  (qtp409360848-912-null-491) [ t:null-491] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32909 INFO  (qtp409360848-912-null-491) [ t:null-491] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=3
+32913 INFO  (qtp409360848-950-null-492) [ t:null-492] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32913 INFO  (qtp409360848-950-null-492) [ t:null-492] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32913 INFO  (qtp409360848-950-null-492) [ t:null-492] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32914 INFO  (qtp409360848-950-null-492) [ t:null-492] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32917 INFO  (qtp409360848-910-null-493) [ t:null-493] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32918 INFO  (qtp409360848-910-null-493) [ t:null-493] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32918 INFO  (qtp409360848-910-null-493) [ t:null-493] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32918 INFO  (qtp409360848-910-null-493) [ t:null-493] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32921 INFO  (qtp409360848-951-null-494) [ t:null-494] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32922 INFO  (qtp409360848-951-null-494) [ t:null-494] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32922 INFO  (qtp409360848-951-null-494) [ t:null-494] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32922 INFO  (qtp409360848-951-null-494) [ t:null-494] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32926 INFO  (qtp409360848-961-null-495) [ t:null-495] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32926 INFO  (qtp409360848-961-null-495) [ t:null-495] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32926 INFO  (qtp409360848-961-null-495) [ t:null-495] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32926 INFO  (qtp409360848-961-null-495) [ t:null-495] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32930 INFO  (qtp409360848-959-null-496) [ t:null-496] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32930 INFO  (qtp409360848-959-null-496) [ t:null-496] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32930 INFO  (qtp409360848-959-null-496) [ t:null-496] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32931 INFO  (qtp409360848-959-null-496) [ t:null-496] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32933 INFO  (qtp409360848-958-null-497) [ t:null-497] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32934 INFO  (qtp409360848-958-null-497) [ t:null-497] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32934 INFO  (qtp409360848-958-null-497) [ t:null-497] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32934 INFO  (qtp409360848-958-null-497) [ t:null-497] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32963 INFO  (qtp409360848-957-null-498) [ t:null-498] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32964 INFO  (qtp409360848-957-null-498) [ t:null-498] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32964 INFO  (qtp409360848-957-null-498) [ t:null-498] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32964 INFO  (qtp409360848-957-null-498) [ t:null-498] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32968 INFO  (qtp409360848-953-null-499) [ t:null-499] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32969 INFO  (qtp409360848-953-null-499) [ t:null-499] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32969 INFO  (qtp409360848-953-null-499) [ t:null-499] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32969 INFO  (qtp409360848-953-null-499) [ t:null-499] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32972 INFO  (qtp409360848-956-null-500) [ t:null-500] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32973 INFO  (qtp409360848-956-null-500) [ t:null-500] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32973 INFO  (qtp409360848-956-null-500) [ t:null-500] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32973 INFO  (qtp409360848-956-null-500) [ t:null-500] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32977 INFO  (qtp409360848-955-null-501) [ t:null-501] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32977 INFO  (qtp409360848-955-null-501) [ t:null-501] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32977 INFO  (qtp409360848-955-null-501) [ t:null-501] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32978 INFO  (qtp409360848-955-null-501) [ t:null-501] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32981 INFO  (qtp409360848-913-null-502) [ t:null-502] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32981 INFO  (qtp409360848-913-null-502) [ t:null-502] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32982 INFO  (qtp409360848-913-null-502) [ t:null-502] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32982 INFO  (qtp409360848-913-null-502) [ t:null-502] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32986 INFO  (qtp409360848-952-null-503) [ t:null-503] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32986 INFO  (qtp409360848-952-null-503) [ t:null-503] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32986 INFO  (qtp409360848-952-null-503) [ t:null-503] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32987 INFO  (qtp409360848-952-null-503) [ t:null-503] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32990 INFO  (qtp409360848-911-null-504) [ t:null-504] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32991 INFO  (qtp409360848-911-null-504) [ t:null-504] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32991 INFO  (qtp409360848-911-null-504) [ t:null-504] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32991 INFO  (qtp409360848-911-null-504) [ t:null-504] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32994 INFO  (qtp409360848-914-null-505) [ t:null-505] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32995 INFO  (qtp409360848-914-null-505) [ t:null-505] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32995 INFO  (qtp409360848-914-null-505) [ t:null-505] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32995 INFO  (qtp409360848-914-null-505) [ t:null-505] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+32998 INFO  (qtp409360848-915-null-506) [ t:null-506] o.a.s.c.CoreContainer Security node changed, reloading security.json
+32998 INFO  (qtp409360848-915-null-506) [ t:null-506] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+32998 INFO  (qtp409360848-915-null-506) [ t:null-506] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+32999 INFO  (qtp409360848-915-null-506) [ t:null-506] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+33003 INFO  (qtp409360848-960-null-507) [ t:null-507] o.a.s.c.CoreContainer Security node changed, reloading security.json
+33003 INFO  (qtp409360848-960-null-507) [ t:null-507] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+33003 INFO  (qtp409360848-960-null-507) [ t:null-507] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+33004 INFO  (qtp409360848-960-null-507) [ t:null-507] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+33006 INFO  (qtp409360848-912-null-508) [ t:null-508] o.a.s.c.CoreContainer Security node changed, reloading security.json
+33007 INFO  (qtp409360848-912-null-508) [ t:null-508] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+33007 INFO  (qtp409360848-912-null-508) [ t:null-508] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+33007 INFO  (qtp409360848-912-null-508) [ t:null-508] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+33010 INFO  (qtp409360848-950-null-509) [ t:null-509] o.a.s.c.CoreContainer Security node changed, reloading security.json
+33011 INFO  (qtp409360848-950-null-509) [ t:null-509] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+33011 INFO  (qtp409360848-950-null-509) [ t:null-509] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+33011 INFO  (qtp409360848-950-null-509) [ t:null-509] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+33014 INFO  (qtp409360848-910-null-510) [ t:null-510] o.a.s.c.CoreContainer Security node changed, reloading security.json
+33014 INFO  (qtp409360848-910-null-510) [ t:null-510] o.a.s.c.CoreContainer Initializing authorization plugin: org.apache.solr.security.RuleBasedAuthorizationPlugin
+33014 INFO  (qtp409360848-910-null-510) [ t:null-510] o.a.s.c.CoreContainer Initializing authentication plugin: org.apache.solr.security.BasicAuthPlugin
+33015 INFO  (qtp409360848-910-null-510) [ t:null-510] o.a.s.s.HttpSolrCall method=DELETE path= query-params={wt=json} entity={} status=0 QTime=2
+33022 ERROR (qtp409360848-951-null-511) [ t:null-511] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Parameter 'scheme' only applies to MultiAuth
+	at org.apache.solr.handler.admin.api.SecuritySchemes.resolve(SecuritySchemes.java:43)
+	at org.apache.solr.handler.admin.api.Users.requireUserStore(Users.java:113)
+	at org.apache.solr.handler.admin.api.Users.listUsers(Users.java:59)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+33023 INFO  (qtp409360848-951-null-511) [ t:null-511] o.a.s.s.HttpSolrCall method=GET path= query-params={scheme=basic&wt=json} entity={} status=400 QTime=1
+33027 ERROR (qtp409360848-961-null-512) [ t:null-512] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Parameter 'scheme' only applies to MultiAuth
+	at org.apache.solr.handler.admin.api.SecuritySchemes.resolve(SecuritySchemes.java:43)
+	at org.apache.solr.handler.admin.api.Users.requireUserStore(Users.java:113)
+	at org.apache.solr.handler.admin.api.Users.createOrUpdateUser(Users.java:79)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter$AuditSuccessChainWrapper.doFilter(AuthenticationFilter.java:185)
+	at org.apache.solr.security.BasicAuthPlugin.doAuthenticate(BasicAuthPlugin.java:147)
+	at org.apache.solr.security.AuthenticationPlugin.authenticate(AuthenticationPlugin.java:91)
+	at org.apache.solr.servlet.AuthenticationFilter.authenticate(AuthenticationFilter.java:138)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:108)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+33028 INFO  (qtp409360848-961-null-512) [ t:null-512] o.a.s.s.HttpSolrCall method=PUT path= query-params={scheme=basic&wt=json} entity={  "password":"BobIsCool"} status=400 QTime=2
+33036 INFO  (qtp409360848-959-null-513) [ t:null-513] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+33065 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.e.j.s.Server Stopped oejs.Server@e13c041{STOPPING}[12.1.14,sto=0]
+33065 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@36f2203{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+33066 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=671579155
+Dis 23, 2026 9:47:26 N’ABALI io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+WARNING: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+33092 INFO  (SUITE-UsersAPITest-seed#[382B89F0A91579E8]-worker) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@3b46a2d8{/solr,/solr,b=file:///home/hatch/workspace/tools/multiauth-rollback-core-linux-r9-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@64f89473{STOPPED}}
+]]></system-err>
+</testsuite>
