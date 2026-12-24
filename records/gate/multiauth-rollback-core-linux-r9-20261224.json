@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 -Pvalidation.errorprone=true --tests org.apache.solr.cli.AuthToolTest --tests org.apache.solr.cli.AuthToolPicocliTest --tests org.apache.solr.handler.admin.SecurityConfHandlerTest --tests org.apache.solr.security.MultiAuthPluginTest --tests org.apache.solr.security.BasicAuthStandaloneTest --tests org.apache.solr.handler.admin.api.UsersAPITest --tests org.apache.solr.handler.admin.api.UserRolesAPITest --tests org.apache.solr.handler.admin.api.MultiAuthUsersAndRolesApiCloudTest --tests org.apache.solr.handler.admin.api.PermissionsAPITest --tests org.apache.solr.handler.admin.api.SecurityV2ApiCloudTest",
+    "./gradlew :solr:packaging:catsTests --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest --tests org.apache.solr.shell.SslTest --tests org.apache.solr.shell.StreamTest --tests org.apache.solr.shell.SecureExampleTest",
+    "env -u NODE_ENV ./gradlew :solr:solr-ref-guide:checkCliDocsUpToDate :solr:solr-ref-guide:checkSiteLinks",
+    "env -u NODE_ENV ./gradlew check -x test -Pvalidation.errorprone=true -Prefguide.include=true",
+    "git diff --exit-code HEAD --",
+    "test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\" && sed -i 's/if (schemeList.isEmpty()) {/if (schemeList.size() < 2) {/; s/requires at least one scheme!/requires at least two schemes!/' solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java && git diff -- solr/core/src/java/org/apache/solr/security/MultiAuthRuleBasedAuthorizationPlugin.java && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 -Pvalidation.errorprone=true --tests org.apache.solr.security.MultiAuthPluginTest.testMultiAuthWithSinglePlugin"
+  ],
+  "created_utc": "2026-12-24T01:30:51Z",
+  "environment": "Dedicated Linux checkout with JDK 21. Before claiming check current board, prior execution and host locks, PR head and fork ref. Use only the pinned head and fresh isolated checkout and output directories. No overlapping builds in a checkout. No changes to the PR branch, upstream or Jira. Record infrastructure failures separately from assertion failures. Investigate before retrying. A source or format repair needs a new commit and gate. Requires Bash, shell test prerequisites, reference guide tooling and a second disposable checkout for the negative control. Docker is independent.",
+  "id": "multiauth-rollback-core-linux-r9-20261224",
+  "job": "multiauth-rollback-core-linux-r9-20261224",
+  "origin": "PR 5487 follow-up to 6b849ac4ece135a2e8c069eaaa0bdab88b1df7a0. https://github.com/nick-boss-tech/solr/commit/b61215f89c9181711c06d1b5786d246e771d3224 Supersedes the non-Docker portion of multiauth-rollback-policy-docker-linux-gate-r8-20261214 (obsolete head 9f1138cefcba6338d065c033761e08574a06e958).",
+  "phase": "round 9 core, CLI, docs and negative control",
+  "requirements": [
+    "All commands except the last run in the same dedicated clean checkout. Tidy must leave no tracked changes. Require clean non-test root check with Error Prone and both guide tasks. Capture any exclusions or skipped tasks and a clean final diff.",
+    "Run all ten selected core classes and five CATS suites. Verify default single-Basic enable and legacy fallback, migration and rollback of current policy, ACL and registration checks, stale edits, legacy username basic and role changes. Report per-class counts and all skips with reasons. Distinguish platform skips from lost coverage.",
+    "Check UsersAPITest and UserRolesAPITest for rejecting scheme outside MultiAuth and MultiAuthUsersAndRolesApiCloudTest for missing-scheme HTTP 400, invalid scheme and isolation. That suite configures two schemes. Do not claim single-scheme v2 runtime or exact message verification from those assertions. Inspect the migration text and message changes separately.",
+    "Run only the last command in a second clean disposable checkout at the exact same head. Capture the two-line guard/message reversal and require the unchanged single-Basic test to fail specifically with the original requires at least two schemes error in MultiAuthRuleBasedAuthorizationPlugin.init after setup, with the same test passing unmodified. Expected test failure is a successful negative control only with that signature and fresh XML. Compilation, startup, unrelated failures and skips are incomplete.",
+    "Record the exact commands, exit codes, fresh logs, JUnit XML with counts, errors, failures and skips. Publish a sanitized archive on a dedicated fork evidence branch with pinned link and checksum. Remove secrets, environment data, raw credentials, hashes of credentials and private host details. No autolinked issue or pull references in commit messages. Post a v3 receipt with each command accounted for and evidence links before release. Do not transfer evidence to another head."
+  ],
+  "source": {
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "b61215f89c9181711c06d1b5786d246e771d3224",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
