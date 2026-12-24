@@ -1,0 +1,67 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-24T04:44:40Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/5df9bb308f3b4f8522a780100b1a0c6193307f41/reviews/writable-upgrade-slim-shell-20261224.md",
+  "exclusions": [
+    "No server startup, live upgrade, functional test suite, release signing or upstream publication.",
+    "Separate full-distribution gate is not covered."
+  ],
+  "head": "035261ea7cfd76e863695aa5131bfe60d5eeba78",
+  "id": "writable-upgrade-slim-shell-r2-20261224-receipt",
+  "job": "writable-upgrade-slim-shell-r2-20261224",
+  "legs": [
+    {
+      "command": "git --no-pager rev-parse HEAD",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "head"
+    },
+    {
+      "command": "git --no-pager status --porcelain",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "initial status"
+    },
+    {
+      "command": "./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2 --dry-run",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "dry-run"
+    },
+    {
+      "command": "./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "build",
+      "notes": "Successful retry after documented dependency repair; first attempt exit 1."
+    },
+    {
+      "command": "sha256sum solr/packaging/build/distributions/solr-10.2.0-SNAPSHOT-slim.tgz",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "checksum"
+    },
+    {
+      "command": "tar -tzf solr/packaging/build/distributions/solr-10.2.0-SNAPSHOT-slim.tgz",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "archive listing",
+      "notes": "Listing was saved privately; 1,613 entries."
+    },
+    {
+      "command": "solr/packaging/build/solr-10.2.0-SNAPSHOT-slim/bin/solr version",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "client version"
+    },
+    {
+      "command": "git --no-pager status --porcelain",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "final status"
+    }
+  ],
+  "notes": "Initial build exited 1 because downloaded Node lacked libatomic. Preserved the failure, verified a host-provided library using an isolated task-only path, stopped only task-owned Gradle daemons and reran successfully. Built from source with Java 21.0.13 and two workers. Sanitized evidence lists npm audit notices; no audit review was performed. Binary retained privately with SHA-256 16cae943b6081296759a140e770603993a9e5ee36909bbb18a950e2b4a57d3eb; verified from a second authorized shell. Logs remain private.",
+  "type": "receipt",
+  "verdict": "packaging-pass-with-setup-repair"
+}
