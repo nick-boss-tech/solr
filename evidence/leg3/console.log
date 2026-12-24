@@ -1,0 +1,778 @@
+$ ~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=45444D2026122401 --tests org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.testBoostDeadline
+# original: ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=45444D2026122401 --tests org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.testBoostDeadline
+# cwd=/home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout
+# started_utc=2026-12-24T06:50:02Z
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+
+> Task :build-infra:compileJava
+Note: /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/build-tools/build-infra/src/main/java/org/apache/lucene/gradle/Checksum.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :build-infra:pluginDescriptors
+> Task :build-infra:processResources
+> Task :build-infra:classes
+> Task :build-infra:jar
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes
+> Task :solr:api:resolve
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava
+
+> Task :solr:solrj-jetty:compileJava
+Note: /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-streaming:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-zookeeper:compileJava
+> Task :solr:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:processResources
+> Task :solr:core:classes
+> Task :solr:core:jar
+> Task :solr:api:jar
+
+> Task :solr:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:processTestResources
+> Task :solr:core:testClasses
+> Task :solr:solrj:processResources
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-jetty:classes
+> Task :solr:solrj-jetty:jar
+> Task :solr:solrj-streaming:processResources
+> Task :solr:solrj-streaming:classes
+> Task :solr:solrj-streaming:jar
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:solrj-zookeeper:classes
+> Task :solr:solrj-zookeeper:jar
+> Task :solr:test-framework:processResources
+> Task :solr:test-framework:classes
+> Task :solr:test-framework:jar
+
+> Task :solr:modules:analysis-extras:compileJava
+Note: /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/modules/analysis-extras/src/java/org/apache/solr/schema/ICUCollationField.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:modules:analysis-extras:processResources NO-SOURCE
+> Task :solr:modules:analysis-extras:classes
+> Task :solr:modules:analysis-extras:jar
+
+> Task :solr:core:test
+Running tests with randomization seed: tests.seed=45444D2026122401
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+
+EdismaxMltDeadlineProbeTest > testBoostDeadline FAILED
+    java.lang.AssertionError: Reply[status=500, body={responseHeader={zkConnected=true, status=500, QTime=2029, params={q=brown, defType=edismax, qf=lowerfilt_u, probeWait=true, timeAllowed=2000, wt=json, bq=[{!timedTerm f=id}18, {!mlt qf=lowerfilt_u mindf=0 mintf=1}17], partialResults=true}}, error={errorClass=org.apache.lucene.index.ExitableDirectoryReader$ExitingReaderException, msg=The request took too long to iterate over terms. Timeout: Query limits: [TimeAllowedLimit:LIMIT EXCEEDED], TermsEnum=org.apache.lucene.codecs.lucene103.blocktree.SegmentTermsEnum@27295d84, trace={stackTrace=[org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.checkTimeoutWithSampling(ExitableDirectoryReader.java:921), org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.<init>(ExitableDirectoryReader.java:909), org.apache.lucene.index.ExitableDirectoryReader$ExitableTerms.iterator(ExitableDirectoryReader.java:881), org.apache.lucene.index.LeafReader.docFreq(LeafReader.java:83), org.apache.lucene.index.BaseCompositeReader.docFreq(BaseCompositeReader.java:201), org.apache.lucene.queries.mlt.MoreLikeThis.createQueue(MoreLikeThis.java:646), org.apache.lucene.queries.mlt.MoreLikeThis.retrieveTerms(MoreLikeThis.java:757), org.apache.lucene.queries.mlt.MoreLikeThis.like(MoreLikeThis.java:574), org.apache.solr.search.mlt.CloudMLTQParser.likeDoc(CloudMLTQParser.java:84), org.apache.solr.search.mlt.CloudMLTQParser.lambda$parse$1(CloudMLTQParser.java:60), org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:132), org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:83), org.apache.solr.search.mlt.CloudMLTQParser.parse(CloudMLTQParser.java:60), org.apache.solr.search.QParser.getQuery(QParser.java:214), org.apache.solr.search.ExtendedDismaxQParser.getBoostQueries(ExtendedDismaxQParser.java:586), org.apache.solr.search.ExtendedDismaxQParser.parse(ExtendedDismaxQParser.java:181), org.apache.solr.search.QParser.getQuery(QParser.java:214), org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191), org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431), org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410), org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239), org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:251), org.apache.solr.core.SolrCore.execute(SolrCore.java:2893), org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728), org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519), org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114), org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90), jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723), org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754), org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642), org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556), org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871), org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449), org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469), org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253), org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794), org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138), org.eclipse.jetty.server.Server.handle(Server.java:197), org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804), org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:420), org.eclipse.jetty.server.internal.HttpConnection$FillableCallback.succeeded(HttpConnection.java:1789), org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105), org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54), org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009), org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240), org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194), java.base/java.lang.Thread.run(Thread.java:1583)]}, code=500}}] expected:<200> but was:<500>
+        at __randomizedtesting.SeedInfo.seed([45444D2026122401:27679977C214B66F]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:647)
+        at org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.observe(EdismaxMltDeadlineProbeTest.java:206)
+        at org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.testBoostDeadline(EdismaxMltDeadlineProbeTest.java:225)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest > test suite's output saved to /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/test-results/test/outputs/OUTPUT-org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.txt, copied below:
+  2> Dec 24, 2026 6:51:58 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+  2> 2708 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/server/solr/configsets/_default/conf'
+  2> 2729 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+  2> 2768 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest_45444D2026122401-001/data-dir-1-001
+  2> 2793 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+  2> 2865 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=true
+  2> 2961 WARN  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.e.j.u.r.ResourceFactory Leaked /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+  2> 2962 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.SolrTestCaseJ4.SuppressSSL(bugUrl="None")
+  2> 3169 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest_45444D2026122401-001/tempDir-001
+  2> 3179 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+  2> 3191 WARN  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.ZkTestServer ZkTestServer requires the 'stat' command, temporarily manipulating your whitelist
+  2> 3193 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+  2> 3194 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+  2> 3264 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+  2> 3293 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 33243
+  2> 3603 WARN  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 3604 WARN  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 3775 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 3843 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 3866 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 3882 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 3882 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 3901 WARN  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 3901 WARN  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 3903 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 3906 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 3908 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 3908 WARN  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 3909 WARN  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 3909 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 3911 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 3911 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 3913 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 3914 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 3916 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 3916 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 3922 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 4349 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+  2> 4350 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+  2> 4361 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+  2> 4369 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+  2> 4371 WARN  (jetty-launcher-8-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@70f2df55{/solr,/solr,b=file:///home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@1fae3fe2{STOPPED}}. May not be supported in future releases.
+  2> 4395 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-cwd/
+  2> 4406 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@70f2df55{/solr,/solr,b=file:///home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@1fae3fe2{STARTED}}
+  2> 4412 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=44835, zkHost=127.0.0.1:33243/solr}
+  2> 4417 ERROR (jetty-launcher-8-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+  2> 4417 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+  2> 4421 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+  2> 4422 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+  2> 4422 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr
+  2> 4422 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-24T06:52:00.407559886Z
+  2> 4514 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest_45444D2026122401-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+  2> 4540 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4541 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4542 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4545 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4548 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4550 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4551 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4553 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 4657 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest_45444D2026122401-001/tempDir-001/node1/solr.xml
+  2> 4708 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+  2> 4911 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+  2> 5883 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:33243/solr
+  2> 5902 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 5903 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 5904 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 5906 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 5909 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 5911 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 5912 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 5912 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 6030 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 6033 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 6036 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 6038 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 6038 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 6140 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+  2> 6195 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+  2> 6216 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:44835_solr
+  2> 6221 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.a.s.c.Overseer Overseer (id=72057793208713221-127.0.0.1:44835_solr-n_0000000000) starting
+  2> 6406 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:44835_solr
+  2> 6406 INFO  (OverseerStateUpdate-72057793208713221-127.0.0.1:44835_solr-n_0000000000) [n:127.0.0.1:44835_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:44835_solr
+  2> 6443 INFO  (zkCallback-24-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 6517 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+  2> 6839 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest_45444D2026122401-001/tempDir-001/node1
+  2> 7821 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@70f2df55{/solr,/solr,b=file:///home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@1fae3fe2{STARTED}}
+  2> 7840 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@7db74f7{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:44835}
+  2> 7844 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:44835_solr] o.e.j.s.Server Started oejs.Server@69f7b3a5{STARTING}[12.1.14,sto=0] @3490ms
+  2> 7862 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+  2> 7862 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:44835_solr
+  2> 7863 WARN  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 7863 WARN  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 7864 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 7867 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 7869 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 7872 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 7872 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 7874 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 7876 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:33243/solr ready
+  2> 8432 INFO  (OverseerThreadFactory-30-thread-1) [ c:boost_deadline_probe t:null-2] o.a.s.c.a.c.CreateCollectionCmd Create collection boost_deadline_probe
+  2> 8432 INFO  (OverseerThreadFactory-30-thread-1) [ c:boost_deadline_probe t:null-2] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+  2> 8451 INFO  (OverseerThreadFactory-30-thread-1) [ c:boost_deadline_probe t:null-2] o.a.s.c.c.ZkStateReader /collections/boost_deadline_probe/state.json is deleted, stop watching children
+  2> 8464 INFO  (zkCallback-24-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/boost_deadline_probe/state.json zxid: -1] for collection [boost_deadline_probe] has occurred - updating... (live nodes size: [1])
+  2> 8551 INFO  (OverseerStateUpdate-72057793208713221-127.0.0.1:44835_solr-n_0000000000) [n:127.0.0.1:44835_solr] o.a.s.c.o.SliceMutator createReplica() {
+  2>   "core":"boost_deadline_probe_shard1_replica_n1",
+  2>   "node_name":"127.0.0.1:44835_solr",
+  2>   "base_url":"http://127.0.0.1:44835/solr",
+  2>   "collection":"boost_deadline_probe",
+  2>   "shard":"shard1",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "operation":"ADDREPLICA",
+  2>   "waitForFinalState":"false"} 
+  2> 8666 INFO  (zkCallback-24-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/boost_deadline_probe/state.json zxid: -1] for collection [boost_deadline_probe] has occurred - updating... (live nodes size: [1])
+  2> 8910 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@7ba83a51"
+  2> 9392 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.s.IndexSchema Loaded schema cloud-dynamic/1.7 with uniqueid field id
+  2> 9392 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.CoreContainer Creating SolrCore 'boost_deadline_probe_shard1_replica_n1' using configuration from configset mlt
+  2> 9484 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.SolrCore Opening new SolrCore at [/home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest_45444D2026122401-001/tempDir-001/node1/boost_deadline_probe_shard1_replica_n1], dataDir=[/home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest_45444D2026122401-001/tempDir-001/node1/boost_deadline_probe_shard1_replica_n1/data/]
+  2> 11274 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+  2> 11281 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+  2> 11281 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+  2> 11395 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/mlt
+  2> 11403 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/mlt
+  2> 11422 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+  2> 11434 INFO  (searcherExecutor-41-thread-1-processing-127.0.0.1:44835_solr boost_deadline_probe_shard1_replica_n1 null-2 boost_deadline_probe shard1 core_node2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 11451 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.ZkShardTerms Successful update of terms at /collections/boost_deadline_probe/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+  2> 11454 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/boost_deadline_probe/leaders/shard1
+  2> 11475 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+  2> 11475 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+  2> 11475 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:44835/solr/boost_deadline_probe_shard1_replica_n1/
+  2> 11477 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+  2> 11478 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy http://127.0.0.1:44835/solr/boost_deadline_probe_shard1_replica_n1/ has no replicas
+  2> 11480 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/boost_deadline_probe/leaders/shard1/leader after winning as /collections/boost_deadline_probe/leader_elect/shard1/election/72057793208713221-core_node2-n_0000000000
+  2> 11509 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:44835/solr/boost_deadline_probe_shard1_replica_n1/ shard1
+  2> 11513 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-2] o.a.s.c.ZkController I am the leader, no recovery necessary
+  2> 11542 INFO  (qtp558943049-53-null-2) [n:127.0.0.1:44835_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=mlt&newCollection=true&name=boost_deadline_probe_shard1_replica_n1&action=CREATE&numShards=1&collection=boost_deadline_probe&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=2808
+  2> 11620 INFO  (zkCallback-24-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/boost_deadline_probe/state.json zxid: -1] for collection [boost_deadline_probe] has occurred - updating... (live nodes size: [1])
+  2> 11621 INFO  (qtp558943049-51-null-1) [n:127.0.0.1:44835_solr c:boost_deadline_probe t:null-1] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+  2> 11623 INFO  (qtp558943049-51-null-1) [n:127.0.0.1:44835_solr c:boost_deadline_probe t:null-1] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=mlt&name=boost_deadline_probe&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=3364
+  2> 11625 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: boost_deadline_probe
+  2> 11854 INFO  (qtp558943049-48-null-3) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-3] o.a.s.c.ZkShardTerms Successful update of terms at /collections/boost_deadline_probe/terms/shard1 to Terms{values={core_node2=1}, version=1} for ensureHighestTermsAreNotZero
+  2> 11854 INFO  (qtp558943049-48-null-3) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-3] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=boost_deadline_probe:4&wt=javabin}{add=[18 (1885439396626300928)]} 0 193
+  2> 11858 WARN  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'boost_deadline_probe', broadcasting to all shards.
+  2> 12288 INFO  (searcherExecutor-41-thread-1-processing-127.0.0.1:44835_solr boost_deadline_probe_shard1_replica_n1 null-4 boost_deadline_probe shard1 core_node2) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-4] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 12290 INFO  (qtp558943049-50-null-4) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-4] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=boost_deadline_probe:4&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 428
+  2> 12299 INFO  (qtp558943049-49-null-5) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-5] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=boost_deadline_probe:4&wt=javabin}{add=[17 (1885439397232377856)]} 0 5
+  2> 12341 INFO  (TEST-EdismaxMltDeadlineProbeTest.testBoostDeadline-seed#[45444D2026122401]) [] o.a.s.SolrTestCaseJ4 ###Starting testBoostDeadline
+  2> PROBE_BOOST Timing[beforeNs=66595849, afterNs=66664201]
+  2> PROBE_INNER Observation[id=17, fullAdd=true, budgetMs=30000, entryNs=70480308, dispatchNs=70802771, local=true, docKey=true, foundId=17, emptyResponse=false, exception=null]
+  2> 12544 INFO  (qtp558943049-53-null-6) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-6] o.a.s.c.S.Request path=/select params={q=brown&defType=edismax&qf=lowerfilt_u&probeWait=false&timeAllowed=30000&wt=json&bq={!timedTerm+f%3Did}18&bq={!mlt+qf%3Dlowerfilt_u+mindf%3D0+mintf%3D1}17&partialResults=true} hits=1 status=0 QTime=169
+  2> PROBE_HTTP http://127.0.0.1:44835/solr/boost_deadline_probe/select?wt=json&defType=edismax&q=brown&qf=lowerfilt_u&bq=%7B%21timedTerm+f%3Did%7D18&bq=%7B%21mlt+qf%3Dlowerfilt_u+mindf%3D0+mintf%3D1%7D17&timeAllowed=30000&partialResults=true&probeWait=false status=200 body={
+  2>   "responseHeader":{
+  2>     "zkConnected":true,
+  2>     "status":0,
+  2>     "QTime":169,
+  2>     "params":{
+  2>       "q":"brown",
+  2>       "defType":"edismax",
+  2>       "qf":"lowerfilt_u",
+  2>       "probeWait":"false",
+  2>       "timeAllowed":"30000",
+  2>       "wt":"json",
+  2>       "bq":[
+  2>         "{!timedTerm f=id}18",
+  2>         "{!mlt qf=lowerfilt_u mindf=0 mintf=1}17"
+  2>       ],
+  2>       "partialResults":"true"
+  2>     }
+  2>   },
+  2>   "response":{
+  2>     "numFound":1,
+  2>     "start":0,
+  2>     "numFoundExact":true,
+  2>     "docs":[{
+  2>       "id":"18",
+  2>       "lowerfilt_u":"brown fox brown fox",
+  2>       "_version_":1885439396626300928,
+  2>       "_root_":"18"
+  2>     }]
+  2>   }
+  2> }
+  2> PROBE_MLT id=17 delayed=false partial=true status=200 inner=Observation[id=17, fullAdd=true, budgetMs=30000, entryNs=70480308, dispatchNs=70802771, local=true, docKey=true, foundId=17, emptyResponse=false, exception=null] header={zkConnected=true, status=0, QTime=169, params={q=brown, defType=edismax, qf=lowerfilt_u, probeWait=false, timeAllowed=30000, wt=json, bq=[{!timedTerm f=id}18, {!mlt qf=lowerfilt_u mindf=0 mintf=1}17], partialResults=true}} error=null
+  2> PROBE_BOOST Timing[beforeNs=1258646, afterNs=1264434]
+  2> PROBE_INNER Observation[id=999, fullAdd=false, budgetMs=30000, entryNs=1522341, dispatchNs=1533387, local=true, docKey=true, foundId=null, emptyResponse=false, exception=null]
+  2> 12620 ERROR (qtp558943049-51-null-7) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-7] o.a.s.h.RequestHandlerBase Client exception
+  2> org.apache.solr.common.SolrException: Error completing MLT request. Could not fetch document with id [999]
+  2> 	at org.apache.solr.search.mlt.CloudMLTQParser.parse(CloudMLTQParser.java:54)
+  2> 	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+  2> 	at org.apache.solr.search.ExtendedDismaxQParser.getBoostQueries(ExtendedDismaxQParser.java:586)
+  2> 	at org.apache.solr.search.ExtendedDismaxQParser.parse(ExtendedDismaxQParser.java:181)
+  2> 	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+  2> 	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)
+  2> 	at org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)
+  2> 	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)
+  2> 	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+  2> 	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:251)
+  2> 	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+  2> 	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+  2> 	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+  2> 	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+  2> 	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+  2> 	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+  2> 	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+  2> 	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+  2> 	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+  2> 	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+  2> 	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+  2> 	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+  2> 	at org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:420)
+  2> 	at org.eclipse.jetty.server.internal.HttpConnection$FillableCallback.succeeded(HttpConnection.java:1789)
+  2> 	at org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)
+  2> 	at org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)
+  2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+  2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+  2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> 12630 INFO  (qtp558943049-51-null-7) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-7] o.a.s.c.S.Request path=/select params={q=brown&defType=edismax&qf=lowerfilt_u&probeWait=false&timeAllowed=30000&wt=json&bq={!timedTerm+f%3Did}18&bq={!mlt+qf%3Dlowerfilt_u+mindf%3D0+mintf%3D1}999&partialResults=true} status=400 QTime=13
+  2> PROBE_HTTP http://127.0.0.1:44835/solr/boost_deadline_probe/select?wt=json&defType=edismax&q=brown&qf=lowerfilt_u&bq=%7B%21timedTerm+f%3Did%7D18&bq=%7B%21mlt+qf%3Dlowerfilt_u+mindf%3D0+mintf%3D1%7D999&timeAllowed=30000&partialResults=true&probeWait=false status=400 body={
+  2>   "responseHeader":{
+  2>     "zkConnected":true,
+  2>     "status":400,
+  2>     "QTime":13,
+  2>     "params":{
+  2>       "q":"brown",
+  2>       "defType":"edismax",
+  2>       "qf":"lowerfilt_u",
+  2>       "probeWait":"false",
+  2>       "timeAllowed":"30000",
+  2>       "wt":"json",
+  2>       "bq":[
+  2>         "{!timedTerm f=id}18",
+  2>         "{!mlt qf=lowerfilt_u mindf=0 mintf=1}999"
+  2>       ],
+  2>       "partialResults":"true"
+  2>     }
+  2>   },
+  2>   "error":{
+  2>     "metadata":{
+  2>       "error-class":"org.apache.solr.common.SolrException",
+  2>       "root-error-class":"org.apache.solr.common.SolrException"
+  2>     },
+  2>     "errorClass":"org.apache.solr.common.SolrException",
+  2>     "msg":"Error completing MLT request. Could not fetch document with id [999]",
+  2>     "code":400
+  2>   }
+  2> }
+  2> PROBE_MLT id=999 delayed=false partial=true status=400 inner=Observation[id=999, fullAdd=false, budgetMs=30000, entryNs=1522341, dispatchNs=1533387, local=true, docKey=true, foundId=null, emptyResponse=false, exception=null] header={zkConnected=true, status=400, QTime=13, params={q=brown, defType=edismax, qf=lowerfilt_u, probeWait=false, timeAllowed=30000, wt=json, bq=[{!timedTerm f=id}18, {!mlt qf=lowerfilt_u mindf=0 mintf=1}999], partialResults=true}} error={metadata={error-class=org.apache.solr.common.SolrException, root-error-class=org.apache.solr.common.SolrException}, errorClass=org.apache.solr.common.SolrException, msg=Error completing MLT request. Could not fetch document with id [999], code=400}
+  2> PROBE_BOOST Timing[beforeNs=1106668, afterNs=2025184079]
+  2> PROBE_INNER Observation[id=17, fullAdd=true, budgetMs=2000, entryNs=2025971198, dispatchNs=2026178068, local=true, docKey=true, foundId=17, emptyResponse=false, exception=null]
+  2> 14670 ERROR (qtp558943049-48-null-8) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-8] o.a.s.h.RequestHandlerBase Server exception
+  2> org.apache.lucene.index.ExitableDirectoryReader$ExitingReaderException: The request took too long to iterate over terms. Timeout: Query limits: [TimeAllowedLimit:LIMIT EXCEEDED], TermsEnum=org.apache.lucene.codecs.lucene103.blocktree.SegmentTermsEnum@27295d84
+  2> 	at org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.checkTimeoutWithSampling(ExitableDirectoryReader.java:921)
+  2> 	at org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.<init>(ExitableDirectoryReader.java:909)
+  2> 	at org.apache.lucene.index.ExitableDirectoryReader$ExitableTerms.iterator(ExitableDirectoryReader.java:881)
+  2> 	at org.apache.lucene.index.LeafReader.docFreq(LeafReader.java:83)
+  2> 	at org.apache.lucene.index.BaseCompositeReader.docFreq(BaseCompositeReader.java:201)
+  2> 	at org.apache.lucene.queries.mlt.MoreLikeThis.createQueue(MoreLikeThis.java:646)
+  2> 	at org.apache.lucene.queries.mlt.MoreLikeThis.retrieveTerms(MoreLikeThis.java:757)
+  2> 	at org.apache.lucene.queries.mlt.MoreLikeThis.like(MoreLikeThis.java:574)
+  2> 	at org.apache.solr.search.mlt.CloudMLTQParser.likeDoc(CloudMLTQParser.java:84)
+  2> 	at org.apache.solr.search.mlt.CloudMLTQParser.lambda$parse$1(CloudMLTQParser.java:60)
+  2> 	at org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:132)
+  2> 	at org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:83)
+  2> 	at org.apache.solr.search.mlt.CloudMLTQParser.parse(CloudMLTQParser.java:60)
+  2> 	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+  2> 	at org.apache.solr.search.ExtendedDismaxQParser.getBoostQueries(ExtendedDismaxQParser.java:586)
+  2> 	at org.apache.solr.search.ExtendedDismaxQParser.parse(ExtendedDismaxQParser.java:181)
+  2> 	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+  2> 	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)
+  2> 	at org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)
+  2> 	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)
+  2> 	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+  2> 	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:251)
+  2> 	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+  2> 	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+  2> 	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+  2> 	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+  2> 	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+  2> 	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+  2> 	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+  2> 	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+  2> 	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+  2> 	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+  2> 	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+  2> 	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+  2> 	at org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:420)
+  2> 	at org.eclipse.jetty.server.internal.HttpConnection$FillableCallback.succeeded(HttpConnection.java:1789)
+  2> 	at org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)
+  2> 	at org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)
+  2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+  2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+  2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> 14671 INFO  (qtp558943049-48-null-8) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-8] o.a.s.c.S.Request path=/select params={q=brown&defType=edismax&qf=lowerfilt_u&probeWait=true&timeAllowed=2000&wt=json&bq={!timedTerm+f%3Did}18&bq={!mlt+qf%3Dlowerfilt_u+mindf%3D0+mintf%3D1}17&partialResults=true} status=500 QTime=2029
+  2> 14672 ERROR (qtp558943049-48-null-8) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1 t:null-8] o.a.s.s.HttpSolrCall 500 Exception
+  2> org.apache.lucene.index.ExitableDirectoryReader$ExitingReaderException: The request took too long to iterate over terms. Timeout: Query limits: [TimeAllowedLimit:LIMIT EXCEEDED], TermsEnum=org.apache.lucene.codecs.lucene103.blocktree.SegmentTermsEnum@27295d84
+  2> 	at org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.checkTimeoutWithSampling(ExitableDirectoryReader.java:921)
+  2> 	at org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.<init>(ExitableDirectoryReader.java:909)
+  2> 	at org.apache.lucene.index.ExitableDirectoryReader$ExitableTerms.iterator(ExitableDirectoryReader.java:881)
+  2> 	at org.apache.lucene.index.LeafReader.docFreq(LeafReader.java:83)
+  2> 	at org.apache.lucene.index.BaseCompositeReader.docFreq(BaseCompositeReader.java:201)
+  2> 	at org.apache.lucene.queries.mlt.MoreLikeThis.createQueue(MoreLikeThis.java:646)
+  2> 	at org.apache.lucene.queries.mlt.MoreLikeThis.retrieveTerms(MoreLikeThis.java:757)
+  2> 	at org.apache.lucene.queries.mlt.MoreLikeThis.like(MoreLikeThis.java:574)
+  2> 	at org.apache.solr.search.mlt.CloudMLTQParser.likeDoc(CloudMLTQParser.java:84)
+  2> 	at org.apache.solr.search.mlt.CloudMLTQParser.lambda$parse$1(CloudMLTQParser.java:60)
+  2> 	at org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:132)
+  2> 	at org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:83)
+  2> 	at org.apache.solr.search.mlt.CloudMLTQParser.parse(CloudMLTQParser.java:60)
+  2> 	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+  2> 	at org.apache.solr.search.ExtendedDismaxQParser.getBoostQueries(ExtendedDismaxQParser.java:586)
+  2> 	at org.apache.solr.search.ExtendedDismaxQParser.parse(ExtendedDismaxQParser.java:181)
+  2> 	at org.apache.solr.search.QParser.getQuery(QParser.java:214)
+  2> 	at org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)
+  2> 	at org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)
+  2> 	at org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)
+  2> 	at org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)
+  2> 	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:251)
+  2> 	at org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)
+  2> 	at org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)
+  2> 	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)
+  2> 	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+  2> 	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+  2> 	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+  2> 	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+  2> 	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+  2> 	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+  2> 	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+  2> 	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+  2> 	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+  2> 	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+  2> 	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+  2> 	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+  2> 	at org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:420)
+  2> 	at org.eclipse.jetty.server.internal.HttpConnection$FillableCallback.succeeded(HttpConnection.java:1789)
+  2> 	at org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)
+  2> 	at org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)
+  2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+  2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+  2> 	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+  2> 	at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> PROBE_HTTP http://127.0.0.1:44835/solr/boost_deadline_probe/select?wt=json&defType=edismax&q=brown&qf=lowerfilt_u&bq=%7B%21timedTerm+f%3Did%7D18&bq=%7B%21mlt+qf%3Dlowerfilt_u+mindf%3D0+mintf%3D1%7D17&timeAllowed=2000&partialResults=true&probeWait=true status=500 body={
+  2>   "responseHeader":{
+  2>     "zkConnected":true,
+  2>     "status":500,
+  2>     "QTime":2029,
+  2>     "params":{
+  2>       "q":"brown",
+  2>       "defType":"edismax",
+  2>       "qf":"lowerfilt_u",
+  2>       "probeWait":"true",
+  2>       "timeAllowed":"2000",
+  2>       "wt":"json",
+  2>       "bq":[
+  2>         "{!timedTerm f=id}18",
+  2>         "{!mlt qf=lowerfilt_u mindf=0 mintf=1}17"
+  2>       ],
+  2>       "partialResults":"true"
+  2>     }
+  2>   },
+  2>   "error":{
+  2>     "errorClass":"org.apache.lucene.index.ExitableDirectoryReader$ExitingReaderException",
+  2>     "msg":"The request took too long to iterate over terms. Timeout: Query limits: [TimeAllowedLimit:LIMIT EXCEEDED], TermsEnum=org.apache.lucene.codecs.lucene103.blocktree.SegmentTermsEnum@27295d84",
+  2>     "trace":{
+  2>       "stackTrace":[
+  2>         "org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.checkTimeoutWithSampling(ExitableDirectoryReader.java:921)",
+  2>         "org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.<init>(ExitableDirectoryReader.java:909)",
+  2>         "org.apache.lucene.index.ExitableDirectoryReader$ExitableTerms.iterator(ExitableDirectoryReader.java:881)",
+  2>         "org.apache.lucene.index.LeafReader.docFreq(LeafReader.java:83)",
+  2>         "org.apache.lucene.index.BaseCompositeReader.docFreq(BaseCompositeReader.java:201)",
+  2>         "org.apache.lucene.queries.mlt.MoreLikeThis.createQueue(MoreLikeThis.java:646)",
+  2>         "org.apache.lucene.queries.mlt.MoreLikeThis.retrieveTerms(MoreLikeThis.java:757)",
+  2>         "org.apache.lucene.queries.mlt.MoreLikeThis.like(MoreLikeThis.java:574)",
+  2>         "org.apache.solr.search.mlt.CloudMLTQParser.likeDoc(CloudMLTQParser.java:84)",
+  2>         "org.apache.solr.search.mlt.CloudMLTQParser.lambda$parse$1(CloudMLTQParser.java:60)",
+  2>         "org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:132)",
+  2>         "org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:83)",
+  2>         "org.apache.solr.search.mlt.CloudMLTQParser.parse(CloudMLTQParser.java:60)",
+  2>         "org.apache.solr.search.QParser.getQuery(QParser.java:214)",
+  2>         "org.apache.solr.search.ExtendedDismaxQParser.getBoostQueries(ExtendedDismaxQParser.java:586)",
+  2>         "org.apache.solr.search.ExtendedDismaxQParser.parse(ExtendedDismaxQParser.java:181)",
+  2>         "org.apache.solr.search.QParser.getQuery(QParser.java:214)",
+  2>         "org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191)",
+  2>         "org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431)",
+  2>         "org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410)",
+  2>         "org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239)",
+  2>         "org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:251)",
+  2>         "org.apache.solr.core.SolrCore.execute(SolrCore.java:2893)",
+  2>         "org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728)",
+  2>         "org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519)",
+  2>         "org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)",
+  2>         "org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)",
+  2>         "jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)",
+  2>         "org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)",
+  2>         "org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)",
+  2>         "org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)",
+  2>         "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+  2>         "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+  2>         "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)",
+  2>         "org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)",
+  2>         "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+  2>         "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+  2>         "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)",
+  2>         "org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)",
+  2>         "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+  2>         "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+  2>         "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)",
+  2>         "org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)",
+  2>         "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+  2>         "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+  2>         "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)",
+  2>         "org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)",
+  2>         "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+  2>         "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+  2>         "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)",
+  2>         "org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)",
+  2>         "org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)",
+  2>         "org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)",
+  2>         "org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)",
+  2>         "org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)",
+  2>         "org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)",
+  2>         "org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)",
+  2>         "org.eclipse.jetty.server.Server.handle(Server.java:197)",
+  2>         "org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)",
+  2>         "org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:420)",
+  2>         "org.eclipse.jetty.server.internal.HttpConnection$FillableCallback.succeeded(HttpConnection.java:1789)",
+  2>         "org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)",
+  2>         "org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)",
+  2>         "org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)",
+  2>         "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)",
+  2>         "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)",
+  2>         "java.base/java.lang.Thread.run(Thread.java:1583)"
+  2>       ]
+  2>     },
+  2>     "code":500
+  2>   }
+  2> }
+  2> PROBE_MLT id=17 delayed=true partial=true status=500 inner=Observation[id=17, fullAdd=true, budgetMs=2000, entryNs=2025971198, dispatchNs=2026178068, local=true, docKey=true, foundId=17, emptyResponse=false, exception=null] header={zkConnected=true, status=500, QTime=2029, params={q=brown, defType=edismax, qf=lowerfilt_u, probeWait=true, timeAllowed=2000, wt=json, bq=[{!timedTerm f=id}18, {!mlt qf=lowerfilt_u mindf=0 mintf=1}17], partialResults=true}} error={errorClass=org.apache.lucene.index.ExitableDirectoryReader$ExitingReaderException, msg=The request took too long to iterate over terms. Timeout: Query limits: [TimeAllowedLimit:LIMIT EXCEEDED], TermsEnum=org.apache.lucene.codecs.lucene103.blocktree.SegmentTermsEnum@27295d84, trace={stackTrace=[org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.checkTimeoutWithSampling(ExitableDirectoryReader.java:921), org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.<init>(ExitableDirectoryReader.java:909), org.apache.lucene.index.ExitableDirectoryReader$ExitableTerms.iterator(ExitableDirectoryReader.java:881), org.apache.lucene.index.LeafReader.docFreq(LeafReader.java:83), org.apache.lucene.index.BaseCompositeReader.docFreq(BaseCompositeReader.java:201), org.apache.lucene.queries.mlt.MoreLikeThis.createQueue(MoreLikeThis.java:646), org.apache.lucene.queries.mlt.MoreLikeThis.retrieveTerms(MoreLikeThis.java:757), org.apache.lucene.queries.mlt.MoreLikeThis.like(MoreLikeThis.java:574), org.apache.solr.search.mlt.CloudMLTQParser.likeDoc(CloudMLTQParser.java:84), org.apache.solr.search.mlt.CloudMLTQParser.lambda$parse$1(CloudMLTQParser.java:60), org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:132), org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:83), org.apache.solr.search.mlt.CloudMLTQParser.parse(CloudMLTQParser.java:60), org.apache.solr.search.QParser.getQuery(QParser.java:214), org.apache.solr.search.ExtendedDismaxQParser.getBoostQueries(ExtendedDismaxQParser.java:586), org.apache.solr.search.ExtendedDismaxQParser.parse(ExtendedDismaxQParser.java:181), org.apache.solr.search.QParser.getQuery(QParser.java:214), org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191), org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431), org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410), org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239), org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:251), org.apache.solr.core.SolrCore.execute(SolrCore.java:2893), org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728), org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519), org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114), org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90), jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723), org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754), org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642), org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFil
+  2> ter(ServletHandler.java:1601), org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556), org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871), org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449), org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469), org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253), org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794), org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138), org.eclipse.jetty.server.Server.handle(Server.java:197), org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804), org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:420), org.eclipse.jetty.server.internal.HttpConnection$FillableCallback.succeeded(HttpConnection.java:1789), org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105), org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54), org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009), org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240), org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194), java.base/java.lang.Thread.run(Thread.java:1583)]}, code=500}
+  2> 14677 INFO  (TEST-EdismaxMltDeadlineProbeTest.testBoostDeadline-seed#[45444D2026122401]) [] o.a.s.SolrTestCaseJ4 ###Ending testBoostDeadline
+   >     java.lang.AssertionError: Reply[status=500, body={responseHeader={zkConnected=true, status=500, QTime=2029, params={q=brown, defType=edismax, qf=lowerfilt_u, probeWait=true, timeAllowed=2000, wt=json, bq=[{!timedTerm f=id}18, {!mlt qf=lowerfilt_u mindf=0 mintf=1}17], partialResults=true}}, error={errorClass=org.apache.lucene.index.ExitableDirectoryReader$ExitingReaderException, msg=The request took too long to iterate over terms. Timeout: Query limits: [TimeAllowedLimit:LIMIT EXCEEDED], TermsEnum=org.apache.lucene.codecs.lucene103.blocktree.SegmentTermsEnum@27295d84, trace={stackTrace=[org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.checkTimeoutWithSampling(ExitableDirectoryReader.java:921), org.apache.lucene.index.ExitableDirectoryReader$ExitableTermsEnum.<init>(ExitableDirectoryReader.java:909), org.apache.lucene.index.ExitableDirectoryReader$ExitableTerms.iterator(ExitableDirectoryReader.java:881), org.apache.lucene.index.LeafReader.docFreq(LeafReader.java:83), org.apache.lucene.index.BaseCompositeReader.docFreq(BaseCompositeReader.java:201), org.apache.lucene.queries.mlt.MoreLikeThis.createQueue(MoreLikeThis.java:646), org.apache.lucene.queries.mlt.MoreLikeThis.retrieveTerms(MoreLikeThis.java:757), org.apache.lucene.queries.mlt.MoreLikeThis.like(MoreLikeThis.java:574), org.apache.solr.search.mlt.CloudMLTQParser.likeDoc(CloudMLTQParser.java:84), org.apache.solr.search.mlt.CloudMLTQParser.lambda$parse$1(CloudMLTQParser.java:60), org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:132), org.apache.solr.search.mlt.AbstractMLTQParser.parseMLTQuery(AbstractMLTQParser.java:83), org.apache.solr.search.mlt.CloudMLTQParser.parse(CloudMLTQParser.java:60), org.apache.solr.search.QParser.getQuery(QParser.java:214), org.apache.solr.search.ExtendedDismaxQParser.getBoostQueries(ExtendedDismaxQParser.java:586), org.apache.solr.search.ExtendedDismaxQParser.parse(ExtendedDismaxQParser.java:181), org.apache.solr.search.QParser.getQuery(QParser.java:214), org.apache.solr.handler.component.QueryComponent.prepare(QueryComponent.java:191), org.apache.solr.handler.component.SearchHandler.prepareComponents(SearchHandler.java:431), org.apache.solr.handler.component.SearchHandler.processComponents(SearchHandler.java:410), org.apache.solr.handler.component.SearchHandler.handleRequestBody(SearchHandler.java:239), org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:251), org.apache.solr.core.SolrCore.execute(SolrCore.java:2893), org.apache.solr.servlet.HttpSolrCall.executeCoreRequest(HttpSolrCall.java:728), org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:519), org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114), org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90), jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723), org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754), org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642), org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.jav
+   > a:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79), jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97), org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205), org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601), org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556), org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871), org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449), org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469), org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253), org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794), org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138), org.eclipse.jetty.server.Server.handle(Server.java:197), org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804), org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:420), org.eclipse.jetty.server.internal.HttpConnection$FillableCallback.succeeded(HttpConnection.java:1789), org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105), org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54), org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009), org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240), org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194), java.base/java.lang.Thread.run(Thread.java:1583)]}, code=500}}] expected:<200> but was:<500>
+   >         at __randomizedtesting.SeedInfo.seed([45444D2026122401:27679977C214B66F]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.failNotEquals(Assert.java:835)
+   >         at org.junit.Assert.assertEquals(Assert.java:647)
+   >         at org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.observe(EdismaxMltDeadlineProbeTest.java:206)
+   >         at org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.testBoostDeadline(EdismaxMltDeadlineProbeTest.java:225)
+   >         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+   >         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+   >         at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> NOTE: reproduce with: gradlew test --tests EdismaxMltDeadlineProbeTest.testBoostDeadline -Dtests.seed=45444D2026122401 -Dtests.locale=sw-Latn-TZ -Dtests.timezone=BET -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> 14702 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 14841 INFO  (jetty-closer-47-thread-1) [] o.e.j.s.Server Stopped oejs.Server@69f7b3a5{STOPPING}[12.1.14,sto=0]
+  2> 14843 INFO  (jetty-closer-47-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@7db74f7{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+  2> 14848 INFO  (jetty-closer-47-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1374546447
+  2> 14849 INFO  (jetty-closer-47-thread-1) [n:127.0.0.1:44835_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:44835_solr
+  2> 14851 INFO  (zkCallback-24-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+  2> 14853 INFO  (jetty-closer-47-thread-1) [n:127.0.0.1:44835_solr] o.a.s.c.ZkController Publish this node as DOWN...
+  2> 14853 INFO  (jetty-closer-47-thread-1) [n:127.0.0.1:44835_solr] o.a.s.c.ZkController Publish node=127.0.0.1:44835_solr as DOWN
+  2> 14864 INFO  (zkCallback-24-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/boost_deadline_probe/state.json zxid: -1] for collection [boost_deadline_probe] has occurred - updating... (live nodes size: [0])
+  2> 14866 INFO  (coreCloseExecutor-50-thread-1-processing-127.0.0.1:44835_solr) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7ce44468 boost_deadline_probe_shard1_replica_n1
+  2> 14868 INFO  (coreCloseExecutor-50-thread-1-processing-127.0.0.1:44835_solr) [n:127.0.0.1:44835_solr c:boost_deadline_probe s:shard1 r:core_node2 x:boost_deadline_probe_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close() .
+  2> 15120 INFO  (closeThreadPool-51-thread-1-processing-127.0.0.1:44835_solr) [n:127.0.0.1:44835_solr] o.a.s.c.Overseer Overseer (id=72057793208713221-127.0.0.1:44835_solr-n_0000000000) closing
+  2> 15122 INFO  (OverseerStateUpdate-72057793208713221-127.0.0.1:44835_solr-n_0000000000) [n:127.0.0.1:44835_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:44835_solr
+  2> 15126 INFO  (closeThreadPool-51-thread-2-processing-127.0.0.1:44835_solr) [n:127.0.0.1:44835_solr] o.a.s.c.Overseer Overseer (id=72057793208713221-127.0.0.1:44835_solr-n_0000000000) closing
+  2> 15129 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 15233 INFO  (jetty-closer-47-thread-1) [n:127.0.0.1:44835_solr] o.a.s.c.Overseer Overseer (id=72057793208713221-127.0.0.1:44835_solr-n_0000000000) closing
+  2> 15236 INFO  (jetty-closer-47-thread-1) [n:127.0.0.1:44835_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@70f2df55{/solr,/solr,b=file:///home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@1fae3fe2{STOPPED}}
+  2> 15238 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+  2> 15238 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 15340 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 15457 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+  2> Maximum concurrent create/delete watches above limit:
+  2> 
+  2> 	3	/solr/collections/boost_deadline_probe/terms/shard1
+  2> 	2	/solr/aliases.json
+  2> 	2	/solr/clusterprops.json
+  2> 
+  2> Maximum concurrent data watches above limit:
+  2> 
+  2> 	14	/zookeeper/config
+  2> 	7	/solr/collections/boost_deadline_probe/state.json
+  2> 
+  2> Maximum concurrent children watches above limit:
+  2> 
+  2> 	13	/solr/overseer/queue
+  2> 	4	/solr/live_nodes
+  2> 	4	/solr/collections
+  2> 	4	/solr/overseer/collection-queue-work
+  2> 	3	/solr/collections/boost_deadline_probe/state.json
+  2> 
+  2> 15466 INFO  (SUITE-EdismaxMltDeadlineProbeTest-seed#[45444D2026122401]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 0 log messages
+  2> NOTE: leaving temporary files on disk at: /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest_45444D2026122401-001
+  2> NOTE: test params are: codec=Asserting(Lucene104): {}, docValues:{}, maxPointsInLeafNode=216, maxMBSortInHeap=6.943325304969705, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=sw-Latn-TZ, timezone=BET
+  2> NOTE: Linux 7.0.0-58-generic amd64/Eclipse Adoptium 21.0.12.1 (64-bit)/cpus=1,threads=2,free=204513992,total=341835776
+  2> NOTE: All tests run in this JVM: [EdismaxMltDeadlineProbeTest]
+
+:solr:core:test (FAILURE): 1 test(s), 1 failure(s)
+
+1 test completed, 1 failed
+
+> Task :solr:core:test FAILED
+> Task :solr:core:wipeTaskTemp
+ERROR: The following test(s) have failed:
+  - org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.testBoostDeadline (:solr:core)
+    Test history: https://develocity.apache.org/scans/tests?search.rootProjectNames=solr-root&tests.container=org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest&tests.test=testBoostDeadline http://fucit.org/solr-jenkins-reports/history-trend-of-recent-failures.html#series/org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.testBoostDeadline
+    Test output: /home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/test-results/test/outputs/OUTPUT-org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.txt
+    Reproduce with: ./gradlew :solr:core:test --tests "org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.testBoostDeadline" "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m" -Ptests.seed=45444D2026122401 -Ptests.useSecurityManager=true -Ptests.file.encoding=ISO-8859-1 -Ptests.ssl=false -Ptests.docker=null
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:core:test'.
+> There were failing tests. See the results at: file:///home/hatch/workspace/tools/edismax-mlt-deadline-base-linux-r1-20261224-checkout/solr/core/build/test-results/test/
+
+BUILD FAILED in 2m 8s
+34 actionable tasks: 34 executed
