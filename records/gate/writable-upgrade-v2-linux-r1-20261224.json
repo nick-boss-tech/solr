@@ -1,0 +1,30 @@
+{
+  "author_host": "windows-codex",
+  "base": "035261ea7cfd76e863695aa5131bfe60d5eeba78",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = bd6448d4e9cd52d768c05270db124ed8cc92e5af && test -z \"$(git status --porcelain)\"",
+    "./gradlew :solr:api:validateOpenApiSpec :solr:solrj:openApiGenerate :solr:solrj:compileJava --console=plain",
+    "python3 -c 'import glob,json; f,=glob.glob(\"solr/api/build/generated/openapi/solr-openapi-*.json\"); s=json.load(open(f)); op=s[\"paths\"][\"/collections/{collectionName}/upgrade-index\"][\"post\"]; print(op); assert op[\"operationId\"]==\"upgradeCollectionIndex\" and op[\"requestBody\"][\"required\"] and \"async\" in s[\"components\"][\"schemas\"][\"UpgradeCollectionIndexRequestBody\"][\"required\"]'",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=DEC24021 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testWritableV2UpgradeWithSolrJTraffic",
+    "./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=DEC24022 --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest",
+    "./gradlew :solr:api:spotlessJavaCheck :solr:core:spotlessJavaCheck --console=plain",
+    "test \"$(git rev-parse HEAD)\" = bd6448d4e9cd52d768c05270db124ed8cc92e5af && test -z \"$(git status --porcelain)\" && git diff --exit-code"
+  ],
+  "created_utc": "2026-12-24T05:13:59Z",
+  "environment": "Linux gate pool including authorized phone gate worker. Clean isolated checkout, JDK 21, Python 3 and normal host serialization. Synthetic MiniSolrCloudCluster only.",
+  "id": "writable-upgrade-v2-linux-r1-20261224",
+  "job": "writable-upgrade-v2-linux-r1-20261224",
+  "origin": "https://github.com/nick-boss-tech/solr/commit/bd6448d4e9cd52d768c05270db124ed8cc92e5af",
+  "phase": "V2 collection upgrade REST and generated client, round 1",
+  "requirements": [
+    "Verify the branch remains at this head. Record actual commands, exits, JDK, seeds, elapsed times, XML and log checksums. Save fresh XML separately before the next leg. Heartbeat during execution. Stop on failures and report the first actionable error. No source edits, omitted legs or unchanged retries.",
+    "Verify the generated operation and request model. Check the caller and status paths in coreadmin-api.adoc against the spec. Require both V2 traffic seeds, the V1 control, permission, rejected input, failed job, duplicate and terminal polling assertions to execute without skips. Record class and test counts. Classify setup, generation, compilation and test failures separately.",
+    "Publish sanitized evidence, canonical receipt and report. Synthetic old metadata and two NRT replicas only. No live, failover, lost-reply, replay durability or throughput claim. The separate package gate cannot substitute for this proof."
+  ],
+  "source": {
+    "branch": "writable-upgrade-v2-command",
+    "head": "bd6448d4e9cd52d768c05270db124ed8cc92e5af",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
