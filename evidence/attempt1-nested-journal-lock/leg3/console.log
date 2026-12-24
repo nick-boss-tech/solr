@@ -1,0 +1,99 @@
+$ ~/workspace/tools/solr-gradle.sh :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false
+# original: ./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false
+# cwd=/home/hatch/workspace/tools/writable-upgrade-distribution-linux-r1-20261224-checkout
+# started_utc=2026-12-24T04:52:09Z
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava FROM-CACHE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:api:resolve FROM-CACHE
+> Task :solr:solrj:openApiGenerate FROM-CACHE
+> Task :solr:solrj:generatedSpotlessHelper
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava FROM-CACHE
+> Task :solr:solrj-jetty:compileJava FROM-CACHE
+> Task :solr:solrj-streaming:compileJava FROM-CACHE
+> Task :solr:solrj-zookeeper:compileJava FROM-CACHE
+> Task :solr:core:compileJava FROM-CACHE
+> Task :solr:modules:cross-dc:compileJava FROM-CACHE
+> Task :solr:modules:opentelemetry:compileJava FROM-CACHE
+> Task :solr:cross-dc-manager:compileJava FROM-CACHE
+> Task :solr:cross-dc-manager:processResources NO-SOURCE
+> Task :solr:cross-dc-manager:classes UP-TO-DATE
+> Task :solr:cross-dc-manager:jar
+> Task :solr:cross-dc-manager:assemblePackaging
+> Task :solr:docker:createBodySnippetDockerfile
+> Task :solr:docker:createDockerfileLocal
+> Task :solr:docker:assemblePackaging
+> Task :solr:example:assemblePackaging
+> Task :solr:api:jar
+> Task :solr:core:processResources
+> Task :solr:core:classes
+> Task :solr:core:jar
+> Task :solr:solrj:processResources
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-jetty:classes UP-TO-DATE
+> Task :solr:solrj-jetty:jar
+> Task :solr:solrj-streaming:processResources
+> Task :solr:solrj-streaming:classes
+> Task :solr:solrj-streaming:jar
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:solrj-zookeeper:classes UP-TO-DATE
+> Task :solr:solrj-zookeeper:jar
+> Task :solr:webapp:compileJava NO-SOURCE
+> Task :solr:webapp:buildUiFromSource
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Gradle could not start your build.
+> Cannot create service of type VersionControlRepositoryCacheFactory using VersionControlRepositoryCacheFactory constructor as there is a problem with parameter #3 of type FileWatchingFilter.
+   > Cannot create service of type FileWatchingFilter using method VirtualFileSystemServices$GradleUserHomeServices.createFileWatchingFilter() as there is a problem with parameter #1 of type GlobalCacheLocations.
+      > Cannot create service of type GlobalCacheLocations using method GradleUserHomeScopeServices.createGlobalCacheLocations() as there is a problem with parameter #1 of type List<GlobalCache>.
+         > Could not create service of type FileAccessTimeJournal using GradleUserHomeScopeServices.createFileAccessTimeJournal().
+            > Timeout waiting to lock journal cache (/home/hatch/.gradle/caches/journal-1). It is currently in use by another process.
+              Owner PID: 4864
+              Our PID: 18053
+              Owner Operation: 
+              Our operation: 
+              Lock file: /home/hatch/.gradle/caches/journal-1/journal-1.lock
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 7s
+
+> Task :solr:webapp:buildUiFromSource FAILED
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Script '/home/hatch/workspace/tools/writable-upgrade-distribution-linux-r1-20261224-checkout/gradle/solr/solr-ui.gradle' line: 157
+
+* What went wrong:
+Execution failed for task ':solr:webapp:buildUiFromSource' (registered in script 'gradle/solr/solr-ui.gradle').
+> Could not execute build using connection to Gradle distribution 'https://services.gradle.org/distributions/gradle-9.7.0-bin.zip'.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 44s
+35 actionable tasks: 20 executed, 11 from cache, 4 up-to-date

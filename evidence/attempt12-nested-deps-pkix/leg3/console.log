@@ -1,0 +1,264 @@
+$ /home/hatch/workspace/tools/solr-gradle-taskhome.sh :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false
+# original: ./gradlew :solr:packaging:installFullDist :solr:packaging:fullDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false
+# cwd=/home/hatch/workspace/tools/writable-upgrade-distribution-linux-r1-20261224-checkout
+# started_utc=2026-12-24T06:18:53Z
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:api:compileJava UP-TO-DATE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:api:resolve UP-TO-DATE
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava FROM-CACHE
+> Task :solr:solrj-jetty:compileJava UP-TO-DATE
+> Task :solr:solrj-streaming:compileJava UP-TO-DATE
+> Task :solr:solrj-zookeeper:compileJava UP-TO-DATE
+> Task :solr:core:compileJava UP-TO-DATE
+> Task :solr:modules:cross-dc:compileJava UP-TO-DATE
+> Task :solr:modules:opentelemetry:compileJava UP-TO-DATE
+> Task :solr:cross-dc-manager:compileJava UP-TO-DATE
+> Task :solr:cross-dc-manager:processResources NO-SOURCE
+> Task :solr:cross-dc-manager:classes UP-TO-DATE
+> Task :solr:cross-dc-manager:jar UP-TO-DATE
+> Task :solr:cross-dc-manager:assemblePackaging UP-TO-DATE
+> Task :solr:docker:createBodySnippetDockerfile UP-TO-DATE
+> Task :solr:docker:createDockerfileLocal UP-TO-DATE
+> Task :solr:docker:assemblePackaging UP-TO-DATE
+> Task :solr:example:assemblePackaging UP-TO-DATE
+> Task :solr:api:jar UP-TO-DATE
+> Task :solr:core:processResources UP-TO-DATE
+> Task :solr:core:classes UP-TO-DATE
+> Task :solr:core:jar UP-TO-DATE
+> Task :solr:solrj:processResources UP-TO-DATE
+> Task :solr:solrj:classes UP-TO-DATE
+> Task :solr:solrj:jar UP-TO-DATE
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-jetty:classes UP-TO-DATE
+> Task :solr:solrj-jetty:jar UP-TO-DATE
+> Task :solr:solrj-streaming:processResources UP-TO-DATE
+> Task :solr:solrj-streaming:classes UP-TO-DATE
+> Task :solr:solrj-streaming:jar UP-TO-DATE
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:solrj-zookeeper:classes UP-TO-DATE
+> Task :solr:solrj-zookeeper:jar UP-TO-DATE
+> Task :solr:webapp:compileJava NO-SOURCE
+> Task :solr:webapp:buildUiFromSource
+
+Type-safe project accessors is an incubating feature.
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Could not determine the dependencies of task ':kotlinWasmNpmInstall'.
+> Failed to query the value of task ':kotlinWasmNpmInstall' property 'packageJsonFiles'.
+   > Could not resolve all dependencies for configuration ':shared:wasmJsNpmAggregated'.
+      > Could not resolve androidx.collection:collection:1.5.0.
+        Required by:
+            project ':shared' > org.jetbrains.compose.material3:material3:1.12.0-alpha03 > org.jetbrains.compose.material3:material3-wasm-js:1.12.0-alpha03
+            project ':shared' > org.jetbrains.compose.material3.adaptive:adaptive-navigation3:1.3.0-rc01 > org.jetbrains.compose.material3.adaptive:adaptive-navigation3-wasm-js:1.3.0-rc01 > org.jetbrains.compose.material3.adaptive:adaptive-layout:1.3.0-rc01 > org.jetbrains.compose.material3.adaptive:adaptive-layout-wasm-js:1.3.0-rc01
+            project ':shared' > org.jetbrains.compose.material3.adaptive:adaptive-navigation3:1.3.0-rc01 > org.jetbrains.compose.material3.adaptive:adaptive-navigation3-wasm-js:1.3.0-rc01
+            project ':shared' > org.jetbrains.androidx.navigation3:navigation3-ui:1.1.2 > org.jetbrains.androidx.navigation3:navigation3-ui-wasm-js:1.1.2
+            project ':shared' > org.jetbrains.compose.material3:material3:1.12.0-alpha03 > org.jetbrains.compose.material3:material3-wasm-js:1.12.0-alpha03 > org.jetbrains.compose.material:material-ripple:1.12.0-beta01 > org.jetbrains.compose.material:material-ripple-wasm-js:1.12.0-beta01
+            project ':shared' > org.jetbrains.compose.material3:material3:1.12.0-alpha03 > org.jetbrains.compose.material3:material3-wasm-js:1.12.0-alpha03 > org.jetbrains.compose.animation:animation-core:1.12.1 > org.jetbrains.compose.animation:animation-core-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.foundation:foundation:1.12.1 > org.jetbrains.compose.foundation:foundation-wasm-js:1.12.1 > org.jetbrains.compose.animation:animation:1.12.1 > org.jetbrains.compose.animation:animation-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.foundation:foundation:1.12.1 > org.jetbrains.compose.foundation:foundation-wasm-js:1.12.1 > org.jetbrains.compose.foundation:foundation-layout:1.12.1 > org.jetbrains.compose.foundation:foundation-layout-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.foundation:foundation:1.12.1 > org.jetbrains.compose.foundation:foundation-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1 > org.jetbrains.compose.ui:ui-unit:1.12.1 > org.jetbrains.compose.ui:ui-unit-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1 > org.jetbrains.compose.ui:ui-graphics:1.12.1 > org.jetbrains.compose.ui:ui-graphics-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.foundation:foundation:1.12.1 > org.jetbrains.compose.foundation:foundation-wasm-js:1.12.1 > org.jetbrains.compose.ui:ui-util:1.12.1 > org.jetbrains.compose.ui:ui-util-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.foundation:foundation:1.12.1 > org.jetbrains.compose.foundation:foundation-wasm-js:1.12.1 > org.jetbrains.compose.ui:ui-text:1.12.1 > org.jetbrains.compose.ui:ui-text-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1 > org.jetbrains.compose.collection-internal:collection:1.10.0 > org.jetbrains.compose.collection-internal:collection-wasm-js:1.10.0
+         > Could not resolve androidx.collection:collection:1.5.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/collection/collection/1.5.0/collection-1.5.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/collection/collection/1.5.0/collection-1.5.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.graphics:graphics-shapes:1.1.0.
+        Required by:
+            project ':shared' > org.jetbrains.compose.material3:material3:1.12.0-alpha03 > org.jetbrains.compose.material3:material3-wasm-js:1.12.0-alpha03
+         > Could not resolve androidx.graphics:graphics-shapes:1.1.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-shapes/1.1.0/graphics-shapes-1.1.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-shapes/1.1.0/graphics-shapes-1.1.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.annotation:annotation:1.9.1.
+        Required by:
+            project ':shared' > org.jetbrains.androidx.navigation3:navigation3-ui:1.1.2 > org.jetbrains.androidx.navigation3:navigation3-ui-wasm-js:1.1.2
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1 > org.jetbrains.compose.ui:ui-unit:1.12.1 > org.jetbrains.compose.ui:ui-unit-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1 > org.jetbrains.compose.ui:ui-graphics:1.12.1 > org.jetbrains.compose.ui:ui-graphics-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.material3:material3:1.12.0-alpha03 > org.jetbrains.compose.material3:material3-wasm-js:1.12.0-alpha03 > org.jetbrains.compose.ui:ui-backhandler:1.12.1 > org.jetbrains.compose.ui:ui-backhandler-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.ui:ui-tooling-preview:1.12.1 > org.jetbrains.compose.ui:ui-tooling-preview-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1 > org.jetbrains.compose.annotation-internal:annotation:1.10.0 > org.jetbrains.compose.annotation-internal:annotation-wasm-js:1.10.0
+         > Could not resolve androidx.annotation:annotation:1.9.1.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.9.1/annotation-1.9.1.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.9.1/annotation-1.9.1.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.lifecycle:lifecycle-runtime:2.11.0.
+        Required by:
+            project ':shared' > org.jetbrains.androidx.navigation3:navigation3-ui:1.1.2 > org.jetbrains.androidx.navigation3:navigation3-ui-wasm-js:1.1.2
+         > Could not resolve androidx.lifecycle:lifecycle-runtime:2.11.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime/2.11.0/lifecycle-runtime-2.11.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime/2.11.0/lifecycle-runtime-2.11.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.lifecycle:lifecycle-runtime-compose:2.11.0.
+        Required by:
+            project ':shared' > org.jetbrains.androidx.navigation3:navigation3-ui:1.1.2 > org.jetbrains.androidx.navigation3:navigation3-ui-wasm-js:1.1.2
+         > Could not resolve androidx.lifecycle:lifecycle-runtime-compose:2.11.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-compose/2.11.0/lifecycle-runtime-compose-2.11.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-compose/2.11.0/lifecycle-runtime-compose-2.11.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.navigation3:navigation3-runtime:1.1.7.
+        Required by:
+            project ':shared' > org.jetbrains.androidx.navigation3:navigation3-ui:1.1.2 > org.jetbrains.androidx.navigation3:navigation3-ui-wasm-js:1.1.2
+         > Could not resolve androidx.navigation3:navigation3-runtime:1.1.7.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/navigation3/navigation3-runtime/1.1.7/navigation3-runtime-1.1.7.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/navigation3/navigation3-runtime/1.1.7/navigation3-runtime-1.1.7.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.savedstate:savedstate:1.4.0.
+        Required by:
+            project ':shared' > org.jetbrains.androidx.navigation3:navigation3-ui:1.1.2 > org.jetbrains.androidx.navigation3:navigation3-ui-wasm-js:1.1.2
+            project ':shared' > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0 > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3-wasm-js:2.11.0 > org.jetbrains.androidx.savedstate:savedstate:1.4.0 > org.jetbrains.androidx.savedstate:savedstate-wasm-js:1.4.0
+         > Could not resolve androidx.savedstate:savedstate:1.4.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate/1.4.0/savedstate-1.4.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate/1.4.0/savedstate-1.4.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.savedstate:savedstate-compose:1.4.0.
+        Required by:
+            project ':shared' > org.jetbrains.androidx.navigation3:navigation3-ui:1.1.2 > org.jetbrains.androidx.navigation3:navigation3-ui-wasm-js:1.1.2
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0 > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3-wasm-js:2.11.0 > org.jetbrains.androidx.savedstate:savedstate-compose:1.4.0 > org.jetbrains.androidx.savedstate:savedstate-compose-wasm-js:1.4.0
+         > Could not resolve androidx.savedstate:savedstate-compose:1.4.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate-compose/1.4.0/savedstate-compose-1.4.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate-compose/1.4.0/savedstate-compose-1.4.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.compose.runtime:runtime-retain:1.12.1.
+        Required by:
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1
+         > Could not resolve androidx.compose.runtime:runtime-retain:1.12.1.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-retain/1.12.1/runtime-retain-1.12.1.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-retain/1.12.1/runtime-retain-1.12.1.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0.
+        Required by:
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0 > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose-wasm-js:2.11.0
+         > Could not resolve androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-compose/2.11.0/lifecycle-viewmodel-compose-2.11.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-compose/2.11.0/lifecycle-viewmodel-compose-2.11.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0.
+        Required by:
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1 > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0 > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate-wasm-js:2.11.0
+         > Could not resolve androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.11.0/lifecycle-viewmodel-savedstate-2.11.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.11.0/lifecycle-viewmodel-savedstate-2.11.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.compose.runtime:runtime-saveable:1.12.1.
+        Required by:
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1 > org.jetbrains.compose.runtime:runtime-saveable:1.12.1 > org.jetbrains.compose.runtime:runtime-saveable-wasm-js:1.12.1
+         > Could not resolve androidx.compose.runtime:runtime-saveable:1.12.1.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-saveable/1.12.1/runtime-saveable-1.12.1.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-saveable/1.12.1/runtime-saveable-1.12.1.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.lifecycle:lifecycle-common:2.11.0.
+        Required by:
+            project ':shared' > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0 > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose-wasm-js:2.11.0 > org.jetbrains.androidx.lifecycle:lifecycle-common:2.11.0 > org.jetbrains.androidx.lifecycle:lifecycle-common-wasm-js:2.11.0
+         > Could not resolve androidx.lifecycle:lifecycle-common:2.11.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common/2.11.0/lifecycle-common-2.11.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common/2.11.0/lifecycle-common-2.11.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.lifecycle:lifecycle-viewmodel:2.11.0.
+        Required by:
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1 > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.11.0 > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-wasm-js:2.11.0
+         > Could not resolve androidx.lifecycle:lifecycle-viewmodel:2.11.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel/2.11.0/lifecycle-viewmodel-2.11.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel/2.11.0/lifecycle-viewmodel-2.11.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0.
+        Required by:
+            project ':shared' > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0 > org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3-wasm-js:2.11.0
+         > Could not resolve androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-navigation3/2.11.0/lifecycle-viewmodel-navigation3-2.11.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-navigation3/2.11.0/lifecycle-viewmodel-navigation3-2.11.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.navigationevent:navigationevent-compose:1.1.1.
+        Required by:
+            project ':shared' > org.jetbrains.compose.ui:ui:1.12.1 > org.jetbrains.compose.ui:ui-wasm-js:1.12.1 > org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0 > org.jetbrains.androidx.navigationevent:navigationevent-compose-wasm-js:1.1.0
+         > Could not resolve androidx.navigationevent:navigationevent-compose:1.1.1.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose/1.1.1/navigationevent-compose-1.1.1.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/navigationevent/navigationevent-compose/1.1.1/navigationevent-compose-1.1.1.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.compose.runtime:runtime:1.12.1.
+        Required by:
+            project ':shared' > org.jetbrains.compose.runtime:runtime:1.12.1 > org.jetbrains.compose.runtime:runtime-wasm-js:1.12.1
+         > Could not resolve androidx.compose.runtime:runtime:1.12.1.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime/1.12.1/runtime-1.12.1.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime/1.12.1/runtime-1.12.1.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+      > Could not resolve androidx.window:window-core:1.5.0.
+        Required by:
+            project ':shared' > org.jetbrains.compose.material3.adaptive:adaptive:1.3.0-rc01 > org.jetbrains.compose.material3.adaptive:adaptive-wasm-js:1.3.0-rc01 > org.jetbrains.androidx.window:window-core:1.5.0 > org.jetbrains.androidx.window:window-core-wasm-js:1.5.0
+         > Could not resolve androidx.window:window-core:1.5.0.
+            > Could not get resource 'https://dl.google.com/dl/android/maven2/androidx/window/window-core/1.5.0/window-core-1.5.0.pom'.
+               > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/window/window-core/1.5.0/window-core-1.5.0.pom'.
+                  > Got SSL handshake exception during request. It might be caused by SSL misconfiguration
+                     > (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 3m 13s
+
+> Task :solr:webapp:buildUiFromSource FAILED
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Script '/home/hatch/workspace/tools/writable-upgrade-distribution-linux-r1-20261224-checkout/gradle/solr/solr-ui.gradle' line: 157
+
+* What went wrong:
+Execution failed for task ':solr:webapp:buildUiFromSource' (registered in script 'gradle/solr/solr-ui.gradle').
+> Could not execute build using connection to Gradle distribution 'https://services.gradle.org/distributions/gradle-9.7.0-bin.zip'.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 3m 43s
+35 actionable tasks: 6 executed, 1 from cache, 28 up-to-date
