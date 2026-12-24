@@ -1,0 +1,31 @@
+{
+  "author_host": "windows-codex",
+  "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\"",
+    "docker info --format '{{.ServerVersion}} {{.Architecture}}'",
+    "docker pull solr:10-slim",
+    "docker image inspect solr:10-slim --format '{{.Id}} {{json .RepoDigests}}'",
+    "env -u SOLR_END_IMAGE SOLR_BEGIN_IMAGE=solr:10-slim ./gradlew :solr:docker:dockerRollingUpgradeTest --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 -Prefguide.include=false",
+    "git diff --exit-code HEAD --"
+  ],
+  "created_utc": "2026-12-24T01:31:03Z",
+  "environment": "Dedicated Linux checkout with JDK 21. Before claiming check current board, prior execution and host locks, PR head and fork ref. Use only the pinned head and fresh isolated checkout and output directories. No overlapping builds in a checkout. No changes to the PR branch, upstream or Jira. Record infrastructure failures separately from assertion failures. Investigate before retrying. A source or format repair needs a new commit and gate. Requires a working, isolated Docker-capable Linux host with Testcontainers, registry access, capacity for four nodes and permission to pull solr:10-slim and build the current Solr project image. Verify before claiming. Hosts without Docker leave this job open. Never touch unrelated containers, volumes, images or services.",
+  "id": "multiauth-rollback-docker-linux-r9-20261224",
+  "job": "multiauth-rollback-docker-linux-r9-20261224",
+  "origin": "PR 5487 follow-up to 6b849ac4ece135a2e8c069eaaa0bdab88b1df7a0. https://github.com/nick-boss-tech/solr/commit/b61215f89c9181711c06d1b5786d246e771d3224 Supersedes the Docker portion of multiauth-rollback-policy-docker-linux-gate-r8-20261214 (obsolete head 9f1138cefcba6338d065c033761e08574a06e958).",
+  "phase": "round 9 Docker rolling upgrade and rollback",
+  "requirements": [
+    "Use the same previous-major tag and seed as the maintainer. Record actual version, digest, architecture and image IDs used by Testcontainers including after any repull. Verify dockerBuild generated the 11.0.0-SNAPSHOT end image from this exact source, without an image override. Run both RollingUpgradeTest methods with no skips or failures. Missing Docker, registry, image, setup or timeout is not a pass.",
+    "Check the secured test retains the mixed-version distributed query with an old shard, guarded cutover refusals, stored format version 2 and legacy rollback, rotated credentials, revocation, stable permission ID and ordering. On upgraded nodes verify restricted select access and post-rollback admin document retrieval. The search reader must be able to LIST before the permission change and be denied afterwards.",
+    "On a clean-volume previous-major node with downgrade enabled check legacy plugins, local CLUSTERSTATUS with original credentials 401, rotated user with revoked role 403, surviving search reader 200. LIST must deny that same search reader with 403 and allow admin with 200. Verify the ordered permission comparison. Record the observed stage on failure, keeping auth and policy mismatches distinct from transport or harness failures.",
+    "The old node has no replica. The new assertions cover local policy, not forwarding to 11 or opening a newer index. The prior HTTP 400 at c6857fe3099928f8633ebe0f3f386b667e076b37 is historical context, not proof of this head. Capture sanitized diagnostics from solr/docker/build/rolling-upgrade and verify cleanup of test-owned resources only.",
+    "Record the exact commands, exit codes, fresh logs, JUnit XML with counts, errors, failures and skips. Publish a sanitized archive on a dedicated fork evidence branch with pinned link and checksum. Remove secrets, environment data, raw credentials, hashes of credentials and private host details. No autolinked issue or pull references in commit messages. Post a v3 receipt with each command accounted for and evidence links before release. Do not transfer evidence to another head."
+  ],
+  "source": {
+    "branch": "multiauth-single-scheme-authorization",
+    "head": "b61215f89c9181711c06d1b5786d246e771d3224",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
