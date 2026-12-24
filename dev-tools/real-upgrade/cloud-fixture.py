@@ -18,6 +18,7 @@ never contacts non-loopback hosts, and never deletes a directory or mount.
 Loopback is shared; disk monitoring is a stop threshold, not a hard quota.
 """
 import argparse
+import errno
 import hashlib
 import http.client
 import json
@@ -219,17 +220,21 @@ def request(port, path, params=None, data=None, timeout=30):
 
 def wait_system(port, pid, ticks, root, nonce, cpus, netns):
     deadline = time.monotonic() + 90
+    last_error = None
+    last_listener = "owned listener not observed"
     while time.monotonic() < deadline:
         require(identity(pid, ticks, root, nonce, cpus, netns), "node identity changed during startup")
-        listener = subprocess.run(["lsof", "-a", "-p", str(pid), f"-iTCP:{port}",
+        listener = subprocess.run(["lsof", "-nP", "-a", "-p", str(pid), f"-iTCP:{port}",
                                    "-sTCP:LISTEN", "-t"], capture_output=True, text=True, check=False)
         if str(pid) in listener.stdout.splitlines():
             try:
                 return request(port, "/solr/admin/info/system", {"wt": "json"}, timeout=3)
-            except (OSError, ValueError, RuntimeError):
-                pass
+            except (OSError, ValueError, RuntimeError) as error:
+                last_error = f"{type(error).__name__}: {error}"
+        else:
+            last_listener = f"owned listener not observed (lsof exit {listener.returncode})"
         time.sleep(1)
-    raise RuntimeError(f"node {port} did not become ready")
+    raise RuntimeError(f"node {port} did not become ready; last error: {last_error or last_listener}")
 
 
 def node_env(root, nonce, label):
@@ -342,7 +347,7 @@ def watch(args):
 
 
 def require_listener(pid, port):
-    listener = subprocess.run(["lsof", "-a", "-p", str(pid), f"-iTCP:{port}",
+    listener = subprocess.run(["lsof", "-nP", "-a", "-p", str(pid), f"-iTCP:{port}",
                                "-sTCP:LISTEN", "-t"], capture_output=True, text=True, check=False)
     require(str(pid) in listener.stdout.splitlines(), f"owned process {pid} does not listen on {port}")
     owned = set()
@@ -355,7 +360,21 @@ def require_listener(pid, port):
             pass
     active = {"01", "02", "03", "0A"}
     for family in ("tcp", "tcp6"):
-        for line in Path(f"/proc/net/{family}").read_text().splitlines()[1:]:
+        try:
+            lines = Path(f"/proc/net/{family}").read_text().splitlines()[1:]
+        except FileNotFoundError:
+            if family != "tcp6":
+                raise
+            try:
+                probe = socket.socket(socket.AF_INET6, socket.SOCK_STREAM)
+            except OSError as error:
+                if error.errno == errno.EAFNOSUPPORT:
+                    continue
+                raise
+            else:
+                probe.close()
+                raise
+        for line in lines:
             row = line.split()
             if row[9] not in owned or row[3] not in active:
                 continue
