@@ -1,0 +1,86 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-24T05:37:00Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/b736055554c261b339a3c5b37e3e752ae17cb337/reviews/writable-upgrade-v2-slim-shell-20261224.md",
+  "exclusions": [
+    "No V2 functional gate, live workload, TEST installation, launcher change, service start or restart, or public binary upload."
+  ],
+  "head": "bd6448d4e9cd52d768c05270db124ed8cc92e5af",
+  "id": "writable-upgrade-v2-slim-shell-r1-20261224-receipt",
+  "job": "writable-upgrade-v2-slim-shell-r1-20261224",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = bd6448d4e9cd52d768c05270db124ed8cc92e5af && test -z \"$(git status --porcelain)\"",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "initial head and clean checkout",
+      "notes": "Equivalent checks ran with Git --no-pager and the pinned head variable."
+    },
+    {
+      "command": "java -version",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "JDK",
+      "notes": "Executed the JDK 21 java binary directly."
+    },
+    {
+      "command": "./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar :solr:modules:scripting:assemblePackaging -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2 --dry-run",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "dry run",
+      "notes": "110 seconds; no Antora or reference-guide tasks."
+    },
+    {
+      "command": "./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar :solr:modules:scripting:assemblePackaging -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "slim and scripting build",
+      "notes": "190 seconds; source-built UI; task-scoped libatomic path."
+    },
+    {
+      "command": "sha256sum solr/packaging/build/distributions/solr-10.2.0-SNAPSHOT-slim.tgz solr/modules/scripting/build/packaging/scripting/lib/solr-scripting-10.2.0-SNAPSHOT.jar",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "source checksums",
+      "notes": "Slim and scripting JAR sizes and digests recorded."
+    },
+    {
+      "command": "tar -tzf solr/packaging/build/distributions/solr-10.2.0-SNAPSHOT-slim.tgz",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "slim archive list",
+      "notes": "Captured listing privately and checked exclusions."
+    },
+    {
+      "command": "solr/packaging/build/solr-10.2.0-SNAPSHOT-slim/bin/solr version",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "packaged client version",
+      "notes": "Printed client version 10.2.0; no server started."
+    },
+    {
+      "command": "test ! -e solr/packaging/build/distributions/solr-scripting-bd6448d4e9cd.tgz && tar -czf solr/packaging/build/distributions/solr-scripting-bd6448d4e9cd.tgz -C solr/modules/scripting/build/packaging scripting",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "scripting archive",
+      "notes": "Equivalent test and tar were executed sequentially with task variables."
+    },
+    {
+      "command": "sha256sum solr/packaging/build/distributions/solr-scripting-bd6448d4e9cd.tgz && tar -tzf solr/packaging/build/distributions/solr-scripting-bd6448d4e9cd.tgz",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "scripting checksum and listing",
+      "notes": "Archive listing saved privately; JAR digest verified."
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = bd6448d4e9cd52d768c05270db124ed8cc92e5af && test -z \"$(git status --porcelain)\" && git diff --exit-code",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "final head and clean checkout",
+      "notes": "Equivalent checks used Git --no-pager and task variables."
+    }
+  ],
+  "notes": "The V2 slim and separate matching scripting archives were retained privately, checksum verified, and byte-compared against build outputs. Full-head manifest provided privately. The separate same-head Linux test gate remains required before use. npm audit notices are unassessed; see evidence.",
+  "type": "receipt",
+  "verdict": "packaging-pass"
+}
