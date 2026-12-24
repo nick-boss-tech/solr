@@ -1,15 +1,15 @@
 # Apache Solr PRs 5512–5559 · December 24, 2026
 
-The range has 48 PRs. Twenty lacked an earlier review in the archive and received a source pass here; 28 had an existing archived review and were not re-reviewed. Ten of the newly assessed PRs had already merged when selected. The records below state scope and limits; the authorization assessment of 5549 remains incomplete.
+The range has 48 PRs. Twenty lacked an earlier review in the archive and received a source pass here; 28 had an existing archived review and were not re-reviewed. Ten of the newly assessed PRs had already merged when selected. The [second pass](second-pass-findings-and-sql-authz.md) reassesses the findings and completes the requested source review of 5549; runtime and security-proof limits remain explicit.
 
 ## Findings and decisions
 
 | PR | State at capture | Assessment |
 | --- | --- | --- |
 | [5551](PR-5551-review.md) | Open | Overlapping callbacks can race after synchronization is removed, potentially releasing a replica wait early. Draft inline comment; not reproduced. |
-| [5547](PR-5547-review.md) | Open draft | A reconnect window can return cached collection state while the new flag reports connected. Draft inline comment; not reproduced. |
-| [5520](PR-5520-review.md) | Open | The configured SQL-body limit is effectively unlimited in shipped configsets. The existing buffering thread already covers the topic; the record qualifies the author's response. |
-| [5549](PR-5549-review.md) | Merged | Partial review: synthetic authorization context needs a deeper supported-configuration assessment. No vulnerability established. |
+| [5547](PR-5547-review.md) | Open draft | Design question: a reconnect can yield cached state with a true connectivity flag. The draft asks whether the flag means connectivity or fallback; not reproduced. |
+| [5520](PR-5520-review.md) | Open | Separate buffering finding withdrawn: the preexisting form path uses the same operator-controlled unlimited default. Existing thread covers the concern. |
+| [5549](PR-5549-review.md) | Merged | Source review complete: method-specific and non-HTTP compatibility choices, plus limits of synthetic contexts. No vulnerability established or runtime test performed. |
 
 The other newly assessed PRs are [5512](PR-5512-review.md), [5514](PR-5514-review.md), [5515](PR-5515-review.md), [5517](PR-5517-review.md), [5522](PR-5522-review.md), [5531](PR-5531-review.md), [5533](PR-5533-review.md), [5546](PR-5546-review.md), [5548](PR-5548-review.md), [5550](PR-5550-review.md), [5552](PR-5552-review.md), [5553](PR-5553-review.md), [5555](PR-5555-review.md), [5556](PR-5556-review.md), [5558](PR-5558-review.md), and [5559](PR-5559-review.md). Their no-finding conclusions are bounded by the stated review scope, particularly the large schema and readiness-report changes.
 
