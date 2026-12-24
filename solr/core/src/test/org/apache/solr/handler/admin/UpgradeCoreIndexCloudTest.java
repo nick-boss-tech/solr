@@ -25,6 +25,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -450,6 +451,110 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
     }
   }
 
+  @Test
+  public void testWritableUpgradeWithSolrJTraffic() throws Exception {
+    final String collection = "upgrade_solrj_traffic";
+    final String requestId = "upgrade_with_traffic";
+    final int size = 512;
+    final int increments = 24;
+    var client = cluster.getSolrClient();
+    createCollectionWithDocs(collection, 2, 0);
+    List<SolrInputDocument> extra = new ArrayList<>();
+    for (int i = NUM_DOCS; i < size; i++) {
+      extra.add(sdoc("id", Integer.toString(i), INPLACE_FIELD, i));
+    }
+    client.add(collection, extra);
+    client.commit(collection);
+    markSegmentsAsPreviousMajor(collection);
+    var targets = replicas(collection);
+    assertEquals(2, targets.size());
+    Map<String, MergePolicy> policies = new HashMap<>();
+    for (Replica target : targets) {
+      assertEquals(size, numDocs(target));
+      policies.put(target.getCoreName(), mergePolicy(target));
+    }
+
+    // Pause after the first batch until the test thread has sent traffic. Let later batches
+    // proceed concurrently and hold the fourth boundary until the workload has finished.
+    var started = new CountDownLatch(1);
+    var firstWrite = new CountDownLatch(1);
+    var finished = new CountDownLatch(1);
+    var batches = new AtomicInteger();
+    UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
+        (coreContainer, asyncTracker, req, rsp) ->
+            new UpgradeCoreIndex(coreContainer, asyncTracker, req, rsp) {
+              @Override
+              protected void afterReindexBatch(SolrCore core) {
+                int batch = batches.incrementAndGet();
+                if (batch != 1 && batch != 4) return;
+                started.countDown();
+                try {
+                  if (!(batch == 1 ? firstWrite : finished).await(60, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException(
+                        "Timed out waiting for traffic at batch " + batch);
+                  }
+                } catch (InterruptedException e) {
+                  Thread.currentThread().interrupt();
+                  throw new IllegalStateException(e);
+                }
+              }
+            };
+
+    submitCollectionUpgrade(collection, requestId);
+    RequestStatusState status;
+    try {
+      assertTrue("No completed upgrade batch", started.await(60, TimeUnit.SECONDS));
+      assertEquals(0, client.add(collection, sdoc("id", "counter", INPLACE_FIELD, 0)).getStatus());
+      assertEquals(0, client.deleteById(collection, Integer.toString(size - 1)).getStatus());
+      assertEquals(
+          0,
+          client
+              .add(
+                  collection,
+                  sdoc("id", Integer.toString(size - 2), INPLACE_FIELD, OVERWRITTEN_VALUE))
+              .getStatus());
+      for (int i = 0; i < increments; i++) {
+        var update = sdoc("id", "counter", INPLACE_FIELD, Map.of("inc", 1));
+        assertEquals(0, client.add(collection, update).getStatus());
+        var read = client.query(collection, new ModifiableSolrParams().set("q", "id:1"));
+        assertEquals(0, read.getStatus());
+        assertEquals(1, read.getResults().getNumFound());
+        firstWrite.countDown();
+      }
+    } finally {
+      firstWrite.countDown();
+      finished.countDown();
+      status = CollectionAdminRequest.requestStatus(requestId).waitFor(client, 120);
+    }
+    assertEquals(RequestStatusState.COMPLETED, status);
+    assertTrue("Expected multiple default-size batches", batches.get() >= 4);
+    client.commit(collection);
+    Map<String, Long> versions = new HashMap<>();
+    for (Replica target : targets) {
+      assertSame(policies.get(target.getCoreName()), mergePolicy(target));
+      assertEquals(Boolean.TRUE, upgradeIndex(target, "checkOnly", "true").get("indexUpgraded"));
+      var results = query(target, "*:*", size).getResults();
+      assertEquals(size, results.getNumFound());
+      Map<String, Long> actual = new HashMap<>();
+      for (SolrDocument doc : results) {
+        String id = doc.getFieldValue("id").toString();
+        int expected;
+        if ("counter".equals(id)) {
+          expected = increments;
+        } else {
+          int n = Integer.parseInt(id);
+          assertTrue(id, n >= 0 && n < size - 1);
+          expected = n == size - 2 ? OVERWRITTEN_VALUE : n;
+        }
+        assertEquals(id, expected, ((Number) doc.getFieldValue(INPLACE_FIELD)).intValue());
+        assertNull(id, actual.put(id, ((Number) doc.getFieldValue("_version_")).longValue()));
+      }
+      assertEquals(size, actual.size());
+      if (versions.isEmpty()) versions.putAll(actual);
+      assertEquals(target.getCoreName(), versions, actual);
+    }
+  }
+
   private MergePolicy mergePolicy(Replica replica) throws Exception {
     try (SolrCore core =
         cluster.getReplicaJetty(replica).getCoreContainer().getCore(replica.getCoreName())) {
@@ -637,11 +742,16 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
   }
 
   private QueryResponse query(Replica replica, String q) {
+    return query(replica, q, 10);
+  }
+
+  private QueryResponse query(Replica replica, String q, int rows) {
     JettySolrRunner jetty = cluster.getReplicaJetty(replica);
     try (var client = jetty.newSolrClient(replica.getCoreName())) {
       return client.query(
           new ModifiableSolrParams()
               .add("q", q)
+              .set("rows", rows)
               .add("fl", "id,_version_," + INPLACE_FIELD)
               .add("distrib", "false"));
     } catch (Exception e) {
