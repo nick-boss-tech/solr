@@ -37,8 +37,12 @@ import org.apache.lucene.index.MergePolicy;
 import org.apache.lucene.index.SegmentInfo;
 import org.apache.lucene.index.SegmentReader;
 import org.apache.lucene.util.Version;
+import org.apache.solr.client.api.model.GetClusterCommandStatusResponse.CommandStatus.RequestState;
+import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrRequest;
+import org.apache.solr.client.solrj.request.ClusterApi;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.CollectionsApi;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.client.solrj.response.RequestStatusState;
@@ -453,8 +457,17 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
 
   @Test
   public void testWritableUpgradeWithSolrJTraffic() throws Exception {
-    final String collection = "upgrade_solrj_traffic";
-    final String requestId = "upgrade_with_traffic";
+    runWritableUpgradeWithSolrJTraffic(false);
+  }
+
+  @Test
+  public void testWritableV2UpgradeWithSolrJTraffic() throws Exception {
+    runWritableUpgradeWithSolrJTraffic(true);
+  }
+
+  private void runWritableUpgradeWithSolrJTraffic(boolean v2) throws Exception {
+    final String collection = v2 ? "upgrade_v2_traffic" : "upgrade_solrj_traffic";
+    final String requestId = v2 ? "upgrade_v2_with_traffic" : "upgrade_with_traffic";
     final int size = 512;
     final int increments = 24;
     var client = cluster.getSolrClient();
@@ -500,10 +513,21 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
               }
             };
 
-    submitCollectionUpgrade(collection, requestId);
-    RequestStatusState status;
+    if (v2) {
+      assertEquals(RequestState.NOT_FOUND, collectionStatus(requestId));
+      submitV2Upgrade(collection, requestId);
+    } else {
+      submitCollectionUpgrade(collection, requestId);
+    }
     try {
       assertTrue("No completed upgrade batch", started.await(60, TimeUnit.SECONDS));
+      if (v2) {
+        // The first batch is blocked until the first write. Reusing the live ID must fail.
+        var duplicate =
+            expectThrows(RemoteSolrException.class, () -> submitV2Upgrade(collection, requestId));
+        assertEquals(400, duplicate.code());
+        assertThat(duplicate.getMessage(), containsString("same requestid"));
+      }
       assertEquals(0, client.add(collection, sdoc("id", "counter", INPLACE_FIELD, 0)).getStatus());
       assertEquals(0, client.deleteById(collection, Integer.toString(size - 1)).getStatus());
       assertEquals(
@@ -524,9 +548,17 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
     } finally {
       firstWrite.countDown();
       finished.countDown();
-      status = CollectionAdminRequest.requestStatus(requestId).waitFor(client, 120);
+      if (v2) {
+        waitForUpgrade(requestId, RequestState.COMPLETED);
+      } else {
+        assertEquals(
+            RequestStatusState.COMPLETED,
+            CollectionAdminRequest.requestStatus(requestId).waitFor(client, 120));
+      }
     }
-    assertEquals(RequestStatusState.COMPLETED, status);
+    if (v2) {
+      assertEquals(RequestState.COMPLETED, collectionStatus(requestId));
+    }
     assertTrue("Expected multiple default-size batches", batches.get() >= 4);
     client.commit(collection);
     Map<String, Long> versions = new HashMap<>();
@@ -565,6 +597,64 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
         writer.decref();
       }
     }
+  }
+
+  @Test
+  public void testV2RejectsInvalidRequestsBeforeQueueing() throws Exception {
+    String collection = "upgrade_v2_validation";
+    createCollectionWithDocs(collection, 1, 0);
+    String alias = collection + "_alias";
+    CollectionAdminRequest.createAlias(alias, collection).process(cluster.getSolrClient());
+    String id = "upgrade_invalid";
+    var req = new CollectionsApi.UpgradeCollectionIndex(collection);
+    req.setAsync(id);
+    req.setReplicaConvergenceTimeoutSecs(0);
+    var invalid =
+        expectThrows(RemoteSolrException.class, () -> req.process(cluster.getSolrClient()));
+    assertEquals(400, invalid.code());
+    assertThat(invalid.getMessage(), containsString("replicaConvergenceTimeoutSecs"));
+    assertEquals(
+        404, expectThrows(RemoteSolrException.class, () -> submitV2Upgrade(alias, id)).code());
+    assertEquals(RequestState.NOT_FOUND, collectionStatus(id));
+  }
+
+  @Test
+  public void testV2ReportsFailedUpgrade() throws Exception {
+    String collection = "upgrade_v2_read_only";
+    createCollectionWithDocs(collection, 1, 0);
+    CollectionAdminRequest.modifyCollection(collection, Map.of("readOnly", true))
+        .process(cluster.getSolrClient());
+    waitForState("collection did not become read-only", collection, DocCollection::isReadOnly);
+    String id = "upgrade_read_only";
+    submitV2Upgrade(collection, id);
+    waitForUpgrade(id, RequestState.FAILED);
+  }
+
+  private void submitV2Upgrade(String collection, String requestId) throws Exception {
+    var request = new CollectionsApi.UpgradeCollectionIndex(collection);
+    request.setAsync(requestId);
+    assertEquals(requestId, request.process(cluster.getSolrClient()).requestId);
+  }
+
+  private RequestState collectionStatus(String requestId) throws Exception {
+    return new ClusterApi.GetClusterCommandStatus(requestId)
+        .process(cluster.getSolrClient())
+        .status
+        .state;
+  }
+
+  private void waitForUpgrade(String requestId, RequestState expected) throws Exception {
+    var timeout = new TimeOut(120, TimeUnit.SECONDS, TimeSource.NANO_TIME);
+    RequestState state;
+    do {
+      state = collectionStatus(requestId);
+      if (state == RequestState.COMPLETED || state == RequestState.FAILED) {
+        assertEquals(expected, state);
+        return;
+      }
+      timeout.sleep(250);
+    } while (!timeout.hasTimedOut());
+    fail("Timed out waiting for " + requestId + ", last state " + state);
   }
 
   private void submitCollectionUpgrade(String collection, String requestId) throws Exception {

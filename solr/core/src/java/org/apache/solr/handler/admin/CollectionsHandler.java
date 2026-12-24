@@ -205,6 +205,7 @@ import org.apache.solr.handler.admin.api.ReplaceNode;
 import org.apache.solr.handler.admin.api.RestoreCollection;
 import org.apache.solr.handler.admin.api.SplitShard;
 import org.apache.solr.handler.admin.api.SyncShard;
+import org.apache.solr.handler.admin.api.UpgradeCollectionIndex;
 import org.apache.solr.handler.api.V2ApiUtils;
 import org.apache.solr.logging.MDCLoggingContext;
 import org.apache.solr.request.SolrQueryRequest;
@@ -1241,6 +1242,7 @@ public class CollectionsHandler extends RequestHandlerBase implements Permission
         ListCollections.class,
         ListCollectionBackups.class,
         ReloadCollectionAPI.class,
+        UpgradeCollectionIndex.class,
         RenameCollection.class,
         ReplaceNode.class,
         MigrateReplicas.class,

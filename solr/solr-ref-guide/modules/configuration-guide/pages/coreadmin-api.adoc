@@ -1001,8 +1001,51 @@ http://localhost:8983/solr/admin/cores?action=REQUESTSTATUS&requestid=upgrade_1
 
 === Upgrading an Index in SolrCloud Mode
 
-Currently, a corresponding Collections API `UPGRADEINDEX` action for SolrCloud is not available.
-However, the equivalent goal -- making the index compatible with the next Solr major version -- can be achieved by reindexing all documents while `LatestVersionMergePolicyFactory` is the active merge policy on the collection.
+This experimental build supports a collection-level upgrade on a writable SolrCloud collection.
+Use a concrete collection name and a new, nonblank asynchronous request ID.
+The caller needs `collection-admin-edit` permission to submit the job and `collection-admin-read` to read its status.
+All shards and replicas must be active and the topology must stay stable.
+Check the field preservation and nested document restrictions above and verify a backup before submitting.
+The operation re-adds documents and can make pending changes visible through commits.
+It preserves ordinary Solr update semantics and does not add a separate durable write buffer.
+
+Submit once and poll the collection command by ID.
+
+[source,text]
+----
+POST /api/collections/books/upgrade-index
+Content-Type: application/json
+
+{"async":"books-upgrade-01","replicaConvergenceTimeoutSecs":1800}
+
+GET /api/cluster/commands/books-upgrade-01
+----
+
+The acknowledgement returns `requestid`.
+The optional positive `replicaConvergenceTimeoutSecs` applies to each shard after its writers finish.
+It defaults to 1800 seconds and does not bound the total job duration.
+The V1 Collections action `UPGRADEINDEX` uses the same coordinator.
+
+The generated SolrJ client can submit the operation and read status without deleting the result.
+
+[source,java]
+----
+var upgrade = new CollectionsApi.UpgradeCollectionIndex("books");
+upgrade.setAsync("books-upgrade-01");
+var accepted = upgrade.process(client);
+var status = new ClusterApi.GetClusterCommandStatus(accepted.requestId).process(client);
+----
+
+Poll until the response field `status.state` is `completed` or `failed`.
+An ID already tracked by Solr is rejected.
+If the reply is lost, look up the original ID.
+A timeout or `notfound` does not prove that the work stopped.
+Do not resubmit or restore temporary merge policies until outstanding core operations and replica state have been reconciled.
+After a failure, check which replicas still have old segments and whether policy cleanup finished.
+
+==== Manual upgrade alternative
+
+The equivalent goal -- making the index compatible with the next Solr major version -- can also be achieved by reindexing all documents while `LatestVersionMergePolicyFactory` is the active merge policy on the collection.
 
 The procedure below avoids reprocessing documents that have already been reindexed, including across restarts:
 
