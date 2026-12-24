@@ -1,0 +1,32 @@
+{
+  "author_host": "windows",
+  "base": "526d6254779b47fe3d7beaea7c653d64a26163c4",
+  "commands": [
+    "git --no-pager rev-parse HEAD",
+    "git --no-pager status --porcelain",
+    "./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2 --dry-run",
+    "./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2",
+    "sha256sum solr/packaging/build/distributions/solr-10.2.0-SNAPSHOT-slim.tgz",
+    "tar -tzf solr/packaging/build/distributions/solr-10.2.0-SNAPSHOT-slim.tgz",
+    "solr/packaging/build/solr-10.2.0-SNAPSHOT-slim/bin/solr version",
+    "git --no-pager status --porcelain"
+  ],
+  "created_utc": "2026-12-24T04:23:00Z",
+  "environment": "Authorized Linux shell lane, isolated private checkout and task-owned Gradle cache in temporary work area, JDK 21 and Node/UI prerequisites; working directory is the checkout for all commands. Use at most two Gradle workers. Keep host-specific logs private. No live Solr service, production data or Windows Gradle.",
+  "id": "writable-upgrade-slim-shell-r2-20261224",
+  "job": "writable-upgrade-slim-shell-r2-20261224",
+  "origin": "writable-upgrade-slim-shell-20261224",
+  "phase": "Slim package for later TEST deployment, round 2",
+  "requirements": [
+    "Preflight the live branch head, Java, space, other build activity and toolchain. Stop if the head differs or checkout is dirty.",
+    "Inspect the dry-run graph before building; stop if it schedules Antora or reference-guide tasks. Preserve commands, timestamps, exit status and logs. Report setup and network failures separately from assertion failures.",
+    "Record SHA-256, archive size, package inspection and actual version. Confirm whether the installed package omits modules and examples. A successful build produces a custom non-release snapshot, not an official release.",
+    "Use a task-owned work area and explicit Java 21, Gradle cache and temporary directories. No service start, start.sh edits, deployment, public binary upload or live data access as part of this gate. Private host details and logs stay off public records."
+  ],
+  "source": {
+    "branch": "writable-upgrade-solrj-workload",
+    "head": "035261ea7cfd76e863695aa5131bfe60d5eeba78",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
