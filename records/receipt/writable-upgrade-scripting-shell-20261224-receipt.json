@@ -1,0 +1,52 @@
+{
+  "author_host": "linux-shell-lane",
+  "created_utc": "2026-12-24T04:44:40Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/5df9bb308f3b4f8522a780100b1a0c6193307f41/reviews/writable-upgrade-slim-shell-20261224.md",
+  "exclusions": [
+    "No module functional test, JavaScript engine validation, service start or live upgrade."
+  ],
+  "head": "035261ea7cfd76e863695aa5131bfe60d5eeba78",
+  "id": "writable-upgrade-scripting-shell-20261224-receipt",
+  "job": "writable-upgrade-scripting-shell-20261224",
+  "legs": [
+    {
+      "command": "git --no-pager rev-parse HEAD",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "head"
+    },
+    {
+      "command": "git --no-pager status --porcelain",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "initial status"
+    },
+    {
+      "command": "./gradlew :solr:modules:scripting:assemblePackaging -Prefguide.include=false --max-workers=2 --dry-run",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "dry-run"
+    },
+    {
+      "command": "./gradlew :solr:modules:scripting:assemblePackaging -Prefguide.include=false --max-workers=2",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "build"
+    },
+    {
+      "command": "sha256sum solr/modules/scripting/build/packaging/scripting/lib/solr-scripting-10.2.0-SNAPSHOT.jar",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "checksum"
+    },
+    {
+      "command": "git --no-pager status --porcelain",
+      "evidence": "sanitized evidence archive",
+      "exit_code": 0,
+      "name": "final status"
+    }
+  ],
+  "notes": "Optional companion module; jar SHA-256 a171b57468048cc8f6a5bfb07a6055a217337add1122085db69b52b829aeb57a, same exact source head as the slim archive. Private assembled candidate was checked against both component archives.",
+  "type": "receipt",
+  "verdict": "packaging-pass"
+}
