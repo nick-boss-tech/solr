@@ -5,7 +5,7 @@
 | Nick's direction | Action and stopping point |
 | --- | --- |
 | Review this, draft a comment, show me first, or this should be raised | Prepare and show local text with its anchor. No GitHub write. An explicit draft-review hold lasts until Nick releases it or approves posting. |
-| Stage a pending review | Use the inline review UI below. Verify pending status and stop. A tool that publishes immediately cannot substitute for staging. |
+| Stage a pending review | Follow [inline reviews with gh api](inline-reviews.md). Verify the complete pending set and stop. A tool that publishes immediately cannot substitute for staging. |
 | Submit this approved comment | Refresh the PR, verify scope and submit the specified text once. An explicit posting instruction supplies authorization. Do not ask for it again. |
 | Request changes | Use that event only when explicitly instructed to submit it. A local severity or verdict does not select a review event. |
 | Check a reply or revisit a posted finding | Read the stored text and current thread. Report what changed. Public corrections, edits, resolution, approval and merge are distinct actions. |
@@ -32,8 +32,8 @@ A one-sentence comment needs no disclosure line under the current formula. Omit 
 ## Preflight and readback
 
 1. Refresh the head, diff, checks, conversation, reviews and inline threads. Revalidate each anchor after any push. Check for an equivalent published comment and for pending comments that would be submitted together. If an unrelated pending comment would be submitted too, preserve it and explain the conflict to Nick. Get direction before deleting, editing or including that draft. The approved comments retain their authorization. If the finding is already fixed or covered, tell Nick and omit stale text.
-2. For inline feedback use GitHub's browser UI. Select **Start a review** for the first comment, even a single one. Confirm that it is pending. Add later comments via **Add review comment** to the same review. Inspect **Review (N)** and compare the set with the approved scope. Stop here for staging.
-3. For an authorized submission, select **Comment** by default. Use **Request changes** only on explicit direction. Verify the contents and event before **Submit review**. Top-level conversation comments have a separate composer and no review event.
+2. Prefer [gh api for inline reviews](inline-reviews.md). Stage all approved comments on one pending review pinned to the current head, even for one finding. Verify every comment and stop here for staging. Use the browser if requested or explain the specific API limitation that requires it.
+3. For an authorized submission, submit that exact review with `COMMENT` by default. Use `REQUEST_CHANGES` only on explicit direction. Verify contents and event first. Top-level conversation comments have a separate endpoint and no review event.
 4. Read back the stored review and every associated comment. For **Comment** expect `COMMENTED`. For **Request changes** expect `CHANGES_REQUESTED`. For a staged review verify pending state only. For a top-level comment verify its own stored text and URL. Check body, path, side, line, submitted commit and current head. If a write timed out or the state differs, check what landed before any retry.
 5. Report the actual state, review and thread URLs where available, head, material missing proof and remaining actions. Record the outcome in the review. If a public finding weakens, tell Nick promptly and prepare a correction in the existing thread. Follow current authorization rules for publishing it.
 

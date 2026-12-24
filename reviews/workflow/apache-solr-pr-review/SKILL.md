@@ -16,7 +16,7 @@ Open the relevant references relative to this file. For a Solr-issues workspace 
 | Review one PR, scan a range, resume a handoff or check a new push | [Review workflow](references/review-workflow.md) | Which revisions and paths were assessed, findings, omissions and saved evidence |
 | Challenge a finding or take a second pass | [Premise checks](references/premise-checks.md) | What held up, changed or was withdrawn, and why |
 | Assess a run, design a reproduction or prepare a Linux gate | [Evidence and Linux gates](references/evidence-and-linux-gates.md) | What the comparison can establish and what remains unproved |
-| Write, stage, submit or reconcile feedback | [Maintainer communication](references/maintainer-communication.md) | Exact proposed text and anchors, or verified publication state |
+| Write, stage, submit or reconcile feedback | [Maintainer communication](references/maintainer-communication.md) and [inline reviews with gh api](references/inline-reviews.md) | Exact proposed text and anchors, or verified review and thread state |
 | Calibrate a difficult judgment | [Worked examples](references/worked-examples.md) | A precedent to question, with the evidence that changed the decision |
 
 ## Rules across modes
