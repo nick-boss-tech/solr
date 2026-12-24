@@ -16,15 +16,21 @@
  */
 package org.apache.solr.cloud.api.collections;
 
+import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
 import static org.apache.solr.common.params.CommonParams.NAME;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import org.apache.solr.cloud.api.collections.CollectionHandlingUtils.ShardRequestTracker;
+import org.apache.solr.cloud.api.collections.UpgradeShardState.Child;
+import org.apache.solr.cloud.api.collections.UpgradeShardState.Phase;
+import org.apache.solr.cloud.api.collections.UpgradeShardState.Policy;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
@@ -76,76 +82,122 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     ClusterState state = ccc.getZkStateReader().getClusterState();
     DocCollection collection = requireHealthyCollection(state, collectionName);
     Map<String, String> topology = topology(collection);
-    List<ShardPlan> plans = collection.getSlices().stream().map(ShardPlan::create).toList();
-    Map<String, Object> shardResults = new LinkedHashMap<>();
-    for (ShardPlan plan : plans) {
+    String owner = UUID.randomUUID().toString();
+    List<UpgradeShardState> shards =
+        collection.getSlices().stream()
+            .map(slice -> new UpgradeShardState(ShardPlan.create(slice), owner))
+            .toList();
+    try {
+      // Older cores ignore an owner parameter on enable. Detect them without changing any policy.
+      for (UpgradeShardState shard : shards) {
+        for (Replica replica : shard.plan.writers()) {
+          requireUnchangedTopology(collectionName, topology);
+          var params = upgradeParams(replica);
+          params.set("checkOnly", true);
+          params.set("checkPolicyOwnership", true);
+          var response = send(context, replica, params, null);
+          if (!Boolean.TRUE.equals(response.get("latestVersionMergePolicyOwnerSupported"))) {
+            throw new SolrException(
+                SolrException.ErrorCode.BAD_REQUEST,
+                "Cannot verify merge policy ownership support on " + replica.getCoreName());
+          }
+        }
+      }
+      for (UpgradeShardState shard : shards) {
+        requireUnchangedTopology(collectionName, topology);
+        upgradeShard(context, collectionName, shard, topology, timeoutSecs);
+      }
       requireUnchangedTopology(collectionName, topology);
-      NamedList<Object> shardResult = new NamedList<>();
-      upgradeShard(context, collectionName, plan, topology, timeoutSecs, shardResult);
-      shardResults.put(plan.shardName(), shardResult);
+    } finally {
+      // Both runners add the primary exception to these same results on failure.
+      Map<String, Object> shardResults = new LinkedHashMap<>();
+      for (UpgradeShardState shard : shards) {
+        shardResults.put(shard.plan.shardName(), shard.result());
+      }
+      results.add("shardResults", shardResults);
     }
-    requireUnchangedTopology(collectionName, topology);
-    results.add("shardResults", shardResults);
   }
 
   private void upgradeShard(
       AdminCmdContext context,
       String collectionName,
-      ShardPlan plan,
+      UpgradeShardState shard,
       Map<String, String> topology,
-      int timeoutSecs,
-      NamedList<Object> results)
+      int timeoutSecs)
       throws Exception {
-    List<Replica> attemptedPolicyChanges = new ArrayList<>();
-    boolean upgradeValidated = false;
+    ShardPlan plan = shard.plan;
     try {
+      shard.phase = Phase.PROTECT;
       for (Replica replica : plan.writers()) {
         requireUnchangedTopology(collectionName, topology);
-        attemptedPolicyChanges.add(replica);
-        NamedList<Object> response = send(context, replica, policyParams(replica, "enable"), false);
-        if (!Boolean.TRUE.equals(response.get("latestVersionMergePolicyEnabled"))) {
+        Child child = shard.child(replica);
+        child.policy = Policy.UNKNOWN;
+        NamedList<Object> response =
+            send(context, replica, policyParams(replica, "enable", shard.owner), null);
+        if (!Boolean.TRUE.equals(response.get("latestVersionMergePolicyEnabled"))
+            || !(response.get("latestVersionMergePolicyChanged") instanceof Boolean changed)) {
           throw new SolrException(
               SolrException.ErrorCode.SERVER_ERROR,
-              "Merge policy was not enabled for " + replica.getCoreName());
+              "Unconfirmed merge policy ownership for " + replica.getCoreName());
         }
+        child.policy = changed ? Policy.OWNED : Policy.PREEXISTING;
       }
+      shard.phase = Phase.UPGRADE;
       for (Replica replica : plan.writers()) {
         requireUnchangedTopology(collectionName, topology);
-        send(context, replica, upgradeParams(replica), true);
+        Child child = shard.child(replica);
+        ModifiableSolrParams params = upgradeParams(replica);
+        try {
+          send(context, replica, params, child);
+          child.completed();
+        } catch (RuntimeException failure) {
+          // A locally generated ID is useful for inspection even if submission itself threw.
+          // A failed status can also mean the node's response was missing.
+          child.lost(params.get(ASYNC));
+          throw failure;
+        }
       }
+      shard.phase = Phase.CONVERGE;
       waitForConvergence(context, collectionName, plan.shardName(), topology, timeoutSecs);
-      results.add("validatedReplicas", plan.replicas().stream().map(Replica::getCoreName).toList());
-      upgradeValidated = true;
+      shard.validated();
     } catch (Exception e) {
-      if (attemptedPolicyChanges.isEmpty()) throw e;
+      if (e instanceof InterruptedException) Thread.currentThread().interrupt();
       throw new SolrException(
           SolrException.ErrorCode.SERVER_ERROR,
           "UPGRADEINDEX stopped before validating shard "
               + plan.shardName()
-              + ". An internal request may still be running; merge policies may remain enabled on "
-              + attemptedPolicyChanges.stream().map(Replica::getCoreName).toList()
-              + ". Inspect the core operations and restore policies only after they have stopped.",
+              + ". An internal request may still be running. Inspect shardResults and restore "
+              + "temporary policies only after confirming that core operations have stopped.",
           e);
-    } finally {
-      if (upgradeValidated) {
-        Exception cleanupFailure =
-            restorePolicies(
-                attemptedPolicyChanges,
-                replica ->
-                    requireStableRestorationTarget(
-                        ccc.getZkStateReader().getClusterState(), collectionName, plan, replica),
-                replica -> send(context, replica, policyParams(replica, "disable"), false));
-        if (cleanupFailure != null) {
-          throw new SolrException(
-              SolrException.ErrorCode.SERVER_ERROR,
-              "UPGRADEINDEX validated shard "
-                  + plan.shardName()
-                  + " but could not restore every temporary merge policy on "
-                  + attemptedPolicyChanges.stream().map(Replica::getCoreName).toList(),
-              cleanupFailure);
-        }
-      }
     }
+    Exception cleanupFailure =
+        restorePolicies(
+            shard.ownedWriters(),
+            replica ->
+                requireStableRestorationTarget(
+                    ccc.getZkStateReader().getClusterState(), collectionName, plan, replica),
+            replica -> {
+              Child child = shard.child(replica);
+              child.policy = Policy.UNKNOWN;
+              NamedList<Object> response =
+                  send(context, replica, policyParams(replica, "disable", shard.owner), null);
+              if (!Boolean.FALSE.equals(response.get("latestVersionMergePolicyEnabled"))
+                  || !Boolean.TRUE.equals(response.get("latestVersionMergePolicyChanged"))) {
+                throw new SolrException(
+                    SolrException.ErrorCode.SERVER_ERROR,
+                    "Unconfirmed policy restoration on " + replica.getCoreName());
+              }
+              child.policy = Policy.RESTORED;
+            });
+    if (cleanupFailure != null) {
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR,
+          "UPGRADEINDEX validated shard "
+              + plan.shardName()
+              + " but could not restore every temporary merge policy. Inspect shardResults.",
+          cleanupFailure);
+    }
+    shard.phase = Phase.COMPLETE;
   }
 
   static Exception restorePolicies(
@@ -228,7 +280,7 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
       for (Replica replica : shard.getReplicas()) {
         ModifiableSolrParams params = upgradeParams(replica);
         params.set("checkOnly", true);
-        NamedList<Object> response = send(context, replica, params, false);
+        NamedList<Object> response = send(context, replica, params, null);
         if (!Boolean.TRUE.equals(response.get("indexUpgraded"))) {
           pending.add(replica.getCoreName());
         }
@@ -244,17 +296,23 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     }
   }
 
-  private NamedList<Object> send(
-      AdminCmdContext context, Replica replica, ModifiableSolrParams params, boolean async) {
+  NamedList<Object> send(
+      AdminCmdContext context, Replica replica, ModifiableSolrParams params, Child child) {
     ShardHandler handler = ccc.newShardHandler();
     ShardRequestTracker tracker =
-        async
+        child != null
             ? CollectionHandlingUtils.asyncRequestTracker(context, ccc)
             : CollectionHandlingUtils.syncRequestTracker(context, ccc);
     NamedList<Object> result = new NamedList<>();
     tracker.sendShardRequest(replica, params, handler);
+    if (child != null) child.dispatched(params.get(ASYNC));
     tracker.processResponses(
-        result, handler, true, "Core upgrade request failed for " + replica.getCoreName());
+        result,
+        handler,
+        true,
+        "Core upgrade request failed for " + replica.getCoreName(),
+        Set.of(),
+        child == null ? null : child::accepted);
     if (result.get("failure") != null) {
       throw new SolrException(
           SolrException.ErrorCode.SERVER_ERROR,
@@ -287,9 +345,10 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     return params;
   }
 
-  private static ModifiableSolrParams policyParams(Replica replica, String mode) {
+  private static ModifiableSolrParams policyParams(Replica replica, String mode, String owner) {
     ModifiableSolrParams params = upgradeParams(replica);
     params.set(POLICY_PARAM, mode);
+    params.set("latestVersionMergePolicyOwner", owner);
     return params;
   }
 

@@ -774,6 +774,17 @@ public class CollectionHandlingUtils {
         boolean abortOnError,
         String msgOnError,
         Set<String> okayExceptions) {
+      processResponses(results, shardHandler, abortOnError, msgOnError, okayExceptions, null);
+    }
+
+    /** The optional observer sees each successful async submission before the status wait. */
+    void processResponses(
+        NamedList<Object> results,
+        ShardHandler shardHandler,
+        boolean abortOnError,
+        String msgOnError,
+        Set<String> okayExceptions,
+        Runnable onSubmission) {
       // Processes all shard responses
       ShardResponse srsp;
       do {
@@ -784,6 +795,13 @@ public class CollectionHandlingUtils {
         if (srsp != null) {
           processResponse(results, srsp, okayExceptions, asyncId);
           Throwable exception = srsp.getException();
+          if (onSubmission != null
+              && asyncId != null
+              && exception == null
+              && srsp.getSolrResponse() != null
+              && srsp.getSolrResponse().getResponse() != null) {
+            onSubmission.run();
+          }
           if (abortOnError && exception != null) {
             // drain pending requests
             while (srsp != null) {
