@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "035261ea7cfd76e863695aa5131bfe60d5eeba78",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = bd6448d4e9cd52d768c05270db124ed8cc92e5af && test -z \"$(git status --porcelain)\"",
+    "java -version",
+    "./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar :solr:modules:scripting:assemblePackaging -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2 --dry-run",
+    "./gradlew :solr:packaging:installSlimDist :solr:packaging:slimDistTar :solr:modules:scripting:assemblePackaging -Psolr.ui.buildFromSource=true -Prefguide.include=false --max-workers=2",
+    "sha256sum solr/packaging/build/distributions/solr-10.2.0-SNAPSHOT-slim.tgz solr/modules/scripting/build/packaging/scripting/lib/solr-scripting-10.2.0-SNAPSHOT.jar",
+    "tar -tzf solr/packaging/build/distributions/solr-10.2.0-SNAPSHOT-slim.tgz",
+    "solr/packaging/build/solr-10.2.0-SNAPSHOT-slim/bin/solr version",
+    "test ! -e solr/packaging/build/distributions/solr-scripting-bd6448d4e9cd.tgz && tar -czf solr/packaging/build/distributions/solr-scripting-bd6448d4e9cd.tgz -C solr/modules/scripting/build/packaging scripting",
+    "sha256sum solr/packaging/build/distributions/solr-scripting-bd6448d4e9cd.tgz && tar -tzf solr/packaging/build/distributions/solr-scripting-bd6448d4e9cd.tgz",
+    "test \"$(git rev-parse HEAD)\" = bd6448d4e9cd52d768c05270db124ed8cc92e5af && test -z \"$(git status --porcelain)\" && git diff --exit-code"
+  ],
+  "created_utc": "2026-12-24T05:14:05Z",
+  "environment": "Authorized Linux packaging worker with JDK 21, Node toolchain including libatomic.so.1, sufficient disk, isolated checkout and private artifact retention. No live host required.",
+  "id": "writable-upgrade-v2-slim-shell-r1-20261224",
+  "job": "writable-upgrade-v2-slim-shell-r1-20261224",
+  "origin": "https://github.com/nick-boss-tech/solr/commit/bd6448d4e9cd52d768c05270db124ed8cc92e5af",
+  "phase": "V2 candidate private slim build plus matching scripting, round 1",
+  "requirements": [
+    "Verify clean exact fork head, JDK and host capacity first. Inspect dry run and stop if it schedules Antora or reference-guide tasks. Use task-owned directories and normal serialization. Distinguish setup, dependency and task errors. Record new audit notices and any scoped environment changes. Heartbeat through build.",
+    "Inspect slim layout and confirm module exclusions. Verify the packaged solr-core jar contains handler/admin/api/UpgradeCollectionIndex.class and the appropriate API and SolrJ jars contain the request model and CollectionsApi$UpgradeCollectionIndex.class. Check the companion scripting tree and its jar. Record artifact names, sizes, SHA-256 and client version, then verify checksums on private readback.",
+    "Retain the slim archive, separate scripting archive and manifest bound to the full head in a new private location accessible to the build operator. Return a private handoff via the authorized workspace. Publish only a sanitized evidence summary, receipt and report to the fork. No raw private logs, host names, binary uploads, installation, service changes, launcher edits, live data access or deployment.",
+    "Independent build, hold candidate for writable-upgrade-v2-linux-r1-20261224 on the same SHA. No substitution of the earlier installed snapshot. Report a missing private handoff separately from build success."
+  ],
+  "source": {
+    "branch": "writable-upgrade-v2-command",
+    "head": "bd6448d4e9cd52d768c05270db124ed8cc92e5af",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
