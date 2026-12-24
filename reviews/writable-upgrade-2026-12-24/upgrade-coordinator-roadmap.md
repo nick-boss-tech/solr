@@ -6,7 +6,11 @@
 
 ## Progress after the Cloud rehearsal
 
-**[Next Linux build](next-build-20261224.md)** · The new candidate includes U1 executor counts, U3–U5 child and cleanup reporting, and U6 real-backup controls. All require Linux verification. Keep the prior results below tied to their tested commit.
+**[Repaired integration: direct Linux results](replication-repair-direct-run-20261224.md)** · The [fork head `965936546552807daf7c77c35965705aa3586b3e`](https://github.com/nick-boss-tech/solr/commit/965936546552807daf7c77c35965705aa3586b3e) passed 130 planned test executions in both command modes, plus three focused replication-factor checks; none were skipped. Formatting, tidy, root checks and slim plus scripting packaging passed. The original run found that synchronous in-place forwarding did not account for replica responses; the fork repair and its tests cover that reporting path. The first packaging attempt hit a missing native library and the scoped retry passed. This is a direct development run, not a formal Linux gate or live TEST proof.
+
+**[Wrapper verification and next test plan](wrapper-test-readiness-next-plan-20261224.md)** · S1 remains fake-transport only: its 15 supervisor tests passed again locally and on isolated Linux, but the real bounded wrapper, release and independent authenticated observers remain open. Shared TEST is not ready: its replicas were running an older build, the previous failed parent and missing child statuses do not establish quiescence, and a fresh permitted restore, rollback, capacity and package transfer need verification. The checked counter and `_version_` fields do not meet the in-place predicate. Keep the no-start/no-restart direction in force.
+
+The [round-four build plan](next-build-20261224.md) describes the commands and expectations for the tested integration. The earlier results below remain tied to their own head.
 
 [24 December progress report](progress-20261224.md) · [Verified source](https://github.com/nick-boss-tech/solr/commit/3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7) · [Linux results and package](upgrade-rc3-20261224/README.md)
 
@@ -14,14 +18,16 @@
 
 | Slice | Evidence on the fork | Remaining question |
 | --- | --- | --- |
-| U1 · Lost reply | Both command modes passed. A second client read the retained result. A duplicate POST tripped the request counter. | Can we observe executor starts directly and reconcile an ambiguous child? |
+| U1 · Lost reply | On the repaired integration, both command modes passed the scoped reply-loss and retained-result tests, including executor and child-call counts and generated-client/JSON result comparison. Earlier duplicate-POST negative proof belongs to the [parent run](upgrade-rc3-20261224/README.md). | How should a genuinely ambiguous child be reconciled after a coordinator restart? The tests do not establish replay safety. |
 | U2 · Shard plan | The integrated candidate includes the [topology repair](upgrade-planfix-20261224/README.md). All five plan tests passed. | How should an in-flight command report a leader change? |
-| U6 · Real segments | Standalone conversion passed. Both Cloud replicas retained one eligible segment in the control and reached zero after V2. | Did a complete write overlap an unpaused batch? Was its target version still in an old segment at send time? |
+| U6 · Real segments | Two real-backup Cloud tests passed on the repaired integration. The unpaused runs recorded five and six writes, respectively, with both old-target and observed rewrite-movement witnesses. Both copies were checked after the control, paused and unpaused arms. | Repeat under the separately prepared matched workload; quantify sustained traffic and host-loss behavior in their own experiments. A returned attempt can be a version-conflict drop. |
 | O1 · Independent CREATE | [Compilation repair](https://github.com/nick-boss-tech/solr/commit/2a9ee915a528bb5df9d8882b3bd7d74ca982ee30) pushed. The original run executed zero tests. | Does the repaired control demonstrate retained status in both modes? |
-| U3–U5 · Coordination | The fork records per-child state, checks ownership and returns partial validation and cleanup results. | Do success, partial failure and cleanup-only failure survive both execution modes and both client views? |
-| U7 · Progress | Proposed. The instrumented U6 test observes one leader in one JVM. | What progress information would an external observer still need when a replica stalls? |
+| U3–U5 · Coordination | The exact-head state and Cloud suites passed in both configured modes, covering child state, ownership controls, partial results and cleanup-only failure; retained success results were compared through generated SolrJ and JSON. | A full disconnect/reconnect demonstration, external observability and ownership across coordinator restart remain open. Do not infer safe takeover. |
+| U7 · Progress | Proposed. The U6 fixture records bounded movement on one leader in one JVM. | What progress information would an external observer need when a replica stalls? Missing or stale telemetry must remain unknown. |
+| B0 · Counter paths | The repaired head passed the two-NRT stored-counter reconstruction and DocValues in-place tests, including RF reporting and forced in-place rejection. | The current shared TEST control is ineligible for in-place updates; use a separate disposable schema and validate its version and copy-field constraints. |
+| S1 · Workload transport | The hash-pinned private supervisor passed 15 fake-executable tests on Windows and Linux. | Finish a reviewed real transport, live collectors, release binding and isolated end-to-end proof before any shared TEST proposal. |
 
-O1 remains the first proposed upstream contribution once independently validated. The first integrated coordinator demo still needs U3–U5 execution evidence and O2. No general framework or new retry endpoint is assumed.
+O1 remains the first proposed upstream contribution once independently validated. The U3–U5 tests are now direct Linux evidence on the fork; the integrated disconnect/reconnect demonstration and O2 remain open. No general framework or new retry endpoint is assumed.
 
 [Upgrade implementation](#u-demonstrate-a-writable-upgrade) · [Client observation](#o-reuse-safe-observation-across-commands) · [Failure experiments](#r-find-the-limit-of-the-upgrade-specific-design) · [Upstream release order](#upstream-release-order) · [SIP criteria](#when-to-propose-a-general-sip)
 
@@ -56,7 +62,7 @@ Each row is one proposed review unit with its own tests. IDs belong to this road
 | U6 | Extend the real old-format fixture to a writable collection. | Standalone fixture independent. U5 for full result checks. | Verify segment versions, preserved fields, deletes, unchanged records and concurrent changes on each copy. Reject unsupported input explicitly. Record when a write overlaps actual upgrade work. |
 | U7 | Expose bounded progress for the running upgrade in the fork. Start with phase, last progress and pending replica count. | U3 | Show movement and a deliberately stalled replica. Stale or unavailable data stays distinct from zero. Keep IDs out of metric labels. Review visibility and polling cost before proposing public fields. |
 
-**First demo.** Lose the POST reply while writes and searches continue. Reconnect from another node, observe the original task and show successful validation and policy restoration. Repeat with one failed cleanup and show the different operator outcome. Use U6 and U7 for the next demonstration with real segments and visible progress. Keep the [matched workload](shell-acceptance.md) separate from synthetic Linux evidence. Compare no upgrade, V1 and V2 on the same build with equivalent restores. Report staleness, latency, observed overlap, per-copy effects and remaining uncertainty.
+**First demo.** Lose the POST reply while writes and searches continue. Reconnect from another node, observe the original task and show successful validation and policy restoration. Repeat with one failed cleanup and show the different operator outcome. Build on the real-segment U6 witness and develop U7 before claiming externally visible progress. Keep the [matched workload](shell-acceptance.md) separate from synthetic Linux evidence. Compare no upgrade, V1 and V2 on the same build with equivalent restores. Report staleness, latency, observed overlap, per-copy effects and remaining uncertainty.
 
 ### O. Reuse safe observation across commands
 
