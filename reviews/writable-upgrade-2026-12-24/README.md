@@ -1,5 +1,7 @@
 # One writable collection upgrade under load
 
+**V2 candidate** · [Build handoff and exact Linux gates](v2-handoff.md) · [SolrJ retry design and migration tracker](v2-command-contract.md) · [V2 source inventory](v2-source-index.md)
+
 **Start with the [project wish list](wishlist.md) and [shell acceptance checks](shell-acceptance.md).** The [readiness review](../writable-upgrade-test-readiness-20261224.md) ended with a partial handoff. The [workload integration assignment](https://github.com/nick-boss-tech/solr/blob/082451f7379d2fe945a5e03395fb46c53ea35067/records/assignment/writable-upgrade-workload-integration-20261224.json) follows it and is outside the original six-job status view. Use `research\scratch\run-v3-board.ps1 show writable-upgrade-workload-integration-20261224` for its current record.
 
 24 December 2026 · [Scope and evidence map](../writable-upgrade-solrj-retry-scope-map-2026-12-24.md) · [SolrJ evidence index](../solrj-retry-index.md) · [Workspace roles](../workspace-guidance-2026-12-24/README.md)

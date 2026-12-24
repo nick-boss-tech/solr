@@ -6,6 +6,8 @@
 
 ## What can move now
 
+**Update for 02 and 08.** The [collection V2 candidate and gates](v2-handoff.md) are published. Linux proof and the private build are pending. The [V2 design](v2-command-contract.md) and [endpoint inventory](v2-source-index.md) connect the migration tracker to the retry work. [Second-client recovery](https://github.com/nick-boss-tech/solr/blob/e0cd3c0ec86716cf8e95b3bd273a6b81fca69e2c/records/assignment/writable-upgrade-v2-reply-loss-dev-20261224.json) has its own test development assignment. The original planning snapshot follows.
+
 | First handoff | Owner and output | Where to stop |
 | --- | --- | --- |
 | [Integrate the workload][integration] | Windows TEST tooling developer. Produce a private, repeatable launcher plan with a counter ledger, guarded writer, independent observer and synthetic tests. | Offline only. Reconcile the changed wrapper and prior tasks. No start, restart or live write. |
