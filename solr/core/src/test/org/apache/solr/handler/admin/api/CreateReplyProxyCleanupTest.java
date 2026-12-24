@@ -23,9 +23,15 @@ import static org.mockito.Mockito.when;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import org.apache.solr.SolrTestCase;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 public class CreateReplyProxyCleanupTest extends SolrTestCase {
+  @BeforeClass
+  public static void ensureWorkingMockito() {
+    assumeWorkingMockito();
+  }
+
   @Test
   public void testInterruptedDrainRestoresInterruptAndStopsExecutor() throws Exception {
     ExecutorService executor = mock(ExecutorService.class);
