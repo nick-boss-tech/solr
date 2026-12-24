@@ -1,0 +1,29 @@
+{
+  "author_host": "windows",
+  "base": "6ed5127fea4e89e26bfe9739c031607fe0587379",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-cloud-mlt-deadline-base-r1 | cut -f1)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && java -version",
+    "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java && (set -C && git show 43158cecd53ac02ebc1b52bbaeb2f6118d3f8dee:reviews/2026-12-24-query-schema-readiness/linux-probes/EdismaxMltFalseProbeTest.java > solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java)\" = 1f034a927a4bebd1f20eeda2d38662e63156e0e1 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java\"",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=45444D2026122401 --tests org.apache.solr.search.mlt.EdismaxMltDeadlineProbeTest.testBoostDeadline",
+    "test \"$(git rev-parse HEAD)\" = 6ed5127fea4e89e26bfe9739c031607fe0587379 && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java)\" = 1f034a927a4bebd1f20eeda2d38662e63156e0e1 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/search/mlt/EdismaxMltDeadlineProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\""
+  ],
+  "created_utc": "2026-12-24T18:27:28Z",
+  "environment": "Authorized Linux gate host, JDK 21, disposable isolated exact-head checkout, loopback Jetty and ZooKeeper, matching JDK and environment across pair.",
+  "id": "edismax-mlt-false-base-linux-r2-20261224",
+  "job": "edismax-mlt-false-base-linux-r2-20261224",
+  "origin": "PR 5512 https://github.com/apache/solr/pull/5512 | Probe https://github.com/nick-boss-tech/solr/blob/43158cecd53ac02ebc1b52bbaeb2f6118d3f8dee/reviews/2026-12-24-query-schema-readiness/linux-probes/EdismaxMltFalseProbeTest.java | Prior inconclusive pair edismax-mlt-deadline-base-linux-r1-20261224",
+  "phase": "Independent false-case comparison R2 base",
+  "requirements": [
+    "Matched pair with edismax-mlt-false-head-linux-r2-20261224; replaces the inconclusive R1 comparison for this false-case question. Identical overlay blob 1f034a927a4bebd1f20eeda2d38662e63156e0e1, seed 45444D2026122401, JDK 21, environment, commands and controls. No production edits; this diagnostic does not require formatting, root checks or mutation testing.",
+    "Claim only after gate exists, verify branch, SHA, clean isolated checkout, host capability, execution lock and no concurrent execution. Heartbeat at start of every leg and every five minutes. Record OS, JDK vendor/version, Gradle, timestamps, commands, exits and launcher deviations. No live Solr host, public comments or upstream writes.",
+    "Run commands in order from checkout root; setup failure stops test. Preserve raw logs and fresh JUnit XML even if test fails; attempt guarded cleanup after archive. No repair, retry, seed changes or substitution; report unrun legs and setup/compile/timeout/assertion failures separately. Record actual outcomes, never equate test exit with observed status.",
+    "Probe exercises partialResults=false: ample-time existing ID 17, real missing ID 999, delayed existing ID 17, delayed no-MLT control, ample-time existing ID after. Preserve PROBE_BOOST, PROBE_HTTP, PROBE_MLT, PROBE_INNER and full response including unexpected status/error/headers. Verify actual local RTG, full ADD for ID 17, timing before and after delay, doc-key presence, foundId, response and exception. Controls must pass; incomplete rows, failed controls, incorrect timing or route are inconclusive. The delayed response status is deliberately not asserted and may be 200, 400, 500 or another value.",
+    "Publish sanitized raw logs, fresh per-test XML and observations with SHA-256 manifest on a fork evidence branch, verify remote commit and paths, post exact-head receipt then report. Include each command and exit or explicit unrun reason. Last finisher compare the two complete false-case rows and their controls, reporting exact response shapes and any difference. Missing/invalid control or leg is inconclusive; shared response does not demonstrate a regression. Different outputs establish behavior only under the forced-delay conditions, not frequency, client harm or contract."
+  ],
+  "source": {
+    "branch": "observe-cloud-mlt-deadline-base-r1",
+    "head": "6ed5127fea4e89e26bfe9739c031607fe0587379",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
