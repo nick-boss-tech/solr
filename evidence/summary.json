@@ -1,0 +1,59 @@
+[
+  {
+    "leg": 1,
+    "command": "test \"$(git rev-parse HEAD)\" = 39c4b97293ef378a1fce7a4678e4724b4d65aed1 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-cloud-mlt-deadline-head-r1 | cut -f1)\" = 39c4b97293ef378a1fce7a4678e4724b4d65aed1 && java -version",
+    "executed": "test \"$(git rev-parse HEAD)\" = 39c4b97293ef378a1fce7a4678e4724b4d65aed1 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-cloud-mlt-deadline-head-r1 | cut -f1)\" = 39c4b97293ef378a1fce7a4678e4724b4d65aed1 && java -version",
+    "cwd": "/home/hatch/workspace/tools/cloud-mlt-deadline-head-linux-r1-20261224-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-24T04:36:51Z",
+    "ended_utc": "2026-12-24T04:36:54Z",
+    "xml": []
+  },
+  {
+    "leg": 2,
+    "command": "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java && (set -C && git show a982a852c56124dc09bfaad331299790eb19eec4:reviews/2026-12-24-query-schema-readiness/linux-probes/CloudMltDeadlineProbeTest.java > solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java)\" = 959680b6d7f4b6425fa97444a8b7c3ebde7d949c && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java\"",
+    "executed": "git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test ! -e solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java && (set -C && git show a982a852c56124dc09bfaad331299790eb19eec4:reviews/2026-12-24-query-schema-readiness/linux-probes/CloudMltDeadlineProbeTest.java > solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java) && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java)\" = 959680b6d7f4b6425fa97444a8b7c3ebde7d949c && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java\"",
+    "cwd": "/home/hatch/workspace/tools/cloud-mlt-deadline-head-linux-r1-20261224-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-24T04:37:00Z",
+    "ended_utc": "2026-12-24T04:37:06Z",
+    "xml": []
+  },
+  {
+    "leg": 3,
+    "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=4D4C542026122401 --tests org.apache.solr.search.mlt.CloudMltDeadlineProbeTest.testNestedLookupDeadline",
+    "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.ssl=false -Ptests.seed=4D4C542026122401 --tests org.apache.solr.search.mlt.CloudMltDeadlineProbeTest.testNestedLookupDeadline",
+    "cwd": "/home/hatch/workspace/tools/cloud-mlt-deadline-head-linux-r1-20261224-checkout",
+    "exit": 1,
+    "started_utc": "2026-12-24T04:37:12Z",
+    "ended_utc": "2026-12-24T04:39:17Z",
+    "xml": [
+      {
+        "file": "TEST-org.apache.solr.search.mlt.CloudMltDeadlineProbeTest.xml",
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "testNestedLookupDeadline",
+            "classname": "org.apache.solr.search.mlt.CloudMltDeadlineProbeTest",
+            "skipped": false,
+            "failure": true,
+            "error": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "leg": 4,
+    "command": "test \"$(git rev-parse HEAD)\" = 39c4b97293ef378a1fce7a4678e4724b4d65aed1 && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java)\" = 959680b6d7f4b6425fa97444a8b7c3ebde7d949c && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\"",
+    "executed": "test \"$(git rev-parse HEAD)\" = 39c4b97293ef378a1fce7a4678e4724b4d65aed1 && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java)\" = 959680b6d7f4b6425fa97444a8b7c3ebde7d949c && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java\" && rm -- solr/core/src/test/org/apache/solr/search/mlt/CloudMltDeadlineProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\"",
+    "cwd": "/home/hatch/workspace/tools/cloud-mlt-deadline-head-linux-r1-20261224-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-24T04:39:24Z",
+    "ended_utc": "2026-12-24T04:39:26Z",
+    "xml": []
+  }
+]
