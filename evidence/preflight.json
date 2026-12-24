@@ -1,0 +1,80 @@
+{
+  "job": "developer-proposal-docs-linux-r1-20261224",
+  "assignment": {
+    "author_host": "windows",
+    "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+    "created_utc": "2026-12-24T06:02:26Z",
+    "id": "developer-proposal-docs-linux-r1-20261224",
+    "implementation_assignment": "developer-proposal-guidance-20261224",
+    "notes": "Linux gate only. Claim records/claim/developer-proposal-docs-linux-r1-20261224.json before execution. Gate ID and job developer-proposal-docs-linux-r1-20261224. Read records/gate/developer-proposal-docs-linux-r1-20261224.json and confirm the matching job, phase and head first. Source nick-boss-tech/solr branch developer-proposal-guidance at 2b98bf74922823d3352653adbe36712bf9b76755 from apache/solr main 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3. Expected receipt records/receipt/developer-proposal-docs-linux-r1-20261224-receipt.json. This is a documentation check only. No runtime or lost-reply experiment. The separate independent review developer-proposal-review-r1-20261224 can proceed in parallel. No duplicate jobs, source edits or upstream posts.",
+    "origin": "developer-proposal-guidance-20261224",
+    "phase": "Round 1 optional proposal documentation, first gate, no supersession",
+    "source": {
+      "branch": "developer-proposal-guidance",
+      "head": "2b98bf74922823d3352653adbe36712bf9b76755",
+      "repository": "nick-boss-tech/solr"
+    },
+    "summary": "Check proposal guidance links, formatting and root build on Linux",
+    "tags": [
+      "linux-gate",
+      "documentation"
+    ],
+    "type": "assignment"
+  },
+  "gate": {
+    "author_host": "windows",
+    "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+    "commands": [
+      "set -o pipefail && test \"$(git rev-parse HEAD)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test \"$(git rev-parse HEAD^)\" = 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/developer-proposal-guidance | cut -f1)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test -z \"$(git status --porcelain --untracked-files=all)\" && java -version",
+      "git diff --check 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && git diff --name-only 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && test \"$(git diff --name-only 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD)\" = \"$(printf '%s\\n' AGENTS.md dev-docs/README.adoc dev-docs/proposals/TEMPLATE.adoc dev-docs/proposals/async-command-status.adoc)\"",
+      "grep -F 'dev-docs/proposals/TEMPLATE.adoc' AGENTS.md && grep -F 'dev-docs/proposals/async-command-status.adoc' AGENTS.md && grep -F 'link:proposals/TEMPLATE.adoc[' dev-docs/README.adoc && grep -F 'link:proposals/async-command-status.adoc[' dev-docs/README.adoc && grep -F 'link:async-command-status.adoc[' dev-docs/proposals/TEMPLATE.adoc && grep -F 'link:TEMPLATE.adoc[' dev-docs/proposals/async-command-status.adoc && diff -u <(grep '^== ' dev-docs/proposals/TEMPLATE.adoc) <(grep '^== ' dev-docs/proposals/async-command-status.adoc) && test \"$(grep -c '^== ' dev-docs/proposals/TEMPLATE.adoc)\" = 7",
+      "./gradlew tidy --no-build-cache --console=plain && git diff --exit-code && test -z \"$(git status --porcelain --untracked-files=all)\"",
+      "./gradlew check -x test --no-build-cache --console=plain",
+      "test \"$(git rev-parse HEAD)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/developer-proposal-guidance | cut -f1)\" = 2b98bf74922823d3352653adbe36712bf9b76755"
+    ],
+    "created_utc": "2026-12-24T06:02:22Z",
+    "environment": "Authorized Linux gate host, JDK 21, isolated clean checkout, standard configured Solr build prerequisites. No live systems. Use bash with pipefail.",
+    "id": "developer-proposal-docs-linux-r1-20261224",
+    "job": "developer-proposal-docs-linux-r1-20261224",
+    "origin": "developer-proposal-guidance-20261224",
+    "phase": "Round 1 optional proposal documentation, first gate, no supersession",
+    "requirements": [
+      "Check live ref, assignment and prior claims before starting. Use a capable host with its executor lock. Claim records/claim/developer-proposal-docs-linux-r1-20261224.json and heartbeat at each leg and at least every five minutes. Keep logs outside the tree. Run each named leg in order. Expect exit 0, four files, matching prompts, both Gradle builds successful, no changed files.",
+      "Stop on failure or movement. Preserve logs and any generated diff, identify setup failures separately, and report unrun legs. Do not commit repairs, retry an executed failure without diagnosis or change the exclusions. A new head needs a superseding gate.",
+      "Docs only. No Java or UI changes. No focused runtime tests, seed, mutation, baseline or JUnit evidence required. Root check excludes test. Do not infer AsciiDoc rendering, adoption, design approval or execution of the illustrative scenarios from these checks.",
+      "Archive sanitized evidence with SHA-256 manifest on a dedicated fork evidence branch, verify remote commit and paths, then post records/receipt/developer-proposal-docs-linux-r1-20261224-receipt.json for 2b98bf74922823d3352653adbe36712bf9b76755 with per-leg name, command, exit code and evidence, skipped work and limits. Report, verify the stored records and release your own claim. No public posts."
+    ],
+    "source": {
+      "branch": "developer-proposal-guidance",
+      "head": "2b98bf74922823d3352653adbe36712bf9b76755",
+      "repository": "nick-boss-tech/solr"
+    },
+    "type": "gate"
+  },
+  "head_before": "2b98bf74922823d3352653adbe36712bf9b76755",
+  "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+  "branch": "developer-proposal-guidance",
+  "status_porcelain": "",
+  "fork_ref": "2b98bf74922823d3352653adbe36712bf9b76755\trefs/heads/developer-proposal-guidance",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+  "os": "Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   74G   65G  54% /home/hatch",
+  "environment": "Linux VM, JAVA_HOME and PATH set to vendored JDK 21.0.12.1+1 bin for all legs (java -version leg), vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1",
+  "commands": [
+    "set -o pipefail && test \"$(git rev-parse HEAD)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test \"$(git rev-parse HEAD^)\" = 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/developer-proposal-guidance | cut -f1)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test -z \"$(git status --porcelain --untracked-files=all)\" && java -version",
+    "git diff --check 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && git diff --name-only 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && test \"$(git diff --name-only 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD)\" = \"$(printf '%s\\n' AGENTS.md dev-docs/README.adoc dev-docs/proposals/TEMPLATE.adoc dev-docs/proposals/async-command-status.adoc)\"",
+    "grep -F 'dev-docs/proposals/TEMPLATE.adoc' AGENTS.md && grep -F 'dev-docs/proposals/async-command-status.adoc' AGENTS.md && grep -F 'link:proposals/TEMPLATE.adoc[' dev-docs/README.adoc && grep -F 'link:proposals/async-command-status.adoc[' dev-docs/README.adoc && grep -F 'link:async-command-status.adoc[' dev-docs/proposals/TEMPLATE.adoc && grep -F 'link:TEMPLATE.adoc[' dev-docs/proposals/async-command-status.adoc && diff -u <(grep '^== ' dev-docs/proposals/TEMPLATE.adoc) <(grep '^== ' dev-docs/proposals/async-command-status.adoc) && test \"$(grep -c '^== ' dev-docs/proposals/TEMPLATE.adoc)\" = 7",
+    "./gradlew tidy --no-build-cache --console=plain && git diff --exit-code && test -z \"$(git status --porcelain --untracked-files=all)\"",
+    "./gradlew check -x test --no-build-cache --console=plain",
+    "test \"$(git rev-parse HEAD)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/developer-proposal-guidance | cut -f1)\" = 2b98bf74922823d3352653adbe36712bf9b76755"
+  ],
+  "executed": [
+    "set -o pipefail && test \"$(git rev-parse HEAD)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test \"$(git rev-parse HEAD^)\" = 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/developer-proposal-guidance | cut -f1)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test -z \"$(git status --porcelain --untracked-files=all)\" && java -version",
+    "git diff --check 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && git diff --name-only 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && test \"$(git diff --name-only 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD)\" = \"$(printf '%s\\n' AGENTS.md dev-docs/README.adoc dev-docs/proposals/TEMPLATE.adoc dev-docs/proposals/async-command-status.adoc)\"",
+    "grep -F 'dev-docs/proposals/TEMPLATE.adoc' AGENTS.md && grep -F 'dev-docs/proposals/async-command-status.adoc' AGENTS.md && grep -F 'link:proposals/TEMPLATE.adoc[' dev-docs/README.adoc && grep -F 'link:proposals/async-command-status.adoc[' dev-docs/README.adoc && grep -F 'link:async-command-status.adoc[' dev-docs/proposals/TEMPLATE.adoc && grep -F 'link:TEMPLATE.adoc[' dev-docs/proposals/async-command-status.adoc && diff -u <(grep '^== ' dev-docs/proposals/TEMPLATE.adoc) <(grep '^== ' dev-docs/proposals/async-command-status.adoc) && test \"$(grep -c '^== ' dev-docs/proposals/TEMPLATE.adoc)\" = 7",
+    "~/workspace/tools/solr-gradle.sh tidy --no-build-cache --console=plain && git diff --exit-code && test -z \"$(git status --porcelain --untracked-files=all)\"",
+    "~/workspace/tools/solr-gradle.sh check -x test --no-build-cache --console=plain",
+    "test \"$(git rev-parse HEAD)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/developer-proposal-guidance | cut -f1)\" = 2b98bf74922823d3352653adbe36712bf9b76755"
+  ],
+  "started_utc": "2026-12-24T07:10:19Z"
+}

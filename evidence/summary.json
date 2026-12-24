@@ -1,0 +1,62 @@
+[
+  {
+    "leg": 1,
+    "command": "set -o pipefail && test \"$(git rev-parse HEAD)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test \"$(git rev-parse HEAD^)\" = 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/developer-proposal-guidance | cut -f1)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test -z \"$(git status --porcelain --untracked-files=all)\" && java -version",
+    "executed": "set -o pipefail && test \"$(git rev-parse HEAD)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test \"$(git rev-parse HEAD^)\" = 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/developer-proposal-guidance | cut -f1)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test -z \"$(git status --porcelain --untracked-files=all)\" && java -version",
+    "cwd": "/home/hatch/workspace/tools/developer-proposal-docs-linux-r1-20261224-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-24T07:10:23Z",
+    "ended_utc": "2026-12-24T07:10:25Z",
+    "xml": []
+  },
+  {
+    "leg": 2,
+    "command": "git diff --check 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && git diff --name-only 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && test \"$(git diff --name-only 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD)\" = \"$(printf '%s\\n' AGENTS.md dev-docs/README.adoc dev-docs/proposals/TEMPLATE.adoc dev-docs/proposals/async-command-status.adoc)\"",
+    "executed": "git diff --check 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && git diff --name-only 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD && test \"$(git diff --name-only 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 HEAD)\" = \"$(printf '%s\\n' AGENTS.md dev-docs/README.adoc dev-docs/proposals/TEMPLATE.adoc dev-docs/proposals/async-command-status.adoc)\"",
+    "cwd": "/home/hatch/workspace/tools/developer-proposal-docs-linux-r1-20261224-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-24T07:10:29Z",
+    "ended_utc": "2026-12-24T07:10:30Z",
+    "xml": []
+  },
+  {
+    "leg": 3,
+    "command": "grep -F 'dev-docs/proposals/TEMPLATE.adoc' AGENTS.md && grep -F 'dev-docs/proposals/async-command-status.adoc' AGENTS.md && grep -F 'link:proposals/TEMPLATE.adoc[' dev-docs/README.adoc && grep -F 'link:proposals/async-command-status.adoc[' dev-docs/README.adoc && grep -F 'link:async-command-status.adoc[' dev-docs/proposals/TEMPLATE.adoc && grep -F 'link:TEMPLATE.adoc[' dev-docs/proposals/async-command-status.adoc && diff -u <(grep '^== ' dev-docs/proposals/TEMPLATE.adoc) <(grep '^== ' dev-docs/proposals/async-command-status.adoc) && test \"$(grep -c '^== ' dev-docs/proposals/TEMPLATE.adoc)\" = 7",
+    "executed": "grep -F 'dev-docs/proposals/TEMPLATE.adoc' AGENTS.md && grep -F 'dev-docs/proposals/async-command-status.adoc' AGENTS.md && grep -F 'link:proposals/TEMPLATE.adoc[' dev-docs/README.adoc && grep -F 'link:proposals/async-command-status.adoc[' dev-docs/README.adoc && grep -F 'link:async-command-status.adoc[' dev-docs/proposals/TEMPLATE.adoc && grep -F 'link:TEMPLATE.adoc[' dev-docs/proposals/async-command-status.adoc && diff -u <(grep '^== ' dev-docs/proposals/TEMPLATE.adoc) <(grep '^== ' dev-docs/proposals/async-command-status.adoc) && test \"$(grep -c '^== ' dev-docs/proposals/TEMPLATE.adoc)\" = 7",
+    "cwd": "/home/hatch/workspace/tools/developer-proposal-docs-linux-r1-20261224-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-24T07:10:34Z",
+    "ended_utc": "2026-12-24T07:10:34Z",
+    "xml": []
+  },
+  {
+    "leg": 4,
+    "command": "./gradlew tidy --no-build-cache --console=plain && git diff --exit-code && test -z \"$(git status --porcelain --untracked-files=all)\"",
+    "executed": "~/workspace/tools/solr-gradle.sh tidy --no-build-cache --console=plain && git diff --exit-code && test -z \"$(git status --porcelain --untracked-files=all)\"",
+    "cwd": "/home/hatch/workspace/tools/developer-proposal-docs-linux-r1-20261224-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-24T07:10:38Z",
+    "ended_utc": "2026-12-24T07:12:00Z",
+    "xml": []
+  },
+  {
+    "leg": 5,
+    "command": "./gradlew check -x test --no-build-cache --console=plain",
+    "executed": "~/workspace/tools/solr-gradle.sh check -x test --no-build-cache --console=plain",
+    "cwd": "/home/hatch/workspace/tools/developer-proposal-docs-linux-r1-20261224-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-24T07:12:04Z",
+    "ended_utc": "2026-12-24T07:23:08Z",
+    "xml": []
+  },
+  {
+    "leg": 6,
+    "command": "test \"$(git rev-parse HEAD)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/developer-proposal-guidance | cut -f1)\" = 2b98bf74922823d3352653adbe36712bf9b76755",
+    "executed": "test \"$(git rev-parse HEAD)\" = 2b98bf74922823d3352653adbe36712bf9b76755 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/developer-proposal-guidance | cut -f1)\" = 2b98bf74922823d3352653adbe36712bf9b76755",
+    "cwd": "/home/hatch/workspace/tools/developer-proposal-docs-linux-r1-20261224-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-24T07:23:12Z",
+    "ended_utc": "2026-12-24T07:23:14Z",
+    "xml": []
+  }
+]
