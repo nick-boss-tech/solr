@@ -1,0 +1,16 @@
+{
+  "author_host": "windows",
+  "created_utc": "2026-12-24T06:56:07Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/3ca09edb5b423ad528ff0e5cb529e9bf7158e73b",
+    "https://github.com/nick-boss-tech/solr/blob/26adf61863d0016bf800f56942c3b24c8613b5b2/reviews/writable-upgrade-2026-12-24/rewrite-overlap-second-check.md",
+    "https://github.com/nick-boss-tech/solr/commit/7e94bb5de4c1517c59fa75c847179f771ac1d603"
+  ],
+  "id": "upgrade-rewrite-overlap-r2-20261224",
+  "job": "upgrade-rewrite-overlap-r2-20261224",
+  "limits": "No build, test or live access. Leader real-time checks establish eventual observable effects, not whether the recorded first attempt applied. Timing measures batch lifetime, including waits and closure; the paused arm does not prove ongoing rewrite progress. Synthetic old segment metadata and same-JVM clock only. Event-loss and stale-generation cases exercise a local classifier, not a distributed telemetry system. U2 key-fix and final head produce conflict-free merge-tree f7c9c81bfcb595ae322f376b529ac3bce7e5b1c3, not integrated runtime proof.",
+  "notes": "Direct JDK 21 Linux focused command in clean checkout: ./gradlew :solr:core:test --rerun-tasks --no-build-cache --console=plain -Ptests.jvms=1 -Ptests.seed=DEC24041 --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest. Require all three methods and zero skips; unpaused NOT_PROVEN is inconclusive overlap. Run UpgradeCoreIndexCloudTest and UpgradeCollectionIndexPlanTest regressions, core spotless, tidy with clean diff, root check excluding tests, and a new exact-head integrated run for any merge. No v3 gate advertised per owner direction. Verified fork ref and both source blobs; formatter and git diff --check passed.",
+  "summary": "Normal fast-forward to 3ca09edb5b423ad528ff0e5cb529e9bf7158e73b corrects the earlier development report: processAdd returning can mean a conflict was dropped, so the hook records a returned attempt, not a successful re-add. The fixture independently checks eventual original-document version change and preserved value, plus the acknowledged new document on the leader. Added strict-boundary, missing-start and reversed-write controls.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
