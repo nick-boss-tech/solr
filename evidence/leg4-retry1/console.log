@@ -1,0 +1,29 @@
+$ env -u NODE_ENV ./gradlew check -x test -Pvalidation.errorprone=true -Prefguide.include=true
+# retry after leg4 Antora proxy diagnosis; executed as solrtest: env -u NODE_ENV /opt/gate-tools/solr-gradle-test.sh check -x test -Pvalidation.errorprone=true -Prefguide.include=true
+# deviation added: ~/.gradle/init.d/antora-proxy.gradle passes http_proxy/https_proxy/no_proxy env into buildLocalAntoraSite task environment (Antora reads https_proxy env; task environment map drops inherited vars; no source change)
+# cwd=/home/solrtest/multiauth-rollback-cats-check-linux-r10-20261224-checkout
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Initialization script '/home/solrtest/.gradle/init.d/antora-proxy.gradle' line: 8
+
+* What went wrong:
+A problem occurred evaluating project ':solr:solr-ref-guide'.
+> Could not create task ':solr:solr-ref-guide:buildLocalAntoraSite'.
+   > No signature of method: com.github.gradle.node.npm.task.NpxTask.environment() is applicable for argument types: (String, String) values: [http_proxy, http://***@hatch-egress-proxy:3128]
+     Possible solutions: getEnvironment()
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 9s
+4 actionable tasks: 4 up-to-date

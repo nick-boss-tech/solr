@@ -1,0 +1,22 @@
+{
+  "job": "multiauth-rollback-cats-check-linux-r10-20261224",
+  "head_before": "b61215f89c9181711c06d1b5786d246e771d3224",
+  "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+  "fork_ref": "b61215f89c9181711c06d1b5786d246e771d3224\trefs/heads/multiauth-single-scheme-authorization",
+  "environment": "Linux VM, non-root user solrtest uid 1000 (rebuilt after VM replacement per known recipe: /opt/gate-tools vendored JDK 21.0.12.1+1 and Gradle 9.7.0, proxy relay 127.0.0.1:3129, thin GRADLE_USER_HOME /home/solrtest/.gradle with org.gradle.caching=false); fresh disposable checkout under /home/solrtest created by local file fetch of exact head (deviation: https clone through proxy too slow, local shallow fetch from main repo object store, HEAD and clean status verified as solrtest); gitignored gradle.properties copied in; verified solr-ui-wasm zip seeded in solr/webapp/build/ui-download; deviations: ./gradlew replaced by /opt/gate-tools/solr-gradle-test.sh (same args, sets JAVA_HOME, IPv4 stack, proxy systemProps, NODE_USE_ENV_PROXY=1 so Antora node download uses env proxy; leg4 NODE_ENV still unset as specified); all legs run as solrtest via su with proxy env from 0600 file; queue flock held; own runner run-multiauth-r10.py; all legs run regardless of earlier failure so every command is accounted",
+  "commands": [
+    "test \"$(id -u)\" -ne 0 && test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\"",
+    "curl -fsSL --max-time 90 -o /dev/null https://nightlies.apache.org/solr/solr-reference-guide-ui-bundle/ui-bundle.zip",
+    "./gradlew :solr:packaging:catsTests --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest --tests org.apache.solr.shell.SslTest --tests org.apache.solr.shell.StreamTest --tests org.apache.solr.shell.SecureExampleTest",
+    "env -u NODE_ENV ./gradlew check -x test -Pvalidation.errorprone=true -Prefguide.include=true",
+    "git diff --exit-code HEAD -- && test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\""
+  ],
+  "executed": [
+    "test \"$(id -u)\" -ne 0 && test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\"",
+    "curl -fsSL --max-time 90 -o /dev/null https://nightlies.apache.org/solr/solr-reference-guide-ui-bundle/ui-bundle.zip",
+    "/opt/gate-tools/solr-gradle-test.sh :solr:packaging:catsTests --rerun --no-build-cache -Ptests.seed=382B89F0A91579E8 --tests org.apache.solr.shell.AuthTest --tests org.apache.solr.shell.BasicAuthTest --tests org.apache.solr.shell.SslTest --tests org.apache.solr.shell.StreamTest --tests org.apache.solr.shell.SecureExampleTest",
+    "env -u NODE_ENV /opt/gate-tools/solr-gradle-test.sh check -x test -Pvalidation.errorprone=true -Prefguide.include=true",
+    "git diff --exit-code HEAD -- && test \"$(git rev-parse HEAD)\" = b61215f89c9181711c06d1b5786d246e771d3224 && test -z \"$(git status --porcelain)\""
+  ],
+  "started_utc": "2026-12-24T02:43:19Z"
+}
