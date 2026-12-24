@@ -1,0 +1,30 @@
+https://issues.apache.org/jira/browse/SOLR-18763
+
+# Description
+
+🤖 A `CloudSolrClient` configured with Solr URLs sent a `CLUSTERSTATUS` for the alias name and a forced `LISTALIASES` on every request through an alias, two or three times per request (alias resolution runs in `requestWithRetryOnStaleState`, `sendRequest`, and `directUpdate`). An alias name never gets an entry in the collection state cache, so each resolution asked whether the name is a collection; the node answers with the target collection, raising `NotACollectionException`, which forces `LISTALIASES`.
+
+[SOLR-18606](https://issues.apache.org/jira/browse/SOLR-18606) fixed this for the ZooKeeper cluster state provider only.
+
+Extracted from #5484 ([SOLR-18741](https://issues.apache.org/jira/browse/SOLR-18741)) by @sijuv, so it can be reviewed separately from that PR's last-known-state behavior.
+
+# Solution
+
+🤖 `BaseHttpClusterStateProvider.getState` returns `null` for a name in its cached alias map without sending `CLUSTERSTATUS`, as `ZkClientClusterStateProvider.getState` does. Changes to an existing alias are picked up once the alias cache times out (`solr.solrj.cache.timeout.sec`).
+
+Shadow aliases (an alias with the same name as a collection) aren't handled consistently: when this provider fetches that name's state after loading the alias list, it uses the alias, whereas the ZooKeeper provider prefers the collection. Making them consistent is left for a separate issue.
+
+# Tests
+
+🤖 `CloudHttp2SolrClientTest` gains request-log tests, adapted from `testHttpCspPerf`:
+- `testHttpCspAliasPerf`: an add, a commit and three queries through an alias, checking the `[admin]` request log after each step.
+- `testHttpCspSearchThroughAlias` / `testHttpCspSearchByCollection`: three searches with a new client; only the first sends `CLUSTERSTATUS` (plus `LISTALIASES` for the alias).
+
+The two alias tests fail without the fix; the test by collection name passes either way.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

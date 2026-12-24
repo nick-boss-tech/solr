@@ -1,0 +1,28 @@
+🤖 No JIRA; minor CI-only change.
+
+# Description
+
+When the "Gradle Precommit" workflow fails, the cause is buried in a ~15k-line log. Most of it is `> Task ...` lines, and `--continue` keeps the build running for minutes after the failure. For example, [this run](https://github.com/apache/solr/actions/runs/49496278821/job/152554931087?pr=5505) failed on `forbiddenApisMain` around line 13,800 of 14,759. The `-Ptask.times` table also printed mixed in with Gradle's final "What went wrong" report.
+
+# Solution
+
+- Tee the `gradle check` output to a file.
+- Add an `if: failure()` step that writes to `$GITHUB_STEP_SUMMARY`:
+  - the output of each `FAILED` task, capped at 50 lines per task;
+  - Gradle's final failure report (`FAILURE:` through `BUILD FAILED`).
+  The cause then shows on the run's summary page without opening the log.
+- Drop `-Ptask.times=true` from CI.
+- Set `shell: bash`, so `pipefail` keeps the step failing when Gradle fails, even though its output goes through `tee`.
+
+`--continue` is kept so all failures are still reported in one run.
+
+# Tests
+
+I ran the extraction commands against the log from the failing run above. The output was just the two forbidden-API errors and the final failure report. The workflow itself has not run yet: a check-failing commit on a PR would confirm the summary renders.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -1,0 +1,21 @@
+🤖 No JIRA: minor CI fix.
+
+# Description
+
+The automatic path of the PR Merge Ready workflow (#5480) has never run: since it landed, every `PR Merge Ready Trigger` run on a committer approval was `skipped` (e.g. on #5484). The trigger required the review's `author_association` to be `OWNER`/`MEMBER`/`COLLABORATOR`, but committers get write access through ASF teams and usually keep their `apache` org membership private, so the event payload reports them as `CONTRIBUTOR`.
+
+# Solution
+
+- `pr-merge-ready-trigger.yml`: fire on any approval; it only passes the PR number along.
+- `pr-merge-ready.yml` (`resolve` job): instead of `author_association`, check each approver's repository permission via `repos/{repo}/collaborators/{login}/permission`, accepting `admin`/`maintain`/`write`. Team-granted access shows there regardless of membership visibility.
+
+# Tests
+
+- Verified the permission endpoint returns `write` for a committer and `read` for a non-committer PR author.
+- Not runnable before merge (`workflow_run` uses the default branch); confirm on the first committer approval afterwards.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

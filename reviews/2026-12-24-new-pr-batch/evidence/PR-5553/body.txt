@@ -1,0 +1,24 @@
+No JIRA: test-only flake fix.
+
+# Description
+
+🤖 `ZkControllerTest` intermittently fails CI with `ThreadLeakError: 1 thread leaked from SUITE scope ... Thread[name=Sender-/127.0.0.1:NNNNN]`, a ZooKeeper `LearnerHandler.sendPackets` thread. In the last few days it failed "Solr Core Tests (cloud)" on several unrelated PRs (e.g. #5549, #5538, and the SOLR-18094 and SOLR-18341 branches).
+
+The thread comes from `testReconnectRecoveryRequiresSessionExpiration`, which starts a 3-node Curator `TestingCluster`. That cluster closes its quorum asynchronously, and the test waited a fixed `Thread.sleep(3000)` for it. On a busy runner 3s is sometimes not enough.
+
+# Solution
+
+🤖 Replace the fixed sleep with `@ThreadLeakLingering(linger = 30000)` on the class. As `dev-docs/writing-tests.adoc` suggests for a slow-but-correct shutdown, the leak checker now waits only as long as the quorum threads actually take, up to 30s, instead of always paying 3s and still flaking under load.
+
+# Tests
+
+🤖 Ran `ZkControllerTest` 3 times locally (`--rerun`); all pass, and `testReconnectRecoveryRequiresSessionExpiration` now takes ~1.3s instead of 3s+. Compiled with `-Pvalidation.errorprone=true`.
+
+# Checklist
+
+- [ ] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_018RwsEiU2Qp9kPzoyRoXSkh

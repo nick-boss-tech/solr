@@ -1,0 +1,25 @@
+# Description
+
+🤖 Makes how the Rule-Based Authorization Plugin matches wildcard `path`
+values consistent with the ordering described in the ref guide.
+
+# Solution
+
+🤖 `RuleBasedAuthorizationPluginBase` keeps wildcard paths (`*` and paths
+ending in `/*`) separate from exact paths. Exact-path permissions are checked
+first, then wildcard permissions from the longest matching prefix to the
+shortest, then permissions with no path. Wildcards match on path segment
+boundaries. The ref-guide page and the 10.x upgrade notes are updated.
+
+# Tests
+
+🤖 Added tests to `BaseTestRuleBasedAuthorizationPlugin`. Ran the
+`org.apache.solr.security` tests and `check -x test`.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+      (Not yet? Open the PR as a draft, and check this when you mark it ready.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
