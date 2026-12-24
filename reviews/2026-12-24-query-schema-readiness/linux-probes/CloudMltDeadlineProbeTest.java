@@ -1,0 +1,184 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.solr.search.mlt;
+
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import org.apache.commons.io.file.PathUtils;
+import org.apache.lucene.util.BytesRef;
+import org.apache.solr.SolrTestCaseJ4.SuppressSSL;
+import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.cloud.SolrCloudTestCase;
+import org.apache.solr.common.SolrDocument;
+import org.apache.solr.common.util.Utils;
+import org.apache.solr.handler.RealTimeGetHandler;
+import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.request.SolrRequestInfo;
+import org.apache.solr.response.SolrQueryResponse;
+import org.apache.solr.search.QueryLimits;
+import org.apache.solr.search.TimeAllowedLimit;
+import org.apache.solr.update.UpdateLog;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+/** Delay only the direct Cloud MLT lookup. Never install or trip a synthetic query limit. */
+@SuppressSSL
+public class CloudMltDeadlineProbeTest extends SolrCloudTestCase {
+  private static final String COLLECTION = "deadline_probe";
+  private static final AtomicReference<Observation> LAST = new AtomicReference<>();
+
+  private record Observation(
+      String id, boolean fullAdd, long budgetMs, long entryNs, long dispatchNs,
+      boolean local, boolean docKey, String foundId, boolean emptyResponse, String exception) {}
+
+  private static long elapsed(QueryLimits limits) {
+    return (Long) limits.currentLimitValueFor(TimeAllowedLimit.class).orElseThrow();
+  }
+
+  public static class ObservedGet extends RealTimeGetHandler {
+    @Override
+    public void handleRequestBody(SolrQueryRequest req, SolrQueryResponse rsp) throws Exception {
+      var info = SolrRequestInfo.getRequestInfo();
+      if (info == null || info.getReq() == req || info.getReq().getParams().get("probeWait") == null) {
+        super.handleRequestBody(req, rsp);
+        return;
+      }
+      var outer = info.getReq().getParams();
+      if (req.getParams().get("timeAllowed") != null) {
+        throw new IllegalStateException("Unexpected inner timeAllowed");
+      }
+      String id = req.getParams().get("id");
+      QueryLimits limits = QueryLimits.getCurrentLimits();
+      long budget = outer.getLong("timeAllowed", -1L);
+      long entry = elapsed(limits);
+      // This schema has a string unique key. Observe the actual full ADD in the tlog.
+      Object row = req.getCore().getUpdateHandler().getUpdateLog().lookup(new BytesRef(id));
+      boolean fullAdd = row instanceof List<?> logEntry
+          && (((Integer) logEntry.get(UpdateLog.FLAGS_IDX)) & UpdateLog.OPERATION_MASK) == UpdateLog.ADD;
+      if (outer.getBool("probeWait", false)) {
+        long remaining = TimeUnit.MILLISECONDS.toNanos(budget + 25L) - elapsed(limits);
+        if (remaining > 0) TimeUnit.NANOSECONDS.sleep(remaining);
+      }
+      long dispatch = elapsed(limits);
+      // Let the production guard make the first timeout decision.
+      super.handleRequestBody(req, rsp);
+      var rb = info.getResponseBuilder();
+      var values = rsp.getValues();
+      String found = values.get("doc") instanceof SolrDocument doc ? String.valueOf(doc.get("id")) : null;
+      Observation o = new Observation(id, fullAdd, budget, entry, dispatch,
+          rb != null && rb.req == req && !rb.isDistributed() && rb.shortCircuitedURL != null,
+          values.indexOf("doc", 0) >= 0, found,
+          values.get("response") instanceof List<?> list && list.isEmpty(),
+          String.valueOf(rsp.getException()));
+      LAST.set(o);
+      System.err.println("PROBE_INNER " + o);
+    }
+  }
+
+  @BeforeClass
+  public static void setupProbe() throws Exception {
+    var conf = createTempDir("mlt-conf");
+    PathUtils.copyDirectory(configset("cloud-dynamic"), conf);
+    var xml = conf.resolve("solrconfig.xml");
+    String handler = "<requestHandler name=\"/get\" class=\"" + ObservedGet.class.getName() + "\"/>";
+    Files.writeString(xml, Files.readString(xml).replace("</config>", handler + "</config>"));
+    configureCluster(1).addConfig("mlt", conf).configure();
+    var client = cluster.getSolrClient();
+    CollectionAdminRequest.createCollection(COLLECTION, "mlt", 1, 1).process(client);
+    cluster.waitForActiveCollection(COLLECTION, 1, 1);
+    client.add(COLLECTION, sdoc("id", "18", "lowerfilt_u", "brown fox brown fox"));
+    client.commit(COLLECTION);
+    client.add(COLLECTION, sdoc("id", "17", "lowerfilt_u", "brown fox brown fox"));
+  }
+
+  private record Reply(int status, Map<?, ?> body) {}
+
+  private static Reply get(String url) throws IOException {
+    HttpURLConnection c = (HttpURLConnection) URI.create(url).toURL().openConnection();
+    c.setInstanceFollowRedirects(false);
+    c.setConnectTimeout(10000);
+    c.setReadTimeout(30000);
+    try {
+      int status = c.getResponseCode();
+      try (var in = status >= 400 ? c.getErrorStream() : c.getInputStream()) {
+        if (in == null) throw new IOException("HTTP " + status + " without a body at " + url);
+        String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        System.err.println("PROBE_HTTP " + url + " status=" + status + " body=" + json);
+        return new Reply(status, (Map<?, ?>) Utils.fromJSONString(json));
+      }
+    } finally {
+      c.disconnect();
+    }
+  }
+
+  private static void observe(String id, boolean wait, boolean partial) throws IOException {
+    LAST.set(null);
+    String q = URLEncoder.encode("{!mlt qf=lowerfilt_u mindf=0 mintf=1}" + id, StandardCharsets.UTF_8);
+    int budget = wait ? 2000 : 30000;
+    String url = cluster.getJettySolrRunner(0).getBaseUrl() + "/" + COLLECTION
+        + "/select?wt=json&q=" + q + "&timeAllowed=" + budget + "&partialResults=" + partial
+        + "&probeWait=" + wait;
+    Reply r = get(url);
+    Observation o = LAST.getAndSet(null);
+    System.err.println("PROBE_MLT id=" + id + " delayed=" + wait + " partial=" + partial
+        + " status=" + r.status() + " inner=" + o + " header=" + r.body().get("responseHeader")
+        + " error=" + r.body().get("error"));
+    assertNotNull("Did not reach the direct nested /get", o);
+    assertEquals(id, o.id());
+    assertTrue("Expected local RTG: " + o, o.local());
+    assertEquals("null", o.exception());
+    assertEquals(id.equals("17"), o.fullAdd());
+    assertEquals(budget, o.budgetMs());
+    long budgetNs = TimeUnit.MILLISECONDS.toNanos(budget);
+    assertTrue("Expired before nested handler: " + o, o.entryNs() < budgetNs);
+    assertEquals(o.toString(), wait, o.dispatchNs() > budgetNs);
+    if (r.status() == 400) {
+      assertTrue(r.toString(), String.valueOf(r.body().get("error")).contains("Could not fetch document with id [" + id + "]"));
+    } else {
+      assertEquals(r.toString(), 200, r.status());
+    }
+    if (!wait) {
+      assertTrue(o.docKey());
+      if (id.equals("17")) {
+        assertEquals(id, o.foundId());
+        assertEquals(200, r.status());
+        assertNull(((Map<?, ?>) r.body().get("responseHeader")).get("partialResults"));
+      } else {
+        assertNull(o.foundId());
+        assertEquals(400, r.status());
+      }
+    }
+  }
+
+  @Test
+  public void testNestedLookupDeadline() throws Exception {
+    observe("17", false, true);
+    observe("999", false, true);
+    observe("17", true, true);
+    observe("17", true, false);
+    observe("17", true, true);
+    observe("17", false, true);
+  }
+}
