@@ -1,5 +1,7 @@
 # One writable collection upgrade under load
 
+**[UPGRADEINDEX coordinator roadmap](upgrade-coordinator-roadmap.md)** · [API inventory](v2-coordination-inventory.csv) · [V2 Linux results](../writable-upgrade-v2-linux-gate-20261224.md)
+
 **Next work** · [Stress rehearsal and limits](workload-rehearsal.md) · [PR sequence and dependencies](pr-sequence.md) · [V2 packaging evidence](../writable-upgrade-v2-slim-shell-20261224.md)
 
 **V2 candidate** · [Build handoff and exact Linux gates](v2-handoff.md) · [SolrJ retry design and migration tracker](v2-command-contract.md) · [V2 source inventory](v2-source-index.md)

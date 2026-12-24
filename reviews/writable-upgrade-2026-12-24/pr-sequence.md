@@ -4,6 +4,8 @@
 
 The first reviewable change is a **public, synthetic test of a command whose reply disappears**. Use an existing asynchronous collection command on main so the test can land independently of the upgrade coordinator. Exercise the experimental upgrade in a second fork-only fixture. A test that proves a limitation may end as an investigation report. It need not generate a production patch.
 
+See the [coordinator roadmap](upgrade-coordinator-roadmap.md) for the fork build order, evidence for each slice and the decision about a shared framework.
+
 ## How to split the work
 
 | Section | Can start with | Depends on | Release boundary |

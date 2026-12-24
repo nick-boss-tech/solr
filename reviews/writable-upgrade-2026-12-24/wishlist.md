@@ -6,7 +6,7 @@
 
 ## What can move now
 
-**Progress on 01, 02 and 08.** The [offline workload](workload-rehearsal.md) passed its private fixture checks. [V2 slim packaging](../writable-upgrade-v2-slim-shell-20261224.md) passed independently. The [V2 API test gate](v2-handoff.md) is still pending. The [PR sequence](pr-sequence.md) maps the new wishes below to independent reviews. See the [design](v2-command-contract.md) and [source inventory](v2-source-index.md) for contract details. The original planning snapshot follows.
+**Progress on 01, 02 and 08.** The [offline workload](workload-rehearsal.md) passed its private fixture checks. [V2 slim packaging](../writable-upgrade-v2-slim-shell-20261224.md) passed independently. The [V2 Linux gate](../writable-upgrade-v2-linux-gate-20261224.md) passed on the candidate. The [coordinator roadmap](upgrade-coordinator-roadmap.md) separates fork experiments from upstream PRs. The [PR sequence](pr-sequence.md) maps the new wishes below to independent reviews. See the [design](v2-command-contract.md) and [source inventory](v2-source-index.md) for contract details. The original planning snapshot follows.
 
 | First handoff | Owner and output | Where to stop |
 | --- | --- | --- |
