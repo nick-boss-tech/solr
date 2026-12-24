@@ -18,9 +18,9 @@ Before restarting older nodes, pause security edits and run `bin/solr auth rollb
 
 ## Proof
 
-**The revised rolling-upgrade test and Linux checks are pending at [b61215f89c9](https://github.com/nick-boss-tech/solr/commit/b61215f89c9181711c06d1b5786d246e771d3224).** The [test](https://github.com/nick-boss-tech/solr/blob/b61215f89c9181711c06d1b5786d246e771d3224/solr/docker/src/test/org/apache/solr/docker/RollingUpgradeTest.java#L328-L390) checks document access on an upgraded node after rollback. On the old node it checks password rotation, role removal and a new permission that denies `LIST` to a reader who can still get `CLUSTERSTATUS`.
+**The revised Docker test has yet to run at [b61215f89c9](https://github.com/nick-boss-tech/solr/commit/b61215f89c9181711c06d1b5786d246e771d3224).** Linux checks are in progress. The [test](https://github.com/nick-boss-tech/solr/blob/b61215f89c9181711c06d1b5786d246e771d3224/solr/docker/src/test/org/apache/solr/docker/RollingUpgradeTest.java#L328-L390) checks document access on an upgraded node after rollback. On the old node it checks password rotation, role removal and a new permission that denies `LIST` to a reader who can still get `CLUSTERSTATUS`.
 
-[Eric's December 23 Docker run](https://github.com/apache/solr/pull/5487#issuecomment-8008105873) at `c6857fe3099` used `solr:10-slim` and 11.0.0-SNAPSHOT with seed `382B89F0A91579E8`. The unsecured test passed. The secured test verified both stored formats, then hit HTTP 400 when node 4 forwarded a query to an upgraded node.
+[Eric's December 23 Docker run](https://github.com/apache/solr/pull/5487#issuecomment-8008105873) at `c6857fe3099` used `solr:10-slim` and 11.0.0-SNAPSHOT with seed `382B89F0A91579E8`. The unsecured test passed. The secured test verified both stored formats, then hit HTTP 400 when node 4 forwarded a query to an upgraded node. The revised test no longer sends that query through the old node. The cause of the 400 remains open.
 
 <details>
 <summary>Earlier Linux verification at 4c402a8ed83793e5678a22edd499c07112737319, December 11</summary>
@@ -43,7 +43,7 @@ Seed `DEC102026`. These results predate the December 23 changes.
 
 ## Limits
 
-**Cutover requires stable membership and replica placement.** Deployment controls must keep older binaries out after migration. With `blockUnknown=false`, an unsupported authorization scheme now gets HTTP 401 under MultiAuth. Cross-version forwarding after rollback remains unverified.
+**Cutover requires stable membership and replica placement.** Deployment controls must keep older binaries out after migration. With `blockUnknown=false`, an unsupported authorization scheme now gets HTTP 401 under MultiAuth. The local policy checks cannot establish whether queries through a replica-free older node succeed.
 
 Changelog [SOLR-18745-multiauth-single-scheme.yml](https://github.com/nick-boss-tech/solr/blob/b61215f89c9181711c06d1b5786d246e771d3224/changelog/unreleased/SOLR-18745-multiauth-single-scheme.yml)
 
