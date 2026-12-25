@@ -1,0 +1,52 @@
+{
+  "baseline_observation": {
+    "ci_run": "https://github.com/apache/solr/actions/runs/51420618351/job/159851551708",
+    "failure": "HTTP 409: browser sent schema version 3 while server held version 5; test passed on retry in the same CI job.",
+    "same_seed_reproduction": "No exact randomized seed is present in the preserved CI findings; do not claim same-seed reproduction.",
+    "test": "org.apache.solr.webapp.AdminUiSchemaDesignerTest.testDesignSchemaFromSampleDocument"
+  },
+  "commands": [
+    {
+      "command": "./gradlew -Ptests.selenium=true :solr:webapp:test --tests org.apache.solr.webapp.AdminUiSchemaDesignerTest.testDesignSchemaFromSampleDocument",
+      "name": "focused-selenium-regression",
+      "timeout_seconds": 3600
+    },
+    {
+      "command": "./gradlew check -x test -Prefguide.include=false",
+      "name": "root-check-non-test",
+      "timeout_seconds": 3600
+    }
+  ],
+  "environment": {
+    "gradle_user_home": "/workspace/gradle-home",
+    "host": "phone-agent-2",
+    "java": "/usr/lib/jvm/java-21-openjdk-amd64",
+    "locks": [
+      "/workspace/tools/.gradle-cue-gate-sandbox.lock",
+      "/workspace/tools/.gradle-phone-agent-2.lock"
+    ],
+    "platform": "Linux",
+    "resource_floor": "stop at or below 15% free inodes or below 2 GiB free disk",
+    "runner": "/workspace/tools/solr-live-build.py"
+  },
+  "exclusions": [
+    "Antora/ref-guide checks are not enforced for gate runs. With -Prefguide.include=false, exclude checkSiteLinks, checkCliDocsUpToDate, buildLocalSite, buildLocalAntoraSite, and dependent Antora/site/link-check tasks."
+  ],
+  "head": "9aa8091ef7b4f4527ed6b0f44d10a6c5971c96d8",
+  "id": "schema-designer-version-race-gate-20261224",
+  "job": "schema-designer-version-race-gate-20261224",
+  "phase": "linux-exact-head-regression",
+  "requirements": [
+    "Focused browser regression passes on the exact source head.",
+    "Root non-test check passes on a clean committed worktree.",
+    "Preserve exact command, exit code, test result XML, logs, and resource monitoring evidence.",
+    "Never install or use Docker."
+  ],
+  "source": {
+    "base_head": "c3d7f73cf867f741e46d288b742722f0db49c8e1",
+    "branch": "schema-designer-version-race-fix-20261224",
+    "repository": "nick-boss-tech/solr",
+    "url": "https://github.com/nick-boss-tech/solr/commit/9aa8091ef7b4f4527ed6b0f44d10a6c5971c96d8"
+  },
+  "type": "gate"
+}
