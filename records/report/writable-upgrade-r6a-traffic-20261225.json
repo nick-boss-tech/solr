@@ -1,0 +1,16 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-25T01:48:51Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/e7773bee0b347cef33de06b59d0b11b58174dcaa",
+    "https://github.com/nick-boss-tech/solr/blob/e7773bee0b347cef33de06b59d0b11b58174dcaa/solr/core/src/test/org/apache/solr/handler/admin/RealCloudRewriteOverlapTest.java",
+    "https://github.com/nick-boss-tech/solr/blob/e7773bee0b347cef33de06b59d0b11b58174dcaa/dev-tools/real-upgrade/CLOUD-OVERLAP.md"
+  ],
+  "id": "writable-upgrade-r6a-traffic-20261225",
+  "job": "writable-upgrade-r6a-traffic-20261225",
+  "limits": "Static checks only. No builds, test executions, gate, shared TEST or deployment. The no-upgrade handshake is a functional control. A missing bracketing sample in either upgrade arm or missing joint write witness in the unpaused arm is inconclusive and fails the proof. Search bracketing does not establish same-batch movement, continuous service, search freshness, throughput or replay safety.",
+  "notes": "Round 6B can reuse SearchTraffic and its awaitReady method within the existing run scope, writeTargets and verifyReplicas. Keep the progress counter on monitored leader batch completion. Replace the unchanged awaitRetained with the 6A.1 reader. Keep the reader client independent of submission and status clients. Check actual policy identity separately in the cleanup-failure variant. Remote ref and file blob matched. Standalone google-java-format 1.35.0 dry run with long string reflow disabled and git diff --check passed. For Linux, require the hash-verified 150000-document Solr 9 fixture and SOLR_REAL_CLOUD_BACKUP as documented. Run :solr:core:test with seed DEC24061, org.apache.solr.handler.admin.RewriteBatchWitnessTest and org.apache.solr.handler.admin.RealCloudRewriteOverlapTest in both solr.cloud.overseer.enabled modes. Require fresh XML, zero skips, search and joint witness evidence, regression tests, formatting, clean tidy and root check excluding tests at the integrated head.",
+  "summary": "Round 6A.2 is published on nick-boss-tech/solr branch writable-upgrade-r6a-traffic at e7773bee0b347cef33de06b59d0b11b58174dcaa, based on 965936546552807daf7c77c35965705aa3586b3e. Only RealCloudRewriteOverlapTest changed. A dedicated follower client and worker issue bounded local searches before submission, through writes and through status polling. The test requires one complete query bracketed by completed leader batches or by acknowledged writes in the control. The control alone waits for one sample after its first write. The rewrite witness and all existing per-copy checks remain in place.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
