@@ -1,0 +1,35 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T02:59:25Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/3fb9dc24989abc9ee41bfc0eeca27424427a1b9c/after/README.md",
+  "exclusions": "Focused synthetic-segment diagnostic only. Full regression, historical Solr 9 fixture, formatting, tidy and root checks remain required.",
+  "head": "d387f67fc83d4ef47721f979b7cecb75fd8cd86c",
+  "id": "writable-upgrade-r6a-after-linux-r1-20261225-receipt",
+  "job": "writable-upgrade-r6a-after-linux-r1-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25071 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testCheckOnlyIncludesOldDurableSegmentsWithoutCommitting --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testUpgradeDoesNotReturnEarlyForOldDurableSegments --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testRequestedUpdateChainRunsOnBothCopies",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/3fb9dc24989abc9ee41bfc0eeca27424427a1b9c/after/leg-1-junit-extract.xml",
+      "exit_code": 0,
+      "name": "leg 1",
+      "notes": "3 tests, no failures, errors or skips. Overseer thread executed collection creation."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25072 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testCheckOnlyIncludesOldDurableSegmentsWithoutCommitting --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testUpgradeDoesNotReturnEarlyForOldDurableSegments --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testRequestedUpdateChainRunsOnBothCopies",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/3fb9dc24989abc9ee41bfc0eeca27424427a1b9c/after/leg-2-junit-extract.xml",
+      "exit_code": 0,
+      "name": "leg 2",
+      "notes": "3 tests, no failures, errors or skips. Distributed collection-command runner executed collection creation."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25073 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testCoreWithoutUpdateLogRejectsRewrite --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testDocumentWithoutVersionCannotBeReadded",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/3fb9dc24989abc9ee41bfc0eeca27424427a1b9c/after/leg-3-junit-extract.xml",
+      "exit_code": 0,
+      "name": "leg 3",
+      "notes": "2 tests, no failures, errors or skips. Both no-log and missing-document-version guards passed."
+    }
+  ],
+  "notes": "Exact-head clean isolated Linux checkout, JDK 21.0.13, normal test security manager, per-leg host flock, fixed matching seeds and fresh XML. The Gradle dry run passed. Full original logs and XML remain in private operator scratch; published XML files are reduced extracts. No shared TEST, deployment, production or upstream writes.",
+  "type": "receipt",
+  "verdict": "focused-gate-green"
+}
