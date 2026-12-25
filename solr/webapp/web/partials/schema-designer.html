@@ -33,8 +33,10 @@ limitations under the License.
         </div>
         <div class="middle">
           <div id="schema-actions" class="schema-actions clearfix">
-            <button id="addField" class="action" ng-click="toggleAddField('field')" ng-show="showSchemaActions"><span>Add Field</span></button>
-            <button id="addFieldType" class="action" ng-click="toggleAddField('type')" ng-show="showSchemaActions"><span>Add Field Type</span></button>
+            <button id="addField" class="action" ng-click="toggleAddField('field')" ng-show="showSchemaActions"
+                    ng-disabled="updateWorking"><span>Add Field</span></button>
+            <button id="addFieldType" class="action" ng-click="toggleAddField('type')" ng-show="showSchemaActions"
+                    ng-disabled="updateWorking"><span>Add Field Type</span></button>
             <div id="updateStatusMessage" ng-class="{working: updateWorking}" ng-show="updateStatusMessage"><span>{{updateStatusMessage}}</span></div>
 
             <div class="action add" data-rel="add" ng-show="showAddField" escape-pressed="hideAll()">
@@ -200,7 +202,8 @@ limitations under the License.
               </div>
 
               <p class="clearfix buttons">
-                <button type="submit" class="submit" ng-class="{success: added}" ng-click="addField()"><span>Add</span></button>
+                <button type="submit" class="submit" ng-class="{success: added}" ng-click="addField()"
+                        ng-disabled="updateWorking"><span>Add</span></button>
                 <button type="reset" class="reset" ng-click="toggleAddField()"><span>Cancel</span></button>
               </p>
 

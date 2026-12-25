@@ -96,6 +96,9 @@ public class AdminUiSchemaDesignerTest extends AdminUiTestBase {
       }
     }
     click(By.cssSelector("#analyze:not([disabled])"));
+    assertFalse(
+        "Schema edits remain disabled while Analyze refreshes the schema",
+        driver.findElement(By.id("addField")).isEnabled());
     waitUntil(
         "the selected language is saved",
         () -> {
@@ -106,6 +109,15 @@ public class AdminUiSchemaDesignerTest extends AdminUiTestBase {
             throw new RuntimeException(e);
           }
         });
+    waitUntil(
+        "the Analyze response has refreshed the schema version",
+        () -> {
+          try {
+            return driver.findElement(By.id("addField")).isEnabled();
+          } catch (StaleElementReferenceException e) {
+            return false;
+          }
+        });
 
     // add a field through the UI
     click(By.cssSelector("#addField"));
@@ -114,6 +126,9 @@ public class AdminUiSchemaDesignerTest extends AdminUiTestBase {
 
     waitForPageContains("extra_test_field");
     assertNoSevereConsoleErrors();
+    waitUntil(
+        "the add-field response has refreshed the schema version",
+        () -> driver.findElement(By.id("addField")).isEnabled());
 
     // delete it again; the delete needs a confirmation
     By fieldNode = By.id("field/extra_test_field_anchor");

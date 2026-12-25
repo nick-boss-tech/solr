@@ -664,6 +664,9 @@ solrAdminApp.controller('SchemaDesignerController', function ($scope, $timeout, 
   }
 
   $scope.addField = function () {
+    if ($scope.updateWorking) {
+      return;
+    }
 
     // validate the form input
     $scope.addErrors = [];
@@ -740,6 +743,8 @@ solrAdminApp.controller('SchemaDesignerController', function ($scope, $timeout, 
       return;
     }
     delete $scope.addErrors; // no errors!
+    $scope.updateWorking = true;
+    $scope.updateStatusMessage = "Adding " + $scope.adding + " ...";
 
     SchemaDesignerV2.addSchemaObject($scope.currentSchema, {
       schemaVersion: $scope.schemaVersion,
@@ -751,6 +756,8 @@ solrAdminApp.controller('SchemaDesignerController', function ($scope, $timeout, 
           return;
         }
         if (data.errors) {
+          $scope.updateWorking = false;
+          delete $scope.updateStatusMessage;
           $scope.addErrors = data.errors[0].errorMessages;
           if (typeof $scope.addErrors === "string") {
             $scope.addErrors = [$scope.addErrors];
