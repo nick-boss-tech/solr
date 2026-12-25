@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "b16d587fca6a30f36031816f0c72c21a574ba2d0",
+  "commands": [
+    "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25091 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25092 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25093 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25094 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "./gradlew tidy --console=plain",
+    "./gradlew check -x test --console=plain"
+  ],
+  "created_utc": "2026-12-25T04:11:43Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated exact-head checkout, host execution lock, normal security manager and loopback disposable clusters. No shared TEST, deployment, production, upstream writes or paid runs. Stage only the trusted stopped synthetic Cloud backup with its independently recorded manifest digest as FIXTURE and MANIFEST_SHA256 under CLOUD-OVERLAP.md. Set SOLR_REAL_CLOUD_BACKUP to the absolute staged checkout path. Keep per-leg logs, fresh XML and restricted provenance outside the checkout. Set PRODUCER_CHECK_HEAD and PRODUCER_CHECK_ARCHIVE to the exact independently recorded full smoke-check source head and archive SHA-256 for that fixture; use the original defaults only for the corresponding original verified fixture.",
+  "id": "writable-upgrade-r6b-reconnect-linux-r1-20261225",
+  "job": "writable-upgrade-r6b-reconnect-linux-r1-20261225",
+  "origin": "writable-upgrade-r6b-reconnect-20261225",
+  "phase": "Round 6B reconnect demonstration",
+  "requirements": [
+    "Verify the live fork branch equals the complete head; claim separately, verify host capability, capacity and execution lock, and heartbeat before each leg and every five minutes. Use a clean isolated checkout and retain separate start/end times, actual commands, exit statuses, fresh XML and restricted logs. Stop on failures; do not repair source or format in place.",
+    "Stage only the verified stopped synthetic 150000-document Solr 9 Cloud backup with independently recorded manifest and producer smoke-check digests. Set SOLR_REAL_CLOUD_BACKUP explicitly. Run every RealCloudRewriteOverlapTest method in both actual modes with zero skips and verify independent normal, lost-reply, cleanup-failure, and still-active uncertain-child paths on genuine old segments.",
+    "Require a single client POST and command execution, expected child dispatches, original ID read on another node twice with raw JSON parity, no implicit DELETE or replay, concurrent writes and independent follower searches across reply delivery/loss, RF=2 and exact committed per-copy values, versions and delete, original or retained policies, and unpaused joint overlap witnesses.",
+    "Verify cleanup-only failure preserves FAILED parent and cleanup, VALIDATED children, UNKNOWN affected policy and RESTORED peer; separately demonstrate DEFERRED cleanup and an UNKNOWN child while the child is still running, with actual policies retained.",
+    "Run all named regression suites in both verified collection-command modes without failures, errors or unexpected skips; formatting, tidy and root check must pass with no extra exclusions and a clean tracked checkout. A changed source or formatting requires a new gate.",
+    "Record synthetic fixture provenance, test counts and evidence in a receipt at the canonical path. Keep private paths, secrets and raw logs out of public evidence; no shared TEST, deployment, production or upstream writes."
+  ],
+  "source": {
+    "branch": "writable-upgrade-r6b-reconnect",
+    "head": "f9195c721f20f1b8d3d7c7f5fa419e98566e7e97",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
