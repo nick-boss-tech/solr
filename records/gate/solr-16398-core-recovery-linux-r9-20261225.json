@@ -1,0 +1,37 @@
+{
+  "author_host": "windows-codex",
+  "base": "004522363321349776d0082f0573027d718d536b",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = b88733913fd2aacc1c17f50dd9f153eb0e7238af && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "test ! -e ../core-recovery-r9-control && git worktree add --detach ../core-recovery-r9-control b88733913fd2aacc1c17f50dd9f153eb0e7238af",
+    "git show 0ca015c8f17c91a26ab5bdda6e8a54b200e098b5:solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java > ../core-recovery-r9-control/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java",
+    "git -C ../core-recovery-r9-control diff --name-only",
+    "(cd ../core-recovery-r9-control && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.testNodeMismatchDiscoveredByWatcherReturnsBadRequest)",
+    "./gradlew :solr:core:check :solr:api:check -x test",
+    "./gradlew check -x test -Prefguide.include=false"
+  ],
+  "created_utc": "2026-12-25T16:37:50Z",
+  "environment": "Eligible authorized Linux host, JDK 21, fresh full-history clean checkout and an absent sibling path ../core-recovery-r9-control. Reconcile r7 execution, its release, and host locks before claiming; do not interrupt another worker. Claim and heartbeat every five minutes and at each leg with a lease at most 30 minutes. Run commands in order; stop on unexpected failure. Only the explicitly specified control-file restoration is allowed in the disposable control worktree; do not repair or push source. Inspect the root-check task graph before execution; if any Antora or :solr:solr-ref-guide task would run, stop that leg before execution and report it as not run without changing exclusions. The r7 root log shows ref-guide tasks actually ran contrary to its root-check safeguard; do not repeat that deviation.",
+  "id": "solr-16398-core-recovery-linux-r9-20261225",
+  "job": "solr-16398-core-recovery-linux-r9-20261225",
+  "origin": "Supersedes unclaimed r8 after r7 tidy identified an unused import; r7 tested the older head on a tidy-modified tree.",
+  "phase": "core recovery readiness r9",
+  "requirements": [
+    "Verify fork ref, full clean candidate head, base ancestry and JDK; tidy must leave tracked files unchanged. Generate and archive OpenAPI and SolrJ; inspect core recovery paths, request body and field descriptions, required parameters, query async and responses.",
+    "Run all named focused test classes with fresh XML. Record per-class counts, skips, failures and errors. Verify v1 async preparation, both standalone rejections, generated clients, permissions, missing core, real HTTP mismatched node and the controlled watcher test. A skipped required test is incomplete.",
+    "The control worktree starts at the same candidate head, retains the identical tests and differs only in PrepareCoreRecovery.java restored from 0ca015c8f17c91a26ab5bdda6e8a54b200e098b5. Save the exact diff, confirm the file list, and archive the control and candidate test source checksums. Do not use or alter a pre-existing path.",
+    "The controlled watcher test must execute and pass at the candidate. Its control invocation is expected to exit nonzero specifically because the assertion expects 400 but the restored implementation reports 500 after the modeled timeout. Verify that assertion and the test name in fresh control XML; compile/setup failures, skips or other failures do not establish fail-before. Continue after the expected assertion failure only; preserve its XML before any later test command. This is a mocked one-callback control, not natural-timing or prevalence proof.",
+    "Run module and root checks, inspect the root graph first, and report any skipped or prohibited tasks. The command status reports the recovery request, not whether background recovery started or completed. Do not represent old receipts as proof of this head.",
+    "Capture and publish sanitized host, exact commands, exits, per-leg logs, fresh XML, generated artifacts, control diff and SHA256SUMS to a verified immutable evidence branch. Post the exact-head receipt with every leg and outcome; no permanent source changes or upstream communication."
+  ],
+  "source": {
+    "branch": "solr-16398-core-recovery-readiness",
+    "head": "b88733913fd2aacc1c17f50dd9f153eb0e7238af",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
