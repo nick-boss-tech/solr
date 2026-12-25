@@ -1,0 +1,34 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T16:20:32Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/3ccef350c665d1ee0bd6bfde429029b9b1fc1bfc/r6b-focus-r3/reduced-evidence.md",
+  "head": "593e4878df75a8944774976f6ce74f7716737e51",
+  "id": "writable-upgrade-r6b-reconnect-focus-linux-r3-20261225",
+  "job": "writable-upgrade-r6b-reconnect-focus-linux-r3-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/3ccef350c665d1ee0bd6bfde429029b9b1fc1bfc/r6b-focus-r3/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "core formatting",
+      "notes": "Passed."
+    },
+    {
+      "command": "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/3ccef350c665d1ee0bd6bfde429029b9b1fc1bfc/r6b-focus-r3/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "stage Cloud fixture",
+      "notes": "Verified stopped synthetic fixture and digests."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25091 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/3ccef350c665d1ee0bd6bfde429029b9b1fc1bfc/r6b-focus-r3/reduced-evidence.md",
+      "exit_code": 1,
+      "name": "reconnect fixture",
+      "notes": "Two tests executed, one failed, no skips or errors. Deferred-child cleanup expected running but status lookup returned null; the original assertion may be masked."
+    }
+  ],
+  "notes": "JDK 21.0.13, host lock, clean isolated checkout and normal security manager. Per-leg times and hashes in evidence.",
+  "type": "receipt",
+  "verdict": "gate-failed"
+}
