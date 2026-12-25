@@ -1,0 +1,35 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T02:48:00Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/37b1797c026b55f7050ca70b979cb78ff78a98d9/README.md",
+  "exclusions": "Synthetic segment metadata; no historical backup or 6B reconnect proof. Check-only no-write assertion was not reached in failing run. The chain test fails on the first markerless copy and does not establish the peer result.",
+  "head": "32d68be0953c5743ea6d87e4099cf1c66a10b27a",
+  "id": "writable-upgrade-r6a-before-linux-r1-20261225-receipt",
+  "job": "writable-upgrade-r6a-before-linux-r1-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25071 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testCheckOnlyIncludesOldDurableSegmentsWithoutCommitting --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testUpgradeDoesNotReturnEarlyForOldDurableSegments --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testRequestedUpdateChainRunsOnBothCopies",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/37b1797c026b55f7050ca70b979cb78ff78a98d9/leg-1-junit-extract.xml",
+      "exit_code": 1,
+      "name": "leg 1",
+      "notes": "3 tests, 3 expected assertion failures, no errors or skips; fixture preconditions reached. Overseer thread executed collection creation."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25072 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testCheckOnlyIncludesOldDurableSegmentsWithoutCommitting --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testUpgradeDoesNotReturnEarlyForOldDurableSegments --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testRequestedUpdateChainRunsOnBothCopies",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/37b1797c026b55f7050ca70b979cb78ff78a98d9/leg-2-junit-extract.xml",
+      "exit_code": 1,
+      "name": "leg 2",
+      "notes": "3 tests, 3 expected assertion failures, no errors or skips; fixture preconditions reached. Distributed collection-command runner executed collection creation."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25073 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testCoreWithoutUpdateLogRejectsRewrite --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testDocumentWithoutVersionCannotBeReadded",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/37b1797c026b55f7050ca70b979cb78ff78a98d9/leg-3-junit-extract.xml",
+      "exit_code": 1,
+      "name": "leg 3",
+      "notes": "2 tests, 1 assertion failure, no errors or skips. No-log test logged one pass over 3 old-segment live documents without rejection; missing-version test passed."
+    }
+  ],
+  "notes": "Exact-head clean isolated Linux checkout, JDK 21.0.13, normal test security manager, per-leg host flock and fresh XML. The Gradle dry run passed. All requested test legs completed with the observed nonzero exits; no source changes. Full original logs and XML remain in private operator scratch; published XML files are reduced extracts, not the full originals. No shared TEST, deployment, production or upstream writes.",
+  "type": "receipt",
+  "verdict": "regressions-observed"
+}
