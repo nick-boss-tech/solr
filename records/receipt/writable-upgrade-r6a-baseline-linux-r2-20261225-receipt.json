@@ -1,0 +1,70 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T04:02:06Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/fae2457e4420a1c491fb84a2df70cab20e9d9209/baseline/reduced-evidence/README.md",
+  "exclusions": "Only the requested root check excludes test; no additional exclusions.",
+  "head": "1541ef603bd674db4f05dedb3732964ba0681b41",
+  "id": "writable-upgrade-r6a-baseline-linux-r2-20261225-receipt",
+  "job": "writable-upgrade-r6a-baseline-linux-r2-20261225",
+  "legs": [
+    {
+      "command": "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fae2457e4420a1c491fb84a2df70cab20e9d9209/baseline/reduced-evidence/README.md",
+      "exit_code": 0,
+      "name": "leg 1",
+      "notes": "Verified stopped synthetic Solr 9 Cloud backup staged with independently recorded manifest and producer smoke-check digests."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25061 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fae2457e4420a1c491fb84a2df70cab20e9d9209/baseline/reduced-evidence/README.md",
+      "exit_code": 0,
+      "name": "leg 2",
+      "notes": "24 tests, zero failures/errors/skips. Overseer creation confirmed."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25062 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fae2457e4420a1c491fb84a2df70cab20e9d9209/baseline/reduced-evidence/README.md",
+      "exit_code": 0,
+      "name": "leg 3",
+      "notes": "24 tests, zero failures/errors/skips. Distributed UPGRADEINDEX runner confirmed."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25063 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fae2457e4420a1c491fb84a2df70cab20e9d9209/baseline/reduced-evidence/README.md",
+      "exit_code": 0,
+      "name": "leg 4",
+      "notes": "Real fixture: 1 test, zero failures/errors/skips. Overseer mode, unpaused joint witness 7."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25064 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fae2457e4420a1c491fb84a2df70cab20e9d9209/baseline/reduced-evidence/README.md",
+      "exit_code": 0,
+      "name": "leg 5",
+      "notes": "Real fixture: 1 test, zero failures/errors/skips. Distributed UPGRADEINDEX runner, unpaused joint witness 6."
+    },
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fae2457e4420a1c491fb84a2df70cab20e9d9209/baseline/reduced-evidence/README.md",
+      "exit_code": 0,
+      "name": "leg 6",
+      "notes": "Core formatting passed."
+    },
+    {
+      "command": "./gradlew tidy --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fae2457e4420a1c491fb84a2df70cab20e9d9209/baseline/reduced-evidence/README.md",
+      "exit_code": 0,
+      "name": "leg 7",
+      "notes": "Tidy passed and tracked checkout remained clean."
+    },
+    {
+      "command": "./gradlew check -x test --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fae2457e4420a1c491fb84a2df70cab20e9d9209/baseline/reduced-evidence/README.md",
+      "exit_code": 0,
+      "name": "leg 8",
+      "notes": "Root check passed without additional exclusions and tracked checkout remained clean."
+    }
+  ],
+  "notes": "Exact head and clean checkout verified after execution. JDK 21.0.13, host lock and normal security manager. Per-leg timestamps and class-level XML extracts are in the linked evidence. Fixture provenance: https://github.com/nick-boss-tech/solr/blob/fbd5b68f9b60ec2703dbd8e07c7bab594dabe038/fixture/README.md. Full original logs and XML remain in restricted scratch. This is the checkpoint baseline, not the reconnect demonstration.",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
