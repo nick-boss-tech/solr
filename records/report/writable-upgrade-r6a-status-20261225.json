@@ -1,0 +1,16 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-25T01:46:40Z",
+  "evidence": [
+    "https://github.com/nick-boss-tech/solr/commit/fcb7a7e5fb2e95f9c31353a05e5ad4a431ac2deb",
+    "https://github.com/nick-boss-tech/solr/blob/fcb7a7e5fb2e95f9c31353a05e5ad4a431ac2deb/solr/core/src/test/org/apache/solr/handler/admin/UpgradeCoreIndexCloudTest.java",
+    "https://github.com/nick-boss-tech/solr/blob/fcb7a7e5fb2e95f9c31353a05e5ad4a431ac2deb/solr/core/src/test/org/apache/solr/handler/admin/UpgradeStatusReader.java"
+  ],
+  "id": "writable-upgrade-r6a-status-20261225",
+  "job": "writable-upgrade-r6a-status-20261225",
+  "limits": "No build or runtime tests performed. Linux proof pending at the integrated head in distributed and Overseer modes. Run :solr:core:test --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest and separately --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest with SOLR_REAL_CLOUD_BACKUP staged, fixed seed, fresh XML and zero skips. Include tidy, clean diff and root check -x test. The reader only observes retained outcomes. Missing, contradictory or expired status and failed reads do not authorize replay.",
+  "notes": "For writable-upgrade-r6b-demo-20261225 use new UpgradeStatusReader(Duration.ofSeconds(210), Duration.ofSeconds(15)).await(observer, id, expected) with the existing real-fixture client. Match the actual client timeout. The synthetic probe uses 120 and 5 seconds. Result.reads() counts this wait's generated GETs plus the independent JSON GET. Count additional UpgradeStatusReader.readStatus(observer, id) calls separately. Use result.onlyShard(\"shard1\") for one expected shard or result.shardResults() for raw details. Require a null map for preflight failure only. Keep phase, writer IDs, copies, effects, policy and explicit deletion checks in the scenario.",
+  "summary": "Published test-only retained command observation on writable-upgrade-r6a-status at fcb7a7e5fb2e95f9c31353a05e5ad4a431ac2deb from 965936546552807daf7c77c35965705aa3586b3e. All four retained-result callers in UpgradeCoreIndexCloudTest use the shared bounded reader. Added guard coverage for missing or malformed success details and absent, partial or changing failure details. Verified both remote files, the scoped diff, whitespace and standalone Google Java Format 1.35.0 with long-string reflow disabled.",
+  "type": "report",
+  "verdict": "implemented-proof-pending"
+}
