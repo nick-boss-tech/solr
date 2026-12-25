@@ -31,6 +31,16 @@
     <updateLog enable="${enable.update.log:false}"/>
   </updateHandler>
 
+  <updateRequestProcessorChain name="nodistrib">
+    <processor class="solr.NoOpDistributingUpdateProcessorFactory"/>
+    <processor class="solr.RunUpdateProcessorFactory"/>
+  </updateRequestProcessorChain>
+
+  <updateRequestProcessorChain name="exactversion">
+    <processor class="solr.DistributedUpdateProcessorFactory"/>
+    <processor class="solr.RunUpdateProcessorFactory"/>
+  </updateRequestProcessorChain>
+
   <requestHandler name="/select" class="solr.SearchHandler"></requestHandler>
 
 </config>
