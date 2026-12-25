@@ -454,6 +454,8 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
     try {
       Document doc = new Document();
       for (var field : core.getLatestSchema().getField("id").createFields("9001")) doc.add(field);
+      for (var field : core.getLatestSchema().getField("_root_").createFields("9001"))
+        doc.add(field);
       for (var field : core.getLatestSchema().getField("title").createFields("original"))
         doc.add(field);
       for (var field : core.getLatestSchema().getField("_version_").createFields(version))
@@ -535,7 +537,7 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
     } else {
       assertQ(
           req("q", "id:9001", "fl", "id,title,_version_"),
-          "//result[@numFound='1']/doc/str[@name='title'][.='replacement']");
+          "//result[@numFound='1']/doc/arr[@name='title']/str[.='replacement']");
       assertTrue(actualVersion.get() > 1);
       assertEquals(actualVersion.get(), singleLiveVersion(core));
     }
