@@ -5,6 +5,7 @@ Linux JDK 21.0.13; security manager enabled; synthetic segment metadata; loopbac
 Each leg below is a separate run; the Gradle exits are recorded as observed.
 The XML files are reduced extracts of the fresh JUnit reports, retaining test cases and failure messages.
 Properties, host names, stack traces and stdout/stderr are omitted. Full original XML and logs are retained privately.
+The first Cloud run logged collection creation on an Overseer thread; the second logged local CREATE execution by the distributed collection-command runner. The standalone log recorded a completed rewrite pass of three old-segment documents in the no-update-log test. The custom-chain assertion stops at the first copy without the marker, so the extract does not independently identify the other copy's marker result.
 
 ## Leg 1
 
