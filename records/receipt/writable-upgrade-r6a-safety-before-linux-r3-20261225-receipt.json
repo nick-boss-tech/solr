@@ -1,0 +1,20 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T05:01:30Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/315f8ce4ba392649b727f898edfac243d8569b51/safety-before-r3/reduced-evidence.md",
+  "head": "d952844b0afde844ccfa216efc5d8fa1306577fd",
+  "id": "writable-upgrade-r6a-safety-before-linux-r3-20261225",
+  "job": "writable-upgrade-r6a-safety-before-linux-r3-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25101 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testNoDistribChainCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testExactVersionChainPreservesConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testZeroVersionCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testOneVersionCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testNegativeVersionCannotResurrectConcurrentDeletion",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/315f8ce4ba392649b727f898edfac243d8569b51/safety-before-r3/reduced-evidence.md",
+      "exit_code": 1,
+      "name": "before-fix probes",
+      "notes": "Five tests executed: control passed, four failed, no skips or errors. Zero and one results are inconclusive due to an earlier lookup assertion; negative delete causal interpretation is limited."
+    }
+  ],
+  "notes": "JDK 21.0.13; host lock; normal security manager; isolated clean checkout unchanged. Run 04:58:36 to 04:59:52 UTC. Diagnostic, not final acceptance.",
+  "type": "receipt",
+  "verdict": "gate-failed"
+}
