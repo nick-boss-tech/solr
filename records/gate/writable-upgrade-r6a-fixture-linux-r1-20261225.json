@@ -1,0 +1,32 @@
+{
+  "author_host": "windows-codex",
+  "base": "0ab55a850e9b4d9747fc4f1a8fe0aa52bd05cf83",
+  "commands": [
+    "curl --fail --location --silent --show-error https://archive.apache.org/dist/solr/solr/9.11.0/solr-9.11.0-slim.tgz -o \"$SOLR9_ARCHIVE\"",
+    "printf '%s  %s\\n' a8b51207c898a2c59fbcde70ad5ba5cf48582d4c7bf44a0e3dbfc4cbfe70483a29b9246b1842ad0253484f663e27eef11757abd6f8fd264517bd7cbed70b3621 \"$SOLR9_ARCHIVE\" | sha512sum --check",
+    "./gradlew :solr:packaging:slimDistTar -Prefguide.include=false --console=plain --max-workers=2",
+    "sha256sum \"$SOLR10_ARCHIVE\"",
+    "python3 -B dev-tools/real-upgrade/cloud-fixture.py launch --root \"$FIXTURE_ROOT\" --solr9 \"$SOLR9_ARCHIVE\" --solr10 \"$SOLR10_ARCHIVE\" --candidate-checkout \"$CANDIDATE_CHECKOUT\" --candidate-sha256 \"$SOLR10_SHA256\" --runtime-head 3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7 --old-docs 150000 --producer-port \"$PRODUCER_PORT\" --node1-port \"$NODE1_PORT\" --node2-port \"$NODE2_PORT\"",
+    "python3 -B dev-tools/real-upgrade/cloud-fixture.py cleanup --root \"$FIXTURE_ROOT\"",
+    "bash dev-tools/real-upgrade/produce-solr9.sh \"$STANDALONE_ROOT\" \"$STANDALONE_PORT\""
+  ],
+  "created_utc": "2026-12-25T03:18:06Z",
+  "environment": "Authorized Linux host, unprivileged user, JDK 21, private task scratch, host build lock, loopback-only disposable services, normal security manager. No shared TEST, production data, deployment, upstream writes, or paid runs. CANDIDATE_CHECKOUT is a clean checkout of the source head. FIXTURE_CHECKOUT is a separate clean checkout of nick-boss-tech/solr branch upgrade-disposable-cloud-fixture at a8bc206a7629add58349fe7308e5129c4a13a5e0. STANDALONE_CHECKOUT is a separate clean checkout of writable-upgrade-r6a-plus at b16d587fca6a30f36031816f0c72c21a574ba2d0. Set SOLR9_ARCHIVE to a new private file, SOLR10_ARCHIVE to the built tar, SOLR10_SHA256 to its recorded digest, FIXTURE_ROOT to a nonexistent mode-0700 direct /tmp child to be created by the producer, and STANDALONE_ROOT to a separate nonexistent private path. Choose and preflight free unprivileged loopback ports and all derived ports; retain all provenance and full logs privately.",
+  "id": "writable-upgrade-r6a-fixture-linux-r1-20261225",
+  "job": "writable-upgrade-r6a-fixture-linux-r1-20261225",
+  "origin": "writable-upgrade-r6a-plus-20261225",
+  "phase": "Round 6A fixture preparation",
+  "requirements": [
+    "Claim separately; verify all three full source heads, clean checkouts, host lock, executable JDK 21, Python tarfile.data_filter, lsof, taskset, tools, storage and inodes. Inspect the packaging dry-run graph; stop if Antora or reference-guide tasks are scheduled. Execute the packaging command under the host lock. Never reuse or alter a live Solr instance.",
+    "Run the download and checksum legs in private scratch; require the pinned Apache SHA-512. From the candidate checkout run the packaging leg, identify the actual generated archive and SHA-256, and verify source HEAD and clean status. From the pinned fixture checkout execute launch with the same source head and actual archive digest. Observe all launcher identity, resource, loopback, listener and cleanup guards; do not weaken them. Record preflight ports, output and exit status.",
+    "Require successful restoration into two NRT copies with 150,000 old records and genuine old segments as verified by the producer, plus descriptor, provenance, backup manifest and all backup file hashes. Record the manifest SHA-256 independently at producer completion, run the named cleanup in the same network namespace, and confirm every owned process stopped. Preserve the fixture root and do not delete it. An uncertain process, missing descriptor or failed restore is not an eligible fixture.",
+    "From the specified standalone candidate checkout execute the pinned standalone producer, which verifies the Solr 9 archive and listener identity and stops its own process. Preserve its index and file manifests, verify process and listener shutdown, and record provenance. This fixture lacks an update log and document versions; it is for rejection testing, not a successful rewrite.",
+    "Keep per-leg commands, UTC times, real exits, logs and private artifact paths, plus source, archive and manifest hashes. Publish a sanitized receipt with a private handoff pointer and no internal logs or credentials. Do not claim either upgrade gate passed."
+  ],
+  "source": {
+    "branch": "writable-upgrade-stress-candidate",
+    "head": "3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
