@@ -179,6 +179,7 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     String id = UUID.randomUUID().toString();
     String childId = null;
     var probe = new UpgradeReplyProbe(cluster, name, id);
+    Throwable primaryFailure = null;
     try (probe;
         var observer = probe.newObserver()) {
       probe.failChildReplyAfterStart(first.getCoreName(), started);
@@ -205,11 +206,20 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       assertEquals("running", childStatus(first, childId));
       for (Replica replica : replicas)
         assertTrue(policy(replica) instanceof LatestVersionMergePolicy);
+    } catch (Exception | Error e) {
+      primaryFailure = e;
+      throw e;
     } finally {
       release.countDown();
-      String runningId = childId != null ? childId : probe.uncertainChildId();
-      if (runningId != null) awaitChildCompletion(first, runningId);
-      resetHook();
+      try {
+        String runningId = childId != null ? childId : probe.uncertainChildId();
+        if (runningId != null) awaitChildCompletion(first, runningId);
+      } catch (Exception | Error cleanupFailure) {
+        if (primaryFailure == null) throw cleanupFailure;
+        primaryFailure.addSuppressed(cleanupFailure);
+      } finally {
+        resetHook();
+      }
     }
     for (Replica replica : replicas)
       assertTrue(policy(replica) instanceof LatestVersionMergePolicy);
@@ -230,7 +240,7 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
                     "/admin/cores",
                     SolrRequest.SolrRequestType.ADMIN,
                     params));
-    return (String) response.get("status");
+    return (String) response.get("STATUS");
   }
 
   private static void awaitChildCompletion(Replica replica, String id) throws Exception {
