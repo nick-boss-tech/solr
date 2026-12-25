@@ -1,0 +1,72 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T19:34:41Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/fdc81c096f72e73ac80780a09051cee8905e6513/reviews/upgrade-solrj/6c-full-r1-20261225.md",
+  "exclusions": [
+    "Only the assigned -x test for root check. No skipped test cases."
+  ],
+  "head": "4b749a591e05ecc2620664411e027a238147d2e3",
+  "id": "writable-upgrade-r6c-refactor-full-linux-r1-20261225-receipt",
+  "job": "writable-upgrade-r6c-refactor-full-linux-r1-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fdc81c096f72e73ac80780a09051cee8905e6513/reviews/upgrade-solrj/6c-full-r1-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Core Java formatting",
+      "notes": "35.32 s. Clean formatting."
+    },
+    {
+      "command": "./gradlew tidy --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fdc81c096f72e73ac80780a09051cee8905e6513/reviews/upgrade-solrj/6c-full-r1-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Tidy",
+      "notes": "39.03 s. Tidy left no changes."
+    },
+    {
+      "command": "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fdc81c096f72e73ac80780a09051cee8905e6513/reviews/upgrade-solrj/6c-full-r1-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Verify and stage the backup",
+      "notes": "0.07 s. 21 files verified."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25091 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fdc81c096f72e73ac80780a09051cee8905e6513/reviews/upgrade-solrj/6c-full-r1-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Historical Cloud, Overseer",
+      "notes": "133.73 s. Two passed. Joint counts 2, 4, 5."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25092 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fdc81c096f72e73ac80780a09051cee8905e6513/reviews/upgrade-solrj/6c-full-r1-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Historical Cloud, distributed",
+      "notes": "97.32 s. Two passed. Joint counts 5, 1, 6."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25093 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fdc81c096f72e73ac80780a09051cee8905e6513/reviews/upgrade-solrj/6c-full-r1-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Ten regressions, Overseer",
+      "notes": "93.68 s. 79 passed including all 18 plan and state cases."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25094 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fdc81c096f72e73ac80780a09051cee8905e6513/reviews/upgrade-solrj/6c-full-r1-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Ten regressions, distributed",
+      "notes": "89.39 s. 79 passed including all 18 plan and state cases."
+    },
+    {
+      "command": "./gradlew check -x test --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fdc81c096f72e73ac80780a09051cee8905e6513/reviews/upgrade-solrj/6c-full-r1-20261225.md#run-record",
+      "exit_code": 1,
+      "name": "Root check excluding tests",
+      "notes": "23.3 s. Source pattern validation rejected var with diamond in both focused tests."
+    }
+  ],
+  "notes": "All eight commands executed in order under lock on Linux JDK 21.0.13. Both historical cases and 79 regressions passed per mode. 22 fresh XML files and no skips. The final root check failed on diamond operators with var in two test declarations. Clean checkout, lock released. Requires a fresh full gate on a repaired head. Evidence JSON SHA-256 ddc20caebb1d1f08a5512541a1603486a0b1843aab14ecf9003268384f4c7b8d.",
+  "type": "receipt",
+  "verdict": "gate-failed"
+}
