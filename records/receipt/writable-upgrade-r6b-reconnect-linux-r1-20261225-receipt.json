@@ -1,0 +1,70 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T04:22:16Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/ea70fce4855dff1a33952bdfc25dd630e3ef0dff/r6b-failed-r1/reduced-evidence/README.md",
+  "exclusions": "Legs 3 through 8 were not run after the fixture test failed.",
+  "head": "f9195c721f20f1b8d3d7c7f5fa419e98566e7e97",
+  "id": "writable-upgrade-r6b-reconnect-linux-r1-20261225-receipt",
+  "job": "writable-upgrade-r6b-reconnect-linux-r1-20261225",
+  "legs": [
+    {
+      "command": "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ea70fce4855dff1a33952bdfc25dd630e3ef0dff/r6b-failed-r1/reduced-evidence/README.md",
+      "exit_code": 0,
+      "name": "leg 1",
+      "notes": "Synthetic backup staged successfully."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25091 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ea70fce4855dff1a33952bdfc25dd630e3ef0dff/r6b-failed-r1/reduced-evidence/README.md",
+      "exit_code": 1,
+      "name": "leg 2",
+      "notes": "Two tests, one failure and no skips; the CoreAdmin filter consumed a form request before Solr parsing, so the child never started."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25092 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 3",
+      "notes": "Not run after leg 2 failure."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25093 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 4",
+      "notes": "Not run after leg 2 failure."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25094 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 5",
+      "notes": "Not run after leg 2 failure."
+    },
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 6",
+      "notes": "Not run after leg 2 failure."
+    },
+    {
+      "command": "./gradlew tidy --console=plain",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 7",
+      "notes": "Not run after leg 2 failure."
+    },
+    {
+      "command": "./gradlew check -x test --console=plain",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 8",
+      "notes": "Not run after leg 2 failure."
+    }
+  ],
+  "notes": "Exact-head isolated checkout; no in-place source or formatting repair. The standard reconnect workload passed, but the still-running child test failed before child submission because the test filter consumed form parameters. Full logs remain private.",
+  "type": "receipt",
+  "verdict": "gate-failed"
+}
