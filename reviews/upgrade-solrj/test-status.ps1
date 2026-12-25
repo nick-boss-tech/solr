@@ -29,6 +29,10 @@ $records.claim = @{job=$job;author_host='one';lease_expires_utc='2026-12-25T11:5
 Assert-StatusValue (Read-ExampleStatus).BoardState 'Stalled'
 $records.heartbeat = @{job=$job;author_host='one';lease_expires_utc='2026-12-25T08:05:00-04:00'}
 Assert-StatusValue (Read-ExampleStatus).BoardState 'Claimed'
+$records.release = @{job=$job}
+Assert-StatusValue (Read-ExampleStatus).BoardState 'Released'
+Assert-StatusValue (Read-ExampleStatus).Lease 'Ended by release'
+$records.Remove('release')
 $records.heartbeat.lease_expires_utc='malformed'
 Assert-StatusValue (Read-ExampleStatus).BoardState 'Unknown'
 $records.receipt = @{job=$job;head='other';legs=@(@{command='first'})}
