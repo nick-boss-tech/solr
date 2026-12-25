@@ -1,0 +1,24 @@
+{
+  "author_host": "windows-codex",
+  "base": "d952844b0afde844ccfa216efc5d8fa1306577fd",
+  "commands": [
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25101 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testNoDistribChainCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testExactVersionChainPreservesConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testZeroVersionCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testOneVersionCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testNegativeVersionCannotResurrectConcurrentDeletion"
+  ],
+  "created_utc": "2026-12-25T05:16:21Z",
+  "environment": "Authorized Linux host, JDK 21, clean isolated exact-head checkout, host execution lock, normal security manager, local synthetic index only. No shared TEST, live data, deployment, production or upstream writes. Keep raw logs and private paths outside public evidence.",
+  "id": "writable-upgrade-r6a-safety-observations-linux-r1-20261225",
+  "job": "writable-upgrade-r6a-safety-observations-linux-r1-20261225",
+  "origin": "writable-upgrade-r6a-safety-before-linux-r3-20261225",
+  "phase": "Strengthened safety observations before production repair",
+  "requirements": [
+    "Verify the remote full source head and that the diff against the base is test-only; claim separately, verify host capability and lock, heartbeat, and capture actual command, exit code, timestamps, fresh XML and logs. Preserve tracked source unchanged.",
+    "Execute all five named tests. Record each result, assertion, observed final document and version where reported, and whether the control and pre-upgrade replacement or deletion assertions passed. Identify incomplete observations, errors, skips, setup and compilation failures separately.",
+    "Publish a reduced sanitized evidence report and receipt with per-test details and exact source head. This is a diagnostic experiment and does not require tidy or root checks; it is not a final acceptance gate. Do not repair this checkout in place."
+  ],
+  "source": {
+    "branch": "writable-upgrade-r6a-safety-followup",
+    "head": "fc7d8227cf7bdc09c052b3f01a8aa255a313bc9e",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
